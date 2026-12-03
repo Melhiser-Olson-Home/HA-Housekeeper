@@ -6990,7 +6990,7 @@
 "fcRecFixNoSince": "Nevie sa, odkedy to tak je; radšej sa na to pozri teraz.",
 "fcRecFixLong": "Nefunguje {span}, dopad je už stredný alebo vyšší.",
 "fcRecFixFollows": "Visia na ňom nálezy ({n}); jedna príčina vyrieši všetky.",
-"fcRecLaterShort": "Nefunguje {span}. „Neskôr“ sa skončí skôr len vtedy, keď od toho závisí viac alebo stúpne dopad. Samotné dlhšie trvanie to nevráti.",
+"fcRecLaterShort": "Nefunguje len {span}. Zistenie sa vráti skôr, iba ak na ňom bude závisieť viac vecí alebo vzrastie dopad, nie iba preto, že výpadok trvá.",
 "fcRecLaterOften": "Stále zlyháva; jeden výpadok toho veľa nehovorí. Pri opakujúcom sa vzorci sa hodí poznámka k objektu (stupeň 2).",
 "fcRecTakeText": "Vzorec sa opakuje (výpadky: {n} za {days} dní); poznámka k objektu ho skrýva, kým sa nezmení.",
 "fcRecTakeGeneric": "Vzorec sa opakuje; poznámka k objektu ho skryje namiesto toho, aby sa zakaždým hlásil nález.",

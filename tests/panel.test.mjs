@@ -9503,3 +9503,15 @@ test("the recommended answer is always a way with a button: where the integratio
   assert.ok(box.includes('data-ap-send="e1"') && box.includes("fctag") && box.includes("why"));
 });
 
+
+test("after an answer on a card the focus goes to the heading of the next one, not to the same button", () => {
+  const { el } = panel("en");
+  let focused = 0;
+  const head = { setAttribute() {}, focus() { focused++; } };
+  el.shadowRoot.querySelector = sel => (sel === ".fccard h3" ? head : null);
+  el._fcAnim = { id: "1:a" };
+  const saved = el.fcFocusSave({ closest: () => ({}), localName: "button" });
+  assert.equal(el.fcFocusCard(saved), false, "the same card keeps the focus on the button");
+  el._fcAnim = { id: "1:b" };
+  assert.ok(el.fcFocusCard(saved) && focused === 1);
+});

@@ -6470,7 +6470,7 @@
 "fcRecFixNoSince": "On ne sait pas depuis quand c’est le cas ; mieux vaut s’en occuper maintenant.",
 "fcRecFixLong": "Hors service depuis {span}, l’impact est déjà moyen ou plus.",
 "fcRecFixFollows": "{n} constats en dépendent ; une seule cause les résout tous.",
-"fcRecLaterShort": "Hors service depuis {span}. « Plus tard » ne se termine plus tôt que si davantage en dépend ou si l’impact augmente. Durer plus longtemps ne suffit pas à le faire revenir.",
+"fcRecLaterShort": "Hors service depuis seulement {span}. Le constat ne revient plus tôt que si davantage en dépend ou si l'impact augmente, pas seulement parce que la panne dure.",
 "fcRecLaterOften": "Cela échoue sans cesse ; une panne isolée en dit peu. Pour un schéma récurrent, une note d’objet convient (étape 2).",
 "fcRecTakeText": "Le schéma se répète ({n} pannes en {days} jours) ; la note d’objet le masque jusqu’à ce qu’il change.",
 "fcRecTakeGeneric": "Le schéma se répète ; une note d’objet le masque au lieu de signaler un constat à chaque fois.",

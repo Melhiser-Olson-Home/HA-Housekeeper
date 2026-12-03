@@ -6653,7 +6653,7 @@
 "fcRecFixNoSince": "Non si sa da quando è così; meglio guardarci subito.",
 "fcRecFixLong": "Non raggiungibile da {span}, l'impatto è già medio o superiore.",
 "fcRecFixFollows": "{n} rilevamenti dipendono da esso; una sola causa li risolve tutti.",
-"fcRecLaterShort": "Non raggiungibile da {span}. «Più tardi» termina prima solo se ne dipende di più o l'impatto aumenta. Durare di più non basta a farlo tornare.",
+"fcRecLaterShort": "Non funziona solo da {span}. La segnalazione torna prima solo se ne dipendono più cose o se l'impatto aumenta, non solo perché il guasto continua.",
 "fcRecLaterOften": "Continua a fallire; una singola interruzione dice poco. Per uno schema ricorrente è adatta una nota sull'oggetto (fase 2).",
 "fcRecTakeText": "Lo schema si ripete ({n} interruzioni in {days} giorni); la nota sull'oggetto lo nasconde finché non cambia.",
 "fcRecTakeGeneric": "Lo schema si ripete; una nota sull'oggetto lo nasconde invece di segnalare ogni volta un rilevamento.",

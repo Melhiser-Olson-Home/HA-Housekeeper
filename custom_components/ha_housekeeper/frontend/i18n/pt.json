@@ -6470,7 +6470,7 @@
 "fcRecFixNoSince": "Não se sabe desde quando é assim; é melhor ver agora.",
 "fcRecFixLong": "Em baixo há {span}, o impacto já é médio ou superior.",
 "fcRecFixFollows": "{n} ocorrências dependem disto; uma causa resolve todas.",
-"fcRecLaterShort": "Em baixo há {span}. «Mais tarde» só termina antes se depender mais disso ou o impacto subir. Durar mais tempo não chega para voltar.",
+"fcRecLaterShort": "Está em baixo há apenas {span}. A constatação só volta mais cedo se mais coisas dependerem dela ou se o impacto aumentar, não apenas porque a falha continua.",
 "fcRecLaterOften": "Continua a falhar; uma única falha diz pouco. Para um padrão recorrente convém uma nota de objeto (etapa 2).",
 "fcRecTakeText": "O padrão repete-se ({n} falhas em {days} dias); a nota de objeto oculta-o até mudar.",
 "fcRecTakeGeneric": "O padrão repete-se; uma nota de objeto oculta-o em vez de reportar uma ocorrência de cada vez.",

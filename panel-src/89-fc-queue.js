@@ -97,7 +97,7 @@ class FcQueueMixin {
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const status = [
-      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr}`, t("markSet"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
+      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("markSet"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, "fcLaterHint", rec?.act === "later"),
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, "fcIgnoreHint", false),
@@ -113,7 +113,14 @@ class FcQueueMixin {
     const big = [later, other].filter(e => e && e !== recEntry), others = all.filter(e => e !== recEntry && !big.includes(e));
     const form = this.fcOptBlock(f, keys, key, obj);
     let placed = !form;
-    const place = e => { if (!placed && e.id === chosen) { placed = true; return e.html + form; } return e.html; };
+    // The sentence of an answer (and its "recommended" mark) describes its button: a screen reader hears what the click does.
+    let described = 0;
+    const describe = html => {
+      if (!html.includes('<span class="fctxt">') || !html.includes('<button type="button"')) return html;
+      const id = `fcdesc${++described}`, ids = html.includes('<em class="fctag">') ? `${id}tag ${id}` : id;
+      return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button type="button"[^>]*/, m => `${m} aria-describedby="${ids}"`);
+    };
+    const place = e => { if (!placed && e.id === chosen) { placed = true; return describe(e.html) + form; } return describe(e.html); };
     // The recommended answer is one tile: its mark on top, its button as the title and the reason as its sentence.
     const tile = e => (rec ? e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt"><span class="fcrecwhy">${this.esc(rec.body)}</span>`) : e.html);
     const why = rec && !recEntry ? `<p class="fcrecwhy"><strong>${this.esc(rec.head)}</strong> ${this.esc(rec.body)}</p>` : "";
@@ -122,10 +129,11 @@ class FcQueueMixin {
     const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
     const open = !placed && others.some(e => e.id === chosen);
     const list = others.map(place).join("");
-    const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div></details>` : "";
-    const rest = `${placed ? "" : form}${check ? this.fcCheckBlock(ways.finding || f, ways.entries.map(e => e.html).join("")) : ""}`;
-    const plans = all.concat(ways.entries).some(e => e.html.includes("data-fc-plan="));
-    const note = !plans ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
-    return `${ask}${recBox}${second}${rest}${fold}${note}`;
+    const rest = `${placed ? "" : form}${check ? this.fcCheckBlock(ways.finding || f, ways.entries.map(e => describe(e.html)).join("")) : ""}`;
+    // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
+    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${second}${rest}`);
+    const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
+    const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>` : "";
+    return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}`;
   }
 }

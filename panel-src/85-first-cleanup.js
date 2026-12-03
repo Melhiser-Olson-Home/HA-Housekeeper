@@ -436,7 +436,7 @@ class FirstCleanupMixin {
       [this.t("fcInfoLinks"), followers ? this.t("causeFollowers", { n: this.formatNumber(followers) }) : this.t("fcInfoNothing"), followers ? "" : "fciok"],
     ].map(([label, text, cls = ""]) => `<div class="fcirow static"><span></span><span>${this.esc(label)}</span><span class="${cls}">${this.esc(text)}</span><i></i></div>`).join("");
     const back = `<label class="fcirow static"><span></span><span>${this.t("fcRestBack")}</span><span><select data-fc-days aria-label="${this.esc(this.t("fcRestBack"))}">${options}</select></span><i></i></label>`;
-    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRestEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t(count === 1 ? "fcRestTitle1" : "fcRestTitle", { n })}</h3><small class="fcid">${this.t("fcRestId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRestWhat")}</strong></p><p class="fcchips"><span class="pill mute">${this.t("fcRestChip")}</span><small>${this.t("fcRestNote")}</small></p><div class="fcinfo hasrec">${info}${this.fcInfoRowHtml(this.fcRecRow(this.fcRecRest(count, days)))}${back}</div>${this.fcActBox([{ items: [{ attr: "data-fc-later", label: this.t("fcLaterGo", { n }), icon: "mdi:clock-outline", hint: this.t("fcRestLaterHint"), rec: true }] }])}<div class="fcmore"><button type="button" class="btn quiet" data-fc-look="1">${this.t("fcAsList")}</button></div></div></section>`;
+    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRestEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t(count === 1 ? "fcRestTitle1" : "fcRestTitle", { n })}</h3><small class="fcid">${this.t("fcRestId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRestWhat")}</strong></p><p class="fcchips"><span class="pill mute">${this.t("fcRestChip")}</span><small>${this.t("fcRestNote")}</small></p><div class="fcinfo hasrec">${info}${this.fcInfoRowHtml(this.fcRecRow(this.fcRecRest(count, days)))}${back}</div>${this.fcActBox([{ items: [{ attr: "data-fc-later", label: this.t("fcLaterGo", { n }), icon: "mdi:clock-outline", hint: this.t("fcRestLaterHint"), primary: true }] }])}<div class="fcmore"><button type="button" class="btn quiet" data-fc-look="1">${this.t("fcAsList")}</button></div></div></section>`;
   }
 
   fcEmpty() { return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div></section>`; }
@@ -471,6 +471,22 @@ class FirstCleanupMixin {
     const btn = i => `<button type="button" class="fcbtn fcgo${i.rec || i.primary ? " rec" : ""}${i.sel ? " sel" : ""}"${i.sel === undefined ? "" : ` aria-pressed="${i.sel}"`} ${i.attr}><ha-icon icon="${i.icon}"></ha-icon><span>${i.rec ? `<em class="fctag">${this.t("fcRecTag")}</em>` : ""}<b>${i.label}</b><small>${this.esc(i.hint)}</small></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     const rows = groups.filter(g => g.items.length).map(g => `<div class="fcgrp">${g.label ? `<div class="fcgl">${this.t(g.label)}</div>` : ""}<div class="fcbtns">${g.items.map(btn).join("")}</div></div>`).join("");
     return `<div class="fcactions">${rows}</div>`;
+  }
+
+  // The focus on a card of the cleanup. After an answer the next card stands in its place with the same buttons: the focus
+  // goes to its heading, so a second Enter does not answer a finding nobody has read.
+  fcFocusSave(el) {
+    if (!el.closest?.(".fccard")) return null;
+    return { card: this._fcAnim?.id || "", head: el.localName === "h3" };
+  }
+
+  fcFocusCard(saved) {
+    if (saved?.card === undefined || (!saved.head && saved.card === (this._fcAnim?.id || ""))) return false;
+    const head = this.shadowRoot.querySelector?.(".fccard h3");
+    if (!head) return false;
+    head.setAttribute("tabindex", "-1");
+    head.focus({ preventScroll: true });
+    return true;
   }
 
   // A card shows with a short slide-in when it is a new one; renders of the same card within the moment keep it running.

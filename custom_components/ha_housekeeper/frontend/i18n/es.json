@@ -6470,7 +6470,7 @@
 "fcRecFixNoSince": "No se sabe desde cuándo ocurre esto; mejor mirarlo ahora.",
 "fcRecFixLong": "Caído desde hace {span}, el impacto ya es medio o superior.",
 "fcRecFixFollows": "{n} hallazgos dependen de él; una causa los resuelve todos.",
-"fcRecLaterShort": "Caído desde hace {span}. «Más tarde» solo termina antes si depende más de ello o sube el impacto. Que dure más no basta para que vuelva.",
+"fcRecLaterShort": "Solo lleva {span} sin funcionar. El hallazgo solo vuelve antes si dependen más cosas de él o si aumenta el impacto, no solo porque la caída continúe.",
 "fcRecLaterOften": "Sigue fallando; una sola caída dice poco. Para un patrón recurrente encaja una nota de objeto (etapa 2).",
 "fcRecTakeText": "El patrón se repite ({n} caídas en {days} días); la nota de objeto lo oculta hasta que cambie.",
 "fcRecTakeGeneric": "El patrón se repite; una nota de objeto lo oculta en lugar de notificar un hallazgo cada vez.",

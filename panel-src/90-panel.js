@@ -558,6 +558,8 @@ class HAHousekeeperPanel extends HTMLElement {
   captureFocus() {
     const el = this.shadowRoot?.activeElement;
     if (!el?.getAttribute) return null;
+    const card = this.fcFocusSave(el);
+    if (card?.head) return card;
     let selector = null;
     if (el.id) selector = `#${el.id}`;
     else {
@@ -565,15 +567,15 @@ class HAHousekeeperPanel extends HTMLElement {
         if (attr.name.startsWith("data-")) { selector = `${el.localName}[${attr.name}="${String(attr.value).replace(/["\\]/g, "\\$&")}"]`; break; }
       }
     }
-    if (!selector) return null;
+    if (!selector) return card;
     // Radios of one group share a valueless data attribute: the selector then matches all of them, so the position tells which one had the focus.
     let at = null;
     try { const same = this.shadowRoot.querySelectorAll?.(selector); if (same && same.length > 1) at = [...same].indexOf(el); } catch (_) { /* keep the first match */ }
-    return { selector, ...(at !== null && at >= 0 ? { at } : {}), start: el.selectionStart ?? null, end: el.selectionEnd ?? null };
+    return { selector, ...card, ...(at !== null && at >= 0 ? { at } : {}), start: el.selectionStart ?? null, end: el.selectionEnd ?? null };
   }
 
   restoreFocus(saved) {
-    if (!saved) return;
+    if (!saved || this.fcFocusCard(saved) || !saved.selector) return;
     let next = null;
     try { next = saved.at !== undefined ? this.shadowRoot.querySelectorAll(saved.selector)[saved.at] : this.shadowRoot.querySelector(saved.selector); } catch (_) { return; }
     if (!next || next.disabled) return;
