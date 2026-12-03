@@ -507,10 +507,12 @@ class FirstCleanupMixin {
       const rest = this.stageCount(n);
       return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(rest ? "fcCardsLeft" : "fcCardsDone", { n: this.formatNumber(rest) })}</div><div class="pad fcmore">${prevBtn}${rest ? `<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>${listBtn}` : ""}</div></section>`;
     }
-    const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], f = unit[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(f) : this.findingKey(f), obj = this.findObject(key), days = this.fc?.later_days || 90;
+    const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
+    // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
+    const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key), days = this.fc?.later_days || 90;
     const follows = this.fcFollowers(f), ownerType = this.findObject(key)?.object_type || this.findingType(f);
     this.ensureAutoPause();
-    const rec = many ? null : this.fcRecCard(f, key);
+    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : null;
     // What is open on the card is what is marked: one tile at a time, none at first. A tile that is open closes again when clicked.
     if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
     if (this.fcMarkCtx && (this.markForm?.key !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if (this.markForm?.key === key) this.markForm = null; }
@@ -519,15 +521,9 @@ class FirstCleanupMixin {
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt });
-    const chips = `<span class="fcimpact">${this.impactChip(f.impact)}</span>`;
+    const chips = `<span class="fcimpact">${this.impactChip(unit[0].impact)}</span>`;
     const title = obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(key)}">${this.esc(obj.name)}</button>` : this.esc(f.object_id);
-    return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div><h3>${title}</h3><small class="fcid"${many ? "" : ` title="${this.esc(f.object_id)}"`}>${many ? this.esc(key.slice(key.indexOf(":") + 1)) : this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? `<p class="fcwhat"><strong>${this.t("fcGroupHead", { n: this.formatNumber(unit.length) })}</strong></p>` : this.fcPlain(f, key, obj)}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}<div class="fcmore fcnav"><span class="fcnavl">${prevBtn}${this.fcQueuedPill(n)}</span><button type="button" class="btn" data-fc-skipcard="${this.esc(f.key)}" ${kattr}>${this.t("fcSkipCard")}<ha-icon icon="mdi:arrow-right"></ha-icon></button></div>${many ? this.fcGroupList(unit) : ""}${this.fcFollowList(f, follows)}</div></section>`;
-  }
-
-  // The findings of one object on a card: each with its title, and a note that the answer covers all of them.
-  fcGroupList(unit) {
-    const rows = unit.map(x => `<li>${this.esc(this.findingTitle(x))}${this.findingKey(x) !== this.ownerKey(x) && this.findObject(this.findingKey(x)) ? ` <small>${this.esc(this.findObject(this.findingKey(x)).name)}</small>` : ""}</li>`).join("");
-    return `<ul class="fcgroup">${rows}</ul><p class="fcfacts">${this.t("fcGroupNote")}</p>`;
+    return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div><h3>${title}</h3><small class="fcid" title="${this.esc(obj?.object_id || f.object_id)}">${this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? this.fcGroupBlock(unit, key, obj, main) : this.fcPlain(f, key, obj)}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}${this.fcFollowList(f, follows)}<div class="fcmore fcnav"><span class="fcnavl">${prevBtn}${this.fcQueuedPill(n)}</span><button type="button" class="btn" data-fc-skipcard="${this.esc(f.key)}" ${kattr}>${this.t("fcSkipCard")}<ha-icon icon="mdi:arrow-right"></ha-icon></button></div></div></section>`;
   }
 
   // The findings that hang on this one, each a link to its object.
@@ -772,6 +768,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));
     root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => this.fcMarkQuick(el.dataset.fcMarkkind));
     root.querySelector("[data-fc-markmore]")?.addEventListener("click", () => { this.fcMarkCtx.more = true; this.render(); });
+    root.querySelectorAll("[data-fc-rows]").forEach(el => el.addEventListener("toggle", () => { this.fcRowsOpen = el.open ? el.dataset.fcRows : this.fcRowsOpen === el.dataset.fcRows ? "" : this.fcRowsOpen; }));
     root.querySelectorAll("[data-fc-self]").forEach(el => el.addEventListener("toggle", () => { this.fcSelfOpen = el.open ? el.dataset.fcSelf : this.fcSelfOpen === el.dataset.fcSelf ? "" : this.fcSelfOpen; }));
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
     root.querySelectorAll("[data-fc-markopen]").forEach(el => el.onclick = () => this.fcMarkOpen(el.dataset.fcMarkopen, this.fcKeysOf(el)));
@@ -834,8 +831,8 @@ Object.assign(TEXT.de, {
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   fcGroupSuggestion: "Für diesen Vorschlag", fcGroupFinding: "Für diesen Befund", fcGroupObject: "Für das Objekt",
   fcCardOf: "{n} von {total}",
-  fcKeep: "Ist so gewollt", fcKeepHint: "Ein Klick: Der Befund wird nicht mehr gezeigt und später wieder vorgelegt. Grund und Frist kannst du danach ändern.", fcLater: "Später", fcLaterHint: "Ein Klick: {days} Tage Ruhe. Die Frist kannst du danach ändern.",
-  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Ein Klick: Die Regel liegt hier falsch, der Befund wird ausgeblendet.", fcMarkHint: "Wenn das absichtlich so ist, auch für künftige Ausfälle. Du wählst nur die Art.", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "{n} Befunde an diesem Objekt", fcGroupNote: "Deine Antwort gilt für alle diese Befunde.", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  fcKeep: "Ist so gewollt", fcKeepHint: "Ein Klick: Der Befund wird nicht mehr gezeigt und später wieder vorgelegt. Grund und Frist kannst du danach ändern.", fcLater: "Später", fcLaterHint: "Ein Klick: {days} Tage Ruhe. Die Frist kannst du danach ändern.", fcLaterHintAll: "Ein Klick: {days} Tage Ruhe für alle {n} Befunde. Die Frist kannst du danach ändern.",
+  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Ein Klick: Die Regel liegt hier falsch, der Befund wird ausgeblendet.", fcMarkHint: "Wenn das absichtlich so ist, auch für künftige Ausfälle. Du wählst nur die Art.", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}", fcFollows: "{n} weitere Befunde hängen daran", fcFollows1: "1 weiterer Befund hängt daran",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcTakeHint: "Gilt als absichtlich zeitweise offline; nach 90 Tagen wird wieder gefragt.", fcNoThanks: "Ablehnen", fcNoThanksHint: "Der Vorschlag kommt nach 180 Tagen wieder.", fcTakeAll: "Alle {n} als Objekt-Notiz setzen",
@@ -875,8 +872,8 @@ Object.assign(TEXT.en, {
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   fcGroupSuggestion: "For this suggestion", fcGroupFinding: "For this finding", fcGroupObject: "For the object",
   fcCardOf: "{n} of {total}",
-  fcKeep: "Intended", fcKeepHint: "One click: the finding is no longer shown and is put to you again later. You can change reason and time afterwards.", fcLater: "Later", fcLaterHint: "One click: {days} days of quiet. You can change the time afterwards.",
-  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "One click: the rule is wrong here, the finding is hidden.", fcMarkHint: "If it is meant to be like this, future outages included. You only choose the kind.", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "{n} findings on this object", fcGroupNote: "Your answer applies to all of these findings.", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  fcKeep: "Intended", fcKeepHint: "One click: the finding is no longer shown and is put to you again later. You can change reason and time afterwards.", fcLater: "Later", fcLaterHint: "One click: {days} days of quiet. You can change the time afterwards.", fcLaterHintAll: "One click: {days} days of quiet for all {n} findings. You can change the time afterwards.",
+  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "One click: the rule is wrong here, the finding is hidden.", fcMarkHint: "If it is meant to be like this, future outages included. You only choose the kind.", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}", fcFollows: "{n} more findings hang on it", fcFollows1: "1 more finding hangs on it",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set object note", fcTakeHint: "Counts as offline on purpose for a while; asked again after 90 days.", fcNoThanks: "Decline", fcNoThanksHint: "The suggestion comes back after 180 days.", fcTakeAll: "Set all {n} as object notes",

@@ -6735,8 +6735,8 @@
 "fcSumHidden": "Ako falošný poplach: {n}",
 "fcLaterOneReason": "Odložené pri upratovaní",
 "fcSkipCard": "Teraz preskočiť",
-"fcGroupHead": "Nálezy na tomto objekte: {n}",
-"fcGroupNote": "Tvoja odpoveď platí pre všetky tieto nálezy.",
+"fcGroupHead": "Čoho sa to týka (nálezy: {n})",
+"fcGroupNote": "Tvoja odpoveď platí pre všetky",
 "fcLogN": "Nálezy: {n}",
 "fcAsList": "Zobraziť ako zoznam",
 "fcToCards": "Späť na karty",
@@ -7544,7 +7544,30 @@
 "fcCheckSub": "Ak by malo bežať: tri veci na preverenie.",
 "fcCheck3Power": "Pomôže na chvíľu odpojiť prúd?",
 "fcCheckOpen": "Otvoriť integráciu",
-"fcCheckNewTab": "„Otvoriť integráciu“ otvorí novú kartu.",
+"fcCheckNewTab": "To, čo otvoríš, sa zobrazí na novej karte.",
 "fcCheckAgain": "Skontrolovať znova",
-"fcRecNoFixLongLook": "Nefunguje {span} a Housekeeper to nevie opraviť. Ak by malo bežať, pozri sa naň."
+"fcRecNoFixLongLook": "Nefunguje {span} a Housekeeper to nevie opraviť. Ak by malo bežať, pozri sa naň.",
+"fcLaterHintAll": "Jedno kliknutie: pokoj na {days} dní pre všetky nálezy ({n}). Lehotu môžeš potom zmeniť.",
+"fcGroupSelf": "Samotné zariadenie",
+"fcGroupSince": "už {span}",
+"fcRowsMore": "Zobraziť ďalšie ({n})",
+"fcUsersHead": "Kto to používa?",
+"fcUsersCount1": "{n} objekt",
+"fcUsersCount": {
+"one": "{n} objekt",
+"few": "{n} objekty",
+"many": "{n} objektu",
+"other": "{n} objektov"
+},
+"fcUsersNone": "Housekeeper nenašiel žiadne použitie.",
+"fcUsersVia": "používa „{name}“",
+"fcUsersDevice": "používa zariadenie",
+"fcCheckOpenDevice": "Otvoriť zariadenie",
+"fcRecSelf1": "Používa to {n} objekt, malo by teda bežať. Tri veci na preverenie.",
+"fcRecSelf": {
+"one": "Používa to {n} objekt, malo by teda bežať. Tri veci na preverenie.",
+"few": "Používajú to {n} objekty, malo by teda bežať. Tri veci na preverenie.",
+"many": "Používa to {n} objektu, malo by teda bežať. Tri veci na preverenie.",
+"other": "Používa to {n} objektov, malo by teda bežať. Tri veci na preverenie."
+}
 }

@@ -8243,7 +8243,7 @@ test("the first cleanup shows the findings of one object as one card and answers
   el.fcWiz = { step: 3, look: false, on: true };
   assert.equal(JSON.stringify(el.fcUnits(3).map(u => u.map(x => x.key))), '[["a","b"],["c"]]', "findings of one object are one card");
   const html = el.wizardView();
-  assert.ok(html.includes("2 findings on this object") && html.includes("1 of 2"));
+  assert.ok(html.includes("What is affected (2 findings)") && html.includes("1 of 2"));
   await el.fcDecide(["a", "b"], "keep");
   assert.equal(calls.filter(c => c.type.endsWith("/ignore")).length, 2);
   assert.ok(el.data.findings.slice(0, 2).every(x => x.ignored) && el.fcLogGet().length === 1 && el.fcLogGet()[0].n === 2);
@@ -8584,7 +8584,25 @@ test("a cleanup card has one recommended answer in its box and the others in one
   assert.ok((html.match(/class="btn primary"/g) || []).length === 1 && html.includes('data-fc-opt="snooze"') && !html.includes("data-fc-fix"), "one filled button, no tile Fix");
   el.data = { ...el.data, findings: [f("k1"), f("k2")] };
   el.fc.stages[3] = ["k1", "k2"];
-  assert.ok(el.fcCards(3).includes("2 findings on this object"));
+  assert.ok(el.fcCards(3).includes("What is affected (2 findings)"));
+});
+
+test("a card of several findings names each one and what uses the device, and a long outage of something in use recommends looking", () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({}) };
+  el.render = () => {};
+  const since = new Date(Date.now() - 23 * 86400000).toISOString();
+  const f = (key, rule, object_id) => ({ key, rule_id: rule, object_id, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: since, confidence: 0.9 });
+  const objects = [{ object_type: "device", object_id: "d", name: "Button" }, { object_type: "entity", object_id: "sensor.b", name: "Button battery", device_id: "d" }, { object_type: "automation", object_id: "automation.a", name: "Hall light" }];
+  el.data = { ...DATA, objects, causes: [], edges: [{ source: "automation:automation.a", target: "entity:sensor.b", relation: "TRIGGERS_ON" }], findings: [f("e", "entity.state_unavailable", "sensor.b"), f("d", "device.down", "d")] };
+  el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 2 }, stages: { 1: [], 2: [], 3: ["e", "d"], 4: [], 5: [] } };
+  el.fcWiz = { step: 3, on: true };
+  const html = el.fcCards(3);
+  assert.ok(html.indexOf("The device itself") < html.indexOf("Button battery") && html.indexOf("Button battery") < html.indexOf("What should happen?"), "the findings by name, above the answers");
+  assert.ok(html.includes("What uses it?") && html.includes("Hall light") && html.includes("uses “Button battery”"));
+  assert.ok(html.includes("fcselfrec") && html.includes("1 object uses it") && html.includes("for all 2 findings"));
+  el.data = { ...el.data, edges: [] };
+  assert.equal(el.fcRecCard(el.data.findings[1], "device:d").act, "mark", "nothing uses it: the object note");
 });
 
 test("an offline device lists what to look at and a look now, and no way of Fix", async () => {
@@ -8599,7 +8617,7 @@ test("an offline device lists what to look at and a look now, and no way of Fix"
   let html = el.fcCards(3);
   assert.ok(!html.includes('data-fc-opt="keep"') && html.includes('data-fc-opt="snooze"'), "a device that is down says 'intended' by the object note, like the Fix page");
   assert.ok(html.includes("data-fc-looknow") && html.includes("Check it yourself") && !html.includes("data-fc-object"));
-  assert.ok(html.indexOf('data-fc-opt="snooze"') < html.indexOf('class="fcself"') && !html.includes('data-fc-self="k1" open') && !html.includes("data-ha-path"), "folded, after the recommended Later; no page to open for a device");
+  assert.ok(html.indexOf('data-fc-opt="snooze"') < html.indexOf('class="fcself"') && !html.includes('data-fc-self="k1" open') && html.includes('data-ha-path="/config/devices/device/d"') && !html.includes("/config/integrations"), "folded, after the recommended Later; the device page is all there is to open");
   el.fixKey = "k1"; el.fixWays = [{ way: "wait", kind: "info", recommended: true }, { way: "open_integration", kind: "link", path: "/config/integrations" }];
   html = el.fcCards(3);
   assert.ok(html.includes('data-ha-path="/config/integrations"') && !html.includes("fixWay_wait") && !html.includes("<strong>Wait"), "the page is a button in the tile, waiting is no row");

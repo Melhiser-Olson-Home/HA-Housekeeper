@@ -5,6 +5,18 @@ const FC_INFO_LOOK = {
   duration: ["clock-outline", "blue"], state: ["pulse", "amber"], links: ["link-variant", "blue"], impact: ["eye-off-outline", "blue"],
   type: ["shape-outline", "blue"], assign: ["map-marker-outline", "blue"], rec: ["lightbulb-on-outline", "blue"], pattern: ["chart-timeline-variant", "amber"], often: ["repeat", "red"], mean: ["clock-outline", "blue"], hides: ["eye-off-outline", "green"],
 };
+Object.assign(TEXT.de, {
+  fcGroupSelf: "Das Gerät selbst", fcGroupSince: "seit {span}", fcRowsMore: "{n} weitere anzeigen",
+  fcUsersHead: "Wer verwendet das?", fcUsersCount1: "{n} Objekt", fcUsersCount: "{n} Objekte", fcUsersNone: "Housekeeper findet keine Verwendung.", fcUsersVia: "verwendet „{name}“", fcUsersDevice: "verwendet das Gerät",
+});
+Object.assign(TEXT.en, {
+  fcGroupSelf: "The device itself", fcGroupSince: "for {span}", fcRowsMore: "Show {n} more",
+  fcUsersHead: "What uses it?", fcUsersCount1: "{n} object", fcUsersCount: "{n} objects", fcUsersNone: "Housekeeper finds no use of it.", fcUsersVia: "uses “{name}”", fcUsersDevice: "uses the device",
+});
+// Rows of a list on a card that show before the rest is folded.
+const FC_ROWS_SHOWN = 3;
+const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-text-outline", dashboard: "mdi:view-dashboard-outline" };
+
 class FcInfoMixin {
   // The first of the wanted tabs the object has, else its overview.
   fcTabFor(item, key, wanted) {
@@ -54,6 +66,57 @@ class FcInfoMixin {
     const line = [f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "", links || ""].filter(Boolean).join(" · ");
     const facts = line ? `<p class="fcfacts">${this.esc(line)}</p>` : "";
     return `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: f.affected_object || "?" }))}</p>${facts}`;
+  }
+
+  // The finding a card of several speaks about: one on the object itself, if all of those are of one rule.
+  fcMainFinding(unit, key) {
+    const own = unit.filter(f => this.findingKey(f) === key);
+    return own.length && own.every(f => f.rule_id === own[0].rule_id) ? own[0] : null;
+  }
+
+  // What uses the object, and for a device also its entities: each user once, with the objects it uses.
+  fcUsers(key) {
+    const obj = this.findObject(key);
+    if (!obj) return [];
+    const own = obj.object_type === "device" ? this.data.objects.filter(o => o.object_type === "entity" && o.device_id === obj.object_id).map(o => this.objectKey(o)) : [];
+    const mine = new Set([key, ...own]), users = new Map();
+    for (const target of mine) for (const edge of this.edgesTo(target)) {
+      if (mine.has(edge.source) || !USAGE_RELATIONS.includes(edge.relation) || !this.findObject(edge.source)) continue;
+      (users.get(edge.source) || users.set(edge.source, new Set()).get(edge.source)).add(target);
+    }
+    return [...users].map(([source, targets]) => ({ source, targets: [...targets] }));
+  }
+
+  // One row of a list on a card; the whole row opens its object.
+  fcRow(key, icon, tone, name, sub, side = "") {
+    return `<button type="button" class="fcitem" data-object="${this.esc(key)}"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.esc(sub)}</small></span>${side ? `<em>${this.esc(side)}</em>` : "<em></em>"}</button>`;
+  }
+
+  fcRowList(id, rows) {
+    if (rows.length <= FC_ROWS_SHOWN + 1) return `<div class="fcitems">${rows.join("")}</div>`;
+    return `<div class="fcitems">${rows.slice(0, FC_ROWS_SHOWN).join("")}<details class="fcitemsrest" data-fc-rows="${this.esc(id)}"${this.fcRowsOpen === id ? " open" : ""}><summary>${this.t("fcRowsMore", { n: this.formatNumber(rows.length - FC_ROWS_SHOWN) })}</summary>${rows.slice(FC_ROWS_SHOWN).join("")}</details></div>`;
+  }
+
+  // A card of several findings: what is the matter, each finding by name, and what uses the object.
+  fcGroupBlock(unit, key, obj, main) {
+    const id = main ? this.fcPlainId(main) : "";
+    const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
+    const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
+    const rows = ordered.map(f => {
+      const k = this.findingKey(f), o = this.findObject(k), self = k === key, since = Date.parse(f.first_detected_at);
+      const name = self && obj?.object_type === "device" ? this.t("fcGroupSelf") : o?.name || f.object_id;
+      // An outage is said in a word; the exact finding of an entity is one click away.
+      const said = OUTAGE_RULES.includes(f.rule_id) && TEXT.en[f.classification] ? this.t(f.classification) : this.findingTitle(f);
+      const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${said}`;
+      return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
+    });
+    const users = this.fcUsers(key).map(u => {
+      const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
+      const via = u.targets[0] === key || !first ? this.t("fcUsersDevice") : `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}`;
+      return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, `${this.t(o.object_type)} · ${obj?.object_type === "device" || u.targets[0] !== key ? via : this.t("fcUsersVia", { name: obj.name })}`);
+    });
+    const section = (label, side, body) => `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`;
+    return `${plain}${section(this.t("fcGroupHead", { n: this.formatNumber(unit.length) }), this.t("fcGroupNote"), this.fcRowList(`g:${key}`, rows))}${section(this.t("fcUsersHead"), users.length ? this.tCount("fcUsersCount", users.length) : "", users.length ? this.fcRowList(`u:${key}`, users) : `<p class="fcfacts">${this.t("fcUsersNone")}</p>`)}`;
   }
 
   // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.
