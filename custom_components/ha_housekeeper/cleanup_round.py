@@ -86,4 +86,5 @@ def sort_row(
         "verdict": verdict,
         "reasons": chosen.get("reasons", []),
         "first_step": chosen is first_step,
+        "quarantine_days_left": chosen.get("quarantine_days_left"),
     }

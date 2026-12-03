@@ -8417,7 +8417,7 @@ test("stage 2 can skip a suggestion: it waits behind the others and the stage re
 test("a card of the cleanup carries four fixed rows of facts, each with a tab of the object behind it, and 'No information' when it knows nothing", () => {
   const { el } = panel("en");
   const now = Date.now();
-  const f = { key: "k1", rule_id: "config_entry.not_loaded", object_id: "e1", classification: "unavailable", impact: "medium", impact_facts: [], first_detected_at: new Date(now - 2 * 864e5).toISOString(), ignored: false };
+  const f = { key: "k1", rule_id: "config_entry.not_loaded", object_id: "e1", classification: "unavailable", impact: "medium", impact_facts: [{ fact: "many_dependents", n: 3 }], first_detected_at: new Date(now - 2 * 864e5).toISOString(), ignored: false };
   const cause = { id: "c1", kind: "integration_down", finding_key: "k1", object_type: "config_entry", object_id: "e1", total_followers: 12, consumers: { automation: 2 }, state: "setup_error", error: "Connection refused", log: null, impact: "medium" };
   el.data = { ...DATA, findings: [f], causes: [cause], objects: [{ object_type: "config_entry", object_id: "e1", name: "Hub", status: "problem" }] };
   el.detailTabs = () => [["overview"], ["relations"], ["reliability"]];
@@ -9390,4 +9390,18 @@ test("a proposal of the AI waits in the overview until it is confirmed or expire
   assert.equal(el.aiReasonBlock(el.journal[2]), "");
   el.journal = [el.journal[1], el.journal[2]];
   assert.equal(el.aiProposalsTodo(), null, "an expired proposal and a plan of the panel are no proposal");
+});
+
+test("in the mode Observe the cleanup recommends nothing that needs a plan, and stage 4 names what cannot be removed", () => {
+  const { el } = panel("en");
+  const broken = { key: "k1", rule_id: "automation.missing_entity", object_id: "automation.a", classification: "broken_reference", topic: "broken_references", impact: "high", ignored: false };
+  const other = { key: "k2", rule_id: "entity.state_missing", object_id: "sensor.b", topic: "unneeded", impact: "low", ignored: false };
+  el.data = { ...DATA, findings: [broken, other], causes: [], objects: [{ object_type: "automation", object_id: "automation.a", name: "A" }], meta: { ...DATA.meta, protection: "read_only" } };
+  el.haPath = () => "/config/automation/edit/a";
+  assert.equal(el.fcRecCard(broken, "automation:automation.a").act, "editor");
+  assert.equal(el.fcRecRound({ kind: "remove_entity", group: "safe" }).act, "later");
+  el.fc = { state: { log: [] }, stages: { 4: ["k1", "k2"] } };
+  el.round = { rows: [{ finding_key: "k2", name: "B", kind: "remove_entity", group: "blocked", reasons: ["quarantine_too_short"], quarantine_days_left: 9 }], picked: new Set() };
+  const html = el.fcRoundLocked();
+  assert.ok(html.includes("1 finding cannot be removed now") && html.includes("Removal possible in 9 days") && html.includes("1 more finding of this stage"));
 });

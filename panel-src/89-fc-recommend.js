@@ -9,7 +9,7 @@ Object.assign(TEXT.de, {
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
   fcRecFixLong: "Seit {span} aus, die Wirkung ist schon Mittel oder höher.",
   fcRecFixFollows: "{n} Folgen hängen daran; eine Ursache löst sie alle.",
-  fcRecLaterShort: "Wird es schlimmer, kommt es von selbst zurück: seit {span} aus, die nächste Stufe ({level}) beginnt in {next}",
+  fcRecLaterShort: "Seit {span} aus. „Später“ endet nur früher, wenn mehr daran hängt oder die Wirkung steigt. Dass es nur länger dauert, holt es nicht zurück.",
   fcRecLaterOften: "Es fällt immer wieder aus; ein einzelner Ausfall sagt wenig. Für ein wiederkehrendes Muster passt eine Objekt-Notiz (Etappe 2).",
   fcRecTakeText: "Das Muster wiederholt sich ({n} Ausfälle in {days} Tagen); die Objekt-Notiz blendet es aus, bis es sich ändert.",
   fcRecTakeGeneric: "Das Muster wiederholt sich; eine Objekt-Notiz blendet es aus, statt jedes Mal einen Befund zu melden.",
@@ -29,6 +29,11 @@ Object.assign(TEXT.de, {
   fcRecNoteFollows: "{n} Folgen hängen daran. Ist es absichtlich aus, stellt eine Objekt-Notiz den Ausfall samt Folgen still; sonst ersetze oder entferne es.",
   fcRecNoteLong: "Seit {span} aus. Ist es absichtlich aus, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
   fcRecNoteNoSince: "Seit wann es besteht, ist nicht bekannt. Ist es absichtlich aus, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
+  fcRecOffEditor: "Schutzmodus „{mode}“: Housekeeper führt gerade keine Pläne aus. Im Editor kannst du es selbst ändern.",
+  fcRecOffLater: "Schutzmodus „{mode}“: Beheben geht gerade nicht, weil Housekeeper keine Pläne ausführt.",
+  fcRecOffHead: "Gerade nicht ausführbar.", fcRecOffPickAll: "Schutzmodus „{mode}“: Vormerken geht, entfernt wird erst, wenn der Modus Pläne zulässt.",
+  fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
+  fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Ist so gewollt“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
  
 });
@@ -39,7 +44,7 @@ Object.assign(TEXT.en, {
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
   fcRecFixLong: "Down for {span}, the impact is already medium or higher.",
   fcRecFixFollows: "{n} findings hang on it; one cause solves them all.",
-  fcRecLaterShort: "If it gets worse, it comes back by itself: down for {span}, the next level ({level}) starts in {next}",
+  fcRecLaterShort: "Down for {span}. “Later” only ends early when more hangs on it or the impact rises. Lasting longer alone does not bring it back.",
   fcRecLaterOften: "It keeps failing; a single outage says little. For a recurring pattern an object note fits (stage 2).",
   fcRecTakeText: "The pattern repeats ({n} outages in {days} days); the object note hides it until it changes.",
   fcRecTakeGeneric: "The pattern repeats; an object note hides it instead of reporting a finding every time.",
@@ -59,13 +64,36 @@ Object.assign(TEXT.en, {
   fcRecNoteFollows: "{n} findings hang on it. If it is off on purpose, an object note silences the outage with everything that follows; otherwise replace or remove it.",
   fcRecNoteLong: "Down for {span}. If it is off on purpose, an object note fits; otherwise replace or remove it.",
   fcRecNoteNoSince: "It is not known since when this has been the case. If it is off on purpose, an object note fits; otherwise replace or remove it.",
+  fcRecOffEditor: "Protection mode “{mode}”: Housekeeper runs no plans right now. You can change it yourself in the editor.",
+  fcRecOffLater: "Protection mode “{mode}”: fixing is not possible right now, because Housekeeper runs no plans.",
+  fcRecOffHead: "Cannot run right now.", fcRecOffPickAll: "Protection mode “{mode}”: you can add to the plan, but nothing is removed until the mode allows plans.",
+  fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
+  fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Intended” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
  
 });
 
+// The ways of a finding that end in a plan.
+const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation", "delete_automation", "catch_error", "reload"];
+
 class FcRecommendMixin {
+  // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
+  fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
+
+  // The recommendation where "Fix" would need a plan the mode refuses: the editor for a broken reference or a failing
+  // automation, else "Later". Signing in again and starting an app happen in Home Assistant and stay as they are.
+  fcRecAllowed(rec, f, key) {
+    if (rec.act !== "fix" || !this.fcReadOnly() || ["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return rec;
+    const mode = this.modeName(), obj = this.findObject(key);
+    const noEditor = this.fixKey === f.key && this.fixWays && !this.fixWays.some(w => w.way === "open_editor");
+    if ((f.classification === "broken_reference" || f.topic === "failing_automations") && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
+    return { act: "later", head: this.t("fcRecLater"), body: this.t("fcRecOffLater", { mode }) };
+  }
+
   // A card of stage 1 or 3: a finding with its object. Returns { act, head, body }; `act` names the answer that is recommended.
-  fcRecCard(f, key) {
+  fcRecCard(f, key) { return this.fcRecAllowed(this.fcRecByFacts(f, key), f, key); }
+
+  fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
@@ -87,8 +115,7 @@ class FcRecommendMixin {
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
     if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t("fcRecNoteLong", { span: this.spanText(hours) })) : fixable ? fix(t("fcRecFixLong", { span: this.spanText(hours) })) : instead(t("fcRecNoFixLong", { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
-    const next = steps.find(([, at]) => at > hours);
-    return { act: "later", head: t("fcRecLater"), body: next ? t("fcRecLaterShort", { span: this.spanText(hours), level: t(`chip_${next[0]}`), next: this.spanText(next[1] - hours) }) : t("fcRecLaterOften") };
+    return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(hours) }) };
   }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken
@@ -110,13 +137,17 @@ class FcRecommendMixin {
   // One object of stage 4: a duplicate merges, what nothing uses is marked, the rest is looked at first.
   fcRecRound(r) {
     const t = (k, p) => this.t(k, p);
+    if (this.fcReadOnly()) return { act: "later", head: t("fcRecLater"), body: t("fcRecOffLater", { mode: this.modeName() }) };
     if (r.kind === "merge") return { act: "merge", head: t("fcRecMerge"), body: t("fcRecMergeText", { name: r.duplicate_of || "?" }) };
     if (r.group === "safe") return { act: "pick", head: t("fcRecPick"), body: t("fcRecPickSafe") };
     const reason = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`))[0];
     return { act: "later", head: t("fcRecLater"), body: reason ? t("fcRecLaterLook", { reason }) : t("fcRecLaterLookNone") };
   }
 
-  fcRecSafe() { return { act: "pick", head: this.t("fcRecPickAll"), body: this.t("fcRecPickAllText") }; }
+  fcRecSafe() {
+    if (this.fcReadOnly()) return { act: "none", head: this.t("fcRecOffHead"), body: this.t("fcRecOffPickAll", { mode: this.modeName() }) };
+    return { act: "pick", head: this.t("fcRecPickAll"), body: this.t("fcRecPickAllText") };
+  }
 
   fcRecRest(count, days) { return { act: "rest", head: this.t("fcRecRest"), body: this.t("fcRecRestText", { n: this.formatNumber(count), days }) }; }
 
@@ -130,7 +161,12 @@ class FcRecommendMixin {
     const button = it.plan
       ? `<button type="button" class="${cls}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}" data-label="${this.esc(it.label)}"${this.planBusy ? " disabled" : ""}>${opts.queue ? this.t("fcQueueBtn", { label: it.label }) : it.label}</button>`
       : `<button type="button" class="${cls}" ${it.attr}>${it.label}</button>`;
-    return this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec);
+    return this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan));
+  }
+
+  // Adds "cannot run right now" under the sentence of a way that ends in a plan, in the mode that runs none.
+  fcMarkOff(html, needsPlan) {
+    return needsPlan && this.fcReadOnly() ? html.replace("</span></span>", `</span><span class="fcoff">${this.t("fcOffRow")}</span></span>`) : html;
   }
 
   // The ways of "Fix" for one object as entries of the card: what Housekeeper can do for it, and the ways of the finding itself
@@ -141,11 +177,12 @@ class FcRecommendMixin {
     const list = finding && this.fixKey === f.key && this.fixWays ? this.fixWays.filter(w => !FIX_OBJECT_WAYS.includes(w.way) && w.way !== "mark") : [];
     // The same rule as on the page Fix: a possible duplicate with a working twin recommends replacing it; else the recommended way of the finding, else the first plan.
     const twin = finding?.rule_id === "entity.possible_duplicate" ? items.find(it => it.plan?.kind === "replace_references") : null;
-    const recWay = wantRec && !twin ? list.find(w => w.recommended) : null;
-    const recItem = wantRec ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null;
+    const editor = wantRec === "editor";
+    const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin ? list.find(w => w.recommended) : null;
+    const recItem = wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null;
     const entries = [
       ...items.map(it => ({ id: "way", rec: it === recItem, html: this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }) })),
-      ...list.map(w => ({ id: "way", rec: w === recWay, html: this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }) })),
+      ...list.map(w => ({ id: "way", rec: w === recWay, html: this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)) })),
     ];
     return { entries, finding };
   }

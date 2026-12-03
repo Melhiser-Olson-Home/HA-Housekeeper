@@ -102,7 +102,7 @@ class FcQueueMixin {
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, "fcIgnoreHint", false),
     ].filter(Boolean);
-    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && rec?.act === "fix") : { entries: [], finding: null };
+    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.act === "fix")) : { entries: [], finding: null };
     const all = [...(fixable ? ways.entries : []), ...status];
     const recEntry = all.find(e => e.rec) || null, others = all.filter(e => e !== recEntry);
     const form = this.fcOptBlock(f, keys, key, obj);
@@ -112,7 +112,8 @@ class FcQueueMixin {
     const recBox = rec || recEntry ? `<div class="fcrecbox"><small class="fceyebrow">${t("fcRecTag")}</small>${why}${recEntry ? place(recEntry) : ""}</div>` : "";
     const list = others.map(place).join("");
     const rest = `${placed ? "" : form}${check ? this.fcCheckBlock(ways.finding || f, ways.entries.map(e => e.html).join("")) : ""}`;
-    const note = all.concat(ways.entries).some(e => e.html.includes("data-fc-plan=")) ? `<p class="fcfacts">${t("fcQueueNote")}</p>` : "";
+    const plans = all.concat(ways.entries).some(e => e.html.includes("data-fc-plan="));
+    const note = !plans ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
     return `${recBox}<div class="fcother"><small class="fceyebrow">${t(recBox ? "fcOthersHead" : "fcOptionsHead")}</small>${list}</div>${rest}${note}`;
   }
 }

@@ -6986,7 +6986,7 @@
 "fcRecFixNoSince": "Nevie sa, odkedy to tak je; radšej sa na to pozri teraz.",
 "fcRecFixLong": "Nefunguje {span}, dopad je už stredný alebo vyšší.",
 "fcRecFixFollows": "Visia na ňom nálezy ({n}); jedna príčina vyrieši všetky.",
-"fcRecLaterShort": "Ak sa to zhorší, vráti sa samo: nefunguje {span}, ďalšia úroveň ({level}) začne o {next}",
+"fcRecLaterShort": "Nefunguje {span}. „Neskôr“ sa skončí skôr len vtedy, keď od toho závisí viac alebo stúpne dopad. Samotné dlhšie trvanie to nevráti.",
 "fcRecLaterOften": "Stále zlyháva; jeden výpadok toho veľa nehovorí. Pri opakujúcom sa vzorci sa hodí poznámka k objektu (stupeň 2).",
 "fcRecTakeText": "Vzorec sa opakuje (výpadky: {n} za {days} dní); poznámka k objektu ho skrýva, kým sa nezmení.",
 "fcRecTakeGeneric": "Vzorec sa opakuje; poznámka k objektu ho skryje namiesto toho, aby sa zakaždým hlásil nález.",
@@ -7376,5 +7376,35 @@
 "journalAllOrigin": "Všetky pôvody",
 "journalOriginAiOpen": "AI, čaká na teba",
 "journalOriginAi": "Od AI",
-"journalOriginPanel": "Z panela"
+"journalOriginPanel": "Z panela",
+"fcRecOffEditor": "Režim ochrany „{mode}“: Housekeeper teraz nespúšťa žiadne plány. Môžeš to zmeniť sám v editore.",
+"fcRecOffLater": "Režim ochrany „{mode}“: opraviť to teraz nejde, pretože Housekeeper nespúšťa žiadne plány.",
+"fcRecOffHead": "Teraz sa nedá spustiť.",
+"fcRecOffPickAll": "Režim ochrany „{mode}“: do plánu pridávať môžeš, ale nič sa neodstráni, kým režim nedovolí plány.",
+"fcOffRow": "Teraz sa nedá spustiť",
+"fcOffNote": "Režim ochrany „{mode}“: Housekeeper nespúšťa žiadne plány. Pridanie do plánu a náhľad fungujú, spustenie nie.",
+"fcOffWelcome": "Housekeeper teraz nespúšťa žiadne plány (režim ochrany „{mode}“). „Neskôr“, „Zámerné“ a poznámky k objektom fungujú.",
+"fcRoundNothingNow": "Teraz tu nie je nič na odstránenie.",
+"fcLocked": {
+"one": "{n} zistenie sa teraz nedá odstrániť",
+"few": "{n} zistenia sa teraz nedajú odstrániť",
+"many": "{n} zistenia sa teraz nedá odstrániť",
+"other": "{n} zistení sa teraz nedá odstrániť"
+},
+"fcLocked1": "{n} zistenie sa teraz nedá odstrániť",
+"fcLockedWhich": "Ktoré a prečo",
+"fcLockedDays": {
+"one": "Odstránenie možné o {n} deň",
+"few": "Odstránenie možné o {n} dni",
+"many": "Odstránenie možné o {n} dňa",
+"other": "Odstránenie možné o {n} dní"
+},
+"fcLockedDays1": "Odstránenie možné o {n} deň",
+"fcNotShown": {
+"one": "{n} ďalšie zistenie tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“.",
+"few": "{n} ďalšie zistenia tejto etapy nie sú v obchôdzke. Nájdeš ich cez „Zobraziť ako zoznam“.",
+"many": "{n} ďalšieho zistenia tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“.",
+"other": "{n} ďalších zistení tejto etapy nie je v obchôdzke. Nájdeš ich cez „Zobraziť ako zoznam“."
+},
+"fcNotShown1": "{n} ďalšie zistenie tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“."
 }

@@ -180,7 +180,8 @@ class FirstCleanupMixin {
     const stages = [1, 2, 3, 4, 5].map(n => { const c = this.stageCount(n); return `<li class="fcstagetile"><span class="fcicon"><ha-icon icon="${icons[n]}"></ha-icon></span><strong>${this.t("fcStage", { n })} · ${this.t(`fcStage${n}`)}</strong><small>${this.t(`fcStage${n}Hint`)}</small>${c ? `<span class="pill mute">${this.t("fcLeft", { n: this.formatNumber(c) })}</span>` : ""}</li>`; }).join("");
     const cards = this.stageCount(1) + this.stageCount(2) + this.fcUnits(3).length, minutes = Math.max(1, Math.round(cards / 4));
     const time = cards ? `<p class="fctip">${this.t("fcMinutes", { c: this.formatNumber(cards), n: this.formatNumber(minutes) })}</p>` : "";
-    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><p>${this.t("fcIntro")}</p><ol class="fcstagegrid">${stages}</ol>${time}<div class="mbtns"><button type="button" class="btn primary fcbig" data-fc-begin><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcBegin")}</button></div></div></section>`;
+    const off = this.fcReadOnly() ? `${this.notice("warn", this.t("fcOffWelcome", { mode: this.modeName() }))}<p><button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : "";
+    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><p>${this.t("fcIntro")}</p>${off}<ol class="fcstagegrid">${stages}</ol>${time}<div class="mbtns"><button type="button" class="btn primary fcbig" data-fc-begin><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcBegin")}</button></div></div></section>`;
   }
 
   // What was done in the tour, one line per decision. The history is kept on the server with the rest of the tour, so it

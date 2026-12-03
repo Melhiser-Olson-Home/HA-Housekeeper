@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5295e70591"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"87d6781147"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a90a8872a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ea72838aad"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"499b4ef480"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"edd2a1a590"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"84e6774597"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8d2231c02b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c192fe9944"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"35fae9c534"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c8a7db8c84"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6f0d998caf"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6978292607"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"fbcde0c210"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -1937,7 +1937,7 @@ class StylesMixin {
       .clstrips{display:grid;gap:8px;padding:12px 16px}.clstripline{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.clstrip{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--hk-soft)}.clstrip i{display:block;height:100%;min-width:2px}.cl-ok{background:var(--hk-green)}.cl-note{background:var(--hk-amber)}.cl-problem{background:var(--hk-red)}.cl-unknown{background:var(--hk-gray)}.cl-running{background:var(--hk-blue)}.cl-none{background:repeating-linear-gradient(45deg,var(--hk-soft),var(--hk-soft) 4px,var(--hk-border) 4px,var(--hk-border) 8px)}.cllegend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 16px 12px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.cllegend span{display:inline-flex;align-items:center;gap:6px}.cllegend i{display:inline-block;width:14px;height:9px;border-radius:2px}.cldim td{color:var(--hk-muted)}.tablewrap.lt tr.daygroup td{white-space:normal;padding-top:8px;padding-bottom:8px;background:var(--hk-soft);color:var(--hk-muted);font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.clstripline .linkbtn{justify-self:start}.clstep{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.clstep ha-icon{--mdc-icon-size:16px;color:var(--hk-muted)}@media(max-width:600px){.clstripline{grid-template-columns:minmax(0,1fr)}}
       ${this.themeCss()}
 .acttools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.actsearch{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.actday{margin:14px 16px 4px;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(11px*var(--hk-fs,1))}.actlist{list-style:none;margin:0;padding:0 16px}.actrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hk-border)}.acttext{flex:1;min-width:0}.acttext.withicon{display:flex;align-items:center;gap:12px}.acttext.withicon .fcii{flex:none}.acttext.withicon .acttxt{min-width:0;flex:1}.acttext small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.actrow time{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
-.fcinfo{margin:10px 0 14px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);height:140px;box-sizing:border-box;padding:0 12px;overflow:hidden}.fcirow{display:grid;grid-template-columns:24px 92px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;height:34px;margin:0;padding:0;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.fcinfo>:first-child{border-top:0}.fcinfo.hasrec{height:auto;padding-bottom:6px}@media(max-width:600px){.fcirow.fcirec{grid-template-columns:24px minmax(0,1fr);row-gap:2px}.fcirow.fcirec>span:nth-child(3){grid-column:2}.fcirow.fcirec>i{display:none}}.fcirow>span:nth-child(2){color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase}.fcirow>span:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcirow>ha-icon{--mdc-icon-size:16px;color:var(--hk-muted);opacity:.45}.fcii{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%}.fcii ha-icon{--mdc-icon-size:15px}.fcii-blue{background:color-mix(in srgb,var(--hk-blue) 14%,transparent);color:var(--hk-blue-text,var(--hk-blue))}.fcii-amber{background:color-mix(in srgb,var(--hk-amber) 18%,transparent);color:var(--hk-amber)}.fcii-red{background:color-mix(in srgb,var(--hk-red) 14%,transparent);color:var(--hk-red)}.fcii-green{background:color-mix(in srgb,var(--hk-green) 16%,transparent);color:var(--hk-green-text,var(--hk-green))}.fcipill{display:inline-block;padding:1px 10px;border-radius:99px;background:color-mix(in srgb,var(--hk-green) 14%,transparent);color:var(--hk-green-text,var(--hk-green));font-size:calc(12px*var(--hk-fs,1))}button.fcirow{cursor:pointer}button.fcirow:hover,button.fcirow:focus-visible{background:var(--hk-soft)}button.fcirow:hover>ha-icon,button.fcirow:focus-visible>ha-icon{opacity:1}.fcino{color:var(--hk-muted)}.fciok{color:var(--hk-green-text,var(--hk-green))}.fcwhat{height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle{min-height:56px}.fctitle h3,.fctitle .fcid{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle>div:last-child{min-width:0}
+.fcinfo{margin:10px 0 14px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);height:140px;box-sizing:border-box;padding:0 12px;overflow:hidden}.fcirow{display:grid;grid-template-columns:24px 92px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;height:34px;margin:0;padding:0;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.fcinfo>:first-child{border-top:0}.fcinfo.hasrec{height:auto;padding-bottom:6px}@media(max-width:600px){.fcirow.fcirec{grid-template-columns:24px minmax(0,1fr);row-gap:2px}.fcirow.fcirec>span:nth-child(3){grid-column:2}.fcirow.fcirec>i{display:none}}.fcirow>span:nth-child(2){color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase}.fcirow>span:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcirow>ha-icon{--mdc-icon-size:16px;color:var(--hk-muted);opacity:.45}.fcii{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%}.fcii ha-icon{--mdc-icon-size:15px}.fcii-blue{background:color-mix(in srgb,var(--hk-blue) 14%,transparent);color:var(--hk-blue-text,var(--hk-blue))}.fcii-amber{background:color-mix(in srgb,var(--hk-amber) 18%,transparent);color:var(--hk-amber)}.fcii-red{background:color-mix(in srgb,var(--hk-red) 14%,transparent);color:var(--hk-red)}.fcii-green{background:color-mix(in srgb,var(--hk-green) 16%,transparent);color:var(--hk-green-text,var(--hk-green))}.fcoff{display:block;color:color-mix(in srgb,var(--hk-amber) 60%,var(--hk-text));font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.fcipill{display:inline-block;padding:1px 10px;border-radius:99px;background:color-mix(in srgb,var(--hk-green) 14%,transparent);color:var(--hk-green-text,var(--hk-green));font-size:calc(12px*var(--hk-fs,1))}button.fcirow{cursor:pointer}button.fcirow:hover,button.fcirow:focus-visible{background:var(--hk-soft)}button.fcirow:hover>ha-icon,button.fcirow:focus-visible>ha-icon{opacity:1}.fcino{color:var(--hk-muted)}.fciok{color:var(--hk-green-text,var(--hk-green))}.fcwhat{height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle{min-height:56px}.fctitle h3,.fctitle .fcid{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle>div:last-child{min-width:0}
 .fcend .fchd{display:flex;align-items:center;gap:14px}.fcend .fchd h2{margin:0;font-size:calc(22px*var(--hk-fs,1))}.fcend .fchd p{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.fcck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--hk-green) 16%,var(--hk-surface));color:var(--hk-green)}.fcck.nu{background:var(--hk-soft);color:var(--hk-muted)}.fcck ha-icon{--mdc-icon-size:26px}.fcend .fckpis{max-width:none;margin:14px 0 10px;gap:0;border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.fcend .fckpi{border:0;border-left:1px solid var(--hk-border);border-radius:0;padding:10px 14px;align-content:start}.fcend .fckpi:first-child{border-left:0}.fcend .fckpi b{font-size:calc(22px*var(--hk-fs,1));line-height:1.2}.fckpi small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.fcbar{height:6px;border-radius:99px;background:var(--hk-border);margin:10px 0 4px;overflow:hidden}.fcbar i{display:block;height:100%;background:var(--hk-green)}.fcbarnote{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fcend .fcband{margin:12px 0 4px}.fcrows{display:grid;margin-top:12px;border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.fcrow{display:grid;grid-template-columns:24px minmax(0,1.1fr) minmax(0,1.5fr) auto 18px;gap:10px;align-items:center;min-height:42px;width:100%;padding:0 12px;box-sizing:border-box;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fcrow:first-child{border-top:0}.fcrow:hover,.fcrow:focus-visible{background:var(--hk-soft)}.fcrow b{font-weight:500}.fcnum{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--hk-soft);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fcnum.ok{background:color-mix(in srgb,var(--hk-green) 16%,transparent);color:var(--hk-green)}.fcnum ha-icon{--mdc-icon-size:14px}.fcrows .pill.mute{background:var(--hk-soft);color:var(--hk-muted)}.fcrow small{display:block;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.fcrres{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.fcrow ha-icon{--mdc-icon-size:16px;color:var(--hk-muted)}.fcend .mbtns{margin-top:16px;padding:0;border:0;justify-content:flex-start}.fcend .btn{flex:none;min-height:36px;padding:0 16px;font-size:calc(14px*var(--hk-fs,1))}.fcend .fctip{margin:12px 0 0;font-size:calc(13px*var(--hk-fs,1))}.fcend .fctip .link{display:inline;padding:0;font-size:inherit;font-weight:500;text-decoration:underline}@media(max-width:600px){.fcrow{grid-template-columns:24px minmax(0,1fr) auto 18px}.fcrres{display:none}}.trimbtns{display:inline-flex;gap:8px;align-items:center;flex:none}.filterbtn.on{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-size:calc(12px*var(--hk-fs,1));font-weight:700}.filterpop{flex:1 1 100%;order:20;position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-soft)}.filterfield{display:grid;gap:4px;min-width:0}.filterfield span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600}.filterfield select{flex:none;width:100%;min-width:0}.filterfield.on select{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterreset{justify-self:start}.relcell{display:flex;justify-content:flex-end;align-items:center;gap:8px}.ratinglead{margin:0 0 10px}.ratingmore{margin-top:10px}.ratingmore summary{color:var(--hk-blue-text);font-weight:600;cursor:pointer}.ratingmore .rrow{margin-top:8px}.link.namelink{display:block;width:100%;min-width:0;padding:0;text-align:left;font:inherit;color:inherit}.link.namelink .namecell{display:block}.link.namelink:hover strong,.link.namelink:focus-visible strong{color:var(--hk-blue-text);text-decoration:underline}.statdb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline}.statdb .num,.statrows .num{text-align:right;font-variant-numeric:tabular-nums}.statrows{display:grid;gap:4px 16px;align-items:baseline;margin-top:8px}.statrows.loading{opacity:.6}.bhgrid .statdb+.factnote{padding:8px 0 0;border:0}
     </style>`;
   }
@@ -23164,7 +23164,8 @@ class FirstCleanupMixin {
     const stages = [1, 2, 3, 4, 5].map(n => { const c = this.stageCount(n); return `<li class="fcstagetile"><span class="fcicon"><ha-icon icon="${icons[n]}"></ha-icon></span><strong>${this.t("fcStage", { n })} · ${this.t(`fcStage${n}`)}</strong><small>${this.t(`fcStage${n}Hint`)}</small>${c ? `<span class="pill mute">${this.t("fcLeft", { n: this.formatNumber(c) })}</span>` : ""}</li>`; }).join("");
     const cards = this.stageCount(1) + this.stageCount(2) + this.fcUnits(3).length, minutes = Math.max(1, Math.round(cards / 4));
     const time = cards ? `<p class="fctip">${this.t("fcMinutes", { c: this.formatNumber(cards), n: this.formatNumber(minutes) })}</p>` : "";
-    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><p>${this.t("fcIntro")}</p><ol class="fcstagegrid">${stages}</ol>${time}<div class="mbtns"><button type="button" class="btn primary fcbig" data-fc-begin><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcBegin")}</button></div></div></section>`;
+    const off = this.fcReadOnly() ? `${this.notice("warn", this.t("fcOffWelcome", { mode: this.modeName() }))}<p><button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : "";
+    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><p>${this.t("fcIntro")}</p>${off}<ol class="fcstagegrid">${stages}</ol>${time}<div class="mbtns"><button type="button" class="btn primary fcbig" data-fc-begin><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcBegin")}</button></div></div></section>`;
   }
 
   // What was done in the tour, one line per decision. The history is kept on the server with the rest of the tour, so it
@@ -23876,7 +23877,7 @@ Object.assign(TEXT.en, {
 // the answers of every card stand in the same place; a row with nothing to say reads "No information". A row with a
 // detail page behind it opens that tab of the object (the band on top leads back to the cleanup).
 const FC_INFO_LOOK = {
-  duration: ["clock-outline", "blue"], state: ["pulse", "amber"], links: ["link-variant", "blue"], impact: ["eye-off-outline", "green"],
+  duration: ["clock-outline", "blue"], state: ["pulse", "amber"], links: ["link-variant", "blue"], impact: ["eye-off-outline", "blue"],
   type: ["shape-outline", "blue"], assign: ["map-marker-outline", "blue"], rec: ["lightbulb-on-outline", "blue"], pattern: ["chart-timeline-variant", "amber"], often: ["repeat", "red"], mean: ["clock-outline", "blue"], hides: ["eye-off-outline", "green"],
 };
 class FcInfoMixin {
@@ -23906,8 +23907,13 @@ class FcInfoMixin {
       row("duration", "fcInfoDuration", duration, ["history", "reliability", "overview"]),
       row("state", "fcInfoState", state, ["diagnosis", "reliability", "overview"]),
       links || !outage ? row("links", "fcInfoLinks", links || this.t("fcInfoNothing"), ["relations", "used", "members", "overview"], links ? "" : "ok") : row("links", "fcInfoLinks", this.t("fcInfoNothing"), ["relations", "used", "members", "overview"], "ok"),
-      row("impact", "fcInfoImpact", f.impact && f.impact !== "none" ? this.impactLine(f) : "", ["overview"]),
+      row("impact", "fcInfoImpact", this.fcImpactWhy(f), ["overview"]),
     ];
+  }
+
+  // The reasons behind the impact; the level itself is the chip above and is not said twice.
+  fcImpactWhy(f) {
+    return (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
   }
 
   // What the object is and where it belongs, so nobody has to open the detail page to know which one it is.
@@ -23955,7 +23961,7 @@ class FcInfoMixin {
     if (!shown.length) return "";
     const rows = shown.map(r => {
       if (r.rec) return this.fcInfoRowHtml(r);
-      const look = FC_INFO_LOOK[r.id] || FC_INFO_LOOK.duration, pill = !r.empty && (r.id === "impact" || r.id === "hides");
+      const look = FC_INFO_LOOK[r.id] || FC_INFO_LOOK.duration, pill = !r.empty && r.id === "hides";
       const text = `<span class="fcii fcii-${look[1]}"><ha-icon icon="mdi:${look[0]}"></ha-icon></span><span>${this.esc(r.label)}</span><span class="${r.empty ? "fcino" : r.tone ? `fci${r.tone}` : ""}">${pill ? `<span class="fcipill">${this.esc(r.text)}</span>` : this.esc(r.text)}</span>`;
       return r.tab ? `<button type="button" class="fcirow" data-fc-info="${this.esc(`${key}|${r.tab}`)}" title="${this.esc(r.text)}" aria-label="${this.esc(`${r.label}: ${r.text}`)}">${text}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : `<div class="fcirow static">${text}<i></i></div>`;
     }).join("");
@@ -24066,9 +24072,11 @@ class FcRoundMixin {
   // Everything is answered: the marked ones go into one plan.
   fcRoundEnd(picked, prevBtn, listBtn) {
     const rest = this.stageCount(4) - picked.length, blocked = this.round.rows.filter(r => r.group === "blocked").length;
+    const locked = this.fcRoundLocked();
     if (!picked.length) {
       const left = this.round.rows.filter(r => r.group !== "blocked").length;
-      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(left ? "fcCardsLeft" : "fcCardsDone", { n: this.formatNumber(left) })}</div><div class="pad fcmore">${prevBtn}${left ? `<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>` : ""}${listBtn}</div></section>`;
+      const text = left ? this.t("fcCardsLeft", { n: this.formatNumber(left) }) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
+      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad fcmore">${prevBtn}${left ? `<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>` : ""}${listBtn}</div></section>${locked}`;
     }
     const n = this.formatNumber(picked.length), planBusy = this.planBusy ? "disabled" : "";
     const info = [
@@ -24078,7 +24086,28 @@ class FcRoundMixin {
       { label: this.t("fcRoundUndoRow"), text: this.t("fcRoundUndoText") },
     ].map(x => ({ ...x, empty: !x.text, tone: x.tone || "", tab: "" }));
     const act = this.fcActBox([{ items: [{ attr: `data-fc-rplan ${planBusy}`, label: this.t("roundPlan", { n }), icon: "mdi:clipboard-list-outline", hint: this.t("fcRoundPlanHint"), primary: true }] }]);
-    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRoundEndEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t("fcRoundEndTitle", { n })}</h3><small class="fcid">${this.t("fcRoundEndId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><small>${rest > 0 ? this.t("fcRoundRest", { n: this.formatNumber(rest) }) : ""}</small></p>${this.fcInfoHtml(info, "")}${act}<div class="fcmore">${prevBtn}<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>${listBtn}</div></div></section>`;
+    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRoundEndEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t("fcRoundEndTitle", { n })}</h3><small class="fcid">${this.t("fcRoundEndId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><small>${rest > 0 ? this.t("fcRoundRest", { n: this.formatNumber(rest) }) : ""}</small></p>${this.fcInfoHtml(info, "")}${act}<div class="fcmore">${prevBtn}<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>${listBtn}</div></div></section>${locked}`;
+  }
+
+  // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage
+  // that have no row at all (more than the round holds, or a second finding of one object).
+  fcRoundLocked() {
+    const rows = this.round.rows, blocked = rows.filter(r => r.group === "blocked");
+    const shown = new Set(rows.map(r => r.finding_key)), hidden = this.stageOpen(4).filter(f => !shown.has(f.key)).length;
+    if (!blocked.length && !hidden) return "";
+    const why = r => [...(r.reasons || []).filter(x => x !== "config_rewrite").map(x => this.t(`reason_${x}`)), r.quarantine_days_left ? this.tCount("fcLockedDays", r.quarantine_days_left) : ""].filter(Boolean).join(" · ");
+    const items = blocked.map(r => `<li><strong>${this.esc(r.name)}</strong> <small>${this.esc(why(r))}</small></li>`).join("");
+    const keys = this.esc(JSON.stringify(blocked.map(r => r.finding_key)));
+    const list = blocked.length ? `<h3>${this.tCount("fcLocked", blocked.length)}</h3><details class="fcfollows"><summary><span>${this.t("fcLockedWhich")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><ul>${items}</ul></details><div class="fcplanbtns"><button type="button" class="btn" data-fc-rlaterall="${keys}">${this.t("fcLater")} (${this.formatNumber(blocked.length)})</button></div>` : "";
+    const rest = hidden ? `<p class="fcfacts">${this.tCount("fcNotShown", hidden)}</p>` : "";
+    return `<section class="panel fcpanel"><div class="pad">${list}${rest}</div></section>`;
+  }
+
+  async fcRoundLaterAll(keys) {
+    await this.fcDecide(keys, "snooze");
+    const open = new Set(this.stageOpen(4).map(f => f.key));
+    if (this.round?.rows) this.round.rows = this.round.rows.filter(r => !keys.includes(r.finding_key) || open.has(r.finding_key));
+    this.render();
   }
 
   async fcRoundPick(keys, name) {
@@ -24112,6 +24141,7 @@ class FcRoundMixin {
     root.querySelectorAll("[data-fc-rpick]").forEach(el => el.onclick = () => this.fcRoundPick(keysOf(el), el.dataset.name));
     root.querySelectorAll("[data-fc-rkeep]").forEach(el => el.onclick = () => this.fcRoundKeep(el.dataset.fcRkeep, el.dataset.link, el.dataset.name));
     root.querySelectorAll("[data-fc-rlater]").forEach(el => el.onclick = () => this.fcRoundLater(el.dataset.fcRlater));
+    root.querySelector("[data-fc-rlaterall]")?.addEventListener("click", ev => this.onlyOnce("fcRoundLaterAll", () => this.fcRoundLaterAll(JSON.parse(ev.currentTarget.dataset.fcRlaterall))));
     root.querySelector("[data-fc-rsingle]")?.addEventListener("click", () => { this.round.single = true; this.render(); });
     root.querySelectorAll("[data-fc-rmerge]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fcRmerge; this.replNew = el.dataset.into; }));
     root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.round.rows.filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));
@@ -24126,7 +24156,9 @@ Object.assign(TEXT.de, {
   fcRoundHint_remove_entity: "Entfernt den Registry-Eintrag, mit Backup und Vorschau", fcRoundHint_delete_automation: "Löscht die Automation aus der Datei", fcRoundHint_disable_entity: "Deaktiviert, entfernt wird später", fcRoundHint_merge: "Ersetzt sie überall durch die andere Entität",
   fcRoundEntities: "{n} Entitäten", fcRoundAutomations: "{n} Automationen", fcRoundDisable: "{n} zum Deaktivieren",
   fcRoundEndEyebrow: "Abschluss", fcRoundEndTitle: "{n} vorgemerkt", fcRoundEndId: "Sie laufen als ein Plan", fcRoundRest: "{n} weitere Befunde dieser Etappe bleiben offen.", fcRoundPlanRow: "Plan", fcRoundPlanText: "Vorschau, Backup und Bestätigung, erst dann läuft etwas", fcRoundNotRemovable: "Nicht entfernbar", fcRoundBlocked: "{n} Objekte sind jetzt gesperrt", fcRoundNoBlocked: "Nichts gesperrt",
-  fcRoundPlanHint: "Zeigt jede Änderung zur Vorschau.", fcLogPick: "Vorgemerkt", fcSumPick: "{n} vorgemerkt",
+  fcRoundPlanHint: "Zeigt jede Änderung zur Vorschau.",
+  fcRoundNothingNow: "Hier gibt es gerade nichts zu entfernen.", fcLocked1: "{n} Befund lässt sich jetzt nicht entfernen", fcLocked: "{n} Befunde lassen sich jetzt nicht entfernen", fcLockedWhich: "Welche und warum", fcLockedDays1: "Entfernen in {n} Tag möglich", fcLockedDays: "Entfernen in {n} Tagen möglich",
+  fcNotShown1: "{n} weiterer Befund dieser Etappe steht nicht in der Runde. Du findest ihn unter „Als Liste ansehen“.", fcNotShown: "{n} weitere Befunde dieser Etappe stehen nicht in der Runde. Du findest sie unter „Als Liste ansehen“.", fcLogPick: "Vorgemerkt", fcSumPick: "{n} vorgemerkt",
 });
 Object.assign(TEXT.en, {
   fcRoundKeepHint: "The finding stays and counts as checked for {days} days. An entity or device gets the object note “Do not delete”; a note it already has stays.", fcRoundLaterHint: "The finding disappears for {days} days and then comes back.",
@@ -24137,7 +24169,9 @@ Object.assign(TEXT.en, {
   fcRoundHint_remove_entity: "Removes the registry entry, with backup and preview", fcRoundHint_delete_automation: "Deletes the automation from the file", fcRoundHint_disable_entity: "Disables it, removal comes later", fcRoundHint_merge: "Replaces it everywhere by the other entity",
   fcRoundEntities: "{n} entities", fcRoundAutomations: "{n} automations", fcRoundDisable: "{n} to disable",
   fcRoundEndEyebrow: "Wrap-up", fcRoundEndTitle: "{n} marked", fcRoundEndId: "They run as one plan", fcRoundRest: "{n} more findings of this stage stay open.", fcRoundPlanRow: "Plan", fcRoundPlanText: "Preview, backup and confirmation, only then something runs", fcRoundNotRemovable: "Not removable", fcRoundBlocked: "{n} objects are locked now", fcRoundNoBlocked: "Nothing locked",
-  fcRoundPlanHint: "Shows every change as a preview.", fcLogPick: "Marked", fcSumPick: "{n} marked",
+  fcRoundPlanHint: "Shows every change as a preview.",
+  fcRoundNothingNow: "There is nothing to remove here right now.", fcLocked1: "{n} finding cannot be removed now", fcLocked: "{n} findings cannot be removed now", fcLockedWhich: "Which and why", fcLockedDays1: "Removal possible in {n} day", fcLockedDays: "Removal possible in {n} days",
+  fcNotShown1: "{n} more finding of this stage is not in the round. You find it under “View as list”.", fcNotShown: "{n} more findings of this stage are not in the round. You find them under “View as list”.", fcLogPick: "Marked", fcSumPick: "{n} marked",
 });
 
 // FcQueueMixin: the card of stage 1 and 3 as one recommended answer with the others in a list, and the plans of the cards
@@ -24244,7 +24278,7 @@ class FcQueueMixin {
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, "fcIgnoreHint", false),
     ].filter(Boolean);
-    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && rec?.act === "fix") : { entries: [], finding: null };
+    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.act === "fix")) : { entries: [], finding: null };
     const all = [...(fixable ? ways.entries : []), ...status];
     const recEntry = all.find(e => e.rec) || null, others = all.filter(e => e !== recEntry);
     const form = this.fcOptBlock(f, keys, key, obj);
@@ -24254,7 +24288,8 @@ class FcQueueMixin {
     const recBox = rec || recEntry ? `<div class="fcrecbox"><small class="fceyebrow">${t("fcRecTag")}</small>${why}${recEntry ? place(recEntry) : ""}</div>` : "";
     const list = others.map(place).join("");
     const rest = `${placed ? "" : form}${check ? this.fcCheckBlock(ways.finding || f, ways.entries.map(e => e.html).join("")) : ""}`;
-    const note = all.concat(ways.entries).some(e => e.html.includes("data-fc-plan=")) ? `<p class="fcfacts">${t("fcQueueNote")}</p>` : "";
+    const plans = all.concat(ways.entries).some(e => e.html.includes("data-fc-plan="));
+    const note = !plans ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
     return `${recBox}<div class="fcother"><small class="fceyebrow">${t(recBox ? "fcOthersHead" : "fcOptionsHead")}</small>${list}</div>${rest}${note}`;
   }
 }
@@ -24270,7 +24305,7 @@ Object.assign(TEXT.de, {
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
   fcRecFixLong: "Seit {span} aus, die Wirkung ist schon Mittel oder höher.",
   fcRecFixFollows: "{n} Folgen hängen daran; eine Ursache löst sie alle.",
-  fcRecLaterShort: "Wird es schlimmer, kommt es von selbst zurück: seit {span} aus, die nächste Stufe ({level}) beginnt in {next}",
+  fcRecLaterShort: "Seit {span} aus. „Später“ endet nur früher, wenn mehr daran hängt oder die Wirkung steigt. Dass es nur länger dauert, holt es nicht zurück.",
   fcRecLaterOften: "Es fällt immer wieder aus; ein einzelner Ausfall sagt wenig. Für ein wiederkehrendes Muster passt eine Objekt-Notiz (Etappe 2).",
   fcRecTakeText: "Das Muster wiederholt sich ({n} Ausfälle in {days} Tagen); die Objekt-Notiz blendet es aus, bis es sich ändert.",
   fcRecTakeGeneric: "Das Muster wiederholt sich; eine Objekt-Notiz blendet es aus, statt jedes Mal einen Befund zu melden.",
@@ -24290,6 +24325,11 @@ Object.assign(TEXT.de, {
   fcRecNoteFollows: "{n} Folgen hängen daran. Ist es absichtlich aus, stellt eine Objekt-Notiz den Ausfall samt Folgen still; sonst ersetze oder entferne es.",
   fcRecNoteLong: "Seit {span} aus. Ist es absichtlich aus, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
   fcRecNoteNoSince: "Seit wann es besteht, ist nicht bekannt. Ist es absichtlich aus, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
+  fcRecOffEditor: "Schutzmodus „{mode}“: Housekeeper führt gerade keine Pläne aus. Im Editor kannst du es selbst ändern.",
+  fcRecOffLater: "Schutzmodus „{mode}“: Beheben geht gerade nicht, weil Housekeeper keine Pläne ausführt.",
+  fcRecOffHead: "Gerade nicht ausführbar.", fcRecOffPickAll: "Schutzmodus „{mode}“: Vormerken geht, entfernt wird erst, wenn der Modus Pläne zulässt.",
+  fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
+  fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Ist so gewollt“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
  
 });
@@ -24300,7 +24340,7 @@ Object.assign(TEXT.en, {
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
   fcRecFixLong: "Down for {span}, the impact is already medium or higher.",
   fcRecFixFollows: "{n} findings hang on it; one cause solves them all.",
-  fcRecLaterShort: "If it gets worse, it comes back by itself: down for {span}, the next level ({level}) starts in {next}",
+  fcRecLaterShort: "Down for {span}. “Later” only ends early when more hangs on it or the impact rises. Lasting longer alone does not bring it back.",
   fcRecLaterOften: "It keeps failing; a single outage says little. For a recurring pattern an object note fits (stage 2).",
   fcRecTakeText: "The pattern repeats ({n} outages in {days} days); the object note hides it until it changes.",
   fcRecTakeGeneric: "The pattern repeats; an object note hides it instead of reporting a finding every time.",
@@ -24320,13 +24360,36 @@ Object.assign(TEXT.en, {
   fcRecNoteFollows: "{n} findings hang on it. If it is off on purpose, an object note silences the outage with everything that follows; otherwise replace or remove it.",
   fcRecNoteLong: "Down for {span}. If it is off on purpose, an object note fits; otherwise replace or remove it.",
   fcRecNoteNoSince: "It is not known since when this has been the case. If it is off on purpose, an object note fits; otherwise replace or remove it.",
+  fcRecOffEditor: "Protection mode “{mode}”: Housekeeper runs no plans right now. You can change it yourself in the editor.",
+  fcRecOffLater: "Protection mode “{mode}”: fixing is not possible right now, because Housekeeper runs no plans.",
+  fcRecOffHead: "Cannot run right now.", fcRecOffPickAll: "Protection mode “{mode}”: you can add to the plan, but nothing is removed until the mode allows plans.",
+  fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
+  fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Intended” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
  
 });
 
+// The ways of a finding that end in a plan.
+const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation", "delete_automation", "catch_error", "reload"];
+
 class FcRecommendMixin {
+  // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
+  fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
+
+  // The recommendation where "Fix" would need a plan the mode refuses: the editor for a broken reference or a failing
+  // automation, else "Later". Signing in again and starting an app happen in Home Assistant and stay as they are.
+  fcRecAllowed(rec, f, key) {
+    if (rec.act !== "fix" || !this.fcReadOnly() || ["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return rec;
+    const mode = this.modeName(), obj = this.findObject(key);
+    const noEditor = this.fixKey === f.key && this.fixWays && !this.fixWays.some(w => w.way === "open_editor");
+    if ((f.classification === "broken_reference" || f.topic === "failing_automations") && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
+    return { act: "later", head: this.t("fcRecLater"), body: this.t("fcRecOffLater", { mode }) };
+  }
+
   // A card of stage 1 or 3: a finding with its object. Returns { act, head, body }; `act` names the answer that is recommended.
-  fcRecCard(f, key) {
+  fcRecCard(f, key) { return this.fcRecAllowed(this.fcRecByFacts(f, key), f, key); }
+
+  fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
@@ -24348,8 +24411,7 @@ class FcRecommendMixin {
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
     if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t("fcRecNoteLong", { span: this.spanText(hours) })) : fixable ? fix(t("fcRecFixLong", { span: this.spanText(hours) })) : instead(t("fcRecNoFixLong", { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
-    const next = steps.find(([, at]) => at > hours);
-    return { act: "later", head: t("fcRecLater"), body: next ? t("fcRecLaterShort", { span: this.spanText(hours), level: t(`chip_${next[0]}`), next: this.spanText(next[1] - hours) }) : t("fcRecLaterOften") };
+    return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(hours) }) };
   }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken
@@ -24371,13 +24433,17 @@ class FcRecommendMixin {
   // One object of stage 4: a duplicate merges, what nothing uses is marked, the rest is looked at first.
   fcRecRound(r) {
     const t = (k, p) => this.t(k, p);
+    if (this.fcReadOnly()) return { act: "later", head: t("fcRecLater"), body: t("fcRecOffLater", { mode: this.modeName() }) };
     if (r.kind === "merge") return { act: "merge", head: t("fcRecMerge"), body: t("fcRecMergeText", { name: r.duplicate_of || "?" }) };
     if (r.group === "safe") return { act: "pick", head: t("fcRecPick"), body: t("fcRecPickSafe") };
     const reason = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`))[0];
     return { act: "later", head: t("fcRecLater"), body: reason ? t("fcRecLaterLook", { reason }) : t("fcRecLaterLookNone") };
   }
 
-  fcRecSafe() { return { act: "pick", head: this.t("fcRecPickAll"), body: this.t("fcRecPickAllText") }; }
+  fcRecSafe() {
+    if (this.fcReadOnly()) return { act: "none", head: this.t("fcRecOffHead"), body: this.t("fcRecOffPickAll", { mode: this.modeName() }) };
+    return { act: "pick", head: this.t("fcRecPickAll"), body: this.t("fcRecPickAllText") };
+  }
 
   fcRecRest(count, days) { return { act: "rest", head: this.t("fcRecRest"), body: this.t("fcRecRestText", { n: this.formatNumber(count), days }) }; }
 
@@ -24391,7 +24457,12 @@ class FcRecommendMixin {
     const button = it.plan
       ? `<button type="button" class="${cls}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}" data-label="${this.esc(it.label)}"${this.planBusy ? " disabled" : ""}>${opts.queue ? this.t("fcQueueBtn", { label: it.label }) : it.label}</button>`
       : `<button type="button" class="${cls}" ${it.attr}>${it.label}</button>`;
-    return this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec);
+    return this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan));
+  }
+
+  // Adds "cannot run right now" under the sentence of a way that ends in a plan, in the mode that runs none.
+  fcMarkOff(html, needsPlan) {
+    return needsPlan && this.fcReadOnly() ? html.replace("</span></span>", `</span><span class="fcoff">${this.t("fcOffRow")}</span></span>`) : html;
   }
 
   // The ways of "Fix" for one object as entries of the card: what Housekeeper can do for it, and the ways of the finding itself
@@ -24402,11 +24473,12 @@ class FcRecommendMixin {
     const list = finding && this.fixKey === f.key && this.fixWays ? this.fixWays.filter(w => !FIX_OBJECT_WAYS.includes(w.way) && w.way !== "mark") : [];
     // The same rule as on the page Fix: a possible duplicate with a working twin recommends replacing it; else the recommended way of the finding, else the first plan.
     const twin = finding?.rule_id === "entity.possible_duplicate" ? items.find(it => it.plan?.kind === "replace_references") : null;
-    const recWay = wantRec && !twin ? list.find(w => w.recommended) : null;
-    const recItem = wantRec ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null;
+    const editor = wantRec === "editor";
+    const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin ? list.find(w => w.recommended) : null;
+    const recItem = wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null;
     const entries = [
       ...items.map(it => ({ id: "way", rec: it === recItem, html: this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }) })),
-      ...list.map(w => ({ id: "way", rec: w === recWay, html: this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }) })),
+      ...list.map(w => ({ id: "way", rec: w === recWay, html: this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)) })),
     ];
     return { entries, finding };
   }

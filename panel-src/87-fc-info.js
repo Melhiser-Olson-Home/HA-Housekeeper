@@ -2,7 +2,7 @@
 // the answers of every card stand in the same place; a row with nothing to say reads "No information". A row with a
 // detail page behind it opens that tab of the object (the band on top leads back to the cleanup).
 const FC_INFO_LOOK = {
-  duration: ["clock-outline", "blue"], state: ["pulse", "amber"], links: ["link-variant", "blue"], impact: ["eye-off-outline", "green"],
+  duration: ["clock-outline", "blue"], state: ["pulse", "amber"], links: ["link-variant", "blue"], impact: ["eye-off-outline", "blue"],
   type: ["shape-outline", "blue"], assign: ["map-marker-outline", "blue"], rec: ["lightbulb-on-outline", "blue"], pattern: ["chart-timeline-variant", "amber"], often: ["repeat", "red"], mean: ["clock-outline", "blue"], hides: ["eye-off-outline", "green"],
 };
 class FcInfoMixin {
@@ -32,8 +32,13 @@ class FcInfoMixin {
       row("duration", "fcInfoDuration", duration, ["history", "reliability", "overview"]),
       row("state", "fcInfoState", state, ["diagnosis", "reliability", "overview"]),
       links || !outage ? row("links", "fcInfoLinks", links || this.t("fcInfoNothing"), ["relations", "used", "members", "overview"], links ? "" : "ok") : row("links", "fcInfoLinks", this.t("fcInfoNothing"), ["relations", "used", "members", "overview"], "ok"),
-      row("impact", "fcInfoImpact", f.impact && f.impact !== "none" ? this.impactLine(f) : "", ["overview"]),
+      row("impact", "fcInfoImpact", this.fcImpactWhy(f), ["overview"]),
     ];
+  }
+
+  // The reasons behind the impact; the level itself is the chip above and is not said twice.
+  fcImpactWhy(f) {
+    return (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
   }
 
   // What the object is and where it belongs, so nobody has to open the detail page to know which one it is.
@@ -81,7 +86,7 @@ class FcInfoMixin {
     if (!shown.length) return "";
     const rows = shown.map(r => {
       if (r.rec) return this.fcInfoRowHtml(r);
-      const look = FC_INFO_LOOK[r.id] || FC_INFO_LOOK.duration, pill = !r.empty && (r.id === "impact" || r.id === "hides");
+      const look = FC_INFO_LOOK[r.id] || FC_INFO_LOOK.duration, pill = !r.empty && r.id === "hides";
       const text = `<span class="fcii fcii-${look[1]}"><ha-icon icon="mdi:${look[0]}"></ha-icon></span><span>${this.esc(r.label)}</span><span class="${r.empty ? "fcino" : r.tone ? `fci${r.tone}` : ""}">${pill ? `<span class="fcipill">${this.esc(r.text)}</span>` : this.esc(r.text)}</span>`;
       return r.tab ? `<button type="button" class="fcirow" data-fc-info="${this.esc(`${key}|${r.tab}`)}" title="${this.esc(r.text)}" aria-label="${this.esc(`${r.label}: ${r.text}`)}">${text}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : `<div class="fcirow static">${text}<i></i></div>`;
     }).join("");
