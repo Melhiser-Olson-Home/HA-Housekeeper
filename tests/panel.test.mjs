@@ -9473,3 +9473,22 @@ test("every rule of a finding has everyday words for what is the matter and what
   }
 });
 
+test("the cleanup keeps what was decided: no later over an earlier answer, no push into the auto-pause when observing, and a short way with an empty first stage resumes at its end", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const calls = [];
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return {}; } };
+  el.reloadAfterDecision = async () => {}; el.render = () => {};
+  el.fc = { later_days: 90, state: { stage: 3, done: [3], short: true, log: [] }, stages: { 1: [], 3: [], 4: ["k", "m"] } };
+  el.fcWiz = { step: 4, on: true };
+  const f = (key, ignored) => ({ key, rule_id: "entity.state_missing", object_id: `sensor.${key}`, impact: "low", ignored });
+  el.data = { ...DATA, findings: [f("k", true), f("m", false)], objects: [], meta: { ...DATA.meta, protection: "read_only" } };
+  el.fc.state.started_at = "2026-12-03T10:00:00+00:00";
+  assert.equal(el.fcResumeStep(), 6);
+  el.round = { rows: ["k", "m"].map(k => ({ finding_key: k, group: "blocked", name: k })), picked: new Set() };
+  assert.ok(el.fcRoundLocked().includes("1 finding cannot be removed now"));
+  await el.fcRoundLaterAll(["k", "m"]);
+  assert.equal(calls.filter(c => c.type.endsWith("/ignore")).map(c => c.finding_key).join(), "m");
+  const row = el.fcWayRow({ ap: true, attr: 'data-ap-send="e"', label: "Pause", icon: "mdi:pause", hint: "apSendHint" }, "config_entry:e", false, { queue: true });
+  assert.ok(row.includes(" disabled") && row.includes("Cannot run right now"));
+});
+

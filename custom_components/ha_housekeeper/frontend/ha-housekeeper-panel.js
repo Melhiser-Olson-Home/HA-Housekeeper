@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"dd677c2259"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5241580888"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f44b03248f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"604e29a84a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"69b18159b8"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"27e7647e5f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cea4a0af14"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f81fe9b0e3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c9c2464f58"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d6e0477cce"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c1f8a1cee6"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6f1387e5d5"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"da9fef9f37"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0da2467b5a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -11322,7 +11322,7 @@ Object.assign(TEXT.de, {
   ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
   openFindingsQuiet: "davon {n} Info/niedrig", whyOpenLevel: "Befunde dieser Stufe anzeigen",
   sortImpact: "Wirkung", allSeverities: "Alle Wirkungen", chip_none: "Keine", viewsClear: "Keine Ansicht", impact_high: "Hohe Wirkung", impact_medium: "Mittlere Wirkung", impact_low: "Geringe Wirkung", impact_info: "Info", outageFor: "seit {span}", outageNext: "{level} in {span}", unitMin: "Min.", unitHour: "Std.", unitDay: "Tagen", chip_outage: "Ausfall", reasonProblem: "Automation gestört", allObjectTypes: "Alle Objektarten", followersFilter: "Folgen von Ausfällen", filterRemove: "Filter {name} entfernen", filterResetAll: "Alle Filter zurücksetzen", hintsLabel: "Nächste Schritte", hintOften: "{n} Vorschläge für Objekt-Notizen", hintCorr: "{n} Vorfälle nach Updates", hintOftenShort: "{n} Notiz-Vorschläge", hintCorrShort: "{n} Update-Vorfälle", allReasons: "Alle Gründe", chip_high: "Hoch", chip_medium: "Mittel", chip_low: "Niedrig", chip_info: "Info", rowMenu: "Aktionen für diese Zeile", impact_none: "Keine Wirkung",
-  impactFact_outage_age: "Dauer des Ausfalls", impactFact_critical: "kritisch: {why}", impactFact_target_critical: "fehlendes Ziel {id} ist kritisch", impactFact_controls_critical: "steuert {n} kritische Objekte", impactFact_used_by_active: "von {n} aktiven Automationen oder Skripten genutzt", impactFact_on_dashboards: "auf {n} Dashboards", impactFact_many_dependents: "{n} Abhängige", impactFact_blueprint_shared: "{n} weitere nutzen denselben Blueprint", impactFact_runs_active: "läuft aktiv", impactFact_runs_inactive: "ist deaktiviert",
+  impactFact_outage_age: "Dauer des Ausfalls", impactFact_critical: "kritisch: {why}", impactFact_target_critical: "fehlendes Ziel {id} ist kritisch", impactFact_controls_critical: "steuert {n} kritische Objekte", impactFact_used_by_active: "von {n} aktiven Automationen oder Skripten genutzt", impactFact_on_dashboards: "auf {n} Dashboards", impactFact_many_dependents: "{n} Abhängige", impactFact_blueprint_shared: "{n} weitere nutzen denselben Blueprint", impactFact_runs_failing: "Läufe schlagen fehl", impactFact_runs_active: "läuft aktiv", impactFact_runs_inactive: "ist deaktiviert",
   reason_critical_object: "Kritisches Objekt (Schloss, Alarm, Wasser- oder Rauchmelder, Label housekeeper_critical): bitte einzeln bestätigen.",
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
 });
@@ -11331,7 +11331,7 @@ Object.assign(TEXT.en, {
   ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
   openFindingsQuiet: "{n} of them info/low", whyOpenLevel: "Show the findings of this level",
   sortImpact: "Impact", allSeverities: "All impacts", chip_none: "None", viewsClear: "No view", impact_high: "High impact", impact_medium: "Medium impact", impact_low: "Low impact", impact_info: "Info", outageFor: "for {span}", outageNext: "{level} in {span}", unitMin: "min", unitHour: "h", unitDay: "days", chip_outage: "Outage", reasonProblem: "Automation impaired", allObjectTypes: "All object types", followersFilter: "Follow-ups of outages", filterRemove: "Remove filter {name}", filterResetAll: "Reset all filters", hintsLabel: "Next steps", hintOften: "{n} suggestions for object notes", hintCorr: "{n} incidents after updates", hintOftenShort: "{n} note suggestions", hintCorrShort: "{n} update incidents", allReasons: "All reasons", chip_high: "High", chip_medium: "Medium", chip_low: "Low", chip_info: "Info", rowMenu: "Actions for this row", impact_none: "No impact",
-  impactFact_outage_age: "length of the outage", impactFact_critical: "critical: {why}", impactFact_target_critical: "the missing target {id} is critical", impactFact_controls_critical: "controls {n} critical objects", impactFact_used_by_active: "used by {n} active automations or scripts", impactFact_on_dashboards: "on {n} dashboards", impactFact_many_dependents: "{n} dependents", impactFact_blueprint_shared: "{n} others use the same blueprint", impactFact_runs_active: "runs actively", impactFact_runs_inactive: "is disabled",
+  impactFact_outage_age: "length of the outage", impactFact_critical: "critical: {why}", impactFact_target_critical: "the missing target {id} is critical", impactFact_controls_critical: "controls {n} critical objects", impactFact_used_by_active: "used by {n} active automations or scripts", impactFact_on_dashboards: "on {n} dashboards", impactFact_many_dependents: "{n} dependents", impactFact_blueprint_shared: "{n} others use the same blueprint", impactFact_runs_failing: "its runs fail", impactFact_runs_active: "runs actively", impactFact_runs_inactive: "is disabled",
   reason_critical_object: "Critical object (lock, alarm, water or smoke sensor, label housekeeper_critical): confirm it on its own.",
   impactWhy_label: "label", impactWhy_device_label: "label on the device", impactWhy_area_label: "label on the area", impactWhy_kind: "kind of object",
 });
@@ -22987,6 +22987,9 @@ Object.assign(TEXT.en, {
 // suggestions for marks, stage 4 the cleanup round), or as the plain list with a filter. Every answer is kept in a
 // history that can be taken back; the last stage puts the quiet rest off together.
 
+// Findings the server puts off in one step (BULK_LIMIT in first_cleanup.py).
+const FC_BULK_LIMIT = 1000;
+
 class FirstCleanupMixin {
   ensureFirstCleanup() {
     if (this._fcFor === this.data || !this._hass?.callWS) return;
@@ -23077,7 +23080,8 @@ class FirstCleanupMixin {
     const done = state.done || [];
     if (state.finished_at || done.length >= 5) return 6;
     if (state.short) {
-      const open = [1, 3].filter(n => !done.includes(n));
+      // A stage with nothing in it has nothing to be gone back to.
+      const open = [1, 3].filter(n => !done.includes(n) && this.stageCount(n));
       return !open.length ? 6 : open.includes(state.stage) ? state.stage : open[0];
     }
     return done.includes(state.stage) ? [1, 2, 3, 4, 5].find(n => !done.includes(n)) : state.stage;
@@ -23127,8 +23131,10 @@ class FirstCleanupMixin {
     // A tour that runs already keeps its record; only what is gone through changes.
     if (this.fcShort() !== short) await this.firstCleanupSet({ action: "short", short });
     this.openFirstCleanup();
-    if (short && !this.stageCount(1)) this.fcWizGo(3);
-    else this.fcWizGo(1);
+    if (short && !this.stageCount(1)) {
+      await this.firstCleanupSet({ action: "stage", stage: 1, done: true });
+      this.fcWizGo(3);
+    } else this.fcWizGo(1);
   }
 
   // "Go on" after the important ones: the other stages follow, from the suggestions.
@@ -23138,7 +23144,7 @@ class FirstCleanupMixin {
   }
 
   // What does not hurry (stages 4 and 5) goes to "Later" with one click; the note under the page takes it back.
-  fcRestLater() { return this.onlyOnce("fcRestLater", () => this.fcLaterRun(this.fc.later_days || 90, this.fcOpenIn(4, 5), [4, 5])); }
+  fcRestLater() { return this.onlyOnce("fcRestLater", () => this.fcLaterRun(this.fc.later_days || 90, Math.min(FC_BULK_LIMIT, this.fcOpenIn(4, 5)), [4, 5])); }
 
   // "Next" marks the stage done and goes on; with findings left that were not looked at it asks first.
   fcWizNext() {
@@ -23174,12 +23180,14 @@ class FirstCleanupMixin {
 
   // Leaving the wizard for another page (the way back to where it was opened from): the tour stays where it stands.
   fcWizLeave() {
+    if (this.decide?.edit) this.decide = null;
     this.fcWiz = null; this.findingStage = 0;
     this.clearFindingFilters(); this.findingStatus = this.defaultFindingStatus();
   }
 
   // "Pause": the tour is put down where it stands; the chip leads back to it.
   fcWizExit() {
+    if (this.decide?.edit) this.decide = null;
     this.fcWiz = null; this.findingStage = 0;
     this.viewTrail = this.viewTrail.filter(e => e.view !== "findingsNav");
     this.view = "findingsNav"; this.selected = null; this.pages = {};
@@ -23217,14 +23225,18 @@ class FirstCleanupMixin {
   // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
   fcShortEnd() {
     const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
+    // What is marked for a plan has an answer; it only has not run yet.
+    const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
+    const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
+    const waiting = [important - queued ? this.tCount("fcShortLookHint", important - queued) : "", queued ? this.tCount("fcShortQueued", queued) : ""].filter(Boolean).join(" ");
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
     const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
     const buttons = [
-      important ? this.fcBigButton('data-fc-goto="1"', "mdi:alert-circle-outline", this.t("fcShortLook"), this.tCount("fcShortLookHint", important), true) : "",
-      calm ? this.fcBigButton("data-fc-restlater", "mdi:clock-outline", this.t("fcShortLater", { n: n(calm) }), this.t("fcShortLaterHint", { date: until }), !important) : "",
+      important ? this.fcBigButton(`data-fc-goto="${this.stageCount(1) ? 1 : 3}"`, "mdi:alert-circle-outline", this.t("fcShortLook"), waiting, true) : "",
+      calm ? this.fcBigButton("data-fc-restlater", "mdi:clock-outline", this.t("fcShortLater", { n: n(Math.min(FC_BULK_LIMIT, calm)) }), this.t("fcShortLaterHint", { date: until }), !important) : "",
       this.fcBigButton("data-fc-continue", "mdi:arrow-right", this.t("fcShortOn"), this.t("fcShortOnHint")),
     ].join("");
-    return `<section class="panel fcpanel fcend${this.fcAnim("short")}"><div class="pad"><div class="fchd"><span class="fcck ${important ? "nu" : "ok"}"><ha-icon icon="${important ? "mdi:pause" : "mdi:check-bold"}"></ha-icon></span><div><h2>${important ? this.tCount("fcShortOpen", important) : this.t("fcShortDone")}</h2><p>${lines}</p></div></div><div class="fcgos">${buttons}</div><div class="mbtns"><button type="button" class="btn" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button></div></div></section>`;
+    return `<section class="panel fcpanel fcend${this.fcAnim("short")}"><div class="pad"><div class="fchd"><span class="fcck ${important ? "nu" : "ok"}"><ha-icon icon="${important ? "mdi:pause" : "mdi:check-bold"}"></ha-icon></span><div><h2>${important ? this.tCount("fcShortOpen", important) : this.t("fcShortDone")}</h2><p>${lines}</p></div></div><div class="fcgos">${buttons}</div><div class="mbtns"><button type="button" class="btn" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button><button type="button" class="btn quiet" data-fc-reset>${this.t("fcNewRound")}</button></div></div></section>`;
   }
 
   // What was done in the tour, one line per decision. The history is kept on the server with the rest of the tour, so it
@@ -23263,7 +23275,7 @@ class FirstCleanupMixin {
     if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
     this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}` };
     clearTimeout(this._fcToastTimer);
-    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.render(); } }, 12000);
+    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast")?.remove?.(); } }, 12000);
     this._fcToastTimer?.unref?.();
   }
 
@@ -23573,7 +23585,7 @@ class FirstCleanupMixin {
     const info = list[0].ignore_info || {}, kind = { keep: "keep", later: "snooze", hidden: "ignore" }[entry.action];
     const days = info.until ? Math.max(1, Math.round((Date.parse(info.until) - Date.now()) / 864e5)) : 0;
     this.markForm = null; this.fcMarkCtx = null; this.fcToast = null;
-    this.decide = { key: list[0].key, keys: list.map(x => x.key), fc: true, edit: true, kind, days, critical: this.findingCritical(list[0]), reason: info.reason || "", error: "" };
+    this.decide = { key: list[0].key, keys: list.map(x => x.key), fc: true, edit: true, kind, days, critical: list.some(x => this.findingCritical(x)), reason: info.reason || "", error: "" };
     this.render();
   }
 
@@ -23590,7 +23602,7 @@ class FirstCleanupMixin {
     const same = this.decide?.fc && this.decide.key === list[0].key && this.decide.kind === kind;
     this.markForm = null; this.fcMarkCtx = null;
     if (same) { this.decide = null; this.render(); return; }
-    this.decide = { key: list[0].key, keys: list.map(x => x.key), fc: true, kind, days: this.fcStatusDays(kind), critical: this.findingCritical(list[0]), reason: this.fcReason(kind), error: "" };
+    this.decide = { key: list[0].key, keys: list.map(x => x.key), fc: true, kind, days: this.fcStatusDays(kind), critical: list.some(x => this.findingCritical(x)), reason: this.fcReason(kind), error: "" };
     this.render();
   }
 
@@ -23645,7 +23657,7 @@ class FirstCleanupMixin {
   // One click on "Later", "Intended" or "False alarm": saved at once with the usual time and reason; both can be changed
   // from the note afterwards, and the answer taken back.
   async fcDecide(keyOrKeys, kind) {
-    const keys = [].concat(keyOrKeys), key = keys[0], list = keys.map(k => this.data.findings.find(x => x.key === k)).filter(Boolean), f = list[0];
+    const list = [].concat(keyOrKeys).map(k => this.data.findings.find(x => x.key === k)).filter(x => x && !x.ignored), f = list[0], key = f?.key;
     if (!f) return;
     const days = kind === "snooze" ? (this.fc?.later_days || 90) : kind === "keep" ? this.keepDays(list.some(x => this.findingCritical(x))) : 0;
     const reason = kind === "snooze" ? this.t("fcLaterOneReason") : kind === "keep" ? this.t("fcKeepReason") : "";
@@ -23653,8 +23665,8 @@ class FirstCleanupMixin {
     const done = [];
     const record = () => {
       if (!done.length) return;
-      const owner = done.length > 1 ? this.ownerKey(f) : this.findingKey(f);
-      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: done.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: this.findObject(owner)?.name || f.object_id }), days);
+      const owner = done.length > 1 ? this.ownerKey(f) : this.findingKey(f), several = new Set(done.map(x => this.ownerKey(x))).size > 1;
+      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: done.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days);
       if (done.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
     try {
@@ -23686,7 +23698,7 @@ class FirstCleanupMixin {
     const top = `<div class="fctop">${this.fcStepper(n)}${counter}</div><div class="fcbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     if (this.fcWiz.history) return `<div class="stack">${error}${top}${this.fcHistoryPanel()}</div>`;
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
-    if (n === 6) return `<div class="stack">${error}${top}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
+    if (n === 6) return `<div class="stack">${error}${top}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
     const count = this.stageCount(n);
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? (n === 3 && this.fcUnits(3).length ? this.t("fcLeftObj", { o: this.formatNumber(new Set(this.stageOpen(3).map(f => this.ownerKey(f))).size), n: this.formatNumber(count) }) : this.t("fcLeft", { n: this.formatNumber(count) })) : this.t("fcStageClear")}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     const look = this.fcWiz.look;
@@ -23788,7 +23800,7 @@ class FirstCleanupMixin {
 }
 Object.assign(TEXT.de, {
   fcEdit: "Frist oder Grund ändern", fcEditHead: "Frist oder Grund ändern: {what}", fcMarkMore: "Mehr …", fcMarkQuickNote: "Ein Klick setzt die Objekt-Notiz, mit Prüfung in einem Jahr. Sie sperrt auch das Aufräumen dieses Objekts und lässt sich jederzeit entfernen.",
-  fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelImportant: "solltest du ansehen", fcWelImportantHint: "Ausfälle und Fehler mit Wirkung.", fcWelCalm: "eilen nicht", fcWelCalmHint: "Reste und Befunde mit wenig Wirkung, auch in abgeschalteten Automationen.", fcWelFollow: "{n} weitere sind Folgen und hängen an einer der Ursachen.", fcWelFollow1: "1 weiterer ist eine Folge und hängt an einer Ursache.", fcWelSuggest: "Dazu gibt es {n} Vorschläge für Objekt-Notizen.", fcWelSuggest1: "Dazu gibt es 1 Vorschlag für eine Objekt-Notiz.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcAllHint: "In fünf Etappen, mit Pause jederzeit.", fcShowStages: "Die Etappen ansehen", fcShortStep: "Wichtig · {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
+  fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelImportant: "solltest du ansehen", fcWelImportantHint: "Ausfälle und Fehler mit Wirkung.", fcWelCalm: "eilen nicht", fcWelCalmHint: "Reste und Befunde mit wenig Wirkung, auch in abgeschalteten Automationen.", fcWelFollow: "{n} weitere sind Folgen und hängen an einer der Ursachen.", fcWelFollow1: "1 weiterer ist eine Folge und hängt an einer Ursache.", fcWelSuggest: "Dazu gibt es {n} Vorschläge für Objekt-Notizen.", fcWelSuggest1: "Dazu gibt es 1 Vorschlag für eine Objekt-Notiz.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcAllHint: "In fünf Etappen, mit Pause jederzeit.", fcShowStages: "Die Etappen ansehen", fcShortStep: "Wichtig · {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortQueued: "{n} vorgemerkt, noch nicht ausgeführt.", fcShortQueued1: "1 vorgemerkt, noch nicht ausgeführt.", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
   fcAllActivity: "Gesamte Aktivität", fcBandText: "Du bist mitten im Aufräumen, bei Etappe {n}.", fcBandBack: "Zurück zum Aufräumen", fcUndo: "Rückgängig", fcHistory: "Verlauf", fcHistoryHint: "Alles, was du beim Aufräumen entschieden hast, das Neueste zuerst.",
   fcHistoryNone: "Noch nichts entschieden.", fcHistoryCut: "Die {n} ältesten Einträge sind nicht mehr im Verlauf und lassen sich hier nicht mehr rückgängig machen. Die Entscheidungen selbst gelten weiter (Aktivität).", fcHistoryBack: "Zurück zum Aufräumen", fcLogMark: "Objekt-Notiz gesetzt", fcLogSkip: "Übersprungen", fcLogLaterAll: "{n} ruhige Befunde auf „Später“", fcLogSeveral: "{n} Vorschläge",
   fcFollowMore: "… und {n} weitere", 
@@ -23829,7 +23841,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcEdit: "Change time or reason", fcEditHead: "Change time or reason: {what}", fcMarkMore: "More …", fcMarkQuickNote: "One click sets the object note, looked at again in a year. It also locks the cleanup of this object and can be removed at any time.",
-  fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelImportant: "worth a look", fcWelImportantHint: "Outages and faults with an impact.", fcWelCalm: "can wait", fcWelCalmHint: "Leftovers and findings with little impact, also in switched-off automations.", fcWelFollow: "{n} more are follow-ups and hang on one of the causes.", fcWelFollow1: "1 more is a follow-up and hangs on a cause.", fcWelSuggest: "There are also {n} suggestions for object notes.", fcWelSuggest1: "There is also 1 suggestion for an object note.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcAllHint: "In five stages, pause at any time.", fcShowStages: "Show the stages", fcShortStep: "Important · {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
+  fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelImportant: "worth a look", fcWelImportantHint: "Outages and faults with an impact.", fcWelCalm: "can wait", fcWelCalmHint: "Leftovers and findings with little impact, also in switched-off automations.", fcWelFollow: "{n} more are follow-ups and hang on one of the causes.", fcWelFollow1: "1 more is a follow-up and hangs on a cause.", fcWelSuggest: "There are also {n} suggestions for object notes.", fcWelSuggest1: "There is also 1 suggestion for an object note.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcAllHint: "In five stages, pause at any time.", fcShowStages: "Show the stages", fcShortStep: "Important · {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortQueued: "{n} in the plan, not run yet.", fcShortQueued1: "1 in the plan, not run yet.", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
   fcAllActivity: "All activity", fcBandText: "You are in the middle of the cleanup, at stage {n}.", fcBandBack: "Back to the cleanup", fcUndo: "Undo", fcHistory: "History", fcHistoryHint: "All you decided in the cleanup, the newest first.",
   fcHistoryNone: "Nothing decided yet.", fcHistoryCut: "The {n} oldest entries are no longer in the history and cannot be undone here. The decisions themselves still hold (Activity).", fcHistoryBack: "Back to the cleanup", fcLogMark: "Object note set", fcLogSkip: "Skipped", fcLogLaterAll: "{n} quiet findings on “Later”", fcLogSeveral: "{n} suggestions",
   fcFollowMore: "… and {n} more", 
@@ -24337,7 +24349,7 @@ class FcRoundMixin {
   // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage
   // that have no row at all (more than the round holds, or a second finding of one object).
   fcRoundLocked() {
-    const rows = this.round.rows, blocked = rows.filter(r => r.group === "blocked");
+    const rows = this.round.rows, open = new Set(this.stageOpen(4).map(f => f.key)), blocked = rows.filter(r => r.group === "blocked" && open.has(r.finding_key));
     const shown = new Set(rows.map(r => r.finding_key)), hidden = this.stageOpen(4).filter(f => !shown.has(f.key)).length;
     if (!blocked.length && !hidden) return "";
     const why = r => [...(r.reasons || []).filter(x => x !== "config_rewrite").map(x => this.t(`reason_${x}`)), r.quarantine_days_left ? this.tCount("fcLockedDays", r.quarantine_days_left) : ""].filter(Boolean).join(" · ");
@@ -24712,8 +24724,8 @@ class FcRecommendMixin {
     const cls = rec ? "btn primary" : "btn";
     const button = it.plan
       ? `<button type="button" class="${cls}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}" data-label="${this.esc(it.label)}"${this.planBusy ? " disabled" : ""}>${opts.queue ? this.t("fcQueueBtn", { label: it.label }) : it.label}</button>`
-      : `<button type="button" class="${cls}" ${it.attr}>${it.label}</button>`;
-    const row = this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan));
+      : `<button type="button" class="${cls}" ${it.attr}${it.ap && opts.queue && this.fcReadOnly() ? " disabled" : ""}>${it.label}</button>`;
+    const row = this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan || (it.ap && opts.queue)));
     return opts.queue && !it.plan && !it.ap ? this.fcAddLine(row, "fcleaves", "fcLeaves") : row;
   }
 

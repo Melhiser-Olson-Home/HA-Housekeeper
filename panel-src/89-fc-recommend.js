@@ -162,8 +162,8 @@ class FcRecommendMixin {
     const cls = rec ? "btn primary" : "btn";
     const button = it.plan
       ? `<button type="button" class="${cls}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}" data-label="${this.esc(it.label)}"${this.planBusy ? " disabled" : ""}>${opts.queue ? this.t("fcQueueBtn", { label: it.label }) : it.label}</button>`
-      : `<button type="button" class="${cls}" ${it.attr}>${it.label}</button>`;
-    const row = this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan));
+      : `<button type="button" class="${cls}" ${it.attr}${it.ap && opts.queue && this.fcReadOnly() ? " disabled" : ""}>${it.label}</button>`;
+    const row = this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan || (it.ap && opts.queue)));
     return opts.queue && !it.plan && !it.ap ? this.fcAddLine(row, "fcleaves", "fcLeaves") : row;
   }
 

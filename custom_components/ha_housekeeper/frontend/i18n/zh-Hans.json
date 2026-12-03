@@ -6956,5 +6956,8 @@
 "plain_missing_is": "某处指向了已不存在的内容。",
 "plain_missing_may": "正在查找 {target}。通常是它被删除、替换或改名。",
 "plain_dead_is": "自动化或脚本的某一部分永远不会生效。",
-"plain_dead_may": "某个条件自相矛盾，或它之前的内容总是中断。"
+"plain_dead_may": "某个条件自相矛盾，或它之前的内容总是中断。",
+"impactFact_runs_failing": "运行失败",
+"fcShortQueued": "{n} 项已加入计划，尚未执行。",
+"fcShortQueued1": "1 项已加入计划，尚未执行。"
 }

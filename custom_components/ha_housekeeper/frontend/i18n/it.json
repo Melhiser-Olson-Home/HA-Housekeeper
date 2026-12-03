@@ -6956,5 +6956,8 @@
 "plain_missing_is": "Qualcosa punta a una cosa che non esiste più.",
 "plain_missing_may": "Si cerca {target}. Di solito è stata rimossa, sostituita o rinominata.",
 "plain_dead_is": "Una parte di un'automazione o di uno script non può mai agire.",
-"plain_dead_may": "Una condizione si contraddice, o qualcosa prima interrompe sempre."
+"plain_dead_may": "Una condizione si contraddice, o qualcosa prima interrompe sempre.",
+"impactFact_runs_failing": "le esecuzioni falliscono",
+"fcShortQueued": "{n} nel piano, non ancora eseguiti.",
+"fcShortQueued1": "1 nel piano, non ancora eseguito."
 }

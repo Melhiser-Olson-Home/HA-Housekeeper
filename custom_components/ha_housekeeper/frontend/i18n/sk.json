@@ -7536,5 +7536,8 @@
 "plain_missing_is": "Niečo ukazuje na niečo, čo už neexistuje.",
 "plain_missing_may": "Hľadá sa {target}. Zvyčajne to odstránili, vymenili alebo premenovali.",
 "plain_dead_is": "Časť automatizácie alebo skriptu sa nikdy neuplatní.",
-"plain_dead_may": "Podmienka si protirečí, alebo niečo pred ňou vždy zastaví."
+"plain_dead_may": "Podmienka si protirečí, alebo niečo pred ňou vždy zastaví.",
+"impactFact_runs_failing": "behy zlyhávajú",
+"fcShortQueued": "{n} v pláne, ešte nespustené.",
+"fcShortQueued1": "1 v pláne, ešte nespustené."
 }

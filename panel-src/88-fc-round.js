@@ -102,7 +102,7 @@ class FcRoundMixin {
   // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage
   // that have no row at all (more than the round holds, or a second finding of one object).
   fcRoundLocked() {
-    const rows = this.round.rows, blocked = rows.filter(r => r.group === "blocked");
+    const rows = this.round.rows, open = new Set(this.stageOpen(4).map(f => f.key)), blocked = rows.filter(r => r.group === "blocked" && open.has(r.finding_key));
     const shown = new Set(rows.map(r => r.finding_key)), hidden = this.stageOpen(4).filter(f => !shown.has(f.key)).length;
     if (!blocked.length && !hidden) return "";
     const why = r => [...(r.reasons || []).filter(x => x !== "config_rewrite").map(x => this.t(`reason_${x}`)), r.quarantine_days_left ? this.tCount("fcLockedDays", r.quarantine_days_left) : ""].filter(Boolean).join(" · ");
