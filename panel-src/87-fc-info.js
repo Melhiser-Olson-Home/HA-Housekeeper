@@ -140,8 +140,8 @@ Object.assign(TEXT.en, {
 // Every rule in everyday words: what is the matter, and what may be behind it. A test asks for both for each rule.
 Object.assign(TEXT.de, {
   fcDetailsHead: "Details",
-  plain_config_entry_not_loaded_is: "Ein Dienst, den Home Assistant einbindet, startet nicht.",
-  plain_config_entry_not_loaded_may: "Oft ist das Gerät oder der Anbieter nicht erreichbar, oder nach einem Update passt etwas nicht.",
+  plain_config_entry_not_loaded_is: "Die Integration lässt sich nicht einrichten.",
+  plain_config_entry_not_loaded_may: "Meist ist das Gerät oder der Anbieter nicht erreichbar, oder nach einem Update passt etwas nicht mehr.",
   plain_config_entry_reauth_is: "Ein Dienst möchte, dass du dich neu anmeldest.",
   plain_config_entry_reauth_may: "Das Passwort oder die Freigabe ist abgelaufen oder wurde beim Anbieter geändert.",
   plain_device_down_is: "Ein Gerät antwortet nicht.",
@@ -190,8 +190,8 @@ Object.assign(TEXT.de, {
 // Every rule in everyday words: what is the matter, and what may be behind it. A test asks for both for each rule.
 Object.assign(TEXT.en, {
   fcDetailsHead: "Details",
-  plain_config_entry_not_loaded_is: "A service that Home Assistant uses does not start.",
-  plain_config_entry_not_loaded_may: "Often the device or provider cannot be reached, or something no longer fits after an update.",
+  plain_config_entry_not_loaded_is: "The integration cannot be set up.",
+  plain_config_entry_not_loaded_may: "Usually the device or provider cannot be reached, or something no longer fits after an update.",
   plain_config_entry_reauth_is: "A service wants you to sign in again.",
   plain_config_entry_reauth_may: "The password or permission has expired or was changed at the provider.",
   plain_device_down_is: "A device does not answer.",

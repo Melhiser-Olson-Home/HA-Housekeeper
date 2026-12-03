@@ -7491,7 +7491,7 @@
 "fcNewTabHint": "Otvorí Home Assistant na novej karte.",
 "fcMoreWays": "Ďalšie možnosti ({n})",
 "fcDetailsHead": "Podrobnosti",
-"plain_config_entry_not_loaded_is": "Služba, ktorú Home Assistant používa, sa nespustí.",
+"plain_config_entry_not_loaded_is": "Integráciu sa nedarí nastaviť.",
 "plain_config_entry_not_loaded_may": "Často je zariadenie alebo poskytovateľ nedostupný, alebo po aktualizácii niečo nesedí.",
 "plain_config_entry_reauth_is": "Služba chce, aby si sa znova prihlásil.",
 "plain_config_entry_reauth_may": "Heslo alebo povolenie vypršalo alebo sa u poskytovateľa zmenilo.",
@@ -7539,5 +7539,6 @@
 "plain_dead_may": "Podmienka si protirečí, alebo niečo pred ňou vždy zastaví.",
 "impactFact_runs_failing": "behy zlyhávajú",
 "fcShortQueued": "{n} v pláne, ešte nespustené.",
-"fcShortQueued1": "1 v pláne, ešte nespustené."
+"fcShortQueued1": "1 v pláne, ešte nespustené.",
+"fcAsk": "Čo sa má stať?"
 }

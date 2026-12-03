@@ -6911,7 +6911,7 @@
 "fcNewTabHint": "Ouvre Home Assistant dans un nouvel onglet.",
 "fcMoreWays": "Autres possibilités ({n})",
 "fcDetailsHead": "Détails",
-"plain_config_entry_not_loaded_is": "Un service utilisé par Home Assistant ne démarre pas.",
+"plain_config_entry_not_loaded_is": "L’intégration ne parvient pas à se configurer.",
 "plain_config_entry_not_loaded_may": "Souvent l’appareil ou le fournisseur est injoignable, ou quelque chose ne convient plus après une mise à jour.",
 "plain_config_entry_reauth_is": "Un service te demande de te reconnecter.",
 "plain_config_entry_reauth_may": "Le mot de passe ou l’autorisation a expiré ou a été changé chez le fournisseur.",
@@ -6959,5 +6959,6 @@
 "plain_dead_may": "Une condition se contredit, ou quelque chose avant arrête toujours.",
 "impactFact_runs_failing": "les exécutions échouent",
 "fcShortQueued": "{n} ajoutés au plan, pas encore exécutés.",
-"fcShortQueued1": "1 ajouté au plan, pas encore exécuté."
+"fcShortQueued1": "1 ajouté au plan, pas encore exécuté.",
+"fcAsk": "Que doit-il se passer ?"
 }

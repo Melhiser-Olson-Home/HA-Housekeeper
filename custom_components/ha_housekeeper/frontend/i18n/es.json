@@ -6911,7 +6911,7 @@
 "fcNewTabHint": "Abre Home Assistant en una pestaña nueva.",
 "fcMoreWays": "Más opciones ({n})",
 "fcDetailsHead": "Detalles",
-"plain_config_entry_not_loaded_is": "Un servicio que usa Home Assistant no arranca.",
+"plain_config_entry_not_loaded_is": "La integración no se puede configurar.",
 "plain_config_entry_not_loaded_may": "A menudo no se llega al aparato o al proveedor, o algo ya no encaja tras una actualización.",
 "plain_config_entry_reauth_is": "Un servicio quiere que vuelvas a iniciar sesión.",
 "plain_config_entry_reauth_may": "La contraseña o el permiso ha caducado o se cambió en el proveedor.",
@@ -6959,5 +6959,6 @@
 "plain_dead_may": "Una condición se contradice, o algo anterior siempre corta.",
 "impactFact_runs_failing": "las ejecuciones fallan",
 "fcShortQueued": "{n} en el plan, aún sin ejecutar.",
-"fcShortQueued1": "1 en el plan, aún sin ejecutar."
+"fcShortQueued1": "1 en el plan, aún sin ejecutar.",
+"fcAsk": "¿Qué debe pasar?"
 }

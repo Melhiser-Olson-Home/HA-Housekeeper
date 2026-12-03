@@ -8236,7 +8236,7 @@
 "fcNewTabHint": "Открывает Home Assistant в новой вкладке.",
 "fcMoreWays": "Другие варианты ({n})",
 "fcDetailsHead": "Подробности",
-"plain_config_entry_not_loaded_is": "Служба, которой пользуется Home Assistant, не запускается.",
+"plain_config_entry_not_loaded_is": "Интеграцию не удаётся настроить.",
 "plain_config_entry_not_loaded_may": "Часто устройство или поставщик недоступны, или после обновления что-то перестало подходить.",
 "plain_config_entry_reauth_is": "Служба просит войти заново.",
 "plain_config_entry_reauth_may": "Пароль или разрешение истекли или изменены у поставщика.",
@@ -8284,5 +8284,6 @@
 "plain_dead_may": "Условие противоречит себе, или что-то перед ним всегда прерывает.",
 "impactFact_runs_failing": "запуски завершаются ошибкой",
 "fcShortQueued": "{n} в плане, ещё не выполнено.",
-"fcShortQueued1": "1 в плане, ещё не выполнено."
+"fcShortQueued1": "1 в плане, ещё не выполнено.",
+"fcAsk": "Что должно произойти?"
 }

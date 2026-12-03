@@ -8114,7 +8114,7 @@ test("a row of the cleanup card with nothing to say is not shown, the recommenda
   assert.equal(el.fcInfoHtml([{ id: "state", label: "State", text: "No information", empty: true }], "entity:x"), "");
 });
 
-test("the cleanup round and the suggestions of stage 2 use the same buttons, with one line for the recommended one", () => {
+test("the cleanup round and the suggestions of stage 2 use the same tiles, each with its sentence inside", () => {
   const { el } = panel("en");
   el.render = () => {};
   const row = key => ({ finding_key: key, object_type: "entity", object_id: `sensor.${key}`, name: key, kind: "remove_entity", group: "safe", reasons: [] });
@@ -8123,7 +8123,7 @@ test("the cleanup round and the suggestions of stage 2 use the same buttons, wit
   const end = el.fcRoundEnd([row("a")], "", "");
   assert.ok(end.includes("fcactions") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
   const collect = el.fcRoundCollect([row("a"), row("b")], [row("a")], "", "");
-  assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes('class="fccap"'));
+  assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes('class="fcbtn fcgo rec"') && collect.includes("<small>"));
   assert.equal(el.t("fcTake"), "Set object note");
 });
 
@@ -8580,7 +8580,7 @@ test("a cleanup card has one recommended answer in its box and the others in one
   el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: [], 3: ["k1"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
   const html = el.fcCards(3);
-  assert.ok(html.includes("fcrecbox") && html.includes("Other options") && html.indexOf("fcrecbox") < html.indexOf("Other options"));
+  assert.ok(html.includes("fcrecbox") && html.includes("What should happen?") && html.indexOf("What should happen?") < html.indexOf("fcrecbox") && html.includes("fctag"));
   assert.ok((html.match(/class="btn primary"/g) || []).length === 1 && html.includes('data-fc-opt="snooze"') && !html.includes("data-fc-fix"), "one filled button, no tile Fix");
   el.data = { ...el.data, findings: [f("k1"), f("k2")] };
   el.fc.stages[3] = ["k1", "k2"];
@@ -9342,10 +9342,10 @@ test("the head of a group picks only its own findings, and a Fix page does not t
   assert.equal(el.findSel.size, 0, "going from one Fix page to another starts without picks");
 });
 
-test("the caption of the action box follows the recommended button even when a group before it is empty", () => {
+test("an action tile carries its own sentence, also when a group before it is empty", () => {
   const { el } = panel("en");
   const html = el.fcActBox([{ label: "fcGroupFinding", items: [] }, { label: "fcGroupObject", items: [{ attr: "data-a", label: "A", icon: "mdi:check", hint: "says A", rec: true }] }]);
-  assert.ok(html.includes("fccap") && html.includes("says A") && !html.includes("aria-live"), "the line is drawn, and it is not a live region");
+  assert.ok(html.includes("<small>says A</small>") && html.includes("fctag") && !html.includes("aria-live"));
 });
 
 test("for an entity that is down the card recommends the object note when the outage is old, like the page Fix; a young one waits", () => {
@@ -9490,5 +9490,16 @@ test("the cleanup keeps what was decided: no later over an earlier answer, no pu
   assert.equal(calls.filter(c => c.type.endsWith("/ignore")).map(c => c.finding_key).join(), "m");
   const row = el.fcWayRow({ ap: true, attr: 'data-ap-send="e"', label: "Pause", icon: "mdi:pause", hint: "apSendHint" }, "config_entry:e", false, { queue: true });
   assert.ok(row.includes(" disabled") && row.includes("Cannot run right now"));
+});
+
+test("the recommended answer is always a way with a button: where the integration only waits, the auto-pause stands in the tile", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "config_entry.not_loaded", object_id: "e1", classification: "unavailable", topic: "down", impact: "high", ignored: false };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "config_entry", object_id: "e1", name: "Remote" }] };
+  el.autoPause = { pausable: [{ entry_id: "e1" }] };
+  el.fixKey = "k"; el.fixWays = [{ way: "wait", kind: "info", recommended: true }]; el.ensureAutoPause = () => {};
+  const html = el.fcOptions({ f, keys: ["k"], key: "config_entry:e1", obj: el.findObject("config_entry:e1"), many: false, rec: { act: "fix", way: "pause", head: "Auto-pause.", body: "why" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
+  const box = html.slice(html.indexOf("fcrecbox"), html.indexOf('class="fcother'));
+  assert.ok(box.includes('data-ap-send="e1"') && box.includes("fctag") && box.includes("why"));
 });
 

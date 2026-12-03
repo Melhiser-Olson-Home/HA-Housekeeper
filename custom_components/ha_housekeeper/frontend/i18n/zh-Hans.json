@@ -6911,7 +6911,7 @@
 "fcNewTabHint": "在新标签页中打开 Home Assistant。",
 "fcMoreWays": "更多选项（{n}）",
 "fcDetailsHead": "详情",
-"plain_config_entry_not_loaded_is": "Home Assistant 使用的某个服务无法启动。",
+"plain_config_entry_not_loaded_is": "该集成无法完成设置。",
 "plain_config_entry_not_loaded_may": "常见原因是设备或服务商无法访问，或更新后有些内容不再匹配。",
 "plain_config_entry_reauth_is": "某个服务要求你重新登录。",
 "plain_config_entry_reauth_may": "密码或授权已过期，或在服务商处被更改。",
@@ -6959,5 +6959,6 @@
 "plain_dead_may": "某个条件自相矛盾，或它之前的内容总是中断。",
 "impactFact_runs_failing": "运行失败",
 "fcShortQueued": "{n} 项已加入计划，尚未执行。",
-"fcShortQueued1": "1 项已加入计划，尚未执行。"
+"fcShortQueued1": "1 项已加入计划，尚未执行。",
+"fcAsk": "接下来怎么处理？"
 }

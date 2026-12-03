@@ -6911,7 +6911,7 @@
 "fcNewTabHint": "Abre o Home Assistant num novo separador.",
 "fcMoreWays": "Mais opções ({n})",
 "fcDetailsHead": "Detalhes",
-"plain_config_entry_not_loaded_is": "Um serviço usado pelo Home Assistant não arranca.",
+"plain_config_entry_not_loaded_is": "Não é possível configurar a integração.",
 "plain_config_entry_not_loaded_may": "Muitas vezes não se chega ao aparelho ou fornecedor, ou algo deixou de encaixar após uma atualização.",
 "plain_config_entry_reauth_is": "Um serviço quer que inicies sessão de novo.",
 "plain_config_entry_reauth_may": "A palavra-passe ou a autorização expirou ou foi mudada no fornecedor.",
@@ -6959,5 +6959,6 @@
 "plain_dead_may": "Uma condição contradiz-se, ou algo antes interrompe sempre.",
 "impactFact_runs_failing": "as execuções falham",
 "fcShortQueued": "{n} no plano, ainda por executar.",
-"fcShortQueued1": "1 no plano, ainda por executar."
+"fcShortQueued1": "1 no plano, ainda por executar.",
+"fcAsk": "O que deve acontecer?"
 }
