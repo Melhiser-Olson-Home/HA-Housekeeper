@@ -6724,12 +6724,12 @@
 "fcGroupObject": "Pre objekt",
 "fcCardOf": "{n} z {total}",
 "fcKeep": "Zámerné",
-"fcKeepHint": "Nález sa už nezobrazuje. Stručne povieš, prečo a na ako dlho.",
+"fcKeepHint": "Jedno kliknutie: zistenie sa už nezobrazí a neskôr ti ho znova predloží. Dôvod a lehotu môžeš potom zmeniť.",
 "fcLater": "Neskôr",
-"fcLaterHint": "Nález zmizne do času, ktorý zvolíš, a potom sa vráti.",
+"fcLaterHint": "Jedno kliknutie: zistenie na čas zmizne a potom sa vráti. Lehotu môžeš potom zmeniť.",
 "fcKeepReason": "Potvrdené ako zámerné pri upratovaní",
 "fcOptSave": "Použiť a pokračovať",
-"fcIgnoreHint": "Pravidlo je tu nesprávne. Nález sa skryje.",
+"fcIgnoreHint": "Jedno kliknutie: pravidlo sa tu mýli, zistenie sa skryje.",
 "fcMarkHint": "Zaznamená, prečo je objekt taký, aký je, aj s časovým oknom. Pokrýva aj budúce výpadky.",
 "fcLogHidden": "Falošný poplach",
 "fcSumHidden": "Ako falošný poplach: {n}",
@@ -7406,5 +7406,9 @@
 "many": "{n} ďalšieho zistenia tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“.",
 "other": "{n} ďalších zistení tejto etapy nie je v obchôdzke. Nájdeš ich cez „Zobraziť ako zoznam“."
 },
-"fcNotShown1": "{n} ďalšie zistenie tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“."
+"fcNotShown1": "{n} ďalšie zistenie tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“.",
+"fcEdit": "Zmeniť lehotu alebo dôvod",
+"fcEditHead": "Zmeniť lehotu alebo dôvod: {what}",
+"fcMarkMore": "Viac …",
+"fcMarkQuickNote": "Jedno kliknutie nastaví poznámku k objektu s kontrolou o rok. Zároveň zablokuje upratovanie tohto objektu a môžeš ju kedykoľvek odstrániť."
 }

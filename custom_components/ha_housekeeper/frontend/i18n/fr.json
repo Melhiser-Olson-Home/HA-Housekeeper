@@ -6244,12 +6244,12 @@
 "fcGroupObject": "Pour l’objet",
 "fcCardOf": "{n} sur {total}",
 "fcKeep": "Voulu",
-"fcKeepHint": "Le constat n’est plus affiché. Tu dis brièvement pourquoi et pour combien de temps.",
+"fcKeepHint": "Un clic : le constat n’est plus affiché et te sera représenté plus tard. Tu peux changer ensuite le motif et la durée.",
 "fcLater": "Plus tard",
-"fcLaterHint": "Le constat disparaît jusqu’à l’heure choisie, puis revient.",
+"fcLaterHint": "Un clic : le constat disparaît un moment puis revient. Tu peux changer ensuite la durée.",
 "fcKeepReason": "Confirmé comme voulu dans le nettoyage",
 "fcOptSave": "Appliquer et continuer",
-"fcIgnoreHint": "La règle se trompe ici. Le constat est masqué.",
+"fcIgnoreHint": "Un clic : la règle se trompe ici, le constat est masqué.",
 "fcMarkHint": "Enregistre pourquoi l’objet est ainsi, aussi sur une période donnée. Couvre aussi les pannes futures.",
 "fcLogHidden": "Fausse alerte",
 "fcSumHidden": "{n} en fausse alerte",
@@ -6871,5 +6871,9 @@
 "fcLockedDays": "Suppression possible dans {n} jours",
 "fcLockedDays1": "Suppression possible dans {n} jour",
 "fcNotShown": "{n} autres constats de cette étape ne sont pas dans la tournée. Tu les trouves sous « Voir en liste ».",
-"fcNotShown1": "{n} autre constat de cette étape n’est pas dans la tournée. Tu le trouves sous « Voir en liste »."
+"fcNotShown1": "{n} autre constat de cette étape n’est pas dans la tournée. Tu le trouves sous « Voir en liste ».",
+"fcEdit": "Changer la durée ou le motif",
+"fcEditHead": "Changer la durée ou le motif : {what}",
+"fcMarkMore": "Plus …",
+"fcMarkQuickNote": "Un clic ajoute la note d’objet, à revoir dans un an. Elle bloque aussi le nettoyage de cet objet et peut être retirée à tout moment."
 }

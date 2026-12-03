@@ -6244,12 +6244,12 @@
 "fcGroupObject": "Para o objeto",
 "fcCardOf": "{n} de {total}",
 "fcKeep": "Intencional",
-"fcKeepHint": "A ocorrência deixa de ser mostrada. Diz brevemente porquê e por quanto tempo.",
+"fcKeepHint": "Um clique: a constatação deixa de aparecer e volta a ser-te apresentada mais tarde. Depois podes alterar motivo e prazo.",
 "fcLater": "Mais tarde",
-"fcLaterHint": "A ocorrência desaparece até à hora que escolher e depois volta.",
+"fcLaterHint": "Um clique: a constatação desaparece por um tempo e depois volta. Depois podes alterar o prazo.",
 "fcKeepReason": "Confirmado como intencional na limpeza",
 "fcOptSave": "Aplicar e continuar",
-"fcIgnoreHint": "A regra está errada aqui. A ocorrência é ocultada.",
+"fcIgnoreHint": "Um clique: a regra está errada aqui, a constatação fica oculta.",
 "fcMarkHint": "Regista porque é que o objeto está como está, também com uma janela de tempo. Cobre também falhas futuras.",
 "fcLogHidden": "Falso alarme",
 "fcSumHidden": "{n} como falso alarme",
@@ -6871,5 +6871,9 @@
 "fcLockedDays": "Remoção possível dentro de {n} dias",
 "fcLockedDays1": "Remoção possível dentro de {n} dia",
 "fcNotShown": "Mais {n} constatações desta etapa não estão na ronda. Encontras-as em “Ver como lista”.",
-"fcNotShown1": "Mais {n} constatação desta etapa não está na ronda. Encontra-la em “Ver como lista”."
+"fcNotShown1": "Mais {n} constatação desta etapa não está na ronda. Encontra-la em “Ver como lista”.",
+"fcEdit": "Alterar prazo ou motivo",
+"fcEditHead": "Alterar prazo ou motivo: {what}",
+"fcMarkMore": "Mais …",
+"fcMarkQuickNote": "Um clique coloca a nota de objeto, a rever daqui a um ano. Também bloqueia a limpeza deste objeto e pode ser removida a qualquer momento."
 }

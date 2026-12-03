@@ -6287,12 +6287,12 @@
 "fcEndFollowN1": "776536c7",
 "fcCardOf": "3612e1cd",
 "fcKeep": "26c9c21f",
-"fcKeepHint": "5f4ecef3",
+"fcKeepHint": "10687062",
 "fcLater": "73b6e48a",
-"fcLaterHint": "25cb33e2",
+"fcLaterHint": "3f114dae",
 "fcKeepReason": "78bc1d37",
 "fcOptSave": "f0011422",
-"fcIgnoreHint": "91e794ae",
+"fcIgnoreHint": "7aef92a4",
 "fcMarkHint": "1f5dea70",
 "fcLogHidden": "71bd67f1",
 "fcSumHidden": "1db4cefc",
@@ -6871,7 +6871,11 @@
 "fcLockedDays": "e3ef3c7d",
 "fcLockedDays1": "1c27dd3c",
 "fcNotShown": "1e55adc2",
-"fcNotShown1": "e92b3f6e"
+"fcNotShown1": "e92b3f6e",
+"fcEdit": "9d6035f1",
+"fcEditHead": "1658fe6e",
+"fcMarkMore": "869988f2",
+"fcMarkQuickNote": "3331a54a"
 },
 "setup": {
 "title": "644c2647",

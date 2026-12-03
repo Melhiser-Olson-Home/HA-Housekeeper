@@ -577,7 +577,7 @@ class FindingsMixin {
     const keys = d.keys || [d.key], decided = [];
     // What was decided goes into the history of the cleanup, also when a later one of the same action failed.
     const record = () => {
-      if (!d.fc || !decided.length) return;
+      if (!d.fc || d.edit || !decided.length) return;
       try {
         const first = decided[0], owner = decided.length > 1 ? this.ownerKey(first) : this.findingKey(first);
         this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key: first.key, keys: decided.map(x => x.key), n: decided.length, action: d.kind === "keep" ? "keep" : d.kind === "snooze" ? "later" : "hidden", name: this.findObject(owner)?.name || first.object_id }));

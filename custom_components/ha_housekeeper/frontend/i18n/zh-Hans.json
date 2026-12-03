@@ -6244,12 +6244,12 @@
 "fcGroupObject": "针对对象",
 "fcCardOf": "{n} / {total}",
 "fcKeep": "有意为之",
-"fcKeepHint": "该发现项不再显示。你简要说明原因和时长。",
+"fcKeepHint": "点一下：该发现不再显示，之后会再次提交给你。之后可以更改原因和期限。",
 "fcLater": "稍后",
-"fcLaterHint": "发现项会消失，直到你选择的时间再重新出现。",
+"fcLaterHint": "点一下：该发现暂时消失，之后再回来。之后可以更改期限。",
 "fcKeepReason": "在清理中确认为有意为之",
 "fcOptSave": "应用并继续",
-"fcIgnoreHint": "规则在这里不适用。该发现项将被隐藏。",
+"fcIgnoreHint": "点一下：规则在这里判断错误，该发现将被隐藏。",
 "fcMarkHint": "记录对象为何如此，也可设置时间窗口。同样涵盖今后的故障。",
 "fcLogHidden": "误报",
 "fcSumHidden": "{n} 个误报",
@@ -6871,5 +6871,9 @@
 "fcLockedDays": "{n} 天后可删除",
 "fcLockedDays1": "{n} 天后可删除",
 "fcNotShown": "本阶段另有 {n} 个发现不在清理巡查中。可在「以列表查看」中找到。",
-"fcNotShown1": "本阶段另有 {n} 个发现不在清理巡查中。可在「以列表查看」中找到。"
+"fcNotShown1": "本阶段另有 {n} 个发现不在清理巡查中。可在「以列表查看」中找到。",
+"fcEdit": "更改期限或原因",
+"fcEditHead": "更改期限或原因：{what}",
+"fcMarkMore": "更多 …",
+"fcMarkQuickNote": "点一下即设置对象备注，一年后复查。它也会阻止清理该对象，随时可以移除。"
 }

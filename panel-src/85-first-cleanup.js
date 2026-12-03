@@ -97,6 +97,7 @@ class FirstCleanupMixin {
 
   // The state of the page for a step, without drawing: the view, the filter of the stage, the round loading.
   fcWizSet(n) {
+    if (this.decide?.edit) this.decide = null;
     this.fcWiz = { step: n, look: false, on: true, history: false };
     this.selected = null; this.pages = {};
     this.clearFindingFilters(); this.findingStatus = "";
@@ -213,13 +214,14 @@ class FirstCleanupMixin {
     return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick" }[e.action] || "fcLogSkip");
   }
 
-  // The note under the card after an answer for many findings at once: what was done, with the way back for a few
-  // seconds. A single answer shows none; it is undone with "Undo last".
-  fcNotify(entry) {
-    if ((entry.n || 1) < 2) return;
-    this.fcToast = { id: entry.id, text: `${entry.name ? `${entry.name}: ` : ""}${this.fcEntryLabel(entry)}` };
+  // The note under the card after an answer: what was done, with the way back for a few seconds. A decision on a
+  // finding (it takes one click) always shows it and offers to change time and reason; anything else only for many at once.
+  fcNotify(entry, days = 0) {
+    const decision = ["keep", "later", "hidden"].includes(entry.action);
+    if (!decision && (entry.n || 1) < 2) return;
+    this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}` };
     clearTimeout(this._fcToastTimer);
-    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.render(); } }, 8000);
+    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.render(); } }, 12000);
     this._fcToastTimer?.unref?.();
   }
 
@@ -428,9 +430,9 @@ class FirstCleanupMixin {
     this.ensureAutoPause();
     const rec = many ? null : this.fcRecCard(f, key);
     // What is open on the card is what is marked: one tile at a time, none at first. A tile that is open closes again when clicked.
-    if (this.decide?.fc && !keys.includes(this.decide.key)) this.decide = null;
+    if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
     if (this.fcMarkCtx && (this.markForm?.key !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if (this.markForm?.key === key) this.markForm = null; }
-    const chosen = this.decide?.fc ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
+    const chosen = this.decide?.fc && !this.decide.edit ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
     const opt = k => `data-fc-opt="${k}" ${kattr}`;
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
@@ -519,8 +521,27 @@ class FirstCleanupMixin {
     this.confirmAsk(this.t("oftenAllText", { n: this.formatNumber(marks), hides: this.formatNumber(hides) }), () => this.fcTake(keys), { title: this.t("oftenAllTitle"), yes: this.t("oftenTake"), danger: false });
   }
 
-  // "Intended", "Later" or "Hidden" from the card: the form opens under the answers with its reason and days filled in,
-  // and the card of the next finding follows once it is saved.
+  // Time and reason of an answer just given, changed afterwards: the form opens in the place of the note. The decision
+  // stands as it is until the form is saved.
+  fcEditOpen(id) {
+    const entry = this.fcLogGet().find(e => e.id === id);
+    if (!entry) return;
+    const keys = entry.keys || [entry.key], list = keys.map(k => this.data.findings.find(x => x.key === k)).filter(Boolean);
+    if (!list.length) return;
+    const info = list[0].ignore_info || {}, kind = { keep: "keep", later: "snooze", hidden: "ignore" }[entry.action];
+    const days = info.until ? Math.max(1, Math.round((Date.parse(info.until) - Date.now()) / 864e5)) : 0;
+    this.markForm = null; this.fcMarkCtx = null; this.fcToast = null;
+    this.decide = { key: list[0].key, keys: list.map(x => x.key), fc: true, edit: true, kind, days, critical: this.findingCritical(list[0]), reason: info.reason || "", error: "" };
+    this.render();
+  }
+
+  fcEditPanel() {
+    const d = this.decide;
+    if (!d?.edit) return "";
+    return `<section class="panel fcpanel"><div class="pad"><h3>${this.t("fcEditHead", { what: this.t(`decideKind_${d.kind}`) })}</h3>${this.fcDecideForm(d.key, d, this.t("saveOptions"))}</div></section>`;
+  }
+
+  // The form with the reason and time of an open answer.
   fcOpen(keys, kind) {
     const list = keys.map(k => this.data.findings.find(x => x.key === k)).filter(Boolean);
     if (!list.length) return;
@@ -535,6 +556,29 @@ class FirstCleanupMixin {
 
   fcReason(kind) { return kind === "keep" ? this.t("fcKeepReason") : kind === "snooze" ? this.t("fcLaterOneReason") : ""; }
 
+  fcDecideForm(key, d, submit) {
+    const t = k => this.t(k);
+    const set = [...new Set([...(d.kind === "snooze" || (d.kind === "keep" && d.critical) ? [] : [0]), 7, 30, 90, 365, Number(d.days)])].sort((x, y) => x - y);
+    const days = set.map(n => `<option value="${n}" ${Number(d.days) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : t("decideForever")}</option>`).join("");
+    return `<form class="polform statusform" data-decide-form="${this.esc(key)}"><div class="statusrow"><input data-decide-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(t("decideReason"))}" placeholder="${this.esc(t(d.kind === "keep" ? "decideReasonNeeded" : "decideReason"))}"><select data-decide-days aria-label="${this.esc(t("decideHow"))}">${days}</select></div>${this.reasonChips(d.kind)}${d.kind === "keep" && d.critical ? `<small class="factnote">${t("statusCriticalHint")}</small>` : ""}<small class="factnote">${t("statusScopeHint")}</small>${d.error ? this.notice("err", t(d.error)) : ""}<div class="mbtns"><button type="button" class="btn quiet" data-decide-cancel>${t("cancelRun")}</button><button type="submit" class="btn primary">${submit}</button></div></form>`;
+  }
+
+  // The note of an object from its card: one click on the kind saves it with the usual values, "More" opens the whole form.
+  // A seasonal note stays when the object reports again, it is meant to come round.
+  fcMarkQuick(kind) {
+    const m = this.markForm;
+    if (!m) return;
+    m.kind = kind;
+    if (kind === "seasonal") m.autoClear = false;
+    return this.onlyOnce("fcMarkQuick", () => this.commitMark());
+  }
+
+  fcMarkBlock(m) {
+    if (this.fcMarkCtx.more) return `<div class="fcopt">${this.markFormHtml(m, m.key)}</div>`;
+    const rows = ["expected_offline", "seasonal", "spare"].map(k => `<button type="button" class="fcmarkkind" data-fc-markkind="${k}"><b>${this.t(`mark_${k}`)}</b><small>${this.t(`markKindSub_${k}`)}</small></button>`).join("");
+    return `<div class="fcopt"><div class="fcmarkkinds">${rows}</div><p class="fcfacts">${this.t("fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<div class="mbtns"><button type="button" class="btn quiet" data-mark-cancel>${this.t("cancelRun")}</button><button type="button" class="btn" data-fc-markmore>${this.t("fcMarkMore")}</button></div></div>`;
+  }
+
   fcCanMark(obj) { return Boolean(obj && MARK_TYPES.includes(obj.object_type) && !obj.mark); }
 
   // The mark of the object opens in the card, with the tab back to the status.
@@ -547,36 +591,42 @@ class FirstCleanupMixin {
     this.openMark(key);
   }
 
-  // The options of the tile that is open: reason and days of a status, or the form of the mark. The ways of "Fix" have their own box.
+  // The options of the tile that is open: reason and days of a status, or the note. The ways of "Fix" have their own box.
   fcOptBlock(f, keys, key, obj) {
-    const d = this.decide, m = this.markForm, t = k => this.t(k);
-    const status = Boolean(d?.fc && keys.includes(d.key)), mark = Boolean(m && m.key === key && this.fcMarkCtx);
+    const d = this.decide, m = this.markForm;
+    const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && m.key === key && this.fcMarkCtx);
     if (!status && !mark) return "";
-    if (mark) return `<div class="fcopt">${this.markFormHtml(m, m.key)}</div>`;
-    const set = [...new Set([...(d.kind === "snooze" || (d.kind === "keep" && d.critical) ? [] : [0]), 7, 30, 90, 365, Number(d.days)])].sort((x, y) => x - y);
-    const days = set.map(n => `<option value="${n}" ${Number(d.days) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : t("decideForever")}</option>`).join("");
-    return `<div class="fcopt"><form class="polform statusform" data-decide-form="${this.esc(f.key)}"><div class="statusrow"><input data-decide-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(t("decideReason"))}" placeholder="${this.esc(t(d.kind === "keep" ? "decideReasonNeeded" : "decideReason"))}"><select data-decide-days aria-label="${this.esc(t("decideHow"))}">${days}</select></div>${this.reasonChips(d.kind)}${d.kind === "keep" && d.critical ? `<small class="factnote">${t("statusCriticalHint")}</small>` : ""}<small class="factnote">${t("statusScopeHint")}</small>${d.error ? this.notice("err", t(d.error)) : ""}<div class="mbtns"><button type="button" class="btn quiet" data-decide-cancel>${t("cancelRun")}</button><button type="submit" class="btn primary">${t("fcOptSave")}</button></div></form></div>`;
+    if (mark) return this.fcMarkBlock(m);
+    return `<div class="fcopt">${this.fcDecideForm(f.key, d, this.t("fcOptSave"))}</div>`;
   }
 
-  // Kept for the callers that decide with the defaults (nothing in the cards any more).
+  // One click on "Later", "Intended" or "False alarm": saved at once with the usual time and reason; both can be changed
+  // from the note afterwards, and the answer taken back.
   async fcDecide(keyOrKeys, kind) {
     const keys = [].concat(keyOrKeys), key = keys[0], list = keys.map(k => this.data.findings.find(x => x.key === k)).filter(Boolean), f = list[0];
     if (!f) return;
-    const days = kind === "snooze" ? (this.fc?.later_days || 90) : this.keepDays(list.some(x => this.findingCritical(x))), reason = this.t(kind === "snooze" ? "fcLaterOneReason" : "fcKeepReason");
+    const days = kind === "snooze" ? (this.fc?.later_days || 90) : kind === "keep" ? this.keepDays(list.some(x => this.findingCritical(x))) : 0;
+    const reason = kind === "snooze" ? this.t("fcLaterOneReason") : kind === "keep" ? this.t("fcKeepReason") : "";
+    this.decide = null; this.markForm = null; this.fcMarkCtx = null;
+    const done = [];
+    const record = () => {
+      if (!done.length) return;
+      const owner = done.length > 1 ? this.ownerKey(f) : this.findingKey(f);
+      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: done.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: this.findObject(owner)?.name || f.object_id }), days);
+      if (done.some(x => x.key === this.fcFocus)) this.fcFocus = "";
+    };
     try {
       for (const x of list) {
-        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: x.key, ignored: true, kind, reason, days, source: "cleanup" });
+        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: x.key, ignored: true, kind, reason, ...(days ? { days } : {}), source: "cleanup" });
         x.ignored = true; x.ignored_by = "user"; x.resurfaced = false;
-        x.ignore_info = { kind, reason, until: new Date(Date.now() + days * 864e5).toISOString(), at: new Date().toISOString() };
-        this._rev++;
+        x.ignore_info = { kind, reason, until: days ? new Date(Date.now() + days * 864e5).toISOString() : null, at: new Date().toISOString() };
+        done.push(x); this._rev++;
       }
-      const owner = list.length > 1 ? this.ownerKey(f) : this.findingKey(f);
-      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: list.map(x => x.key), n: list.length, action: kind === "keep" ? "keep" : "later", name: this.findObject(owner)?.name || f.object_id }));
-      if (list.some(x => x.key === this.fcFocus)) this.fcFocus = "";
+      record();
       this.render();
       await this.reloadAfterDecision();
       return;
-    } catch (err) { this.failed(err); }
+    } catch (err) { record(); this.failed(err); }
     this.render();
   }
 
@@ -615,8 +665,8 @@ class FirstCleanupMixin {
     const menuList = [1, 3].includes(n) && !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
     const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-exit><ha-icon icon="mdi:pause-circle-outline"></ha-icon>${this.t("fcExit")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
     const foot = `<div class="panel fcfoot"><button type="button" class="btn" data-fc-goto="${n - 1}" ${n === 1 ? "disabled" : ""}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button><span class="fcprogress">${count ? this.t("fcLeftNow", { n: this.formatNumber(count) }) : this.t("fcStageClear")}</span>${lookOff}${next}${menu}</div>`;
-    const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button></div>` : "";
-    return `<div class="stack">${error}${top}${head}${body}${toast}${foot}</div>`;
+    const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
+    return `<div class="stack">${error}${top}${head}${this.fcEditPanel()}${body}${toast}${foot}</div>`;
   }
 
   bindFirstCleanup(root) {
@@ -639,7 +689,10 @@ class FirstCleanupMixin {
       box.querySelectorAll("[data-fc-hint]").forEach(b => { for (const ev of ["mouseenter", "focus", "touchstart"]) b.addEventListener(ev, () => say(b.dataset.fcHint)); });
       box.addEventListener("mouseleave", () => say(cap.dataset.fcCap));
     });
-    root.querySelectorAll("[data-fc-opt]").forEach(el => el.onclick = () => this.fcOpen(this.fcKeysOf(el), el.dataset.fcOpt));
+    root.querySelectorAll("[data-fc-opt]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), el.dataset.fcOpt)));
+    root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));
+    root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => this.fcMarkQuick(el.dataset.fcMarkkind));
+    root.querySelector("[data-fc-markmore]")?.addEventListener("click", () => { this.fcMarkCtx.more = true; this.render(); });
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
     root.querySelectorAll("[data-fc-markopen]").forEach(el => el.onclick = () => this.fcMarkOpen(el.dataset.fcMarkopen, this.fcKeysOf(el)));
     this.bindFcInfo(root);
@@ -687,6 +740,7 @@ class FirstCleanupMixin {
   }
 }
 Object.assign(TEXT.de, {
+  fcEdit: "Frist oder Grund ändern", fcEditHead: "Frist oder Grund ändern: {what}", fcMarkMore: "Mehr …", fcMarkQuickNote: "Ein Klick setzt die Objekt-Notiz, mit Prüfung in einem Jahr. Sie sperrt auch das Aufräumen dieses Objekts und lässt sich jederzeit entfernen.",
   fcAllActivity: "Gesamte Aktivität", fcBandText: "Du bist mitten im Aufräumen, bei Etappe {n}.", fcBandBack: "Zurück zum Aufräumen", fcUndo: "Rückgängig", fcHistory: "Verlauf", fcHistoryHint: "Alles, was du beim Aufräumen entschieden hast, das Neueste zuerst.",
   fcHistoryNone: "Noch nichts entschieden.", fcHistoryCut: "Die {n} ältesten Einträge sind nicht mehr im Verlauf und lassen sich hier nicht mehr rückgängig machen. Die Entscheidungen selbst gelten weiter (Aktivität).", fcHistoryBack: "Zurück zum Aufräumen", fcLogMark: "Objekt-Notiz gesetzt", fcLogSkip: "Übersprungen", fcLogLaterAll: "{n} ruhige Befunde auf „Später“", fcLogSeveral: "{n} Vorschläge",
   fcFollowMore: "… und {n} weitere", 
@@ -699,8 +753,8 @@ Object.assign(TEXT.de, {
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   fcGroupSuggestion: "Für diesen Vorschlag", fcGroupFinding: "Für diesen Befund", fcGroupObject: "Für das Objekt",
   fcCardOf: "{n} von {total}",
-  fcKeep: "Ist so gewollt", fcKeepHint: "Der Befund wird nicht mehr gezeigt. Du sagst kurz, warum und für wie lange.", fcLater: "Später", fcLaterHint: "Der Befund verschwindet bis zur gewählten Frist und kommt dann wieder.",
-  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Die Regel liegt hier falsch. Der Befund wird ausgeblendet.", fcMarkHint: "Merkt sich, warum das Objekt so ist, auch mit Zeitfenster. Gilt auch für künftige Ausfälle.", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Überspringen", fcGroupHead: "{n} Befunde an diesem Objekt", fcGroupNote: "Deine Antwort gilt für alle diese Befunde.", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  fcKeep: "Ist so gewollt", fcKeepHint: "Ein Klick: Der Befund wird nicht mehr gezeigt und später wieder vorgelegt. Grund und Frist kannst du danach ändern.", fcLater: "Später", fcLaterHint: "Ein Klick: Der Befund verschwindet für eine Weile und kommt dann wieder. Die Frist kannst du danach ändern.",
+  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Ein Klick: Die Regel liegt hier falsch, der Befund wird ausgeblendet.", fcMarkHint: "Merkt sich, warum das Objekt so ist, auch mit Zeitfenster. Gilt auch für künftige Ausfälle.", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Überspringen", fcGroupHead: "{n} Befunde an diesem Objekt", fcGroupNote: "Deine Antwort gilt für alle diese Befunde.", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}", fcFollows: "{n} weitere Befunde hängen daran", fcFollows1: "1 weiterer Befund hängt daran",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcTakeHint: "Gilt als absichtlich zeitweise offline; nach 90 Tagen wird wieder gefragt.", fcNoThanks: "Ablehnen", fcNoThanksHint: "Der Vorschlag kommt nach 180 Tagen wieder.", fcTakeAll: "Alle {n} als Objekt-Notiz setzen",
@@ -726,6 +780,7 @@ Object.assign(TEXT.de, {
   fcLaterTitle: "Rest auf „Später“ legen?", fcLaterYes: "Auf „Später“ legen", fcLaterConfirm: "{n} Befunde für {days} Tage auf „Später“ legen? Sie kommen danach als fällig zurück; nichts an Home Assistant ändert sich.", fcLaterReason: "Beim Aufräumen gesammelt zurückgestellt",
 });
 Object.assign(TEXT.en, {
+  fcEdit: "Change time or reason", fcEditHead: "Change time or reason: {what}", fcMarkMore: "More …", fcMarkQuickNote: "One click sets the object note, looked at again in a year. It also locks the cleanup of this object and can be removed at any time.",
   fcAllActivity: "All activity", fcBandText: "You are in the middle of the cleanup, at stage {n}.", fcBandBack: "Back to the cleanup", fcUndo: "Undo", fcHistory: "History", fcHistoryHint: "All you decided in the cleanup, the newest first.",
   fcHistoryNone: "Nothing decided yet.", fcHistoryCut: "The {n} oldest entries are no longer in the history and cannot be undone here. The decisions themselves still hold (Activity).", fcHistoryBack: "Back to the cleanup", fcLogMark: "Object note set", fcLogSkip: "Skipped", fcLogLaterAll: "{n} quiet findings on “Later”", fcLogSeveral: "{n} suggestions",
   fcFollowMore: "… and {n} more", 
@@ -738,8 +793,8 @@ Object.assign(TEXT.en, {
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   fcGroupSuggestion: "For this suggestion", fcGroupFinding: "For this finding", fcGroupObject: "For the object",
   fcCardOf: "{n} of {total}",
-  fcKeep: "Intended", fcKeepHint: "The finding is no longer shown. You say briefly why and for how long.", fcLater: "Later", fcLaterHint: "The finding disappears until the time you choose and then comes back.",
-  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "The rule is wrong here. The finding is hidden.", fcMarkHint: "Records why the object is as it is, also with a time window. Also covers future outages.", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip", fcGroupHead: "{n} findings on this object", fcGroupNote: "Your answer applies to all of these findings.", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  fcKeep: "Intended", fcKeepHint: "One click: the finding is no longer shown and is put to you again later. You can change reason and time afterwards.", fcLater: "Later", fcLaterHint: "One click: the finding disappears for a while and then comes back. You can change the time afterwards.",
+  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "One click: the rule is wrong here, the finding is hidden.", fcMarkHint: "Records why the object is as it is, also with a time window. Also covers future outages.", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip", fcGroupHead: "{n} findings on this object", fcGroupNote: "Your answer applies to all of these findings.", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}", fcFollows: "{n} more findings hang on it", fcFollows1: "1 more finding hangs on it",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set object note", fcTakeHint: "Counts as offline on purpose for a while; asked again after 90 days.", fcNoThanks: "Decline", fcNoThanksHint: "The suggestion comes back after 180 days.", fcTakeAll: "Set all {n} as object notes",

@@ -6427,12 +6427,12 @@
 "fcGroupObject": "Per l’oggetto",
 "fcCardOf": "{n} di {total}",
 "fcKeep": "Intenzionale",
-"fcKeepHint": "Il rilevamento non viene più mostrato. Indichi brevemente perché e per quanto tempo.",
+"fcKeepHint": "Un clic: il rilievo non viene più mostrato e ti verrà riproposto più avanti. Poi puoi cambiare motivo e durata.",
 "fcLater": "Più tardi",
-"fcLaterHint": "Il rilevamento scompare fino al momento che scegli e poi torna.",
+"fcLaterHint": "Un clic: il rilievo sparisce per un po' e poi torna. Poi puoi cambiare la durata.",
 "fcKeepReason": "Confermato come intenzionale nella pulizia",
 "fcOptSave": "Applica e continua",
-"fcIgnoreHint": "La regola qui è sbagliata. Il rilevamento viene nascosto.",
+"fcIgnoreHint": "Un clic: qui la regola sbaglia, il rilievo viene nascosto.",
 "fcMarkHint": "Registra perché l'oggetto è così, anche con una finestra temporale. Copre anche le interruzioni future.",
 "fcLogHidden": "Falso allarme",
 "fcSumHidden": "{n} come falso allarme",
@@ -6871,5 +6871,9 @@
 "fcLockedDays": "Rimozione possibile tra {n} giorni",
 "fcLockedDays1": "Rimozione possibile tra {n} giorno",
 "fcNotShown": "Altri {n} rilievi di questa fase non sono nel giro. Li trovi in “Vedi come elenco”.",
-"fcNotShown1": "Un altro rilievo di questa fase ({n}) non è nel giro. Lo trovi in “Vedi come elenco”."
+"fcNotShown1": "Un altro rilievo di questa fase ({n}) non è nel giro. Lo trovi in “Vedi come elenco”.",
+"fcEdit": "Cambia durata o motivo",
+"fcEditHead": "Cambia durata o motivo: {what}",
+"fcMarkMore": "Altro …",
+"fcMarkQuickNote": "Un clic imposta la nota sull'oggetto, da rivedere tra un anno. Blocca anche la pulizia di questo oggetto e si può rimuovere in qualsiasi momento."
 }

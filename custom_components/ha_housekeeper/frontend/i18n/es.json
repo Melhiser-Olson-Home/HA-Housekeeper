@@ -6244,12 +6244,12 @@
 "fcGroupObject": "Para el objeto",
 "fcCardOf": "{n} de {total}",
 "fcKeep": "Intencionado",
-"fcKeepHint": "El hallazgo deja de mostrarse. Indicas brevemente por qué y durante cuánto tiempo.",
+"fcKeepHint": "Un clic: el hallazgo deja de mostrarse y se te presentará de nuevo más adelante. Después puedes cambiar motivo y plazo.",
 "fcLater": "Más tarde",
-"fcLaterHint": "El hallazgo desaparece hasta el momento que elijas y entonces vuelve.",
+"fcLaterHint": "Un clic: el hallazgo desaparece un tiempo y luego vuelve. Después puedes cambiar el plazo.",
 "fcKeepReason": "Confirmado como intencionado en la limpieza",
 "fcOptSave": "Aplicar y continuar",
-"fcIgnoreHint": "La regla se equivoca aquí. El hallazgo se oculta.",
+"fcIgnoreHint": "Un clic: la regla se equivoca aquí, el hallazgo se oculta.",
 "fcMarkHint": "Registra por qué el objeto está como está, también con una ventana de tiempo. Cubre también caídas futuras.",
 "fcLogHidden": "Falsa alarma",
 "fcSumHidden": "{n} como falsa alarma",
@@ -6871,5 +6871,9 @@
 "fcLockedDays": "Se podrá eliminar en {n} días",
 "fcLockedDays1": "Se podrá eliminar en {n} día",
 "fcNotShown": "{n} hallazgos más de esta etapa no están en la ronda. Los encuentras en “Ver como lista”.",
-"fcNotShown1": "{n} hallazgo más de esta etapa no está en la ronda. Lo encuentras en “Ver como lista”."
+"fcNotShown1": "{n} hallazgo más de esta etapa no está en la ronda. Lo encuentras en “Ver como lista”.",
+"fcEdit": "Cambiar plazo o motivo",
+"fcEditHead": "Cambiar plazo o motivo: {what}",
+"fcMarkMore": "Más …",
+"fcMarkQuickNote": "Un clic pone la nota de objeto, a revisar dentro de un año. También bloquea la limpieza de este objeto y se puede quitar en cualquier momento."
 }

@@ -7993,7 +7993,7 @@ test("the quick look of the Fix page says looks fixed or not yet, and the watch 
 });
 
 test("the first cleanup is offered, opens each stage as a list filter and puts the rest off after one confirmation", async () => {
-  const { el } = panel("en");
+  const { el } = panel("en", { clearTimeout: () => {} });
   const calls = [];
   const fc = { state: { started_at: "2026-10-22T08:00:00+00:00", start_count: 60, stage: 1, done: [], finished_at: null }, offered: false, open: 60, later_days: 90, stages: { 1: ["a"], 2: [], 3: ["b"], 4: ["c"], 5: ["d", "e"] } };
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/first_cleanup_later") ? { ...fc, put_off: 2 } : fc; } };
@@ -8016,7 +8016,7 @@ test("the first cleanup is offered, opens each stage as a list filter and puts t
   assert.deepEqual(el.visibleFindings().map(x => x.key), ["b"], "the list shows only the stage");
   assert.ok(!el.findingsView().includes("data-fc-open"), "inside the tour the list carries no entry to it");
   await el.fcDecide("a", "keep");
-  assert.ok(el.data.findings.find(x => x.key === "a").ignored && !el.fcToast, "a single answer is made without a note; Undo last takes it back");
+  assert.ok(el.data.findings.find(x => x.key === "a").ignored && el.fcToast?.edit, "one click saves; the note offers to undo and to change it");
   el.fcPrev();
   await new Promise(r => setTimeout(r, 0));
   assert.ok(!el.data.findings.find(x => x.key === "a").ignored && el.fcLogGet().length === 0, "undone: open again, gone from the log");
@@ -8232,7 +8232,7 @@ test("a decided list shows only its findings, not the outages that explain nothi
 });
 
 test("the first cleanup shows the findings of one object as one card and answers them together", async () => {
-  const { el } = panel("en");
+  const { el } = panel("en", { clearTimeout: () => {} });
   const calls = [];
   const fc = { state: { started_at: "2026-10-22T08:00:00+00:00", start_count: 3, stage: 3, done: [], finished_at: null }, offered: false, open: 3, later_days: 90, stages: { 1: [], 2: [], 3: ["a", "b", "c"], 4: [], 5: [] } };
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return fc; } };
@@ -9404,4 +9404,28 @@ test("in the mode Observe the cleanup recommends nothing that needs a plan, and 
   el.round = { rows: [{ finding_key: "k2", name: "B", kind: "remove_entity", group: "blocked", reasons: ["quarantine_too_short"], quarantine_days_left: 9 }], picked: new Set() };
   const html = el.fcRoundLocked();
   assert.ok(html.includes("1 finding cannot be removed now") && html.includes("Removal possible in 9 days") && html.includes("1 more finding of this stage"));
+});
+
+test("one click on an answer of a card saves it; its time and reason are changed afterwards without a second history entry, and a note is set by its kind", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const calls = [];
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return {}; } };
+  el.reloadAfterDecision = async () => {}; el.refreshData = async () => {}; el.render = () => {};
+  el.fc = { later_days: 90, state: { stage: 3, done: [], log: [] }, stages: { 3: ["a"] } };
+  el.fcWiz = { step: 3, on: true };
+  el.data = { ...DATA, findings: [{ key: "a", rule_id: "entity.state_unavailable", object_id: "sensor.a", impact: "low", ignored: false }], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }] };
+  await el.fcDecide(["a"], "ignore");
+  const first = calls.find(c => c.type.endsWith("/ignore"));
+  assert.ok(first.kind === "ignore" && !("days" in first) && el.fcToast.edit && !el.decide);
+  el.fcEditOpen(el.fcToast.id);
+  assert.ok(el.fcEditPanel().includes("data-decide-form"));
+  el.decide.reason = "wrong rule";
+  await el.commitDecide();
+  assert.equal(el.fcLogGet().length, 1);
+  el.fcMarkCtx = { keys: ["a"], stage: 3, name: "A" };
+  el.openMark("entity:sensor.a");
+  assert.ok(el.fcMarkBlock(el.markForm).includes('data-fc-markkind="seasonal"'));
+  await el.fcMarkQuick("seasonal");
+  const mark = calls.find(c => c.type.endsWith("/mark_set"));
+  assert.ok(mark.kind === "seasonal" && mark.days === 365 && !mark.auto_clear);
 });
