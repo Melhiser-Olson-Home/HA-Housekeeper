@@ -21,10 +21,12 @@ Object.assign(TEXT.de, {
   fcRecRestText: "{n} Befunde mit niedriger Wirkung oder Info, nichts ist zu tun und an Home Assistant ändert sich nichts. Sie kommen nach {days} Tagen zurück.",
  
   fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
-  fcCheckHead: "Das Gerät prüfen",
-  fcCheck1: "Strom und Netzwerk des Geräts prüfen: ist es eingeschaltet und im WLAN?", fcCheck2: "Beim Hersteller oder in dessen App nachsehen, ob eine Störung gemeldet ist.", fcCheck3: "Hängt das Gerät an einer Integration, kann ein Neuladen helfen: Einstellungen → Geräte & Dienste.", fcCheckThen: "Danach schaut Housekeeper noch einmal nach. Den Befund schließt erst der nächste Scan.",
+  fcCheckSub: "Wenn es eigentlich laufen sollte: drei Dinge prüfen.", fcCheck3Power: "Hilft es, das Gerät kurz stromlos zu machen?", fcCheckOpen: "Integration öffnen", fcCheckNewTab: "„Integration öffnen“ öffnet einen neuen Tab.", fcCheckAgain: "Erneut prüfen",
+  fcRecNoFixLongLook: "Seit {span} aus, und Housekeeper kann das nicht reparieren. Sollte es laufen, sieh selbst nach.",
+  fcCheckHead: "Selbst nachsehen",
+  fcCheck1: "Ist es erreichbar, hat es Strom und Netzwerk?", fcCheck2: "Meldet der Hersteller oder seine App eine Störung?", fcCheck3: "Meldet die Integration einen Fehler? Dort gibt es auch „Neu laden“.", fcCheckThen: "Den Befund schließt erst der nächste Scan.",
   fcRecNoFixFollows: "{n} Folgen hängen daran. Housekeeper kann hier nichts reparieren; ist es absichtlich aus, stellt eine Objekt-Notiz den Ausfall samt Folgen still.",
-  fcRecNoFixLong: "Seit {span} aus, und Housekeeper kann hier nichts reparieren. Ist es absichtlich aus, passt eine Objekt-Notiz; sonst sieh nach dem Gerät.",
+  fcRecNoFixLong: "Seit {span} aus, und Housekeeper kann das nicht reparieren. Ist es absichtlich aus? Dann halte das hier fest.",
   fcRecNoFixNoSince: "Seit wann es besteht, ist nicht bekannt, und Housekeeper kann hier nichts reparieren. Ist es absichtlich aus, passt eine Objekt-Notiz.",
   fcRecNoteFollows: "{n} Folgen hängen daran. Ist es absichtlich aus, stellt eine Objekt-Notiz den Ausfall samt Folgen still; sonst ersetze oder entferne es.",
   fcRecNoteLong: "Seit {span} aus. Ist es absichtlich aus, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
@@ -57,10 +59,12 @@ Object.assign(TEXT.en, {
   fcRecRestText: "{n} findings with low impact or info, nothing to do and nothing changes in Home Assistant. They come back after {days} days.",
  
   fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
-  fcCheckHead: "Check the device",
-  fcCheck1: "Check the power and network of the device: is it on and on the Wi-Fi?", fcCheck2: "Look at the maker or its app for a reported fault.", fcCheck3: "If the device belongs to an integration, reloading it can help: Settings → Devices & services.", fcCheckThen: "Afterwards Housekeeper looks once more. Only the next scan closes the finding.",
+  fcCheckSub: "If it should be running: three things to check.", fcCheck3Power: "Does it help to cut the power for a moment?", fcCheckOpen: "Open the integration", fcCheckNewTab: "“Open the integration” opens a new tab.", fcCheckAgain: "Check again",
+  fcRecNoFixLongLook: "Down for {span}, and Housekeeper cannot repair this. If it should be running, check it yourself.",
+  fcCheckHead: "Check it yourself",
+  fcCheck1: "Is it reachable, does it have power and network?", fcCheck2: "Does the maker or its app report a fault?", fcCheck3: "Does the integration report an error? Its page also offers “Reload”.", fcCheckThen: "Only the next scan closes the finding.",
   fcRecNoFixFollows: "{n} findings hang on it. Housekeeper cannot repair anything here; if it is off on purpose, an object note silences the outage with everything that follows.",
-  fcRecNoFixLong: "Down for {span}, and Housekeeper cannot repair anything here. If it is off on purpose, an object note fits; otherwise look at the device.",
+  fcRecNoFixLong: "Down for {span}, and Housekeeper cannot repair this. Is it off on purpose? Then record that here.",
   fcRecNoFixNoSince: "It is not known since when this has been the case, and Housekeeper cannot repair anything here. If it is off on purpose, an object note fits.",
   fcRecNoteFollows: "{n} findings hang on it. If it is off on purpose, an object note silences the outage with everything that follows; otherwise replace or remove it.",
   fcRecNoteLong: "Down for {span}. If it is off on purpose, an object note fits; otherwise replace or remove it.",
@@ -77,6 +81,8 @@ Object.assign(TEXT.en, {
 
 // The ways of a finding that end in a plan.
 const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation", "delete_automation", "catch_error", "reload"];
+// The ways of an outage that the tile "Check it yourself" holds.
+const FC_CHECK_WAYS = ["wait", "restart_or_update", "open_integration"];
 
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
@@ -115,7 +121,7 @@ class FcRecommendMixin {
     if (followers >= 5) return note ? noted(t("fcRecNoteFollows", { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
     if (!since) return note ? noted(t("fcRecNoteNoSince")) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
-    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t("fcRecNoteLong", { span: this.spanText(hours) })) : fixable ? fix(t("fcRecFixLong", { span: this.spanText(hours) })) : instead(t("fcRecNoFixLong", { span: this.spanText(hours) }));
+    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t("fcRecNoteLong", { span: this.spanText(hours) })) : fixable ? fix(t("fcRecFixLong", { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : "fcRecNoFixLongLook", { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
     return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(hours) }) };
   }
@@ -198,20 +204,25 @@ class FcRecommendMixin {
       ...items.map(it => ({ id: "way", rec: it === recItem, html: this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }) })),
       ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w) })),
     ];
-    return { entries, finding };
+    return { entries, finding, list };
   }
 
-  // What the person can do for an outage Housekeeper cannot repair: look at the device, then let Housekeeper look again.
-  fcCheckBlock(finding, rows) {
+  // What the person can do for an outage Housekeeper cannot repair, folded as one answer: three questions, the page of the
+  // integration where it has one, and a look by Housekeeper afterwards.
+  fcCheckTile(finding, ways) {
     const t = k => this.t(k), seen = this.fcCheck?.key === finding.key ? this.fcCheck.result : null;
     const verdict = !seen ? "" : seen.result === "fixed" ? this.notice("info", t("fixLooksFixed")) : seen.result === "open" ? this.notice("warn", this.t("fixLiveOpen", { detail: seen.detail || "" })) : seen.result === "error" ? this.notice("warn", t("fixLiveError")) : this.notice("info", t("fixLiveUnknown"));
-    return `<div class="fcways"><small class="fceyebrow">${t("fcCheckHead")}</small><ol class="fcchecklist"><li>${t("fcCheck1")}</li><li>${t("fcCheck2")}</li><li>${t("fcCheck3")}</li></ol><p class="fcfacts">${t("fcCheckThen")}</p>${verdict}<div class="fcplanbtns"><button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:magnify"></ha-icon>${t("fixLookNow")}</button></div>${rows}</div>`;
+    const page = ways.find(w => w.way === "open_integration" && w.path);
+    const restart = ways.some(w => w.way === "restart_or_update") ? `<p class="fcfacts">${t("fixWayHint_restart_or_update")}</p>` : "";
+    const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
+    return `<details class="fcself" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span><b>${t("fcCheckHead")}</b><small>${t("fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t("fcCheck1")}</li><li>${t("fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${open}<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button></div><p class="fcfacts">${page ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
   }
 
   async fcLookNow(key) {
     let result;
     try { result = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key }); } catch (_) { result = { result: "error", detail: "" }; }
     this.fcCheck = { key, result };
+    this.fcSelfOpen = key;
     this.render();
   }
 

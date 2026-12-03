@@ -8598,10 +8598,15 @@ test("an offline device lists what to look at and a look now, and no way of Fix"
   el.fcWiz = { step: 3, on: true };
   let html = el.fcCards(3);
   assert.ok(!html.includes('data-fc-opt="keep"') && html.includes('data-fc-opt="snooze"'), "a device that is down says 'intended' by the object note, like the Fix page");
-  assert.ok(html.includes("data-fc-looknow") && html.includes("Check the device") && !html.includes("data-fc-object"));
+  assert.ok(html.includes("data-fc-looknow") && html.includes("Check it yourself") && !html.includes("data-fc-object"));
+  assert.ok(html.indexOf('data-fc-opt="snooze"') < html.indexOf('class="fcself"') && !html.includes('data-fc-self="k1" open') && !html.includes("data-ha-path"), "folded, after the recommended Later; no page to open for a device");
+  el.fixKey = "k1"; el.fixWays = [{ way: "wait", kind: "info", recommended: true }, { way: "open_integration", kind: "link", path: "/config/integrations" }];
+  html = el.fcCards(3);
+  assert.ok(html.includes('data-ha-path="/config/integrations"') && !html.includes("fixWay_wait") && !html.includes("<strong>Wait"), "the page is a button in the tile, waiting is no row");
   await el.fcLookNow("k1");
   assert.ok(calls.some(c => c.type === "ha_housekeeper/fix_check" && c.finding_key === "k1"));
-  assert.ok(el.fcCards(3).includes("Not fixed yet"), "the answer of the look is shown");
+  html = el.fcCards(3);
+  assert.ok(html.includes("Not fixed yet") && html.includes('data-fc-self="k1" open'), "the answer of the look is shown in the open tile");
 });
 
 test("a device that is down and belongs to one integration offers reloading it as a plan, and the card then offers Fix", () => {

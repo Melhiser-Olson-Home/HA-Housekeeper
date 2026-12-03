@@ -93,7 +93,7 @@ class FcQueueMixin {
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt }) {
     const t = k => this.t(k);
     const fixable = Boolean(obj && this.fcFixable(f, key)), check = Boolean(obj && !fixable && OUTAGE_RULES.includes(f.rule_id));
-    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, t(hint), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false) });
+    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, { days: this.formatNumber(this.fc?.later_days || 90) }), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false) });
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const status = [
@@ -102,15 +102,21 @@ class FcQueueMixin {
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, "fcIgnoreHint", false),
     ].filter(Boolean);
-    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null };
-    const all = [...(fixable ? ways.entries : []), ...status];
+    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
+    // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
+    const extra = check ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [];
+    const all = [...(fixable ? ways.entries : []), ...status, ...extra];
     const recEntry = all.find(e => e.rec) || null;
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
     const broken = f.classification === "broken_reference" || f.topic === "failing_automations";
     const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
     const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
-    const big = [later, other].filter(e => e && e !== recEntry), others = all.filter(e => e !== recEntry && !big.includes(e));
+    const self = check ? { id: "check", html: this.fcCheckTile(ways.finding || f, ways.list) } : null;
+    const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry ? 1 : 2);
+    const big = self ? [self, ...beside] : [later, other].filter(e => e && e !== recEntry), others = all.filter(e => e !== recEntry && !big.includes(e));
+    // "Wait" has no button: while "Later" is recommended, its reason says it.
+    if (check && rec?.act === "later" && ways.list.some(w => w.way === "wait")) rec = { ...rec, body: `${rec.body} ${t("fixWayHint_wait")}` };
     const form = this.fcOptBlock(f, keys, key, obj);
     let placed = !form;
     // The sentence of an answer (and its "recommended" mark) describes its button: a screen reader hears what the click does.
@@ -122,14 +128,19 @@ class FcQueueMixin {
     };
     const place = e => { if (!placed && e.id === chosen) { placed = true; return describe(e.html) + form; } return describe(e.html); };
     // The recommended answer is one tile: its mark on top, its button as the title and the reason as its sentence.
-    const tile = e => (rec ? e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt"><span class="fcrecwhy">${this.esc(rec.body)}</span>`) : e.html);
+    const tile = e => {
+      if (!rec) return e.html;
+      const html = e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt"><span class="fcrecwhy">${this.esc(rec.body)}</span>`);
+      // Next to "Check it yourself" the reason of the object note says enough.
+      return check && e.id === "mark" ? html.replace(/<span class="fcwayhint">[\s\S]*?<\/span>/, "") : html;
+    };
     const why = rec && !recEntry ? `<p class="fcrecwhy"><strong>${this.esc(rec.head)}</strong> ${this.esc(rec.body)}</p>` : "";
     const recBox = rec || recEntry ? `<div class="fcrecbox fcanswers${recEntry ? "" : " bare"}">${recEntry ? place({ ...recEntry, html: tile(recEntry) }) : `<small class="fceyebrow">${t("fcRecTag")}</small>`}${why}</div>` : "";
     const second = big.length ? `<div class="fcother fcanswers">${big.map(place).join("")}</div>` : "";
     const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
     const open = !placed && others.some(e => e.id === chosen);
     const list = others.map(place).join("");
-    const rest = `${placed ? "" : form}${check ? this.fcCheckBlock(ways.finding || f, ways.entries.map(e => describe(e.html)).join("")) : ""}`;
+    const rest = placed ? "" : form;
     // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
     const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${second}${rest}`);
     const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
