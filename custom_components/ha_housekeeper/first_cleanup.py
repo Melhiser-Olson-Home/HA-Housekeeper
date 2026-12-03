@@ -21,6 +21,7 @@ from .impact import RANK
 
 SAVE_DELAY = 10
 STAGES: Final = (1, 2, 3, 4, 5)
+REST_STAGES: Final = (4, 5)  # what can be put off together: nothing in them is urgent
 CHAIN_MIN: Final = 3  # an outage with at least this many follow-ups is a "large chain"
 OFFER_MIN: Final = 25  # open findings from which the cleanup is offered
 LATER_DAYS: Final = 90  # default time for the rest put off in stage 5
@@ -132,6 +133,8 @@ def _clean(value: Any) -> dict[str, Any]:
         "start_count": count if isinstance(count, int) and count >= 0 else 0,
         "done": sorted(s for s in set(done) if s in STAGES) if isinstance(done, list) else [],
         "dismissed": value.get("dismissed") is True,
+        # Only the important stages (1 and 3) are gone through.
+        "short": value.get("short") is True,
         "log": _trim([e for item in log if (e := clean_entry(item))])
         if isinstance(log, list)
         else [],
@@ -173,7 +176,7 @@ class FirstCleanupStore:
         s = self._state
         return not (s["started_at"] or s["dismissed"]) and open_count >= OFFER_MIN
 
-    def begin(self, open_count: int, now: datetime) -> None:
+    def begin(self, open_count: int, now: datetime, short: bool = False) -> None:
         """Start the cleanup, or start it over when it was finished."""
         if self.running:
             return
@@ -182,8 +185,15 @@ class FirstCleanupStore:
             "started_at": now.isoformat(),
             "start_count": open_count,
             "dismissed": self._state["dismissed"],
+            "short": short,
         }
         self._save()
+
+    def set_short(self, short: bool) -> None:
+        """Go through the important stages only, or through all of them; what was done stays."""
+        if self.started:
+            self._state["short"] = short
+            self._save()
 
     def reset(self) -> None:
         """Drop the tour back to where it was before it began; the decisions made in it stay."""

@@ -104,16 +104,25 @@ class FcQueueMixin {
     ].filter(Boolean);
     const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.act === "fix")) : { entries: [], finding: null };
     const all = [...(fixable ? ways.entries : []), ...status];
-    const recEntry = all.find(e => e.rec) || null, others = all.filter(e => e !== recEntry);
+    const recEntry = all.find(e => e.rec) || null;
+    // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
+    const later = status.find(e => e.id === "snooze");
+    const broken = f.classification === "broken_reference" || f.topic === "failing_automations";
+    const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
+    const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
+    const big = [later, other].filter(e => e && e !== recEntry), others = all.filter(e => e !== recEntry && !big.includes(e));
     const form = this.fcOptBlock(f, keys, key, obj);
     let placed = !form;
     const place = e => { if (!placed && e.id === chosen) { placed = true; return e.html + form; } return e.html; };
     const why = rec ? `<p class="fcrecwhy"><strong>${this.esc(rec.head)}</strong> ${this.esc(rec.body)}</p>` : "";
-    const recBox = rec || recEntry ? `<div class="fcrecbox"><small class="fceyebrow">${t("fcRecTag")}</small>${why}${recEntry ? place(recEntry) : ""}</div>` : "";
+    const recBox = rec || recEntry ? `<div class="fcrecbox fcanswers"><small class="fceyebrow">${t("fcRecTag")}</small>${recEntry ? place(recEntry) : ""}${why}</div>` : "";
+    const second = big.length ? `<div class="fcother fcanswers"><small class="fceyebrow">${t(recBox ? "fcOthersHead" : "fcOptionsHead")}</small>${big.map(place).join("")}</div>` : "";
+    const open = !placed && others.some(e => e.id === chosen);
     const list = others.map(place).join("");
+    const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div></details>` : "";
     const rest = `${placed ? "" : form}${check ? this.fcCheckBlock(ways.finding || f, ways.entries.map(e => e.html).join("")) : ""}`;
     const plans = all.concat(ways.entries).some(e => e.html.includes("data-fc-plan="));
     const note = !plans ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
-    return `${recBox}<div class="fcother"><small class="fceyebrow">${t(recBox ? "fcOthersHead" : "fcOptionsHead")}</small>${list}</div>${rest}${note}`;
+    return `${recBox}${second}${rest}${fold}${note}`;
   }
 }

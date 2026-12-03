@@ -9429,3 +9429,47 @@ test("one click on an answer of a card saves it; its time and reason are changed
   const mark = calls.find(c => c.type.endsWith("/mark_set"));
   assert.ok(mark.kind === "seasonal" && mark.days === 365 && !mark.auto_clear);
 });
+
+test("the welcome of the cleanup counts in findings and offers only what matters; its end puts the rest off and claims no more", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const calls = [];
+  el.fc = { later_days: 90, state: { started_at: null, done: [], log: [] }, stages: { 1: ["a"], 2: [], 3: ["b"], 4: ["c"], 5: ["d"] } };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return el.fc; } };
+  el.render = () => {}; el.refreshData = async () => {};
+  const f = key => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, impact: "low", ignored: false });
+  el.data = { ...DATA, findings: ["a", "b", "c", "d", "e"].map(f), causes: [], objects: [] };
+  const welcome = el.fcWelcome();
+  assert.ok(welcome.includes("5 findings are open") && welcome.includes("data-fc-begin-short") && welcome.includes("1 more is a follow-up"));
+  el.fc.state = { started_at: "2026-12-03T10:00:00+00:00", done: [1], stage: 1, short: true, log: [] };
+  assert.equal(el.fcResumeStep(), 3, "only the two important stages");
+  assert.equal(el.fcAfter(3), 6);
+  for (const x of el.data.findings.slice(0, 2)) x.ignored = true;
+  const end = el.fcShortEnd();
+  assert.ok(end.includes("What matters is looked at") && end.includes("data-fc-restlater") && end.includes("1 follow-up"));
+  await el.fcRestLater();
+  const later = calls.find(c => c.type.endsWith("/first_cleanup_later"));
+  assert.equal(JSON.stringify(later.stages), "[4,5]");
+});
+
+test("a card of the cleanup shows at most three large answers, of fixed kinds; every other way is folded", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", impact: "medium", ignored: false };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", has_statistics: true }] };
+  el.ensureAutoPause = () => {};
+  const html = el.fcOptions({ f, keys: ["k"], key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
+  const [big, folded] = html.split("<details");
+  assert.equal((big.match(/class="fcway"/g) || []).length, 3);
+  assert.ok(big.includes("data-fc-markopen") && big.includes('data-fc-opt="snooze"') && folded.includes('data-fc-opt="ignore"'));
+});
+
+test("every rule of a finding has everyday words for what is the matter and what may be behind it", () => {
+  const { el } = panel("en");
+  const source = fs.readFileSync(new URL("../custom_components/ha_housekeeper/finding_topics.py", import.meta.url), "utf8");
+  const rules = [...source.matchAll(/"([a-z_]+\.[a-z_]+)": /g)].map(m => m[1]);
+  assert.ok(rules.length >= 20);
+  for (const rule_id of [...rules, "automation.missing_entity", "script.dead_actions", "script.run_failing"]) {
+    const id = el.fcPlainId({ rule_id });
+    assert.ok(id && el.t(`plain_${id}_is`) !== `plain_${id}_is` && el.t(`plain_${id}_may`) !== `plain_${id}_may`, rule_id);
+  }
+});
+

@@ -32,6 +32,7 @@ Object.assign(TEXT.de, {
   fcRecOffEditor: "Schutzmodus „{mode}“: Housekeeper führt gerade keine Pläne aus. Im Editor kannst du es selbst ändern.",
   fcRecOffLater: "Schutzmodus „{mode}“: Beheben geht gerade nicht, weil Housekeeper keine Pläne ausführt.",
   fcRecOffHead: "Gerade nicht ausführbar.", fcRecOffPickAll: "Schutzmodus „{mode}“: Vormerken geht, entfernt wird erst, wenn der Modus Pläne zulässt.",
+  fcLeaves: "Verlässt kurz den Rundgang, ein Band führt zurück.", fcNewTabHint: "Öffnet Home Assistant in einem neuen Tab.", fcMoreWays: "Weitere Möglichkeiten ({n})",
   fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
   fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Ist so gewollt“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
@@ -67,6 +68,7 @@ Object.assign(TEXT.en, {
   fcRecOffEditor: "Protection mode “{mode}”: Housekeeper runs no plans right now. You can change it yourself in the editor.",
   fcRecOffLater: "Protection mode “{mode}”: fixing is not possible right now, because Housekeeper runs no plans.",
   fcRecOffHead: "Cannot run right now.", fcRecOffPickAll: "Protection mode “{mode}”: you can add to the plan, but nothing is removed until the mode allows plans.",
+  fcLeaves: "Leaves the cleanup for a moment; a band leads back.", fcNewTabHint: "Opens Home Assistant in a new tab.", fcMoreWays: "More options ({n})",
   fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
   fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Intended” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
@@ -161,12 +163,23 @@ class FcRecommendMixin {
     const button = it.plan
       ? `<button type="button" class="${cls}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}" data-label="${this.esc(it.label)}"${this.planBusy ? " disabled" : ""}>${opts.queue ? this.t("fcQueueBtn", { label: it.label }) : it.label}</button>`
       : `<button type="button" class="${cls}" ${it.attr}>${it.label}</button>`;
-    return this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan));
+    const row = this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), button, rec, opts.badge ?? rec), Boolean(it.plan));
+    return opts.queue && !it.plan && !it.ap ? this.fcAddLine(row, "fcleaves", "fcLeaves") : row;
+  }
+
+  // One line under the sentence of a way.
+  fcAddLine(html, cls, key) { return html.replace("</span></span>", `</span><span class="${cls}">${this.t(key)}</span></span>`); }
+
+  // Says on the way itself that it leads out of the cleanup (a band leads back) or opens Home Assistant in a new tab.
+  fcMarkLeaves(html, way) {
+    if (["open_editor", "open_integration", "reauth", "start_app"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
+    return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }
 
   // Adds "cannot run right now" under the sentence of a way that ends in a plan, in the mode that runs none.
   fcMarkOff(html, needsPlan) {
-    return needsPlan && this.fcReadOnly() ? html.replace("</span></span>", `</span><span class="fcoff">${this.t("fcOffRow")}</span></span>`) : html;
+    return needsPlan && this.fcReadOnly() ? this.fcAddLine(html, "fcoff", "fcOffRow") : html;
   }
 
   // The ways of "Fix" for one object as entries of the card: what Housekeeper can do for it, and the ways of the finding itself
@@ -182,7 +195,7 @@ class FcRecommendMixin {
     const recItem = wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null;
     const entries = [
       ...items.map(it => ({ id: "way", rec: it === recItem, html: this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }) })),
-      ...list.map(w => ({ id: "way", rec: w === recWay, html: this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)) })),
+      ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w) })),
     ];
     return { entries, finding };
   }

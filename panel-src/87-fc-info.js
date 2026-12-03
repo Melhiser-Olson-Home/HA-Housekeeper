@@ -36,6 +36,31 @@ class FcInfoMixin {
     ];
   }
 
+  // The key of the everyday words of a rule; a rule without words of its own that points at something gone, or has a
+  // part that never takes effect, uses the words of its family.
+  fcPlainId(f) {
+    const [domain, rule = ""] = String(f.rule_id).split("."), own = `${domain}_${rule}`;
+    if (TEXT.en[`plain_${own}_is`]) return own;
+    if (rule.startsWith("missing_")) return "missing";
+    if (rule.startsWith("dead_")) return "dead";
+    return TEXT.en[`plain_automation_${rule}_is`] ? `automation_${rule}` : "";
+  }
+
+  // What is the matter and what may be behind it, with how long and what hangs on it; the exact finding is under "Details".
+  fcPlain(f, key, obj) {
+    const id = this.fcPlainId(f);
+    if (!id) return `<p class="fcwhat"><strong>${this.esc(this.findingTitle(f))}</strong></p>`;
+    const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
+    const line = [f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "", links || ""].filter(Boolean).join(" · ");
+    const facts = line ? `<p class="fcfacts">${this.esc(line)}</p>` : "";
+    return `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: f.affected_object || "?" }))}</p>${facts}`;
+  }
+
+  // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.
+  fcDetails(id, body) {
+    return `<details class="fcfollows fcdetails"${this.fcDetailsOpen === id ? " open" : ""} data-fc-details="${this.esc(id)}"><summary><span>${this.t("fcDetailsHead")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary>${body}</details>`;
+  }
+
   // The reasons behind the impact; the level itself is the chip above and is not said twice.
   fcImpactWhy(f) {
     return (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
@@ -111,4 +136,104 @@ Object.assign(TEXT.en, {
   fcInfoPattern: "Pattern", fcInfoOften: "Frequency", fcInfoMean_: "Duration", fcInfoEpisodes: "{n} outages in {days} days", fcInfoMean: "{span} per outage on average",
   fcInfoHides: "The object note hides {n} findings", fcInfoHides1: "The object note hides 1 finding", fcInfoHidesNone: "The object note hides no finding",
   fcInfoNone: "No information", fcInfoNothing: "Nothing depends on it", fcInfoUsedBy: "Used by {n} objects", fcInfoUsedBy1: "Used by 1 object",
+});
+// Every rule in everyday words: what is the matter, and what may be behind it. A test asks for both for each rule.
+Object.assign(TEXT.de, {
+  fcDetailsHead: "Details",
+  plain_config_entry_not_loaded_is: "Ein Dienst, den Home Assistant einbindet, startet nicht.",
+  plain_config_entry_not_loaded_may: "Oft ist das Gerät oder der Anbieter nicht erreichbar, oder nach einem Update passt etwas nicht.",
+  plain_config_entry_reauth_is: "Ein Dienst möchte, dass du dich neu anmeldest.",
+  plain_config_entry_reauth_may: "Das Passwort oder die Freigabe ist abgelaufen oder wurde beim Anbieter geändert.",
+  plain_device_down_is: "Ein Gerät antwortet nicht.",
+  plain_device_down_may: "Oft ist es ausgesteckt, ohne Strom oder Batterie, nicht im WLAN oder außer Funkreichweite.",
+  plain_entity_state_unavailable_is: "Etwas meldet sich nicht.",
+  plain_entity_state_unavailable_may: "Das zugehörige Gerät kann aus, ohne Strom oder nicht erreichbar sein.",
+  plain_entity_state_unknown_is: "Etwas liefert keinen Wert.",
+  plain_entity_state_unknown_may: "Nach einem Neustart ist das oft kurz normal. Bleibt es so, kommt vom Gerät nichts an.",
+  plain_entity_stale_is: "Ein Wert hat sich lange nicht geändert.",
+  plain_entity_stale_may: "Die Batterie kann leer oder die Verbindung weg sein. Manche Werte ändern sich auch einfach selten.",
+  plain_app_stopped_in_use_is: "Eine App läuft nicht, obwohl sie gebraucht wird.",
+  plain_app_stopped_in_use_may: "Sie wurde angehalten, ist abgestürzt oder startet nach einem Update nicht.",
+  plain_entity_missing_member_is: "Eine Gruppe oder ein Helfer enthält etwas, das es nicht mehr gibt.",
+  plain_entity_missing_member_may: "Gesucht wird {target}. Meist wurde das Gerät ersetzt oder umbenannt.",
+  plain_config_entry_missing_attribute_is: "Eine Einstellung nutzt eine Angabe, die es dort nicht gibt.",
+  plain_config_entry_missing_attribute_may: "Meist hat sich das Gerät oder seine Integration nach einem Update geändert.",
+  plain_automation_blocked_is: "Eine Automation lässt sich nicht laden.",
+  plain_automation_blocked_may: "In ihr steckt ein Fehler, oder sie braucht etwas, das fehlt.",
+  plain_automation_goal_missed_is: "Eine Automation erreicht nicht, was sie erreichen soll.",
+  plain_automation_goal_missed_may: "Sie läuft zwar, aber das erwartete Ergebnis tritt zu oft nicht ein.",
+  plain_automation_run_failing_is: "Eine Automation oder ein Skript bricht oft mit einem Fehler ab.",
+  plain_automation_run_failing_may: "Ein Gerät darin ist nicht erreichbar, oder ein Schritt passt nicht mehr.",
+  plain_automation_never_ok_is: "Eine Automation oder ein Skript ist noch nie fehlerfrei durchgelaufen.",
+  plain_automation_never_ok_may: "Meist stimmt ein Schritt nicht oder zeigt auf das Falsche.",
+  plain_entity_device_missing_is: "Ein Eintrag gehört zu einem Gerät, das es nicht mehr gibt.",
+  plain_entity_device_missing_may: "Das ist meist ein Rest von einem entfernten Gerät.",
+  plain_entity_config_entry_missing_is: "Ein Eintrag gehört zu einer Integration, die es nicht mehr gibt.",
+  plain_entity_config_entry_missing_may: "Das ist meist ein Rest von einer entfernten Integration.",
+  plain_entity_state_missing_is: "Ein Eintrag ist angelegt, wird aber von nichts mit Leben gefüllt.",
+  plain_entity_state_missing_may: "Meist ein Rest, oder die Einrichtung, die ihn anlegt, wurde geändert.",
+  plain_entity_not_provided_is: "Ein Eintrag wird von seiner Integration nicht mehr geliefert.",
+  plain_entity_not_provided_may: "Die Funktion wurde entfernt, umbenannt oder in der Einrichtung abgeschaltet.",
+  plain_entity_possible_duplicate_is: "Etwas scheint doppelt vorhanden zu sein.",
+  plain_entity_possible_duplicate_may: "Oft bleibt nach einem Neu-Einrichten der alte Eintrag übrig, während der neue läuft.",
+  plain_automation_never_triggered_is: "Eine Automation hat noch nie ausgelöst.",
+  plain_automation_never_triggered_may: "Sie ist neu, ihr Anlass kam noch nicht vor, oder der Auslöser stimmt nicht.",
+  plain_automation_stale_is: "Eine Automation hat lange nicht mehr ausgelöst.",
+  plain_automation_stale_may: "Sie wird vielleicht nicht mehr gebraucht, oder ihr Auslöser kommt nicht mehr vor.",
+  plain_automation_disabled_long_is: "Eine Automation ist schon lange ausgeschaltet.",
+  plain_automation_disabled_long_may: "Vielleicht wurde sie vergessen oder durch eine andere ersetzt.",
+  plain_missing_is: "Etwas zeigt auf etwas, das es nicht mehr gibt.",
+  plain_missing_may: "Gesucht wird {target}. Meist wurde es entfernt, ersetzt oder umbenannt.",
+  plain_dead_is: "Ein Teil einer Automation oder eines Skripts kann nie greifen.",
+  plain_dead_may: "Eine Bedingung widerspricht sich, oder davor steht etwas, das immer abbricht.",
+});
+// Every rule in everyday words: what is the matter, and what may be behind it. A test asks for both for each rule.
+Object.assign(TEXT.en, {
+  fcDetailsHead: "Details",
+  plain_config_entry_not_loaded_is: "A service that Home Assistant uses does not start.",
+  plain_config_entry_not_loaded_may: "Often the device or provider cannot be reached, or something no longer fits after an update.",
+  plain_config_entry_reauth_is: "A service wants you to sign in again.",
+  plain_config_entry_reauth_may: "The password or permission has expired or was changed at the provider.",
+  plain_device_down_is: "A device does not answer.",
+  plain_device_down_may: "Often it is unplugged, without power or battery, off the Wi-Fi or out of radio range.",
+  plain_entity_state_unavailable_is: "Something does not report.",
+  plain_entity_state_unavailable_may: "The device behind it may be off, without power or out of reach.",
+  plain_entity_state_unknown_is: "Something delivers no value.",
+  plain_entity_state_unknown_may: "Shortly after a restart this is often normal. If it stays, nothing arrives from the device.",
+  plain_entity_stale_is: "A value has not changed for a long time.",
+  plain_entity_stale_may: "The battery may be empty or the connection gone. Some values simply change rarely.",
+  plain_app_stopped_in_use_is: "An app is not running although it is needed.",
+  plain_app_stopped_in_use_may: "It was stopped, crashed or does not start after an update.",
+  plain_entity_missing_member_is: "A group or helper contains something that no longer exists.",
+  plain_entity_missing_member_may: "It looks for {target}. Usually the device was replaced or renamed.",
+  plain_config_entry_missing_attribute_is: "A setting uses a detail that is not there.",
+  plain_config_entry_missing_attribute_may: "Usually the device or its integration changed with an update.",
+  plain_automation_blocked_is: "An automation cannot be loaded.",
+  plain_automation_blocked_may: "There is a fault in it, or it needs something that is missing.",
+  plain_automation_goal_missed_is: "An automation does not reach what it should.",
+  plain_automation_goal_missed_may: "It runs, but the expected result too often does not happen.",
+  plain_automation_run_failing_is: "An automation or script often stops with an error.",
+  plain_automation_run_failing_may: "A device in it cannot be reached, or a step no longer fits.",
+  plain_automation_never_ok_is: "An automation or script has never run through without an error.",
+  plain_automation_never_ok_may: "Usually a step is wrong or points at the wrong thing.",
+  plain_entity_device_missing_is: "An entry belongs to a device that no longer exists.",
+  plain_entity_device_missing_may: "This is usually left over from a removed device.",
+  plain_entity_config_entry_missing_is: "An entry belongs to an integration that no longer exists.",
+  plain_entity_config_entry_missing_may: "This is usually left over from a removed integration.",
+  plain_entity_state_missing_is: "An entry exists, but nothing fills it with life.",
+  plain_entity_state_missing_may: "Usually a leftover, or the setup that creates it was changed.",
+  plain_entity_not_provided_is: "An entry is no longer delivered by its integration.",
+  plain_entity_not_provided_may: "The function was removed, renamed or switched off in the setup.",
+  plain_entity_possible_duplicate_is: "Something seems to exist twice.",
+  plain_entity_possible_duplicate_may: "After setting up again the old entry often stays while the new one works.",
+  plain_automation_never_triggered_is: "An automation has never been triggered.",
+  plain_automation_never_triggered_may: "It is new, its occasion has not happened yet, or the trigger is wrong.",
+  plain_automation_stale_is: "An automation has not been triggered for a long time.",
+  plain_automation_stale_may: "It may no longer be needed, or its trigger no longer happens.",
+  plain_automation_disabled_long_is: "An automation has been switched off for a long time.",
+  plain_automation_disabled_long_may: "It may be forgotten or replaced by another one.",
+  plain_missing_is: "Something points at something that no longer exists.",
+  plain_missing_may: "It looks for {target}. Usually it was removed, replaced or renamed.",
+  plain_dead_is: "A part of an automation or script can never take effect.",
+  plain_dead_may: "A condition contradicts itself, or something before it always stops.",
 });

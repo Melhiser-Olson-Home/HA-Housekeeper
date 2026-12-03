@@ -82,7 +82,7 @@ from .const import (
 )
 from .device_pairs import pair_devices, suggest_entities
 from .failure_info import error_hint, item_id_of, last_failure
-from .first_cleanup import BULK_LIMIT, LATER_DAYS, STAGES, stage_keys
+from .first_cleanup import BULK_LIMIT, LATER_DAYS, REST_STAGES, STAGES, stage_keys
 from .fix_ways import ways_for
 from .helper_backup import check_note, export_file, taken_ids
 from .history import PinError
@@ -543,10 +543,11 @@ def websocket_first_cleanup(
     {
         vol.Required("type"): f"{DOMAIN}/first_cleanup_set",
         vol.Required("action"): vol.In(
-            ("begin", "dismiss", "reset", "stage", "log_add", "log_remove", "log_unskip")
+            ("begin", "short", "dismiss", "reset", "stage", "log_add", "log_remove", "log_unskip")
         ),
         vol.Optional("stage"): vol.In(STAGES),
         vol.Optional("done"): bool,
+        vol.Optional("short", default=False): bool,
         vol.Optional("entry"): dict,
         vol.Optional("entry_id"): vol.All(str, vol.Length(min=1, max=40)),
     }
@@ -563,7 +564,9 @@ def websocket_first_cleanup_set(
     store = scanner.first_cleanup
     now = datetime.now(UTC)
     if msg["action"] == "begin":
-        store.begin(_first_cleanup_reply(scanner)["open"], now)
+        store.begin(_first_cleanup_reply(scanner)["open"], now, msg["short"])
+    elif msg["action"] == "short":
+        store.set_short(msg["short"])
     elif msg["action"] == "dismiss":
         store.dismiss()
     elif msg["action"] == "reset":
@@ -591,6 +594,7 @@ def websocket_first_cleanup_set(
         vol.Required("type"): f"{DOMAIN}/first_cleanup_later",
         vol.Optional("days", default=LATER_DAYS): vol.All(int, vol.Range(min=1, max=3650)),
         vol.Optional("reason", default=""): vol.All(str, vol.Length(max=IGNORE_REASON_LIMIT)),
+        vol.Optional("stages", default=[5]): vol.All([vol.In(REST_STAGES)], vol.Length(min=1)),
     }
 )
 @callback
@@ -601,11 +605,15 @@ def websocket_first_cleanup_later(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Stage 5: put the rest off together ("Later"); it comes back as due. Housekeeper's own list only."""
+    """Put the rest off together ("Later"): stage 5, or stages 4 and 5 after the important ones.
+
+    It comes back as due. Housekeeper's own list only.
+    """
     if not scanner.first_cleanup.started:
         connection.send_error(msg["id"], "not_running", "The cleanup has not begun")
         return
-    keys = stage_keys(scanner.snapshot or {})[5][:BULK_LIMIT]
+    stages = stage_keys(scanner.snapshot or {})
+    keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]][:BULK_LIMIT]
     done = scanner.snooze_many(
         keys,
         msg["days"],

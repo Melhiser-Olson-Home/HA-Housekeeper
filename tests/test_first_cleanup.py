@@ -61,6 +61,12 @@ async def test_the_record_follows_the_cleanup_and_survives_a_reload(hass) -> Non
         not store.running and store.state()["started_at"] is None and store.state()["done"] == []
     ), "reset: as before it began"
 
+    store.begin(5, NOW, short=True)
+    assert store.state()["short"] is True
+    store.set_short(False)
+    assert store.state()["short"] is False and store.running
+    store.reset()
+
     other = FirstCleanupStore(hass)
     await other.async_load()
     other.dismiss()
