@@ -110,6 +110,7 @@ class FcQueueMixin {
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const status = [
+      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}"`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
@@ -137,7 +138,7 @@ class FcQueueMixin {
       const mark = status.find(e => e.id === "mark"), changes = ways.entries.filter(e => e.change);
       const change = changes.length ? { id: "change", html: this.fcChangeTile(f.key, changes) } : null;
       const young = recEntry?.id === "snooze";
-      big = (selfRec ? [mark, later] : young ? [self, mark] : [change, later]).filter(e => e && e !== recEntry);
+      big = (selfRec || recEntry?.id === "unknown" ? [mark, later] : young ? [self, mark] : [change, later]).filter(e => e && e !== recEntry);
       if (big.includes(change)) taken = changes;
     }
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
@@ -152,7 +153,8 @@ class FcQueueMixin {
       const id = `fcdesc${++described}`, ids = html.includes('<em class="fctag">') ? `${id}tag ${id}` : id;
       return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button type="button"[^>]*/, m => `${m} aria-describedby="${ids}"`);
     };
-    const place = e => { if (!placed && e.id === chosen) { placed = true; return describe(e.html) + form; } return describe(e.html); };
+    const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
+    const place = e => { if (!placed && e.id === (ruleOpen ? "unknown" : chosen)) { placed = true; return describe(e.html) + form; } return describe(e.html); };
     // The recommended answer is one tile: its mark on top, its button as the title and the reason as its sentence.
     const tile = e => {
       if (!rec || e === self) return e.html;

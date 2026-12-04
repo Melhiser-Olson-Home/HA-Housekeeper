@@ -9592,4 +9592,7 @@ test("a quiet outage stands in the view of its own, not under Open or in the men
   el.viewTab = { cleanup: "provided" };
   const page = el.cleanupView();
   assert.ok(page.includes('class="static daygroup"') && page.includes('data-sel="sensor.gone"') && page.includes('class="rowmenu"'));
+  el.data = { ...el.data, objects: [{ object_type: "entity", object_id: "sensor.last", name: "Last", device_id: "d", platform: "fritz", status: "unknown" }], findings: [f("u", { object_id: "sensor.last", value_at_times: true, impact: "medium" })] };
+  assert.ok(el.rowMenu(el.data.findings[0]).includes('data-exc-unknown="u"'), "the row menu offers the rule for unknown only");
+  assert.equal(el.fcRecByFacts(el.data.findings[0], el.findingKey(el.data.findings[0])).act, "unknown");
 });

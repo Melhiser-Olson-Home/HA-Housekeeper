@@ -839,12 +839,14 @@ class CleanupMixin {
         cell: r => `<div class="statcell">${this.tile(r.item.object_type, "")}<div>${this.nameCell(r.item.name, r.item.object_type === "device" ? [r.item.manufacturer, r.item.model].filter(Boolean).join(" ") || r.item.object_id : r.item.object_id, "div", null, this.objectKey(r.item))}</div></div>` },
       // Entities and devices show the reason of their finding, as the findings page names it; the quarantine its state.
       { key: "status", label: open === "quarantine" ? "sortStatus" : "cleanupColReason", dir: "asc", cell: badge },
-      ...(provided ? [{ key: "integration", label: "sortIntegration", dir: "asc", cell: r => this.esc(integration(r)) }, { key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
+      // Sorted by integration the head rows name it; sorted otherwise, a column does.
+      ...(provided && this.lv.provided.sort !== "integration" ? [{ key: "integration", label: "sortIntegration", dir: "asc", cell: r => this.esc(integration(r)) }] : []),
       // Since when, as on the findings page: how long ago, the date below. In the quarantine it is the day it went in.
       { key: "since", label: open === "quarantine" ? "cleanupColHeld" : "sortSince", dir: "desc", cell: r => { const v = r.quarantine ? r.quarantine.since : r.finding?.first_detected_at; return v ? this.ageCell(v) : "–"; } },
       ...(all.some(r => r.finding) ? [{ key: "certainty", label: "sortCertainty", dir: "desc", cell: r => (r.finding?.confidence == null ? "–" : `${Math.round(r.finding.confidence * 100)} %`) }] : []),
       ...(recorderCol ? [{ key: "recorder", label: "cleanupColRecorder", sortable: false, cell: r => this.recorderOwn(r.item) || "–" }] : []),
       ...(open === "quarantine" ? [{ key: "release", label: "cleanupColAction", sortable: false, cell: r => (r.quarantine ? `<div class="relcell">${this.releaseControl(r.quarantine)}</div>` : "") }] : []),
+      ...(provided ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
     ];
     // Sorted by integration, a head row starts each of them; a decision on a finding opens below its row.
     const groupRow = (r, cols) => {

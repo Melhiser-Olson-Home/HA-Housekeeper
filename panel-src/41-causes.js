@@ -240,6 +240,7 @@ class CausesMixin {
     const about = [
       object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
     ];
+    if (!f.ignored && f.rule_id === "entity.state_unknown" && object && this.excTargetOf(object)) about.push(e(FSEL_ICONS.exc, "excUnknownFor", `data-exc-unknown="${key}"`, this.t("excUnknownSub")));
     const ha = LABEL_TYPES.includes(object?.object_type) && f.classification !== "broken_reference" ? [e(FSEL_ICONS.label, "fselLabel", `data-row-label="${key}"`, this.t("changesHa"))] : [];
     const note = [e("mdi:notebook-edit-outline", "findingNote", `data-finding-note="${key}"`, this.t("findingNoteSub"))];
     // The row itself is one button, so the twin of a duplicate is opened from here.

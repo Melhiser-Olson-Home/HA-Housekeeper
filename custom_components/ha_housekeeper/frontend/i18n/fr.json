@@ -7040,5 +7040,15 @@
 "providedNote": "{n} entrées ne sont plus fournies par leur intégration. Elles ne figurent pas sous « Ouvert ».",
 "providedNote1": "1 entrée n’est plus fournie par son intégration. Elle ne figure pas sous « Ouvert ».",
 "providedNoteLink": "Vers « Plus fournis »",
-"overviewProvided": "{n} plus fournis"
+"overviewProvided": "{n} plus fournis",
+"excOnly": "S’applique à",
+"excOnly_all": "Tous les constats",
+"excOnly_unknown": "Seulement « inconnu »",
+"excOnlySuffix": "seulement « inconnu »",
+"excOnlyHint": "« Non disponible », les entrées orphelines et les références cassées restent signalées. Une version plus ancienne de Housekeeper ignore cette limite et masque alors tout.",
+"excUnknownFor": "« Inconnu » est normal ici …",
+"excUnknownSub": "Une règle seulement pour « inconnu »",
+"effRuleUnknown": "seulement « inconnu » de ces objets",
+"fcRecUnknown": "L’appareil fournit d’autres valeurs. Certaines choses n’ont une valeur que par moments.",
+"fcUnknownHint": "Une règle masque seulement « inconnu » ; « non disponible » reste signalé."
 }

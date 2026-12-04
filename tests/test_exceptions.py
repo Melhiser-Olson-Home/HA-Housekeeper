@@ -256,3 +256,12 @@ def test_a_rule_of_an_unknown_kind_is_written_back_unchanged() -> None:
     assert [r["kind"] for r in store.rules] == ["entity"]
     assert store.set_rules([{"kind": "entity", "targets": ["sensor.b"]}]) is None
     assert future in store._data()["rules"] and len(store._data()["rules"]) == 2
+
+
+def test_a_rule_for_unknown_only_leaves_the_other_outages_reported() -> None:
+    rule = clean_rule({"kind": "entity", "targets": ["sensor.last_online"], "only": "unknown"})
+    assert rule is not None and clean_rule(rule) == rule  # the limit survives loading
+    found = Traits(None, frozenset(), entity_id="sensor.last_online")
+    now = datetime.now(UTC)
+    assert verdict([rule], found, {"classification": "unknown"}, now)["state"] == "hide"
+    assert verdict([rule], found, {"classification": "unavailable"}, now) is None

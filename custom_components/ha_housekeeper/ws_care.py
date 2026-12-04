@@ -885,6 +885,7 @@ _RULE_SCHEMA = {
     vol.Optional("note", default=""): vol.All(str, vol.Length(max=EXCEPTION_NOTE_MAX)),
     vol.Optional("review_days", default=0): vol.In((0, *EXCEPTION_REVIEW_CHOICES)),
     vol.Optional("review_at"): vol.Any(None, str),
+    vol.Optional("only"): vol.Any(None, "unknown"),
 }
 
 

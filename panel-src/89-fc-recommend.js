@@ -100,6 +100,7 @@ Object.assign(TEXT.en, {
 const FC_QUARANTINE_DAYS = 14;
 
 Object.assign(TEXT.de, {
+  fcRecUnknown: "Das Gerät liefert andere Werte. Manches hat nur zeitweise einen Wert.", fcUnknownHint: "Eine Regel blendet nur „unbekannt“ aus; „nicht verfügbar“ wird weiter gemeldet.",
   fcRecNoteFollowsNv: "{n} Folgen hängen daran. Ist das so gewollt, stellt eine Objekt-Notiz es samt Folgen still; sonst ersetze oder entferne es.",
   fcRecNoteLongNv: "Seit {span} ohne Wert. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
   fcRecNoteNoSinceNv: "Seit wann der Wert fehlt, ist nicht bekannt. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
@@ -108,6 +109,7 @@ Object.assign(TEXT.de, {
   fcRecLaterShortNv: "Erst seit {span} ohne Wert. Früher kommt der Befund nur zurück, wenn mehr daran hängt oder die Wirkung steigt, nicht allein weil es andauert.",
 });
 Object.assign(TEXT.en, {
+  fcRecUnknown: "The device delivers other values. Some things have a value only at times.", fcUnknownHint: "A rule hides only “unknown”; “not available” is still reported.",
   fcRecNoteFollowsNv: "{n} findings hang on it. If that is meant to be, an object note silences it with everything that follows; otherwise replace or remove it.",
   fcRecNoteLongNv: "No value for {span}. If that is how it should be, an object note fits; otherwise replace or remove it.",
   fcRecNoteNoSinceNv: "It is not known since when the value is missing. If that is how it should be, an object note fits; otherwise replace or remove it.",
@@ -158,6 +160,8 @@ class FcRecommendMixin {
     const instead = body => (this.fcCanMark(obj) ? { act: "mark", head: t("fcRecTake"), body } : { act: "later", head: t("fcRecLater"), body, noFix: true });
     // The same as on the page "Fix": a device that has been off for a week with almost nothing on it is most likely off on purpose.
     if (f.quiet_outage && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecQuiet", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(f.first_detected_at)) / 3600000)) }) };
+    // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
+    if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
     const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.fcCanMark(obj);
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });

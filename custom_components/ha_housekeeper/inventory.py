@@ -2417,7 +2417,9 @@ class InventoryScanner:
         hiding = [
             r
             for r in self.exceptions.rules
-            if r["action"] == "hide" and (r["scope"] == "always" or vacation)
+            if r["action"] == "hide"
+            and (r["scope"] == "always" or vacation)
+            and not r.get("only")  # only silences "unknown": the object stays like any other
         ]
         for item in objects:
             found = traits(self.hass, item["object_type"], item["object_id"]) if hiding else None

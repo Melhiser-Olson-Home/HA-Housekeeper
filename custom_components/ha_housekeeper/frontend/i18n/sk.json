@@ -7670,5 +7670,15 @@
 "providedNote": "{n} záznamov ich integrácia už nedodáva. Nie sú pod „Otvorené“.",
 "providedNote1": "1 záznam jeho integrácia už nedodáva. Nie je pod „Otvorené“.",
 "providedNoteLink": "Na „Už sa nedodávajú“",
-"overviewProvided": "{n} už nedodávaných"
+"overviewProvided": "{n} už nedodávaných",
+"excOnly": "Platí pre",
+"excOnly_all": "Všetky zistenia",
+"excOnly_unknown": "Iba „neznáme“",
+"excOnlySuffix": "iba „neznáme“",
+"excOnlyHint": "„Nedostupné“, osirelé záznamy a pokazené odkazy sa hlásia ďalej. Staršia verzia Housekeepera toto obmedzenie nepozná a potom skryje všetko.",
+"excUnknownFor": "„Neznáme“ je tu normálne …",
+"excUnknownSub": "Pravidlo iba pre „neznáme“",
+"effRuleUnknown": "iba „neznáme“ týchto objektov",
+"fcRecUnknown": "Zariadenie dodáva iné hodnoty. Niečo má hodnotu iba občas.",
+"fcUnknownHint": "Pravidlo skryje iba „neznáme“; „nedostupné“ sa hlási ďalej."
 }

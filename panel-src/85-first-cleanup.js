@@ -692,6 +692,7 @@ class FirstCleanupMixin {
 
   // The options of the tile that is open: reason and days of a status, or the note. The ways of "Fix" have their own box.
   fcOptBlock(f, keys, key, obj) {
+    if (this.excForm?.here && this.exc && keys.includes(this.excForm.fcKey)) return `<div class="fcopt">${this.excFormHtml(this.excForm)}</div>`;
     const d = this.decide, m = this.markForm;
     const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && m.key === key && this.fcMarkCtx);
     if (!status && !mark) return "";

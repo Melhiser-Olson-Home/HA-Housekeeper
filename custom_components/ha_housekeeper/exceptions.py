@@ -141,6 +141,8 @@ def clean_rule(raw: Any, now: datetime | None = None) -> dict[str, Any] | None:
         "note": str(raw.get("note") or "").strip()[:NOTE_MAX],
         "review_days": review_days,
         "review_at": review_at,
+        # A rule can be narrowed to entities that are merely unknown; not available and broken references stay reported.
+        **({"only": "unknown"} if raw.get("only") == "unknown" else {}),
     }
 
 
@@ -269,7 +271,12 @@ def verdict(
     ``vacation`` while the vacation switch is on, ``after`` for what the end of a vacation holds
     back, else None. ``hide`` beats ``delay``; of several delays the longest counts.
     """
-    hits = [rule for rule in rules if matches(rule, found)]
+    hits = [
+        rule
+        for rule in rules
+        if matches(rule, found)
+        and (rule.get("only") != "unknown" or finding.get("classification") == "unknown")
+    ]
     live = [rule for rule in hits if rule["scope"] == "always" or vacation.active]
     for rule in live:
         if rule["action"] == "hide":
@@ -310,6 +317,7 @@ def _result(
         phase = "vacation"
     brief = (
         {k: rule[k] for k in ("id", "kind", "on", "targets", "action", "days", "scope")}
+        | ({"only": rule["only"]} if rule.get("only") else {})
         if rule is not None
         else {
             "id": None,

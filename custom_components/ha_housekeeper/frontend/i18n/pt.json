@@ -7040,5 +7040,15 @@
 "providedNote": "{n} entradas já não são fornecidas pela integração. Não aparecem em «Aberto».",
 "providedNote1": "1 entrada já não é fornecida pela integração. Não aparece em «Aberto».",
 "providedNoteLink": "Ir para «Já não fornecidas»",
-"overviewProvided": "{n} já não fornecidas"
+"overviewProvided": "{n} já não fornecidas",
+"excOnly": "Aplica-se a",
+"excOnly_all": "Todas as constatações",
+"excOnly_unknown": "Apenas «desconhecido»",
+"excOnlySuffix": "apenas «desconhecido»",
+"excOnlyHint": "«Indisponível», entradas órfãs e referências partidas continuam a ser comunicadas. Uma versão anterior do Housekeeper não conhece este limite e oculta tudo.",
+"excUnknownFor": "«Desconhecido» é normal aqui …",
+"excUnknownSub": "Uma regra só para «desconhecido»",
+"effRuleUnknown": "apenas «desconhecido» destes objetos",
+"fcRecUnknown": "O dispositivo fornece outros valores. Algumas coisas só têm valor por vezes.",
+"fcUnknownHint": "Uma regra oculta apenas «desconhecido»; «indisponível» continua a ser comunicado."
 }

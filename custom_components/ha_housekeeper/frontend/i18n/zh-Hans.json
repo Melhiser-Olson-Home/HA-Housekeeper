@@ -7040,5 +7040,15 @@
 "providedNote": "有 {n} 个条目不再由其集成提供。它们不列在“待处理”下。",
 "providedNote1": "有 1 个条目不再由其集成提供。它不列在“待处理”下。",
 "providedNoteLink": "前往“不再提供”",
-"overviewProvided": "{n} 个不再提供"
+"overviewProvided": "{n} 个不再提供",
+"excOnly": "适用于",
+"excOnly_all": "所有发现",
+"excOnly_unknown": "仅“未知”",
+"excOnlySuffix": "仅“未知”",
+"excOnlyHint": "“不可用”、孤立条目和失效引用仍会报告。旧版本的 Housekeeper 不认识此限制，会隐藏全部内容。",
+"excUnknownFor": "此处“未知”属正常 …",
+"excUnknownSub": "仅针对“未知”的规则",
+"effRuleUnknown": "仅这些对象的“未知”",
+"fcRecUnknown": "设备仍在提供其他值。有些内容只在某些时候有值。",
+"fcUnknownHint": "规则只隐藏“未知”；“不可用”仍会报告。"
 }

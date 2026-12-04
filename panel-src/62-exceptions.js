@@ -17,7 +17,7 @@ Object.assign(TEXT.de, {
   excInherit: "Trifft Geräte und Entitäten. Eine Entität ohne eigenen Bereich erbt den Bereich ihres Geräts, ein Label am Gerät gilt auch für seine Entitäten. „Integration“ und „Domain“ treffen alle Entitäten dieser Integration oder dieses Typs (etwa media_player); eine breite Domain wie sensor deckt auch echte Störungen zu, die Vorschau zeigt die Treffer vorher.",
   excDelayHint: "Hält nur „nicht verfügbar“, „unbekannt“ und „veraltet“ zurück. Alle anderen Befunde dieser Objekte (leere Batterie, defekter Verweis) erscheinen weiter normal; wer alles unterdrücken will, wählt „Nicht melden“. Nach Ablauf der Frist erscheint der Befund mit der Stufe seiner Ausfalldauer. Gemessen ab dem Ausfallbeginn, soweit bekannt; nach einem Neustart kann die Meldung später kommen, nie früher.",
   excWinner: "Passen mehrere Regeln, schlägt „Nicht melden“ die Fristen; bei mehreren Fristen gilt die längste.",
-  excRuleArea: "Bereich {names}", excRuleLabel: "Label {names}", excRuleIntegration: "Integration {names}", excRuleDomain: "Domain {names}", excRuleDelayLine: "Erst melden nach {n} Tagen", excRuleHideLine: "Nicht melden",
+  excRuleArea: "Bereich {names}", excRuleLabel: "Label {names}", excRuleIntegration: "Integration {names}", excRuleDomain: "Domain {names}", excRuleDelayLine: "Erst melden nach {n} Tagen", excRuleHideLine: "Nicht melden", excOnly: "Wirkt auf", excOnly_all: "Alle Befunde", excOnly_unknown: "Nur „unbekannt“", excOnlySuffix: "nur „unbekannt“", excOnlyHint: "„Nicht verfügbar“, verwaiste Einträge und kaputte Verweise werden weiter gemeldet. Eine ältere Version von Housekeeper kennt diese Einschränkung nicht und blendet dann alles aus.", excUnknownFor: "„Unbekannt“ ist hier normal …", excUnknownSub: "Regel nur für „unbekannt“",
   excEffectHide: "{objects} Objekte, {n} Befunde ausgeblendet", excEffectDelay: "{hold} Befunde zurückgehalten, {due} fällig", excEffectNone: "Trifft gerade nichts", excEffectOff: "Ausgeschaltet", excHits: "Treffer ansehen", excEffectVac: "Im Urlaub: {effect}",
   excPreview: "Vorschau", excHitDrop: "{name} aus der Regel nehmen", excHitsMore: "… und {n} weitere Objekte", excPreviewHide: "{objects} Objekte, {n} Befunde würden ausgeblendet", excPreviewDelay: "{hold} Befunde würden zurückgehalten, {due} wären sofort fällig (schon länger ausgefallen)",
   excImportant: "Dabei sind Befunde mit hoher Wirkung: {names}. Prüfe, ob sie wirklich ausgenommen sein sollen.",
@@ -63,7 +63,7 @@ Object.assign(TEXT.en, {
   excInherit: "Covers devices and entities. An entity without an area of its own takes the area of its device, and a label on the device counts for its entities. “Integration” and “Domain” cover all entities of that integration or type (such as media_player); a broad domain like sensor also covers real faults, the preview shows the matches first.",
   excDelayHint: "Holds back only “not available”, “unknown” and “stale”. All other findings of these objects (empty battery, broken reference) still show as usual; to suppress everything choose “Do not report”. When the time has passed the finding shows with the level of its outage. Counted from the start of the outage as far as known; after a restart the report can come later, never earlier.",
   excWinner: "Where several rules match, “Do not report” beats the delays; of several delays the longest counts.",
-  excRuleArea: "Area {names}", excRuleLabel: "Label {names}", excRuleIntegration: "Integration {names}", excRuleDomain: "Domain {names}", excRuleDelayLine: "Report only after {n} days", excRuleHideLine: "Do not report",
+  excRuleArea: "Area {names}", excRuleLabel: "Label {names}", excRuleIntegration: "Integration {names}", excRuleDomain: "Domain {names}", excRuleDelayLine: "Report only after {n} days", excRuleHideLine: "Do not report", excOnly: "Applies to", excOnly_all: "All findings", excOnly_unknown: "Only “unknown”", excOnlySuffix: "only “unknown”", excOnlyHint: "“Not available”, orphaned entries and broken references are still reported. An older version of Housekeeper does not know this limit and then hides everything.", excUnknownFor: "“Unknown” is normal here …", excUnknownSub: "A rule for “unknown” only",
   excEffectHide: "{objects} objects, {n} findings hidden", excEffectDelay: "{hold} findings held back, {due} due", excEffectNone: "Matches nothing right now", excEffectOff: "Switched off", excHits: "Show hits", excEffectVac: "In the vacation: {effect}",
   excPreview: "Preview", excHitDrop: "Remove {name} from the rule", excHitsMore: "… and {n} more objects", excPreviewHide: "{objects} objects, {n} findings would be hidden", excPreviewDelay: "{hold} findings would be held back, {due} would be due at once (down for longer already)",
   excImportant: "Findings with a high impact are among them: {names}. Check that they should really be left out.",
@@ -123,7 +123,8 @@ class ExceptionsMixin {
   }
 
   excRuleLine(rule) {
-    return rule.action === "delay" ? this.t("excRuleDelayLine", { n: rule.days }) : this.t("excRuleHideLine");
+    const line = rule.action === "delay" ? this.t("excRuleDelayLine", { n: rule.days }) : this.t("excRuleHideLine");
+    return rule.only ? `${line} · ${this.t("excOnlySuffix")}` : line;
   }
 
   async loadExceptions() {
@@ -349,6 +350,7 @@ class ExceptionsMixin {
       : `<div class="mfield"><span>${this.t("excAction")}</span><div class="excact" role="group" aria-label="${this.esc(this.t("excAction"))}"><button type="button" class="chip${f.action === "hide" ? " active" : ""}" data-exc-action="hide" aria-pressed="${f.action === "hide"}">${this.t("excAction_hide")}</button><button type="button" class="chip${f.action === "delay" ? " active" : ""}" data-exc-action="delay" aria-pressed="${f.action === "delay"}">${this.t("excAction_delay")}</button>
         ${f.action === "delay" ? `<input type="number" min="1" max="${this.exc.days_max || 365}" data-exc-days value="${this.esc(f.days)}" aria-label="${this.esc(this.t("excDays"))}"> <span>${this.t("excDays")}</span>` : ""}</div>
         ${f.action === "delay" ? `<small class="factnote">${this.t("excDelayHint")}</small>` : ""}</div>`;
+    const only = `<div class="mfield"><span>${this.t("excOnly")}</span><div class="chips bare" role="group" aria-label="${this.esc(this.t("excOnly"))}">${["", "unknown"].map(v => `<button type="button" class="chip${(f.only || "") === v ? " active" : ""}" data-exc-only="${v}" aria-pressed="${(f.only || "") === v}">${this.t(v ? "excOnly_unknown" : "excOnly_all")}</button>`).join("")}</div>${f.only ? `<small class="factnote">${this.t("excOnlyHint")}</small>` : ""}</div>`;
     const scopeChips = `<div class="mfield"><span>${this.t("excScope")}</span><div class="chips bare" role="group" aria-label="${this.esc(this.t("excScope"))}">${["always", "vacation"].map(s => `<button type="button" class="chip${(f.scope || "always") === s ? " active" : ""}" data-exc-scope-set="${s}" aria-pressed="${(f.scope || "always") === s}">${this.t(`excScope_${s}`)}</button>`).join("")}</div></div>`;
     const warn = `${important}${this.excPatternBroad(f) ? this.notice("warn", this.t("excPatternBroad")) : ""}${pv?.covered ? this.notice("warn", this.t("coverRulePrev", { n: this.formatNumber(pv.covered) })) : ""}`;
     const what = f.scopes ? `${preview}${this.excScopeCards(f)}${scopeChips}`
@@ -356,7 +358,7 @@ class ExceptionsMixin {
       : `<div class="mfield"><span>${this.t("excKind")}</span><div class="chips bare" role="group" aria-label="${this.esc(this.t("excKind"))}">${kinds}</div></div>
       <div class="mfield"><span>${this.t("excTargets")}${count ? ` (${this.t("excChosen", { n: count })})` : ""}</span>${choices}<small class="factnote">${any ? this.t("excAnyHint", { n: new Set(f.picks.map(p => p.kind)).size || 1 }) : this.t("excInherit")}</small></div>`;
     // The note it points to is the one of the object this rule was opened for, not of whatever is ticked in the list.
-    const noteKey = f.here && f.objectKeys?.length === 1 && MARK_TYPES.includes(f.objectKeys[0].split(":")[0]) && !this.findObject(f.objectKeys[0])?.mark ? f.objectKeys[0] : "";
+    const noteKey = f.here && !f.only && f.objectKeys?.length === 1 && MARK_TYPES.includes(f.objectKeys[0].split(":")[0]) && !this.findObject(f.objectKeys[0])?.mark ? f.objectKeys[0] : "";
     const single = Boolean(noteKey) && (f.noteFor || (f.scopeSel === "objects" && f.picks.length === 1));
     const noteHint = single ? `<div class="notice info outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t("excNoteHint"))}</p><button type="button" class="btn" data-exc-note-open="${this.esc(noteKey)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("markSet")}</button></div></div>` : "";
     const noteField = `<label class="mfield"><span>${this.t("excNote")}</span><input data-exc-note maxlength="200" autocomplete="off" value="${this.esc(f.note)}"></label>`;
@@ -365,7 +367,7 @@ class ExceptionsMixin {
       ${f.here ? `<header class="acthead"><strong>${this.t("excFormNew")}${pv ? ` · ${this.t("excTitleN", { n: this.formatNumber(pv.objects) })}` : ""}</strong><button type="button" class="iconbtn" data-exc-cancel aria-label="${this.esc(this.t("excCancel"))}" title="${this.esc(this.t("excCancel"))}"><ha-icon icon="mdi:close"></ha-icon></button></header>` : `<strong>${this.t(f.id ? "excFormEdit" : "excFormNew")}</strong>`}
       ${what}
       ${noteHint}
-      <div class="excgrid">${action}
+      <div class="excgrid">${only}${action}
       ${f.scope !== "vacation" && f.action === "hide" ? `<label class="mfield"><span>${this.t("excReview")}</span><select data-exc-review>${[0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.review) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("excReviewNever")}</option>`).join("")}</select></label>` : ""}</div>
       ${f.scopes ? `${noteField}${warn}${this.ruleEffect(f)}` : `${this.ruleEffect(f)}${noteField}${preview}${warn}`}${more}${f.error ? this.notice("err", f.error) : ""}
       <div class="mbtns"><button type="button" class="btn quiet" data-exc-cancel>${this.t("excCancel")}</button><button type="submit" class="btn primary">${this.t("excSave")}</button></div></form>`;
@@ -397,7 +399,7 @@ class ExceptionsMixin {
   }
 
   excDraft(f, kind, targets, keepId) {
-    return { ...(keepId ? { id: f.id } : {}), kind, ...(kind === "pattern" ? { on: f.on || "device" } : {}), targets, action: f.scope === "vacation" ? "hide" : f.action, scope: f.scope || "always", ...(f.scope !== "vacation" && f.action === "delay" ? { days: Math.max(1, Number(f.days) || 7) } : {}), ...(f.scope !== "vacation" && f.action === "hide" ? { review_days: f.review || 0, ...(f.review && f.review === f.reviewWas && f.reviewAt ? { review_at: f.reviewAt } : {}) } : {}), enabled: f.enabled !== false, note: f.note.trim() };
+    return { ...(keepId ? { id: f.id } : {}), kind, ...(kind === "pattern" ? { on: f.on || "device" } : {}), targets, action: f.scope === "vacation" ? "hide" : f.action, scope: f.scope || "always", ...(f.scope !== "vacation" && f.action === "delay" ? { days: Math.max(1, Number(f.days) || 7) } : {}), ...(f.scope !== "vacation" && f.action === "hide" ? { review_days: f.review || 0, ...(f.review && f.review === f.reviewWas && f.reviewAt ? { review_at: f.reviewAt } : {}) } : {}), ...(f.only ? { only: f.only } : {}), enabled: f.enabled !== false, note: f.note.trim() };
   }
 
   // The stored rules as the server takes them back: no effect, and days only where a delay has them.
@@ -408,7 +410,7 @@ class ExceptionsMixin {
   openException(id, scope) {
     if (!this.exc) return;
     const rule = this.exc.rules.find(r => r.id === id);
-    this.excForm = rule ? { id, kind: rule.kind, on: rule.on || "device", patternText: rule.kind === "pattern" ? rule.targets.join("\n") : "", targets: [...rule.targets], picks: [], action: rule.action, scope: rule.scope || "always", search: "", days: rule.days || 7, enabled: rule.enabled, note: rule.note || "", error: "", preview: null, review: rule.review_days || 0, reviewWas: rule.review_days || 0, reviewAt: rule.review_at || null }
+    this.excForm = rule ? { id, kind: rule.kind, on: rule.on || "device", patternText: rule.kind === "pattern" ? rule.targets.join("\n") : "", targets: [...rule.targets], picks: [], action: rule.action, scope: rule.scope || "always", search: "", days: rule.days || 7, enabled: rule.enabled, note: rule.note || "", error: "", preview: null, review: rule.review_days || 0, reviewWas: rule.review_days || 0, reviewAt: rule.review_at || null, only: rule.only || "" }
       : { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: [], action: "hide", scope: scope || "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, review: 180, reviewWas: 0, reviewAt: null };
     this.render();
     this.excPreview();
@@ -416,7 +418,7 @@ class ExceptionsMixin {
 
   // A new rule from the findings, the form above the list: "for what" offers the objects themselves, their devices,
   // areas and integrations, so a rule can reach beyond the object. Other kinds are set in the settings.
-  async openExceptionFor(objectKeys) {
+  async openExceptionFor(objectKeys, only = "") {
     if (!this.exc) await this.loadExceptions();
     if (!this.exc) return;
     const objects = objectKeys.map(key => this.findObject(key)).filter(Boolean);
@@ -433,12 +435,12 @@ class ExceptionsMixin {
     ].filter(([, picks], i, all) => picks.length && !all.slice(0, i).some(([, other]) => other.length === picks.length && other.every(p => picks.some(q => q.kind === p.kind && q.id === p.id))))
       .map(([id, picks]) => ({ id, picks }));
     // One entity gets its object note for itself: the rule starts at its device, area or integration. Without any, the rule for it stays.
-    const noteFor = objects.length === 1 && objects[0].object_type === "entity" && scopes.length > 1;
+    const noteFor = !only && objects.length === 1 && objects[0].object_type === "entity" && scopes.length > 1;
     if (noteFor) scopes.splice(scopes.findIndex(x => x.id === "objects"), 1);
     if (!scopes.length) return;
     this.bulk = null;
     const first = scopes.find(x => x.id !== "similar") || scopes[0];
-    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys] };
+    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys] };
     this.render();
     this.shadowRoot?.querySelector?.("[data-exc-form]")?.scrollIntoView?.({ block: "nearest" });
     this.excPreview();
@@ -618,6 +620,7 @@ class ExceptionsMixin {
       const review = form.querySelector("[data-exc-review]");
       if (review) review.onchange = ev => { f.review = Number(ev.target.value); this.render(); };
       form.querySelector("[data-exc-note]").oninput = ev => { f.error = ""; f.note = ev.target.value; };
+      form.querySelectorAll("[data-exc-only]").forEach(el => el.onclick = () => { f.error = ""; f.only = el.dataset.excOnly; this.render(); this.excPreview(); });
       form.querySelectorAll("[data-exc-action]").forEach(el => el.onclick = () => { f.error = ""; f.action = el.dataset.excAction; this.render(); this.excPreview(); });
       const days = form.querySelector("[data-exc-days]");
       if (days) days.onchange = ev => { f.error = ""; f.days = ev.target.value; this.excPreview(); };

@@ -7040,5 +7040,15 @@
 "providedNote": "{n} voci non sono più fornite dalla loro integrazione. Non compaiono sotto «Aperto».",
 "providedNote1": "1 voce non è più fornita dalla sua integrazione. Non compare sotto «Aperto».",
 "providedNoteLink": "A «Non più forniti»",
-"overviewProvided": "{n} non più fornite"
+"overviewProvided": "{n} non più fornite",
+"excOnly": "Si applica a",
+"excOnly_all": "Tutti i rilievi",
+"excOnly_unknown": "Solo «sconosciuto»",
+"excOnlySuffix": "solo «sconosciuto»",
+"excOnlyHint": "«Non disponibile», le voci orfane e i riferimenti interrotti continuano a essere segnalati. Una versione precedente di Housekeeper non conosce questo limite e nasconde tutto.",
+"excUnknownFor": "«Sconosciuto» qui è normale …",
+"excUnknownSub": "Una regola solo per «sconosciuto»",
+"effRuleUnknown": "solo «sconosciuto» di questi oggetti",
+"fcRecUnknown": "Il dispositivo fornisce altri valori. Alcune cose hanno un valore solo a tratti.",
+"fcUnknownHint": "Una regola nasconde solo «sconosciuto»; «non disponibile» continua a essere segnalato."
 }
