@@ -65,6 +65,13 @@ Object.assign(TEXT.en, {
   fcSumMark1: "{n} object note set", fcSumSuggest1: "{n} suggestion",
 });
 
+Object.assign(TEXT.de, {
+  fcRoundEndIs: "{n} Objekte sind vorgemerkt.", fcRoundEndIs1: "{n} Objekt ist vorgemerkt.", fcRoundEndMay: "Noch ist nichts geändert. Erst nach Vorschau, Backup und deiner Bestätigung läuft etwas.",
+});
+Object.assign(TEXT.en, {
+  fcRoundEndIs: "{n} objects are marked.", fcRoundEndIs1: "{n} object is marked.", fcRoundEndMay: "Nothing is changed yet. Only after preview, backup and your confirmation does anything run.",
+});
+
 class FirstCleanupMixin {
   ensureFirstCleanup() {
     if (this._fcFor === this.data || !this._hass?.callWS) return;
@@ -461,7 +468,7 @@ class FirstCleanupMixin {
     const rows = [1, 2, 3, 4, 5].map(stage => {
       const c = this.stageCount(stage), result = mode === "none" ? "" : this.fcStageParts(stage).join(" · ") || (c ? "" : this.t("fcSumNone"));
       const cards = c && stage !== 2 ? this.fcOpenCards(stage).size : 0;
-      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${stage === 2 ? this.tCount("fcSumSuggest", c) : this.tCount("fcCardsOpen", cards || c)}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
+      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${stage === 2 ? this.tCount("fcSumSuggest", c) : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c)}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
       const num = c ? `<span class="fcnum">${stage}</span>` : `<span class="fcnum ok"><ha-icon icon="mdi:check"></ha-icon></span>`;
       return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span>${mode === "none" ? "" : `<span class="fcrres">${this.esc(result)}</span>`}${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span>${mode === "none" ? "" : `<span class="fcrres"></span>`}<span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
@@ -870,11 +877,17 @@ class FirstCleanupMixin {
 
   // The open cards of a stage with their findings, skipped ones included: stage 3 has one per object, stage 5 one for the rest.
   fcOpenCards(n) {
-    const queued = new Set([1, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : []), cards = new Map();
-    for (const f of this.stageOpen(n)) {
-      if (queued.has(f.key)) continue;
-      const card = n === 3 ? this.ownerKey(f) : n === 5 ? "rest" : f.key;
+    const queued = new Set([1, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
+    const open = this.stageOpen(n).filter(f => !queued.has(f.key)), safe = n === 4 && !this.round?.single ? open.filter(f => this.fcShape?.safe.has(f.key)) : [];
+    const together = new Set(safe.length >= 2 ? safe.map(f => f.key) : []);
+    for (const f of open) {
+      const card = n === 3 ? this.ownerKey(f) : n === 5 ? "rest" : together.has(f.key) ? "safe" : f.key;
       (cards.get(card) || cards.set(card, []).get(card)).push(f);
+    }
+    // With all answered, what is only marked waits on one card more: nothing has run yet.
+    if (!cards.size && [1, 3, 4].includes(n)) {
+      const marked = new Set(this.fcLogGet().filter(e => e.stage === n && e.action === "pick").flatMap(e => e.keys || [e.key])), waiting = this.stageOpen(n).filter(f => marked.has(f.key));
+      if (waiting.length) cards.set("plan", waiting);
     }
     return cards;
   }
@@ -884,7 +897,7 @@ class FirstCleanupMixin {
 
   // The cards that are new since the start, in the order of the stages; suggestions and the rest of stage 5 are none.
   fcFreshCards() {
-    return this.fcSteps().filter(n => n !== 2 && n !== 5).flatMap(n => [...this.fcOpenCards(n)].filter(([, found]) => this.fcIsNew(found)).map(([card, found]) => ({ id: `${n}:${card}`, n, keys: found.map(f => f.key) })));
+    return this.fcSteps().filter(n => n !== 2 && n !== 5).flatMap(n => [...this.fcOpenCards(n)].filter(([card, found]) => card !== "plan" && this.fcIsNew(found)).map(([card, found]) => ({ id: `${n}:${card}`, n, keys: found.map(f => f.key) })));
   }
 
   // Shows a new card: the first of this stage or of the way, and from a new card the next one. A skipped one comes back.
@@ -958,6 +971,7 @@ class FirstCleanupMixin {
 
   wizardView() {
     this.ensureFirstCleanup();
+    if (this.fc) this.fcEnsureShape();
     const fc = this.fc;
     if (!fc && this.fcLoadError) return `<div class="stack"><section class="panel"><div class="pad">${this.notice("err", this.fcLoadError)}<button type="button" class="btn" data-fc-retry>${this.t("actRetry")}</button></div></section></div>`;
     if (!fc) return `<div class="stack"><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`;

@@ -6392,7 +6392,6 @@
 "fcInfoUsedBy1": "Usado por 1 objeto",
 "fcRoundKeepHint": "El hallazgo se queda y cuenta como comprobado durante {days} días. Una entidad o dispositivo recibe la nota de objeto «No eliminar»; una nota que ya tenga se conserva.",
 "fcRoundLaterHint": "El hallazgo desaparece durante {days} días y luego vuelve.",
-"fcRoundTitle": "Innecesarios",
 "fcRoundPick": "Marcar para quitar",
 "fcRoundPickAll": "Marcar los {n} para quitar",
 "fcRoundSingle": "Uno a uno",
@@ -6413,12 +6412,8 @@
 "fcRoundEntities": "{n} entidades",
 "fcRoundAutomations": "{n} automatizaciones",
 "fcRoundDisable": "{n} por desactivar",
-"fcRoundEndEyebrow": "Resumen final",
 "fcRoundEndTitle": "{n} marcados",
-"fcRoundEndId": "Se ejecutan como un solo plan",
 "fcRoundRest": "{n} hallazgos más de esta etapa siguen pendientes.",
-"fcRoundPlanRow": "Plan",
-"fcRoundPlanText": "Vista previa, copia de seguridad y confirmación; solo entonces se ejecuta algo",
 "fcRoundNotRemovable": "No se puede eliminar",
 "fcRoundBlocked": "{n} objetos están bloqueados ahora",
 "fcRoundNoBlocked": "Nada bloqueado",
@@ -7110,5 +7105,8 @@
 "fcKpiCards": "Tarjetas terminadas",
 "fcKpiOpenCards": "Tarjetas abiertas",
 "fcSumMark1": "{n} nota de objeto puesta",
-"fcSumSuggest1": "{n} sugerencia"
+"fcSumSuggest1": "{n} sugerencia",
+"fcRoundEndIs": "{n} objetos están marcados.",
+"fcRoundEndIs1": "{n} objeto está marcado.",
+"fcRoundEndMay": "Todavía no se ha cambiado nada. Solo tras la vista previa, la copia de seguridad y tu confirmación se ejecuta algo."
 }

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"789df7a623"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5ee6fdfbaa"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"645d120422"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0965cc1734"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"95368fe9e0"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f1a59b10f7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"917d12d271"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c3d4f240a8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c7d0da8399"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ce4af3184a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"48dd915924"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f5238bd94d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8f6acaa9e6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"99dae75b03"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -23020,6 +23020,7 @@ class RoundMixin {
         // In the cleanup nothing is marked on its own: what was marked on a card stays marked (the history knows).
         const marked = new Set(this.fcLogGet().filter(e => e.stage === 4 && e.action === "pick").flatMap(e => e.keys || [e.key]));
         round.rows.filter(r => marked.has(r.finding_key)).forEach(r => round.picked.add(r.finding_key));
+        this.fcShapeFrom(round.rows);
       } else round.rows.filter(r => r.group === "safe").forEach(r => round.picked.add(r.finding_key));
     } catch (err) { if (this.round === round) { round.rows = []; round.error = this.errText(err); } }
     if (this.view === "round") this.render();
@@ -23179,6 +23180,13 @@ Object.assign(TEXT.en, {
   fcBroken_automation: "This automation uses {target}. That no longer exists.", fcBroken_script: "This script uses {target}. That no longer exists.", fcBroken_dashboard: "This dashboard uses {target}. That no longer exists.", fcBrokenMay: "Usually it was removed, replaced or renamed.",
   fcEndSubCards: "{cards} done, which decided {findings}.", fcKpiCards: "Cards done", fcKpiOpenCards: "Cards open",
   fcSumMark1: "{n} object note set", fcSumSuggest1: "{n} suggestion",
+});
+
+Object.assign(TEXT.de, {
+  fcRoundEndIs: "{n} Objekte sind vorgemerkt.", fcRoundEndIs1: "{n} Objekt ist vorgemerkt.", fcRoundEndMay: "Noch ist nichts geändert. Erst nach Vorschau, Backup und deiner Bestätigung läuft etwas.",
+});
+Object.assign(TEXT.en, {
+  fcRoundEndIs: "{n} objects are marked.", fcRoundEndIs1: "{n} object is marked.", fcRoundEndMay: "Nothing is changed yet. Only after preview, backup and your confirmation does anything run.",
 });
 
 class FirstCleanupMixin {
@@ -23577,7 +23585,7 @@ class FirstCleanupMixin {
     const rows = [1, 2, 3, 4, 5].map(stage => {
       const c = this.stageCount(stage), result = mode === "none" ? "" : this.fcStageParts(stage).join(" · ") || (c ? "" : this.t("fcSumNone"));
       const cards = c && stage !== 2 ? this.fcOpenCards(stage).size : 0;
-      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${stage === 2 ? this.tCount("fcSumSuggest", c) : this.tCount("fcCardsOpen", cards || c)}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
+      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${stage === 2 ? this.tCount("fcSumSuggest", c) : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c)}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
       const num = c ? `<span class="fcnum">${stage}</span>` : `<span class="fcnum ok"><ha-icon icon="mdi:check"></ha-icon></span>`;
       return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span>${mode === "none" ? "" : `<span class="fcrres">${this.esc(result)}</span>`}${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span>${mode === "none" ? "" : `<span class="fcrres"></span>`}<span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
@@ -23986,11 +23994,17 @@ class FirstCleanupMixin {
 
   // The open cards of a stage with their findings, skipped ones included: stage 3 has one per object, stage 5 one for the rest.
   fcOpenCards(n) {
-    const queued = new Set([1, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : []), cards = new Map();
-    for (const f of this.stageOpen(n)) {
-      if (queued.has(f.key)) continue;
-      const card = n === 3 ? this.ownerKey(f) : n === 5 ? "rest" : f.key;
+    const queued = new Set([1, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
+    const open = this.stageOpen(n).filter(f => !queued.has(f.key)), safe = n === 4 && !this.round?.single ? open.filter(f => this.fcShape?.safe.has(f.key)) : [];
+    const together = new Set(safe.length >= 2 ? safe.map(f => f.key) : []);
+    for (const f of open) {
+      const card = n === 3 ? this.ownerKey(f) : n === 5 ? "rest" : together.has(f.key) ? "safe" : f.key;
       (cards.get(card) || cards.set(card, []).get(card)).push(f);
+    }
+    // With all answered, what is only marked waits on one card more: nothing has run yet.
+    if (!cards.size && [1, 3, 4].includes(n)) {
+      const marked = new Set(this.fcLogGet().filter(e => e.stage === n && e.action === "pick").flatMap(e => e.keys || [e.key])), waiting = this.stageOpen(n).filter(f => marked.has(f.key));
+      if (waiting.length) cards.set("plan", waiting);
     }
     return cards;
   }
@@ -24000,7 +24014,7 @@ class FirstCleanupMixin {
 
   // The cards that are new since the start, in the order of the stages; suggestions and the rest of stage 5 are none.
   fcFreshCards() {
-    return this.fcSteps().filter(n => n !== 2 && n !== 5).flatMap(n => [...this.fcOpenCards(n)].filter(([, found]) => this.fcIsNew(found)).map(([card, found]) => ({ id: `${n}:${card}`, n, keys: found.map(f => f.key) })));
+    return this.fcSteps().filter(n => n !== 2 && n !== 5).flatMap(n => [...this.fcOpenCards(n)].filter(([card, found]) => card !== "plan" && this.fcIsNew(found)).map(([card, found]) => ({ id: `${n}:${card}`, n, keys: found.map(f => f.key) })));
   }
 
   // Shows a new card: the first of this stage or of the way, and from a new card the next one. A skipped one comes back.
@@ -24074,6 +24088,7 @@ class FirstCleanupMixin {
 
   wizardView() {
     this.ensureFirstCleanup();
+    if (this.fc) this.fcEnsureShape();
     const fc = this.fc;
     if (!fc && this.fcLoadError) return `<div class="stack"><section class="panel"><div class="pad">${this.notice("err", this.fcLoadError)}<button type="button" class="btn" data-fc-retry>${this.t("actRetry")}</button></div></section></div>`;
     if (!fc) return `<div class="stack"><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`;
@@ -24791,6 +24806,31 @@ class FcRoundMixin {
     return round.rows.filter(r => r.group !== "blocked" && !round.picked.has(r.finding_key) && !skipped.has(r.finding_key));
   }
 
+  // What of stage 4 has no card: marked for the plan, or locked for the plan.
+  fcRoundAway() { return [...this.fcLogGet().filter(e => e.stage === 4 && e.action === "pick").flatMap(e => e.keys || [e.key]), ...(this.fcShape?.blocked || [])]; }
+
+  // Which objects of stage 4 share a card and which are locked, from the rows of a round.
+  fcShapeFrom(rows) {
+    const keys = list => new Set(list.map(r => r.finding_key));
+    this.fcShape = { for: this.fcShapeSign(), safe: keys(this.fcRoundSafe(rows)), blocked: keys(rows.filter(r => r.group === "blocked")) };
+  }
+
+  fcShapeSign() { return [...this.stageKeys(4)].sort().join(); }
+
+  // The way through all stages counts the cards of stage 4 before it is reached, so the round is judged once for that.
+  async fcEnsureShape() {
+    if (this.fcShort() || this.stageOpen(4).length < 2) return;
+    const sign = this.fcShapeSign();
+    if (this.fcShape?.for === sign || this._fcShapeAsked === sign) return;
+    this._fcShapeAsked = sign;
+    try {
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/cleanup_round" });
+      if (!Array.isArray(reply?.rows)) return;
+      this.fcShapeFrom(reply.rows);
+      this.render();
+    } catch (_) { this._fcShapeAsked = ""; }  // each object then counts as a card until the round loads
+  }
+
   fcRoundSafe(queue) { return queue.filter(r => r.group === "safe" && r.kind !== "merge"); }
 
   fcRoundKind(rows) {
@@ -24820,11 +24860,11 @@ class FcRoundMixin {
     const prevBtn = this.fcPrevButton(4);
     const picked = round.rows.filter(r => round.picked.has(r.finding_key));
     if (!queue.length) return this.fcRoundEnd(picked, prevBtn);
-    // A new card that was asked for shows on its own, also when it would be one of those marked together.
+    const safe = this.fcRoundSafe(queue), together = safe.length >= 2 && !round.single;
+    // A new card that was asked for shows first.
     const asked = this.fcNewAt?.stage === 4 && queue.find(r => r.finding_key === this.fcNewAt.key);
-    if (asked) return this.fcRoundOne(asked, queue, prevBtn);
-    const safe = this.fcRoundSafe(queue);
-    if (safe.length >= 2 && !round.single && queue[0].group === "safe") return this.fcRoundCollect(safe, queue, prevBtn);
+    if (asked) return together && safe.includes(asked) ? this.fcRoundCollect(safe, queue, prevBtn) : this.fcRoundOne(asked, queue, prevBtn);
+    if (together && queue[0].group === "safe") return this.fcRoundCollect(safe, queue, prevBtn);
     return this.fcRoundOne(queue[0], queue, prevBtn);
   }
 
@@ -24880,15 +24920,15 @@ class FcRoundMixin {
       const text = left ? this.t("fcCardsLeft", { n: this.formatNumber(left) }) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
       return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad">${this.fcFoot(prevBtn, left ? this.fcAgainBtn() : "")}</div></section>${locked}`;
     }
-    const n = this.formatNumber(picked.length), planBusy = this.planBusy ? "disabled" : "";
+    const n = this.formatNumber(picked.length), t = (k, p) => this.t(k, p);
+    const names = `${picked.slice(0, 3).map(r => r.name).join(", ")}${picked.length > 3 ? " …" : ""}`;
     const info = [
-      { label: this.t("fcRoundWhat"), text: this.fcRoundKind(picked) },
-      { label: this.t("fcRoundPlanRow"), text: this.t("fcRoundPlanText") },
-      { label: this.t("fcRoundNotRemovable"), text: blocked ? this.t("fcRoundBlocked", { n: this.formatNumber(blocked) }) : this.t("fcRoundNoBlocked"), tone: blocked ? "" : "ok" },
-      { label: this.t("fcRoundUndoRow"), text: this.t("fcRoundUndoText") },
+      { label: t("fcRoundWhat"), text: this.fcRoundKind(picked) },
+      { label: t("fcRoundNotRemovable"), text: blocked ? t("fcRoundBlocked", { n: this.formatNumber(blocked) }) : t("fcRoundNoBlocked"), tone: blocked ? "" : "ok" },
+      { label: t("fcRoundUndoRow"), text: t("fcRoundUndoText") },
     ].map(x => ({ ...x, empty: !x.text, tone: x.tone || "", tab: "" }));
-    const act = this.fcActBox([{ items: [{ attr: `data-fc-rplan ${planBusy}`, label: this.t("roundPlan", { n }), icon: "mdi:clipboard-list-outline", hint: this.t("fcRoundPlanHint"), primary: true }] }]);
-    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRoundEndEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t("fcRoundEndTitle", { n })}</h3><small class="fcid">${this.t("fcRoundEndId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><small>${rest > 0 ? this.t("fcRoundRest", { n: this.formatNumber(rest) }) : ""}</small></p>${this.fcInfoHtml(info, "")}${act}${this.fcFoot(prevBtn, this.fcAgainBtn())}</div></section>${locked}`;
+    const plan = this.fcAnswer("fcrplan", "mdi:clipboard-list-outline", t("roundPlan", { n }), t("fcRoundPlanHint"), `data-fc-rplan${this.planBusy ? " disabled" : ""}`, true);
+    return `<section class="panel fccard"><div class="pad"><small class="fcposline">${this.fcPosition(4, 1)}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${t("fcRoundEndTitle", { n })}</h3><small class="fcid" title="${this.esc(names)}">${this.esc(names)}</small></div></div><p class="fcwhat"><strong>${this.tCount("fcRoundEndIs", picked.length)}</strong></p><p class="fcmay">${t("fcRoundEndMay")}</p>${rest > 0 ? `<p class="fcfacts">${t("fcRoundRest", { n: this.formatNumber(rest) })}</p>` : ""}${this.fcAnswers([[plan, true]])}${this.fcDetails("4:end", this.fcInfoHtml(info, ""))}${this.fcFoot(prevBtn, this.fcAgainBtn())}</div></section>${locked}`;
   }
 
   // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage
@@ -24951,26 +24991,26 @@ class FcRoundMixin {
 }
 Object.assign(TEXT.de, {
   fcRoundKeepHint: "Der Befund bleibt und gilt {days} Tage als geprüft. Entität und Gerät bekommen die Objekt-Notiz „Nicht löschen“, eine vorhandene Notiz bleibt.", fcRoundLaterHint: "Der Befund verschwindet für {days} Tage und kommt dann wieder.",
-  fcRoundTitle: "Überflüssig", fcRoundPick: "Zum Entfernen vormerken", fcRoundPickAll: "Alle {n} zum Entfernen vormerken",
+  fcRoundPick: "Zum Entfernen vormerken", fcRoundPickAll: "Alle {n} zum Entfernen vormerken",
   fcRoundSingle: "Einzeln ansehen", fcRoundSingleHint: "Jedes mit einer eigenen Karte.",
   fcRoundAction: "Aktion", fcRoundUsed: "Verwendet", fcRoundSince: "Erkannt", fcRoundUndoRow: "Rückgängig", fcRoundWhat: "Was", fcRoundUnused: "Nirgends verwendet", fcRoundOldest: "der älteste {age}",
   fcRoundUndoText: "Im Journal, solange nichts geändert wurde", fcRoundUndoMerge: "Im Journal",
   fcRoundHint_remove_entity: "Entfernt den Registry-Eintrag, mit Backup und Vorschau", fcRoundHint_delete_automation: "Löscht die Automation aus der Datei", fcRoundHint_disable_entity: "Deaktiviert, entfernt wird später", fcRoundHint_merge: "Ersetzt sie überall durch die andere Entität",
   fcRoundEntities: "{n} Entitäten", fcRoundAutomations: "{n} Automationen", fcRoundDisable: "{n} zum Deaktivieren",
-  fcRoundEndEyebrow: "Abschluss", fcRoundEndTitle: "{n} vorgemerkt", fcRoundEndId: "Sie laufen als ein Plan", fcRoundRest: "{n} weitere Befunde dieser Etappe bleiben offen.", fcRoundPlanRow: "Plan", fcRoundPlanText: "Vorschau, Backup und Bestätigung, erst dann läuft etwas", fcRoundNotRemovable: "Nicht entfernbar", fcRoundBlocked: "{n} Objekte sind jetzt gesperrt", fcRoundNoBlocked: "Nichts gesperrt",
+  fcRoundEndTitle: "{n} vorgemerkt", fcRoundRest: "{n} weitere Befunde dieser Etappe bleiben offen.", fcRoundNotRemovable: "Nicht entfernbar", fcRoundBlocked: "{n} Objekte sind jetzt gesperrt", fcRoundNoBlocked: "Nichts gesperrt",
   fcRoundPlanHint: "Zeigt jede Änderung zur Vorschau.",
   fcRoundNothingNow: "Hier gibt es gerade nichts zu entfernen.", fcLocked1: "{n} Befund lässt sich jetzt nicht entfernen", fcLocked: "{n} Befunde lassen sich jetzt nicht entfernen", fcLockedWhich: "Welche und warum", fcLockedDays1: "Entfernen in {n} Tag möglich", fcLockedDays: "Entfernen in {n} Tagen möglich",
   fcNotShown1: "{n} weiterer Befund dieser Etappe steht nicht in der Runde. Du findest ihn unter „Als Liste ansehen“.", fcNotShown: "{n} weitere Befunde dieser Etappe stehen nicht in der Runde. Du findest sie unter „Als Liste ansehen“.", fcLogPick: "Vorgemerkt", fcSumPick: "{n} vorgemerkt",
 });
 Object.assign(TEXT.en, {
   fcRoundKeepHint: "The finding stays and counts as checked for {days} days. An entity or device gets the object note “Do not delete”; a note it already has stays.", fcRoundLaterHint: "The finding disappears for {days} days and then comes back.",
-  fcRoundTitle: "Unneeded", fcRoundPick: "Mark for removal", fcRoundPickAll: "Mark all {n} for removal",
+  fcRoundPick: "Mark for removal", fcRoundPickAll: "Mark all {n} for removal",
   fcRoundSingle: "One by one", fcRoundSingleHint: "Each with a card of its own.",
   fcRoundAction: "Action", fcRoundUsed: "Used", fcRoundSince: "Found", fcRoundUndoRow: "Undo", fcRoundWhat: "What", fcRoundUnused: "Used nowhere", fcRoundOldest: "the oldest {age}",
   fcRoundUndoText: "In the Journal, as long as nothing was changed", fcRoundUndoMerge: "In the Journal",
   fcRoundHint_remove_entity: "Removes the registry entry, with backup and preview", fcRoundHint_delete_automation: "Deletes the automation from the file", fcRoundHint_disable_entity: "Disables it, removal comes later", fcRoundHint_merge: "Replaces it everywhere by the other entity",
   fcRoundEntities: "{n} entities", fcRoundAutomations: "{n} automations", fcRoundDisable: "{n} to disable",
-  fcRoundEndEyebrow: "Wrap-up", fcRoundEndTitle: "{n} marked", fcRoundEndId: "They run as one plan", fcRoundRest: "{n} more findings of this stage stay open.", fcRoundPlanRow: "Plan", fcRoundPlanText: "Preview, backup and confirmation, only then something runs", fcRoundNotRemovable: "Not removable", fcRoundBlocked: "{n} objects are locked now", fcRoundNoBlocked: "Nothing locked",
+  fcRoundEndTitle: "{n} marked", fcRoundRest: "{n} more findings of this stage stay open.", fcRoundNotRemovable: "Not removable", fcRoundBlocked: "{n} objects are locked now", fcRoundNoBlocked: "Nothing locked",
   fcRoundPlanHint: "Shows every change as a preview.",
   fcRoundNothingNow: "There is nothing to remove here right now.", fcLocked1: "{n} finding cannot be removed now", fcLocked: "{n} findings cannot be removed now", fcLockedWhich: "Which and why", fcLockedDays1: "Removal possible in {n} day", fcLockedDays: "Removal possible in {n} days",
   fcNotShown1: "{n} more finding of this stage is not in the round. You find it under “View as list”.", fcNotShown: "{n} more findings of this stage are not in the round. You find them under “View as list”.", fcLogPick: "Marked", fcSumPick: "{n} marked",

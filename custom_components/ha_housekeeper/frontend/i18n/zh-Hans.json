@@ -6392,7 +6392,6 @@
 "fcInfoUsedBy1": "被 1 个对象使用",
 "fcRoundKeepHint": "发现项保留，并在 {days} 天内视为已检查。实体或设备会获得对象备注“不要删除”；已有的备注保持不变。",
 "fcRoundLaterHint": "发现项会消失 {days} 天，之后重新出现。",
-"fcRoundTitle": "不需要的",
 "fcRoundPick": "标记为待移除",
 "fcRoundPickAll": "全部标记为待移除（{n}）",
 "fcRoundSingle": "逐个处理",
@@ -6413,12 +6412,8 @@
 "fcRoundEntities": "{n} 个实体",
 "fcRoundAutomations": "{n} 个自动化",
 "fcRoundDisable": "{n} 个待禁用",
-"fcRoundEndEyebrow": "总结",
 "fcRoundEndTitle": "已标记 {n} 个",
-"fcRoundEndId": "它们作为一个计划运行",
 "fcRoundRest": "此阶段还有 {n} 个发现项仍待处理。",
-"fcRoundPlanRow": "计划",
-"fcRoundPlanText": "预览、备份和确认之后才会运行",
 "fcRoundNotRemovable": "无法移除",
 "fcRoundBlocked": "{n} 个对象目前被锁定",
 "fcRoundNoBlocked": "没有被锁定的内容",
@@ -7110,5 +7105,8 @@
 "fcKpiCards": "已完成卡片",
 "fcKpiOpenCards": "待处理卡片",
 "fcSumMark1": "已设置 {n} 条对象备注",
-"fcSumSuggest1": "{n} 条建议"
+"fcSumSuggest1": "{n} 条建议",
+"fcRoundEndIs": "已标记 {n} 个对象。",
+"fcRoundEndIs1": "已标记 {n} 个对象。",
+"fcRoundEndMay": "目前尚未做任何更改。只有在预览、备份并经你确认后才会执行。"
 }

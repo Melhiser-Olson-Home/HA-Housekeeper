@@ -6575,7 +6575,6 @@
 "fcInfoUsedBy1": "Usato da 1 oggetto",
 "fcRoundKeepHint": "Il rilevamento resta e conta come verificato per {days} giorni. Un'entità o un dispositivo riceve la nota sull'oggetto “Non eliminare”; una nota già presente resta.",
 "fcRoundLaterHint": "Il rilevamento scompare per {days} giorni e poi torna.",
-"fcRoundTitle": "Superfluo",
 "fcRoundPick": "Contrassegna per la rimozione",
 "fcRoundPickAll": "Contrassegna tutti i {n} per la rimozione",
 "fcRoundSingle": "Uno per uno",
@@ -6596,12 +6595,8 @@
 "fcRoundEntities": "{n} entità",
 "fcRoundAutomations": "{n} automazioni",
 "fcRoundDisable": "{n} da disabilitare",
-"fcRoundEndEyebrow": "Riepilogo",
 "fcRoundEndTitle": "{n} contrassegnati",
-"fcRoundEndId": "Vengono eseguiti come un unico piano",
 "fcRoundRest": "Altri {n} rilevamenti di questa fase restano aperti.",
-"fcRoundPlanRow": "Piano",
-"fcRoundPlanText": "Anteprima, backup e conferma, solo dopo viene eseguito qualcosa",
 "fcRoundNotRemovable": "Non rimovibili",
 "fcRoundBlocked": "{n} oggetti sono bloccati ora",
 "fcRoundNoBlocked": "Nulla di bloccato",
@@ -7110,5 +7105,8 @@
 "fcKpiCards": "Schede completate",
 "fcKpiOpenCards": "Schede aperte",
 "fcSumMark1": "{n} nota sull’oggetto impostata",
-"fcSumSuggest1": "{n} suggerimento"
+"fcSumSuggest1": "{n} suggerimento",
+"fcRoundEndIs": "{n} oggetti sono segnati.",
+"fcRoundEndIs1": "{n} oggetto è segnato.",
+"fcRoundEndMay": "Non è ancora cambiato nulla. Solo dopo anteprima, backup e la tua conferma viene eseguito qualcosa."
 }

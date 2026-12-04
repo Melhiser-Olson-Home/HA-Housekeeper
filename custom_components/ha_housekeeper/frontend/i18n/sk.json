@@ -6902,7 +6902,6 @@
 "fcInfoUsedBy1": "Používa to 1 objekt",
 "fcRoundKeepHint": "Nález zostáva a počíta sa ako skontrolovaný {days} dní. Entita alebo zariadenie dostane poznámku k objektu „Nemazať“; poznámka, ktorú už má, zostáva.",
 "fcRoundLaterHint": "Nález zmizne na {days} dní a potom sa vráti.",
-"fcRoundTitle": "Nepotrebné",
 "fcRoundPick": "Označiť na odstránenie",
 "fcRoundPickAll": "Označiť všetky na odstránenie ({n})",
 "fcRoundSingle": "Jednotlivo",
@@ -6923,12 +6922,8 @@
 "fcRoundEntities": "Entity: {n}",
 "fcRoundAutomations": "Automatizácie: {n}",
 "fcRoundDisable": "Na vypnutie: {n}",
-"fcRoundEndEyebrow": "Zhrnutie",
 "fcRoundEndTitle": "Označené: {n}",
-"fcRoundEndId": "Bežia ako jeden plán",
 "fcRoundRest": "Ďalšie nálezy tohto stupňa zostávajú otvorené: {n}.",
-"fcRoundPlanRow": "Plán",
-"fcRoundPlanText": "Náhľad, záloha a potvrdenie, až potom niečo beží",
 "fcRoundNotRemovable": "Nedá sa odstrániť",
 "fcRoundBlocked": "Teraz zamknuté objekty: {n}",
 "fcRoundNoBlocked": "Nič nie je zamknuté",
@@ -7755,5 +7750,13 @@
 "fcKpiCards": "Hotové karty",
 "fcKpiOpenCards": "Otvorené karty",
 "fcSumMark1": "{n} poznámka k objektu nastavená",
-"fcSumSuggest1": "{n} návrh"
+"fcSumSuggest1": "{n} návrh",
+"fcRoundEndIs": {
+"one": "{n} objekt je označený.",
+"few": "{n} objekty sú označené.",
+"many": "{n} objektu je označeného.",
+"other": "{n} objektov je označených."
+},
+"fcRoundEndIs1": "{n} objekt je označený.",
+"fcRoundEndMay": "Zatiaľ sa nič nezmenilo. Niečo sa spustí až po náhľade, zálohe a tvojom potvrdení."
 }

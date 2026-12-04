@@ -6392,7 +6392,6 @@
 "fcInfoUsedBy1": "Utilisé par 1 objet",
 "fcRoundKeepHint": "Le constat reste et compte comme vérifié pendant {days} jours. Une entité ou un appareil reçoit la note d’objet « Ne pas supprimer » ; une note déjà présente reste.",
 "fcRoundLaterHint": "Le constat disparaît pendant {days} jours, puis revient.",
-"fcRoundTitle": "Inutile",
 "fcRoundPick": "Marquer pour retrait",
 "fcRoundPickAll": "Marquer les {n} pour retrait",
 "fcRoundSingle": "Un par un",
@@ -6413,12 +6412,8 @@
 "fcRoundEntities": "{n} entités",
 "fcRoundAutomations": "{n} automatisations",
 "fcRoundDisable": "{n} à désactiver",
-"fcRoundEndEyebrow": "Bilan",
 "fcRoundEndTitle": "{n} marqués",
-"fcRoundEndId": "Ils s’exécutent comme un seul plan",
 "fcRoundRest": "{n} autres constats de cette étape restent ouverts.",
-"fcRoundPlanRow": "Plan",
-"fcRoundPlanText": "Aperçu, sauvegarde et confirmation, ensuite seulement quelque chose s’exécute",
 "fcRoundNotRemovable": "Non supprimable",
 "fcRoundBlocked": "{n} objets sont verrouillés maintenant",
 "fcRoundNoBlocked": "Rien de verrouillé",
@@ -7110,5 +7105,8 @@
 "fcKpiCards": "Cartes terminées",
 "fcKpiOpenCards": "Cartes ouvertes",
 "fcSumMark1": "{n} note d’objet posée",
-"fcSumSuggest1": "{n} suggestion"
+"fcSumSuggest1": "{n} suggestion",
+"fcRoundEndIs": "{n} objets sont marqués.",
+"fcRoundEndIs1": "{n} objet est marqué.",
+"fcRoundEndMay": "Rien n’est encore modifié. Rien ne s’exécute avant l’aperçu, la sauvegarde et ta confirmation."
 }

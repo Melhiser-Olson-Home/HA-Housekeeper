@@ -8121,7 +8121,7 @@ test("the cleanup round and the suggestions of stage 2 use the same tiles, each 
   el.data = { ...DATA, findings: [], objects: [] };
   el.round = { rows: [row("a"), row("b")], picked: new Set(["a"]), error: "" };
   const end = el.fcRoundEnd([row("a")], "", "");
-  assert.ok(end.includes("fcactions") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
+  assert.ok(end.includes("fcrecbox fcanswers") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
   const collect = el.fcRoundCollect([row("a"), row("b")], [row("a")], "", "");
   assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes("fcrecbox fcanswers") && collect.includes('<span class="fctxt"'));
   assert.equal(el.t("fcTake"), "Set object note");
@@ -8446,6 +8446,23 @@ test("an outage with a chain is looked at first, the recommended note says why, 
   assert.equal(el.fcRecCard(f, "device:d").act, "mark");
   assert.ok(html.includes(el.esc(el.fcRecCard(f, "device:d").body)), "the note carries the reason");
   assert.equal(el.tCount("fcSumMark", 1), "1 object note set");
+});
+
+test("the counter counts the cards of stage 4 as the stage shows them", async () => {
+  const { el } = panel("en");
+  const f = key => ({ key, rule_id: "entity.unused", object_id: `sensor.${key}`, classification: "unused", topic: "unneeded", impact: "low", ignored: false, first_detected_at: "2026-10-01T00:00:00+00:00" });
+  el.data = { ...DATA, objects: [], findings: ["a", "b", "c", "d"].map(f) };
+  el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 4 }, stages: { 1: [], 2: [], 3: [], 4: ["a", "b", "c", "d"], 5: [] } };
+  const rows = ["safe", "safe", "look", "blocked"].map((group, i) => ({ finding_key: "abcd"[i], object_id: `sensor.${"abcd"[i]}`, name: "abcd"[i], kind: "remove_entity", group, reasons: [] }));
+  el._hass = { language: "en", callWS: async () => ({ rows }) };
+  el.render = () => {};
+  assert.equal(el.fcOpenCards(4).size, 4);
+  await el.fcEnsureShape();
+  assert.equal(el.fcOpenCards(4).size, 2, "the two safe ones are one card, the locked one is none");
+  el.fcLogAdd({ stage: 4, action: "pick", key: "a", keys: ["a", "b"] });
+  assert.equal(el.fcOpenCards(4).size, 1, "marked ones are no card while others are open");
+  el.fcLogAdd({ stage: 4, action: "pick", key: "c", keys: ["c"] });
+  assert.equal([...el.fcOpenCards(4).keys()].join(), "plan", "with all marked, the plan is the card that is left");
 });
 
 test("a card of the cleanup carries four fixed rows of facts, each with a tab of the object behind it, and 'No information' when it knows nothing", () => {
