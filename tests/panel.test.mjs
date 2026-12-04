@@ -8423,6 +8423,7 @@ test("the card of a suggestion says what happens before the two answers, and 'ne
   el.data = { ...DATA, objects: [], causes: [], edges: [], findings: [f("a", old), f("b", late), f("c", late)] };
   el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", short: true, stage: 3, done: [], log: [{ id: "s", stage: 3, action: "skip", key: "c", keys: ["c"] }], start_count: 1 }, stages: { 1: [], 2: [], 3: ["a", "b", "c"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
+  assert.ok(!el.wizardView().includes("fcheadrow"), "also on the short way the card is the only head");
   assert.ok(el.fcCounterHtml().html.includes("data-fc-shownew") && !el.fcCards(3).includes("New since the start"));
   el.fcShowNew();
   assert.ok(el.fcFocus === "b" && el.fcCards(3).includes("New since the start"));
@@ -8463,6 +8464,15 @@ test("the counter counts the cards of stage 4 as the stage shows them", async ()
   assert.equal(el.fcOpenCards(4).size, 1, "marked ones are no card while others are open");
   el.fcLogAdd({ stage: 4, action: "pick", key: "c", keys: ["c"] });
   assert.equal([...el.fcOpenCards(4).keys()].join(), "plan", "with all marked, the plan is the card that is left");
+});
+
+test("a phone shows two rows of a list and no heading where nothing uses the object", () => {
+  const { el } = panel("en", { matchMedia: () => ({ matches: true }) });
+  el.data = { ...DATA, objects: [], edges: [] };
+  const rows = n => Array.from({ length: n }, (_, i) => `<i>${i}</i>`);
+  assert.ok(el.fcRowList("x", rows(5)).includes("<details") && el.fcRowList("x", rows(5)).indexOf("<details") < el.fcRowList("x", rows(5)).indexOf("<i>2</i>"));
+  assert.ok(!el.fcRowList("x", rows(3)).includes("<details"), "one row more is not folded away");
+  assert.ok(!el.fcUsersSection("entity:sensor.x", null).includes("fcsec"));
 });
 
 test("a card of the cleanup carries four fixed rows of facts, each with a tab of the object behind it, and 'No information' when it knows nothing", () => {
@@ -8667,7 +8677,7 @@ test("a card of silent entities says what is the matter and since when, and reco
   el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 2 }, stages: { 1: [], 2: [], 3: ["a", "b"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
   let html = el.fcCards(3);
-  assert.ok(html.includes("2 entities of this device are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && html.indexOf("Rest time") < html.indexOf("Start"), "the problem first, the longest outage on top");
+  assert.ok(html.includes("2 entities are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && html.indexOf("Rest time") < html.indexOf("Start"), "the problem first, the longest outage on top");
   assert.ok(html.includes("High impact") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
   assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "later");
   assert.ok(html.includes("For these 2 this is normal") && html.includes('data-fc-normal="0"') && !html.includes('data-fc-opt="keep"') && html.includes("The findings go away"), "its own answer takes the place of Intended");

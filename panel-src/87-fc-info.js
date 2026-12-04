@@ -15,6 +15,7 @@ Object.assign(TEXT.en, {
 });
 // Rows of a list on a card that show before the rest is folded.
 const FC_ROWS_SHOWN = 3;
+const FC_ROWS_PHONE = 2;  // a phone shows fewer, so the answers come sooner
 const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-text-outline", dashboard: "mdi:view-dashboard-outline" };
 
 Object.assign(TEXT.de, {
@@ -29,20 +30,20 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  fcSilentOff: "{n} Entitäten dieses Geräts sind nicht erreichbar{since}.", fcSilentNone: "{n} Entitäten dieses Geräts liefern keinen Wert{since}.", fcSilentMix: "{n} Entitäten dieses Geräts liefern nichts{since}.",
+  fcSilentOff: "{n} Entitäten sind nicht erreichbar{since}.", fcSilentNone: "{n} Entitäten liefern keinen Wert{since}.", fcSilentMix: "{n} Entitäten liefern nichts{since}.",
   fcSilentCounts: "{off} nicht erreichbar · {none} ohne Wert", fcSilentDead: "Keine Entität dieses Geräts liefert einen Wert{since}.", fcSilentDeadMay: "Oft ist es ausgeschaltet, ohne Strom oder nicht im Netz.",
   fcSilentSince: ", seit {span}", fcSilentRange: "{from} bis {to}",
-  fcSilentAlive1: "Das Gerät selbst meldet sich: {n} andere Entität liefert Werte. Manche Funktionen gibt es nur in bestimmten Zuständen, etwa wenn das Gerät eingeschaltet ist oder etwas läuft.",
-  fcSilentAlive: "Das Gerät selbst meldet sich: {n} andere Entitäten liefern Werte. Manche Funktionen gibt es nur in bestimmten Zuständen, etwa wenn das Gerät eingeschaltet ist oder etwas läuft.",
+  fcSilentAlive1: "{n} andere Entität liefert Werte. Manches läuft nur zeitweise.",
+  fcSilentAlive: "{n} andere liefern Werte. Manches läuft nur zeitweise.",
   fcSilentHead: "Diese Entitäten ({n})", fcSilentOrder: "Längste Ausfälle zuerst",
   fcManySame: "{n} Befunde derselben Art an diesem Objekt.", fcManyMixed: "{n} verschiedene Befunde an diesem Objekt.", fcManyMay: "Jeder steht unten einzeln. Deine Antwort gilt für alle.", fcManyHead: "Diese Befunde ({n})",
 });
 Object.assign(TEXT.en, {
-  fcSilentOff: "{n} entities of this device are not reachable{since}.", fcSilentNone: "{n} entities of this device deliver no value{since}.", fcSilentMix: "{n} entities of this device deliver nothing{since}.",
+  fcSilentOff: "{n} entities are not reachable{since}.", fcSilentNone: "{n} entities deliver no value{since}.", fcSilentMix: "{n} entities deliver nothing{since}.",
   fcSilentCounts: "{off} not reachable · {none} without a value", fcSilentDead: "No entity of this device delivers a value{since}.", fcSilentDeadMay: "Often it is switched off, without power or off the network.",
   fcSilentSince: ", for {span}", fcSilentRange: "{from} to {to}",
-  fcSilentAlive1: "The device itself answers: {n} other entity delivers values. Some functions exist only in certain states, for example while the device is on or something is running.",
-  fcSilentAlive: "The device itself answers: {n} other entities deliver values. Some functions exist only in certain states, for example while the device is on or something is running.",
+  fcSilentAlive1: "{n} other entity delivers values. Some things run only at times.",
+  fcSilentAlive: "{n} others deliver values. Some things run only at times.",
   fcSilentHead: "These entities ({n})", fcSilentOrder: "Longest outages first",
   fcManySame: "{n} findings of one kind on this object.", fcManyMixed: "{n} different findings on this object.", fcManyMay: "Each is listed below. Your answer applies to all.", fcManyHead: "These findings ({n})",
 });
@@ -115,7 +116,8 @@ class FcInfoMixin {
       const via = u.targets[0] === key ? (obj?.object_type === "device" ? this.t("fcUsersDevice") : "") : first ? `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}` : "";
       return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
     });
-    return this.fcSection(this.t("fcUsersHead"), users.length ? this.tCount("fcUsersCount", users.length) : "", users.length ? this.fcRowList(`u:${key}`, users) : `<p class="fcfacts">${this.t("fcUsersNone")}</p>`);
+    if (!users.length) return `<p class="fcfacts fcnone">${this.t("fcUsersNone")}</p>`;
+    return this.fcSection(this.t("fcUsersHead"), this.tCount("fcUsersCount", users.length), this.fcRowList(`u:${key}`, users));
   }
 
   // The finding a card of several speaks about: one on the object itself, if all of those are of one rule.
@@ -146,9 +148,12 @@ class FcInfoMixin {
     return `<button type="button" class="fcitem" data-object="${this.esc(key)}"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.esc(sub)}</small></span>${side ? `<em>${this.esc(side)}</em>` : "<em></em>"}</button>`;
   }
 
+  fcPhone() { try { return Boolean(globalThis.matchMedia?.("(max-width:600px)").matches); } catch (_) { return false; } }
+
   fcRowList(id, rows) {
-    if (rows.length <= FC_ROWS_SHOWN + 1) return `<div class="fcitems">${rows.join("")}</div>`;
-    return `<div class="fcitems">${rows.slice(0, FC_ROWS_SHOWN).join("")}<details class="fcitemsrest" data-fc-rows="${this.esc(id)}"${this.fcRowsOpen === id ? " open" : ""}><summary>${this.t("fcRowsMore", { n: this.formatNumber(rows.length - FC_ROWS_SHOWN) })}</summary>${rows.slice(FC_ROWS_SHOWN).join("")}</details></div>`;
+    const shown = this.fcPhone() ? FC_ROWS_PHONE : FC_ROWS_SHOWN;
+    if (rows.length <= shown + 1) return `<div class="fcitems">${rows.join("")}</div>`;
+    return `<div class="fcitems">${rows.slice(0, shown).join("")}<details class="fcitemsrest" data-fc-rows="${this.esc(id)}"${this.fcRowsOpen === id ? " open" : ""}><summary>${this.t("fcRowsMore", { n: this.formatNumber(rows.length - shown) })}</summary>${rows.slice(shown).join("")}</details></div>`;
   }
 
   // A card of a device whose findings are all entities without a value, none on the device itself: what is silent, since
@@ -293,7 +298,7 @@ Object.assign(TEXT.de, {
   plain_config_entry_reauth_is: "Ein Dienst möchte, dass du dich neu anmeldest.",
   plain_config_entry_reauth_may: "Das Passwort oder die Freigabe ist abgelaufen oder wurde beim Anbieter geändert.",
   plain_device_down_is: "Ein Gerät antwortet nicht.",
-  plain_device_down_may: "Oft ist es ausgesteckt, ohne Strom oder Batterie, nicht im WLAN oder außer Funkreichweite.",
+  plain_device_down_may: "Oft ist es ausgesteckt, ohne Strom oder nicht im Netz.",
   plain_entity_state_unavailable_is: "Etwas meldet sich nicht.",
   plain_entity_state_unavailable_may: "Das zugehörige Gerät kann aus, ohne Strom oder nicht erreichbar sein.",
   plain_entity_state_unknown_is: "Etwas liefert keinen Wert.",
@@ -343,7 +348,7 @@ Object.assign(TEXT.en, {
   plain_config_entry_reauth_is: "A service wants you to sign in again.",
   plain_config_entry_reauth_may: "The password or permission has expired or was changed at the provider.",
   plain_device_down_is: "A device does not answer.",
-  plain_device_down_may: "Often it is unplugged, without power or battery, off the Wi-Fi or out of radio range.",
+  plain_device_down_may: "Often it is unplugged, without power or off the network.",
   plain_entity_state_unavailable_is: "Something does not report.",
   plain_entity_state_unavailable_may: "The device behind it may be off, without power or out of reach.",
   plain_entity_state_unknown_is: "Something delivers no value.",
