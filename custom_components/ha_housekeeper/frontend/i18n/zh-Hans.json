@@ -6730,6 +6730,7 @@
 "relOut_INCLUDES": "被此对象引入",
 "relGroupPlace": "所在位置",
 "relPlace": "位置",
+"selDevice": "选择 {name} 的所有实体",
 "selAllOfList": "列表中的全部 {count} 项",
 "selOverMax": "{n} / 最多 {max}",
 "loadGroupTitle": "小型设备的负载",

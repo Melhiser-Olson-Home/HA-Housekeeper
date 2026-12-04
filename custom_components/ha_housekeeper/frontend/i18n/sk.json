@@ -7245,6 +7245,7 @@
 "relOut_INCLUDES": "je zahrnutý v tomto objekte",
 "relGroupPlace": "Kde sa nachádza?",
 "relPlace": "Umiestnenie",
+"selDevice": "Vyber všetky entity zariadenia {name}",
 "selAllOfList": "Všetkých {count} v zozname",
 "selOverMax": "{n} z max. {max}",
 "loadGroupTitle": "Zaťaženie malých zariadení",

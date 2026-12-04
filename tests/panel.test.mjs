@@ -9642,3 +9642,22 @@ test("the notification switch keeps its value although the browser clears ev.tar
   assert.equal(sent.at(-1).enabled, true);
   assert.equal(el.data.meta.notify, true);
 });
+
+test("entries no longer provided fold by device, and the box of a device picks all its entities", () => {
+  const { el, shadow } = panel("en");
+  const entity = (id, device_id) => ({ object_type: "entity", object_id: id, name: id, status: "active", reason: "not_provided", platform: "alexa", device_id });
+  const objects = [entity("switch.one", "d1"), entity("switch.two", "d1"), entity("switch.lone"), { object_type: "device", object_id: "d1", name: "Echo", status: "active" }];
+  el.data = { ...DATA, objects, findings: objects.slice(0, 3).map(o => ({ rule_id: "entity.not_provided", object_id: o.object_id, key: o.object_id, classification: "orphaned", confidence: 0.9, evidence: [] })) };
+  el.view = "cleanup"; (el.viewTab ||= {}).cleanup = "provided"; el.render();
+  assert.ok(shadow.innerHTML.includes('data-sel-dev="alexa:d1"') && shadow.innerHTML.includes('data-sel="switch.lone"'));
+  assert.ok(!shadow.innerHTML.includes('data-sel="switch.one"'), "folded at the start");
+  assert.deepEqual([...el._devPicks["alexa:d1"]].sort(), ["switch.one", "switch.two"]);
+  assert.deepEqual([...el._cleanupVisible].sort(), ["switch.lone", "switch.one", "switch.two"], "the box in the head picks folded ones too");
+  el.cleanupSel.add("switch.one"); el.render();
+  assert.ok(/data-sel-dev="alexa:d1"\s+data-partial/.test(shadow.innerHTML));
+  el.folds = { "prov:alexa:d1": true }; el.render();
+  assert.ok(shadow.innerHTML.includes('data-sel="switch.two"') && shadow.innerHTML.includes("devmember"));
+  el.folds = {}; el.lv.provided.q = "two"; el.render();
+  assert.ok(shadow.innerHTML.includes('data-sel="switch.two"') && !shadow.innerHTML.includes('data-sel="switch.one"'), "a search opens the device");
+  assert.deepEqual([...el._devPicks["alexa:d1"]], ["switch.two"]);
+});

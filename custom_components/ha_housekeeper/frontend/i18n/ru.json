@@ -7990,6 +7990,7 @@
 "relOut_INCLUDES": "включён в этот объект",
 "relGroupPlace": "Где он находится?",
 "relPlace": "Расположение",
+"selDevice": "Выбери все сущности устройства {name}",
 "selAllOfList": "Все {count} в списке",
 "selOverMax": "{n} из макс. {max}",
 "loadGroupTitle": "Нагрузка на малые устройства",

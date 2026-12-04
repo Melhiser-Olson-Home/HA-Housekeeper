@@ -90,6 +90,44 @@ class CleanupMixin {
     return rows;
   }
 
+  // The rows of the entries no longer provided, with the entities of a device under a row of their own inside
+  // their integration. `rows` is the list as shown (sorted by integration), `list` everything search and filters
+  // leave over: the box of a device picks from that, folded or not. Folded is the start; while the list is
+  // narrowed the devices start open, so what was looked for is seen.
+  deviceRows(rows, list, narrowed) {
+    const { natural } = this.collators();
+    const device = r => (r.item.device_id ? this.findObject(`device:${r.item.device_id}`) : null);
+    const keyOf = r => (device(r) ? `${r.item.platform || "–"}:${r.item.device_id}` : "");
+    const picks = {};
+    for (const r of list) if (keyOf(r)) (picks[keyOf(r)] ||= []).push(r.item.object_id);
+    const platforms = new Map();
+    for (const r of rows) {
+      const platform = r.item.platform || "–", key = keyOf(r);
+      const units = platforms.get(platform) || platforms.set(platform, new Map()).get(platform);
+      if (!key) units.set(r.item.object_id, { name: r.item.name, row: r });
+      else if (units.has(key)) units.get(key).members.push(r);
+      else units.set(key, { name: device(r).name || r.item.device_id, key, members: [r] });
+    }
+    this._devPicks = picks;
+    return [...platforms.values()].flatMap(units => [...units.values()].sort((a, b) => natural.compare(String(a.name ?? ""), String(b.name ?? ""))).flatMap(unit => {
+      if (unit.row) return [unit.row];
+      const fold = `${narrowed ? "provq" : "prov"}:${unit.key}`;
+      const deciding = unit.members.some(r => this.rowDecide(r.finding));
+      const head = { device: unit.key, fold, name: unit.name, open: deciding || this.foldOpen(fold, narrowed), item: { platform: unit.members[0].item.platform } };
+      return head.open ? [head, ...unit.members.map(r => ({ ...r, under: head }))] : [head];
+    }));
+  }
+
+  deviceRowBox(key) {
+    const ids = this._devPicks?.[key] || [], n = ids.filter(id => this.cleanupSel.has(id)).length;
+    const name = this.findObject(`device:${key.slice(key.indexOf(":") + 1)}`)?.name || "";
+    return `<input type="checkbox" class="selbox" data-sel-dev="${this.esc(key)}" ${n && n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selDevice", { name }))}">`;
+  }
+
+  deviceRowName(head) {
+    return `<button type="button" class="devfold" data-fold="${this.esc(head.fold)}" aria-expanded="${head.open}"><ha-icon icon="mdi:chevron-${head.open ? "down" : "right"}"></ha-icon>${this.tile("device", "")}<strong class="cut">${this.esc(head.name)}</strong><span class="devcount">(${this.formatNumber(this._devPicks[head.device].length)})</span></button>`;
+  }
+
   // The word that has to be typed before a plan runs: the strongest action in it decides.
   planWord(plan) {
     const executable = (plan?.actions || []).filter(a => a.executable);
@@ -818,12 +856,18 @@ class CleanupMixin {
     const filters = provided ? [{ name: "integration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
     const bar = this.listBar(listId, { table: true, dense: true, sorts, filters });
     const list = this.refine(listId, all, {
-      text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model].join(" "),
+      text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model, provided && r.item.device_id ? this.findObject(`device:${r.item.device_id}`)?.name : ""].join(" "),
       filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r), integration: (r, v) => integration(r) === v }, sorts, tie: r => r.item.object_id,
     });
     const shownList = this.selOnlyOn("cleanup", this.cleanupSel.size) ? list.filter(r => this.cleanupSel.has(r.item.object_id)) : list;
-    const pg = this.paginate(listId, shownList);
-    this._cleanupVisible = pg.rows.filter(ready).map(r => r.item.object_id);
+    // Sorted by integration, the entries no longer provided stand under their devices.
+    const byDevice = provided && this.lv.provided.sort === "integration";
+    const narrowed = byDevice && (Boolean(this.lv.provided.q.trim()) || Object.values(this.lv.provided.f).some(Boolean) || shownList !== list);
+    const pg = this.paginate(listId, byDevice ? this.deviceRows(shownList, list, narrowed) : shownList);
+    // A page that starts inside a device repeats its row.
+    if (pg.rows[0]?.under) pg.rows = [pg.rows[0].under, ...pg.rows];
+    // What the box in the head picks: the entities of the page, those of a folded device included.
+    this._cleanupVisible = [...new Set(pg.rows.flatMap(r => (r.device ? (r.open ? [] : this._devPicks[r.device]) : ready(r) ? [r.item.object_id] : [])))];
     this._cleanupAll = list.filter(ready).map(r => r.item.object_id);
     const badge = r => {
       const left = r.quarantine ? limit - this.daysSince(r.quarantine.since) : 0;
@@ -848,14 +892,16 @@ class CleanupMixin {
       ...(open === "quarantine" ? [{ key: "release", label: "cleanupColAction", sortable: false, cell: r => (r.quarantine ? `<div class="relcell">${this.releaseControl(r.quarantine)}</div>` : "") }] : []),
       ...(provided ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
     ];
+    // The row of a device has its box and its name; the other columns stay empty.
+    const cells = byDevice ? columns.map(c => ({ ...c, cell: r => (!r.device ? c.cell(r) : c.key === "sel" ? this.deviceRowBox(r.device) : c.key === "name" ? this.deviceRowName(r) : "") })) : columns;
     // Sorted by integration, a head row starts each of them; a decision on a finding opens below its row.
     const groupRow = (r, cols) => {
       const i = pg.rows.indexOf(r);
       if (!provided || this.lv.provided.sort !== "integration" || (i > 0 && integration(pg.rows[i - 1]) === integration(r))) return "";
       return `<tr class="static daygroup"><td colspan="${cols}">${this.esc(integration(r))} (${this.formatNumber(list.filter(o => integration(o) === integration(r)).length)})</td></tr>`;
     };
-    const decideRow = r => { const form = provided ? this.rowDecide(r.finding) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
-    const table = shownList.length ? this.listTable(listId, columns, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => `data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"` }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
+    const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
+    const table = shownList.length ? this.listTable(listId, cells, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => (r.device ? 'class="static devrow"' : `${r.under ? 'class="devmember" ' : ""}data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"`) }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
     const n = this.cleanupSel.size;
     const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${provided ? this.t("providedHint") : device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
       <div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", { attr: "data-sel-all", label: this.t("selAllOfList", { count: this.formatNumber(this._cleanupAll.length) }), disabled: !this._cleanupAll.length }, n > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: this.formatNumber(n), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${this.kindSelect()}${this.recorderChoice(removal)}

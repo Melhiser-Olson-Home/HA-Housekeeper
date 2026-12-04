@@ -6730,6 +6730,7 @@
 "relOut_INCLUDES": "est inclus dans cet objet",
 "relGroupPlace": "Où se trouve-t-il ?",
 "relPlace": "Emplacement",
+"selDevice": "Sélectionne toutes les entités de {name}",
 "selAllOfList": "Tous les {count} de la liste",
 "selOverMax": "{n} sur {max} max.",
 "loadGroupTitle": "Charge sur les petits appareils",
