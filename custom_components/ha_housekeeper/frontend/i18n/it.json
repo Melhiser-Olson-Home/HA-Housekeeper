@@ -2737,7 +2737,6 @@
 "tileOutages1": "1 interruzione con {n} conseguenze",
 "allObjectsTile": "Oggetti con segnalazioni",
 "openObjects": "Oggetti con segnalazioni",
-"openFindingsQuiet": "{n} di queste info/basso",
 "whyOpenLevel": "Mostra le segnalazioni di questo livello",
 "sortImpact": "Impatto",
 "allSeverities": "Tutti gli impatti",
@@ -7026,5 +7025,11 @@
 "fcRecFixLongNv": "Senza valore da {span}, l’impatto è già medio o superiore.",
 "fcRecNoFixLongLookNv": "Senza valore da {span}, e Housekeeper non può ripararlo. Se dovrebbe esserci un valore, controlla tu.",
 "fcRecLaterShortNv": "Senza valore solo da {span}. Il rilievo torna prima solo se ne dipende di più o l’impatto cresce, non solo perché continua.",
-"plain_entity_state_unknown_may_parts": "Il dispositivo fornisce altri valori. Alcune entità hanno un valore solo in certi stati."
+"plain_entity_state_unknown_may_parts": "Il dispositivo fornisce altri valori. Alcune entità hanno un valore solo in certi stati.",
+"overviewQuiet": "{n} silenziosi",
+"state_quiet": "Silenziosi",
+"statusNoteQuiet": "Appena un rilievo conta di più, torna sotto «Aperto».",
+"quietWhyParts": "silenzioso: il dispositivo fornisce altri valori",
+"quietWhyYoung": "silenzioso: solo da poco",
+"quietWhyFollow": "silenzioso: conseguenza di un guasto silenzioso"
 }

@@ -2151,7 +2151,7 @@
 "flow_condition": "Condition",
 "flow_unknown": "Étape",
 "refersTo": "Se rapporte à {kind} {target}",
-"statusNoteText": "La liste affiche le statut « {status} ». Les tuiles ci-dessus comptent les constats ouverts ; un clic sur l’une ramène à « Ouverts ».",
+"statusNoteText": "La liste affiche le statut « {status} ». Les tuiles ci-dessus comptent les constats ouverts ; un clic sur l’une ramène à « Ouvert ».",
 "statusNoteBack": "Vers les ouverts",
 "statusNoteHidden": "Des constats sont masqués par ton statut, une note d’objet, une exception ou une étiquette ; le filtre « Raisons » permet de les distinguer.",
 "corrAfter": "À peu près au même moment que : {what} ({when})",
@@ -2692,7 +2692,6 @@
 "tileOutages1": "1 panne avec {n} conséquences",
 "allObjectsTile": "Objets avec constats",
 "openObjects": "Objets avec constats",
-"openFindingsQuiet": "{n} d’entre eux info/faible",
 "whyOpenLevel": "Afficher les constats de ce niveau",
 "sortImpact": "Impact",
 "allSeverities": "Tous les impacts",
@@ -7026,5 +7025,11 @@
 "fcRecFixLongNv": "Sans valeur depuis {span}, l’impact est déjà moyen ou plus élevé.",
 "fcRecNoFixLongLookNv": "Sans valeur depuis {span}, et Housekeeper ne peut pas le réparer. S’il devrait y avoir une valeur, vérifie toi-même.",
 "fcRecLaterShortNv": "Sans valeur depuis seulement {span}. Le constat ne revient plus tôt que si davantage en dépend ou si l’impact augmente, pas seulement parce que cela dure.",
-"plain_entity_state_unknown_may_parts": "L’appareil fournit d’autres valeurs. Certaines entités n’ont une valeur que dans certains états."
+"plain_entity_state_unknown_may_parts": "L’appareil fournit d’autres valeurs. Certaines entités n’ont une valeur que dans certains états.",
+"overviewQuiet": "{n} discrets",
+"state_quiet": "Discrets",
+"statusNoteQuiet": "Dès qu’un constat compte davantage, il revient sous « Ouvert ».",
+"quietWhyParts": "discret : l’appareil fournit d’autres valeurs",
+"quietWhyYoung": "discret : depuis peu seulement",
+"quietWhyFollow": "discret : suite d’une panne discrète"
 }

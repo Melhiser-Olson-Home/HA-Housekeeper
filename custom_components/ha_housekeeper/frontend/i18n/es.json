@@ -2151,7 +2151,7 @@
 "flow_condition": "Condición",
 "flow_unknown": "Paso",
 "refersTo": "Se refiere a {kind} {target}",
-"statusNoteText": "La lista muestra el estado «{status}». Los mosaicos de arriba cuentan los hallazgos abiertos; un clic en uno vuelve a «Abiertos».",
+"statusNoteText": "La lista muestra el estado «{status}». Los mosaicos de arriba cuentan los hallazgos abiertos; un clic en uno vuelve a «Abierto».",
 "statusNoteBack": "A los abiertos",
 "statusNoteHidden": "Hay hallazgos ocultos por tu estado, una nota de objeto, una excepción o una etiqueta; el filtro «Motivos» los distingue.",
 "corrAfter": "Aproximadamente al mismo tiempo que: {what} ({when})",
@@ -2692,7 +2692,6 @@
 "tileOutages1": "1 caída con {n} consecuencias",
 "allObjectsTile": "Objetos con hallazgos",
 "openObjects": "Objetos con hallazgos",
-"openFindingsQuiet": "{n} de ellos info/bajo",
 "whyOpenLevel": "Mostrar los hallazgos de este nivel",
 "sortImpact": "Impacto",
 "allSeverities": "Todos los impactos",
@@ -7026,5 +7025,11 @@
 "fcRecFixLongNv": "Sin valor desde hace {span}; el impacto ya es medio o mayor.",
 "fcRecNoFixLongLookNv": "Sin valor desde hace {span}, y Housekeeper no puede repararlo. Si debería haber un valor, compruébalo tú.",
 "fcRecLaterShortNv": "Sin valor desde hace solo {span}. El hallazgo vuelve antes solo si depende más de él o sube el impacto, no solo porque continúe.",
-"plain_entity_state_unknown_may_parts": "El dispositivo entrega otros valores. Algunas entidades solo tienen valor en ciertos estados."
+"plain_entity_state_unknown_may_parts": "El dispositivo entrega otros valores. Algunas entidades solo tienen valor en ciertos estados.",
+"overviewQuiet": "{n} discretos",
+"state_quiet": "Discretos",
+"statusNoteQuiet": "En cuanto un hallazgo importe más, vuelve a estar en «Abierto».",
+"quietWhyParts": "discreto: el dispositivo entrega otros valores",
+"quietWhyYoung": "discreto: desde hace poco",
+"quietWhyFollow": "discreto: consecuencia de una caída discreta"
 }

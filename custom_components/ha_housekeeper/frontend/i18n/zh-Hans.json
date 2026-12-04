@@ -2692,7 +2692,6 @@
 "tileOutages1": "1 个故障，带 {n} 个后续项",
 "allObjectsTile": "有发现项的对象",
 "openObjects": "有发现项的对象",
-"openFindingsQuiet": "其中 {n} 个为信息/低",
 "whyOpenLevel": "显示该级别的发现项",
 "sortImpact": "影响",
 "allSeverities": "所有影响",
@@ -7026,5 +7025,11 @@
 "fcRecFixLongNv": "已 {span} 没有值，影响已达中等或更高。",
 "fcRecNoFixLongLookNv": "已 {span} 没有值，Housekeeper 无法修复。如果本应有值，请自行检查。",
 "fcRecLaterShortNv": "仅 {span} 没有值。只有当更多内容依赖它或影响升高时，该发现才会提前返回，而不只是因为持续时间长。",
-"plain_entity_state_unknown_may_parts": "设备仍在提供其他值。有些实体只在特定状态下才有值。"
+"plain_entity_state_unknown_may_parts": "设备仍在提供其他值。有些实体只在特定状态下才有值。",
+"overviewQuiet": "{n} 个静默",
+"state_quiet": "静默",
+"statusNoteQuiet": "一旦某个发现变得更重要，它会重新出现在“待处理”下。",
+"quietWhyParts": "静默：设备仍在提供其他值",
+"quietWhyYoung": "静默：刚出现不久",
+"quietWhyFollow": "静默：由静默故障引起"
 }

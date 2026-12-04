@@ -2692,7 +2692,6 @@
 "tileOutages1": "1 falha com {n} consequências",
 "allObjectsTile": "Objetos com ocorrências",
 "openObjects": "Objetos com ocorrências",
-"openFindingsQuiet": "{n} delas informação/baixa",
 "whyOpenLevel": "Mostrar as ocorrências deste nível",
 "sortImpact": "Impacto",
 "allSeverities": "Todos os impactos",
@@ -7026,5 +7025,11 @@
 "fcRecFixLongNv": "Sem valor há {span}, o impacto já é médio ou superior.",
 "fcRecNoFixLongLookNv": "Sem valor há {span}, e o Housekeeper não consegue reparar. Se devia haver um valor, verifica tu.",
 "fcRecLaterShortNv": "Sem valor há apenas {span}. A constatação só volta mais cedo se depender mais dela ou o impacto subir, não apenas por continuar.",
-"plain_entity_state_unknown_may_parts": "O dispositivo fornece outros valores. Algumas entidades só têm valor em certos estados."
+"plain_entity_state_unknown_may_parts": "O dispositivo fornece outros valores. Algumas entidades só têm valor em certos estados.",
+"overviewQuiet": "{n} discretas",
+"state_quiet": "Discretas",
+"statusNoteQuiet": "Assim que uma constatação ganha peso, volta a estar em «Aberto».",
+"quietWhyParts": "discreta: o dispositivo fornece outros valores",
+"quietWhyYoung": "discreta: há pouco tempo",
+"quietWhyFollow": "discreta: consequência de uma falha discreta"
 }

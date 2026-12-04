@@ -90,7 +90,7 @@ class FindingsMixin {
         : finding.affected_object
           ? [this.idLink(finding.affected_object), this.esc(this.placeText(finding, inGroup)), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
           : this.esc(object?.reason ? this.t(object.reason) : this.findingTitle(finding));
-    return { key, object, title, subtitle: `${subtitle}${finding.ignored ? ` · ${this.hiddenWhy(finding)}` : ""}${finding.resurfaced ? ` · ${this.esc(this.dueLine(finding))}` : ""}${finding.work_expired ? ` · ${this.esc(this.t("workExpired", { date: this.formatDate(finding.work_expired.started_at) }))}` : ""}${finding.mark_outside_window ? ` · ${this.t("markOutside")}` : ""}<span class="fextra">${this.statusTags(finding)}${this.followOf(finding)}${this.ownerNote(finding)}${this.oftenChip(finding)}</span>` };
+    return { key, object, title, subtitle: `${subtitle}${finding.ignored ? ` · ${this.hiddenWhy(finding)}` : ""}${finding.resurfaced ? ` · ${this.esc(this.dueLine(finding))}` : ""}${finding.work_expired ? ` · ${this.esc(this.t("workExpired", { date: this.formatDate(finding.work_expired.started_at) }))}` : ""}${finding.mark_outside_window ? ` · ${this.t("markOutside")}` : ""}<span class="fextra">${this.findingStatus === "quiet" ? ` · ${this.esc(this.quietWhy(finding))}` : ""}${this.statusTags(finding)}${this.followOf(finding)}${this.ownerNote(finding)}${this.oftenChip(finding)}</span>` };
   }
 
   // pick = false outside the findings list: there is no bar for the actions on a selection there.
@@ -284,7 +284,7 @@ class FindingsMixin {
     const afterFollows = afterAll.filter(isFollower).length, afterCount = afterAll.length;
     // The tiles are fixed: they count the open findings whatever status the list shows, every finding of a reason with
     // the follow-ups, and every reason keeps its place; one without open findings stays as a quiet 0 that filters nothing.
-    const openAll = this.data.findings.filter(f => !f.ignored && !f.waiting);
+    const openAll = this.openFindings().filter(f => !f.waiting);
     const topicTile = name => {
       const figures = this.topicFigures(name, openAll), mine = figures.mine, label = this.t(`topic_${name}`);
       if (!mine.length) return { label, value: "0", tone: "zero", hint: this.t(`topicHint_${name}`), spark: spark(`objtopic:${name}`, "bad") };
@@ -339,7 +339,7 @@ class FindingsMixin {
     const name = s === "new" ? this.t("freshNew") : s === "inwork" ? this.t("freshInwork") : s === "due" ? this.t("stateDue") : this.t(`state_${s}`);
     const sets = s === "new" && this.visit?.at ? this.visitSets() : null;
     const extra = sets ? ` ${this.t("visitSummary", { fresh: this.formatNumber(sets.fresh.size), worse: this.formatNumber(sets.worse.size), date: this.formatDate(this.visit.at) })}` : "";
-    return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.esc(this.t("statusNoteText", { status: name }) + extra + (s === "hidden" ? ` ${this.t("statusNoteHidden")}` : ""))}</span><span class="spacer"></span><button class="btn quiet" data-fstatus="open">${this.t("statusNoteBack")}</button></div>`;
+    return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.esc(this.t("statusNoteText", { status: name }) + extra + (s === "hidden" ? ` ${this.t("statusNoteHidden")}` : s === "quiet" ? ` ${this.t("statusNoteQuiet")}` : ""))}</span><span class="spacer"></span><button class="btn quiet" data-fstatus="open">${this.t("statusNoteBack")}</button></div>`;
   }
 
   // The objects of a grouped list: every head that is an object, the ones below a cause too, not the causes themselves.

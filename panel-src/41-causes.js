@@ -381,14 +381,28 @@ class CausesMixin {
 
   quietCause(c) { return !c.virtual && ["info", "low"].includes(c.impact); }
 
-  // The open findings that stay off the overview counts: a quiet outage, or a follow-up of a chain whose top cause is quiet.
-  quietCount() {
-    const top = id => { let c = this.causeById(id); while (c?.parent_id) c = this.causeById(c.parent_id); return c; };
-    return this.data.findings.filter(f => !f.ignored && (this.isQuiet(f) || (f.cause_id && top(f.cause_id) && this.quietCause(top(f.cause_id))))).length;
+  // A finding of the view "Quiet": a quiet outage, or a quiet follow-up of a chain whose top cause is quiet. One that
+  // is due again or in work asks for attention and stays open.
+  isQuietFinding(f) {
+    if (f.ignored || f.resurfaced || !["info", "low"].includes(f.impact) || this.inWork(f)) return false;
+    if (this.isQuiet(f)) return true;
+    let c = f.cause_id ? this.causeById(f.cause_id) : null;
+    for (let n = 0; c?.parent_id && n < 20; n++) c = this.causeById(c.parent_id);
+    return Boolean(c && this.quietCause(c));
   }
 
-  // Every open finding, the follow-ups of an outage too: the unit of the tiles, the list head, "Open" and the menu.
-  findingTotal() { return this.data.findings.filter(f => !f.ignored).length; }
+  quietCount() { return this.data.findings.filter(f => this.isQuietFinding(f)).length; }
+
+  // Open, but shown in a view of its own and not under "Open".
+  isAside(f) { return this.isQuietFinding(f); }
+
+  openFindings() { return this.data.findings.filter(f => !f.ignored && !this.isAside(f)); }
+
+  // Why a finding is quiet, said in its row.
+  quietWhy(f) { return this.t(f.value_at_times ? "quietWhyParts" : this.isQuiet(f) ? "quietWhyYoung" : "quietWhyFollow"); }
+
+  // Every finding that asks for attention, the follow-ups of an outage too: the unit of the tiles, the list head, "Open" and the menu.
+  findingTotal() { return this.openFindings().length; }
 
   followerCount() { return this.data.findings.filter(f => !f.ignored && this.isFollowUp(f)).length; }
 }

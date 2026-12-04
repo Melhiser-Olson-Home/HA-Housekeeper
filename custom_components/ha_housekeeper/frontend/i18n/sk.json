@@ -2951,7 +2951,6 @@
 "tileOutages1": "1 výpadok, súvisiace nálezy: {n}",
 "allObjectsTile": "Objekty s nálezmi",
 "openObjects": "Objekty s nálezmi",
-"openFindingsQuiet": "{n} z nich je informatívnych alebo nízkych",
 "whyOpenLevel": "Zobraziť nálezy tejto závažnosti",
 "sortImpact": "Dopad",
 "allSeverities": "Všetky stupne dopadu",
@@ -7656,5 +7655,11 @@
 "fcRecFixLongNv": "Bez hodnoty už {span}, dopad je už stredný alebo vyšší.",
 "fcRecNoFixLongLookNv": "Bez hodnoty už {span} a Housekeeper to nevie opraviť. Ak by tam hodnota mala byť, skontroluj to sám.",
 "fcRecLaterShortNv": "Bez hodnoty iba {span}. Zistenie sa vráti skôr len vtedy, ak od neho závisí viac alebo stúpne dopad, nie iba preto, že trvá.",
-"plain_entity_state_unknown_may_parts": "Zariadenie dodáva iné hodnoty. Niektoré entity majú hodnotu iba v určitých stavoch."
+"plain_entity_state_unknown_may_parts": "Zariadenie dodáva iné hodnoty. Niektoré entity majú hodnotu iba v určitých stavoch.",
+"overviewQuiet": "{n} tichých",
+"state_quiet": "Tiché",
+"statusNoteQuiet": "Keď zistenie naberie na váhe, je opäť pod „Otvorené“.",
+"quietWhyParts": "tiché: zariadenie dodáva iné hodnoty",
+"quietWhyYoung": "tiché: iba krátko",
+"quietWhyFollow": "tiché: následok tichého výpadku"
 }

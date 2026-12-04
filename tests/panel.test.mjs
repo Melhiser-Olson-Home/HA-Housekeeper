@@ -3672,7 +3672,7 @@ test("the selection row of the findings list names the size of the view at its r
 
 test("a reason tile counts every finding of its reason and names the follow-ups below it", () => {
   const { el } = panel("en");
-  const f = (key, cause) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "low", cause_id: cause });
+  const f = (key, cause) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "medium", cause_id: cause });
   el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("a"), f("b"), f("c", "device:x"), f("d", "device:x")] };
   el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
   const html = el.findingsView();
@@ -3681,7 +3681,7 @@ test("a reason tile counts every finding of its reason and names the follow-ups 
 
 test("the button for findings after an update counts every finding and names the follow-ups among them", () => {
   const { el } = panel("en");
-  const f = (key, cause) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "low", impact_facts: [], cause_id: cause });
+  const f = (key, cause) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "medium", impact_facts: [], cause_id: cause });
   el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("a"), f("b"), f("c", "device:x")] };
   el.corr = { groups: [{ id: "g", kind: "entry_version", at: "2026-10-01T10:05:00+00:00", domain: "hue", from: "1", to: "2", total: 3, keys: ["a", "b", "c"], only_group: false }], by_key: { a: "g", b: "g", c: "g" } };
   el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || ""; el.series = null; el._seriesFor = el.data;
@@ -6677,7 +6677,7 @@ test("a finding row ends in an impact chip and a menu with the status; a hidden 
 
 test("an integration outage is a reason of its own, with a tile and a filter of the list bar", () => {
   const { el } = panel("en");
-  const f = (rule, id, classification) => ({ rule_id: rule, object_id: id, classification, confidence: 0.9, key: `${rule}|${id}`, ignored: false, evidence: [], impact: "low" });
+  const f = (rule, id, classification) => ({ rule_id: rule, object_id: id, classification, confidence: 0.9, key: `${rule}|${id}`, ignored: false, evidence: [], impact: "medium" });
   el.data = { ...DATA, objects: [], causes: [], findings: [f("config_entry.not_loaded", "e1", "problem"), f("entity.state_missing", "sensor.a", "orphaned")] };
   assert.equal(el.findingReason(el.data.findings[0]), "outage");
   assert.equal(el.findingReason(el.data.findings[1]), "orphaned");
@@ -6697,8 +6697,8 @@ test("an integration outage is a reason of its own, with a tile and a filter of 
 
 test("the finding of an outage is the head of its integration, with a filter too, and a row of its own in the flat list", () => {
   const { el } = panel("en");
-  const own = { rule_id: "config_entry.not_loaded", object_id: "e1", classification: "problem", confidence: 0.9, key: "config_entry.not_loaded|e1", ignored: false, evidence: [], impact: "low", cause_id: "integration_down:e1" };
-  const c = { id: "integration_down:e1", kind: "integration_down", object_type: "config_entry", object_id: "e1", name: "Hue", finding_key: own.key, follower_count: 0, total_followers: 0, child_ids: [], consumers: {}, impact: "low", parent_id: null };
+  const own = { rule_id: "config_entry.not_loaded", object_id: "e1", classification: "problem", confidence: 0.9, key: "config_entry.not_loaded|e1", ignored: false, evidence: [], impact: "medium", cause_id: "integration_down:e1" };
+  const c = { id: "integration_down:e1", kind: "integration_down", object_type: "config_entry", object_id: "e1", name: "Hue", finding_key: own.key, follower_count: 0, total_followers: 0, child_ids: [], consumers: {}, impact: "medium", parent_id: null };
   el.data = { ...DATA, objects: [], causes: [c], findings: [own] };
   assert.equal((el.findingsView().match(/data-fsel="config_entry.not_loaded\|e1"/g) || []).length, 1, "the head of its integration in the grouped list selects its own finding");
   el.findingFilter = "outage";
@@ -7300,7 +7300,7 @@ test("the findings page shows four topic tiles in a fixed order, each with its c
 
 test("the findings page: outages are one reason, stale is a fault, a tile starts from a plain list and the head counts within it", () => {
   const { el } = panel("en");
-  const f = (key, rule, classification, extra = {}) => ({ key, rule_id: rule, object_id: key, classification, confidence: 0.9, ignored: false, impact: "low", ...extra });
+  const f = (key, rule, classification, extra = {}) => ({ key, rule_id: rule, object_id: key, classification, confidence: 0.9, ignored: false, impact: "medium", ...extra });
   el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "s1", name: "Kitchen sensor", device_id: "d1", status: "unavailable" }, { object_type: "device", object_id: "d1", name: "Hub" }], edges: [], causes: [],
     findings: [f("d1", "device.down", "problem"), f("s1", "entity.state_unavailable", "unavailable"), f("s2", "entity.stale", "stale"), f("a1", "automation.blocked", "problem"), f("s3", "entity.state_unavailable", "unavailable")] };
   el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
@@ -9571,4 +9571,17 @@ test("after an answer on a card the focus goes to the heading of the next one, n
   assert.equal(el.fcFocusCard(saved), false, "the same card keeps the focus on the button");
   el._fcAnim = { id: "1:b" };
   assert.ok(el.fcFocusCard(saved) && focused === 1);
+});
+
+test("a quiet outage stands in the view of its own, not under Open or in the menu; a due or loud one stays open", () => {
+  const { el } = panel("en");
+  const f = (key, extra) => ({ key, rule_id: "entity.state_unknown", object_id: key, classification: "unknown", confidence: 0.75, ignored: false, impact: "low", ...extra });
+  el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("quiet", { value_at_times: true }), f("due", { resurfaced: true }), f("loud", { impact: "medium" })] };
+  el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
+  assert.equal(el.findingTotal(), 2);
+  assert.equal(el.visibleFindings().map(x => x.key).sort().join(), "due,loud");
+  assert.ok(el.statusChips().includes("Quiet (1)"));
+  el.findingStatus = "quiet";
+  assert.equal(el.visibleFindings().map(x => x.key).join(), "quiet");
+  assert.ok(el.findingsView().includes("quiet: the device delivers other values"));
 });
