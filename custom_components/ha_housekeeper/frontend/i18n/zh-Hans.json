@@ -7031,5 +7031,14 @@
 "statusNoteQuiet": "一旦某个发现变得更重要，它会重新出现在“待处理”下。",
 "quietWhyParts": "静默：设备仍在提供其他值",
 "quietWhyYoung": "静默：刚出现不久",
-"quietWhyFollow": "静默：由静默故障引起"
+"quietWhyFollow": "静默：由静默故障引起",
+"cleanupTabProvided": "不再提供",
+"cleanupTileProvidedHint": "正在运行的集成不再提供的条目。",
+"cuProvided": "{n} 个条目",
+"cuProvided1": "1 个条目",
+"providedHint": "集成正在运行，但不再提供这些条目。请移除，或通过 ⋮ 作为“有意为之”保留。缺失满一天后才能移除。",
+"providedNote": "有 {n} 个条目不再由其集成提供。它们不列在“待处理”下。",
+"providedNote1": "有 1 个条目不再由其集成提供。它不列在“待处理”下。",
+"providedNoteLink": "前往“不再提供”",
+"overviewProvided": "{n} 个不再提供"
 }

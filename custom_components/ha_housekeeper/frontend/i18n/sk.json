@@ -7661,5 +7661,14 @@
 "statusNoteQuiet": "Keď zistenie naberie na váhe, je opäť pod „Otvorené“.",
 "quietWhyParts": "tiché: zariadenie dodáva iné hodnoty",
 "quietWhyYoung": "tiché: iba krátko",
-"quietWhyFollow": "tiché: následok tichého výpadku"
+"quietWhyFollow": "tiché: následok tichého výpadku",
+"cleanupTabProvided": "Už sa nedodávajú",
+"cleanupTileProvidedHint": "Záznamy, ktoré ich bežiaca integrácia už nedodáva.",
+"cuProvided": "{n} záznamov",
+"cuProvided1": "1 záznam",
+"providedHint": "Integrácia beží, ale tieto záznamy už nedodáva. Odstráň ich alebo si ich cez ⋮ ponechaj ako „Zámerné“. Odstrániť sa dajú, keď chýbajú jeden deň.",
+"providedNote": "{n} záznamov ich integrácia už nedodáva. Nie sú pod „Otvorené“.",
+"providedNote1": "1 záznam jeho integrácia už nedodáva. Nie je pod „Otvorené“.",
+"providedNoteLink": "Na „Už sa nedodávajú“",
+"overviewProvided": "{n} už nedodávaných"
 }

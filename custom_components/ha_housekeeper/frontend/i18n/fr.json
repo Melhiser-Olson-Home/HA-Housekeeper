@@ -7031,5 +7031,14 @@
 "statusNoteQuiet": "Dès qu’un constat compte davantage, il revient sous « Ouvert ».",
 "quietWhyParts": "discret : l’appareil fournit d’autres valeurs",
 "quietWhyYoung": "discret : depuis peu seulement",
-"quietWhyFollow": "discret : suite d’une panne discrète"
+"quietWhyFollow": "discret : suite d’une panne discrète",
+"cleanupTabProvided": "Plus fournis",
+"cleanupTileProvidedHint": "Entrées que leur intégration en marche ne fournit plus.",
+"cuProvided": "{n} entrées",
+"cuProvided1": "1 entrée",
+"providedHint": "L’intégration fonctionne mais ne fournit plus ces entrées. Retire-les, ou garde-les comme « Voulu » via ⋮. Le retrait est possible quand elles manquent depuis un jour.",
+"providedNote": "{n} entrées ne sont plus fournies par leur intégration. Elles ne figurent pas sous « Ouvert ».",
+"providedNote1": "1 entrée n’est plus fournie par son intégration. Elle ne figure pas sous « Ouvert ».",
+"providedNoteLink": "Vers « Plus fournis »",
+"overviewProvided": "{n} plus fournis"
 }

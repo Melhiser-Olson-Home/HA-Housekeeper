@@ -7031,5 +7031,14 @@
 "statusNoteQuiet": "Appena un rilievo conta di più, torna sotto «Aperto».",
 "quietWhyParts": "silenzioso: il dispositivo fornisce altri valori",
 "quietWhyYoung": "silenzioso: solo da poco",
-"quietWhyFollow": "silenzioso: conseguenza di un guasto silenzioso"
+"quietWhyFollow": "silenzioso: conseguenza di un guasto silenzioso",
+"cleanupTabProvided": "Non più forniti",
+"cleanupTileProvidedHint": "Voci che la loro integrazione attiva non fornisce più.",
+"cuProvided": "{n} voci",
+"cuProvided1": "1 voce",
+"providedHint": "L’integrazione è attiva ma non fornisce più queste voci. Rimuovile, oppure tienile come «Voluto» da ⋮. Si possono rimuovere quando mancano da un giorno.",
+"providedNote": "{n} voci non sono più fornite dalla loro integrazione. Non compaiono sotto «Aperto».",
+"providedNote1": "1 voce non è più fornita dalla sua integrazione. Non compare sotto «Aperto».",
+"providedNoteLink": "A «Non più forniti»",
+"overviewProvided": "{n} non più fornite"
 }

@@ -7031,5 +7031,14 @@
 "statusNoteQuiet": "Assim que uma constatação ganha peso, volta a estar em «Aberto».",
 "quietWhyParts": "discreta: o dispositivo fornece outros valores",
 "quietWhyYoung": "discreta: há pouco tempo",
-"quietWhyFollow": "discreta: consequência de uma falha discreta"
+"quietWhyFollow": "discreta: consequência de uma falha discreta",
+"cleanupTabProvided": "Já não fornecidas",
+"cleanupTileProvidedHint": "Entradas que a integração em execução já não fornece.",
+"cuProvided": "{n} entradas",
+"cuProvided1": "1 entrada",
+"providedHint": "A integração está em execução, mas já não fornece estas entradas. Remove-as ou mantém-nas como «Intencional» em ⋮. Só se podem remover depois de faltarem um dia.",
+"providedNote": "{n} entradas já não são fornecidas pela integração. Não aparecem em «Aberto».",
+"providedNote1": "1 entrada já não é fornecida pela integração. Não aparece em «Aberto».",
+"providedNoteLink": "Ir para «Já não fornecidas»",
+"overviewProvided": "{n} já não fornecidas"
 }

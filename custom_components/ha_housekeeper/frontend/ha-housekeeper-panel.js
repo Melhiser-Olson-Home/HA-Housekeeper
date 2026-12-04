@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"08448405e7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2b38a82bac"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c64acfc3a7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"381f2df71b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2d949d959b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"41b213e449"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5c518882b7"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2e3704a157"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"96ecd11aa4"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc4214ec0b"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"586bd3f6f5"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2d9f921024"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d90390d47c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"6f189ec4df"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -2958,13 +2958,15 @@ class OverviewMixin {
     const openObjects = this.countObjects(this.objectTree(open, open, true));
     const due = open.filter(f => f.resurfaced).length;
     const quietLink = quiet ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="quiet">${this.esc(this.t("overviewQuiet", { n: this.formatNumber(quiet) }))}</button>` : "";
+    const gone = this.leftoverCount();
+    const goneLink = gone ? `<button type="button" class="link" data-jump="cleanup" data-jump-tab="provided">${this.esc(this.t("overviewProvided", { n: this.formatNumber(gone) }))}</button>` : "";
     const fresh = this.visitSets().all.size;
     const kpi = ([label, value, tone, view, status, key, rising, extra, filter, bar]) => `<button class="kpi ${tone}" data-jump="${view}" data-status="${status || ""}"${filter ? ` data-${view === "inventory" ? "type" : "filter"}="${filter}"` : ""}><small class="kpilabel">${this.t(label)}</small><strong>${this.formatNumber(value)}</strong>${extra ? `<small class="kpisub">${this.esc(extra)}</small>` : ""}${bar || ""}${this.series ? `<span class="spark-row">${this.sparkline(key, rising)}</span>` : ""}</button>`;
     const groups = this.todoGroups(), headline = this.statusHeadline(groups, true);
     const why = this.healthWhy ? this.healthWhyCard(health) : "";
     return `${this.viewAskCard()}${this.levelsBanner()}<section class="statushead" title="${this.esc(this.t("healthTip", { affected: health.affected, base: health.base }))}"><div class="ringcol"><button type="button" class="ring ${health.tone}" style="--p:${health.percent}" data-health-why aria-expanded="${Boolean(this.healthWhy)}" aria-label="${this.esc(`${this.t(health.label)} · ${this.t("pointsOf100", { n: this.formatNumber(health.percent) })} · ${this.t("healthWhy")}`)}"><b>${Math.floor(health.percent)}</b></button><button type="button" class="link" data-health-why aria-expanded="${Boolean(this.healthWhy)}" title="${this.esc(this.t("healthWhy"))}">${this.t("healthInfo")}</button></div>
       <div class="statustext"><h2>${headline}</h2><p>${this.statusSubline(health, groups)}</p>${this.series ? `<span class="spark-row">${this.sparkline("health", "good")}</span>` : ""}</div>
-      <div class="kpis">${[["ratedObjects", health.base, "", "inventory", "", "rated", undefined, "", RATED_TYPE], ["openObjects", openObjects, "", "findingsNav", "", "affected", "bad", [this.t(open.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(open.length) })].filter(Boolean).join(" · ")], ...TOPIC_ORDER.map(topicKpi)].map(kpi).join("")}</div>${fresh || due || quiet ? `<p class="kpiline">${[fresh ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="new">${this.esc(this.t("overviewNew", { n: this.formatNumber(fresh) }))}</button>` : "", due ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="due">${this.esc(this.t("overviewDue", { n: this.formatNumber(due) }))}</button>` : "", quietLink].filter(Boolean).join(" · ")}</p>` : ""}</section>${why}${this.watchBand()}
+      <div class="kpis">${[["ratedObjects", health.base, "", "inventory", "", "rated", undefined, "", RATED_TYPE], ["openObjects", openObjects, "", "findingsNav", "", "affected", "bad", [this.t(open.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(open.length) })].filter(Boolean).join(" · ")], ...TOPIC_ORDER.map(topicKpi)].map(kpi).join("")}</div>${fresh || due || quiet || gone ? `<p class="kpiline">${[fresh ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="new">${this.esc(this.t("overviewNew", { n: this.formatNumber(fresh) }))}</button>` : "", due ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="due">${this.esc(this.t("overviewDue", { n: this.formatNumber(due) }))}</button>` : "", quietLink, goneLink].filter(Boolean).join(" · ")}</p>` : ""}</section>${why}${this.watchBand()}
       ${this.scanCoverageLine()}${this.todoCard()}${this.isSimple() ? `${this.hiddenNotesCard()}<div class="ovzone">${this.backupSummaryCard()}</div>` : `<div class="ovzone">${this.cleanupCard()}${this.trendCard()}${this.inventoryStatusCard()}</div>
       <div class="ovzone">${this.systemCard()}${this.databaseCard()}${this.backupSummaryCard()}</div>`}`;
   }
@@ -3441,7 +3443,14 @@ class FindingsMixin {
     const foldBtn = grouped && nodes.length ? `<button class="chip" data-fold-all="${anyOpen ? "close" : "open"}">${this.t(anyOpen ? "foldNone" : "foldAll")}</button>` : "";
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}<span class="spacer"></span>${fixedView ? "" : `${foldBtn}${this.viewSwitch(grouped)}`}</div>
-      ${this.statusNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
+      ${this.statusNote()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
+  }
+
+  // What "Open" leaves to the cleanup is said above the list, so nothing goes without a trace.
+  leftoverNote() {
+    const n = this.findingStatus ? 0 : this.leftoverCount();
+    if (!n) return "";
+    return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:package-variant-closed-remove"></ha-icon><span>${this.esc(this.tCount("providedNote", n))}</span><span class="spacer"></span><button class="btn quiet" data-jump="cleanup" data-jump-tab="provided">${this.t("providedNoteLink")}</button></div>`;
   }
 
   // Another status than open: the list shows it, the tiles above still count the open findings. One button goes back.
@@ -4586,7 +4595,11 @@ class CleanupMixin {
   }
 
   cleanupCandidates(kind = this.cleanupKind) {
-    if (kind === "remove_entity") return [...this.quarantineRows("entity"), ...this.notProvidedRows()];
+    // Entries no longer provided have a tab of their own; they need no quarantine.
+    if (kind === "remove_entity") {
+      const tab = this.viewTab?.cleanup;
+      return [...(tab === "provided" ? [] : this.quarantineRows("entity")), ...(tab === "quarantine" ? [] : this.notProvidedRows())];
+    }
     if (kind === "remove_device" || kind === "forget_device") return this.quarantineRows("device");
     if (kind === "disable_device") return this.deviceCandidates();
     const seen = new Set(), rows = [];
@@ -5277,7 +5290,7 @@ class CleanupMixin {
     const limit = this.data.meta.quarantine_days ?? 14;
     const held = this.data.quarantine || [], heldReady = held.filter(q => this.daysSince(q.since) >= limit).length;
     const unusedCount = this.unreferencedRows().length, statsCount = (this.data.orphaned_statistics || []).length;
-    const count = kind => this.cleanupCandidates(kind).length;
+    const count = kind => this.cleanupCandidates(kind).length, gone = this.notProvidedRows().length;
     const unusedRows = this.unreferencedRows();
     const unusedExtra = this.data.meta.recorder_available && unusedRows.length ? [{ text: this.t("unrefFactStats", { n: this.formatNumber(unusedRows.filter(o => o.has_statistics).length) }), tone: "mute" }] : [];
     // One status pill per tile, as on Maintenance: how many with their noun, or "Nothing to do" in green.
@@ -5287,6 +5300,7 @@ class CleanupMixin {
       { id: "entities", icon: "mdi:shape-outline", label: this.t("cleanupTabEntities"), hint: this.t("cleanupTileEntitiesHint"), ...status(count("disable_entity"), "cuEntities", "warn") },
       { id: "devices", icon: "mdi:devices", label: this.t("cleanupTabDevices"), hint: this.t("cleanupTileDevicesHint"), ...status(count("disable_device"), "cuDevices", "warn") },
       { id: "quarantine", icon: "mdi:archive-clock-outline", label: this.t("cleanupTabQuarantine"), hint: this.t("cleanupTileQuarantineHint", { days: limit }), ...(held.length ? { pill: heldReady ? this.t("cuHeldReady", { n: this.formatNumber(held.length), ready: this.formatNumber(heldReady) }) : this.tCount("cuHeld", held.length), tone: heldReady ? "ok" : "mute" } : status(0)) },
+      { id: "provided", icon: "mdi:package-variant-closed-remove", label: this.t("cleanupTabProvided"), hint: this.t("cleanupTileProvidedHint"), ...status(gone, "cuProvided", "warn") },
       { id: "stats", icon: "mdi:database-remove-outline", label: this.t("orphanStats"), hint: this.t("cleanupTileStatsHint"), ...status(statsCount, "cuStats", "mute") },
       { id: "unused", icon: "mdi:link-variant-off", label: this.t("unreferenced"), hint: this.t("cleanupTileUnusedHint"), ...status(unusedCount, "cuUnused", "mute"), extra: unusedExtra },
     ];
@@ -5302,11 +5316,17 @@ class CleanupMixin {
       return `<div class="stack">${this.planHeader()}${tiles}${pointer}${body}</div>`;
     }
     const quarantineType = this.quarantineType === "device" ? "device" : "entity";
-    this._cleanupKinds = open === "devices" ? ["disable_device"] : open === "quarantine" ? (quarantineType === "device" ? ["remove_device", "forget_device"] : ["remove_entity"]) : ["disable_entity"];
+    const provided = open === "provided";
+    this._cleanupKinds = provided ? ["remove_entity"] : open === "devices" ? ["disable_device"] : open === "quarantine" ? (quarantineType === "device" ? ["remove_device", "forget_device"] : ["remove_entity"]) : ["disable_entity"];
     if (!this._cleanupKinds.includes(this.cleanupKind)) this.cleanupKind = this._cleanupKinds[0];
     this.lvState("cleanup", "name", "asc");
+    // The tab of the entries no longer provided is a list of its own, grouped by integration.
+    const listId = provided ? "provided" : "cleanup";
+    if (provided) this.lvState("provided", "integration", "asc");
     const all = this.cleanupCandidates();
+    const integration = r => r.item.platform || "–";
     const sorts = [
+      ...(provided ? [{ key: "integration", label: "sortIntegration", dir: "asc", get: integration }] : []),
       { key: "name", label: "sortName", dir: "asc", get: r => r.item.name },
       { key: "id", label: "sortId", dir: "asc", get: r => r.item.object_id },
       { key: "since", label: "sortSince", dir: "desc", get: r => (r.quarantine ? r.quarantine.since : r.finding?.first_detected_at) },
@@ -5318,13 +5338,14 @@ class CleanupMixin {
     const removal = ["remove_entity", "remove_device", "forget_device"].includes(this.cleanupKind);
     const device = DEVICE_KINDS.includes(this.cleanupKind);
     const filterOptions = removal ? [["ready", this.t("removalReady")], ["waiting", this.t("waitingShort")]] : classes.map(c => [c, this.t(c)]);
-    const bar = this.listBar("cleanup", { table: true, dense: true, sorts, filters: [{ name: removal ? "readiness" : "classification", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }] });
-    const list = this.refine("cleanup", all, {
+    const filters = provided ? [{ name: "integration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
+    const bar = this.listBar(listId, { table: true, dense: true, sorts, filters });
+    const list = this.refine(listId, all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model].join(" "),
-      filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r) }, sorts, tie: r => r.item.object_id,
+      filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r), integration: (r, v) => integration(r) === v }, sorts, tie: r => r.item.object_id,
     });
     const shownList = this.selOnlyOn("cleanup", this.cleanupSel.size) ? list.filter(r => this.cleanupSel.has(r.item.object_id)) : list;
-    const pg = this.paginate("cleanup", shownList);
+    const pg = this.paginate(listId, shownList);
     this._cleanupVisible = pg.rows.filter(ready).map(r => r.item.object_id);
     this._cleanupAll = list.filter(ready).map(r => r.item.object_id);
     const badge = r => {
@@ -5337,19 +5358,27 @@ class CleanupMixin {
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.cleanupHeadBox(),
         cell: r => `<input type="checkbox" class="selbox" data-sel="${this.esc(r.item.object_id)}" ${this.cleanupSel.has(r.item.object_id) ? "checked" : ""} ${r.quarantine && limit - this.daysSince(r.quarantine.since) > 0 ? "disabled" : ""} aria-label="${this.esc(r.item.name)}">` },
       { key: "name", label: "sortName", dir: "asc", sortKeys: ["id"],
-        headSuffix: () => `<button type="button" class="thbtn th-alt" data-lsort="cleanup|id|asc">${this.t("sortId")}${this.lv.cleanup.sort === "id" ? ` <span aria-hidden="true">${this.lv.cleanup.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`,
+        headSuffix: () => `<button type="button" class="thbtn th-alt" data-lsort="${listId}|id|asc">${this.t("sortId")}${this.lv[listId].sort === "id" ? ` <span aria-hidden="true">${this.lv[listId].dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`,
         cell: r => `<div class="statcell">${this.tile(r.item.object_type, "")}<div>${this.nameCell(r.item.name, r.item.object_type === "device" ? [r.item.manufacturer, r.item.model].filter(Boolean).join(" ") || r.item.object_id : r.item.object_id, "div", null, this.objectKey(r.item))}</div></div>` },
       // Entities and devices show the reason of their finding, as the findings page names it; the quarantine its state.
       { key: "status", label: open === "quarantine" ? "sortStatus" : "cleanupColReason", dir: "asc", cell: badge },
+      ...(provided ? [{ key: "integration", label: "sortIntegration", dir: "asc", cell: r => this.esc(integration(r)) }, { key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
       // Since when, as on the findings page: how long ago, the date below. In the quarantine it is the day it went in.
       { key: "since", label: open === "quarantine" ? "cleanupColHeld" : "sortSince", dir: "desc", cell: r => { const v = r.quarantine ? r.quarantine.since : r.finding?.first_detected_at; return v ? this.ageCell(v) : "–"; } },
       ...(all.some(r => r.finding) ? [{ key: "certainty", label: "sortCertainty", dir: "desc", cell: r => (r.finding?.confidence == null ? "–" : `${Math.round(r.finding.confidence * 100)} %`) }] : []),
       ...(recorderCol ? [{ key: "recorder", label: "cleanupColRecorder", sortable: false, cell: r => this.recorderOwn(r.item) || "–" }] : []),
       ...(open === "quarantine" ? [{ key: "release", label: "cleanupColAction", sortable: false, cell: r => (r.quarantine ? `<div class="relcell">${this.releaseControl(r.quarantine)}</div>` : "") }] : []),
     ];
-    const table = shownList.length ? this.listTable("cleanup", columns, pg.rows, { cls: "objs", rowAttrs: r => `data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"` }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches("cleanup") : this.t("cleanupNone")}</div>`;
+    // Sorted by integration, a head row starts each of them; a decision on a finding opens below its row.
+    const groupRow = (r, cols) => {
+      const i = pg.rows.indexOf(r);
+      if (!provided || this.lv.provided.sort !== "integration" || (i > 0 && integration(pg.rows[i - 1]) === integration(r))) return "";
+      return `<tr class="static daygroup"><td colspan="${cols}">${this.esc(integration(r))} (${this.formatNumber(list.filter(o => integration(o) === integration(r)).length)})</td></tr>`;
+    };
+    const decideRow = r => { const form = provided ? this.rowDecide(r.finding) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
+    const table = shownList.length ? this.listTable(listId, columns, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => `data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"` }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
     const n = this.cleanupSel.size;
-    const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
+    const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${provided ? this.t("providedHint") : device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
       <div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", { attr: "data-sel-all", label: this.t("selAllOfList", { count: this.formatNumber(this._cleanupAll.length) }), disabled: !this._cleanupAll.length }, n > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: this.formatNumber(n), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${this.kindSelect()}${this.recorderChoice(removal)}
       <button class="btn ${REMOVAL_KINDS.includes(this.cleanupKind) ? "dangersoft" : "primary"}" data-plan-create ${n && !this.cleanupBusy ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t(REMOVAL_KINDS.includes(this.cleanupKind) ? "prepareDelete" : "createPlan", { count: n })}</button>${this.viewCount(shownList.length)}</div>
       ${bar}${table}${pg.footer}</div>`;
@@ -11761,8 +11790,13 @@ class CausesMixin {
 
   quietCount() { return this.data.findings.filter(f => this.isQuietFinding(f)).length; }
 
-  // Open, but shown in a view of its own and not under "Open".
-  isAside(f) { return this.isQuietFinding(f); }
+  // A quiet entry its integration no longer provides: decided once, on the tab "No longer provided" of the cleanup.
+  isLeftover(f) { return !f.ignored && !f.resurfaced && f.rule_id === "entity.not_provided" && ["info", "low"].includes(f.impact) && !this.inWork(f); }
+
+  leftoverCount() { return this.data.findings.filter(f => this.isLeftover(f)).length; }
+
+  // Open, but shown in a place of its own and not under "Open".
+  isAside(f) { return this.isQuietFinding(f) || this.isLeftover(f); }
 
   openFindings() { return this.data.findings.filter(f => !f.ignored && !this.isAside(f)); }
 
@@ -14519,7 +14553,7 @@ class DetailActionsMixin {
     this.noteJump?.("cleanup");
     this.cleanupKind = kind; this.cleanupSel = new Set(); this.plan = null; fill();
     if (this.lv.cleanup) this.lv.cleanup.f = {};
-    this.view = viewForKind(kind); (this.viewTab ||= {}).cleanup = ["remove_entity", "remove_device", "forget_device"].includes(kind) ? "quarantine" : DEVICE_KINDS.includes(kind) ? "devices" : "entities"; if (kind === "remove_device" || kind === "forget_device") this.quarantineType = "device"; else if (kind === "remove_entity") this.quarantineType = "entity"; this.repairTask = this.view === "repair" ? kind : null; this.pages = {}; this.selected = null;
+    this.view = viewForKind(kind); (this.viewTab ||= {}).cleanup = kind === "remove_entity" && [...this.cleanupSel].some(id => this.findObject(`entity:${id}`)?.reason === "not_provided") ? "provided" : ["remove_entity", "remove_device", "forget_device"].includes(kind) ? "quarantine" : DEVICE_KINDS.includes(kind) ? "devices" : "entities"; if (kind === "remove_device" || kind === "forget_device") this.quarantineType = "device"; else if (kind === "remove_entity") this.quarantineType = "entity"; this.repairTask = this.view === "repair" ? kind : null; this.pages = {}; this.selected = null;
     this.render();
   }
 
@@ -14790,6 +14824,7 @@ Object.assign(TEXT.de, {
   repair: "Reparieren", repairSubtitle: "Bestehende Daten und Verweise korrigieren oder auf etwas Neues umstellen. Housekeeper zeigt erst eine Vorschau; geschrieben wird erst nach deiner Bestätigung.", repairDryRun: "Nichts wird geändert, bis du die Vorschau bestätigst.",
   journalSubtitle: "Alle Pläne aus Bereinigen und Reparieren: was geändert und geprüft wurde und was sich rückgängig machen lässt.",
  relTileIntHint: "Verfügbarkeit {avail} in {window}", relTilePill: "{n} auffällig", relTileUnstableHint: "Entitäten, die oft zwischen Zuständen wechseln", recTileLoadRows: "{n} Einträge pro Tag ({window})", recTileLoadHint: "Wie oft etwas geschrieben wird", recTileCostsTop: "Größter Posten: {name} ({share} %)", recTileCostsHint: "Wie viel Platz jede Entität belegt", recTileDbHint: "Größe, Wachstum und Aufbewahrung", polTileRulesHint: "{on} eingeschaltet", polTileViolationsHint: "Verstöße gegen eingeschaltete Regeln", polTileHidden: "{n} ausgeblendet", expoTileFindingsHint: "Was du prüfen oder wissen solltest", expoTileSourceHint: "{n} Entitäten freigegeben", runsTileRunsHint: "Gezählte Läufe von Automationen und Skripten", runsTileQualityHint: "Alle Automationen auf einen Blick",
+  cleanupTabProvided: "Nicht mehr geliefert", cleanupTileProvidedHint: "Einträge, die ihre laufende Integration nicht mehr liefert.", cuProvided: "{n} Einträge", cuProvided1: "1 Eintrag", providedHint: "Die Integration läuft, liefert diese Einträge aber nicht mehr. Entferne sie, oder behalte sie über ⋮ als „Ist so gewollt“. Entfernen geht erst, wenn sie einen Tag lang fehlen.", providedNote: "{n} Einträge liefert ihre Integration nicht mehr. Sie stehen nicht unter „Offen“.", providedNote1: "1 Eintrag liefert seine Integration nicht mehr. Er steht nicht unter „Offen“.", providedNoteLink: "Zu „Nicht mehr geliefert“", overviewProvided: "{n} nicht mehr geliefert",
   cleanupTabEntities: "Entitäten deaktivieren", cleanupTabDevices: "Geräte deaktivieren", cleanupTabQuarantine: "Quarantäne und Entfernen", cleanupNothing: "Nichts zu tun", cuEntities: "{n} Entitäten", cuEntities1: "1 Entität", cuDevices: "{n} Geräte", cuDevices1: "1 Gerät", cuStats: "{n} Statistiken", cuStats1: "1 Statistik", cuUnused: "{n} Objekte", cuUnused1: "1 Objekt", cuHeld: "{n} gehalten", cuHeld1: "1 gehalten", cuHeldReady: "{n} gehalten · {ready} bereit", unrefFactStats: "{n} mit Statistik", cleanupTileEntitiesHint: "Verwaist oder lange nicht verfügbar", cleanupTileDevicesHint: "Geräte ohne funktionierende Entität", cleanupTileQuarantineHint: "Frühestens nach {days} Tagen entfernbar", cleanupTileUnusedHint: "Ohne bekannte Verwendung, nur ein Hinweis", cleanupTileStatsHint: "Reste in der Datenbank löschen", cleanupTilePurgesHint: "Was schon gelöscht wurde", qTypeEntities: "Entitäten ({count})", qTypeDevices: "Geräte ({count})",
   repairTitle: "Was möchtest du reparieren?", repairHint: "Wähle eine Aufgabe. Jede führt in Schritten durch, mit Vorschau und Bestätigung.", repairBack: "Alle Aufgaben", repairFound: "{count} Funde", repairNotChecked: "nicht geprüft", repairNoneFound: "keine Funde",
   repairTaskCounter: "Sensorfehler bereinigen", repairTaskCounterHint: "Falsche Werte in Zählern und Messwerten korrigieren, zum Beispiel ein Zähler, der kurz sinkt, oder ein Ausschlag auf 85 °C.",
@@ -14843,6 +14878,7 @@ Object.assign(TEXT.en, {
   repair: "Repair", repairSubtitle: "Correct existing data and references, or switch them over to something new. Housekeeper shows a preview first; nothing is written until you confirm.", repairDryRun: "Nothing is changed until you confirm the preview.",
   journalSubtitle: "Every plan from Clean up and Repair: what changed, what was checked and what can be undone.",
  relTileIntHint: "Availability {avail} over {window}", relTilePill: "{n} need a look", relTileUnstableHint: "Entities that often change between states", recTileLoadRows: "{n} rows a day ({window})", recTileLoadHint: "How often things are written", recTileCostsTop: "Biggest item: {name} ({share} %)", recTileCostsHint: "How much space each entity takes", recTileDbHint: "Size, growth and retention", polTileRulesHint: "{on} switched on", polTileViolationsHint: "Violations of the rules that are on", polTileHidden: "{n} hidden", expoTileFindingsHint: "What you should check or know", expoTileSourceHint: "{n} entities exposed", runsTileRunsHint: "Counted runs of automations and scripts", runsTileQualityHint: "All automations at a glance",
+  cleanupTabProvided: "No longer provided", cleanupTileProvidedHint: "Entries their running integration no longer provides.", cuProvided: "{n} entries", cuProvided1: "1 entry", providedHint: "The integration is running but no longer provides these entries. Remove them, or keep them as “Intended” through ⋮. Removing works once they have been missing for a day.", providedNote: "{n} entries are no longer provided by their integration. They are not listed under “Open”.", providedNote1: "1 entry is no longer provided by its integration. It is not listed under “Open”.", providedNoteLink: "To “No longer provided”", overviewProvided: "{n} no longer provided",
   cleanupTabEntities: "Disable entities", cleanupTabDevices: "Disable devices", cleanupTabQuarantine: "Quarantine and removal", cleanupNothing: "Nothing to do", cuEntities: "{n} entities", cuEntities1: "1 entity", cuDevices: "{n} devices", cuDevices1: "1 device", cuStats: "{n} statistics", cuStats1: "1 statistic", cuUnused: "{n} objects", cuUnused1: "1 object", cuHeld: "{n} held", cuHeld1: "1 held", cuHeldReady: "{n} held · {ready} ready", unrefFactStats: "{n} with statistics", cleanupTileEntitiesHint: "Orphaned or unavailable for a long time", cleanupTileDevicesHint: "Devices without a working entity", cleanupTileQuarantineHint: "Removable after {days} days at the earliest", cleanupTileUnusedHint: "No known use, a hint only", cleanupTileStatsHint: "Delete leftovers in the database", cleanupTilePurgesHint: "What has been deleted already", qTypeEntities: "Entities ({count})", qTypeDevices: "Devices ({count})",
   repairTitle: "What would you like to repair?", repairHint: "Pick a task. Each one leads through the steps, with a preview and a confirmation.", repairBack: "All tasks", repairFound: "{count} found", repairNotChecked: "not checked", repairNoneFound: "none found",
   repairTaskCounter: "Repair sensor errors", repairTaskCounterHint: "Correct wrong values in counters and measurements, for example a counter that briefly falls, or a spike to 85 °C.",
@@ -26440,6 +26476,7 @@ class HAHousekeeperPanel extends HTMLElement {
       }
       // The quarantine tab shows one kind at a time: the one that has something, entities first.
       if (el.dataset.jumpTab === "quarantine") { this.quarantineType = this.quarantineRows("entity").length || !this.quarantineRows("device").length ? "entity" : "device"; this.cleanupKind = this.quarantineType === "device" ? "remove_device" : "remove_entity"; this.cleanupSel = new Set(); }
+      if (el.dataset.jumpTab === "provided") { this.cleanupKind = "remove_entity"; this.cleanupSel = new Set(); }
       if (el.dataset.jumpLf) { const [id, name, value] = el.dataset.jumpLf.split("|"); this.setListFilter(id, name, value); }
       if (el.dataset.jumpBattery) this.batteryFilter = el.dataset.jumpBattery;
       // A row of "since the last scan" shows its own section against the last scan, whatever base was chosen there before.

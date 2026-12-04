@@ -393,8 +393,13 @@ class CausesMixin {
 
   quietCount() { return this.data.findings.filter(f => this.isQuietFinding(f)).length; }
 
-  // Open, but shown in a view of its own and not under "Open".
-  isAside(f) { return this.isQuietFinding(f); }
+  // A quiet entry its integration no longer provides: decided once, on the tab "No longer provided" of the cleanup.
+  isLeftover(f) { return !f.ignored && !f.resurfaced && f.rule_id === "entity.not_provided" && ["info", "low"].includes(f.impact) && !this.inWork(f); }
+
+  leftoverCount() { return this.data.findings.filter(f => this.isLeftover(f)).length; }
+
+  // Open, but shown in a place of its own and not under "Open".
+  isAside(f) { return this.isQuietFinding(f) || this.isLeftover(f); }
 
   openFindings() { return this.data.findings.filter(f => !f.ignored && !this.isAside(f)); }
 

@@ -329,7 +329,14 @@ class FindingsMixin {
     const foldBtn = grouped && nodes.length ? `<button class="chip" data-fold-all="${anyOpen ? "close" : "open"}">${this.t(anyOpen ? "foldNone" : "foldAll")}</button>` : "";
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}<span class="spacer"></span>${fixedView ? "" : `${foldBtn}${this.viewSwitch(grouped)}`}</div>
-      ${this.statusNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
+      ${this.statusNote()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
+  }
+
+  // What "Open" leaves to the cleanup is said above the list, so nothing goes without a trace.
+  leftoverNote() {
+    const n = this.findingStatus ? 0 : this.leftoverCount();
+    if (!n) return "";
+    return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:package-variant-closed-remove"></ha-icon><span>${this.esc(this.tCount("providedNote", n))}</span><span class="spacer"></span><button class="btn quiet" data-jump="cleanup" data-jump-tab="provided">${this.t("providedNoteLink")}</button></div>`;
   }
 
   // Another status than open: the list shows it, the tiles above still count the open findings. One button goes back.

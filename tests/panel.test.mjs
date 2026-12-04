@@ -7196,7 +7196,7 @@ test("every finding stands below its object: a device gathers all kinds of its e
   const ent = (id, status = "unavailable") => ({ object_type: "entity", object_id: id, name: id, status, device_id: "avr" });
   const f = (id, extra = {}) => ({ rule_id: "entity.state_unavailable", object_id: id, classification: "unavailable", confidence: 0.75, ignored: false, impact: "medium", key: `k:${id}`, first_detected_at: "2026-10-01T00:00:00+00:00", ...extra });
   el.data = { ...DATA, causes: [], edges: [], objects: [{ object_type: "device", object_id: "avr", name: "Receiver" }, { object_type: "device", object_id: "car", name: "Audi" }, ent("sensor.a"), ent("sensor.b"), ent("sensor.on", "active"), ent("select.old", "orphaned"), { object_type: "entity", object_id: "lock.car", name: "Lock", device_id: "car", status: "orphaned" }],
-    findings: [f("sensor.a"), f("sensor.b", { impact: "high", first_detected_at: "2026-10-10T00:00:00+00:00" }), f("select.old", { rule_id: "entity.not_provided", classification: "orphaned", confidence: 0.98, impact: "info" }), f("lock.car", { rule_id: "entity.not_provided", classification: "orphaned", confidence: 0.98, impact: "info" })] };
+    findings: [f("sensor.a"), f("sensor.b", { impact: "high", first_detected_at: "2026-10-10T00:00:00+00:00" }), f("select.old", { rule_id: "entity.not_provided", classification: "orphaned", confidence: 0.98, impact: "medium" }), f("lock.car", { rule_id: "entity.not_provided", classification: "orphaned", confidence: 0.98, impact: "medium" })] };
   el.lvState("findings", "impact", "desc");
   const html = el.findingsView();
   assert.ok(html.includes("2 of 3 entities without a value · Orphaned (1)") && html.includes("75–98 %") && html.includes("latest: "), "summary, span of certainty, the newest beside the oldest");
@@ -9584,4 +9584,12 @@ test("a quiet outage stands in the view of its own, not under Open or in the men
   el.findingStatus = "quiet";
   assert.equal(el.visibleFindings().map(x => x.key).join(), "quiet");
   assert.ok(el.findingsView().includes("quiet: the device delivers other values"));
+  el.data = { ...el.data, quarantine: [], objects: [{ object_type: "entity", object_id: "sensor.gone", name: "Gone", platform: "hue", reason: "not_provided" }],
+    findings: [f("gone", { rule_id: "entity.not_provided", object_id: "sensor.gone", classification: "orphaned" })] };
+  el.findingStatus = "";
+  assert.equal(el.findingTotal(), 0);
+  assert.ok(el.findingsView().includes('data-jump-tab="provided"'), "what Open leaves out is said, with the way there");
+  el.viewTab = { cleanup: "provided" };
+  const page = el.cleanupView();
+  assert.ok(page.includes('class="static daygroup"') && page.includes('data-sel="sensor.gone"') && page.includes('class="rowmenu"'));
 });

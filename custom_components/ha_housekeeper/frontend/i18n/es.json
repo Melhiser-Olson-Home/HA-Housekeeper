@@ -7031,5 +7031,14 @@
 "statusNoteQuiet": "En cuanto un hallazgo importe más, vuelve a estar en «Abierto».",
 "quietWhyParts": "discreto: el dispositivo entrega otros valores",
 "quietWhyYoung": "discreto: desde hace poco",
-"quietWhyFollow": "discreto: consecuencia de una caída discreta"
+"quietWhyFollow": "discreto: consecuencia de una caída discreta",
+"cleanupTabProvided": "Ya no se entregan",
+"cleanupTileProvidedHint": "Entradas que su integración en marcha ya no entrega.",
+"cuProvided": "{n} entradas",
+"cuProvided1": "1 entrada",
+"providedHint": "La integración funciona, pero ya no entrega estas entradas. Quítalas o consérvalas como «Intencionado» desde ⋮. Se pueden quitar cuando llevan un día ausentes.",
+"providedNote": "{n} entradas ya no las entrega su integración. No aparecen en «Abierto».",
+"providedNote1": "1 entrada ya no la entrega su integración. No aparece en «Abierto».",
+"providedNoteLink": "A «Ya no se entregan»",
+"overviewProvided": "{n} ya no entregadas"
 }
