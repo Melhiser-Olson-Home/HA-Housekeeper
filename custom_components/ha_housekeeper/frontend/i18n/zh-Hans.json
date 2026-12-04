@@ -3706,8 +3706,8 @@
 "excCreate": "隐藏今后的发现项 …",
 "fselStatus": "隐藏 …",
 "fselStatusChange": "更改状态…",
-"outageStatusHint": "设置状态会结束该故障：其后的 {n} 个实体随后将逐个计为不可用。如果对象是有意关闭的，对象备注更合适；它会隐藏故障及其后续项，下次也一样。",
-"outageStatusHint1": "设置状态会结束该故障：其后的实体随后将单独计为不可用。如果对象是有意关闭的，对象备注更合适；它会隐藏故障及其后续项，下次也一样。",
+"outageStatusHint": "“稍后”和“有意为之”对其背后的 {n} 个实体同样适用。选择“误报”后，它们会逐个计为不可用。如果对象是有意关闭的，更适合使用对象备注；下次同样生效。",
+"outageStatusHint1": "“稍后”和“有意为之”对其背后的实体同样适用。选择“误报”后，它会单独计为不可用。如果对象是有意关闭的，更适合使用对象备注；下次同样生效。",
 "outageMarkInstead": "改为设置对象备注",
 "statusTitle": "对发现项做决定 · {n} 个发现项",
 "decideKindHint_keep": "这对我来说是正常的。在你更改之前保持安静。需要填写原因。",
@@ -7017,5 +7017,7 @@
 "fcVerbWizard": "打开助手",
 "fcVerbApply": "应用",
 "fcChangeHead": "替换或关闭",
-"fcChangeSub": "如果你不再需要它。"
+"fcChangeSub": "如果你不再需要它。",
+"statusFollows1": "此发现和 {n} 项后续发现",
+"statusFollows": "此发现和 {n} 项后续发现"
 }

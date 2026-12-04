@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"cbeb1333eb"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"af170c65b6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a7cee2f08"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1589e316e3"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e275f7950d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"17b19b8b20"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"02a5170134"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"12bb91bf23"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"07f53e270c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2377f4bd2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"19ef0d7c6e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f424bd2d14"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a9fc7692b8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"29311cde37"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -3109,6 +3109,9 @@ class OverviewMixin {
   }
 }
 
+Object.assign(TEXT.de, { statusFollows1: "diesen Befund und {n} Folgebefund", statusFollows: "diesen Befund und {n} Folgebefunde" });
+Object.assign(TEXT.en, { statusFollows1: "this finding and {n} follow-up", statusFollows: "this finding and {n} follow-ups" });
+
 // FindingsMixin: methods of the panel element, mixed into the class in 99-register.js.
 class FindingsMixin {
   sortedFindings(includeIgnored = false) {
@@ -3620,6 +3623,9 @@ class FindingsMixin {
     return parts.join(" · ");
   }
 
+  // "Later" and "intended" on an outage hold for what hangs on it; how much that is.
+  statusFollows(key, kind) { return key ? this.fcFollowerKeys([key], kind).length : 0; }
+
   // The status of one finding or of the selection: intended, later or hidden, each with what it means. Row and bar share it.
   statusFields(d, p, kind = d.kind) {
     const opt = k => `<label class="statusopt${STATUS_TONES[k].tone ? ` ${STATUS_TONES[k].tone}` : ""}${kind === k ? " on" : ""}"><input type="radio" name="${p}-kind" value="${k}" data-${p}-kind ${kind === k ? "checked" : ""}><i class="stico"><ha-icon icon="${STATUS_TONES[k].icon}"></ha-icon></i><span><b>${this.t(`decideKind_${k}`)}</b><small>${this.t(`decideKindHint_${k}`)}</small></span></label>`;
@@ -3630,7 +3636,7 @@ class FindingsMixin {
       ${this.reasonChips(kind)}
       ${kind === "keep" ? this.keepHint(d, p === "bulk") : ""}
       ${kind === "keep" && d.critical ? `<small class="factnote">${this.t("statusCriticalHint")}</small>` : ""}
-      <small class="factnote">${this.t("statusScopeHint")}</small>
+      ${p !== "bulk" && this.statusFollows(d.key, kind) ? "" : `<small class="factnote">${this.t("statusScopeHint")}</small>`}
       ${this.statusEffect(d, kind, p === "bulk")}`;
   }
 
@@ -3700,7 +3706,7 @@ class FindingsMixin {
       for (const key of keys) {
         const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: d.kind, reason: d.reason.trim(), ...(d.fc ? { source: "cleanup" } : {}) };
         if (Number(d.days)) msg.days = Number(d.days);
-        await this._hass.callWS(msg);
+        const reply = await this._hass.callWS(msg);
         if (key.startsWith("policy.")) { this.decide = null; await this.loadPolicies(); return; }  // a policy violation is no finding
         const finding = this.data.findings.find(f => f.key === key);
         if (finding) {
@@ -3710,8 +3716,8 @@ class FindingsMixin {
           decided.push(finding);
           this._rev++;
         }
+        if (d.fc && !d.edit) this.fcTakenAlong(reply, follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
       }
-      if (follows.length) await this.fcFollow(follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
       record();
       this.decide = null;
       this.render();
@@ -13679,7 +13685,8 @@ class FindingStatusMixin {
   statusEffect(d, kind, many) {
     const n = Number(d.days) || 0;
     const back = !n ? this.t("effNever") : this.t(kind === "snooze" ? "effDaysWorse" : kind === "keep" ? "effDaysCheck" : "effDays", { n });
-    return this.effectLine(this.t(many ? "effStatusMany" : "effStatusOne"), this.effectClean("free"), back);
+    const follows = many ? 0 : this.statusFollows(d.key, kind);
+    return this.effectLine(follows ? this.tCount("statusFollows", follows) : this.t(many ? "effStatusMany" : "effStatusOne"), this.effectClean("free"), back);
   }
 
   // Says that findings are hidden already by a way that ranks above the one being set: status, then label, then rule, then note.
@@ -14272,7 +14279,7 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, {
   workExpired: "angefangen am {date}", stateOpen: "Offen", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Später", state_hidden: "Nicht gezeigt",
-  doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Künftige Befunde ausblenden …", fselStatus: "Ausblenden …", fselStatusChange: "Status ändern …", outageStatusHint: "Ein Status beendet den Ausfall: Die {n} Entitäten dahinter zählen dann einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie blendet den Ausfall samt Folgen aus und greift auch beim nächsten Mal.", outageStatusHint1: "Ein Status beendet den Ausfall: Die Entität dahinter zählt dann einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie blendet den Ausfall samt Folge aus und greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", statusTitle: "Befund entscheiden · {n} Befunde",
+  doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Künftige Befunde ausblenden …", fselStatus: "Ausblenden …", fselStatusChange: "Status ändern …", outageStatusHint: "„Später“ und „Ist so gewollt“ gelten auch für die {n} Entitäten dahinter. Nach „Fehlalarm“ zählen sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageStatusHint1: "„Später“ und „Ist so gewollt“ gelten auch für die Entität dahinter. Nach „Fehlalarm“ zählt sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", statusTitle: "Befund entscheiden · {n} Befunde",
   decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseImpact: "Wirkung von {from} auf {to}", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
   statusCriticalHint: "Kritisches Objekt: „Ist so gewollt“ gilt höchstens befristet und wird danach wieder vorgelegt.",
@@ -14288,7 +14295,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   workExpired: "started on {date}", stateOpen: "Open", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Later", state_hidden: "Not shown",
-  doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Hide future findings …", fselStatus: "Hide …", fselStatusChange: "Change status …", outageStatusHint: "A status ends the outage: the {n} entities behind it then count one by one as unavailable. If the object is off on purpose, an object note fits better; it hides the outage with what follows from it, also the next time.", outageStatusHint1: "A status ends the outage: the entity behind it then counts on its own as unavailable. If the object is off on purpose, an object note fits better; it hides the outage with what follows from it, also the next time.", outageMarkInstead: "Set an object note instead", statusTitle: "Decide on finding · {n} findings",
+  doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Hide future findings …", fselStatus: "Hide …", fselStatusChange: "Change status …", outageStatusHint: "“Later” and “Intended” also hold for the {n} entities behind it. After “False alarm” they count one by one as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageStatusHint1: "“Later” and “Intended” also hold for the entity behind it. After “False alarm” it counts on its own as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageMarkInstead: "Set an object note instead", statusTitle: "Decide on finding · {n} findings",
   decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseImpact: "impact from {from} to {to}", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",
   statusCriticalHint: "Critical object: “Intended” holds only for a time and is shown again afterwards.",
@@ -23703,11 +23710,17 @@ class FirstCleanupMixin {
     this._rev++;
   }
 
+  // The server gives the follow-ups of an outage its answer and names them.
+  fcTakenAlong(reply, follows, kind, reason, days, done) {
+    const taken = new Set(reply?.followers || []);
+    for (const x of follows) if (taken.has(x.key) && !done.includes(x)) { this.fcMarkDecided(x, kind, reason, days); done.push(x); }
+  }
+
   // The same answer for many findings at once; those the server decided are added to ``done``.
-  async fcFollow(follows, kind, reason, days, done = []) {
+  async fcFollow(follows, kind, reason, days, done = [], along = "") {
     for (let i = 0; i < follows.length; i += FC_BULK_LIMIT) {
       const part = follows.slice(i, i + FC_BULK_LIMIT);
-      const reply = await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_follow", kind, reason, keys: part.map(x => x.key), ...(days ? { days } : {}) });
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_follow", kind, reason, keys: part.map(x => x.key), ...(days ? { days } : {}), ...(along ? { along } : {}) });
       const taken = new Set(reply?.decided_keys || []);
       for (const x of part.filter(y => taken.has(y.key))) { this.fcMarkDecided(x, kind, reason, days); done.push(x); }
     }
@@ -23727,7 +23740,7 @@ class FirstCleanupMixin {
       const field = cause.rule_id === "device.down" ? "device_id" : "config_entry_id";
       const follows = staged.filter(f => !taken.has(f.key) && this.findObject(this.findingKey(f))?.[field] === cause.object_id);
       follows.forEach(f => taken.add(f.key));
-      if (follows.length) groups.push({ kind: info.kind, days: Math.min(3650, days), reason: info.reason || this.t(info.kind === "keep" ? "fcKeepReason" : "fcLaterOneReason"), follows });
+      if (follows.length) groups.push({ along: cause.key, kind: info.kind, days: Math.min(3650, days), reason: info.reason || this.t(info.kind === "keep" ? "fcKeepReason" : "fcLaterOneReason"), follows });
     }
     return groups;
   }
@@ -23745,7 +23758,7 @@ class FirstCleanupMixin {
     if (like) {
       const done = { snooze: [], keep: [] };
       try {
-        for (const g of this.fcReleased()) await this.fcFollow(g.follows, g.kind, g.reason, g.days, done[g.kind]);
+        for (const g of this.fcReleased()) await this.fcFollow(g.follows, g.kind, g.reason, g.days, done[g.kind], g.along);
       } catch (err) { this.failed(err); }
       const stage = Math.max(1, Math.min(5, Number(n) || 1));
       // No card was answered, so the entry counts none (n: 0); it can be taken back like any other.
@@ -23795,10 +23808,10 @@ class FirstCleanupMixin {
     };
     try {
       for (const x of list) {
-        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: x.key, ignored: true, kind, reason, ...(days ? { days } : {}), source: "cleanup" });
+        const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: x.key, ignored: true, kind, reason, ...(days ? { days } : {}), source: "cleanup" });
         this.fcMarkDecided(x, kind, reason, days); done.push(x);
+        this.fcTakenAlong(reply, follows, kind, reason, days, done);
       }
-      await this.fcFollow(follows, kind, reason, days, done);
       record();
       this.render();
       await this.reloadAfterDecision();

@@ -714,11 +714,17 @@ class FirstCleanupMixin {
     this._rev++;
   }
 
+  // The server gives the follow-ups of an outage its answer and names them.
+  fcTakenAlong(reply, follows, kind, reason, days, done) {
+    const taken = new Set(reply?.followers || []);
+    for (const x of follows) if (taken.has(x.key) && !done.includes(x)) { this.fcMarkDecided(x, kind, reason, days); done.push(x); }
+  }
+
   // The same answer for many findings at once; those the server decided are added to ``done``.
-  async fcFollow(follows, kind, reason, days, done = []) {
+  async fcFollow(follows, kind, reason, days, done = [], along = "") {
     for (let i = 0; i < follows.length; i += FC_BULK_LIMIT) {
       const part = follows.slice(i, i + FC_BULK_LIMIT);
-      const reply = await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_follow", kind, reason, keys: part.map(x => x.key), ...(days ? { days } : {}) });
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_follow", kind, reason, keys: part.map(x => x.key), ...(days ? { days } : {}), ...(along ? { along } : {}) });
       const taken = new Set(reply?.decided_keys || []);
       for (const x of part.filter(y => taken.has(y.key))) { this.fcMarkDecided(x, kind, reason, days); done.push(x); }
     }
@@ -738,7 +744,7 @@ class FirstCleanupMixin {
       const field = cause.rule_id === "device.down" ? "device_id" : "config_entry_id";
       const follows = staged.filter(f => !taken.has(f.key) && this.findObject(this.findingKey(f))?.[field] === cause.object_id);
       follows.forEach(f => taken.add(f.key));
-      if (follows.length) groups.push({ kind: info.kind, days: Math.min(3650, days), reason: info.reason || this.t(info.kind === "keep" ? "fcKeepReason" : "fcLaterOneReason"), follows });
+      if (follows.length) groups.push({ along: cause.key, kind: info.kind, days: Math.min(3650, days), reason: info.reason || this.t(info.kind === "keep" ? "fcKeepReason" : "fcLaterOneReason"), follows });
     }
     return groups;
   }
@@ -756,7 +762,7 @@ class FirstCleanupMixin {
     if (like) {
       const done = { snooze: [], keep: [] };
       try {
-        for (const g of this.fcReleased()) await this.fcFollow(g.follows, g.kind, g.reason, g.days, done[g.kind]);
+        for (const g of this.fcReleased()) await this.fcFollow(g.follows, g.kind, g.reason, g.days, done[g.kind], g.along);
       } catch (err) { this.failed(err); }
       const stage = Math.max(1, Math.min(5, Number(n) || 1));
       // No card was answered, so the entry counts none (n: 0); it can be taken back like any other.
@@ -806,10 +812,10 @@ class FirstCleanupMixin {
     };
     try {
       for (const x of list) {
-        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: x.key, ignored: true, kind, reason, ...(days ? { days } : {}), source: "cleanup" });
+        const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: x.key, ignored: true, kind, reason, ...(days ? { days } : {}), source: "cleanup" });
         this.fcMarkDecided(x, kind, reason, days); done.push(x);
+        this.fcTakenAlong(reply, follows, kind, reason, days, done);
       }
-      await this.fcFollow(follows, kind, reason, days, done);
       record();
       this.render();
       await this.reloadAfterDecision();

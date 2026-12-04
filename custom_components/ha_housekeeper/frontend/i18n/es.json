@@ -3706,8 +3706,8 @@
 "excCreate": "Ocultar los hallazgos futuros …",
 "fselStatus": "Ocultar …",
 "fselStatusChange": "Cambiar estado …",
-"outageStatusHint": "Un estado termina la caída: las {n} entidades que hay detrás cuentan entonces una a una como no disponibles. Si el objeto está apagado a propósito, encaja mejor una nota del objeto; oculta la caída con lo que se deriva de ella, también la próxima vez.",
-"outageStatusHint1": "Un estado termina la caída: la entidad que hay detrás cuenta entonces por sí sola como no disponible. Si el objeto está apagado a propósito, encaja mejor una nota del objeto; oculta la caída con lo que se deriva de ella, también la próxima vez.",
+"outageStatusHint": "«Más tarde» e «Intencionado» valen también para las {n} entidades que hay detrás. Tras «Falsa alarma» cuentan una a una como no disponibles. Si el objeto está apagado a propósito, encaja mejor una nota de objeto; vale también la próxima vez.",
+"outageStatusHint1": "«Más tarde» e «Intencionado» valen también para la entidad que hay detrás. Tras «Falsa alarma» cuenta sola como no disponible. Si el objeto está apagado a propósito, encaja mejor una nota de objeto; vale también la próxima vez.",
 "outageMarkInstead": "Poner una nota del objeto en su lugar",
 "statusTitle": "Decidir sobre el hallazgo · {n} hallazgos",
 "decideKindHint_keep": "Esto es normal para mí. Se queda en silencio hasta que lo cambies. Necesita un motivo.",
@@ -7017,5 +7017,7 @@
 "fcVerbWizard": "Abrir el asistente",
 "fcVerbApply": "Aplicar",
 "fcChangeHead": "Sustituir o apagar",
-"fcChangeSub": "Si ya no la necesitas."
+"fcChangeSub": "Si ya no la necesitas.",
+"statusFollows1": "este hallazgo y {n} hallazgo derivado",
+"statusFollows": "este hallazgo y {n} hallazgos derivados"
 }

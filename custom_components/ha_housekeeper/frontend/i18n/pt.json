@@ -3706,8 +3706,8 @@
 "excCreate": "Ocultar as ocorrências futuras …",
 "fselStatus": "Ocultar …",
 "fselStatusChange": "Alterar estado …",
-"outageStatusHint": "Um estado termina a falha: as {n} entidades por detrás passam então a contar uma a uma como indisponíveis. Se o objeto está desligado de propósito, uma nota do objeto é mais adequada; oculta a falha com o que dela decorre, também da próxima vez.",
-"outageStatusHint1": "Um estado termina a falha: a entidade por detrás passa então a contar por si como indisponível. Se o objeto está desligado de propósito, uma nota do objeto é mais adequada; oculta a falha com o que dela decorre, também da próxima vez.",
+"outageStatusHint": "“Mais tarde” e “Intencional” valem também para as {n} entidades por trás. Depois de “Falso alarme” contam uma a uma como indisponíveis. Se o objeto está desligado de propósito, convém melhor uma nota de objeto; vale também da próxima vez.",
+"outageStatusHint1": "“Mais tarde” e “Intencional” valem também para a entidade por trás. Depois de “Falso alarme” conta sozinha como indisponível. Se o objeto está desligado de propósito, convém melhor uma nota de objeto; vale também da próxima vez.",
 "outageMarkInstead": "Definir antes uma nota do objeto",
 "statusTitle": "Decidir sobre a ocorrência · {n} ocorrências",
 "decideKindHint_keep": "Isto é normal para mim. Fica em silêncio até o alterar. Requer um motivo.",
@@ -7017,5 +7017,7 @@
 "fcVerbWizard": "Abrir o assistente",
 "fcVerbApply": "Aplicar",
 "fcChangeHead": "Substituir ou desligar",
-"fcChangeSub": "Se já não precisas dela."
+"fcChangeSub": "Se já não precisas dela.",
+"statusFollows1": "esta constatação e {n} constatação seguinte",
+"statusFollows": "esta constatação e {n} constatações seguintes"
 }

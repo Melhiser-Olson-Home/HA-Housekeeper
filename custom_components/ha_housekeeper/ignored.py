@@ -55,6 +55,8 @@ def _clean(value: Any) -> dict[str, Any] | None:
         "worse": worse if isinstance(worse, str) else None,
         # The object was critical when this was decided: a finding that is away right now cannot say so again.
         "critical": value.get("critical") is True,
+        # The key of the outage whose decision this follow-up was given; it ends with that one.
+        "along": along if isinstance(along := value.get("along"), str) else None,
     }
 
 
@@ -140,6 +142,7 @@ class IgnoreStore:
         impact: str | None = None,
         followers: int | None = None,
         critical: bool = False,
+        along: str | None = None,
     ) -> bool:
         """Record a decision; False when the store is full.
 
@@ -159,9 +162,14 @@ class IgnoreStore:
             "followers_at": followers if kind == "snooze" else None,
             "worse": None,
             "critical": critical,
+            "along": along,
         }
         self._save()
         return True
+
+    def linked(self, key: str) -> list[str]:
+        """The follow-ups that were given the decision of this finding."""
+        return [k for k, entry in self._items.items() if entry.get("along") == key]
 
     def entries(self) -> dict[str, dict[str, Any]]:
         """Copies of all stored decisions, for the activity record."""
@@ -219,6 +227,10 @@ class IgnoreStore:
             elif RANK[impact] > RANK[entry["impact_at"]] or followers > entry["followers_at"]:
                 entry["until"] = entry["worse"] = now.isoformat()
                 lifted.append(key)
+                # Its follow-ups were put off because of it, so they come back with it.
+                for other in self.linked(key):
+                    self._items[other]["until"] = self._items[other]["worse"] = now.isoformat()
+                    lifted.append(other)
                 changed = True
         if changed:
             self._save()

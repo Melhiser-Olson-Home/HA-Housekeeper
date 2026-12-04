@@ -3630,8 +3630,8 @@
 "excCreate": "5a0a6ca6",
 "fselStatus": "fda36490",
 "fselStatusChange": "65119974",
-"outageStatusHint": "29e9b7f3",
-"outageStatusHint1": "93da1ddf",
+"outageStatusHint": "24934c90",
+"outageStatusHint1": "60e5339e",
 "outageMarkInstead": "a4be8ba3",
 "statusTitle": "33563232",
 "decideKindHint_keep": "ae6e23c7",
@@ -7024,7 +7024,9 @@
 "fcVerbWizard": "d95e0aac",
 "fcVerbApply": "31e392d1",
 "fcChangeHead": "74b9a50e",
-"fcChangeSub": "5da75d71"
+"fcChangeSub": "5da75d71",
+"statusFollows1": "cd6ee1c3",
+"statusFollows": "4623ac93"
 },
 "setup": {
 "title": "644c2647",

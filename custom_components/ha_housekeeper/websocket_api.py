@@ -628,17 +628,23 @@ def websocket_first_cleanup_later(
     stages = stage_keys(snapshot)
     keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]]
     # An outage put off takes its follow-ups along, else they would come up on their own.
-    chosen = set(keys)
+    chosen, along = set(keys), {}
     for cause in snapshot.get("causes", []):
         if cause.get("finding_key") in chosen:
-            keys += [k for k in cause.get("follower_keys", []) if k not in chosen]
+            extra = [k for k in cause.get("follower_keys", []) if k not in chosen]
+            along.update(dict.fromkeys(extra, cause["finding_key"]))
+            keys += extra
     keys = keys[:BULK_LIMIT]
-    done = scanner.snooze_many(
-        keys,
-        msg["days"],
-        msg["reason"],
-        connection.user.id if connection.user else None,
-        "cleanup",
+    done = len(
+        scanner.decide_many(
+            keys,
+            "snooze",
+            msg["days"],
+            msg["reason"],
+            connection.user.id if connection.user else None,
+            "cleanup",
+            along,
+        )
     )
     connection.send_result(
         msg["id"], {"put_off": done, "put_off_keys": keys, **_first_cleanup_reply(scanner)}
@@ -653,6 +659,8 @@ def websocket_first_cleanup_later(
         vol.Required("keys"): vol.All([str], vol.Length(min=1, max=BULK_LIMIT)),
         vol.Optional("days"): vol.All(int, vol.Range(min=1, max=3650)),
         vol.Optional("reason", default=""): vol.All(str, vol.Length(max=IGNORE_REASON_LIMIT)),
+        # The key of the outage they follow, so that its decision and theirs end together.
+        vol.Optional("along"): vol.All(str, vol.Length(min=1, max=400)),
     }
 )
 @callback
@@ -683,6 +691,7 @@ def websocket_first_cleanup_follow(
         msg["reason"],
         connection.user.id if connection.user else None,
         "cleanup",
+        dict.fromkeys(msg["keys"], msg["along"]) if "along" in msg else None,
     )
     connection.send_result(msg["id"], {"decided_keys": done, **_first_cleanup_reply(scanner)})
 
@@ -763,6 +772,7 @@ def websocket_activity_undo(
         return
     if undo["type"] == "ignore":
         scanner.restore_decision(undo["key"], undo["previous"], by)
+        scanner.release_followers(undo["key"])
     elif undo["type"] == "mark":
         object_type, _, object_id = undo["key"].partition(":")
         scanner.restore_mark(object_type, object_id, undo["previous"], by)
@@ -879,6 +889,8 @@ def websocket_ignore(
                 else "Putting a finding off needs days",
             )
             return
+    # Asked before the decision: a decided outage has no follow-ups any more.
+    followers = scanner.follower_keys(msg["finding_key"])
     if not scanner.set_finding_ignored(
         msg["finding_key"],
         msg["ignored"],
@@ -890,7 +902,19 @@ def websocket_ignore(
     ):
         connection.send_error(msg["id"], "not_found", "Finding not found in the latest scan")
         return
-    connection.send_result(msg["id"], {"ignored": msg["ignored"]})
+    taken = scanner.follow_decision(
+        msg["finding_key"],
+        followers,
+        msg["ignored"],
+        msg["kind"],
+        msg["reason"],
+        msg.get("days"),
+        connection.user.id if connection.user else None,
+        msg.get("source"),
+    )
+    connection.send_result(
+        msg["id"], {"ignored": msg["ignored"], **({"followers": taken} if taken else {})}
+    )
 
 
 @websocket_api.require_admin

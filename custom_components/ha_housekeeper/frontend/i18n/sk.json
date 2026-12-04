@@ -4049,12 +4049,12 @@
 "fselStatus": "Skryť …",
 "fselStatusChange": "Zmeniť stav …",
 "outageStatusHint": {
-"one": "Stav ukončí výpadok: entita za ním sa potom počíta samostatne ako nedostupná. Ak je objekt vypnutý zámerne, lepšie sa hodí poznámka k objektu; skryje výpadok s tým, čo z neho vyplýva, aj nabudúce.",
-"few": "Stav ukončí výpadok: entity za ním ({n}) sa potom počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, lepšie sa hodí poznámka k objektu; skryje výpadok s tým, čo z neho vyplýva, aj nabudúce.",
-"many": "Stav ukončí výpadok: entity za ním ({n}) sa potom počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, lepšie sa hodí poznámka k objektu; skryje výpadok s tým, čo z neho vyplýva, aj nabudúce.",
-"other": "Stav ukončí výpadok: entity za ním ({n}) sa potom počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, lepšie sa hodí poznámka k objektu; skryje výpadok s tým, čo z neho vyplýva, aj nabudúce."
+"one": "„Neskôr“ a „Zámerné“ platia aj pre entity za tým ({n}). Po „Falošnom poplachu“ sa počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce.",
+"few": "„Neskôr“ a „Zámerné“ platia aj pre entity za tým ({n}). Po „Falošnom poplachu“ sa počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce.",
+"many": "„Neskôr“ a „Zámerné“ platia aj pre entity za tým ({n}). Po „Falošnom poplachu“ sa počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce.",
+"other": "„Neskôr“ a „Zámerné“ platia aj pre entity za tým ({n}). Po „Falošnom poplachu“ sa počítajú jednotlivo ako nedostupné. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce."
 },
-"outageStatusHint1": "Stav ukončí výpadok: entita za ním sa potom počíta samostatne ako nedostupná. Ak je objekt vypnutý zámerne, lepšie sa hodí poznámka k objektu; skryje výpadok s tým, čo z neho vyplýva, aj nabudúce.",
+"outageStatusHint1": "„Neskôr“ a „Zámerné“ platia aj pre entitu za tým. Po „Falošnom poplachu“ sa počíta samostatne ako nedostupná. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce.",
 "outageMarkInstead": "Radšej nastaviť poznámku k objektu",
 "statusTitle": "Rozhodnúť o náleze · nálezy: {n}",
 "decideKindHint_keep": "Pre mňa je to normálne. Zostáva v tichosti, kým to nezmeníš. Vyžaduje dôvod.",
@@ -7642,5 +7642,12 @@
 "fcVerbWizard": "Otvoriť sprievodcu",
 "fcVerbApply": "Použiť",
 "fcChangeHead": "Nahradiť alebo vypnúť",
-"fcChangeSub": "Ak ju už nepotrebuješ."
+"fcChangeSub": "Ak ju už nepotrebuješ.",
+"statusFollows1": "toto zistenie a {n} následný nález",
+"statusFollows": {
+"one": "toto zistenie a {n} následný nález",
+"few": "toto zistenie a {n} následné nálezy",
+"many": "toto zistenie a {n} následného nálezu",
+"other": "toto zistenie a {n} následných nálezov"
+}
 }

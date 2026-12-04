@@ -1,3 +1,6 @@
+Object.assign(TEXT.de, { statusFollows1: "diesen Befund und {n} Folgebefund", statusFollows: "diesen Befund und {n} Folgebefunde" });
+Object.assign(TEXT.en, { statusFollows1: "this finding and {n} follow-up", statusFollows: "this finding and {n} follow-ups" });
+
 // FindingsMixin: methods of the panel element, mixed into the class in 99-register.js.
 class FindingsMixin {
   sortedFindings(includeIgnored = false) {
@@ -509,6 +512,9 @@ class FindingsMixin {
     return parts.join(" · ");
   }
 
+  // "Later" and "intended" on an outage hold for what hangs on it; how much that is.
+  statusFollows(key, kind) { return key ? this.fcFollowerKeys([key], kind).length : 0; }
+
   // The status of one finding or of the selection: intended, later or hidden, each with what it means. Row and bar share it.
   statusFields(d, p, kind = d.kind) {
     const opt = k => `<label class="statusopt${STATUS_TONES[k].tone ? ` ${STATUS_TONES[k].tone}` : ""}${kind === k ? " on" : ""}"><input type="radio" name="${p}-kind" value="${k}" data-${p}-kind ${kind === k ? "checked" : ""}><i class="stico"><ha-icon icon="${STATUS_TONES[k].icon}"></ha-icon></i><span><b>${this.t(`decideKind_${k}`)}</b><small>${this.t(`decideKindHint_${k}`)}</small></span></label>`;
@@ -519,7 +525,7 @@ class FindingsMixin {
       ${this.reasonChips(kind)}
       ${kind === "keep" ? this.keepHint(d, p === "bulk") : ""}
       ${kind === "keep" && d.critical ? `<small class="factnote">${this.t("statusCriticalHint")}</small>` : ""}
-      <small class="factnote">${this.t("statusScopeHint")}</small>
+      ${p !== "bulk" && this.statusFollows(d.key, kind) ? "" : `<small class="factnote">${this.t("statusScopeHint")}</small>`}
       ${this.statusEffect(d, kind, p === "bulk")}`;
   }
 
@@ -589,7 +595,7 @@ class FindingsMixin {
       for (const key of keys) {
         const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: d.kind, reason: d.reason.trim(), ...(d.fc ? { source: "cleanup" } : {}) };
         if (Number(d.days)) msg.days = Number(d.days);
-        await this._hass.callWS(msg);
+        const reply = await this._hass.callWS(msg);
         if (key.startsWith("policy.")) { this.decide = null; await this.loadPolicies(); return; }  // a policy violation is no finding
         const finding = this.data.findings.find(f => f.key === key);
         if (finding) {
@@ -599,8 +605,8 @@ class FindingsMixin {
           decided.push(finding);
           this._rev++;
         }
+        if (d.fc && !d.edit) this.fcTakenAlong(reply, follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
       }
-      if (follows.length) await this.fcFollow(follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
       record();
       this.decide = null;
       this.render();

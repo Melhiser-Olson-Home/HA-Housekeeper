@@ -2367,6 +2367,26 @@ async def test_the_follow_ups_of_an_outage_are_decided_with_it(
     reply = await call({"type": "ha_housekeeper/first_cleanup_set", "action": "released"})
     assert reply["result"]["state"]["released_seen"] is True
 
+    # Anywhere else in the panel: the decision on the outage goes along, and ends with it.
+    for key in ("cause", "f0", "f1"):
+        scanner.ignored.set_ignored(key, False, datetime.now(UTC))
+    scanner.snapshot["causes"] = [
+        {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+    ]
+    decide = {"type": "ha_housekeeper/ignore", "finding_key": "cause", "ignored": True}
+    reply = await call({**decide, "kind": "snooze", "days": 30})
+    assert reply["result"]["followers"] == ["f0", "f1"]
+    assert scanner.ignored.entry("f0")["along"] == "cause"
+    reply = await call({**decide, "ignored": False})
+    assert reply["result"]["followers"] == ["f0", "f1"] and scanner.ignored.entry("f1") is None
+    scanner.snapshot["causes"] = [
+        {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+    ]
+    reply = await call({**decide, "kind": "ignore"})
+    assert "followers" not in reply["result"] and scanner.ignored.entry("f0") is None, (
+        "a false alarm is about the one finding"
+    )
+
 
 async def test_a_decision_that_needs_a_time_is_refused_without_one_for_the_panel_and_the_service(
     hass: HomeAssistant, hass_ws_client

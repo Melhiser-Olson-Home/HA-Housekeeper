@@ -3706,8 +3706,8 @@
 "excCreate": "Masquer les constats futurs …",
 "fselStatus": "Masquer …",
 "fselStatusChange": "Changer le statut …",
-"outageStatusHint": "Un statut met fin à la panne : les {n} entités qui en dépendent comptent alors une par une comme indisponibles. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle masque la panne avec ses conséquences, aussi la prochaine fois.",
-"outageStatusHint1": "Un statut met fin à la panne : l’entité qui en dépend compte alors seule comme indisponible. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle masque la panne avec ses conséquences, aussi la prochaine fois.",
+"outageStatusHint": "« Plus tard » et « Voulu » valent aussi pour les {n} entités derrière. Après « Fausse alerte », elles comptent une par une comme indisponibles. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle vaut aussi la prochaine fois.",
+"outageStatusHint1": "« Plus tard » et « Voulu » valent aussi pour l’entité derrière. Après « Fausse alerte », elle compte seule comme indisponible. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle vaut aussi la prochaine fois.",
 "outageMarkInstead": "Définir plutôt une note d’objet",
 "statusTitle": "Décider du constat · {n} constats",
 "decideKindHint_keep": "C’est normal pour moi. Reste silencieux jusqu’à ce que tu le changes. Nécessite une raison.",
@@ -7017,5 +7017,7 @@
 "fcVerbWizard": "Ouvrir l’assistant",
 "fcVerbApply": "Appliquer",
 "fcChangeHead": "Remplacer ou éteindre",
-"fcChangeSub": "Si tu n’en as plus besoin."
+"fcChangeSub": "Si tu n’en as plus besoin.",
+"statusFollows1": "ce constat et {n} constat consécutif",
+"statusFollows": "ce constat et {n} constats consécutifs"
 }

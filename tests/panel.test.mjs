@@ -8608,17 +8608,19 @@ test("a card of several findings names each one and what uses the device, and a 
 test("an answer on an outage covers its follow-ups, the counter counts cards, and released follow-ups are offered once", async () => {
   const { el } = panel("en", { clearTimeout: () => {} });
   const calls = [];
-  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/first_cleanup_follow") ? { decided_keys: msg.keys } : msg.type.endsWith("/first_cleanup_set") ? el.fc : {}; } };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/first_cleanup_follow") ? { decided_keys: msg.keys } : msg.type.endsWith("/first_cleanup_set") ? el.fc : msg.type.endsWith("/ignore") ? { followers: ["a"] } : {}; } };
   el.render = () => {}; el.reloadAfterDecision = async () => {};
   const f = (key, rule, object_id) => ({ key, rule_id: rule, object_id, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: "2026-10-01T00:00:00+00:00" });
   const objects = [{ object_type: "device", object_id: "d", name: "Gateway" }, { object_type: "entity", object_id: "sensor.a", name: "Flow", device_id: "d" }];
   el.data = { ...DATA, objects, causes: [{ finding_key: "d", follower_keys: ["a"], total_followers: 1 }], findings: [f("d", "device.down", "d"), f("a", "entity.state_unavailable", "sensor.a")] };
   el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", short: true, stage: 3, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: [], 3: ["d"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
+  assert.ok(el.statusFields({ key: "d", kind: "snooze", days: 30, reason: "" }, "one").includes("this finding and 1 follow-up"), "the form of the findings page says so too");
+  assert.ok(!el.statusFields({ key: "d", kind: "ignore", days: 0, reason: "" }, "one").includes("follow-up"), "a false alarm is about the one finding");
   const card = el.fcCards(3);
   assert.ok(card.includes("1 follow-up hangs on it") && card.includes("Flow") && card.includes("for all 2 findings"));
   await el.fcDecide(["d"], "snooze");
-  assert.ok(calls.some(c => c.type.endsWith("/first_cleanup_follow") && c.keys.join() === "a" && c.days === 90));
+  assert.ok(calls.filter(c => c.type.endsWith("/ignore")).length === 1 && !calls.some(c => c.type.endsWith("/first_cleanup_follow")), "the server gives the follow-ups the answer");
   const entry = el.fcLogGet()[0];
   assert.ok(entry.n === 1 && entry.keys.join() === "d,a" && el.data.findings.every(x => x.ignored));
   assert.ok(el.fcCounterHtml().html.includes("All that matters is done") && el.fcCounterHtml().pct === 100);

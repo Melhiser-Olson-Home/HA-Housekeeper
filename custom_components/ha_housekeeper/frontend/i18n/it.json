@@ -3786,8 +3786,8 @@
 "excCreate": "Nascondi i rilievi futuri …",
 "fselStatus": "Nascondi …",
 "fselStatusChange": "Cambia stato …",
-"outageStatusHint": "Uno stato chiude il disservizio: le {n} entità collegate contano poi una per una come non disponibili. Se l’oggetto è spento di proposito, è più adatta una nota oggetto; nasconde il disservizio con ciò che ne deriva, anche la volta successiva.",
-"outageStatusHint1": "Uno stato chiude il disservizio: l’entità collegata conta poi da sola come non disponibile. Se l’oggetto è spento di proposito, è più adatta una nota oggetto; nasconde il disservizio con ciò che ne deriva, anche la volta successiva.",
+"outageStatusHint": "“Più tardi” e “Intenzionale” valgono anche per le {n} entità che ci sono dietro. Dopo “Falso allarme” contano una per una come non disponibili. Se l'oggetto è spento di proposito, è meglio una nota sull'oggetto; vale anche la prossima volta.",
+"outageStatusHint1": "“Più tardi” e “Intenzionale” valgono anche per l'entità che c'è dietro. Dopo “Falso allarme” conta da sola come non disponibile. Se l'oggetto è spento di proposito, è meglio una nota sull'oggetto; vale anche la prossima volta.",
 "outageMarkInstead": "Imposta invece una nota oggetto",
 "statusTitle": "Decidi sul rilievo · {n} rilievi",
 "decideKindHint_keep": "Per me è normale. Resta in silenzio finché non lo cambi. Serve un motivo.",
@@ -7017,5 +7017,7 @@
 "fcVerbWizard": "Apri l'assistente",
 "fcVerbApply": "Applica",
 "fcChangeHead": "Sostituisci o spegni",
-"fcChangeSub": "Se non ti serve più."
+"fcChangeSub": "Se non ti serve più.",
+"statusFollows1": "questo rilievo e {n} rilievo successivo",
+"statusFollows": "questo rilievo e {n} rilievi successivi"
 }

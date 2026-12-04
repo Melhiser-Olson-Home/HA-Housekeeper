@@ -2626,6 +2626,7 @@ class InventoryScanner:
         reason: str,
         by: str | None,
         source: str | None = None,
+        along: dict[str, str] | None = None,
     ) -> list[str]:
         """The same decision ("snooze" or "keep") for several findings, with one recount at the end.
 
@@ -2649,6 +2650,7 @@ class InventoryScanner:
                 impact=finding.get("impact_steady") or finding.get("impact"),
                 followers=self._followers_of(key),
                 critical=self.finding_is_critical(key),
+                along=(along or {}).get(key),
             ):
                 continue
             self._mark_ignored(finding, registry)
@@ -2680,6 +2682,53 @@ class InventoryScanner:
         if put_off:
             self._after_decisions()
         return [key for key, _, _ in put_off]
+
+    def follower_keys(self, key: str) -> list[str]:
+        """The follow-ups of the outage behind this finding, and those that were given its decision before."""
+        causes = (self._snapshot or {}).get("causes", [])
+        keys = [
+            k for c in causes if c.get("finding_key") == key for k in c.get("follower_keys", [])
+        ]
+        return list(dict.fromkeys([*keys, *self.ignored.linked(key)]))
+
+    def follow_decision(
+        self,
+        key: str,
+        followers: list[str],
+        ignored: bool,
+        kind: str,
+        reason: str,
+        days: int | None,
+        by: str | None,
+        source: str | None = None,
+    ) -> list[str]:
+        """Give the follow-ups of an outage its decision, or take it back from them; the keys changed.
+
+        "Later" and "intended" hold for what hangs on the outage, else it would come up on its own.
+        "False alarm" and showing the outage again end what was given along with it.
+        """
+        if ignored and kind in ("snooze", "keep"):
+            if not followers:
+                return []
+            return self.decide_many(
+                followers, kind, days, reason, by, source, dict.fromkeys(followers, key)
+            )
+        return self.release_followers(key)
+
+    def release_followers(self, key: str) -> list[str]:
+        """Show the follow-ups again that were given the decision of this finding."""
+        linked = self.ignored.linked(key)
+        if not linked:
+            return []
+        now = datetime.now(UTC)
+        found = {f["key"]: f for f in (self._snapshot or {}).get("findings", [])}
+        registry = er.async_get(self.hass)
+        for other in linked:
+            self.ignored.set_ignored(other, False, now)
+            if (finding := found.get(other)) is not None:
+                self._mark_ignored(finding, registry)
+        self._after_decisions()
+        return linked
 
     def restore_decisions(self, items: list[dict[str, Any]], by: str | None = None) -> int:
         """Take back the decisions of a bulk action that are still as it left them; how many were."""
