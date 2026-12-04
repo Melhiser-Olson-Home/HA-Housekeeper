@@ -6914,7 +6914,7 @@
 "plain_entity_state_unavailable_is": "Quelque chose ne se manifeste pas.",
 "plain_entity_state_unavailable_may": "L’appareil derrière peut être éteint, sans courant ou injoignable.",
 "plain_entity_state_unknown_is": "Quelque chose ne fournit aucune valeur.",
-"plain_entity_state_unknown_may": "Juste après un redémarrage, c’est souvent normal. Si cela dure, rien n’arrive de l’appareil.",
+"plain_entity_state_unknown_may": "Après un redémarrage ou dans certains états, c’est normal. S’il devrait y avoir une valeur, elle n’arrive pas.",
 "plain_entity_stale_is": "Une valeur n’a pas changé depuis longtemps.",
 "plain_entity_stale_may": "La pile peut être vide ou la connexion perdue. Certaines valeurs changent simplement rarement.",
 "plain_app_stopped_in_use_is": "Une application ne tourne pas alors qu’elle est nécessaire.",
@@ -7001,7 +7001,7 @@
 "fcPosAgain": "les revoir",
 "fcNoteTitle": "C’est voulu ainsi",
 "plainSince_entity_state_unknown": "Aucune valeur n’arrive depuis {span}.",
-"plain_entity_state_unknown_may_long": "En général, rien n’arrive de l’appareil.",
+"plain_entity_state_unknown_may_long": "Soit elle n’arrive pas, soit il n’y en a pas dans cet état.",
 "plainSince_entity_state_unavailable": "Injoignable depuis {span}.",
 "plainSince_device_down": "L’appareil ne répond plus depuis {span}.",
 "fcWayReplace": "Remplacer par une autre entité",
@@ -7019,5 +7019,12 @@
 "fcChangeHead": "Remplacer ou éteindre",
 "fcChangeSub": "Si tu n’en as plus besoin.",
 "statusFollows1": "ce constat et {n} constat consécutif",
-"statusFollows": "ce constat et {n} constats consécutifs"
+"statusFollows": "ce constat et {n} constats consécutifs",
+"fcRecNoteFollowsNv": "{n} suites en dépendent. Si c’est voulu, une note d’objet met le tout en sourdine, suites comprises ; sinon, remplace-le ou retire-le.",
+"fcRecNoteLongNv": "Sans valeur depuis {span}. Si c’est normal, une note d’objet convient ; sinon, remplace-le ou retire-le.",
+"fcRecNoteNoSinceNv": "On ne sait pas depuis quand la valeur manque. Si c’est normal, une note d’objet convient ; sinon, remplace-le ou retire-le.",
+"fcRecFixLongNv": "Sans valeur depuis {span}, l’impact est déjà moyen ou plus élevé.",
+"fcRecNoFixLongLookNv": "Sans valeur depuis {span}, et Housekeeper ne peut pas le réparer. S’il devrait y avoir une valeur, vérifie toi-même.",
+"fcRecLaterShortNv": "Sans valeur depuis seulement {span}. Le constat ne revient plus tôt que si davantage en dépend ou si l’impact augmente, pas seulement parce que cela dure.",
+"plain_entity_state_unknown_may_parts": "L’appareil fournit d’autres valeurs. Certaines entités n’ont une valeur que dans certains états."
 }

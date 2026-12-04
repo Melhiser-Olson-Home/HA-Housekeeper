@@ -46,7 +46,7 @@ from .battery_forecast import battery_forecast
 from .battery_kind import apply_battery_kinds
 from .battery_kind import excluded as battery_excluded
 from .blueprints import async_available, blueprint_path, missing_blueprint_findings
-from .causes import apply_causes, device_down_findings
+from .causes import apply_causes, counts, device_down_findings
 from .certainty import DEFAULT_WAIT, apply_certainty
 from .cleanup import (
     JournalStore,
@@ -679,6 +679,12 @@ def _entity_findings(
 ) -> list[dict[str, Any]]:
     """Create findings for entities that need attention; an outage is graded by how long it lasts."""
     now = now or datetime.now(UTC)
+    # Devices on which something works right now.
+    alive = {
+        e["device_id"]
+        for e in entities
+        if e.get("device_id") and e["status"] == "active" and counts(e)
+    }
     findings = []
     for item in entities:
         # No value any more is a problem only for an entity that had one: some never report.
@@ -702,6 +708,16 @@ def _entity_findings(
             age = _age(item, now)
             if age is not None:
                 finding["outage_level"] = outage_level(age, levels)
+        # Unknown while the rest of the device delivers is mostly the normal state of that entity
+        # ("last online" while online), so its age alone does not make it loud. A measurement is expected to have a value.
+        if (
+            item["status"] == "unknown"
+            and item.get("device_id") in alive
+            and not item.get("state_class")
+        ):
+            finding["value_at_times"] = True
+            if finding.get("outage_level") in ("medium", "high"):
+                finding["outage_level"] = "low"
         findings.append(finding)
     return findings
 

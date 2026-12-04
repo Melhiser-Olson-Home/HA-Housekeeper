@@ -6914,7 +6914,7 @@
 "plain_entity_state_unavailable_is": "Qualcosa non si fa sentire.",
 "plain_entity_state_unavailable_may": "Il dispositivo dietro può essere spento, senza corrente o irraggiungibile.",
 "plain_entity_state_unknown_is": "Qualcosa non fornisce alcun valore.",
-"plain_entity_state_unknown_may": "Subito dopo un riavvio è spesso normale. Se resta così, dal dispositivo non arriva nulla.",
+"plain_entity_state_unknown_may": "Dopo un riavvio o in certi stati è normale. Se dovrebbe esserci un valore, non arriva.",
 "plain_entity_stale_is": "Un valore non cambia da molto tempo.",
 "plain_entity_stale_may": "La batteria può essere scarica o il collegamento perso. Alcuni valori cambiano semplicemente di rado.",
 "plain_app_stopped_in_use_is": "Un'app non è in funzione anche se serve.",
@@ -7001,7 +7001,7 @@
 "fcPosAgain": "mostra di nuovo",
 "fcNoteTitle": "È così di proposito",
 "plainSince_entity_state_unknown": "Non arriva alcun valore da {span}.",
-"plain_entity_state_unknown_may_long": "Di solito dal dispositivo non arriva nulla.",
+"plain_entity_state_unknown_may_long": "O non arriva, o in questo stato non ce n’è.",
 "plainSince_entity_state_unavailable": "Non raggiungibile da {span}.",
 "plainSince_device_down": "Il dispositivo non risponde da {span}.",
 "fcWayReplace": "Sostituisci con un'altra entità",
@@ -7019,5 +7019,12 @@
 "fcChangeHead": "Sostituisci o spegni",
 "fcChangeSub": "Se non ti serve più.",
 "statusFollows1": "questo rilievo e {n} rilievo successivo",
-"statusFollows": "questo rilievo e {n} rilievi successivi"
+"statusFollows": "questo rilievo e {n} rilievi successivi",
+"fcRecNoteFollowsNv": "Ne dipendono {n} conseguenze. Se è voluto, una nota sull’oggetto lo silenzia con tutto ciò che segue; altrimenti sostituiscilo o rimuovilo.",
+"fcRecNoteLongNv": "Senza valore da {span}. Se deve essere così, va bene una nota sull’oggetto; altrimenti sostituiscilo o rimuovilo.",
+"fcRecNoteNoSinceNv": "Non si sa da quando manca il valore. Se deve essere così, va bene una nota sull’oggetto; altrimenti sostituiscilo o rimuovilo.",
+"fcRecFixLongNv": "Senza valore da {span}, l’impatto è già medio o superiore.",
+"fcRecNoFixLongLookNv": "Senza valore da {span}, e Housekeeper non può ripararlo. Se dovrebbe esserci un valore, controlla tu.",
+"fcRecLaterShortNv": "Senza valore solo da {span}. Il rilievo torna prima solo se ne dipende di più o l’impatto cresce, non solo perché continua.",
+"plain_entity_state_unknown_may_parts": "Il dispositivo fornisce altri valori. Alcune entità hanno un valore solo in certi stati."
 }

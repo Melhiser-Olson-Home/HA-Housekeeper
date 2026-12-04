@@ -6914,7 +6914,7 @@
 "plain_entity_state_unavailable_is": "Algo não dá sinal.",
 "plain_entity_state_unavailable_may": "O aparelho por trás pode estar desligado, sem energia ou fora de alcance.",
 "plain_entity_state_unknown_is": "Algo não entrega nenhum valor.",
-"plain_entity_state_unknown_may": "Logo após reiniciar é muitas vezes normal. Se continuar, nada chega do aparelho.",
+"plain_entity_state_unknown_may": "Depois de um reinício ou em alguns estados é normal. Se devia haver um valor, não está a chegar.",
 "plain_entity_stale_is": "Um valor não muda há muito tempo.",
 "plain_entity_stale_may": "A pilha pode estar vazia ou a ligação perdida. Alguns valores simplesmente mudam pouco.",
 "plain_app_stopped_in_use_is": "Uma app não está a correr apesar de ser precisa.",
@@ -7001,7 +7001,7 @@
 "fcPosAgain": "mostrar de novo",
 "fcNoteTitle": "É assim de propósito",
 "plainSince_entity_state_unknown": "Não chega nenhum valor há {span}.",
-"plain_entity_state_unknown_may_long": "Em regra não chega nada do dispositivo.",
+"plain_entity_state_unknown_may_long": "Ou não está a chegar, ou neste estado não existe.",
 "plainSince_entity_state_unavailable": "Inacessível há {span}.",
 "plainSince_device_down": "O dispositivo não responde há {span}.",
 "fcWayReplace": "Substituir por outra entidade",
@@ -7019,5 +7019,12 @@
 "fcChangeHead": "Substituir ou desligar",
 "fcChangeSub": "Se já não precisas dela.",
 "statusFollows1": "esta constatação e {n} constatação seguinte",
-"statusFollows": "esta constatação e {n} constatações seguintes"
+"statusFollows": "esta constatação e {n} constatações seguintes",
+"fcRecNoteFollowsNv": "Há {n} consequências ligadas a isto. Se for intencional, uma nota de objeto silencia-o com tudo o que se segue; caso contrário, substitui-o ou remove-o.",
+"fcRecNoteLongNv": "Sem valor há {span}. Se for suposto ser assim, serve uma nota de objeto; caso contrário, substitui-o ou remove-o.",
+"fcRecNoteNoSinceNv": "Não se sabe desde quando falta o valor. Se for suposto ser assim, serve uma nota de objeto; caso contrário, substitui-o ou remove-o.",
+"fcRecFixLongNv": "Sem valor há {span}, o impacto já é médio ou superior.",
+"fcRecNoFixLongLookNv": "Sem valor há {span}, e o Housekeeper não consegue reparar. Se devia haver um valor, verifica tu.",
+"fcRecLaterShortNv": "Sem valor há apenas {span}. A constatação só volta mais cedo se depender mais dela ou o impacto subir, não apenas por continuar.",
+"plain_entity_state_unknown_may_parts": "O dispositivo fornece outros valores. Algumas entidades só têm valor em certos estados."
 }

@@ -55,7 +55,7 @@ DEVICE_RULE = "device.down"
 APP_RULE = "app.stopped_in_use"
 
 
-def _counts(entity: dict[str, Any]) -> bool:
+def counts(entity: dict[str, Any]) -> bool:
     """Whether an entity says something about its device: it works, or it lost a value it had.
 
     Disabled and orphaned entities (a placeholder the integration no longer provides) say nothing,
@@ -83,7 +83,7 @@ def device_down_findings(
     """One finding for each device whose entities are all without a value: down means down completely.
 
     Without a value is unavailable, or unknown after the entity had a value (a device in standby).
-    Entities that do not count (see ``_counts``) neither make the device down nor keep it up.
+    Entities that do not count (see ``counts``) neither make the device down nor keep it up.
     It waits as long as the entity findings do: at least one entity of the device must already
     have a finding, so a device that has just gone offline is no finding yet.
     """
@@ -94,7 +94,7 @@ def device_down_findings(
             members.setdefault(item["device_id"], []).append(item)
     result = []
     for device in devices:
-        group = [e for e in members.get(device["object_id"], []) if _counts(e)]
+        group = [e for e in members.get(device["object_id"], []) if counts(e)]
         if not group or any(e["status"] not in OUTAGE_STATES for e in group):
             continue
         if not any(e["object_id"] in flagged for e in group):

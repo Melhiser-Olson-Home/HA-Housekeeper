@@ -6920,7 +6920,7 @@
 "plain_entity_state_unavailable_is": "ec6ce491",
 "plain_entity_state_unavailable_may": "7fefd470",
 "plain_entity_state_unknown_is": "38b58bde",
-"plain_entity_state_unknown_may": "08eda3b8",
+"plain_entity_state_unknown_may": "0772b7df",
 "plain_entity_stale_is": "3ae9db13",
 "plain_entity_stale_may": "6af77adc",
 "plain_app_stopped_in_use_is": "66756ceb",
@@ -7008,7 +7008,7 @@
 "fcPosAgain": "4debc04e",
 "fcNoteTitle": "f078d3c8",
 "plainSince_entity_state_unknown": "885c5c66",
-"plain_entity_state_unknown_may_long": "c39e26fe",
+"plain_entity_state_unknown_may_long": "f224c56d",
 "plainSince_entity_state_unavailable": "d75a60e6",
 "plainSince_device_down": "d9bcf478",
 "fcWayReplace": "d7d682be",
@@ -7026,7 +7026,14 @@
 "fcChangeHead": "74b9a50e",
 "fcChangeSub": "5da75d71",
 "statusFollows1": "cd6ee1c3",
-"statusFollows": "4623ac93"
+"statusFollows": "4623ac93",
+"fcRecNoteFollowsNv": "b7fb5b35",
+"fcRecNoteLongNv": "2afbc3a1",
+"fcRecNoteNoSinceNv": "82f29956",
+"fcRecFixLongNv": "7779f58d",
+"fcRecNoFixLongLookNv": "c2069c5a",
+"fcRecLaterShortNv": "15170d51",
+"plain_entity_state_unknown_may_parts": "1426f413"
 },
 "setup": {
 "title": "644c2647",

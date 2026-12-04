@@ -6914,7 +6914,7 @@
 "plain_entity_state_unavailable_is": "Algo no da señales.",
 "plain_entity_state_unavailable_may": "El aparato que hay detrás puede estar apagado, sin corriente o fuera de alcance.",
 "plain_entity_state_unknown_is": "Algo no entrega ningún valor.",
-"plain_entity_state_unknown_may": "Justo tras reiniciar suele ser normal. Si sigue así, del aparato no llega nada.",
+"plain_entity_state_unknown_may": "Tras un reinicio o en algunos estados es normal. Si debería haber un valor, no está llegando.",
 "plain_entity_stale_is": "Un valor no cambia desde hace mucho.",
 "plain_entity_stale_may": "La pila puede estar vacía o la conexión perdida. Algunos valores cambian poco sin más.",
 "plain_app_stopped_in_use_is": "Una app no está en marcha aunque hace falta.",
@@ -7001,7 +7001,7 @@
 "fcPosAgain": "volver a mostrar",
 "fcNoteTitle": "Es así a propósito",
 "plainSince_entity_state_unknown": "No llega ningún valor desde hace {span}.",
-"plain_entity_state_unknown_may_long": "Normalmente no llega nada del dispositivo.",
+"plain_entity_state_unknown_may_long": "O no llega, o en este estado no hay ninguno.",
 "plainSince_entity_state_unavailable": "Inaccesible desde hace {span}.",
 "plainSince_device_down": "El dispositivo no responde desde hace {span}.",
 "fcWayReplace": "Sustituir por otra entidad",
@@ -7019,5 +7019,12 @@
 "fcChangeHead": "Sustituir o apagar",
 "fcChangeSub": "Si ya no la necesitas.",
 "statusFollows1": "este hallazgo y {n} hallazgo derivado",
-"statusFollows": "este hallazgo y {n} hallazgos derivados"
+"statusFollows": "este hallazgo y {n} hallazgos derivados",
+"fcRecNoteFollowsNv": "De esto dependen {n} consecuencias. Si es intencionado, una nota de objeto lo silencia junto con todo lo que sigue; si no, sustitúyelo o quítalo.",
+"fcRecNoteLongNv": "Sin valor desde hace {span}. Si debe ser así, conviene una nota de objeto; si no, sustitúyelo o quítalo.",
+"fcRecNoteNoSinceNv": "No se sabe desde cuándo falta el valor. Si debe ser así, conviene una nota de objeto; si no, sustitúyelo o quítalo.",
+"fcRecFixLongNv": "Sin valor desde hace {span}; el impacto ya es medio o mayor.",
+"fcRecNoFixLongLookNv": "Sin valor desde hace {span}, y Housekeeper no puede repararlo. Si debería haber un valor, compruébalo tú.",
+"fcRecLaterShortNv": "Sin valor desde hace solo {span}. El hallazgo vuelve antes solo si depende más de él o sube el impacto, no solo porque continúe.",
+"plain_entity_state_unknown_may_parts": "El dispositivo entrega otros valores. Algunas entidades solo tienen valor en ciertos estados."
 }

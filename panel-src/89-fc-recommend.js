@@ -99,6 +99,23 @@ Object.assign(TEXT.en, {
 // The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
 const FC_QUARANTINE_DAYS = 14;
 
+Object.assign(TEXT.de, {
+  fcRecNoteFollowsNv: "{n} Folgen hängen daran. Ist das so gewollt, stellt eine Objekt-Notiz es samt Folgen still; sonst ersetze oder entferne es.",
+  fcRecNoteLongNv: "Seit {span} ohne Wert. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
+  fcRecNoteNoSinceNv: "Seit wann der Wert fehlt, ist nicht bekannt. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
+  fcRecFixLongNv: "Seit {span} ohne Wert, die Wirkung ist schon Mittel oder höher.",
+  fcRecNoFixLongLookNv: "Seit {span} ohne Wert, und Housekeeper kann das nicht reparieren. Sollte dort ein Wert stehen, sieh selbst nach.",
+  fcRecLaterShortNv: "Erst seit {span} ohne Wert. Früher kommt der Befund nur zurück, wenn mehr daran hängt oder die Wirkung steigt, nicht allein weil es andauert.",
+});
+Object.assign(TEXT.en, {
+  fcRecNoteFollowsNv: "{n} findings hang on it. If that is meant to be, an object note silences it with everything that follows; otherwise replace or remove it.",
+  fcRecNoteLongNv: "No value for {span}. If that is how it should be, an object note fits; otherwise replace or remove it.",
+  fcRecNoteNoSinceNv: "It is not known since when the value is missing. If that is how it should be, an object note fits; otherwise replace or remove it.",
+  fcRecFixLongNv: "No value for {span}, the impact is already medium or higher.",
+  fcRecNoFixLongLookNv: "No value for {span}, and Housekeeper cannot repair this. If there should be a value, check it yourself.",
+  fcRecLaterShortNv: "No value for only {span}. The finding comes back early only if more hangs on it or the impact rises, not just because it goes on.",
+});
+
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
@@ -144,13 +161,15 @@ class FcRecommendMixin {
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
     const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.fcCanMark(obj);
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
+    // An entity that is only unknown is not "off": the same advice in words about the missing value.
+    const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
     const followers = this.fcFollowers(f), since = Date.parse(f.first_detected_at);
-    if (followers >= 5) return note ? noted(t("fcRecNoteFollows", { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
-    if (!since) return note ? noted(t("fcRecNoteNoSince")) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
+    if (followers >= 5) return note ? noted(t(nv("fcRecNoteFollows"), { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
+    if (!since) return note ? noted(t(nv("fcRecNoteNoSince"))) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
-    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t("fcRecNoteLong", { span: this.spanText(hours) })) : fixable ? fix(t("fcRecFixLong", { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : "fcRecNoFixLongLook", { span: this.spanText(hours) }));
+    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
-    return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(hours) }) };
+    return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
   }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken

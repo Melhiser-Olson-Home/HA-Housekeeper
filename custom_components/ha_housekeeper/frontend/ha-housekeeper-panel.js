@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"12bb91bf23"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"07f53e270c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2377f4bd2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"19ef0d7c6e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f424bd2d14"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a9fc7692b8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"29311cde37"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4a966e2eb5"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2d20895161"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bfefb88467"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"60400c3ebc"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9361f9ee74"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ed097e9520"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ab9815ba3f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -24163,11 +24163,13 @@ const FC_ROWS_SHOWN = 3;
 const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-text-outline", dashboard: "mdi:view-dashboard-outline" };
 
 Object.assign(TEXT.de, {
-  plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Meist kommt vom Gerät nichts an.",
+  plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Entweder kommt er nicht an, oder in diesem Zustand gibt es keinen.",
+  plain_entity_state_unknown_may_parts: "Das Gerät liefert andere Werte. Manche Entitäten haben nur in bestimmten Zuständen einen Wert.",
   plainSince_entity_state_unavailable: "Seit {span} nicht erreichbar.", plainSince_device_down: "Das Gerät antwortet seit {span} nicht.",
 });
 Object.assign(TEXT.en, {
-  plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Usually nothing comes in from the device.",
+  plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Either it does not arrive, or there is none in this state.",
+  plain_entity_state_unknown_may_parts: "The device delivers other values. Some entities have a value only in certain states.",
   plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
 });
 
@@ -24221,7 +24223,7 @@ class FcInfoMixin {
     const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
-    const may = long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
+    const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
     const text = `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(this.t(may, { target: f.affected_object || "?" }))}</p>`;
     if (outage) return `${text}${this.fcUsersSection(key, obj)}`;
     const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
@@ -24276,7 +24278,7 @@ class FcInfoMixin {
   // A card of several findings: what is the matter, each finding by name, and what uses the object.
   fcGroupBlock(unit, key, obj, main) {
     const id = main ? this.fcPlainId(main) : "";
-    const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
+    const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key, since = Date.parse(f.first_detected_at);
@@ -24381,7 +24383,7 @@ Object.assign(TEXT.de, {
   plain_entity_state_unavailable_is: "Etwas meldet sich nicht.",
   plain_entity_state_unavailable_may: "Das zugehörige Gerät kann aus, ohne Strom oder nicht erreichbar sein.",
   plain_entity_state_unknown_is: "Etwas liefert keinen Wert.",
-  plain_entity_state_unknown_may: "Nach einem Neustart ist das oft kurz normal. Bleibt es so, kommt vom Gerät nichts an.",
+  plain_entity_state_unknown_may: "Nach einem Neustart oder in manchen Zuständen ist das normal. Sollte dort ein Wert stehen, kommt er nicht an.",
   plain_entity_stale_is: "Ein Wert hat sich lange nicht geändert.",
   plain_entity_stale_may: "Die Batterie kann leer oder die Verbindung weg sein. Manche Werte ändern sich auch einfach selten.",
   plain_app_stopped_in_use_is: "Eine App läuft nicht, obwohl sie gebraucht wird.",
@@ -24431,7 +24433,7 @@ Object.assign(TEXT.en, {
   plain_entity_state_unavailable_is: "Something does not report.",
   plain_entity_state_unavailable_may: "The device behind it may be off, without power or out of reach.",
   plain_entity_state_unknown_is: "Something delivers no value.",
-  plain_entity_state_unknown_may: "Shortly after a restart this is often normal. If it stays, nothing arrives from the device.",
+  plain_entity_state_unknown_may: "After a restart or in some states this is normal. If there should be a value, it does not arrive.",
   plain_entity_stale_is: "A value has not changed for a long time.",
   plain_entity_stale_may: "The battery may be empty or the connection gone. Some values simply change rarely.",
   plain_app_stopped_in_use_is: "An app is not running although it is needed.",
@@ -24936,6 +24938,23 @@ Object.assign(TEXT.en, {
 // The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
 const FC_QUARANTINE_DAYS = 14;
 
+Object.assign(TEXT.de, {
+  fcRecNoteFollowsNv: "{n} Folgen hängen daran. Ist das so gewollt, stellt eine Objekt-Notiz es samt Folgen still; sonst ersetze oder entferne es.",
+  fcRecNoteLongNv: "Seit {span} ohne Wert. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
+  fcRecNoteNoSinceNv: "Seit wann der Wert fehlt, ist nicht bekannt. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
+  fcRecFixLongNv: "Seit {span} ohne Wert, die Wirkung ist schon Mittel oder höher.",
+  fcRecNoFixLongLookNv: "Seit {span} ohne Wert, und Housekeeper kann das nicht reparieren. Sollte dort ein Wert stehen, sieh selbst nach.",
+  fcRecLaterShortNv: "Erst seit {span} ohne Wert. Früher kommt der Befund nur zurück, wenn mehr daran hängt oder die Wirkung steigt, nicht allein weil es andauert.",
+});
+Object.assign(TEXT.en, {
+  fcRecNoteFollowsNv: "{n} findings hang on it. If that is meant to be, an object note silences it with everything that follows; otherwise replace or remove it.",
+  fcRecNoteLongNv: "No value for {span}. If that is how it should be, an object note fits; otherwise replace or remove it.",
+  fcRecNoteNoSinceNv: "It is not known since when the value is missing. If that is how it should be, an object note fits; otherwise replace or remove it.",
+  fcRecFixLongNv: "No value for {span}, the impact is already medium or higher.",
+  fcRecNoFixLongLookNv: "No value for {span}, and Housekeeper cannot repair this. If there should be a value, check it yourself.",
+  fcRecLaterShortNv: "No value for only {span}. The finding comes back early only if more hangs on it or the impact rises, not just because it goes on.",
+});
+
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
@@ -24981,13 +25000,15 @@ class FcRecommendMixin {
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
     const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.fcCanMark(obj);
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
+    // An entity that is only unknown is not "off": the same advice in words about the missing value.
+    const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
     const followers = this.fcFollowers(f), since = Date.parse(f.first_detected_at);
-    if (followers >= 5) return note ? noted(t("fcRecNoteFollows", { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
-    if (!since) return note ? noted(t("fcRecNoteNoSince")) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
+    if (followers >= 5) return note ? noted(t(nv("fcRecNoteFollows"), { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
+    if (!since) return note ? noted(t(nv("fcRecNoteNoSince"))) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
-    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t("fcRecNoteLong", { span: this.spanText(hours) })) : fixable ? fix(t("fcRecFixLong", { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : "fcRecNoFixLongLook", { span: this.spanText(hours) }));
+    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
-    return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(hours) }) };
+    return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
   }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken

@@ -6914,7 +6914,7 @@
 "plain_entity_state_unavailable_is": "某项内容没有上报。",
 "plain_entity_state_unavailable_may": "背后的设备可能已关闭、断电或无法访问。",
 "plain_entity_state_unknown_is": "某项内容没有数值。",
-"plain_entity_state_unknown_may": "重启后短时间内通常是正常的。如果一直如此，说明设备没有发来数据。",
+"plain_entity_state_unknown_may": "重启后或在某些状态下这是正常的。如果本应有值，说明值没有传来。",
 "plain_entity_stale_is": "某个数值很久没有变化。",
 "plain_entity_stale_may": "可能电池没电或连接中断。有些数值本来就很少变化。",
 "plain_app_stopped_in_use_is": "某个需要用到的应用没有运行。",
@@ -7001,7 +7001,7 @@
 "fcPosAgain": "重新显示",
 "fcNoteTitle": "本来就该如此",
 "plainSince_entity_state_unknown": "已 {span} 没有收到任何值。",
-"plain_entity_state_unknown_may_long": "通常是设备没有发来任何数据。",
+"plain_entity_state_unknown_may_long": "要么值没有传来，要么在这种状态下本就没有值。",
 "plainSince_entity_state_unavailable": "已 {span} 无法访问。",
 "plainSince_device_down": "设备已 {span} 没有响应。",
 "fcWayReplace": "替换为另一个实体",
@@ -7019,5 +7019,12 @@
 "fcChangeHead": "替换或关闭",
 "fcChangeSub": "如果你不再需要它。",
 "statusFollows1": "此发现和 {n} 项后续发现",
-"statusFollows": "此发现和 {n} 项后续发现"
+"statusFollows": "此发现和 {n} 项后续发现",
+"fcRecNoteFollowsNv": "有 {n} 个连带问题。如果本应如此，对象备注可将其连同后续问题一起静默；否则请替换或移除。",
+"fcRecNoteLongNv": "已 {span} 没有值。如果本应如此，适合添加对象备注；否则请替换或移除。",
+"fcRecNoteNoSinceNv": "不知道从何时起缺少值。如果本应如此，适合添加对象备注；否则请替换或移除。",
+"fcRecFixLongNv": "已 {span} 没有值，影响已达中等或更高。",
+"fcRecNoFixLongLookNv": "已 {span} 没有值，Housekeeper 无法修复。如果本应有值，请自行检查。",
+"fcRecLaterShortNv": "仅 {span} 没有值。只有当更多内容依赖它或影响升高时，该发现才会提前返回，而不只是因为持续时间长。",
+"plain_entity_state_unknown_may_parts": "设备仍在提供其他值。有些实体只在特定状态下才有值。"
 }

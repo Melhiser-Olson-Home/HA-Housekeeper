@@ -18,11 +18,13 @@ const FC_ROWS_SHOWN = 3;
 const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-text-outline", dashboard: "mdi:view-dashboard-outline" };
 
 Object.assign(TEXT.de, {
-  plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Meist kommt vom Gerät nichts an.",
+  plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Entweder kommt er nicht an, oder in diesem Zustand gibt es keinen.",
+  plain_entity_state_unknown_may_parts: "Das Gerät liefert andere Werte. Manche Entitäten haben nur in bestimmten Zuständen einen Wert.",
   plainSince_entity_state_unavailable: "Seit {span} nicht erreichbar.", plainSince_device_down: "Das Gerät antwortet seit {span} nicht.",
 });
 Object.assign(TEXT.en, {
-  plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Usually nothing comes in from the device.",
+  plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Either it does not arrive, or there is none in this state.",
+  plain_entity_state_unknown_may_parts: "The device delivers other values. Some entities have a value only in certain states.",
   plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
 });
 
@@ -76,7 +78,7 @@ class FcInfoMixin {
     const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
-    const may = long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
+    const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
     const text = `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(this.t(may, { target: f.affected_object || "?" }))}</p>`;
     if (outage) return `${text}${this.fcUsersSection(key, obj)}`;
     const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
@@ -131,7 +133,7 @@ class FcInfoMixin {
   // A card of several findings: what is the matter, each finding by name, and what uses the object.
   fcGroupBlock(unit, key, obj, main) {
     const id = main ? this.fcPlainId(main) : "";
-    const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
+    const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key, since = Date.parse(f.first_detected_at);
@@ -236,7 +238,7 @@ Object.assign(TEXT.de, {
   plain_entity_state_unavailable_is: "Etwas meldet sich nicht.",
   plain_entity_state_unavailable_may: "Das zugehörige Gerät kann aus, ohne Strom oder nicht erreichbar sein.",
   plain_entity_state_unknown_is: "Etwas liefert keinen Wert.",
-  plain_entity_state_unknown_may: "Nach einem Neustart ist das oft kurz normal. Bleibt es so, kommt vom Gerät nichts an.",
+  plain_entity_state_unknown_may: "Nach einem Neustart oder in manchen Zuständen ist das normal. Sollte dort ein Wert stehen, kommt er nicht an.",
   plain_entity_stale_is: "Ein Wert hat sich lange nicht geändert.",
   plain_entity_stale_may: "Die Batterie kann leer oder die Verbindung weg sein. Manche Werte ändern sich auch einfach selten.",
   plain_app_stopped_in_use_is: "Eine App läuft nicht, obwohl sie gebraucht wird.",
@@ -286,7 +288,7 @@ Object.assign(TEXT.en, {
   plain_entity_state_unavailable_is: "Something does not report.",
   plain_entity_state_unavailable_may: "The device behind it may be off, without power or out of reach.",
   plain_entity_state_unknown_is: "Something delivers no value.",
-  plain_entity_state_unknown_may: "Shortly after a restart this is often normal. If it stays, nothing arrives from the device.",
+  plain_entity_state_unknown_may: "After a restart or in some states this is normal. If there should be a value, it does not arrive.",
   plain_entity_stale_is: "A value has not changed for a long time.",
   plain_entity_stale_may: "The battery may be empty or the connection gone. Some values simply change rarely.",
   plain_app_stopped_in_use_is: "An app is not running although it is needed.",

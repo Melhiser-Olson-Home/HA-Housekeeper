@@ -7489,7 +7489,7 @@
 "plain_entity_state_unavailable_is": "Niečo sa neozýva.",
 "plain_entity_state_unavailable_may": "Zariadenie za tým môže byť vypnuté, bez prúdu alebo nedostupné.",
 "plain_entity_state_unknown_is": "Niečo nedáva žiadnu hodnotu.",
-"plain_entity_state_unknown_may": "Krátko po reštarte je to často normálne. Ak to trvá, zo zariadenia nič neprichádza.",
+"plain_entity_state_unknown_may": "Po reštarte alebo v niektorých stavoch je to normálne. Ak by tam hodnota mala byť, neprichádza.",
 "plain_entity_stale_is": "Hodnota sa dlho nezmenila.",
 "plain_entity_stale_may": "Batéria môže byť prázdna alebo spojenie preč. Niektoré hodnoty sa menia len zriedka.",
 "plain_app_stopped_in_use_is": "Aplikácia nebeží, hoci ju treba.",
@@ -7626,7 +7626,7 @@
 "fcPosAgain": "zobraziť znova",
 "fcNoteTitle": "Je to tak zámerne",
 "plainSince_entity_state_unknown": "Už {span} neprichádza žiadna hodnota.",
-"plain_entity_state_unknown_may_long": "Zvyčajne zo zariadenia nič neprichádza.",
+"plain_entity_state_unknown_may_long": "Buď neprichádza, alebo v tomto stave žiadna nie je.",
 "plainSince_entity_state_unavailable": "Nedostupné už {span}.",
 "plainSince_device_down": "Zariadenie neodpovedá už {span}.",
 "fcWayReplace": "Nahradiť inou entitou",
@@ -7649,5 +7649,12 @@
 "few": "toto zistenie a {n} následné nálezy",
 "many": "toto zistenie a {n} následného nálezu",
 "other": "toto zistenie a {n} následných nálezov"
-}
+},
+"fcRecNoteFollowsNv": "Závisí od toho {n} následkov. Ak je to zámer, poznámka k objektu ho stíši aj so všetkým, čo nasleduje; inak ho nahraď alebo odstráň.",
+"fcRecNoteLongNv": "Bez hodnoty už {span}. Ak to tak má byť, hodí sa poznámka k objektu; inak ho nahraď alebo odstráň.",
+"fcRecNoteNoSinceNv": "Nie je známe, odkedy hodnota chýba. Ak to tak má byť, hodí sa poznámka k objektu; inak ho nahraď alebo odstráň.",
+"fcRecFixLongNv": "Bez hodnoty už {span}, dopad je už stredný alebo vyšší.",
+"fcRecNoFixLongLookNv": "Bez hodnoty už {span} a Housekeeper to nevie opraviť. Ak by tam hodnota mala byť, skontroluj to sám.",
+"fcRecLaterShortNv": "Bez hodnoty iba {span}. Zistenie sa vráti skôr len vtedy, ak od neho závisí viac alebo stúpne dopad, nie iba preto, že trvá.",
+"plain_entity_state_unknown_may_parts": "Zariadenie dodáva iné hodnoty. Niektoré entity majú hodnotu iba v určitých stavoch."
 }

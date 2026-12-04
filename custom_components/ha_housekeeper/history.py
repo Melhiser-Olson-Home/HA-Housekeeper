@@ -303,7 +303,9 @@ def diff_checkpoints(base: dict[str, Any], snapshot: dict[str, Any]) -> dict[str
     reworded = set().union(*(SETTING_RULES[name] for name in changed)) if changed else set()
     resolved_findings = []
     ended_findings = []
-    for key in sorted(base_findings - set(current["findings"])):
+    # Still there, only quiet because the entity has a value just at times: neither resolved nor ended.
+    still = {_finding_key(f) for f in snapshot["findings"] if f.get("value_at_times")}
+    for key in sorted(base_findings - set(current["findings"]) - still):
         rule_id, object_id, affected = key.split("|", 2)
         item = {"rule_id": rule_id, "object_id": object_id, "affected_object": affected or None}
         owner = (rule_id.split(".")[0], object_id)

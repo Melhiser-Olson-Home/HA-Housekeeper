@@ -250,3 +250,34 @@ def test_unavailable_threshold_hides_short_outages_only() -> None:
         "none",
         "orph",
     ]
+
+
+@pytest.mark.parametrize(
+    ("overrides", "expected"),
+    [
+        ({}, "low"),
+        ({"state_class": "measurement"}, "high"),
+        ({"device_id": None}, "high"),
+    ],
+)
+def test_unknown_on_a_working_device_does_not_grow_loud_by_age(overrides, expected) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    since = (datetime.now(UTC) - timedelta(days=30)).isoformat()
+    unknown = {
+        "object_id": "sensor.last_online",
+        "device_id": "d",
+        "status": "unknown",
+        "reason": "state_unknown",
+        "had_value": True,
+        "status_since": since,
+        **overrides,
+    }
+    works = {
+        "object_id": "sensor.ip",
+        "device_id": "d",
+        "status": "active",
+        "reason": "state_available",
+    }
+    [finding] = _entity_findings([unknown, works], levels=(15, 1, 24, 168))
+    assert finding["outage_level"] == expected
