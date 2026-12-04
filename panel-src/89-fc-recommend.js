@@ -11,8 +11,6 @@ Object.assign(TEXT.de, {
   fcRecFixFollows: "{n} Folgen hängen daran; eine Ursache löst sie alle.",
   fcRecLaterShort: "Erst seit {span} aus. Früher kommt der Befund nur zurück, wenn mehr daran hängt oder die Wirkung steigt, nicht allein weil der Ausfall andauert.",
   fcRecLaterOften: "Es fällt immer wieder aus; ein einzelner Ausfall sagt wenig. Für ein wiederkehrendes Muster passt eine Objekt-Notiz (Etappe 2).",
-  fcRecTakeText: "Das Muster wiederholt sich ({n} Ausfälle in {days} Tagen); die Objekt-Notiz blendet es aus, bis es sich ändert.",
-  fcRecTakeGeneric: "Das Muster wiederholt sich; eine Objekt-Notiz blendet es aus, statt jedes Mal einen Befund zu melden.",
   fcRecPickSafe: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
   fcRecLaterLook: "Hier spricht etwas dagegen ({reason}). Erst ansehen, später entscheiden.",
   fcRecLaterLookNone: "Hier spricht etwas dagegen. Erst ansehen, später entscheiden.",
@@ -49,8 +47,6 @@ Object.assign(TEXT.en, {
   fcRecFixFollows: "{n} findings hang on it; one cause solves them all.",
   fcRecLaterShort: "Down for only {span}. The finding comes back early only if more hangs on it or the impact rises, not just because the outage goes on.",
   fcRecLaterOften: "It keeps failing; a single outage says little. For a recurring pattern an object note fits (stage 2).",
-  fcRecTakeText: "The pattern repeats ({n} outages in {days} days); the object note hides it until it changes.",
-  fcRecTakeGeneric: "The pattern repeats; an object note hides it instead of reporting a finding every time.",
   fcRecPickSafe: "Nothing refers to it. It only runs at the end as one plan with preview and backup.",
   fcRecLaterLook: "Something speaks against it ({reason}). Look at it first, decide later.",
   fcRecLaterLookNone: "Something speaks against it. Look at it first, decide later.",
@@ -201,12 +197,6 @@ class FcRecommendMixin {
     if (f.classification === "broken_reference" || f.topic === "failing_automations") return true;
     if (["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return true;
     return this.fixItems(obj, key).items.some(it => it.plan || it.ap);
-  }
-
-  // A suggestion of stage 2: always "set the mark"; the reason names the pattern.
-  fcRecOften(item) {
-    const info = item.often?.info || {}, t = (k, p) => this.t(k, p);
-    return { act: "take", head: t("fcRecTake"), body: info.episodes ? t("fcRecTakeText", { n: this.formatNumber(info.episodes), days: item.often?.days || "" }) : t("fcRecTakeGeneric") };
   }
 
   // One object of stage 4: a duplicate merges, what nothing uses is marked, the rest is looked at first.

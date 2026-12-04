@@ -40,6 +40,9 @@ class FcRoundMixin {
     const prevBtn = this.fcPrevButton(4);
     const picked = round.rows.filter(r => round.picked.has(r.finding_key));
     if (!queue.length) return this.fcRoundEnd(picked, prevBtn);
+    // A new card that was asked for shows on its own, also when it would be one of those marked together.
+    const asked = this.fcNewAt?.stage === 4 && queue.find(r => r.finding_key === this.fcNewAt.key);
+    if (asked) return this.fcRoundOne(asked, queue, prevBtn);
     const safe = this.fcRoundSafe(queue);
     if (safe.length >= 2 && !round.single && queue[0].group === "safe") return this.fcRoundCollect(safe, queue, prevBtn);
     return this.fcRoundOne(queue[0], queue, prevBtn);
@@ -59,7 +62,7 @@ class FcRoundMixin {
       ] },
     ]);
     const pill = `<span class="pill ${r.group === "safe" ? "ok" : "warn"}">${this.t(r.group === "safe" ? "fcRoundSafe" : "fcRoundLook")}</span>`;
-    return `<section class="panel fccard${this.fcAnim(`4:${r.finding_key}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length)}</small><div class="fctitle">${this.tile(r.object_type, "mute")}<div><h3>${obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(link)}">${this.esc(r.name)}</button>` : this.esc(r.name)}</h3><small class="fcid">${this.esc(r.object_id)}</small></div></div>${finding ? this.fcPlain(finding, link, null) : `<p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p>`}<p class="fcchips">${pill}</p><div class="fcinfo hasrec">${this.fcInfoRowHtml(this.fcRecRow(rec))}</div>${acts}${this.fcDetails(r.finding_key, `${finding ? `<p class="fcwhat">${this.esc(this.findingTitle(finding))}</p>` : ""}${this.fcInfoHtml(this.fcRoundRows(r, finding), link)}`)}${this.fcFoot(prevBtn, this.fcSkipBtn(r.finding_key, kattr))}</div></section>`;
+    return `<section class="panel fccard${this.fcAnim(`4:${r.finding_key}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length, this.fcIsNew([finding]))}</small><div class="fctitle">${this.tile(r.object_type, "mute")}<div><h3>${obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(link)}">${this.esc(r.name)}</button>` : this.esc(r.name)}</h3><small class="fcid">${this.esc(r.object_id)}</small></div></div>${finding ? this.fcPlain(finding, link, null) : `<p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p>`}<p class="fcchips">${pill}</p><div class="fcinfo hasrec">${this.fcInfoRowHtml(this.fcRecRow(rec))}</div>${acts}${this.fcDetails(r.finding_key, `${finding ? `<p class="fcwhat">${this.esc(this.findingTitle(finding))}</p>` : ""}${this.fcInfoHtml(this.fcRoundRows(r, finding), link)}`)}${this.fcFoot(prevBtn, this.fcSkipBtn(r.finding_key, kattr))}</div></section>`;
   }
 
   // The objects nothing uses, as one card: one click marks them all, "one by one" goes through them.

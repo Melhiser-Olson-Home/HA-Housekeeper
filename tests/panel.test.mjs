@@ -8414,6 +8414,26 @@ test("stage 2 can skip a suggestion: it waits behind the others and the stage re
   assert.ok(!el.fcPrevButton(2).includes("disabled"), "the skip can be taken back");
 });
 
+test("the card of a suggestion says what happens before the two answers, and 'new' leads from one new card to the next", () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => el.fc };
+  el.render = () => {};
+  const old = "2026-10-01T00:00:00+00:00", late = "2026-12-01T00:00:00+00:00";
+  const f = (key, first_detected_at) => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at });
+  el.data = { ...DATA, objects: [], causes: [], edges: [], findings: [f("a", old), f("b", late), f("c", late)] };
+  el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", short: true, stage: 3, done: [], log: [{ id: "s", stage: 3, action: "skip", key: "c", keys: ["c"] }], start_count: 1 }, stages: { 1: [], 2: [], 3: ["a", "b", "c"], 4: [], 5: [] } };
+  el.fcWiz = { step: 3, on: true };
+  assert.ok(el.fcCounterHtml().html.includes("data-fc-shownew") && !el.fcCards(3).includes("New since the start"));
+  el.fcShowNew();
+  assert.ok(el.fcFocus === "b" && el.fcCards(3).includes("New since the start"));
+  el.fcShowNew();
+  assert.ok(el.fcFocus === "c" && !el.fcSkippedCards(3), "a skipped one comes back");
+  el.oftenSuggestions = () => [{ key: "entity:a", hides: 3, often: { days: 30, info: { episodes: 18, mean_seconds: 25200, pattern_hour: 22 } } }];
+  el.fcWiz = { step: 2, on: true };
+  const html = el.fcOftenStep(1);
+  assert.ok(html.includes("This entity often drops out between 22:00 and 00:00: 18 outages in 30 days, 7 h on average.") && !html.includes("..<") && html.includes("The 3 findings are hidden") && html.indexOf("data-fc-take") < html.indexOf("data-fc-oskip") && html.indexOf("data-fc-oskip") < html.indexOf("data-fc-details"));
+});
+
 test("a card of the cleanup carries four fixed rows of facts, each with a tab of the object behind it, and 'No information' when it knows nothing", () => {
   const { el } = panel("en");
   const now = Date.now();
