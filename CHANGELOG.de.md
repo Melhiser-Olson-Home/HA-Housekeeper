@@ -7,33 +7,30 @@
 ### Neu
 
 - **Befunde:**
-  - Ansicht „Leise“ für Befunde, die noch keine Aufmerksamkeit brauchen, jeweils mit dem Grund.
+  - Ansicht „Nicht dringend“ für Befunde, die noch keine Aufmerksamkeit brauchen, jeweils mit dem Grund.
   - Einträge, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
-- **Schritt für Schritt aufräumen:** ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
+- **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
 
 ### Geändert
 
 - **Befunde:**
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
-  - „Offen“, die Zahl im Menü und die Übersicht zählen leise Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen.
+  - „Offen“, die Zahl im Menü und die Übersicht zählen nicht dringende Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen.
   - Die Texte zu „unbekannt“ sprechen von einem fehlenden Wert statt von etwas, das aus ist.
-- **Geführtes Aufräumen:** Die Antworten sind große Kacheln mit der Erklärung darin, auf einer Seite in lesbarer Breite.
-- **Geführtes Aufräumen:** Bei Ausfällen, die Housekeeper nicht beheben kann, ist „Selbst nachsehen“ eine eigene, zugeklappte Antwort.
-- **Geführtes Aufräumen:** Eine Karte mit mehreren Befunden nennt jeden mit Namen und zeigt, wer das Gerät verwendet; wird es verwendet, ist bei längerem Ausfall „Selbst nachsehen“ empfohlen.
-- **Geführtes Aufräumen:** Jede Karte sagt in Alltagssprache, was los ist und woran es liegen kann; die Fakten liegen unter „Details“.
-- **Geführtes Aufräumen:** höchstens drei große Antworten je Karte, der Rest zugeklappt, und eine kompakte Ansicht am Handy.
-- **Geführtes Aufräumen:** „Später“, „Ist so gewollt“ und „Fehlalarm“ brauchen einen Klick; Frist und Grund lassen sich danach in der Meldung ändern, und eine Objekt-Notiz setzt du durch Wahl ihrer Art.
-- **Geführtes Aufräumen:** Die Empfehlungen beachten den Schutzmodus „Beobachten“, Etappe 4 nennt, was sich nicht entfernen lässt und warum, und jede Karte nennt die Wirkung nur einmal.
+- **Schritt für Schritt aufräumen:**
+  - Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und bietet höchstens drei große Antworten.
+  - „Später“, „Ist so gewollt“, „Fehlalarm“ und die Objekt-Notiz brauchen nur noch wenige Klicks.
+  - Was Housekeeper nicht beheben kann, lässt sich unter „Selbst nachsehen“ prüfen.
+  - Startseite und Zählzeile zählen Karten, mehrere Befunde eines Objekts stehen auf einer Karte.
+  - Übersichtlicheres Aussehen, auch am Handy.
 
 ### Behoben
 
-- **Geführtes Aufräumen:** Die Empfehlung „Auto-Pause“ hat jetzt ihren Knopf.
-- **Geführtes Aufräumen:** Die Empfehlung „Später“ verspricht nicht mehr, dass ein längerer Ausfall den Befund zurückholt.
-- **Ausfälle:** „Später“ und „Ist so gewollt“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich im geführten Aufräumen einmalig mitentscheiden.
-- **Geführtes Aufräumen:** Die Zählzeile zählt die Karten des gewählten Wegs und bleibt nachvollziehbar, wenn Neues dazukommt.
-- **Geführtes Aufräumen:** Karten zu Entitäten ohne Wert bieten eine Antwort je Absicht (absichtlich, ersetzen oder abschalten, später) und nennen, wann ein Befund wiederkommt.
-- **Geführtes Aufräumen:** richtiggestellt sind „Wer verwendet das“ (nur echte Nutzung), die Zahlen über der Karte, Dauer, Gerätename und die Namen der weiteren Wege.
+- **Ausfälle:** „Später“ und „Ist so gewollt“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.
+- **Schritt für Schritt aufräumen:**
+  - Empfehlungen versprechen nur, was geht, auch im Schutzmodus „Beobachten“; „Auto-Pause“ hat ihren Knopf.
+  - „Wer verwendet das“ zählt nur echte Nutzung, und die Zahlen passen zueinander.
 
 ## 2.4.2 - 2026-12-01
 
