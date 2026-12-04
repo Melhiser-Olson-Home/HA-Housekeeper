@@ -34,18 +34,18 @@ class FcRoundMixin {
   }
 
   fcRoundCards() {
-    const queue = this.fcRoundQueue(), round = this.round, listBtn = `<button type="button" class="btn quiet" data-fc-look="1">${this.t("fcAsList")}</button>`;
+    const queue = this.fcRoundQueue(), round = this.round;
     if (queue === null) return `<section class="panel fcpanel"><div class="pad"><small>${this.t("loading")}</small></div></section>`;
     if (round.error) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>`;
     const prevBtn = this.fcPrevButton(4);
     const picked = round.rows.filter(r => round.picked.has(r.finding_key));
-    if (!queue.length) return this.fcRoundEnd(picked, prevBtn, listBtn);
+    if (!queue.length) return this.fcRoundEnd(picked, prevBtn);
     const safe = this.fcRoundSafe(queue);
-    if (safe.length >= 2 && !round.single && queue[0].group === "safe") return this.fcRoundCollect(safe, queue, prevBtn, listBtn);
-    return this.fcRoundOne(queue[0], queue, prevBtn, listBtn);
+    if (safe.length >= 2 && !round.single && queue[0].group === "safe") return this.fcRoundCollect(safe, queue, prevBtn);
+    return this.fcRoundOne(queue[0], queue, prevBtn);
   }
 
-  fcRoundOne(r, queue, prevBtn, listBtn) {
+  fcRoundOne(r, queue, prevBtn) {
     const finding = this.data.findings.find(f => f.key === r.finding_key), link = `${r.object_type}:${r.object_id}`, obj = this.findObject(link), kattr = `data-keys="${this.esc(JSON.stringify([r.finding_key]))}"`;
     const rec = this.fcRecRound(r);
     const first = r.kind === "merge"
@@ -59,11 +59,11 @@ class FcRoundMixin {
       ] },
     ]);
     const pill = `<span class="pill ${r.group === "safe" ? "ok" : "warn"}">${this.t(r.group === "safe" ? "fcRoundSafe" : "fcRoundLook")}</span>`;
-    return `<section class="panel fccard${this.fcAnim(`4:${r.finding_key}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length)}</small><div class="fctitle">${this.tile(r.object_type, "mute")}<div><h3>${obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(link)}">${this.esc(r.name)}</button>` : this.esc(r.name)}</h3><small class="fcid">${this.esc(r.object_id)}</small></div></div>${finding ? this.fcPlain(finding, link, null) : `<p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p>`}<p class="fcchips">${pill}</p><div class="fcinfo hasrec">${this.fcInfoRowHtml(this.fcRecRow(rec))}</div>${acts}${this.fcDetails(r.finding_key, `${finding ? `<p class="fcwhat">${this.esc(this.findingTitle(finding))}</p>` : ""}${this.fcInfoHtml(this.fcRoundRows(r, finding), link)}`)}<div class="fcmore">${prevBtn}<button type="button" class="btn" data-fc-skipcard="${this.esc(r.finding_key)}" ${kattr}>${this.t("fcSkipCard")}<ha-icon icon="mdi:arrow-right"></ha-icon></button>${listBtn}</div></div></section>`;
+    return `<section class="panel fccard${this.fcAnim(`4:${r.finding_key}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length)}</small><div class="fctitle">${this.tile(r.object_type, "mute")}<div><h3>${obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(link)}">${this.esc(r.name)}</button>` : this.esc(r.name)}</h3><small class="fcid">${this.esc(r.object_id)}</small></div></div>${finding ? this.fcPlain(finding, link, null) : `<p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p>`}<p class="fcchips">${pill}</p><div class="fcinfo hasrec">${this.fcInfoRowHtml(this.fcRecRow(rec))}</div>${acts}${this.fcDetails(r.finding_key, `${finding ? `<p class="fcwhat">${this.esc(this.findingTitle(finding))}</p>` : ""}${this.fcInfoHtml(this.fcRoundRows(r, finding), link)}`)}${this.fcFoot(prevBtn, this.fcSkipBtn(r.finding_key, kattr))}</div></section>`;
   }
 
   // The objects nothing uses, as one card: one click marks them all, "one by one" goes through them.
-  fcRoundCollect(safe, queue, prevBtn, listBtn) {
+  fcRoundCollect(safe, queue, prevBtn) {
     const keys = safe.map(r => r.finding_key), attr = `data-keys="${this.esc(JSON.stringify(keys))}"`, n = this.formatNumber(safe.length);
     const oldest = safe.map(r => this.data.findings.find(f => f.key === r.finding_key)?.first_detected_at).filter(Boolean).sort()[0];
     const info = [
@@ -76,17 +76,17 @@ class FcRoundMixin {
       { attr: `data-fc-rpick="${this.esc(keys[0])}" ${attr} data-name="${this.esc(this.t("fcLogSeveral", { n: safe.length }))}"`, label: this.t("fcRoundPickAll", { n }), icon: "mdi:playlist-plus", hint: this.t("fcRoundPickHint"), rec: true },
       { attr: "data-fc-rsingle", label: this.t("fcRoundSingle"), icon: "mdi:format-list-bulleted", hint: this.t("fcRoundSingleHint") },
     ] }]);
-    return `<section class="panel fccard${this.fcAnim("4:collect")}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length)}</small><div class="fctitle">${this.tile("entity", "ok")}<div><h3>${this.t("fcRoundCollectTitle", { n })}</h3><small class="fcid">${this.t("fcRoundCollectId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><span class="pill ok">${this.t("fcRoundSafe")}</span></p>${this.fcInfoHtml([...info, this.fcRecRow(this.fcRecSafe())], "")}${acts}<div class="fcmore">${prevBtn}<button type="button" class="btn" data-fc-skipcard="${this.esc(keys[0])}" ${attr}>${this.t("fcSkipCard")}<ha-icon icon="mdi:arrow-right"></ha-icon></button>${listBtn}</div></div></section>`;
+    return `<section class="panel fccard${this.fcAnim("4:collect")}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length)}</small><div class="fctitle">${this.tile("entity", "ok")}<div><h3>${this.t("fcRoundCollectTitle", { n })}</h3><small class="fcid">${this.t("fcRoundCollectId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><span class="pill ok">${this.t("fcRoundSafe")}</span></p>${this.fcInfoHtml([...info, this.fcRecRow(this.fcRecSafe())], "")}${acts}${this.fcFoot(prevBtn, this.fcSkipBtn(keys[0], attr))}</div></section>`;
   }
 
   // Everything is answered: the marked ones go into one plan.
-  fcRoundEnd(picked, prevBtn, listBtn) {
+  fcRoundEnd(picked, prevBtn) {
     const rest = this.stageCount(4) - picked.length, blocked = this.round.rows.filter(r => r.group === "blocked").length;
     const locked = this.fcRoundLocked();
     if (!picked.length) {
       const left = this.round.rows.filter(r => r.group !== "blocked").length;
       const text = left ? this.t("fcCardsLeft", { n: this.formatNumber(left) }) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
-      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad fcmore">${prevBtn}${left ? `<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>` : ""}${listBtn}</div></section>${locked}`;
+      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad">${this.fcFoot(prevBtn, left ? this.fcAgainBtn() : "")}</div></section>${locked}`;
     }
     const n = this.formatNumber(picked.length), planBusy = this.planBusy ? "disabled" : "";
     const info = [
@@ -96,7 +96,7 @@ class FcRoundMixin {
       { label: this.t("fcRoundUndoRow"), text: this.t("fcRoundUndoText") },
     ].map(x => ({ ...x, empty: !x.text, tone: x.tone || "", tab: "" }));
     const act = this.fcActBox([{ items: [{ attr: `data-fc-rplan ${planBusy}`, label: this.t("roundPlan", { n }), icon: "mdi:clipboard-list-outline", hint: this.t("fcRoundPlanHint"), primary: true }] }]);
-    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRoundEndEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t("fcRoundEndTitle", { n })}</h3><small class="fcid">${this.t("fcRoundEndId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><small>${rest > 0 ? this.t("fcRoundRest", { n: this.formatNumber(rest) }) : ""}</small></p>${this.fcInfoHtml(info, "")}${act}<div class="fcmore">${prevBtn}<button type="button" class="btn" data-fc-again>${this.t("fcCardsAgain")}</button>${listBtn}</div></div></section>${locked}`;
+    return `<section class="panel fccard"><div class="pad"><small class="fceyebrow">${this.t("fcRoundEndEyebrow")}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.t("fcRoundEndTitle", { n })}</h3><small class="fcid">${this.t("fcRoundEndId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><small>${rest > 0 ? this.t("fcRoundRest", { n: this.formatNumber(rest) }) : ""}</small></p>${this.fcInfoHtml(info, "")}${act}${this.fcFoot(prevBtn, this.fcAgainBtn())}</div></section>${locked}`;
   }
 
   // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage

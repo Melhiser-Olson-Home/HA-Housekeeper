@@ -82,9 +82,9 @@ class FcQueueMixin {
   fcQueueCard(n, prevBtn) {
     const q = this.fcQueued(n), t = (k, p) => this.t(k, p), taken = new Set(q.flatMap(e => e.keys)), rest = this.stageOpen(n).filter(f => !taken.has(f.key)).length;
     const rows = q.map(e => `<li><span class="fcqname"><strong>${this.esc(e.name)}</strong><small>${this.esc(e.label)}</small></span><button type="button" class="btn quiet" data-fc-undo="${this.esc(e.id)}">${t("fcQueueDrop")}</button></li>`).join("");
-    const again = rest ? `<button type="button" class="btn" data-fc-again>${t("fcCardsAgain")}</button>` : "";
+    const again = rest ? this.fcAgainBtn() : "";
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
-    return `<section class="panel fccard${this.fcAnim(`${n}:queue`)}"><div class="pad"><small class="fceyebrow">${t("fcStageOf", { n })}</small><h3>${t(q.length === 1 ? "fcQueueTitle1" : "fcQueueTitle", { n: this.formatNumber(q.length) })}</h3><p class="fcfacts">${t(rest ? "fcCardsLeft" : "fcCardsDone", { n: this.formatNumber(rest) })}</p><ul class="fcplanrows fcqueuerows">${rows}</ul><p class="fcfacts">${t("fcQueueHint")}</p>${error}<div class="fcplanbtns"><button type="button" class="btn primary" data-fc-queue-run="${n}"${this.planBusy ? " disabled" : ""}>${t("fcQueueRun")}</button>${again}</div><div class="fcmore fcnav"><span class="fcnavl">${prevBtn}</span></div></div></section>`;
+    return `<section class="panel fccard${this.fcAnim(`${n}:queue`)}"><div class="pad"><small class="fceyebrow">${t("fcStageOf", { n })}</small><h3>${t(q.length === 1 ? "fcQueueTitle1" : "fcQueueTitle", { n: this.formatNumber(q.length) })}</h3><p class="fcfacts">${t(rest ? "fcCardsLeft" : "fcCardsDone", { n: this.formatNumber(rest) })}</p><ul class="fcplanrows fcqueuerows">${rows}</ul><p class="fcfacts">${t("fcQueueHint")}</p>${error}<div class="fcplanbtns"><button type="button" class="btn primary" data-fc-queue-run="${n}"${this.planBusy ? " disabled" : ""}>${t("fcQueueRun")}</button></div>${this.fcFoot(prevBtn, again)}</div></section>`;
   }
 
   // The ways of the finding are asked for as soon as its card shows (they are the answers of the card, not behind a button).

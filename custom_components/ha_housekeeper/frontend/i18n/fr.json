@@ -6265,7 +6265,7 @@
 "fcTakeHint": "Compte comme hors ligne volontairement pendant un temps ; redemandé après 90 jours.",
 "fcNoThanks": "Refuser",
 "fcNoThanksHint": "La suggestion revient après 180 jours.",
-"fcTakeAll": "Définir les {n} comme notes d’objet",
+"fcTakeAll": "Reprendre les {n} propositions",
 "fcPrev": "Annuler le dernier",
 "fcPrevHint": "Annule la dernière décision ou le dernier report et réaffiche la carte.",
 "fcReset": "Réinitialiser",
@@ -7050,5 +7050,6 @@
 "excUnknownSub": "Une règle seulement pour « inconnu »",
 "effRuleUnknown": "seulement « inconnu » de ces objets",
 "fcRecUnknown": "L’appareil fournit d’autres valeurs. Certaines choses n’ont une valeur que par moments.",
-"fcUnknownHint": "Une règle masque seulement « inconnu » ; « non disponible » reste signalé."
+"fcUnknownHint": "Une règle masque seulement « inconnu » ; « non disponible » reste signalé.",
+"fcTakeAllText": "Pose la note d’objet sur toutes. Housekeeper demande d’abord."
 }

@@ -6448,7 +6448,7 @@
 "fcTakeHint": "Vale come offline di proposito per un po'; richiesto di nuovo dopo 90 giorni.",
 "fcNoThanks": "Rifiuta",
 "fcNoThanksHint": "Il suggerimento torna dopo 180 giorni.",
-"fcTakeAll": "Imposta tutti i {n} come note sull'oggetto",
+"fcTakeAll": "Accetta tutte le {n} proposte",
 "fcPrev": "Annulla l'ultimo",
 "fcPrevHint": "Annulla l'ultima decisione o salto e mostra di nuovo la card.",
 "fcReset": "Reimposta",
@@ -7050,5 +7050,6 @@
 "excUnknownSub": "Una regola solo per «sconosciuto»",
 "effRuleUnknown": "solo «sconosciuto» di questi oggetti",
 "fcRecUnknown": "Il dispositivo fornisce altri valori. Alcune cose hanno un valore solo a tratti.",
-"fcUnknownHint": "Una regola nasconde solo «sconosciuto»; «non disponibile» continua a essere segnalato."
+"fcUnknownHint": "Una regola nasconde solo «sconosciuto»; «non disponibile» continua a essere segnalato.",
+"fcTakeAllText": "Imposta la nota sull'oggetto su tutte. Housekeeper chiede prima."
 }

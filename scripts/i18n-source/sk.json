@@ -6134,7 +6134,7 @@
 "fcTakeHint": "5faa98b0",
 "fcNoThanks": "a2d285b3",
 "fcNoThanksHint": "ecbc1058",
-"fcTakeAll": "6693eaa3",
+"fcTakeAll": "86f79578",
 "fcPrev": "6f1b76f5",
 "fcPrevHint": "645cca0d",
 "fcReset": "daee7606",
@@ -7057,7 +7057,8 @@
 "excUnknownSub": "05752bf4",
 "effRuleUnknown": "77ced7b8",
 "fcRecUnknown": "3d1551d3",
-"fcUnknownHint": "939e5f8d"
+"fcUnknownHint": "939e5f8d",
+"fcTakeAllText": "face8afc"
 },
 "setup": {
 "title": "644c2647",

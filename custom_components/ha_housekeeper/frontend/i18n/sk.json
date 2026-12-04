@@ -6745,7 +6745,7 @@
 "fcTakeHint": "Chvíľu sa počíta ako zámerne offline; po 90 dňoch sa znova opýta.",
 "fcNoThanks": "Odmietnuť",
 "fcNoThanksHint": "Návrh sa vráti po 180 dňoch.",
-"fcTakeAll": "Nastaviť všetky ako poznámky k objektom ({n})",
+"fcTakeAll": "Prevziať všetky návrhy ({n})",
 "fcPrev": "Vrátiť posledné",
 "fcPrevHint": "Vezme späť posledné rozhodnutie alebo preskočenie a zobrazí kartu ešte raz.",
 "fcReset": "Obnoviť",
@@ -7680,5 +7680,6 @@
 "excUnknownSub": "Pravidlo iba pre „neznáme“",
 "effRuleUnknown": "iba „neznáme“ týchto objektov",
 "fcRecUnknown": "Zariadenie dodáva iné hodnoty. Niečo má hodnotu iba občas.",
-"fcUnknownHint": "Pravidlo skryje iba „neznáme“; „nedostupné“ sa hlási ďalej."
+"fcUnknownHint": "Pravidlo skryje iba „neznáme“; „nedostupné“ sa hlási ďalej.",
+"fcTakeAllText": "Nastaví poznámku k objektu pri všetkých. Housekeeper sa najprv spýta."
 }

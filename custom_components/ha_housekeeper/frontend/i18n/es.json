@@ -6265,7 +6265,7 @@
 "fcTakeHint": "Cuenta como desconectado a propósito durante un tiempo; se vuelve a preguntar a los 90 días.",
 "fcNoThanks": "Rechazar",
 "fcNoThanksHint": "La sugerencia vuelve a los 180 días.",
-"fcTakeAll": "Establecer los {n} como notas de objeto",
+"fcTakeAll": "Aceptar las {n} propuestas",
 "fcPrev": "Deshacer el último",
 "fcPrevHint": "Retira la última decisión u omisión y muestra la tarjeta otra vez.",
 "fcReset": "Reiniciar",
@@ -7050,5 +7050,6 @@
 "excUnknownSub": "Una regla solo para «desconocido»",
 "effRuleUnknown": "solo «desconocido» de estos objetos",
 "fcRecUnknown": "El dispositivo entrega otros valores. Algunas cosas solo tienen valor a ratos.",
-"fcUnknownHint": "Una regla oculta solo «desconocido»; «no disponible» se sigue notificando."
+"fcUnknownHint": "Una regla oculta solo «desconocido»; «no disponible» se sigue notificando.",
+"fcTakeAllText": "Pone la nota de objeto en todas. Housekeeper pregunta antes."
 }

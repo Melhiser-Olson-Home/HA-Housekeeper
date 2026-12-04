@@ -6265,7 +6265,7 @@
 "fcTakeHint": "在一段时间内视为有意离线；90 天后再次询问。",
 "fcNoThanks": "拒绝",
 "fcNoThanksHint": "该建议会在 180 天后再次出现。",
-"fcTakeAll": "将全部 {n} 个设为对象备注",
+"fcTakeAll": "采纳全部 {n} 条建议",
 "fcPrev": "撤销上一步",
 "fcPrevHint": "撤回上一个决定或跳过，并再次显示该卡片。",
 "fcReset": "重置",
@@ -7050,5 +7050,6 @@
 "excUnknownSub": "仅针对“未知”的规则",
 "effRuleUnknown": "仅这些对象的“未知”",
 "fcRecUnknown": "设备仍在提供其他值。有些内容只在某些时候有值。",
-"fcUnknownHint": "规则只隐藏“未知”；“不可用”仍会报告。"
+"fcUnknownHint": "规则只隐藏“未知”；“不可用”仍会报告。",
+"fcTakeAllText": "为全部设置对象备注。Housekeeper 会先询问。"
 }
