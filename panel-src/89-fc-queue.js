@@ -142,6 +142,11 @@ class FcQueueMixin {
       if (big.includes(change)) taken = changes;
     }
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
+    // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
+    const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
+    const asTile = e => (e?.id === "mark" ? { ...e, tiled: true, html: this.fcNoteTile(key, noteAttrs, chosen === "mark", e === recEntry) } : e);
+    const recShown = asTile(recEntry);
+    big = big.map(asTile);
     // "Wait" has no button: while "Later" is recommended, its reason says it.
     if (check && rec?.act === "later" && ways.list.some(w => w.way === "wait")) rec = { ...rec, body: `${rec.body} ${t("fixWayHint_wait")}` };
     const form = this.fcOptBlock(f, keys, key, obj);
@@ -154,17 +159,15 @@ class FcQueueMixin {
       return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button type="button"[^>]*/, m => `${m} aria-describedby="${ids}"`);
     };
     const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
-    const place = e => { if (!placed && e.id === (ruleOpen ? "unknown" : chosen)) { placed = true; return describe(e.html) + form; } return describe(e.html); };
+    const place = e => { if (!placed && e.id === (ruleOpen ? "unknown" : chosen)) { placed = true; return e.tiled ? e.html : describe(e.html) + form; } return describe(e.html); };
     // The recommended answer is one tile: its mark on top, its button as the title and the reason as its sentence.
     const tile = e => {
-      if (!rec || e === self) return e.html;
-      // The object note says what it does; a second reason beside it only repeated it.
-      if (e.id === "mark") return e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt">`);
+      if (!rec || e === self || e.tiled) return e.html;
       const html = e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt"><span class="fcrecwhy">${this.esc(rec.body)}</span>`);
       return html;
     };
     const why = rec && !recEntry ? `<p class="fcrecwhy"><strong>${this.esc(rec.head)}</strong> ${this.esc(rec.body)}</p>` : "";
-    const recBox = rec || recEntry ? `<div class="fcrecbox fcanswers${recEntry ? "" : " bare"}">${recEntry ? place({ ...recEntry, html: tile(recEntry) }) : `<small class="fceyebrow">${t("fcRecTag")}</small>`}${why}</div>` : "";
+    const recBox = rec || recEntry ? `<div class="fcrecbox fcanswers${recEntry ? "" : " bare"}">${recShown ? place({ ...recShown, html: tile(recShown) }) : `<small class="fceyebrow">${t("fcRecTag")}</small>`}${why}</div>` : "";
     const second = big.length ? `<div class="fcother fcanswers">${big.map(place).join("")}</div>` : "";
     const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
     const open = !placed && others.some(e => e.id === chosen);

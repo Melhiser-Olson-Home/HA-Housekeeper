@@ -5960,7 +5960,7 @@
 "fcTitle": "Predpoveď",
 "fcHint": "Kedy batéria pravdepodobne dosiahne limit, najviac 90 dní podľa posledných piatich týždňov. Odhad, nie záruka.",
 "fcWindow": "O {from} až {to} dní",
-"fcTogether": "Vymeniť spoločne",
+"fcTogether": "Čo patrí k sebe, je na jednej karte.",
 "sysPending": "Veľkosti priečinkov, aplikácií a kariet sa načítavajú prvýkrát a čoskoro sa zobrazia. Procesor, pamäť a disk už zobrazujú aktuálne údaje.",
 "setTabView": "Zobrazenie",
 "setHintView": "Jednoduché alebo úplné",
@@ -6727,7 +6727,7 @@
 "fcKeepReason": "Potvrdené ako zámerné pri upratovaní",
 "fcOptSave": "Použiť a pokračovať",
 "fcIgnoreHint": "Housekeeper sa tu mýli. Zistenie zmizne.",
-"fcMarkHint": "Vyberieš druh, napr. „Sezónne“. Platí aj pre budúce výpadky.",
+"fcMarkHint": "Vyberieš druh. Platí aj pre budúce výpadky.",
 "fcLogHidden": "Falošný poplach",
 "fcSumHidden": "Ako falošný poplach: {n}",
 "fcLaterOneReason": "Odložené pri upratovaní",
@@ -7401,8 +7401,8 @@
 "fcNotShown1": "{n} ďalšie zistenie tejto etapy nie je v obchôdzke. Nájdeš ho cez „Zobraziť ako zoznam“.",
 "fcEdit": "Zmeniť lehotu alebo dôvod",
 "fcEditHead": "Zmeniť lehotu alebo dôvod: {what}",
-"fcMarkMore": "Viac …",
-"fcMarkQuickNote": "Jedno kliknutie nastaví poznámku k objektu s kontrolou o rok. Zároveň zablokuje upratovanie tohto objektu a môžeš ju kedykoľvek odstrániť.",
+"fcMarkMore": "Ďalšie nastavenia …",
+"fcMarkQuickNote": "O rok sa znova preverí. Dovtedy objekt neodstráni ani upratovanie. Dá sa kedykoľvek vrátiť.",
 "fcWelTitle": {
 "one": "{n} otvorené zistenie",
 "few": "{n} otvorené zistenia",
@@ -7415,19 +7415,12 @@
 "fcWelCalm": "môžu počkať",
 "fcWelCalmHint": "Zvyšky a zistenia s malým dopadom, aj vo vypnutých automatizáciách.",
 "fcWelFollow": {
-"one": "{n} ďalšie je následok a visí na niektorej z príčin.",
-"few": "{n} ďalšie sú následky a visia na niektorej z príčin.",
-"many": "{n} ďalšieho je následok a visí na niektorej z príčin.",
-"other": "{n} ďalších sú následky a visia na niektorej z príčin."
+"one": "{n} následný nález závisí od príčiny a rozhodne sa s ňou.",
+"few": "{n} následné nálezy závisia od príčiny a rozhodnú sa s ňou.",
+"many": "{n} následného nálezu závisí od príčiny a rozhodne sa s ňou.",
+"other": "{n} následných nálezov závisí od príčiny a rozhodne sa s ňou."
 },
-"fcWelFollow1": "1 ďalšie je následok a visí na príčine.",
-"fcWelSuggest": {
-"one": "K tomu je {n} návrh na poznámku k objektu.",
-"few": "K tomu sú {n} návrhy na poznámky k objektom.",
-"many": "K tomu je {n} návrhu na poznámky k objektom.",
-"other": "K tomu je {n} návrhov na poznámky k objektom."
-},
-"fcWelSuggest1": "K tomu je 1 návrh na poznámku k objektu.",
+"fcWelFollow1": "1 následný nález závisí od príčiny a rozhodne sa s ňou.",
 "fcOnlyImportant": "Len to dôležité",
 "fcCards": {
 "one": "{n} karta",
@@ -7437,7 +7430,6 @@
 },
 "fcCards1": "1 karta",
 "fcAll": "Prejsť všetko",
-"fcAllHint": "V piatich etapách, prestávka kedykoľvek.",
 "fcShowStages": "Zobraziť etapy",
 "fcShortStep": "Dôležité · {n} z 2",
 "fcShortDone": "To dôležité je prejdené",
@@ -7681,5 +7673,21 @@
 "effRuleUnknown": "iba „neznáme“ týchto objektov",
 "fcRecUnknown": "Zariadenie dodáva iné hodnoty. Niečo má hodnotu iba občas.",
 "fcUnknownHint": "Pravidlo skryje iba „neznáme“; „nedostupné“ sa hlási ďalej.",
-"fcTakeAllText": "Nastaví poznámku k objektu pri všetkých. Housekeeper sa najprv spýta."
+"fcTakeAllText": "Nastaví poznámku k objektu pri všetkých. Housekeeper sa najprv spýta.",
+"fcWelAsk": "Ako chceš postupovať?",
+"fcForFindings1": "pre {n} zistenie.",
+"fcForFindings": {
+"one": "pre {n} zistenie.",
+"few": "pre {n} zistenia.",
+"many": "pre {n} zistenia.",
+"other": "pre {n} zistení."
+},
+"fcAllSuggest1": "Navyše {n} návrh poznámky.",
+"fcAllSuggest": {
+"one": "Navyše {n} návrh poznámky.",
+"few": "Navyše {n} návrhy poznámok.",
+"many": "Navyše {n} návrhu poznámok.",
+"other": "Navyše {n} návrhov poznámok."
+},
+"fcPauseAny": "Prestávka kedykoľvek."
 }

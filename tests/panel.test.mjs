@@ -9491,7 +9491,8 @@ test("the welcome of the cleanup counts in findings and offers only what matters
   const f = key => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, impact: "low", ignored: false });
   el.data = { ...DATA, findings: ["a", "b", "c", "d", "e"].map(f), causes: [], objects: [] };
   const welcome = el.fcWelcome();
-  assert.ok(welcome.includes("5 findings are open") && welcome.includes("data-fc-begin-short") && welcome.includes("1 more is a follow-up"));
+  assert.ok(welcome.includes("5 findings are open") && welcome.includes("data-fc-begin-short") && welcome.includes("1 follow-up hangs on a cause"));
+  assert.ok(welcome.includes("2 cards for 2 findings.") && welcome.includes("4 cards for 5 findings."), "both ways in both units");
   el.fc.state = { started_at: "2026-12-03T10:00:00+00:00", done: [1], stage: 1, short: true, log: [] };
   assert.equal(el.fcResumeStep(), 3, "only the two important stages");
   assert.equal(el.fcAfter(3), 6);
@@ -9512,6 +9513,7 @@ test("a card of the cleanup shows at most three large answers, of fixed kinds; e
   const [big, folded] = html.split("fcmoreways");
   const at = text => big.indexOf(text);
   assert.ok(at("data-fc-markopen") < at("fcchange") && at("fcchange") < at('data-fc-opt="snooze"'), "meant to be so, not needed any more, later");
+  assert.ok(big.includes('class="fcself fcnote fcselfrec"') && !big.includes("fcmarkrows"), "the note is a tile of its own, closed until asked");
   assert.ok(big.includes("Replace with another entity") && big.includes("disable_entity") && big.includes("Switch off") && folded.includes('data-fc-opt="keep"') && folded.includes('data-fc-opt="ignore"'));
   assert.ok(folded.includes("set_entity_state") && folded.includes("Hide from dashboards"), "hiding is marked for the plan like the rest");
   el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d", name: "Box" }, { object_type: "automation", object_id: "automation.a", name: "Alarm" }], edges: [{ source: "device:d", target: "entity:sensor.a", relation: "PROVIDES" }] };
