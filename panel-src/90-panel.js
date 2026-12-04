@@ -1293,7 +1293,8 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-view-radio]").forEach(el => el.addEventListener("change", ev => this.setPref("view", ev.target.value)));
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
     root.querySelector("[data-notify]")?.addEventListener("change", async ev => {
-      try { await this._hass.callWS({ type: "ha_housekeeper/notify_set", enabled: ev.target.checked }); this.data.meta.notify = ev.target.checked; }
+      const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)
+      try { await this._hass.callWS({ type: "ha_housekeeper/notify_set", enabled }); this.data.meta.notify = enabled; }
       catch (err) { this.failed(err); }
       this.render();
     });

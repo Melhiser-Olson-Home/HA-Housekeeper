@@ -9619,3 +9619,18 @@ test("a quiet outage stands in the view of its own, not under Open or in the men
   assert.ok(el.rowMenu(el.data.findings[0]).includes('data-exc-unknown="u"'), "the row menu offers the rule for unknown only");
   assert.equal(el.fcRecByFacts(el.data.findings[0], el.findingKey(el.data.findings[0])).act, "unknown");
 });
+
+test("the notification switch keeps its value although the browser clears ev.target during the call", async () => {
+  const { el, shadow } = panel("en");
+  const handlers = {}, sent = [], failed = [];
+  shadow.querySelector = selector => (selector === "[data-notify]" ? { addEventListener: (name, fn) => { handlers[name] = fn; } } : null);
+  el.data = { ...DATA, meta: { ...DATA.meta } };
+  el.render = () => {}; el.failed = err => failed.push(err);
+  const ev = { target: { checked: true } };
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); ev.target = null; } };
+  el.bind();
+  await handlers.change(ev);
+  assert.equal(failed.length, 0);
+  assert.equal(sent.at(-1).enabled, true);
+  assert.equal(el.data.meta.notify, true);
+});
