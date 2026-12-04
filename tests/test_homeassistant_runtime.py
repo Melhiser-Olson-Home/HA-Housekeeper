@@ -2326,6 +2326,48 @@ async def test_putting_the_rest_off_is_one_line_in_the_activity_with_one_undo(
     assert scanner.ignored.entry("k1")["kind"] == "keep"
 
 
+async def test_the_follow_ups_of_an_outage_are_decided_with_it(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """Putting the rest off takes the follow-ups of an outage along, and a card gives them its answer."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": key,
+            "object_id": f"sensor.{key}",
+            "topic": "down",
+            "impact": "low",
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+        for key in ("cause", "f0", "f1")
+    ]
+    snapshot["causes"] = [
+        {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+    ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    await call({"type": "ha_housekeeper/first_cleanup_set", "action": "begin"})
+    reply = await call({"type": "ha_housekeeper/first_cleanup_later", "days": 30})
+    assert reply["result"]["put_off_keys"] == ["cause", "f0", "f1"]
+    for key in ("f0", "f1"):
+        scanner.ignored.set_ignored(key, False, datetime.now(UTC))
+    payload = {"type": "ha_housekeeper/first_cleanup_follow", "keys": ["f0", "f1", "gone"]}
+    assert (await call({**payload, "kind": "snooze"}))["success"] is False, "later needs days"
+    reply = await call({**payload, "kind": "keep", "reason": "so"})
+    assert reply["result"]["decided_keys"] == ["f0", "f1"]
+    assert (
+        scanner.ignored.entry("f1")["kind"] == "keep" and not scanner.ignored.entry("f1")["until"]
+    )
+    reply = await call({"type": "ha_housekeeper/first_cleanup_set", "action": "released"})
+    assert reply["result"]["state"]["released_seen"] is True
+
+
 async def test_a_decision_that_needs_a_time_is_refused_without_one_for_the_panel_and_the_service(
     hass: HomeAssistant, hass_ws_client
 ) -> None:

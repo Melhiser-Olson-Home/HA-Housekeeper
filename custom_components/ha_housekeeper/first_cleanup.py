@@ -135,6 +135,8 @@ def _clean(value: Any) -> dict[str, Any]:
         "dismissed": value.get("dismissed") is True,
         # Only the important stages (1 and 3) are gone through.
         "short": value.get("short") is True,
+        # The offer to treat released follow-ups like their outage was answered.
+        "released_seen": value.get("released_seen") is True,
         "log": _trim([e for item in log if (e := clean_entry(item))])
         if isinstance(log, list)
         else [],
@@ -221,6 +223,12 @@ class FirstCleanupStore:
             e for e in self._state["log"] if not (e["stage"] == stage and e["action"] == "skip")
         ]
         self._save()
+
+    def released_seen(self) -> None:
+        """The offer about follow-ups of outages decided earlier was answered; it does not come again."""
+        if self.started:
+            self._state["released_seen"] = True
+            self._save()
 
     def dismiss(self) -> None:
         """ "Not now": the offer goes, the button stays."""

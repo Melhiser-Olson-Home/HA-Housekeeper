@@ -6689,7 +6689,6 @@
 "fcLogSkip": "Preskočené",
 "fcLogLaterAll": "Pokojné nálezy na „Neskôr“: {n}",
 "fcLogSeveral": "Návrhy: {n}",
-"fcFollowMore": "… a ďalšie: {n}",
 "fcSumSuggest": "Návrhy: {n}",
 "fcSumDeclined": "Odmietnuté: {n}",
 "fcPendingPlan": "Nálezy sú označené ({n}) a zatiaľ neexistuje plán. Dosiaľ sa nič neodstránilo.",
@@ -6741,13 +6740,6 @@
 "fcAsList": "Zobraziť ako zoznam",
 "fcToCards": "Späť na karty",
 "fcSince": "nájdené {age}",
-"fcFollows": {
-"one": "Visí na ňom ďalší 1 nález",
-"few": "Visia na ňom ďalšie {n} nálezy",
-"many": "Visí na ňom ďalších {n} nálezov",
-"other": "Visí na ňom ďalších {n} nálezov"
-},
-"fcFollows1": "Visí na ňom ďalší 1 nález",
 "fcCardsDone": "Všetky karty tohto stupňa sú prezreté.",
 "fcCardsLeft": "Všetky karty sú prezreté, preskočené ({n}) zostávajú otvorené.",
 "fcCardsAgain": "Zobraziť preskočené znova",
@@ -6781,7 +6773,7 @@
 "fcBack": "Späť",
 "fcExit": "Pozastaviť, pokračovať neskôr",
 "fcLeft": "Otvorené: {n}",
-"fcLeftObj": "Objekty: {o} · nálezy: {n}",
+"fcLeftObj": "karty: {o} (nálezy: {n})",
 "fcToRound": "Späť na kolo",
 "fcLeftNow": "Otvorené v tomto stupni: {n}",
 "fcStageClear": "Stupeň hotový",
@@ -6790,7 +6782,6 @@
 "fcSkipTitle": "Opustiť stupeň?",
 "fcSkipAsk": "V tomto stupni je stále otvorených: {n}. Pokračovať aj tak?",
 "fcSkipYes": "Pokračovať",
-"fcCounter": "{start} na začiatku · {now} teraz otvorených · {d} rozhodnutých",
 "fcLaterGo": "Odložiť všetky ({n}) na „Neskôr“",
 "fcLookOff": "Späť na otázku",
 "fcKpiDecided": "Rozhodnuté",
@@ -7569,5 +7560,57 @@
 "few": "Používajú to {n} objekty, malo by teda bežať. Tri veci na preverenie.",
 "many": "Používa to {n} objektu, malo by teda bežať. Tri veci na preverenie.",
 "other": "Používa to {n} objektov, malo by teda bežať. Tri veci na preverenie."
-}
+},
+"fcCardsOpen1": {
+"one": "{n} karta otvorená",
+"few": "{n} karty otvorené",
+"many": "{n} karty otvorenej",
+"other": "{n} kariet otvorených"
+},
+"fcCardsOpen": {
+"one": "{n} karta otvorená",
+"few": "{n} karty otvorené",
+"many": "{n} karty otvorenej",
+"other": "{n} kariet otvorených"
+},
+"fcCardsAnswered": "vybavené: {n}",
+"fcCardsNew": "nové od začiatku: {n}",
+"fcImportantDone": "Všetko dôležité je vybavené",
+"fcAllDone": "Všetko vybavené",
+"fcCardsTotal1": "{n} karta",
+"fcCardsTotal": {
+"one": "{n} karta",
+"few": "{n} karty",
+"many": "{n} karty",
+"other": "{n} kariet"
+},
+"fcLeftObj1": "karta: {o} (nálezy: {n})",
+"fcFollowsHead1": "Závisí od toho {n} následný nález",
+"fcFollowsHead": {
+"one": "Závisí od toho {n} následný nález",
+"few": "Závisia od toho {n} následné nálezy",
+"many": "Závisí od toho {n} následného nálezu",
+"other": "Závisí od toho {n} následných nálezov"
+},
+"fcFollowsCover": "„Neskôr“ a „Zámerné“ platia aj pre ne",
+"fcLogFollows1": "{n} následok",
+"fcLogFollows": {
+"one": "{n} následok",
+"few": "{n} následky",
+"many": "{n} následku",
+"other": "{n} následkov"
+},
+"fcReleasedEyebrow": "Jednorazovo, k už rozhodnutému",
+"fcReleasedHead1": "Je otvorený {n} následok skôr rozhodnutého výpadku",
+"fcReleasedHead": {
+"one": "Je otvorený {n} následok skôr rozhodnutých výpadkov",
+"few": "Sú otvorené {n} následky skôr rozhodnutých výpadkov",
+"many": "Je otvorených {n} následku skôr rozhodnutých výpadkov",
+"other": "Je otvorených {n} následkov skôr rozhodnutých výpadkov"
+},
+"fcReleasedText": "Ich výpadok je na „Neskôr“ alebo označený ako zámer, ony nie.",
+"fcReleasedLike": "Riešiť ako ich výpadok",
+"fcReleasedLikeHint": "Rovnaká odpoveď a lehota ako pri zariadení či integrácii. Dá sa vrátiť.",
+"fcReleasedCards": "Pozrieť jednotlivo",
+"fcReleasedCardsHint": "Zostanú ako karty upratovania."
 }

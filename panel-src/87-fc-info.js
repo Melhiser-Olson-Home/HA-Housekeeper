@@ -74,6 +74,9 @@ class FcInfoMixin {
     return own.length && own.every(f => f.rule_id === own[0].rule_id) ? own[0] : null;
   }
 
+  // An outage is said in a word; the exact finding of an entity is one click away.
+  fcShortSaid(f) { return OUTAGE_RULES.includes(f.rule_id) && TEXT.en[f.classification] ? this.t(f.classification) : this.findingTitle(f); }
+
   // What uses the object, and for a device also its entities: each user once, with the objects it uses.
   fcUsers(key) {
     const obj = this.findObject(key);
@@ -105,9 +108,7 @@ class FcInfoMixin {
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key, since = Date.parse(f.first_detected_at);
       const name = self && obj?.object_type === "device" ? this.t("fcGroupSelf") : o?.name || f.object_id;
-      // An outage is said in a word; the exact finding of an entity is one click away.
-      const said = OUTAGE_RULES.includes(f.rule_id) && TEXT.en[f.classification] ? this.t(f.classification) : this.findingTitle(f);
-      const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${said}`;
+      const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${this.fcShortSaid(f)}`;
       return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
     });
     const users = this.fcUsers(key).map(u => {

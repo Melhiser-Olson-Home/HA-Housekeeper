@@ -63,6 +63,7 @@ WRITES = [
     {"type": D + "first_cleanup_set", "action": "dismiss"},
     {"type": D + "first_cleanup_set", "action": "reset"},
     {"type": D + "first_cleanup_later", "days": 3},
+    {"type": D + "first_cleanup_follow", "kind": "snooze", "keys": ["nope"], "days": 3},
     {"type": D + "activity_undo", "entry_id": "nope"},
     {"type": D + "often_skip", "skip": True, "keys": ["nope"]},
     {"type": D + "decision_notice_dismiss"},

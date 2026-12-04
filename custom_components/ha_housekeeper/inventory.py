@@ -2616,41 +2616,54 @@ class InventoryScanner:
         self, keys: list[str], days: int, reason: str, by: str | None, source: str | None = None
     ) -> int:
         """Put several findings off together, with one recount at the end; how many were put off."""
+        return len(self.decide_many(keys, "snooze", days, reason, by, source))
+
+    def decide_many(
+        self,
+        keys: list[str],
+        kind: str,
+        days: int | None,
+        reason: str,
+        by: str | None,
+        source: str | None = None,
+    ) -> list[str]:
+        """The same decision ("snooze" or "keep") for several findings, with one recount at the end.
+
+        Returns the keys decided; a finding that is gone, or a critical one without a time, is left.
+        """
         now = datetime.now(UTC)
+        until = now + timedelta(days=days) if days else None
         found = {f["key"]: f for f in (self._snapshot or {}).get("findings", [])}
         registry = er.async_get(self.hass)
         put_off: list[tuple[str, dict[str, Any], dict[str, Any] | None]] = []
-        done = 0
         for key in keys:
             finding = found.get(key)
             previous = self.ignored.entry(key)
             if finding is None or not self.ignored.decide(
                 key,
-                "snooze",
+                kind,
                 now,
                 reason=reason,
-                until=now + timedelta(days=days),
+                until=until,
                 by=by,
                 impact=finding.get("impact_steady") or finding.get("impact"),
                 followers=self._followers_of(key),
+                critical=self.finding_is_critical(key),
             ):
                 continue
             self._mark_ignored(finding, registry)
             put_off.append((key, finding, previous))
-            done += 1
         if len(put_off) == 1:
             key, finding, previous = put_off[0]
-            self._record_decision(
-                key, True, "snooze", reason, days, now, by, source, finding, previous
-            )
+            self._record_decision(key, True, kind, reason, days, now, by, source, finding, previous)
         elif put_off:
             # One line for the whole action, so a bulk does not push the rest of the history out.
             self.activity.record(
                 "decision",
-                "snooze",
+                kind,
                 now,
                 reason=reason or None,
-                until=(now + timedelta(days=days)).isoformat(),
+                until=until.isoformat() if until else None,
                 by=by,
                 source=source,
                 count=len(put_off),
@@ -2664,9 +2677,9 @@ class InventoryScanner:
                     ],
                 },
             )
-        if done:
+        if put_off:
             self._after_decisions()
-        return done
+        return [key for key, _, _ in put_off]
 
     def restore_decisions(self, items: list[dict[str, Any]], by: str | None = None) -> int:
         """Take back the decisions of a bulk action that are still as it left them; how many were."""

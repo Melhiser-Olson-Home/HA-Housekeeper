@@ -8605,6 +8605,33 @@ test("a card of several findings names each one and what uses the device, and a 
   assert.equal(el.fcRecCard(el.data.findings[1], "device:d").act, "mark", "nothing uses it: the object note");
 });
 
+test("an answer on an outage covers its follow-ups, the counter counts cards, and released follow-ups are offered once", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const calls = [];
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/first_cleanup_follow") ? { decided_keys: msg.keys } : msg.type.endsWith("/first_cleanup_set") ? el.fc : {}; } };
+  el.render = () => {}; el.reloadAfterDecision = async () => {};
+  const f = (key, rule, object_id) => ({ key, rule_id: rule, object_id, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: "2026-10-01T00:00:00+00:00" });
+  const objects = [{ object_type: "device", object_id: "d", name: "Gateway" }, { object_type: "entity", object_id: "sensor.a", name: "Flow", device_id: "d" }];
+  el.data = { ...DATA, objects, causes: [{ finding_key: "d", follower_keys: ["a"], total_followers: 1 }], findings: [f("d", "device.down", "d"), f("a", "entity.state_unavailable", "sensor.a")] };
+  el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", short: true, stage: 3, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: [], 3: ["d"], 4: [], 5: [] } };
+  el.fcWiz = { step: 3, on: true };
+  const card = el.fcCards(3);
+  assert.ok(card.includes("1 follow-up hangs on it") && card.includes("Flow") && card.includes("for all 2 findings"));
+  await el.fcDecide(["d"], "snooze");
+  assert.ok(calls.some(c => c.type.endsWith("/first_cleanup_follow") && c.keys.join() === "a" && c.days === 90));
+  const entry = el.fcLogGet()[0];
+  assert.ok(entry.n === 1 && entry.keys.join() === "d,a" && el.data.findings.every(x => x.ignored));
+  assert.ok(el.fcCounterHtml().html.includes("All that matters is done") && el.fcCounterHtml().pct === 100);
+  Object.assign(el.data.findings[1], { ignored: false, ignore_info: null });
+  el._rev++;
+  el.data = { ...el.data, causes: [] };
+  el.fc.stages[3] = ["a"];
+  assert.ok(el.fcReleasedPanel(3).includes("1 follow-up of an outage decided earlier"));
+  assert.ok(el.fcCounterHtml().html.includes("1 card open"));
+  await el.fcReleasedRun(true, 3);
+  assert.ok(el.data.findings[1].ignored && el.fcLogGet()[1].n === 0 && el.fcDecided() === 1 && calls.some(c => c.action === "released"));
+});
+
 test("an offline device lists what to look at and a look now, and no way of Fix", async () => {
   const { el } = panel("en");
   const calls = [];

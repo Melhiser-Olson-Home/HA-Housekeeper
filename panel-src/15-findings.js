@@ -575,12 +575,13 @@ class FindingsMixin {
     if (d.kind === "snooze" && !Number(d.days)) d.days = 30;
     if (d.kind === "keep" && d.critical && !Number(d.days)) d.days = this.keepDays(true);
     const keys = d.keys || [d.key], decided = [];
+    const follows = d.fc && !d.edit ? this.fcFollowerKeys(keys, d.kind).map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean) : [];
     // What was decided goes into the history of the cleanup, also when a later one of the same action failed.
     const record = () => {
       if (!d.fc || d.edit || !decided.length) return;
       try {
-        const first = decided[0], owner = decided.length > 1 ? this.ownerKey(first) : this.findingKey(first);
-        this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key: first.key, keys: decided.map(x => x.key), n: decided.length, action: d.kind === "keep" ? "keep" : d.kind === "snooze" ? "later" : "hidden", name: this.findObject(owner)?.name || first.object_id }));
+        const own = decided.filter(x => keys.includes(x.key)), first = own[0] || decided[0], owner = own.length > 1 ? this.ownerKey(first) : this.findingKey(first);
+        this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key: first.key, keys: decided.map(x => x.key), n: own.length || 1, action: d.kind === "keep" ? "keep" : d.kind === "snooze" ? "later" : "hidden", name: this.findObject(owner)?.name || first.object_id }));
       } catch (err) { this.noteError?.("action", err); }  // the history is a convenience; the decision stands
       if (decided.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
@@ -599,6 +600,7 @@ class FindingsMixin {
           this._rev++;
         }
       }
+      if (follows.length) await this.fcFollow(follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
       record();
       this.decide = null;
       this.render();

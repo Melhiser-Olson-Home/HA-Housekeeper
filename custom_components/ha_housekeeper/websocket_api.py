@@ -543,7 +543,17 @@ def websocket_first_cleanup(
     {
         vol.Required("type"): f"{DOMAIN}/first_cleanup_set",
         vol.Required("action"): vol.In(
-            ("begin", "short", "dismiss", "reset", "stage", "log_add", "log_remove", "log_unskip")
+            (
+                "begin",
+                "short",
+                "dismiss",
+                "reset",
+                "stage",
+                "log_add",
+                "log_remove",
+                "log_unskip",
+                "released",
+            )
         ),
         vol.Optional("stage"): vol.In(STAGES),
         vol.Optional("done"): bool,
@@ -569,6 +579,8 @@ def websocket_first_cleanup_set(
         store.set_short(msg["short"])
     elif msg["action"] == "dismiss":
         store.dismiss()
+    elif msg["action"] == "released":
+        store.released_seen()
     elif msg["action"] == "reset":
         store.reset()
     elif msg["action"] == "log_add":
@@ -612,8 +624,15 @@ def websocket_first_cleanup_later(
     if not scanner.first_cleanup.started:
         connection.send_error(msg["id"], "not_running", "The cleanup has not begun")
         return
-    stages = stage_keys(scanner.snapshot or {})
-    keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]][:BULK_LIMIT]
+    snapshot = scanner.snapshot or {}
+    stages = stage_keys(snapshot)
+    keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]]
+    # An outage put off takes its follow-ups along, else they would come up on their own.
+    chosen = set(keys)
+    for cause in snapshot.get("causes", []):
+        if cause.get("finding_key") in chosen:
+            keys += [k for k in cause.get("follower_keys", []) if k not in chosen]
+    keys = keys[:BULK_LIMIT]
     done = scanner.snooze_many(
         keys,
         msg["days"],
@@ -624,6 +643,48 @@ def websocket_first_cleanup_later(
     connection.send_result(
         msg["id"], {"put_off": done, "put_off_keys": keys, **_first_cleanup_reply(scanner)}
     )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/first_cleanup_follow",
+        vol.Required("kind"): vol.In(("snooze", "keep")),
+        vol.Required("keys"): vol.All([str], vol.Length(min=1, max=BULK_LIMIT)),
+        vol.Optional("days"): vol.All(int, vol.Range(min=1, max=3650)),
+        vol.Optional("reason", default=""): vol.All(str, vol.Length(max=IGNORE_REASON_LIMIT)),
+    }
+)
+@callback
+@with_scanner
+def websocket_first_cleanup_follow(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Give the follow-ups of an outage the decision of the outage, with one recount.
+
+    Housekeeper's own list only.
+    """
+    if not scanner.first_cleanup.started:
+        connection.send_error(msg["id"], "not_running", "The cleanup has not begun")
+        return
+    if msg["kind"] == "snooze" and "days" not in msg:
+        connection.send_error(msg["id"], "days_required", "Putting a finding off needs days")
+        return
+    if msg["kind"] == "keep" and not msg["reason"].strip():
+        connection.send_error(msg["id"], "reason_required", "Keeping a finding needs a reason")
+        return
+    done = scanner.decide_many(
+        msg["keys"],
+        msg["kind"],
+        msg.get("days"),
+        msg["reason"],
+        connection.user.id if connection.user else None,
+        "cleanup",
+    )
+    connection.send_result(msg["id"], {"decided_keys": done, **_first_cleanup_reply(scanner)})
 
 
 @websocket_api.require_admin
@@ -1903,6 +1964,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_work_set)
     websocket_api.async_register_command(hass, websocket_first_cleanup)
     websocket_api.async_register_command(hass, websocket_first_cleanup_set)
+    websocket_api.async_register_command(hass, websocket_first_cleanup_follow)
     websocket_api.async_register_command(hass, websocket_first_cleanup_later)
     websocket_api.async_register_command(hass, websocket_activity)
     websocket_api.async_register_command(hass, websocket_activity_undo)

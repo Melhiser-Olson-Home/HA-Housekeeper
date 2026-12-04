@@ -93,12 +93,13 @@ class FcQueueMixin {
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt }) {
     const t = k => this.t(k);
     const fixable = Boolean(obj && this.fcFixable(f, key)), check = Boolean(obj && !fixable && OUTAGE_RULES.includes(f.rule_id));
-    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, { days: this.formatNumber(this.fc?.later_days || 90), n: this.formatNumber(keys.length) }), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false) });
+    const covered = keys.length + this.fcFollowerKeys(keys, "snooze").length;
+    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, { days: this.formatNumber(this.fc?.later_days || 90), n: this.formatNumber(covered) }), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false) });
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const status = [
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("markSet"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
-      row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, many ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
+      row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, "fcIgnoreHint", false),
     ].filter(Boolean);
