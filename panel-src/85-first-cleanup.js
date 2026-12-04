@@ -542,7 +542,8 @@ class FirstCleanupMixin {
     const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key), days = this.fc?.later_days || 90;
     const ownerType = this.findObject(key)?.object_type || this.findingType(f);
     this.ensureAutoPause();
-    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : null;
+    const group = many && !main ? this.fcSilent(unit, key, obj) : null;
+    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : !main ? this.fcRecMany(unit, key, obj) : null;
     // What is open on the card is what is marked: one tile at a time, none at first. A tile that is open closes again when clicked.
     if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
     if (this.fcMarkCtx && (this.markForm?.key !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if (this.markForm?.key === key) this.markForm = null; }
@@ -550,8 +551,8 @@ class FirstCleanupMixin {
     const opt = k => `data-fc-opt="${k}" ${kattr}`;
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
-    const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt });
-    const chips = `<span class="fcimpact">${this.impactChip(unit[0].impact)}</span>`;
+    const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt, group });
+    const chips = `<span class="fcimpact">${this.impactChip(unit[0].impact, true)}</span>`;
     const title = obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(key)}">${this.esc(obj.name)}</button>` : this.esc(f.object_id);
     return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div><h3>${title}</h3><small class="fcid" title="${this.esc(obj?.object_id || f.object_id)}">${this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? this.fcGroupBlock(unit, key, obj, main) : this.fcPlain(f, key, obj)}${this.fcFollowList(keys)}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}${this.fcFoot(`${prevBtn}${this.fcQueuedPill(n)}`, this.fcSkipBtn(f.key, kattr))}</div></section>`;
   }
@@ -697,9 +698,9 @@ class FirstCleanupMixin {
   }
 
   // "It is meant to be like this" as a large answer: it unfolds in its own tile, like the others.
-  fcNoteTile(key, attrs, open, rec) {
+  fcNoteTile(key, attrs, open, rec, hint = "") {
     const m = this.markForm, body = open && m ? `<div class="fcselfbody">${this.fcMarkBody(m)}</div>` : "";
-    return `<details class="fcself fcnote${rec ? " fcselfrec" : ""}"${body ? " open" : ""}><summary data-fc-markopen="${this.esc(key)}" ${attrs}><span class="fcii fcii-blue"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon></span><span>${rec ? `<em class="fctag">${this.t("fcRecTag")}</em>` : ""}<b>${this.t("fcNoteTitle")}</b><small>${this.t("fcMarkHint")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary>${body}</details>`;
+    return `<details class="fcself fcnote${rec ? " fcselfrec" : ""}"${body ? " open" : ""}><summary data-fc-markopen="${this.esc(key)}" ${attrs}><span class="fcii fcii-blue"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon></span><span>${rec ? `<em class="fctag">${this.t("fcRecTag")}</em>` : ""}<b>${this.t("fcNoteTitle")}</b><small>${this.esc(hint || this.t("fcMarkHint"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary>${body}</details>`;
   }
 
   fcCanMark(obj) { return Boolean(obj && MARK_TYPES.includes(obj.object_type) && !obj.mark); }

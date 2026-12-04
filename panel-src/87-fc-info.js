@@ -28,6 +28,25 @@ Object.assign(TEXT.en, {
   plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
 });
 
+Object.assign(TEXT.de, {
+  fcSilentOff: "{n} Entitäten dieses Geräts sind nicht erreichbar{since}.", fcSilentNone: "{n} Entitäten dieses Geräts liefern keinen Wert{since}.", fcSilentMix: "{n} Entitäten dieses Geräts liefern nichts{since}.",
+  fcSilentCounts: "{off} nicht erreichbar · {none} ohne Wert", fcSilentDead: "Keine Entität dieses Geräts liefert einen Wert{since}.", fcSilentDeadMay: "Oft ist es ausgeschaltet, ohne Strom oder nicht im Netz.",
+  fcSilentSince: ", seit {span}", fcSilentRange: "{from} bis {to}",
+  fcSilentAlive1: "Das Gerät selbst meldet sich: {n} andere Entität liefert Werte. Manche Funktionen gibt es nur in bestimmten Zuständen, etwa wenn das Gerät eingeschaltet ist oder etwas läuft.",
+  fcSilentAlive: "Das Gerät selbst meldet sich: {n} andere Entitäten liefern Werte. Manche Funktionen gibt es nur in bestimmten Zuständen, etwa wenn das Gerät eingeschaltet ist oder etwas läuft.",
+  fcSilentHead: "Diese Entitäten ({n})", fcSilentOrder: "Längste Ausfälle zuerst",
+  fcManySame: "{n} Befunde derselben Art an diesem Objekt.", fcManyMixed: "{n} verschiedene Befunde an diesem Objekt.", fcManyMay: "Jeder steht unten einzeln. Deine Antwort gilt für alle.", fcManyHead: "Diese Befunde ({n})",
+});
+Object.assign(TEXT.en, {
+  fcSilentOff: "{n} entities of this device are not reachable{since}.", fcSilentNone: "{n} entities of this device deliver no value{since}.", fcSilentMix: "{n} entities of this device deliver nothing{since}.",
+  fcSilentCounts: "{off} not reachable · {none} without a value", fcSilentDead: "No entity of this device delivers a value{since}.", fcSilentDeadMay: "Often it is switched off, without power or off the network.",
+  fcSilentSince: ", for {span}", fcSilentRange: "{from} to {to}",
+  fcSilentAlive1: "The device itself answers: {n} other entity delivers values. Some functions exist only in certain states, for example while the device is on or something is running.",
+  fcSilentAlive: "The device itself answers: {n} other entities deliver values. Some functions exist only in certain states, for example while the device is on or something is running.",
+  fcSilentHead: "These entities ({n})", fcSilentOrder: "Longest outages first",
+  fcManySame: "{n} findings of one kind on this object.", fcManyMixed: "{n} different findings on this object.", fcManyMay: "Each is listed below. Your answer applies to all.", fcManyHead: "These findings ({n})",
+});
+
 class FcInfoMixin {
   // The first of the wanted tabs the object has, else its overview.
   fcTabFor(item, key, wanted) {
@@ -89,8 +108,8 @@ class FcInfoMixin {
   fcSection(label, side, body) { return `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`; }
 
   // Who uses the object (for a device also its entities), each by name; nothing found is said as that.
-  fcUsersSection(key, obj) {
-    const users = this.fcUsers(key).map(u => {
+  fcUsersSection(key, obj, targets = null) {
+    const users = this.fcUsers(key, targets).map(u => {
       const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
       const via = u.targets[0] === key ? (obj?.object_type === "device" ? this.t("fcUsersDevice") : "") : first ? `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}` : "";
       return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
@@ -107,12 +126,13 @@ class FcInfoMixin {
   // An outage is said in a word; the exact finding of an entity is one click away.
   fcShortSaid(f) { return OUTAGE_RULES.includes(f.rule_id) && TEXT.en[f.classification] ? this.t(f.classification) : this.findingTitle(f); }
 
-  // What uses the object, and for a device also its entities: each user once, with the objects it uses.
-  fcUsers(key) {
+  // What uses the object, and for a device also its entities: each user once, with the objects it uses. ``targets``
+  // narrows it to some of them.
+  fcUsers(key, targets = null) {
     const obj = this.findObject(key);
     if (!obj) return [];
     const own = obj.object_type === "device" ? this.data.objects.filter(o => o.object_type === "entity" && o.device_id === obj.object_id).map(o => this.objectKey(o)) : [];
-    const mine = new Set([key, ...own]), users = new Map();
+    const mine = new Set(targets || [key, ...own]), users = new Map();
     for (const target of mine) for (const edge of this.edgesTo(target)) {
       if (mine.has(edge.source) || !USAGE_RELATIONS.includes(edge.relation) || !this.findObject(edge.source)) continue;
       (users.get(edge.source) || users.set(edge.source, new Set()).get(edge.source)).add(target);
@@ -130,8 +150,43 @@ class FcInfoMixin {
     return `<div class="fcitems">${rows.slice(0, FC_ROWS_SHOWN).join("")}<details class="fcitemsrest" data-fc-rows="${this.esc(id)}"${this.fcRowsOpen === id ? " open" : ""}><summary>${this.t("fcRowsMore", { n: this.formatNumber(rows.length - FC_ROWS_SHOWN) })}</summary>${rows.slice(FC_ROWS_SHOWN).join("")}</details></div>`;
   }
 
+  // A card of a device whose findings are all entities without a value, none on the device itself: what is silent, since
+  // when (youngest to oldest, in hours), and how many other entities of the device deliver. Else null.
+  fcSilent(unit, key, obj) {
+    if (obj?.object_type !== "device" || unit.length < 2 || !unit.every(f => ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findingKey(f) !== key)) return null;
+    const keys = unit.map(f => this.findingKey(f)), silent = new Set(keys);
+    const alive = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === obj.object_id && o.status === "active" && o.state !== "unknown" && !silent.has(this.objectKey(o))).length;
+    const hours = unit.map(f => Date.parse(f.first_detected_at)).filter(Boolean).map(t => Math.max(0, (Date.now() - t) / 3600000));
+    const none = unit.filter(f => f.rule_id === "entity.state_unknown").length;
+    return { alive, keys, none, off: unit.length - none, young: hours.length ? Math.min(...hours) : null, old: hours.length ? Math.max(...hours) : null };
+  }
+
+  // "seit 8 bis 27 Tagen": the unit is said once where both share it.
+  fcSpanRange(young, old) {
+    const from = this.spanText(young), to = this.spanText(old), [a, b] = [from.split(" "), to.split(" ")];
+    if (from === to) return to;
+    return this.t("fcSilentRange", { from: a.length === 2 && a[1] === b[1] ? a[0] : from, to });
+  }
+
+  fcSilentBlock(unit, key, obj, g) {
+    const since = g.young === null ? "" : this.t("fcSilentSince", { span: g.alive ? this.fcSpanRange(g.young, g.old) : this.spanText(g.young) });
+    const head = this.t(!g.alive ? "fcSilentDead" : !g.none ? "fcSilentOff" : !g.off ? "fcSilentNone" : "fcSilentMix", { n: this.formatNumber(unit.length), since });
+    const may = g.alive ? this.tCount("fcSilentAlive", g.alive) : this.t("fcSilentDeadMay");
+    const counts = g.off && g.none ? `<p class="fcfacts">${this.t("fcSilentCounts", { off: this.formatNumber(g.off), none: this.formatNumber(g.none) })}</p>` : "";
+    const at = f => Date.parse(f.first_detected_at) || Infinity;
+    const rows = [...unit].sort((a, b) => at(a) - at(b)).map(f => {
+      const k = this.findingKey(f), o = this.findObject(k), domain = f.object_id.split(".")[0], since = Date.parse(f.first_detected_at);
+      const kind = this._hass?.localize?.(`component.${domain}.title`) || this.t("entity");
+      return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || f.object_id, `${kind} · ${this.fcShortSaid(f)}`, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
+    });
+    // While the device still delivers, only the use of the silent entities matters.
+    return `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(may)}</p>${counts}${this.fcSection(this.t("fcSilentHead", { n: this.formatNumber(unit.length) }), this.t("fcSilentOrder"), this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj, g.alive ? g.keys : null)}`;
+  }
+
   // A card of several findings: what is the matter, each finding by name, and what uses the object.
   fcGroupBlock(unit, key, obj, main) {
+    const silent = main ? null : this.fcSilent(unit, key, obj);
+    if (silent) return this.fcSilentBlock(unit, key, obj, silent);
     const id = main ? this.fcPlainId(main) : "";
     const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
@@ -141,7 +196,10 @@ class FcInfoMixin {
       const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${this.fcShortSaid(f)}`;
       return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
     });
-    return `${plain}${this.fcSection(this.t("fcGroupHead", { n: this.formatNumber(unit.length) }), this.t("fcGroupNote"), this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj)}`;
+    // Without one finding to speak about, the card says how many there are and of how many kinds.
+    const n = this.formatNumber(unit.length), same = unit.every(f => f.rule_id === unit[0].rule_id);
+    const many = main ? "" : `<p class="fcwhat"><strong>${this.t(same ? "fcManySame" : "fcManyMixed", { n })}</strong></p><p class="fcmay">${this.t("fcManyMay")}</p>`;
+    return `${plain || many}${this.fcSection(this.t(main ? "fcGroupHead" : "fcManyHead", { n }), main ? this.t("fcGroupNote") : "", this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj)}`;
   }
 
   // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.

@@ -8605,6 +8605,27 @@ test("a card of several findings names each one and what uses the device, and a 
   assert.equal(el.fcRecCard(el.data.findings[1], "device:d").act, "mark", "nothing uses it: the object note");
 });
 
+test("a card of silent entities says what is the matter and since when, and recommends by what delivers and what is used", () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({}) };
+  el.render = () => {};
+  const f = (key, days) => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: new Date(Date.now() - days * 86400000).toISOString(), confidence: 0.9 });
+  const entity = (id, name, status = "unavailable") => ({ object_type: "entity", object_id: `sensor.${id}`, name, device_id: "d", status, state: status === "active" ? "on" : status });
+  const device = { object_type: "device", object_id: "d", name: "Washer" };
+  el.data = { ...DATA, objects: [device, entity("a", "Start"), entity("b", "Rest time"), entity("c", "Door", "active")], causes: [], edges: [], findings: [f("a", 8), f("b", 27)] };
+  el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 2 }, stages: { 1: [], 2: [], 3: ["a", "b"], 4: [], 5: [] } };
+  el.fcWiz = { step: 3, on: true };
+  let html = el.fcCards(3);
+  assert.ok(html.includes("2 entities of this device are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && html.indexOf("Rest time") < html.indexOf("Start"), "the problem first, the longest outage on top");
+  assert.ok(html.includes("High impact") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
+  assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "later");
+  el.data = { ...el.data, objects: el.data.objects.slice(0, 3) };
+  assert.ok(el.fcCards(3).includes("No entity of this device delivers a value, for 8 days."));
+  assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "mark", "wholly silent and unused: the note");
+  el.data = { ...el.data, objects: [...el.data.objects, { object_type: "automation", object_id: "automation.x", name: "Done" }], edges: [{ source: "automation:automation.x", target: "entity:sensor.b", relation: "TRIGGERS_ON" }] };
+  assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "check");
+});
+
 test("an answer on an outage covers its follow-ups, the counter counts cards, and released follow-ups are offered once", async () => {
   const { el } = panel("en", { clearTimeout: () => {} });
   const calls = [];

@@ -97,10 +97,10 @@ class FcQueueMixin {
 
   // What a card offers, as rows of icon, sentence and button: the one recommended answer in a box of its own, the others in one list.
   // The form of an answer that is open (reason and days, the object note) stands right under its row.
-  fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt }) {
+  fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt, group = null }) {
     const t = k => this.t(k);
     const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
-    const check = Boolean(obj && OUTAGE_RULES.includes(f.rule_id) && (!fixable || entity));
+    const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!fixable || entity)));
     const covered = keys.length + this.fcFollowerKeys(keys, "snooze").length;
     const later_days = this.fc?.later_days || 90, date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
@@ -123,7 +123,7 @@ class FcQueueMixin {
     // "Check it yourself" can be the recommended answer itself; it is not one of the rows.
     const selfRec = check && rec?.act === "check";
     const replace = entity ? ways.entries.find(e => e.replace)?.replace || "" : "";
-    const self = check ? { id: "check", rec: selfRec, html: this.fcCheckTile(ways.finding || f, ways.list, obj, selfRec ? rec : null, selfRec ? replace : "") } : null;
+    const self = check ? { id: "check", rec: selfRec, html: this.fcCheckTile(ways.finding || f, ways.list, obj, selfRec ? rec : null, selfRec ? replace : "", group) } : null;
     const recEntry = selfRec ? self : all.find(e => e.rec) || null;
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
@@ -144,11 +144,11 @@ class FcQueueMixin {
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
     const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
-    const asTile = e => (e?.id === "mark" ? { ...e, tiled: true, html: this.fcNoteTile(key, noteAttrs, chosen === "mark", e === recEntry) } : e);
+    const asTile = e => (e?.id === "mark" ? { ...e, tiled: true, html: this.fcNoteTile(key, noteAttrs, chosen === "mark", e === recEntry, group ? (e === recEntry ? rec.body : t("fcMarkHintDevice")) : "") } : e);
     const recShown = asTile(recEntry);
     big = big.map(asTile);
     // "Wait" has no button: while "Later" is recommended, its reason says it.
-    if (check && rec?.act === "later" && ways.list.some(w => w.way === "wait")) rec = { ...rec, body: `${rec.body} ${t("fixWayHint_wait")}` };
+    if (check && !group && rec?.act === "later" && ways.list.some(w => w.way === "wait")) rec = { ...rec, body: `${rec.body} ${t("fixWayHint_wait")}` };
     const form = this.fcOptBlock(f, keys, key, obj);
     let placed = !form;
     // The sentence of an answer (and its "recommended" mark) describes its button: a screen reader hears what the click does.

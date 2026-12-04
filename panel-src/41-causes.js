@@ -157,10 +157,11 @@ class CausesMixin {
   }
 
   // The impact as a chip of its own at the right of a row: how much the entry matters, or how long an outage has lasted.
-  impactChip(level) {
+  impactChip(level, full = false) {
     if (!level || level === "none") return "";
     const tone = { high: "red", medium: "warn", low: "blue", info: "mute" }[level] || "mute";
-    return `<span class="pill ${tone}">${this.esc(this.t(`chip_${level}`))}</span>`;
+    // ``full``: where the chip stands alone, it says what is high: "high impact".
+    return `<span class="pill ${tone}">${this.esc(this.t(full && level !== "info" ? `impact_${level}` : `chip_${level}`))}</span>`;
   }
 
   // The reason of an entry (outage, unused, broken reference): a neutral outlined chip, it only names; the colour belongs to the impact.

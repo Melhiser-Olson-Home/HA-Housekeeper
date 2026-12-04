@@ -7689,5 +7689,40 @@
 "many": "Navyše {n} návrhu poznámok.",
 "other": "Navyše {n} návrhov poznámok."
 },
-"fcPauseAny": "Prestávka kedykoľvek."
+"fcPauseAny": "Prestávka kedykoľvek.",
+"fcSilentOff": "Nedostupné entity tohto zariadenia: {n}{since}.",
+"fcSilentNone": "Entity tohto zariadenia bez hodnoty: {n}{since}.",
+"fcSilentMix": "Entity tohto zariadenia, z ktorých nič neprichádza: {n}{since}.",
+"fcSilentCounts": "nedostupné: {off} · bez hodnoty: {none}",
+"fcSilentDead": "Žiadna entita tohto zariadenia nedáva hodnotu{since}.",
+"fcSilentDeadMay": "Často je vypnuté, bez prúdu alebo mimo siete.",
+"fcSilentSince": ", už {span}",
+"fcSilentRange": "{from} až {to}",
+"fcSilentAlive1": "Samotné zariadenie odpovedá: {n} ďalšia entita dáva hodnoty. Niektoré funkcie existujú len v určitých stavoch, napríklad keď je zariadenie zapnuté alebo niečo beží.",
+"fcSilentAlive": {
+"one": "Samotné zariadenie odpovedá: {n} ďalšia entita dáva hodnoty. Niektoré funkcie existujú len v určitých stavoch, napríklad keď je zariadenie zapnuté alebo niečo beží.",
+"few": "Samotné zariadenie odpovedá: {n} ďalšie entity dávajú hodnoty. Niektoré funkcie existujú len v určitých stavoch, napríklad keď je zariadenie zapnuté alebo niečo beží.",
+"many": "Samotné zariadenie odpovedá: {n} ďalšej entity dáva hodnoty. Niektoré funkcie existujú len v určitých stavoch, napríklad keď je zariadenie zapnuté alebo niečo beží.",
+"other": "Samotné zariadenie odpovedá: {n} ďalších entít dáva hodnoty. Niektoré funkcie existujú len v určitých stavoch, napríklad keď je zariadenie zapnuté alebo niečo beží."
+},
+"fcSilentHead": "Tieto entity ({n})",
+"fcSilentOrder": "Najdlhšie výpadky ako prvé",
+"fcManySame": "Nálezy rovnakého druhu na tomto objekte: {n}.",
+"fcManyMixed": "Rôzne nálezy na tomto objekte: {n}.",
+"fcManyMay": "Každý je uvedený nižšie. Tvoja odpoveď platí pre všetky.",
+"fcManyHead": "Tieto nálezy ({n})",
+"fcRecSilentUsed1": "{n} objekt používa tieto entity. Tri veci na preverenie.",
+"fcRecSilentUsed": {
+"one": "{n} objekt používa tieto entity. Tri veci na preverenie.",
+"few": "{n} objekty používajú tieto entity. Tri veci na preverenie.",
+"many": "{n} objektu používa tieto entity. Tri veci na preverenie.",
+"other": "{n} objektov používa tieto entity. Tri veci na preverenie."
+},
+"fcRecSilentAlive": "Zariadenie odpovedá a nič tieto entity nepoužíva.",
+"fcRecSilentDead": "Už nič neprichádza a nič zariadenie nepoužíva. Je vypnuté zámerne? Tak to tu zaznač.",
+"fcRecManyEditor": "Tam nálezy ({n}) opravíš sám.",
+"fcCheckPartSub": "Ak by tam tieto funkcie mali byť: tri veci na preverenie.",
+"fcCheckPart1": "Je to normálne, kým je zariadenie vypnuté alebo nič nebeží?",
+"fcCheckPart2": "Ponúka aplikácia výrobcu tieto funkcie práve teraz?",
+"fcMarkHintDevice": "Poznámka na zariadení. Stíši všetky jeho výpadky, aj keby raz zmizlo úplne."
 }
