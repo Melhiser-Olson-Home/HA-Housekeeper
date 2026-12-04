@@ -7,13 +7,15 @@
 const FC_BULK_LIMIT = 1000;
 
 Object.assign(TEXT.de, {
-  fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} neu seit Beginn", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
+  fcPosLeft1: "Noch {n} Karte in dieser Etappe", fcPosLeft: "Noch {n} Karten in dieser Etappe", fcPosSkipped: "{n} übersprungen", fcPosAgain: "wieder zeigen",
+  fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} davon neu", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
   fcFollowsHead1: "Daran hängt {n} Folgebefund", fcFollowsHead: "Daran hängen {n} Folgebefunde", fcFollowsCover: "„Später“ und „Ist so gewollt“ gelten auch dafür", fcLogFollows1: "{n} Folge", fcLogFollows: "{n} Folgen",
   fcReleasedEyebrow: "Einmalig, für schon Entschiedenes", fcReleasedHead1: "{n} Folge eines früher entschiedenen Ausfalls ist offen", fcReleasedHead: "{n} Folgen früher entschiedener Ausfälle sind offen", fcReleasedText: "Ihr Ausfall liegt auf „Später“ oder ist als gewollt markiert, sie selbst nicht.",
   fcReleasedLike: "Wie ihren Ausfall behandeln", fcReleasedLikeHint: "Gleiche Antwort und Frist wie beim Gerät oder der Integration. Lässt sich zurücknehmen.", fcReleasedCards: "Einzeln ansehen", fcReleasedCardsHint: "Sie bleiben als Karten im Rundgang.",
 });
 Object.assign(TEXT.en, {
-  fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} new since the start", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
+  fcPosLeft1: "{n} card left in this stage", fcPosLeft: "{n} cards left in this stage", fcPosSkipped: "{n} skipped", fcPosAgain: "show again",
+  fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} of them new", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
   fcFollowsHead1: "{n} follow-up hangs on it", fcFollowsHead: "{n} follow-ups hang on it", fcFollowsCover: "“Later” and “Intended” cover them too", fcLogFollows1: "{n} follow-up", fcLogFollows: "{n} follow-ups",
   fcReleasedEyebrow: "Once, for what was decided before", fcReleasedHead1: "{n} follow-up of an outage decided earlier is open", fcReleasedHead: "{n} follow-ups of outages decided earlier are open", fcReleasedText: "Their outage is on “Later” or marked as intended, they themselves are not.",
   fcReleasedLike: "Treat like their outage", fcReleasedLikeHint: "The same answer and time as the device or integration. Can be taken back.", fcReleasedCards: "Look at each", fcReleasedCardsHint: "They stay as cards of the cleanup.",
@@ -92,7 +94,7 @@ class FirstCleanupMixin {
     const w = this.fcWiz, state = this.fc?.state;
     if (!w || !state?.started_at || state.finished_at || !(w.step >= 1 && w.step <= 5)) return "";
     if (this.fcWizOn() && !this.selected) return "";
-    return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t("fcBandText", { n: w.step })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
+    return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t("fcBandText", { n: this.fcShort() ? this.fcSteps().indexOf(w.step) + 1 || w.step : w.step })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
   }
 
   fcResume() {
@@ -473,11 +475,18 @@ class FirstCleanupMixin {
     return [...groups.values()];
   }
 
-  // "3 of 19": the total is what the stage held when it was first seen; every decision and every skip moves on.
+  // Cards skipped in a stage that are still open (a card of stage 3 is an object).
+  fcSkippedCards(n) {
+    if (![1, 3].includes(n)) return 0;
+    const skipped = new Set(this.fcLogGet().filter(e => e.stage === n && e.action === "skip").flatMap(e => e.keys || [e.key]));
+    return new Set(this.stageOpen(n).filter(f => skipped.has(f.key)).map(f => (n === 3 ? this.ownerKey(f) : f.key))).size;
+  }
+
+  // Above a card: how many are left in this stage, and how many wait because they were skipped.
   fcPosition(n, left) {
-    const total = (this.fcTotal ||= {});
-    total[n] = Math.max(total[n] || 0, left);
-    return this.t("fcCardOf", { n: this.formatNumber(total[n] - left + 1), total: this.formatNumber(total[n]) });
+    const skipped = this.fcSkippedCards(n);
+    const wait = skipped ? `<span>${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button></span>` : "";
+    return `<span class="fcpos"><span>${this.t(left === 1 ? "fcPosLeft1" : "fcPosLeft", { n: this.formatNumber(left) })}</span>${wait}</span>`;
   }
 
   // The actions of a card as tiles, in groups that say what they apply to: icon, name and a sentence on what it does.
@@ -775,8 +784,8 @@ class FirstCleanupMixin {
 
   fcCounterHtml() {
     const { open, done, fresh } = this.fcWayCounts(), n = v => this.formatNumber(v), pct = open ? Math.round((done / (done + open)) * 100) : 100;
-    const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong> · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
-    return { pct, html: `<span class="fccounter">${text}${open && fresh ? ` · <em>${this.t("fcCardsNew", { n: n(fresh) })}</em>` : ""}</span>` };
+    const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong>${fresh ? ` <em>(${this.t("fcCardsNew", { n: n(fresh) })})</em>` : ""} · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
+    return { pct, html: `<span class="fccounter">${text}</span>` };
   }
 
   async fcDecide(keyOrKeys, kind) {
@@ -809,11 +818,12 @@ class FirstCleanupMixin {
     this.render();
   }
 
-  // Stage 3 counts cards; the findings behind them are named where a card holds more than one.
-  fcStagePill(count) {
-    const o = new Set(this.stageOpen(3).map(f => this.ownerKey(f))).size, n = v => this.formatNumber(v);
-    if (o === count) return this.t(o === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(o) });
-    return this.t(o === 1 ? "fcLeftObj1" : "fcLeftObj", { o: n(o), n: n(count) });
+  // The head of a stage of cards counts what the line above the card counts: open, and of those the skipped.
+  fcStagePill(n, count) {
+    if (![1, 3].includes(n)) return this.t("fcLeft", { n: this.formatNumber(count) });
+    const queued = new Set(this.fcQueued(n).flatMap(e => e.keys));
+    const cards = new Set(this.stageOpen(n).filter(f => !queued.has(f.key)).map(f => (n === 3 ? this.ownerKey(f) : f.key))).size, skipped = this.fcSkippedCards(n);
+    return `${this.t("fcLeft", { n: this.formatNumber(cards) })}${skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })}` : ""}`;
   }
 
   wizardView() {
@@ -831,7 +841,7 @@ class FirstCleanupMixin {
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
     if (n === 6) return `<div class="stack fcstack">${error}${top}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
     const count = this.stageCount(n);
-    const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? (n === 3 && this.fcUnits(3).length ? this.fcStagePill(count) : this.t("fcLeft", { n: this.formatNumber(count) })) : this.t("fcStageClear")}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
+    const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n, count) : this.t("fcStageClear")}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     const look = this.fcWiz.look;
     let body;
     if (n === 4 && look) body = this.findingsView();
@@ -938,9 +948,9 @@ Object.assign(TEXT.de, {
   fcEndLaterBack: "kommen ab {date} zurück", fcEndStartOnly: "{start} zu Beginn", fcEndStartFresh: "{start} zu Beginn, {fresh} neu dazugekommen", fcEndBar: "{p} % der {start} Befunde bearbeitet",
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   fcGroupSuggestion: "Für diesen Vorschlag", fcGroupFinding: "Für diesen Befund", fcGroupObject: "Für das Objekt",
-  fcCardOf: "{n} von {total}",
-  fcKeep: "Ist so gewollt", fcKeepHint: "Ein Klick: Der Befund wird nicht mehr gezeigt und später wieder vorgelegt. Grund und Frist kannst du danach ändern.", fcLater: "Später", fcLaterHint: "Ein Klick: {days} Tage Ruhe. Die Frist kannst du danach ändern.", fcLaterHintAll: "Ein Klick: {days} Tage Ruhe für alle {n} Befunde. Die Frist kannst du danach ändern.",
-  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Ein Klick: Die Regel liegt hier falsch, der Befund wird ausgeblendet.", fcMarkHint: "Wenn das absichtlich so ist, auch für künftige Ausfälle. Du wählst nur die Art.", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  
+  fcKeep: "Ist so gewollt", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
+  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Du wählst die Art, z. B. „Saisonal“. Gilt auch für künftige Ausfälle.", fcNoteTitle: "Das ist absichtlich so", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcTakeHint: "Gilt als absichtlich zeitweise offline; nach 90 Tagen wird wieder gefragt.", fcNoThanks: "Ablehnen", fcNoThanksHint: "Der Vorschlag kommt nach 180 Tagen wieder.", fcTakeAll: "Alle {n} als Objekt-Notiz setzen",
@@ -948,7 +958,7 @@ Object.assign(TEXT.de, {
   fcResetAsk: "Das Aufräumen wird zurückgesetzt und beginnt wieder bei der Willkommensseite. Was du darin entschieden hast, bleibt entschieden; der Verlauf mit „Rückgängig“ wird geleert.", fcNewRound: "Neuen Durchgang beginnen", fcNewRoundAsk: "Das Aufräumen beginnt von vorn. Was du entschieden hast, bleibt entschieden; der Verlauf mit „Rückgängig“ wird geleert.",
   fcSumKeep: "{n} so gewollt", fcSumLater: "{n} auf „Später“", fcSumMark: "{n} Objekt-Notizen gesetzt", fcSumLeft: "{n} noch offen", fcSumNone: "nichts zu tun",
   fcStageOf: "Etappe {n} von 5", fcSkip: "Etappe überspringen", fcNextStage: "Weiter zu Etappe {n}", fcFinish: "Abschließen", fcBack: "Zurück", fcExit: "Pause, später weitermachen",
-  fcLeft: "{n} offen", fcLeftObj: "{o} Karten ({n} Befunde)", fcLeftObj1: "{o} Karte ({n} Befunde)", fcToRound: "Zurück zur Runde", fcLeftNow: "{n} offen in dieser Etappe", fcStageClear: "Etappe erledigt", fcNothing: "Hier ist nichts zu tun.", fcStepsLabel: "Etappen",
+  fcLeft: "{n} offen", fcToRound: "Zurück zur Runde", fcLeftNow: "{n} offen in dieser Etappe", fcStageClear: "Etappe erledigt", fcNothing: "Hier ist nichts zu tun.", fcStepsLabel: "Etappen",
   fcSkipTitle: "Etappe verlassen?", fcSkipAsk: "In dieser Etappe sind noch {n} offen. Trotzdem weiter?", fcSkipYes: "Weiter",
   fcLaterGo: "Alle {n} auf „Später“ legen", fcLookOff: "Zurück zur Frage",
   fcKpiDecided: "Entschieden", fcKpiOpen: "Noch offen", fcKpiLater: "Auf „Später“", fcProgress: "Fortschritt", fcFollowsChip: "{n} Folgen", fcFollowsChip1: "1 Folge", fcToFindings: "Offene Befunde ansehen",
@@ -979,9 +989,9 @@ Object.assign(TEXT.en, {
   fcEndLaterBack: "come back from {date}", fcEndStartOnly: "{start} at the start", fcEndStartFresh: "{start} at the start, {fresh} new since", fcEndBar: "{p} % of the {start} findings handled",
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   fcGroupSuggestion: "For this suggestion", fcGroupFinding: "For this finding", fcGroupObject: "For the object",
-  fcCardOf: "{n} of {total}",
-  fcKeep: "Intended", fcKeepHint: "One click: the finding is no longer shown and is put to you again later. You can change reason and time afterwards.", fcLater: "Later", fcLaterHint: "One click: {days} days of quiet. You can change the time afterwards.", fcLaterHintAll: "One click: {days} days of quiet for all {n} findings. You can change the time afterwards.",
-  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "One click: the rule is wrong here, the finding is hidden.", fcMarkHint: "If it is meant to be like this, future outages included. You only choose the kind.", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  
+  fcKeep: "Intended", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",
+  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "You choose the kind, e.g. “Seasonal”. Covers future outages too.", fcNoteTitle: "It is meant to be like this", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set object note", fcTakeHint: "Counts as offline on purpose for a while; asked again after 90 days.", fcNoThanks: "Decline", fcNoThanksHint: "The suggestion comes back after 180 days.", fcTakeAll: "Set all {n} as object notes",
@@ -989,7 +999,7 @@ Object.assign(TEXT.en, {
   fcResetAsk: "The cleanup is reset and begins again at the welcome page. What you decided in it stays decided; the history with “Undo” is emptied.", fcNewRound: "Start a new pass", fcNewRoundAsk: "The cleanup begins again. What you decided stays decided; the history with “Undo” is emptied.",
   fcSumKeep: "{n} intended", fcSumLater: "{n} on “Later”", fcSumMark: "{n} object notes set", fcSumLeft: "{n} still open", fcSumNone: "nothing to do",
   fcStageOf: "Stage {n} of 5", fcSkip: "Skip stage", fcNextStage: "On to stage {n}", fcFinish: "Finish", fcBack: "Back", fcExit: "Pause, continue later",
-  fcLeft: "{n} open", fcLeftObj: "{o} cards ({n} findings)", fcLeftObj1: "{o} card ({n} findings)", fcToRound: "Back to the round", fcLeftNow: "{n} open in this stage", fcStageClear: "Stage done", fcNothing: "Nothing to do here.", fcStepsLabel: "Stages",
+  fcLeft: "{n} open", fcToRound: "Back to the round", fcLeftNow: "{n} open in this stage", fcStageClear: "Stage done", fcNothing: "Nothing to do here.", fcStepsLabel: "Stages",
   fcSkipTitle: "Leave the stage?", fcSkipAsk: "{n} are still open in this stage. Go on anyway?", fcSkipYes: "Go on",
   fcLaterGo: "Put all {n} off to “Later”", fcLookOff: "Back to the question",
   fcKpiDecided: "Decided", fcKpiOpen: "Still open", fcKpiLater: "On “Later”", fcProgress: "Progress", fcFollowsChip: "{n} follow-ups", fcFollowsChip1: "1 follow-up", fcToFindings: "View open findings",

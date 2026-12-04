@@ -8243,7 +8243,7 @@ test("the first cleanup shows the findings of one object as one card and answers
   el.fcWiz = { step: 3, look: false, on: true };
   assert.equal(JSON.stringify(el.fcUnits(3).map(u => u.map(x => x.key))), '[["a","b"],["c"]]', "findings of one object are one card");
   const html = el.wizardView();
-  assert.ok(html.includes("What is affected (2 findings)") && html.includes("1 of 2"));
+  assert.ok(html.includes("What is affected (2 findings)") && html.includes("2 cards left in this stage"));
   await el.fcDecide(["a", "b"], "keep");
   assert.equal(calls.filter(c => c.type.endsWith("/ignore")).length, 2);
   assert.ok(el.data.findings.slice(0, 2).every(x => x.ignored) && el.fcLogGet().length === 1 && el.fcLogGet()[0].n === 2);
@@ -9507,9 +9507,14 @@ test("a card of the cleanup shows at most three large answers, of fixed kinds; e
   el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", has_statistics: true }] };
   el.ensureAutoPause = () => {};
   const html = el.fcOptions({ f, keys: ["k"], key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
-  const [big, folded] = html.split("<details");
-  assert.equal((big.match(/class="fcway"/g) || []).length, 3);
-  assert.ok(big.includes("data-fc-markopen") && big.includes('data-fc-opt="snooze"') && folded.includes('data-fc-opt="ignore"'));
+  const [big, folded] = html.split("fcmoreways");
+  const at = text => big.indexOf(text);
+  assert.ok(at("data-fc-markopen") < at("fcchange") && at("fcchange") < at('data-fc-opt="snooze"'), "meant to be so, not needed any more, later");
+  assert.ok(big.includes("Replace with another entity") && big.includes("disable_entity") && big.includes("Switch off") && folded.includes('data-fc-opt="keep"') && folded.includes('data-fc-opt="ignore"'));
+  assert.ok(folded.includes("set_entity_state") && folded.includes("Hide from dashboards"), "hiding is marked for the plan like the rest");
+  el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d", name: "Box" }, { object_type: "automation", object_id: "automation.a", name: "Alarm" }], edges: [{ source: "device:d", target: "entity:sensor.a", relation: "PROVIDES" }] };
+  const links = () => el.fcInfoRows(f, "entity:sensor.a", el.findObject("entity:sensor.a")).find(r => r.id === "links");
+  assert.ok(!links().text.includes("Used by"), "a device that provides an entity does not use it");
 });
 
 test("every rule of a finding has everyday words for what is the matter and what may be behind it", () => {

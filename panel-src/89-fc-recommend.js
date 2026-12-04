@@ -84,6 +84,21 @@ const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation"
 // The ways of an outage that the tile "Check it yourself" holds.
 const FC_CHECK_WAYS = ["wait", "restart_or_update", "open_integration"];
 
+Object.assign(TEXT.de, {
+  fcWayReplace: "Durch eine andere Entität ersetzen", fcWayReplaceText: "Alle Stellen zeigen danach auf die neue. Verlässt kurz den Rundgang.", fcWayOff: "Abschalten", fcWayOffText: "Wird deaktiviert; nach {days} Tagen kannst du sie entfernen.",
+  fcWayMany: "Mehrere Entitäten ersetzen", fcWayManyText: "Der Assistent für ein getauschtes Gerät. Verlässt kurz den Rundgang.", fcWayHide: "In Dashboards ausblenden", fcWayHideText: "Die Entität läuft weiter, der Befund bleibt.",
+  fcVerbPick: "Auswählen", fcVerbQueue: "Vormerken", fcVerbWizard: "Assistent öffnen", fcVerbApply: "Übernehmen",
+  fcChangeHead: "Ersetzen oder abschalten", fcChangeSub: "Wenn du sie nicht mehr brauchst.",
+});
+Object.assign(TEXT.en, {
+  fcWayReplace: "Replace with another entity", fcWayReplaceText: "Every place then points to the new one. Leaves the cleanup for a moment.", fcWayOff: "Switch off", fcWayOffText: "It is disabled; after {days} days you can remove it.",
+  fcWayMany: "Replace several entities", fcWayManyText: "The assistant for a swapped device. Leaves the cleanup for a moment.", fcWayHide: "Hide from dashboards", fcWayHideText: "The entity keeps running, the finding stays.",
+  fcVerbPick: "Choose", fcVerbQueue: "Add to plan", fcVerbWizard: "Open assistant", fcVerbApply: "Apply",
+  fcChangeHead: "Replace or switch off", fcChangeSub: "If you no longer need it.",
+});
+// The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
+const FC_QUARANTINE_DAYS = 14;
+
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
@@ -103,9 +118,12 @@ class FcRecommendMixin {
 
   // A long outage Housekeeper cannot repair, of something that is in use: it should be running, so look at it. With no
   // use of it the object note stays the answer.
+  // An entity without a value: its card sorts the answers by what the person wants.
+  fcEntityOutage(f, key) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findObject(key)?.object_type === "entity"; }
+
   fcRecSelf(rec, f, key) {
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || this.fcFixable(f, key)) return rec;
+    if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length;
     return used ? { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) } : rec;
   }
@@ -173,6 +191,35 @@ class FcRecommendMixin {
 
   // One way of an object as a row: what it does, and the button that carries its name (it opens the preview of its plan or the page).
   // ``rec`` is the one way the card recommends: its button is filled. In the cleanup (``opts.queue``) the button of a plan marks it for the end of the stage.
+  // What a way of the object is called in the cleanup: a title, what happens, and a short verb on the button.
+  fcWayWords(it) {
+    const t = (k, p) => this.t(k, p), is = re => re.test(it.attr || "");
+    if (is(/^data-act-replace=/)) return { title: t("fcWayReplace"), text: t("fcWayReplaceText"), verb: t("fcVerbPick"), change: true };
+    if (is(/^data-act-disable=/) || is(/^data-act-state="[^"]*\|disable"/)) return { title: t("fcWayOff"), text: t("fcWayOffText", { days: FC_QUARANTINE_DAYS }), verb: t("fcVerbQueue"), change: true };
+    if (is(/^data-act-remove=/)) return { title: it.label, text: t(it.hint), verb: t("fcVerbQueue"), change: true };
+    if (is(/^data-act-replace-many=/)) return { title: t("fcWayMany"), text: t("fcWayManyText"), verb: t("fcVerbWizard") };
+    if (is(/^data-act-state="[^"]*\|hide"/)) return { title: t("fcWayHide"), text: t("fcWayHideText"), verb: t("fcVerbQueue") };
+    return null;
+  }
+
+  // Hiding and switching off are plans as well: in the cleanup they are marked like the others.
+  fcWayPlan(it) {
+    if (it.plan) return it.plan;
+    const state = /^data-act-state="([^"|]*)\|(disable|hide)"/.exec(it.attr || "");
+    return state ? { kind: "set_entity_state", object_id: state[1], target: state[2] } : null;
+  }
+
+  // A row of the cleanup with a title: icon, title over its sentence, and the button with a verb.
+  fcTitledRow(icon, title, text, attr, verb, cls = "btn", extra = "") {
+    return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="fctxt"><strong>${title}</strong><small>${text}</small>${extra}</span><button type="button" class="${cls}" ${attr} aria-label="${this.esc(`${title}: ${verb}`)}">${verb}</button></div>`;
+  }
+
+  fcWayList(it, key, words) {
+    const plan = this.fcWayPlan(it);
+    const attr = plan ? `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(words.title)}"${this.planBusy ? " disabled" : ""}` : it.attr;
+    return this.fcTitledRow(it.icon, this.esc(words.title), this.esc(words.text), attr, words.verb, "btn", plan && this.fcReadOnly() ? `<span class="fcoff">${this.t("fcOffRow")}</span>` : "");
+  }
+
   fcWayRow(it, key, rec = false, opts = {}) {
     const cls = rec ? "btn primary" : "btn";
     const button = it.plan
@@ -210,7 +257,7 @@ class FcRecommendMixin {
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
     const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
     const entries = [
-      ...items.map(it => ({ id: "way", rec: it === recItem, html: this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }) })),
+      ...items.map(it => { const words = this.fcWayWords(it), row = this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }); return { id: "way", rec: it === recItem, html: row, list: words ? this.fcWayList(it, key, words) : row, change: Boolean(words?.change), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" }; }),
       ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w) })),
     ];
     return { entries, finding, list };
@@ -218,7 +265,7 @@ class FcRecommendMixin {
 
   // What the person can do for an outage Housekeeper cannot repair, folded as one answer: three questions, the page of the
   // integration where it has one, and a look by Housekeeper afterwards.
-  fcCheckTile(finding, ways, obj, rec = null) {
+  fcCheckTile(finding, ways, obj, rec = null, replace = "") {
     const t = k => this.t(k), seen = this.fcCheck?.key === finding.key ? this.fcCheck.result : null;
     const verdict = !seen ? "" : seen.result === "fixed" ? this.notice("info", t("fixLooksFixed")) : seen.result === "open" ? this.notice("warn", this.t("fixLiveOpen", { detail: seen.detail || "" })) : seen.result === "error" ? this.notice("warn", t("fixLiveError")) : this.notice("info", t("fixLiveUnknown"));
     const page = ways.find(w => w.way === "open_integration" && w.path);
@@ -226,7 +273,7 @@ class FcRecommendMixin {
     const own = obj && (obj.object_type === "device" || (obj.object_type === "entity" && obj.device_id)) ? this.haPath(obj) : "";
     const device = own ? `<button type="button" class="btn" data-ha-path="${this.esc(own)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenDevice")}</button>` : "";
     const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
-    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t("fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t("fcCheck1")}</li><li>${t("fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button></div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
+    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t("fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t("fcCheck1")}</li><li>${t("fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button></div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
   }
 
   async fcLookNow(key) {

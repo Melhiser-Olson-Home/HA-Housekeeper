@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4baa069b5f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"796dc4088b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"37c35f75cc"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cee6c05715"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fcd2d284be"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0b06ddc56d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4c5dd724aa"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"cbeb1333eb"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"af170c65b6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a7cee2f08"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1589e316e3"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e275f7950d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"17b19b8b20"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"02a5170134"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -1940,7 +1940,7 @@ class StylesMixin {
       .clstrips{display:grid;gap:8px;padding:12px 16px}.clstripline{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.clstrip{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--hk-soft)}.clstrip i{display:block;height:100%;min-width:2px}.cl-ok{background:var(--hk-green)}.cl-note{background:var(--hk-amber)}.cl-problem{background:var(--hk-red)}.cl-unknown{background:var(--hk-gray)}.cl-running{background:var(--hk-blue)}.cl-none{background:repeating-linear-gradient(45deg,var(--hk-soft),var(--hk-soft) 4px,var(--hk-border) 4px,var(--hk-border) 8px)}.cllegend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 16px 12px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.cllegend span{display:inline-flex;align-items:center;gap:6px}.cllegend i{display:inline-block;width:14px;height:9px;border-radius:2px}.cldim td{color:var(--hk-muted)}.tablewrap.lt tr.daygroup td{white-space:normal;padding-top:8px;padding-bottom:8px;background:var(--hk-soft);color:var(--hk-muted);font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.clstripline .linkbtn{justify-self:start}.clstep{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.clstep ha-icon{--mdc-icon-size:16px;color:var(--hk-muted)}@media(max-width:600px){.clstripline{grid-template-columns:minmax(0,1fr)}}
       ${this.themeCss()}
 .acttools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.actsearch{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.actday{margin:14px 16px 4px;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(11px*var(--hk-fs,1))}.actlist{list-style:none;margin:0;padding:0 16px}.actrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hk-border)}.acttext{flex:1;min-width:0}.acttext.withicon{display:flex;align-items:center;gap:12px}.acttext.withicon .fcii{flex:none}.acttext.withicon .acttxt{min-width:0;flex:1}.acttext small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.actrow time{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
-.fcinfo{margin:10px 0 14px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);height:140px;box-sizing:border-box;padding:0 12px;overflow:hidden}.fcirow{display:grid;grid-template-columns:24px 92px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;height:34px;margin:0;padding:0;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.fcinfo>:first-child{border-top:0}.fcinfo.hasrec{height:auto;padding-bottom:6px}@media(max-width:600px){.fcirow.fcirec{grid-template-columns:24px minmax(0,1fr);row-gap:2px}.fcirow.fcirec>span:nth-child(3){grid-column:2}.fcirow.fcirec>i{display:none}}.fcirow>span:nth-child(2){color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase}.fcirow>span:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcirow select{box-sizing:border-box;height:28px;min-height:0;padding-top:0;padding-bottom:0}.fccard h3[tabindex]:focus{outline:none}.fccard h3[tabindex]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:3px;border-radius:6px}.fcirow>ha-icon{--mdc-icon-size:16px;color:var(--hk-muted);opacity:.45}.fcii{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%}.fcii ha-icon{--mdc-icon-size:15px}.fcii-blue{background:color-mix(in srgb,var(--hk-blue) 14%,transparent);color:var(--hk-blue-text,var(--hk-blue))}.fcii-amber{background:color-mix(in srgb,var(--hk-amber) 18%,transparent);color:var(--hk-amber)}.fcii-red{background:color-mix(in srgb,var(--hk-red) 14%,transparent);color:var(--hk-red)}.fcii-green{background:color-mix(in srgb,var(--hk-green) 16%,transparent);color:var(--hk-green-text,var(--hk-green))}.fcmarkkinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0}.fcmarkkind{display:block;text-align:left;font:inherit;color:inherit;padding:10px 12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);cursor:pointer}.fcmarkkind:hover{border-color:var(--hk-blue)}.fcmarkkind b{display:block}.fcmarkkind small{display:block;color:var(--hk-muted)}.fcnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}.fcnumbox{border:1px solid var(--hk-border);border-left:4px solid var(--hk-border);border-radius:12px;padding:12px 14px}.fcnumbox.hot{border-left-color:var(--hk-red)}.fcnumbox strong{display:block;font-size:calc(28px*var(--hk-fs,1));line-height:1.1}.fcnumbox b,.fcnumbox small{display:block}.fcnumbox small{color:var(--hk-muted)}.fcgos{display:grid;gap:8px;margin:14px 0}.fcgo{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;padding:12px 14px;min-height:60px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface);cursor:pointer}.fcgo:hover{border-color:var(--hk-blue)}.fcgo b,.fcgo small{display:block}.fcgo small{color:var(--hk-muted)}.fcgo.rec{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.fcgo.rec small{color:inherit;opacity:.85}.stack.fcstack{width:100%;max-width:800px;margin-left:auto;margin-right:auto;box-sizing:border-box}.fctitle>.fcimpact{margin-left:auto;align-self:flex-start}.fcask{margin:18px 0 0;font-weight:700}.fcanswers .fcway{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 20px;grid-template-areas:"ico tag go" "ico btn go" "ico txt go";column-gap:14px;row-gap:2px;align-items:center;margin-top:8px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface)}.fcanswers .fcway::after{content:"\\2192";grid-area:go;color:var(--hk-muted);font-size:18px}.fcanswers .fcway:hover{border-color:var(--hk-blue)}.fcanswers .fcway:focus-within{outline:2px solid var(--hk-blue);outline-offset:2px}.fcanswers .fcway>.fcii{grid-area:ico;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}.fcanswers .fcway>.btn,.fcanswers .fcway>.btn.primary{grid-area:btn;justify-self:start;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;white-space:normal;text-align:left;font-size:calc(15.5px*var(--hk-fs,1));font-weight:700}.fcanswers .fcway>.btn ha-icon{display:none}.fcanswers .fcway>.btn::after{content:"";position:absolute;inset:0;border-radius:14px;cursor:pointer}.fcanswers .fcway>.btn:focus-visible{outline:none}.fcanswers .fcway>.setrow{grid-area:btn;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:0;border:0}.fcanswers .fcway>.setrow select{max-width:100%;min-width:0}.fcanswers .fcway:has(>.setrow)::after{display:none}.fcanswers .fcway:has(>.setrow):hover{border-color:var(--hk-border)}.fcanswers .fcway .fctxt{grid-area:txt;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.fcanswers .fcway .pill{display:none}.fcanswers .fcway:has(.btn:disabled){opacity:.65;border-style:dashed}.fcanswers .fcway:has(.btn:disabled)>.btn::after{cursor:default}.fcrecbox.fcanswers{margin:8px 0 0;padding:0;border:0}.fcanswers .fcself{margin-top:8px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface)}.fcanswers .fcself:hover,.fcanswers .fcself[open]{border-color:var(--hk-blue)}.fcanswers .fcself>summary{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;column-gap:14px;align-items:center;padding:14px 16px;border-radius:14px;cursor:pointer;list-style:none}.fcanswers .fcself>summary::-webkit-details-marker{display:none}.fcanswers .fcself>summary::before{display:none}.fcanswers .fcself>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.fcanswers .fcself>summary>.fcii{width:44px;height:44px;border-radius:12px}.fcanswers .fcself>summary b{display:block;font-size:calc(15.5px*var(--hk-fs,1))}.fcanswers .fcself>summary small{display:block;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.fcanswers .fcself>summary>.fcchev{color:var(--hk-muted)}.fcanswers .fcself[open]>summary>.fcchev{transform:rotate(180deg)}.fcanswers .fcself.fcselfrec{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid)}.fcanswers .fcselfrec>summary{padding:18px 16px;color:var(--hk-on,#fff)}.fcanswers .fcselfrec>summary small,.fcanswers .fcselfrec>summary>.fcchev{color:inherit}.fcanswers .fcselfrec>summary>.fcii{background:color-mix(in srgb,#fff 18%,transparent);color:inherit}.fcselfrec>summary .fctag{display:inline-block;margin-bottom:5px}.fcanswers .fcselfrec>.fcselfbody{padding-top:12px;background:var(--hk-surface);border-radius:0 0 13px 13px}.fccounter em{font-style:normal;font-weight:600;color:var(--hk-amber)}.fcreleased h3{margin:2px 0 6px}.fcsec{margin:16px 0 0}.fcseclab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin:0 0 6px}.fcseclab span{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.fcitems{border:1px solid var(--hk-border);border-radius:12px;overflow:hidden}.fcitem{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--hk-border);padding:8px 12px;cursor:pointer}.fcitems>.fcitem:first-child{border-top:0}.fcitem:hover{background:var(--hk-soft)}.fcitem:focus-visible,.fcitemsrest>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.fcitem>.fcii{width:32px;height:32px;border-radius:9px}.fcitem b{display:block;color:var(--hk-blue-text,var(--hk-blue));overflow-wrap:anywhere}.fcitem small{display:block;color:var(--hk-muted);overflow-wrap:anywhere}.fcitem em{font-style:normal;font-weight:700;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-red);text-align:right}.fcitemsrest>summary{padding:8px 12px;border-top:1px solid var(--hk-border);justify-content:center;text-align:center;font-weight:600;color:var(--hk-blue-text,var(--hk-blue));cursor:pointer;list-style:none}.fcitemsrest>summary::-webkit-details-marker{display:none}.fcitemsrest>summary::before{display:none}.fcselfbody{padding:0 16px 14px 74px}.fcselfbody .fcplanbtns{margin:12px 0 10px}.fcselfbody>.fcfacts:last-child{margin-bottom:0}.fcrecbox.bare{margin-top:8px;padding:10px 14px;border:1px solid var(--hk-blue);border-radius:14px}.fcrecbox .fcway{padding:18px 16px;border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.fcrecbox .fcway::after,.fcrecbox .fcway .fctxt,.fcrecbox .fcway .fcoff,.fcrecbox .fcway .fcleaves{color:inherit}.fcrecbox .fcway>.fcii{background:color-mix(in srgb,#fff 18%,transparent);color:inherit}.fcrecbox .fcway .fcwayhint{display:block;margin-top:6px;color:inherit;font-size:calc(12px*var(--hk-fs,1))}.fcrecbox .fcway:has(>.setrow):hover{border-color:var(--hk-blue-solid)}.fcrecbox .fcway>.setrow select{background-color:var(--hk-surface);color:var(--hk-text);border-color:transparent}.fcrecbox .fcway>.setrow .btn{background:var(--hk-on,#fff);border-color:var(--hk-on,#fff);color:var(--hk-blue-solid)}.fcrecbox .fcrecwhy{margin:0;display:block}.fctag{grid-area:tag;justify-self:start;font-style:normal;font-size:calc(10.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 9px;margin-bottom:5px;border-radius:99px;background:color-mix(in srgb,#fff 20%,transparent)}.fcactions .fcbtns{display:grid;gap:8px}.fcactions .fcbtn.fcgo{display:grid;min-height:64px}.fcactions .fcbtn .fctag{display:inline-block}.fcleaves{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}@media (max-width:600px){.heading.fcheading p,.heading.fcheading .head-actions{display:none}.heading.fcheading h1{font-size:calc(20px*var(--hk-fs,1))}.fctop .stepper{display:none}.fchead .pad{padding:8px 14px}.fchead p{display:none}.fchead h2{font-size:calc(15px*var(--hk-fs,1))}.fccard .pad{padding:14px}.fccard .fcinfo{height:auto}.fcmoreways .fcway{grid-template-columns:minmax(0,1fr)}.fcmoreways .fcway>.fcii{display:none}.fcmoreways .fcway>.btn{grid-column:1;justify-self:stretch;justify-content:center;white-space:normal}.fcanswers .fcway{grid-template-columns:36px minmax(0,1fr);grid-template-areas:"ico tag" "ico btn" "ico txt";column-gap:12px;padding:12px}.fcanswers .fcway::after{display:none}.fcanswers .fcway>.fcii{width:36px;height:36px}.fcanswers .fcself>summary{grid-template-columns:36px minmax(0,1fr) 20px;column-gap:12px;padding:12px}.fcanswers .fcself>summary>.fcii{width:36px;height:36px}.fcselfbody{padding:0 12px 12px}.fccard .fctitle h3{white-space:normal;overflow-wrap:anywhere}.fccard .fctitle h3 .linkbtn{text-align:left}.fcitem{padding:6px 10px;gap:8px}.fcitem em{max-width:84px}}.fccard .fcwhat,.fccard .fcwhat strong{height:auto;white-space:normal;overflow:visible;text-overflow:clip}.fcmay{margin:4px 0;color:var(--hk-muted)}.fccard .fcdetails .fcinfo{height:auto;padding-bottom:6px}.fcoff{display:block;color:color-mix(in srgb,var(--hk-amber) 60%,var(--hk-text));font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.fcipill{display:inline-block;padding:1px 10px;border-radius:99px;background:color-mix(in srgb,var(--hk-green) 14%,transparent);color:var(--hk-green-text,var(--hk-green));font-size:calc(12px*var(--hk-fs,1))}button.fcirow{cursor:pointer}button.fcirow:hover,button.fcirow:focus-visible{background:var(--hk-soft)}button.fcirow:hover>ha-icon,button.fcirow:focus-visible>ha-icon{opacity:1}.fcino{color:var(--hk-muted)}.fciok{color:var(--hk-green-text,var(--hk-green))}.fcwhat{height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle{min-height:56px}.fctitle h3,.fctitle .fcid{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle>div:last-child{min-width:0}
+.fcinfo{margin:10px 0 14px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);height:140px;box-sizing:border-box;padding:0 12px;overflow:hidden}.fcirow{display:grid;grid-template-columns:24px 92px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;height:34px;margin:0;padding:0;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.fcinfo>:first-child{border-top:0}.fcinfo.hasrec{height:auto;padding-bottom:6px}@media(max-width:600px){.fcirow.fcirec{grid-template-columns:24px minmax(0,1fr);row-gap:2px}.fcirow.fcirec>span:nth-child(3){grid-column:2}.fcirow.fcirec>i{display:none}}.fcirow>span:nth-child(2){color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase}.fcirow>span:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcirow select{box-sizing:border-box;height:28px;min-height:0;padding-top:0;padding-bottom:0}.fccard h3[tabindex]:focus{outline:none}.fccard h3[tabindex]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:3px;border-radius:6px}.fcirow>ha-icon{--mdc-icon-size:16px;color:var(--hk-muted);opacity:.45}.fcii{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%}.fcii ha-icon{--mdc-icon-size:15px}.fcii-blue{background:color-mix(in srgb,var(--hk-blue) 14%,transparent);color:var(--hk-blue-text,var(--hk-blue))}.fcii-amber{background:color-mix(in srgb,var(--hk-amber) 18%,transparent);color:var(--hk-amber)}.fcii-red{background:color-mix(in srgb,var(--hk-red) 14%,transparent);color:var(--hk-red)}.fcii-green{background:color-mix(in srgb,var(--hk-green) 16%,transparent);color:var(--hk-green-text,var(--hk-green))}.fcmarkkinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0}.fcmarkkind{display:block;text-align:left;font:inherit;color:inherit;padding:10px 12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);cursor:pointer}.fcmarkkind:hover{border-color:var(--hk-blue)}.fcmarkkind b{display:block}.fcmarkkind small{display:block;color:var(--hk-muted)}.fcnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}.fcnumbox{border:1px solid var(--hk-border);border-left:4px solid var(--hk-border);border-radius:12px;padding:12px 14px}.fcnumbox.hot{border-left-color:var(--hk-red)}.fcnumbox strong{display:block;font-size:calc(28px*var(--hk-fs,1));line-height:1.1}.fcnumbox b,.fcnumbox small{display:block}.fcnumbox small{color:var(--hk-muted)}.fcgos{display:grid;gap:8px;margin:14px 0}.fcgo{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;padding:12px 14px;min-height:60px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface);cursor:pointer}.fcgo:hover{border-color:var(--hk-blue)}.fcgo b,.fcgo small{display:block}.fcgo small{color:var(--hk-muted)}.fcgo.rec{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.fcgo.rec small{color:inherit;opacity:.85}.stack.fcstack{width:100%;max-width:800px;margin-left:auto;margin-right:auto;box-sizing:border-box}.fctitle>.fcimpact{margin-left:auto;align-self:flex-start}.fcask{margin:18px 0 0;font-weight:700}.fcanswers>.fcway{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 20px;grid-template-areas:"ico tag go" "ico btn go" "ico txt go";column-gap:14px;row-gap:2px;align-items:center;margin-top:8px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface)}.fcanswers>.fcway::after{content:"\\2192";grid-area:go;color:var(--hk-muted);font-size:18px}.fcanswers>.fcway:hover{border-color:var(--hk-blue)}.fcanswers>.fcway:focus-within{outline:2px solid var(--hk-blue);outline-offset:2px}.fcanswers>.fcway>.fcii{grid-area:ico;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}.fcanswers>.fcway>.btn,.fcanswers>.fcway>.btn.primary{grid-area:btn;justify-self:start;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;white-space:normal;text-align:left;font-size:calc(15.5px*var(--hk-fs,1));font-weight:700}.fcanswers>.fcway>.btn ha-icon{display:none}.fcanswers>.fcway>.btn::after{content:"";position:absolute;inset:0;border-radius:14px;cursor:pointer}.fcanswers>.fcway>.btn:focus-visible{outline:none}.fcanswers>.fcway>.setrow{grid-area:btn;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:0;border:0}.fcanswers>.fcway>.setrow select{max-width:100%;min-width:0}.fcanswers>.fcway:has(>.setrow)::after{display:none}.fcanswers>.fcway:has(>.setrow):hover{border-color:var(--hk-border)}.fcanswers>.fcway .fctxt{grid-area:txt;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.fcanswers>.fcway .pill{display:none}.fcanswers>.fcway:has(.btn:disabled){opacity:.65;border-style:dashed}.fcanswers>.fcway:has(.btn:disabled)>.btn::after{cursor:default}.fcrecbox.fcanswers{margin:8px 0 0;padding:0;border:0}.fcanswers .fcself{margin-top:8px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface)}.fcanswers .fcself:hover,.fcanswers .fcself[open]{border-color:var(--hk-blue)}.fcanswers .fcself>summary{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;column-gap:14px;align-items:center;padding:14px 16px;border-radius:14px;cursor:pointer;list-style:none}.fcanswers .fcself>summary::-webkit-details-marker{display:none}.fcanswers .fcself>summary::before{display:none}.fcanswers .fcself>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.fcanswers .fcself>summary>.fcii{width:44px;height:44px;border-radius:12px}.fcanswers .fcself>summary b{display:block;font-size:calc(15.5px*var(--hk-fs,1))}.fcanswers .fcself>summary small{display:block;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.fcanswers .fcself>summary>.fcchev{color:var(--hk-muted)}.fcanswers .fcself[open]>summary>.fcchev{transform:rotate(180deg)}.fcanswers .fcself.fcselfrec{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid)}.fcanswers .fcselfrec>summary{padding:18px 16px;color:var(--hk-on,#fff)}.fcanswers .fcselfrec>summary small,.fcanswers .fcselfrec>summary>.fcchev{color:inherit}.fcanswers .fcselfrec>summary>.fcii{background:color-mix(in srgb,#fff 18%,transparent);color:inherit}.fcselfrec>summary .fctag{display:inline-block;margin-bottom:5px}.fcanswers .fcselfrec>.fcselfbody{padding-top:12px;background:var(--hk-surface);border-radius:0 0 13px 13px}.fccounter em{font-style:normal}.fcreleased h3{margin:2px 0 6px}.fcpos{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}.fcpos .linkbtn{font:inherit;text-transform:none}.fcanswers>.fcway:has([data-fc-markopen])::after{content:"\\2304"}.fcchange .fcway{grid-template-columns:24px minmax(0,1fr) auto}.fcsec{margin:16px 0 0}.fcseclab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin:0 0 6px}.fcseclab span{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.fcitems{border:1px solid var(--hk-border);border-radius:12px;overflow:hidden}.fcitem{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--hk-border);padding:8px 12px;cursor:pointer}.fcitems>.fcitem:first-child{border-top:0}.fcitem:hover{background:var(--hk-soft)}.fcitem:focus-visible,.fcitemsrest>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.fcitem>.fcii{width:32px;height:32px;border-radius:9px}.fcitem b{display:block;color:var(--hk-blue-text,var(--hk-blue));overflow-wrap:anywhere}.fcitem small{display:block;color:var(--hk-muted);overflow-wrap:anywhere}.fcitem em{font-style:normal;font-weight:700;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-red);text-align:right}.fcitemsrest>summary{padding:8px 12px;border-top:1px solid var(--hk-border);justify-content:center;text-align:center;font-weight:600;color:var(--hk-blue-text,var(--hk-blue));cursor:pointer;list-style:none}.fcitemsrest>summary::-webkit-details-marker{display:none}.fcitemsrest>summary::before{display:none}.fcselfbody{padding:0 16px 14px 74px}.fcselfbody .fcplanbtns{margin:12px 0 10px}.fcselfbody>.fcfacts:last-child{margin-bottom:0}.fcrecbox.bare{margin-top:8px;padding:10px 14px;border:1px solid var(--hk-blue);border-radius:14px}.fcrecbox .fcway{padding:18px 16px;border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.fcrecbox .fcway::after,.fcrecbox .fcway .fctxt,.fcrecbox .fcway .fcoff,.fcrecbox .fcway .fcleaves{color:inherit}.fcrecbox .fcway>.fcii{background:color-mix(in srgb,#fff 18%,transparent);color:inherit}.fcrecbox .fcway .fcwayhint{display:block;margin-top:6px;color:inherit;font-size:calc(12px*var(--hk-fs,1))}.fcrecbox .fcway:has(>.setrow):hover{border-color:var(--hk-blue-solid)}.fcrecbox .fcway>.setrow select{background-color:var(--hk-surface);color:var(--hk-text);border-color:transparent}.fcrecbox .fcway>.setrow .btn{background:var(--hk-on,#fff);border-color:var(--hk-on,#fff);color:var(--hk-blue-solid)}.fcrecbox .fcrecwhy{margin:0;display:block}.fctag{grid-area:tag;justify-self:start;font-style:normal;font-size:calc(10.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 9px;margin-bottom:5px;border-radius:99px;background:color-mix(in srgb,#fff 20%,transparent)}.fcactions .fcbtns{display:grid;gap:8px}.fcactions .fcbtn.fcgo{display:grid;min-height:64px}.fcactions .fcbtn .fctag{display:inline-block}.fcleaves{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}@media (max-width:600px){.heading.fcheading p,.heading.fcheading .head-actions{display:none}.heading.fcheading h1{font-size:calc(20px*var(--hk-fs,1))}.fctop .stepper{display:none}.fchead .pad{padding:8px 14px}.fchead p{display:none}.fchead h2{font-size:calc(15px*var(--hk-fs,1))}.fccard .pad{padding:14px}.fccard .fcinfo{height:auto}.fcmoreways .fcway{grid-template-columns:minmax(0,1fr)}.fcmoreways .fcway>.fcii{display:none}.fcmoreways .fcway>.btn{grid-column:1;justify-self:stretch;justify-content:center;white-space:normal}.fcanswers>.fcway{grid-template-columns:36px minmax(0,1fr);grid-template-areas:"ico tag" "ico btn" "ico txt";column-gap:12px;padding:12px}.fcanswers>.fcway::after{display:none}.fcanswers>.fcway>.fcii{width:36px;height:36px}.fcanswers .fcself>summary{grid-template-columns:36px minmax(0,1fr) 20px;column-gap:12px;padding:12px}.fcanswers .fcself>summary>.fcii{width:36px;height:36px}.fcselfbody{padding:0 12px 12px}.fccard .fctitle>div{min-width:0;flex:1}.fccard .fctitle .fcid{white-space:normal;overflow-wrap:anywhere}.fccard .fctitle h3{white-space:normal;overflow-wrap:anywhere}.fccard .fctitle h3 .linkbtn{text-align:left}.fcitem{padding:6px 10px;gap:8px}.fcitem em{max-width:84px}.fcchange .fcway{grid-template-columns:minmax(0,1fr)}.fcchange .fcway>.fcii{display:none}.fcchange .fcway>.btn{justify-self:start}}.fccard .fcwhat,.fccard .fcwhat strong{height:auto;white-space:normal;overflow:visible;text-overflow:clip}.fcmay{margin:4px 0;color:var(--hk-muted)}.fccard .fcdetails .fcinfo{height:auto;padding-bottom:6px}.fcoff{display:block;color:color-mix(in srgb,var(--hk-amber) 60%,var(--hk-text));font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.fcipill{display:inline-block;padding:1px 10px;border-radius:99px;background:color-mix(in srgb,var(--hk-green) 14%,transparent);color:var(--hk-green-text,var(--hk-green));font-size:calc(12px*var(--hk-fs,1))}button.fcirow{cursor:pointer}button.fcirow:hover,button.fcirow:focus-visible{background:var(--hk-soft)}button.fcirow:hover>ha-icon,button.fcirow:focus-visible>ha-icon{opacity:1}.fcino{color:var(--hk-muted)}.fciok{color:var(--hk-green-text,var(--hk-green))}.fcwhat{height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle{min-height:56px}.fctitle h3,.fctitle .fcid{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fctitle>div:last-child{min-width:0}
 .fcend .fchd{display:flex;align-items:center;gap:14px}.fcend .fchd h2{margin:0;font-size:calc(22px*var(--hk-fs,1))}.fcend .fchd p{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.fcck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--hk-green) 16%,var(--hk-surface));color:var(--hk-green)}.fcck.nu{background:var(--hk-soft);color:var(--hk-muted)}.fcck ha-icon{--mdc-icon-size:26px}.fcend .fckpis{max-width:none;margin:14px 0 10px;gap:0;border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.fcend .fckpi{border:0;border-left:1px solid var(--hk-border);border-radius:0;padding:10px 14px;align-content:start}.fcend .fckpi:first-child{border-left:0}.fcend .fckpi b{font-size:calc(22px*var(--hk-fs,1));line-height:1.2}.fckpi small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.fcbar{height:6px;border-radius:99px;background:var(--hk-border);margin:10px 0 4px;overflow:hidden}.fcbar i{display:block;height:100%;background:var(--hk-green)}.fcbarnote{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fcend .fcband{margin:12px 0 4px}.fcrows{display:grid;margin-top:12px;border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.fcrow{display:grid;grid-template-columns:24px minmax(0,1.1fr) minmax(0,1.5fr) auto 18px;gap:10px;align-items:center;min-height:42px;width:100%;padding:0 12px;box-sizing:border-box;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fcrow:first-child{border-top:0}.fcrow:hover,.fcrow:focus-visible{background:var(--hk-soft)}.fcrow b{font-weight:500}.fcnum{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--hk-soft);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fcnum.ok{background:color-mix(in srgb,var(--hk-green) 16%,transparent);color:var(--hk-green)}.fcnum ha-icon{--mdc-icon-size:14px}.fcrows .pill.mute{background:var(--hk-soft);color:var(--hk-muted)}.fcrow small{display:block;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.fcrres{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.fcrow ha-icon{--mdc-icon-size:16px;color:var(--hk-muted)}.fcend .mbtns{margin-top:16px;padding:0;border:0;justify-content:flex-start}.fcend .btn{flex:none;min-height:36px;padding:0 16px;font-size:calc(14px*var(--hk-fs,1))}.fcend .fctip{margin:12px 0 0;font-size:calc(13px*var(--hk-fs,1))}.fcend .fctip .link{display:inline;padding:0;font-size:inherit;font-weight:500;text-decoration:underline}@media(max-width:600px){.fcrow{grid-template-columns:24px minmax(0,1fr) auto 18px}.fcrres{display:none}}.trimbtns{display:inline-flex;gap:8px;align-items:center;flex:none}.filterbtn.on{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-size:calc(12px*var(--hk-fs,1));font-weight:700}.filterpop{flex:1 1 100%;order:20;position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-soft)}.filterfield{display:grid;gap:4px;min-width:0}.filterfield span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600}.filterfield select{flex:none;width:100%;min-width:0}.filterfield.on select{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterreset{justify-self:start}.relcell{display:flex;justify-content:flex-end;align-items:center;gap:8px}.ratinglead{margin:0 0 10px}.ratingmore{margin-top:10px}.ratingmore summary{color:var(--hk-blue-text);font-weight:600;cursor:pointer}.ratingmore .rrow{margin-top:8px}.link.namelink{display:block;width:100%;min-width:0;padding:0;text-align:left;font:inherit;color:inherit}.link.namelink .namecell{display:block}.link.namelink:hover strong,.link.namelink:focus-visible strong{color:var(--hk-blue-text);text-decoration:underline}.statdb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline}.statdb .num,.statrows .num{text-align:right;font-variant-numeric:tabular-nums}.statrows{display:grid;gap:4px 16px;align-items:baseline;margin-top:8px}.statrows.loading{opacity:.6}.bhgrid .statdb+.factnote{padding:8px 0 0;border:0}
     </style>`;
   }
@@ -22996,13 +22996,15 @@ Object.assign(TEXT.en, {
 const FC_BULK_LIMIT = 1000;
 
 Object.assign(TEXT.de, {
-  fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} neu seit Beginn", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
+  fcPosLeft1: "Noch {n} Karte in dieser Etappe", fcPosLeft: "Noch {n} Karten in dieser Etappe", fcPosSkipped: "{n} übersprungen", fcPosAgain: "wieder zeigen",
+  fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} davon neu", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
   fcFollowsHead1: "Daran hängt {n} Folgebefund", fcFollowsHead: "Daran hängen {n} Folgebefunde", fcFollowsCover: "„Später“ und „Ist so gewollt“ gelten auch dafür", fcLogFollows1: "{n} Folge", fcLogFollows: "{n} Folgen",
   fcReleasedEyebrow: "Einmalig, für schon Entschiedenes", fcReleasedHead1: "{n} Folge eines früher entschiedenen Ausfalls ist offen", fcReleasedHead: "{n} Folgen früher entschiedener Ausfälle sind offen", fcReleasedText: "Ihr Ausfall liegt auf „Später“ oder ist als gewollt markiert, sie selbst nicht.",
   fcReleasedLike: "Wie ihren Ausfall behandeln", fcReleasedLikeHint: "Gleiche Antwort und Frist wie beim Gerät oder der Integration. Lässt sich zurücknehmen.", fcReleasedCards: "Einzeln ansehen", fcReleasedCardsHint: "Sie bleiben als Karten im Rundgang.",
 });
 Object.assign(TEXT.en, {
-  fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} new since the start", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
+  fcPosLeft1: "{n} card left in this stage", fcPosLeft: "{n} cards left in this stage", fcPosSkipped: "{n} skipped", fcPosAgain: "show again",
+  fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} of them new", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
   fcFollowsHead1: "{n} follow-up hangs on it", fcFollowsHead: "{n} follow-ups hang on it", fcFollowsCover: "“Later” and “Intended” cover them too", fcLogFollows1: "{n} follow-up", fcLogFollows: "{n} follow-ups",
   fcReleasedEyebrow: "Once, for what was decided before", fcReleasedHead1: "{n} follow-up of an outage decided earlier is open", fcReleasedHead: "{n} follow-ups of outages decided earlier are open", fcReleasedText: "Their outage is on “Later” or marked as intended, they themselves are not.",
   fcReleasedLike: "Treat like their outage", fcReleasedLikeHint: "The same answer and time as the device or integration. Can be taken back.", fcReleasedCards: "Look at each", fcReleasedCardsHint: "They stay as cards of the cleanup.",
@@ -23081,7 +23083,7 @@ class FirstCleanupMixin {
     const w = this.fcWiz, state = this.fc?.state;
     if (!w || !state?.started_at || state.finished_at || !(w.step >= 1 && w.step <= 5)) return "";
     if (this.fcWizOn() && !this.selected) return "";
-    return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t("fcBandText", { n: w.step })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
+    return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t("fcBandText", { n: this.fcShort() ? this.fcSteps().indexOf(w.step) + 1 || w.step : w.step })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
   }
 
   fcResume() {
@@ -23462,11 +23464,18 @@ class FirstCleanupMixin {
     return [...groups.values()];
   }
 
-  // "3 of 19": the total is what the stage held when it was first seen; every decision and every skip moves on.
+  // Cards skipped in a stage that are still open (a card of stage 3 is an object).
+  fcSkippedCards(n) {
+    if (![1, 3].includes(n)) return 0;
+    const skipped = new Set(this.fcLogGet().filter(e => e.stage === n && e.action === "skip").flatMap(e => e.keys || [e.key]));
+    return new Set(this.stageOpen(n).filter(f => skipped.has(f.key)).map(f => (n === 3 ? this.ownerKey(f) : f.key))).size;
+  }
+
+  // Above a card: how many are left in this stage, and how many wait because they were skipped.
   fcPosition(n, left) {
-    const total = (this.fcTotal ||= {});
-    total[n] = Math.max(total[n] || 0, left);
-    return this.t("fcCardOf", { n: this.formatNumber(total[n] - left + 1), total: this.formatNumber(total[n]) });
+    const skipped = this.fcSkippedCards(n);
+    const wait = skipped ? `<span>${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button></span>` : "";
+    return `<span class="fcpos"><span>${this.t(left === 1 ? "fcPosLeft1" : "fcPosLeft", { n: this.formatNumber(left) })}</span>${wait}</span>`;
   }
 
   // The actions of a card as tiles, in groups that say what they apply to: icon, name and a sentence on what it does.
@@ -23764,8 +23773,8 @@ class FirstCleanupMixin {
 
   fcCounterHtml() {
     const { open, done, fresh } = this.fcWayCounts(), n = v => this.formatNumber(v), pct = open ? Math.round((done / (done + open)) * 100) : 100;
-    const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong> · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
-    return { pct, html: `<span class="fccounter">${text}${open && fresh ? ` · <em>${this.t("fcCardsNew", { n: n(fresh) })}</em>` : ""}</span>` };
+    const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong>${fresh ? ` <em>(${this.t("fcCardsNew", { n: n(fresh) })})</em>` : ""} · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
+    return { pct, html: `<span class="fccounter">${text}</span>` };
   }
 
   async fcDecide(keyOrKeys, kind) {
@@ -23798,11 +23807,12 @@ class FirstCleanupMixin {
     this.render();
   }
 
-  // Stage 3 counts cards; the findings behind them are named where a card holds more than one.
-  fcStagePill(count) {
-    const o = new Set(this.stageOpen(3).map(f => this.ownerKey(f))).size, n = v => this.formatNumber(v);
-    if (o === count) return this.t(o === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(o) });
-    return this.t(o === 1 ? "fcLeftObj1" : "fcLeftObj", { o: n(o), n: n(count) });
+  // The head of a stage of cards counts what the line above the card counts: open, and of those the skipped.
+  fcStagePill(n, count) {
+    if (![1, 3].includes(n)) return this.t("fcLeft", { n: this.formatNumber(count) });
+    const queued = new Set(this.fcQueued(n).flatMap(e => e.keys));
+    const cards = new Set(this.stageOpen(n).filter(f => !queued.has(f.key)).map(f => (n === 3 ? this.ownerKey(f) : f.key))).size, skipped = this.fcSkippedCards(n);
+    return `${this.t("fcLeft", { n: this.formatNumber(cards) })}${skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })}` : ""}`;
   }
 
   wizardView() {
@@ -23820,7 +23830,7 @@ class FirstCleanupMixin {
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
     if (n === 6) return `<div class="stack fcstack">${error}${top}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
     const count = this.stageCount(n);
-    const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? (n === 3 && this.fcUnits(3).length ? this.fcStagePill(count) : this.t("fcLeft", { n: this.formatNumber(count) })) : this.t("fcStageClear")}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
+    const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n, count) : this.t("fcStageClear")}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     const look = this.fcWiz.look;
     let body;
     if (n === 4 && look) body = this.findingsView();
@@ -23927,9 +23937,9 @@ Object.assign(TEXT.de, {
   fcEndLaterBack: "kommen ab {date} zurück", fcEndStartOnly: "{start} zu Beginn", fcEndStartFresh: "{start} zu Beginn, {fresh} neu dazugekommen", fcEndBar: "{p} % der {start} Befunde bearbeitet",
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   fcGroupSuggestion: "Für diesen Vorschlag", fcGroupFinding: "Für diesen Befund", fcGroupObject: "Für das Objekt",
-  fcCardOf: "{n} von {total}",
-  fcKeep: "Ist so gewollt", fcKeepHint: "Ein Klick: Der Befund wird nicht mehr gezeigt und später wieder vorgelegt. Grund und Frist kannst du danach ändern.", fcLater: "Später", fcLaterHint: "Ein Klick: {days} Tage Ruhe. Die Frist kannst du danach ändern.", fcLaterHintAll: "Ein Klick: {days} Tage Ruhe für alle {n} Befunde. Die Frist kannst du danach ändern.",
-  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Ein Klick: Die Regel liegt hier falsch, der Befund wird ausgeblendet.", fcMarkHint: "Wenn das absichtlich so ist, auch für künftige Ausfälle. Du wählst nur die Art.", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  
+  fcKeep: "Ist so gewollt", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
+  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Du wählst die Art, z. B. „Saisonal“. Gilt auch für künftige Ausfälle.", fcNoteTitle: "Das ist absichtlich so", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcTakeHint: "Gilt als absichtlich zeitweise offline; nach 90 Tagen wird wieder gefragt.", fcNoThanks: "Ablehnen", fcNoThanksHint: "Der Vorschlag kommt nach 180 Tagen wieder.", fcTakeAll: "Alle {n} als Objekt-Notiz setzen",
@@ -23937,7 +23947,7 @@ Object.assign(TEXT.de, {
   fcResetAsk: "Das Aufräumen wird zurückgesetzt und beginnt wieder bei der Willkommensseite. Was du darin entschieden hast, bleibt entschieden; der Verlauf mit „Rückgängig“ wird geleert.", fcNewRound: "Neuen Durchgang beginnen", fcNewRoundAsk: "Das Aufräumen beginnt von vorn. Was du entschieden hast, bleibt entschieden; der Verlauf mit „Rückgängig“ wird geleert.",
   fcSumKeep: "{n} so gewollt", fcSumLater: "{n} auf „Später“", fcSumMark: "{n} Objekt-Notizen gesetzt", fcSumLeft: "{n} noch offen", fcSumNone: "nichts zu tun",
   fcStageOf: "Etappe {n} von 5", fcSkip: "Etappe überspringen", fcNextStage: "Weiter zu Etappe {n}", fcFinish: "Abschließen", fcBack: "Zurück", fcExit: "Pause, später weitermachen",
-  fcLeft: "{n} offen", fcLeftObj: "{o} Karten ({n} Befunde)", fcLeftObj1: "{o} Karte ({n} Befunde)", fcToRound: "Zurück zur Runde", fcLeftNow: "{n} offen in dieser Etappe", fcStageClear: "Etappe erledigt", fcNothing: "Hier ist nichts zu tun.", fcStepsLabel: "Etappen",
+  fcLeft: "{n} offen", fcToRound: "Zurück zur Runde", fcLeftNow: "{n} offen in dieser Etappe", fcStageClear: "Etappe erledigt", fcNothing: "Hier ist nichts zu tun.", fcStepsLabel: "Etappen",
   fcSkipTitle: "Etappe verlassen?", fcSkipAsk: "In dieser Etappe sind noch {n} offen. Trotzdem weiter?", fcSkipYes: "Weiter",
   fcLaterGo: "Alle {n} auf „Später“ legen", fcLookOff: "Zurück zur Frage",
   fcKpiDecided: "Entschieden", fcKpiOpen: "Noch offen", fcKpiLater: "Auf „Später“", fcProgress: "Fortschritt", fcFollowsChip: "{n} Folgen", fcFollowsChip1: "1 Folge", fcToFindings: "Offene Befunde ansehen",
@@ -23968,9 +23978,9 @@ Object.assign(TEXT.en, {
   fcEndLaterBack: "come back from {date}", fcEndStartOnly: "{start} at the start", fcEndStartFresh: "{start} at the start, {fresh} new since", fcEndBar: "{p} % of the {start} findings handled",
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   fcGroupSuggestion: "For this suggestion", fcGroupFinding: "For this finding", fcGroupObject: "For the object",
-  fcCardOf: "{n} of {total}",
-  fcKeep: "Intended", fcKeepHint: "One click: the finding is no longer shown and is put to you again later. You can change reason and time afterwards.", fcLater: "Later", fcLaterHint: "One click: {days} days of quiet. You can change the time afterwards.", fcLaterHintAll: "One click: {days} days of quiet for all {n} findings. You can change the time afterwards.",
-  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "One click: the rule is wrong here, the finding is hidden.", fcMarkHint: "If it is meant to be like this, future outages included. You only choose the kind.", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  
+  fcKeep: "Intended", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",
+  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "You choose the kind, e.g. “Seasonal”. Covers future outages too.", fcNoteTitle: "It is meant to be like this", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set object note", fcTakeHint: "Counts as offline on purpose for a while; asked again after 90 days.", fcNoThanks: "Decline", fcNoThanksHint: "The suggestion comes back after 180 days.", fcTakeAll: "Set all {n} as object notes",
@@ -23978,7 +23988,7 @@ Object.assign(TEXT.en, {
   fcResetAsk: "The cleanup is reset and begins again at the welcome page. What you decided in it stays decided; the history with “Undo” is emptied.", fcNewRound: "Start a new pass", fcNewRoundAsk: "The cleanup begins again. What you decided stays decided; the history with “Undo” is emptied.",
   fcSumKeep: "{n} intended", fcSumLater: "{n} on “Later”", fcSumMark: "{n} object notes set", fcSumLeft: "{n} still open", fcSumNone: "nothing to do",
   fcStageOf: "Stage {n} of 5", fcSkip: "Skip stage", fcNextStage: "On to stage {n}", fcFinish: "Finish", fcBack: "Back", fcExit: "Pause, continue later",
-  fcLeft: "{n} open", fcLeftObj: "{o} cards ({n} findings)", fcLeftObj1: "{o} card ({n} findings)", fcToRound: "Back to the round", fcLeftNow: "{n} open in this stage", fcStageClear: "Stage done", fcNothing: "Nothing to do here.", fcStepsLabel: "Stages",
+  fcLeft: "{n} open", fcToRound: "Back to the round", fcLeftNow: "{n} open in this stage", fcStageClear: "Stage done", fcNothing: "Nothing to do here.", fcStepsLabel: "Stages",
   fcSkipTitle: "Leave the stage?", fcSkipAsk: "{n} are still open in this stage. Go on anyway?", fcSkipYes: "Go on",
   fcLaterGo: "Put all {n} off to “Later”", fcLookOff: "Back to the question",
   fcKpiDecided: "Decided", fcKpiOpen: "Still open", fcKpiLater: "On “Later”", fcProgress: "Progress", fcFollowsChip: "{n} follow-ups", fcFollowsChip1: "1 follow-up", fcToFindings: "View open findings",
@@ -24139,6 +24149,15 @@ Object.assign(TEXT.en, {
 const FC_ROWS_SHOWN = 3;
 const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-text-outline", dashboard: "mdi:view-dashboard-outline" };
 
+Object.assign(TEXT.de, {
+  plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Meist kommt vom Gerät nichts an.",
+  plainSince_entity_state_unavailable: "Seit {span} nicht erreichbar.", plainSince_device_down: "Das Gerät antwortet seit {span} nicht.",
+});
+Object.assign(TEXT.en, {
+  plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Usually nothing comes in from the device.",
+  plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
+});
+
 class FcInfoMixin {
   // The first of the wanted tabs the object has, else its overview.
   fcTabFor(item, key, wanted) {
@@ -24159,7 +24178,8 @@ class FcInfoMixin {
     else if (obj?.object_type === "entity" && typeof obj.state === "string") state = obj.state;
     // What hangs on it: the follow-ups and what uses it; nothing is an answer as well.
     const followers = cause ? this.causeTotal(cause) : 0, uses = ["automation", "script", "dashboard"].filter(k => cause?.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, cause.consumers[k]));
-    const edges = obj ? this.edgesTo(key).length : 0;
+    // Only real use counts: that a device or an integration provides an entity is not somebody using it.
+    const edges = !obj ? 0 : ["device", "entity"].includes(obj.object_type) ? this.fcUsers(key).length : new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
     const links = [followers ? this.t(followers === 1 ? "causeFollowers1" : "causeFollowers", { n: this.formatNumber(followers) }) : "", ...uses, !followers && !uses.length && edges ? this.t(edges === 1 ? "fcInfoUsedBy1" : "fcInfoUsedBy", { n: this.formatNumber(edges) }) : ""].filter(Boolean).join(" · ");
     const row = (id, label, text, tabs, tone = "") => ({ id, label: this.t(label), text: text || none, empty: !text, tone: text ? tone : "", tab: obj && text ? this.fcTabFor(obj, key, tabs) : "" });
     return [
@@ -24184,10 +24204,28 @@ class FcInfoMixin {
   fcPlain(f, key, obj) {
     const id = this.fcPlainId(f);
     if (!id) return `<p class="fcwhat"><strong>${this.esc(this.findingTitle(f))}</strong></p>`;
+    // An outage of a device or an entity says how long in its heading, once, and lists who uses it.
+    const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
+    const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
+    const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
+    const may = long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
+    const text = `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(this.t(may, { target: f.affected_object || "?" }))}</p>`;
+    if (outage) return `${text}${this.fcUsersSection(key, obj)}`;
     const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
     const line = [f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "", links || ""].filter(Boolean).join(" · ");
-    const facts = line ? `<p class="fcfacts">${this.esc(line)}</p>` : "";
-    return `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: f.affected_object || "?" }))}</p>${facts}`;
+    return `${text}${line ? `<p class="fcfacts">${this.esc(line)}</p>` : ""}`;
+  }
+
+  fcSection(label, side, body) { return `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`; }
+
+  // Who uses the object (for a device also its entities), each by name; nothing found is said as that.
+  fcUsersSection(key, obj) {
+    const users = this.fcUsers(key).map(u => {
+      const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
+      const via = u.targets[0] === key ? (obj?.object_type === "device" ? this.t("fcUsersDevice") : "") : first ? `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}` : "";
+      return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
+    });
+    return this.fcSection(this.t("fcUsersHead"), users.length ? this.tCount("fcUsersCount", users.length) : "", users.length ? this.fcRowList(`u:${key}`, users) : `<p class="fcfacts">${this.t("fcUsersNone")}</p>`);
   }
 
   // The finding a card of several speaks about: one on the object itself, if all of those are of one rule.
@@ -24233,13 +24271,7 @@ class FcInfoMixin {
       const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${this.fcShortSaid(f)}`;
       return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
     });
-    const users = this.fcUsers(key).map(u => {
-      const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
-      const via = u.targets[0] === key || !first ? this.t("fcUsersDevice") : `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}`;
-      return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, `${this.t(o.object_type)} · ${obj?.object_type === "device" || u.targets[0] !== key ? via : this.t("fcUsersVia", { name: obj.name })}`);
-    });
-    const section = (label, side, body) => `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`;
-    return `${plain}${section(this.t("fcGroupHead", { n: this.formatNumber(unit.length) }), this.t("fcGroupNote"), this.fcRowList(`g:${key}`, rows))}${section(this.t("fcUsersHead"), users.length ? this.tCount("fcUsersCount", users.length) : "", users.length ? this.fcRowList(`u:${key}`, users) : `<p class="fcfacts">${this.t("fcUsersNone")}</p>`)}`;
+    return `${plain}${this.fcSection(this.t("fcGroupHead", { n: this.formatNumber(unit.length) }), this.t("fcGroupNote"), this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj)}`;
   }
 
   // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.
@@ -24269,8 +24301,9 @@ class FcInfoMixin {
     const areaId = obj.object_type === "area" ? "" : obj.area_id || device?.area_id, area = areaId ? this.findObject(`area:${areaId}`) : null;
     const entryIds = obj.object_type === "config_entry" ? [] : [...new Set([obj.config_entry_id, ...(device?.config_entry_ids || [])].filter(Boolean))].slice(0, 2);
     const entries = entryIds.map(id => [id, this.findObject(`config_entry:${id}`)]).filter(([, e]) => e).map(([id, e]) => link(`config_entry:${id}`, e.integration_name || e.name || e.domain));
+    const own = obj.object_type === "entity" && device ? `${this.esc(this.t("device"))} ${link(`device:${device.object_id}`, device.name || device.object_id)}` : "";
     const platform = !entries.length && obj.object_type === "entity" && obj.platform ? [this.esc(obj.platform)] : [];
-    return [this.esc(this.fcObjectKind(obj)), area && area.name !== obj.name ? link(`area:${areaId}`, area.name) : "", ...entries, ...platform].filter(Boolean).join(" · ");
+    return [this.esc(own ? this.t(obj.object_type) : this.fcObjectKind(obj)), own, area && area.name !== obj.name ? link(`area:${areaId}`, area.name) : "", ...entries, ...platform].filter(Boolean).join(" · ");
   }
 
   fcInfoBlock(f, key, obj, rec) { return this.fcInfoHtml([...this.fcInfoRows(f, key, obj), ...(rec ? [this.fcRecRow(rec)] : [])], key); }
@@ -24617,7 +24650,7 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   fcQueueBtn: "{label} vormerken",
   fcOthersHead: "Andere Möglichkeiten", fcOptionsHead: "Möglichkeiten",
-  fcQueueNote: "Was etwas ändert, wird nur vorgemerkt. Am Ende der Etappe läuft alles zusammen, mit Vorschau und Backup.",
+  fcQueueNote: "Vorgemerktes läuft erst am Ende der Etappe, mit Vorschau und Backup.",
   fcQueueTitle1: "{n} Aktion vorgemerkt", fcQueueTitle: "{n} Aktionen vorgemerkt",
   fcQueueDrop: "Entfernen", fcQueueRun: "Prüfen und ausführen", fcQueueRunHead: "Vorgemerkte Aktionen",
   fcQueueHint: "Noch ist nichts geändert. Erst nach der Vorschau läuft alles zusammen; vorher wird ein Backup gemacht, und du kannst danach alles rückgängig machen.",
@@ -24626,7 +24659,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   fcQueueBtn: "Add to plan: {label}",
   fcOthersHead: "Other options", fcOptionsHead: "Options",
-  fcQueueNote: "Whatever changes something is only added to the plan. At the end of the stage everything runs together, with a preview and a backup.",
+  fcQueueNote: "What is added to the plan runs at the end of the stage, with a preview and a backup.",
   fcQueueTitle1: "{n} action in the plan", fcQueueTitle: "{n} actions in the plan",
   fcQueueDrop: "Remove", fcQueueRun: "Review and run", fcQueueRunHead: "Actions in the plan",
   fcQueueHint: "Nothing is changed yet. Only after the preview does everything run together; a backup is made first, and you can undo it all afterwards.",
@@ -24634,6 +24667,13 @@ Object.assign(TEXT.en, {
 });
 
 class FcQueueMixin {
+  // "Replace or switch off": the ways that get rid of an entity, folded into one answer.
+  fcChangeTile(id, entries) {
+    const open = this.fcSelfOpen === `change:${id}` ? " open" : "", rows = entries.map(e => e.list).join("");
+    const note = !rows.includes("data-fc-plan=") ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${this.t("fcQueueNote")}</p>`;
+    return `<details class="fcself fcchange" data-fc-self="change:${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:swap-horizontal"></ha-icon></span><span><b>${this.t("fcChangeHead")}</b><small>${this.t("fcChangeSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${rows}${note}</div></details>`;
+  }
+
   // The plans marked on the cards of a stage, from the history (it is kept on the server, so they survive a reload); one that ran loses its plan.
   fcQueued(n) {
     return this.fcLogGet().filter(e => e.stage === n && e.action === "pick" && e.plan && e.object).map(e => ({ id: e.id, stage: n, key: e.object, keys: e.keys || [e.key], req: e.plan, name: e.name || "", label: e.label || "" }));
@@ -24704,24 +24744,30 @@ class FcQueueMixin {
   // The form of an answer that is open (reason and days, the object note) stands right under its row.
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt }) {
     const t = k => this.t(k);
-    const fixable = Boolean(obj && this.fcFixable(f, key)), check = Boolean(obj && !fixable && OUTAGE_RULES.includes(f.rule_id));
+    const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
+    const check = Boolean(obj && OUTAGE_RULES.includes(f.rule_id) && (!fixable || entity));
     const covered = keys.length + this.fcFollowerKeys(keys, "snooze").length;
-    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, { days: this.formatNumber(this.fc?.later_days || 90), n: this.formatNumber(covered) }), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false) });
+    const later_days = this.fc?.later_days || 90, date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
+    const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
+    const words = { fcLaterHint: { date: date(later_days) }, fcLaterHintAll: { date: date(later_days), n: this.formatNumber(covered) }, fcKeepHint: { date: date(this.keepDays(critical) || 365) } };
+    // A large answer is its button as the title and a sentence; in the folded list it is a row with a title and a short verb.
+    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, words[hint]), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false), list: this.fcTitledRow(icon, label, this.esc(this.t(hint, words[hint])), attr, this.t(id === "mark" ? "fcVerbPick" : "fcVerbApply")) });
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const status = [
-      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("markSet"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
+      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
       outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
-      row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, "fcIgnoreHint", false),
+      row("ignore", opt("ignore"), t("decideKind_ignore"), "mdi:flag-outline", "fcIgnoreHint", false),
     ].filter(Boolean);
     const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
-    const extra = check ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [];
+    const extra = check && !fixable ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [];
     const all = [...(fixable ? ways.entries : []), ...status, ...extra];
     // "Check it yourself" can be the recommended answer itself; it is not one of the rows.
     const selfRec = check && rec?.act === "check";
-    const self = check ? { id: "check", rec: selfRec, html: this.fcCheckTile(ways.finding || f, ways.list, obj, selfRec ? rec : null) } : null;
+    const replace = entity ? ways.entries.find(e => e.replace)?.replace || "" : "";
+    const self = check ? { id: "check", rec: selfRec, html: this.fcCheckTile(ways.finding || f, ways.list, obj, selfRec ? rec : null, selfRec ? replace : "") } : null;
     const recEntry = selfRec ? self : all.find(e => e.rec) || null;
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
@@ -24729,7 +24775,17 @@ class FcQueueMixin {
     const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
     const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
     const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry && !selfRec ? 1 : 2);
-    const big = self ? [...(selfRec ? [] : [self]), ...beside] : [later, other].filter(e => e && e !== recEntry), others = all.filter(e => e !== recEntry && !big.includes(e));
+    let big = self ? [...(selfRec ? [] : [self]), ...beside] : [later, other].filter(e => e && e !== recEntry);
+    let taken = [];
+    if (entity) {
+      // One answer for each intention: it is meant to be so, it is not needed any more, or later; where something uses it, looking comes first.
+      const mark = status.find(e => e.id === "mark"), changes = ways.entries.filter(e => e.change);
+      const change = changes.length ? { id: "change", html: this.fcChangeTile(f.key, changes) } : null;
+      const young = recEntry?.id === "snooze";
+      big = (selfRec ? [mark, later] : young ? [self, mark] : [change, later]).filter(e => e && e !== recEntry);
+      if (big.includes(change)) taken = changes;
+    }
+    const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // "Wait" has no button: while "Later" is recommended, its reason says it.
     if (check && rec?.act === "later" && ways.list.some(w => w.way === "wait")) rec = { ...rec, body: `${rec.body} ${t("fixWayHint_wait")}` };
     const form = this.fcOptBlock(f, keys, key, obj);
@@ -24745,19 +24801,21 @@ class FcQueueMixin {
     // The recommended answer is one tile: its mark on top, its button as the title and the reason as its sentence.
     const tile = e => {
       if (!rec || e === self) return e.html;
+      // The object note says what it does; a second reason beside it only repeated it.
+      if (e.id === "mark") return e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt">`);
       const html = e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt"><span class="fcrecwhy">${this.esc(rec.body)}</span>`);
-      // Next to "Check it yourself" the reason of the object note says enough.
-      return check && e.id === "mark" ? html.replace(/<span class="fcwayhint">[\s\S]*?<\/span>/, "") : html;
+      return html;
     };
     const why = rec && !recEntry ? `<p class="fcrecwhy"><strong>${this.esc(rec.head)}</strong> ${this.esc(rec.body)}</p>` : "";
     const recBox = rec || recEntry ? `<div class="fcrecbox fcanswers${recEntry ? "" : " bare"}">${recEntry ? place({ ...recEntry, html: tile(recEntry) }) : `<small class="fceyebrow">${t("fcRecTag")}</small>`}${why}</div>` : "";
     const second = big.length ? `<div class="fcother fcanswers">${big.map(place).join("")}</div>` : "";
     const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
     const open = !placed && others.some(e => e.id === chosen);
-    const list = others.map(place).join("");
+    const list = others.map(e => place({ ...e, html: e.list || e.html })).join("");
     const rest = placed ? "" : form;
     // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
-    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${second}${rest}`);
+    // "Replace or switch off" carries the note on marking itself.
+    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change").map(e => e.html).join("")}${rest}`);
     const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
     const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>` : "";
     return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}`;
@@ -24850,6 +24908,21 @@ const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation"
 // The ways of an outage that the tile "Check it yourself" holds.
 const FC_CHECK_WAYS = ["wait", "restart_or_update", "open_integration"];
 
+Object.assign(TEXT.de, {
+  fcWayReplace: "Durch eine andere Entität ersetzen", fcWayReplaceText: "Alle Stellen zeigen danach auf die neue. Verlässt kurz den Rundgang.", fcWayOff: "Abschalten", fcWayOffText: "Wird deaktiviert; nach {days} Tagen kannst du sie entfernen.",
+  fcWayMany: "Mehrere Entitäten ersetzen", fcWayManyText: "Der Assistent für ein getauschtes Gerät. Verlässt kurz den Rundgang.", fcWayHide: "In Dashboards ausblenden", fcWayHideText: "Die Entität läuft weiter, der Befund bleibt.",
+  fcVerbPick: "Auswählen", fcVerbQueue: "Vormerken", fcVerbWizard: "Assistent öffnen", fcVerbApply: "Übernehmen",
+  fcChangeHead: "Ersetzen oder abschalten", fcChangeSub: "Wenn du sie nicht mehr brauchst.",
+});
+Object.assign(TEXT.en, {
+  fcWayReplace: "Replace with another entity", fcWayReplaceText: "Every place then points to the new one. Leaves the cleanup for a moment.", fcWayOff: "Switch off", fcWayOffText: "It is disabled; after {days} days you can remove it.",
+  fcWayMany: "Replace several entities", fcWayManyText: "The assistant for a swapped device. Leaves the cleanup for a moment.", fcWayHide: "Hide from dashboards", fcWayHideText: "The entity keeps running, the finding stays.",
+  fcVerbPick: "Choose", fcVerbQueue: "Add to plan", fcVerbWizard: "Open assistant", fcVerbApply: "Apply",
+  fcChangeHead: "Replace or switch off", fcChangeSub: "If you no longer need it.",
+});
+// The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
+const FC_QUARANTINE_DAYS = 14;
+
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
@@ -24869,9 +24942,12 @@ class FcRecommendMixin {
 
   // A long outage Housekeeper cannot repair, of something that is in use: it should be running, so look at it. With no
   // use of it the object note stays the answer.
+  // An entity without a value: its card sorts the answers by what the person wants.
+  fcEntityOutage(f, key) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findObject(key)?.object_type === "entity"; }
+
   fcRecSelf(rec, f, key) {
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || this.fcFixable(f, key)) return rec;
+    if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length;
     return used ? { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) } : rec;
   }
@@ -24939,6 +25015,35 @@ class FcRecommendMixin {
 
   // One way of an object as a row: what it does, and the button that carries its name (it opens the preview of its plan or the page).
   // ``rec`` is the one way the card recommends: its button is filled. In the cleanup (``opts.queue``) the button of a plan marks it for the end of the stage.
+  // What a way of the object is called in the cleanup: a title, what happens, and a short verb on the button.
+  fcWayWords(it) {
+    const t = (k, p) => this.t(k, p), is = re => re.test(it.attr || "");
+    if (is(/^data-act-replace=/)) return { title: t("fcWayReplace"), text: t("fcWayReplaceText"), verb: t("fcVerbPick"), change: true };
+    if (is(/^data-act-disable=/) || is(/^data-act-state="[^"]*\|disable"/)) return { title: t("fcWayOff"), text: t("fcWayOffText", { days: FC_QUARANTINE_DAYS }), verb: t("fcVerbQueue"), change: true };
+    if (is(/^data-act-remove=/)) return { title: it.label, text: t(it.hint), verb: t("fcVerbQueue"), change: true };
+    if (is(/^data-act-replace-many=/)) return { title: t("fcWayMany"), text: t("fcWayManyText"), verb: t("fcVerbWizard") };
+    if (is(/^data-act-state="[^"]*\|hide"/)) return { title: t("fcWayHide"), text: t("fcWayHideText"), verb: t("fcVerbQueue") };
+    return null;
+  }
+
+  // Hiding and switching off are plans as well: in the cleanup they are marked like the others.
+  fcWayPlan(it) {
+    if (it.plan) return it.plan;
+    const state = /^data-act-state="([^"|]*)\|(disable|hide)"/.exec(it.attr || "");
+    return state ? { kind: "set_entity_state", object_id: state[1], target: state[2] } : null;
+  }
+
+  // A row of the cleanup with a title: icon, title over its sentence, and the button with a verb.
+  fcTitledRow(icon, title, text, attr, verb, cls = "btn", extra = "") {
+    return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="fctxt"><strong>${title}</strong><small>${text}</small>${extra}</span><button type="button" class="${cls}" ${attr} aria-label="${this.esc(`${title}: ${verb}`)}">${verb}</button></div>`;
+  }
+
+  fcWayList(it, key, words) {
+    const plan = this.fcWayPlan(it);
+    const attr = plan ? `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(words.title)}"${this.planBusy ? " disabled" : ""}` : it.attr;
+    return this.fcTitledRow(it.icon, this.esc(words.title), this.esc(words.text), attr, words.verb, "btn", plan && this.fcReadOnly() ? `<span class="fcoff">${this.t("fcOffRow")}</span>` : "");
+  }
+
   fcWayRow(it, key, rec = false, opts = {}) {
     const cls = rec ? "btn primary" : "btn";
     const button = it.plan
@@ -24976,7 +25081,7 @@ class FcRecommendMixin {
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
     const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
     const entries = [
-      ...items.map(it => ({ id: "way", rec: it === recItem, html: this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }) })),
+      ...items.map(it => { const words = this.fcWayWords(it), row = this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }); return { id: "way", rec: it === recItem, html: row, list: words ? this.fcWayList(it, key, words) : row, change: Boolean(words?.change), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" }; }),
       ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w) })),
     ];
     return { entries, finding, list };
@@ -24984,7 +25089,7 @@ class FcRecommendMixin {
 
   // What the person can do for an outage Housekeeper cannot repair, folded as one answer: three questions, the page of the
   // integration where it has one, and a look by Housekeeper afterwards.
-  fcCheckTile(finding, ways, obj, rec = null) {
+  fcCheckTile(finding, ways, obj, rec = null, replace = "") {
     const t = k => this.t(k), seen = this.fcCheck?.key === finding.key ? this.fcCheck.result : null;
     const verdict = !seen ? "" : seen.result === "fixed" ? this.notice("info", t("fixLooksFixed")) : seen.result === "open" ? this.notice("warn", this.t("fixLiveOpen", { detail: seen.detail || "" })) : seen.result === "error" ? this.notice("warn", t("fixLiveError")) : this.notice("info", t("fixLiveUnknown"));
     const page = ways.find(w => w.way === "open_integration" && w.path);
@@ -24992,7 +25097,7 @@ class FcRecommendMixin {
     const own = obj && (obj.object_type === "device" || (obj.object_type === "entity" && obj.device_id)) ? this.haPath(obj) : "";
     const device = own ? `<button type="button" class="btn" data-ha-path="${this.esc(own)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenDevice")}</button>` : "";
     const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
-    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t("fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t("fcCheck1")}</li><li>${t("fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button></div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
+    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t("fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t("fcCheck1")}</li><li>${t("fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button></div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
   }
 
   async fcLookNow(key) {

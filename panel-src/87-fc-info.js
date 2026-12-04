@@ -17,6 +17,15 @@ Object.assign(TEXT.en, {
 const FC_ROWS_SHOWN = 3;
 const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-text-outline", dashboard: "mdi:view-dashboard-outline" };
 
+Object.assign(TEXT.de, {
+  plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Meist kommt vom Gerät nichts an.",
+  plainSince_entity_state_unavailable: "Seit {span} nicht erreichbar.", plainSince_device_down: "Das Gerät antwortet seit {span} nicht.",
+});
+Object.assign(TEXT.en, {
+  plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Usually nothing comes in from the device.",
+  plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
+});
+
 class FcInfoMixin {
   // The first of the wanted tabs the object has, else its overview.
   fcTabFor(item, key, wanted) {
@@ -37,7 +46,8 @@ class FcInfoMixin {
     else if (obj?.object_type === "entity" && typeof obj.state === "string") state = obj.state;
     // What hangs on it: the follow-ups and what uses it; nothing is an answer as well.
     const followers = cause ? this.causeTotal(cause) : 0, uses = ["automation", "script", "dashboard"].filter(k => cause?.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, cause.consumers[k]));
-    const edges = obj ? this.edgesTo(key).length : 0;
+    // Only real use counts: that a device or an integration provides an entity is not somebody using it.
+    const edges = !obj ? 0 : ["device", "entity"].includes(obj.object_type) ? this.fcUsers(key).length : new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
     const links = [followers ? this.t(followers === 1 ? "causeFollowers1" : "causeFollowers", { n: this.formatNumber(followers) }) : "", ...uses, !followers && !uses.length && edges ? this.t(edges === 1 ? "fcInfoUsedBy1" : "fcInfoUsedBy", { n: this.formatNumber(edges) }) : ""].filter(Boolean).join(" · ");
     const row = (id, label, text, tabs, tone = "") => ({ id, label: this.t(label), text: text || none, empty: !text, tone: text ? tone : "", tab: obj && text ? this.fcTabFor(obj, key, tabs) : "" });
     return [
@@ -62,10 +72,28 @@ class FcInfoMixin {
   fcPlain(f, key, obj) {
     const id = this.fcPlainId(f);
     if (!id) return `<p class="fcwhat"><strong>${this.esc(this.findingTitle(f))}</strong></p>`;
+    // An outage of a device or an entity says how long in its heading, once, and lists who uses it.
+    const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
+    const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
+    const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
+    const may = long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
+    const text = `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(this.t(may, { target: f.affected_object || "?" }))}</p>`;
+    if (outage) return `${text}${this.fcUsersSection(key, obj)}`;
     const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
     const line = [f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "", links || ""].filter(Boolean).join(" · ");
-    const facts = line ? `<p class="fcfacts">${this.esc(line)}</p>` : "";
-    return `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(`plain_${id}_may`, { target: f.affected_object || "?" }))}</p>${facts}`;
+    return `${text}${line ? `<p class="fcfacts">${this.esc(line)}</p>` : ""}`;
+  }
+
+  fcSection(label, side, body) { return `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`; }
+
+  // Who uses the object (for a device also its entities), each by name; nothing found is said as that.
+  fcUsersSection(key, obj) {
+    const users = this.fcUsers(key).map(u => {
+      const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
+      const via = u.targets[0] === key ? (obj?.object_type === "device" ? this.t("fcUsersDevice") : "") : first ? `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}` : "";
+      return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
+    });
+    return this.fcSection(this.t("fcUsersHead"), users.length ? this.tCount("fcUsersCount", users.length) : "", users.length ? this.fcRowList(`u:${key}`, users) : `<p class="fcfacts">${this.t("fcUsersNone")}</p>`);
   }
 
   // The finding a card of several speaks about: one on the object itself, if all of those are of one rule.
@@ -111,13 +139,7 @@ class FcInfoMixin {
       const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${this.fcShortSaid(f)}`;
       return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
     });
-    const users = this.fcUsers(key).map(u => {
-      const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
-      const via = u.targets[0] === key || !first ? this.t("fcUsersDevice") : `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}`;
-      return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, `${this.t(o.object_type)} · ${obj?.object_type === "device" || u.targets[0] !== key ? via : this.t("fcUsersVia", { name: obj.name })}`);
-    });
-    const section = (label, side, body) => `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`;
-    return `${plain}${section(this.t("fcGroupHead", { n: this.formatNumber(unit.length) }), this.t("fcGroupNote"), this.fcRowList(`g:${key}`, rows))}${section(this.t("fcUsersHead"), users.length ? this.tCount("fcUsersCount", users.length) : "", users.length ? this.fcRowList(`u:${key}`, users) : `<p class="fcfacts">${this.t("fcUsersNone")}</p>`)}`;
+    return `${plain}${this.fcSection(this.t("fcGroupHead", { n: this.formatNumber(unit.length) }), this.t("fcGroupNote"), this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj)}`;
   }
 
   // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.
@@ -147,8 +169,9 @@ class FcInfoMixin {
     const areaId = obj.object_type === "area" ? "" : obj.area_id || device?.area_id, area = areaId ? this.findObject(`area:${areaId}`) : null;
     const entryIds = obj.object_type === "config_entry" ? [] : [...new Set([obj.config_entry_id, ...(device?.config_entry_ids || [])].filter(Boolean))].slice(0, 2);
     const entries = entryIds.map(id => [id, this.findObject(`config_entry:${id}`)]).filter(([, e]) => e).map(([id, e]) => link(`config_entry:${id}`, e.integration_name || e.name || e.domain));
+    const own = obj.object_type === "entity" && device ? `${this.esc(this.t("device"))} ${link(`device:${device.object_id}`, device.name || device.object_id)}` : "";
     const platform = !entries.length && obj.object_type === "entity" && obj.platform ? [this.esc(obj.platform)] : [];
-    return [this.esc(this.fcObjectKind(obj)), area && area.name !== obj.name ? link(`area:${areaId}`, area.name) : "", ...entries, ...platform].filter(Boolean).join(" · ");
+    return [this.esc(own ? this.t(obj.object_type) : this.fcObjectKind(obj)), own, area && area.name !== obj.name ? link(`area:${areaId}`, area.name) : "", ...entries, ...platform].filter(Boolean).join(" · ");
   }
 
   fcInfoBlock(f, key, obj, rec) { return this.fcInfoHtml([...this.fcInfoRows(f, key, obj), ...(rec ? [this.fcRecRow(rec)] : [])], key); }
