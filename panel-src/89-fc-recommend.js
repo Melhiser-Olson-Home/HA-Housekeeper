@@ -4,7 +4,7 @@
 // ("Ist so gewollt") is never recommended by itself. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   fcRecLabel: "Empfehlung", fcRecTag: "Empfohlen",
-  fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.", fcRecRest: "Auf „Später“ legen.",
+  fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
   fcRecFixLong: "Seit {span} aus, die Wirkung ist schon Mittel oder höher.",
@@ -16,7 +16,6 @@ Object.assign(TEXT.de, {
   fcRecLaterLookNone: "Hier spricht etwas dagegen. Erst ansehen, später entscheiden.",
   fcRecMergeText: "Es ist ein Duplikat von {name}; Zusammenführen räumt es sauber auf.",
   fcRecPickAllText: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
-  fcRecRestText: "{n} Befunde mit niedriger Wirkung oder Info, nichts ist zu tun und an Home Assistant ändert sich nichts. Sie kommen nach {days} Tagen zurück.",
  
   fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
   fcCheckSub: "Wenn es eigentlich laufen sollte: drei Dinge prüfen.", fcCheck3Power: "Hilft es, das Gerät kurz stromlos zu machen?", fcCheckOpen: "Integration öffnen", fcCheckNewTab: "Was du öffnest, erscheint in einem neuen Tab.", fcCheckOpenDevice: "Gerät öffnen", fcRecSelf1: "{n} Objekt verwendet es, es sollte also laufen. Drei Dinge prüfen.", fcRecSelf: "{n} Objekte verwenden es, es sollte also laufen. Drei Dinge prüfen.", fcCheckAgain: "Erneut prüfen", fcRecSilentUsed1: "{n} Objekt verwendet diese Entitäten. Drei Dinge prüfen.", fcRecSilentUsed: "{n} Objekte verwenden diese Entitäten. Drei Dinge prüfen.", fcRecSilentAlive: "Das Gerät meldet sich, und nichts verwendet diese Entitäten.", fcRecSilentDead: "Nichts kommt mehr an, und nichts verwendet das Gerät. Ist es absichtlich aus? Dann halte das hier fest.", fcRecManyEditor: "Dort behebst du die {n} Befunde selbst.", fcCheckPartSub: "Wenn die Funktionen da sein sollten: drei Dinge prüfen.", fcCheckPart1: "Ist das normal, solange das Gerät aus ist oder nichts läuft?", fcCheckPart2: "Zeigt die App des Herstellers diese Funktionen gerade an?", fcMarkHintDevice: "Notiz am Gerät. Sie stellt alle seine Ausfälle still, auch wenn es einmal ganz wegbleibt.",
@@ -40,7 +39,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
-  fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.", fcRecRest: "Put off to “Later”.",
+  fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
   fcRecFixLong: "Down for {span}, the impact is already medium or higher.",
@@ -52,7 +51,6 @@ Object.assign(TEXT.en, {
   fcRecLaterLookNone: "Something speaks against it. Look at it first, decide later.",
   fcRecMergeText: "It is a duplicate of {name}; merging tidies it up cleanly.",
   fcRecPickAllText: "Nothing refers to them. It only runs at the end as one plan with preview and backup.",
-  fcRecRestText: "{n} findings with low impact or info, nothing to do and nothing changes in Home Assistant. They come back after {days} days.",
  
   fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
   fcCheckSub: "If it should be running: three things to check.", fcCheck3Power: "Does it help to cut the power for a moment?", fcCheckOpen: "Open the integration", fcCheckNewTab: "What you open shows in a new tab.", fcCheckOpenDevice: "Open the device", fcRecSelf1: "{n} object uses it, so it should be running. Three things to check.", fcRecSelf: "{n} objects use it, so it should be running. Three things to check.", fcCheckAgain: "Check again", fcRecSilentUsed1: "{n} object uses these entities. Three things to check.", fcRecSilentUsed: "{n} objects use these entities. Three things to check.", fcRecSilentAlive: "The device answers, and nothing uses these entities.", fcRecSilentDead: "Nothing arrives any more, and nothing uses the device. Is it off on purpose? Then record that here.", fcRecManyEditor: "There you repair the {n} findings yourself.", fcCheckPartSub: "If these functions should be there: three things to check.", fcCheckPart1: "Is that normal while the device is off or nothing is running?", fcCheckPart2: "Does the maker's app offer these functions right now?", fcMarkHintDevice: "A note on the device. It silences all of its outages, even if it is gone altogether one day.",
@@ -114,6 +112,8 @@ Object.assign(TEXT.en, {
   fcRecLaterShortNv: "No value for only {span}. The finding comes back early only if more hangs on it or the impact rises, not just because it goes on.",
 });
 
+const FC_CHAIN = 3;  // follow-ups from which an outage is a large chain, as stage 1 counts it
+
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
@@ -156,8 +156,10 @@ class FcRecommendMixin {
   fcRecSelf(rec, f, key) {
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
     if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
-    const used = this.fcUsers(key).length;
-    return used ? { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) } : rec;
+    const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
+    if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
+    // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
+    return follows >= FC_CHAIN ? { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfFollows", { n: this.formatNumber(follows) }) } : rec;
   }
 
   fcRecByFacts(f, key) {
@@ -205,7 +207,7 @@ class FcRecommendMixin {
     if (this.fcReadOnly()) return { act: "later", head: t("fcRecLater"), body: t("fcRecOffLater", { mode: this.modeName() }) };
     if (r.kind === "merge") return { act: "merge", head: t("fcRecMerge"), body: t("fcRecMergeText", { name: r.duplicate_of || "?" }) };
     if (r.group === "safe") return { act: "pick", head: t("fcRecPick"), body: t("fcRecPickSafe") };
-    const reason = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`))[0];
+    const reason = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`).replace(/[.。]$/, ""))[0];
     return { act: "later", head: t("fcRecLater"), body: reason ? t("fcRecLaterLook", { reason }) : t("fcRecLaterLookNone") };
   }
 
@@ -213,8 +215,6 @@ class FcRecommendMixin {
     if (this.fcReadOnly()) return { act: "none", head: this.t("fcRecOffHead"), body: this.t("fcRecOffPickAll", { mode: this.modeName() }) };
     return { act: "pick", head: this.t("fcRecPickAll"), body: this.t("fcRecPickAllText") };
   }
-
-  fcRecRest(count, days) { return { act: "rest", head: this.t("fcRecRest"), body: this.t("fcRecRestText", { n: this.formatNumber(count), days }) }; }
 
   // The row for fcInfoHtml.
   fcRecRow(rec) { return { id: "rec", rec: true, label: this.t("fcRecLabel"), head: rec.head, text: rec.body, empty: false, tab: "" }; }

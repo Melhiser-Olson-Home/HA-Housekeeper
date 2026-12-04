@@ -8008,7 +8008,7 @@ test("the first cleanup is offered, opens each stage as a list filter and puts t
   assert.ok(el.fcWizOn());
   let html = el.wizardView();
   assert.equal(el.fcWiz.step, 1, "a begun cleanup goes on at its stage");
-  assert.ok(html.includes("Stage 1 of 5") && html.includes("Outages with many follow-ups") && html.includes("1 open in this stage"));
+  assert.ok(html.includes("Stage 1 of 5") && html.includes("Outages with many follow-ups") && html.includes("1 card left"));
   assert.ok(html.includes('data-fc-opt="keep"') && html.includes('data-fc-opt="snooze"') && html.includes('data-fc-opt="ignore"') && !html.includes(" sel "), "a stage shows one card with the answers, none of them chosen");
   el.fcWizSet(3);
   el.fcLook(true);
@@ -8029,10 +8029,10 @@ test("the first cleanup is offered, opens each stage as a list filter and puts t
   assert.ok(left.includes("2 are still open"), "next with findings left asks first");
   el.clearFindingFilters();
   assert.equal(el.findingStage, 0);
-  el.fc = fc; el.fcDays = 30;
+  el.fc = fc;
   let asked = "";
   el.confirmAsk = (text, run) => { asked = text; return run(); };
-  await el.fcLater();
+  await el.fcLater(30);
   assert.ok(asked.includes("2 findings") && asked.includes("30 days"));
   const later = calls.find(c => c.type.endsWith("/first_cleanup_later"));
   assert.equal(later.days, 30);
@@ -8123,7 +8123,7 @@ test("the cleanup round and the suggestions of stage 2 use the same tiles, each 
   const end = el.fcRoundEnd([row("a")], "", "");
   assert.ok(end.includes("fcactions") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
   const collect = el.fcRoundCollect([row("a"), row("b")], [row("a")], "", "");
-  assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes('class="fcbtn fcgo rec"') && collect.includes("<small>"));
+  assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes("fcrecbox fcanswers") && collect.includes('<span class="fctxt"'));
   assert.equal(el.t("fcTake"), "Set object note");
 });
 
@@ -8243,7 +8243,7 @@ test("the first cleanup shows the findings of one object as one card and answers
   el.fcWiz = { step: 3, look: false, on: true };
   assert.equal(JSON.stringify(el.fcUnits(3).map(u => u.map(x => x.key))), '[["a","b"],["c"]]', "findings of one object are one card");
   const html = el.wizardView();
-  assert.ok(html.includes("What is affected (2 findings)") && html.includes("2 cards left in this stage"));
+  assert.ok(html.includes("What is affected (2 findings)") && html.includes("2 cards left"));
   await el.fcDecide(["a", "b"], "keep");
   assert.equal(calls.filter(c => c.type.endsWith("/ignore")).length, 2);
   assert.ok(el.data.findings.slice(0, 2).every(x => x.ignored) && el.fcLogGet().length === 1 && el.fcLogGet()[0].n === 2);
@@ -8434,6 +8434,20 @@ test("the card of a suggestion says what happens before the two answers, and 'ne
   assert.ok(html.includes("This entity often drops out between 22:00 and 00:00: 18 outages in 30 days, 7 h on average.") && !html.includes("..<") && html.includes("The 3 findings are hidden") && html.indexOf("data-fc-take") < html.indexOf("data-fc-oskip") && html.indexOf("data-fc-oskip") < html.indexOf("data-fc-details"));
 });
 
+test("an outage with a chain is looked at first, the recommended note says why, and one is one", () => {
+  const { el } = panel("en");
+  const f = { key: "gw", rule_id: "device.down", object_id: "d", classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: new Date(Date.now() - 3 * 864e5).toISOString() };
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d", name: "Gateway" }], edges: [], findings: [f], causes: [{ finding_key: "gw", follower_keys: [], total_followers: 3 }] };
+  el.fc = { later_days: 90, state: { stage: 1, done: [], log: [], start_count: 1 }, stages: { 1: ["gw"], 2: [], 3: [], 4: [], 5: [] } };
+  el.fcWiz = { step: 1, on: true };
+  assert.equal(el.fcRecCard(f, "device:d").act, "check");
+  el.data = { ...el.data, causes: [] }; el._rev++;
+  const html = el.fcCards(1);
+  assert.equal(el.fcRecCard(f, "device:d").act, "mark");
+  assert.ok(html.includes(el.esc(el.fcRecCard(f, "device:d").body)), "the note carries the reason");
+  assert.equal(el.tCount("fcSumMark", 1), "1 object note set");
+});
+
 test("a card of the cleanup carries four fixed rows of facts, each with a tab of the object behind it, and 'No information' when it knows nothing", () => {
   const { el } = panel("en");
   const now = Date.now();
@@ -8458,8 +8472,8 @@ test("stage 5 and stage 2 use the same frame: facts in fixed rows, the days of t
   const f = (key, impact) => ({ key, rule_id: "entity.unused", object_id: `sensor.${key}`, classification: "unused", impact, ignored: false });
   el.data = { ...DATA, findings: [f("a", "low"), f("b", "info")] };
   const html = el.fcLaterCard(2);
-  assert.ok(html.includes("2 quiet findings") && html.includes("1 Low · 1 Info") && html.includes("2 objects") && html.includes("data-fc-days") && !html.includes('type="number"'));
-  assert.ok(html.includes('<option value="90" selected>90 days</option>') && html.includes("data-fc-later"));
+  assert.ok(html.includes("2 findings can wait") && html.includes("1 Low · 1 Info") && html.includes("on 2 objects") && html.includes('data-fc-restdays="30"') && !html.includes('type="number"'));
+  assert.ok(html.includes('data-fc-restdays="365"') && !html.includes('data-fc-restdays="90"') && html.includes("data-fc-later"));
   const item = { key: "entity:sensor.x", hides: 3, often: { days: 30, info: { episodes: 12, mean_seconds: 7200, pattern_hour: 3 } } };
   const block = el.fcOftenInfo(item, { link: "entity:sensor.x", pattern: "Usually fails between 03:00 and 05:00" });
   assert.equal(block.split("fcirow").length - 1 >= 4, true);
@@ -8478,7 +8492,7 @@ test("stage 4 of the cleanup is a card per object: the safe ones first as one ca
   const row = (key, group) => ({ finding_key: key, object_type: "entity", object_id: `sensor.${key}`, name: key.toUpperCase(), kind: "remove_entity", group, reasons: group === "look" ? ["used_certain"] : [] });
   el.round = { rows: [row("a", "safe"), row("b", "safe"), row("c", "look")], picked: new Set(), error: "", single: false };
   let html = el.fcRoundCards();
-  assert.ok(html.includes("2 objects are safe to remove") && html.includes("data-fc-rpick") && html.includes("Mark all 2") && html.includes("data-fc-rsingle"), "the safe ones come first as one card");
+  assert.ok(html.includes("2 objects without use") && html.includes("data-fc-rpick") && html.includes("Mark all 2") && html.includes("data-fc-rsingle"), "the safe ones come first as one card");
   await el.fcRoundPick(["a", "b"], "2 findings");
   assert.equal(calls.find(c => c.action === "log_add").entry.action, "pick", "marking is kept in the history on the server");
   assert.ok(el.round.picked.has("a") && el.round.picked.has("b") && el.fcLogGet().length === 1);

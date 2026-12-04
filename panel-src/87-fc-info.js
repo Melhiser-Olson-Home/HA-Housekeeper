@@ -98,7 +98,8 @@ class FcInfoMixin {
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
     const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
-    const text = `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(this.t(may, { target: f.affected_object || "?" }))}</p>`;
+    const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
+    const text = `<p class="fcwhat"><strong>${this.esc(named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head)}</strong></p><p class="fcmay">${this.esc(this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }))}</p>`;
     if (outage) return `${text}${this.fcUsersSection(key, obj)}`;
     const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
     const line = [f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "", links || ""].filter(Boolean).join(" · ");

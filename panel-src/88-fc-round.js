@@ -48,38 +48,47 @@ class FcRoundMixin {
     return this.fcRoundOne(queue[0], queue, prevBtn);
   }
 
+  // How many cards are left: the objects nothing uses are one card together.
+  fcRoundLeft(queue) {
+    const safe = this.fcRoundSafe(queue);
+    return safe.length >= 2 && !this.round.single && queue[0].group === "safe" ? 1 + queue.length - safe.length : queue.length;
+  }
+
   fcRoundOne(r, queue, prevBtn) {
     const finding = this.data.findings.find(f => f.key === r.finding_key), link = `${r.object_type}:${r.object_id}`, obj = this.findObject(link), kattr = `data-keys="${this.esc(JSON.stringify([r.finding_key]))}"`;
-    const rec = this.fcRecRound(r);
-    const first = r.kind === "merge"
-      ? { attr: `data-fc-rmerge="${this.esc(r.object_id)}" data-into="${this.esc(r.duplicate_of || "")}"`, label: this.t("roundMerge"), icon: "mdi:call-merge", hint: this.t("fcRoundHint_merge"), rec: rec.act === "merge" }
-      : { attr: `data-fc-rpick="${this.esc(r.finding_key)}" data-name="${this.esc(r.name)}"`, label: this.t("fcRoundPick"), icon: "mdi:playlist-plus", hint: this.t("fcRoundPickHint"), rec: rec.act === "pick" };
-    const acts = this.fcActBox([
-      { label: "fcGroupObject", items: [first] },
-      { label: "fcGroupFinding", items: [
-        { attr: `data-fc-rkeep="${this.esc(r.finding_key)}" data-link="${this.esc(link)}" data-name="${this.esc(r.name)}"`, label: this.t("fcKeep"), icon: "mdi:check-circle-outline", hint: this.t("fcRoundKeepHint", { days: this.defaultDays("keep") }) },
-        { attr: `data-fc-rlater="${this.esc(r.finding_key)}"`, label: this.t("fcLater"), icon: "mdi:clock-outline", hint: this.t("fcRoundLaterHint", { days: this.fc?.later_days || 90 }), rec: rec.act === "later" },
-      ] },
-    ]);
-    const pill = `<span class="pill ${r.group === "safe" ? "ok" : "warn"}">${this.t(r.group === "safe" ? "fcRoundSafe" : "fcRoundLook")}</span>`;
-    return `<section class="panel fccard${this.fcAnim(`4:${r.finding_key}`)}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length, this.fcIsNew([finding]))}</small><div class="fctitle">${this.tile(r.object_type, "mute")}<div><h3>${obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(link)}">${this.esc(r.name)}</button>` : this.esc(r.name)}</h3><small class="fcid">${this.esc(r.object_id)}</small></div></div>${finding ? this.fcPlain(finding, link, null) : `<p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p>`}<p class="fcchips">${pill}</p><div class="fcinfo hasrec">${this.fcInfoRowHtml(this.fcRecRow(rec))}</div>${acts}${this.fcDetails(r.finding_key, `${finding ? `<p class="fcwhat">${this.esc(this.findingTitle(finding))}</p>` : ""}${this.fcInfoHtml(this.fcRoundRows(r, finding), link)}`)}${this.fcFoot(prevBtn, this.fcSkipBtn(r.finding_key, kattr))}</div></section>`;
+    const rec = this.fcRecRound(r), t = (k, p) => this.t(k, p), off = this.fcReadOnly(), merge = r.kind === "merge", safe = r.group === "safe" && !merge;
+    const reasons = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`));
+    const is = merge ? t("roundDuplicateOf", { name: r.duplicate_of || "?" }) : t(safe ? "fcRoundOneSafe" : "fcRoundOneLook");
+    const may = merge || safe ? t("fcRoundLaterRun") : reasons.join(" ");
+    const date = new Date(Date.now() + (this.fc?.later_days || 90) * 864e5).toLocaleDateString(this.lang);
+    const first = merge
+      ? this.fcAnswer("fcrmerge", "mdi:call-merge", t("roundMerge"), t("fcRoundHint_merge"), `data-fc-rmerge="${this.esc(r.object_id)}" data-into="${this.esc(r.duplicate_of || "")}"`, rec.act === "merge")
+      : this.fcAnswer("fcrpick", "mdi:playlist-plus", t("fcRoundPick"), t(rec.act === "pick" ? "fcRoundPickNone" : "fcRoundPickRun"), `data-fc-rpick="${this.esc(r.finding_key)}" data-name="${this.esc(r.name)}"`, rec.act === "pick");
+    const keep = this.fcAnswer("fcrkeep", "mdi:shield-check-outline", t("fcRoundKeep"), t("fcRoundKeepHint", { days: this.defaultDays("keep") }), `data-fc-rkeep="${this.esc(r.finding_key)}" data-link="${this.esc(link)}" data-name="${this.esc(r.name)}"`);
+    const laterHint = rec.act !== "later" ? t("fcRoundLaterHint", { days: this.fc?.later_days || 90 }) : off ? `${rec.body} ${t("fcRestBackOn", { date })}` : t("fcRoundLaterLook", { date });
+    const later = this.fcAnswer("fcrlater", "mdi:clock-outline", t("fcLater"), laterHint, `data-fc-rlater="${this.esc(r.finding_key)}"`, rec.act === "later");
+    const order = rec.act === "later" ? [later, keep, first] : [first, later, keep];
+    const title = obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(link)}">${this.esc(r.name)}</button>` : this.esc(r.name);
+    return `<section class="panel fccard${this.fcAnim(`4:${r.finding_key}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(4, this.fcRoundLeft(queue), this.fcIsNew([finding]))}</small><div class="fctitle">${this.tile(r.object_type, "mute")}<div><h3>${title}</h3><small class="fcid">${this.esc(r.object_id)}</small></div></div><p class="fcwhat"><strong>${this.esc(is)}</strong></p>${may ? `<p class="fcmay">${this.esc(may)}</p>` : ""}${this.fcAnswers(order.map((html, i) => [html, i === 0]))}${this.fcDetails(r.finding_key, `${finding ? `<p class="fcwhat">${this.esc(this.findingTitle(finding))}</p>` : ""}${this.fcInfoHtml(this.fcRoundRows(r, finding), link)}`)}${this.fcFoot(prevBtn, this.fcSkipBtn(r.finding_key, kattr))}</div></section>`;
   }
 
   // The objects nothing uses, as one card: one click marks them all, "one by one" goes through them.
   fcRoundCollect(safe, queue, prevBtn) {
-    const keys = safe.map(r => r.finding_key), attr = `data-keys="${this.esc(JSON.stringify(keys))}"`, n = this.formatNumber(safe.length);
-    const oldest = safe.map(r => this.data.findings.find(f => f.key === r.finding_key)?.first_detected_at).filter(Boolean).sort()[0];
+    const keys = safe.map(r => r.finding_key), attr = `data-keys="${this.esc(JSON.stringify(keys))}"`, n = this.formatNumber(safe.length), t = (k, p) => this.t(k, p);
+    const found = keys.map(k => this.data.findings.find(f => f.key === k)), oldest = found.map(f => f?.first_detected_at).filter(Boolean).sort()[0];
+    const names = `${safe.slice(0, 3).map(r => r.name).join(", ")}${safe.length > 3 ? " …" : ""}`;
     const info = [
-      { label: this.t("fcRoundWhat"), text: this.fcRoundKind(safe) },
-      { label: this.t("fcRoundUsed"), text: this.t("fcRoundUnused"), tone: "ok" },
-      { label: this.t("fcRoundSince"), text: oldest ? this.t("fcRoundOldest", { age: this.agoText(oldest) }) : "", empty: !oldest },
-      { label: this.t("fcRoundUndoRow"), text: this.t("fcRoundUndoText") },
-    ].map(x => ({ ...x, text: x.text || this.t("fcInfoNone"), empty: x.empty || !x.text, tone: x.tone || "", tab: "" }));
-    const acts = this.fcActBox([{ items: [
-      { attr: `data-fc-rpick="${this.esc(keys[0])}" ${attr} data-name="${this.esc(this.t("fcLogSeveral", { n: safe.length }))}"`, label: this.t("fcRoundPickAll", { n }), icon: "mdi:playlist-plus", hint: this.t("fcRoundPickHint"), rec: true },
-      { attr: "data-fc-rsingle", label: this.t("fcRoundSingle"), icon: "mdi:format-list-bulleted", hint: this.t("fcRoundSingleHint") },
-    ] }]);
-    return `<section class="panel fccard${this.fcAnim("4:collect")}"><div class="pad"><small class="fceyebrow">${this.fcPosition(4, queue.length)}</small><div class="fctitle">${this.tile("entity", "ok")}<div><h3>${this.t("fcRoundCollectTitle", { n })}</h3><small class="fcid">${this.t("fcRoundCollectId")}</small></div></div><p class="fcwhat"><strong>${this.t("fcRoundTitle")}</strong></p><p class="fcchips"><span class="pill ok">${this.t("fcRoundSafe")}</span></p>${this.fcInfoHtml([...info, this.fcRecRow(this.fcRecSafe())], "")}${acts}${this.fcFoot(prevBtn, this.fcSkipBtn(keys[0], attr))}</div></section>`;
+      { label: t("fcRoundWhat"), text: this.fcRoundKind(safe) },
+      { label: t("fcRoundUsed"), text: t("fcRoundUnused"), tone: "ok" },
+      { label: t("fcRoundSince"), text: oldest ? t("fcRoundOldest", { age: this.agoText(oldest) }) : "", empty: !oldest },
+      { label: t("fcRoundUndoRow"), text: t("fcRoundUndoText") },
+    ].map(x => ({ ...x, text: x.text || t("fcInfoNone"), empty: x.empty || !x.text, tone: x.tone || "", tab: "" }));
+    // While Housekeeper runs no plans nothing is recommended, and the card says why.
+    const rec = this.fcRecSafe(), picks = rec.act === "pick";
+    const pick = this.fcAnswer("fcrpickall", "mdi:playlist-plus", t("fcRoundPickAll", { n }), t("fcRoundPickNone"), `data-fc-rpick="${this.esc(keys[0])}" ${attr} data-name="${this.esc(t("fcLogSeveral", { n: safe.length }))}"`, picks);
+    const single = this.fcAnswer("fcrsingle", "mdi:format-list-bulleted", t("fcRoundSingle"), t("fcRoundSingleHint"), "data-fc-rsingle");
+    const is = `${t("fcRoundCollectIs", { n })}${oldest ? ` ${t("fcRoundCollectOld", { age: this.agoText(oldest) })}` : ""}`;
+    return `<section class="panel fccard${this.fcAnim("4:collect")}"><div class="pad"><small class="fcposline">${this.fcPosition(4, this.fcRoundLeft(queue), this.fcIsNew(found))}</small><div class="fctitle">${this.tile("entity", "ok")}<div><h3>${t("fcRoundCollectName", { n })}</h3><small class="fcid" title="${this.esc(names)}">${this.esc(names)}</small></div></div><p class="fcwhat"><strong>${this.esc(is)}</strong></p><p class="fcmay">${this.esc(picks ? t("fcRoundLaterRun") : rec.body)}</p>${this.fcAnswers([[pick, picks], [single, false]])}${this.fcDetails("4:collect", this.fcInfoHtml(info, ""))}${this.fcFoot(prevBtn, this.fcSkipBtn(keys[0], attr))}</div></section>`;
   }
 
   // Everything is answered: the marked ones go into one plan.
@@ -162,8 +171,8 @@ class FcRoundMixin {
 }
 Object.assign(TEXT.de, {
   fcRoundKeepHint: "Der Befund bleibt und gilt {days} Tage als geprüft. Entität und Gerät bekommen die Objekt-Notiz „Nicht löschen“, eine vorhandene Notiz bleibt.", fcRoundLaterHint: "Der Befund verschwindet für {days} Tage und kommt dann wieder.",
-  fcRoundTitle: "Überflüssig", fcRoundSafe: "Sicher entfernbar", fcRoundLook: "Erst ansehen", fcRoundPick: "Zum Entfernen vormerken", fcRoundPickHint: "Zum Entfernen im Plan am Ende. Nichts läuft jetzt.", fcRoundPickAll: "Alle {n} zum Entfernen vormerken",
-  fcRoundSingle: "Einzeln ansehen", fcRoundSingleHint: "Jedes mit einer eigenen Karte.", fcRoundCollectTitle: "{n} Objekte sind sicher entfernbar", fcRoundCollectId: "Nirgends verwendet, nicht kritisch, ohne Objekt-Notiz",
+  fcRoundTitle: "Überflüssig", fcRoundPick: "Zum Entfernen vormerken", fcRoundPickAll: "Alle {n} zum Entfernen vormerken",
+  fcRoundSingle: "Einzeln ansehen", fcRoundSingleHint: "Jedes mit einer eigenen Karte.",
   fcRoundAction: "Aktion", fcRoundUsed: "Verwendet", fcRoundSince: "Erkannt", fcRoundUndoRow: "Rückgängig", fcRoundWhat: "Was", fcRoundUnused: "Nirgends verwendet", fcRoundOldest: "der älteste {age}",
   fcRoundUndoText: "Im Journal, solange nichts geändert wurde", fcRoundUndoMerge: "Im Journal",
   fcRoundHint_remove_entity: "Entfernt den Registry-Eintrag, mit Backup und Vorschau", fcRoundHint_delete_automation: "Löscht die Automation aus der Datei", fcRoundHint_disable_entity: "Deaktiviert, entfernt wird später", fcRoundHint_merge: "Ersetzt sie überall durch die andere Entität",
@@ -175,8 +184,8 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcRoundKeepHint: "The finding stays and counts as checked for {days} days. An entity or device gets the object note “Do not delete”; a note it already has stays.", fcRoundLaterHint: "The finding disappears for {days} days and then comes back.",
-  fcRoundTitle: "Unneeded", fcRoundSafe: "Safe to remove", fcRoundLook: "Look first", fcRoundPick: "Mark for removal", fcRoundPickHint: "For removal in the plan at the end. Nothing runs now.", fcRoundPickAll: "Mark all {n} for removal",
-  fcRoundSingle: "One by one", fcRoundSingleHint: "Each with a card of its own.", fcRoundCollectTitle: "{n} objects are safe to remove", fcRoundCollectId: "Used nowhere, not critical, without an object note",
+  fcRoundTitle: "Unneeded", fcRoundPick: "Mark for removal", fcRoundPickAll: "Mark all {n} for removal",
+  fcRoundSingle: "One by one", fcRoundSingleHint: "Each with a card of its own.",
   fcRoundAction: "Action", fcRoundUsed: "Used", fcRoundSince: "Found", fcRoundUndoRow: "Undo", fcRoundWhat: "What", fcRoundUnused: "Used nowhere", fcRoundOldest: "the oldest {age}",
   fcRoundUndoText: "In the Journal, as long as nothing was changed", fcRoundUndoMerge: "In the Journal",
   fcRoundHint_remove_entity: "Removes the registry entry, with backup and preview", fcRoundHint_delete_automation: "Deletes the automation from the file", fcRoundHint_disable_entity: "Disables it, removal comes later", fcRoundHint_merge: "Replaces it everywhere by the other entity",

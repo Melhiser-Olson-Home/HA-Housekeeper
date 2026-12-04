@@ -174,7 +174,7 @@ class FcQueueMixin {
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
     const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
-    const asTile = e => (e?.id === "mark" ? { ...e, tiled: true, html: this.fcNoteTile(key, noteAttrs, chosen === "mark", e === recEntry, group ? (e === recEntry ? rec.body : t("fcMarkHintDevice")) : "") } : e);
+    const asTile = e => (e?.id === "mark" ? { ...e, tiled: true, html: this.fcNoteTile(key, noteAttrs, chosen === "mark", e === recEntry, e === recEntry ? rec.body : group ? t("fcMarkHintDevice") : "") } : e);
     const recShown = asTile(recEntry);
     big = big.map(asTile);
     // "Wait" has no button: while "Later" is recommended, its reason says it.
