@@ -309,10 +309,10 @@ class FirstCleanupMixin {
 
   // The note under the card after an answer: what was done, with the way back for a few seconds. A decision on a
   // finding (it takes one click) always shows it and offers to change time and reason; anything else only for many at once.
-  fcNotify(entry, days = 0) {
+  fcNotify(entry, days = 0, said = "") {
     const decision = ["keep", "later", "hidden"].includes(entry.action);
     if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
-    this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}` };
+    this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
     this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast")?.remove?.(); } }, 12000);
     this._fcToastTimer?.unref?.();
@@ -830,20 +830,21 @@ class FirstCleanupMixin {
     return { pct, html: `<span class="fccounter">${text}</span>` };
   }
 
-  async fcDecide(keyOrKeys, kind) {
+  // ``normal``: the time of "for these it is normal" in days, 0 for good.
+  async fcDecide(keyOrKeys, kind, normal = null) {
     const open = k => this.data.findings.find(x => x.key === k && !x.ignored);
     const list = [].concat(keyOrKeys).map(open).filter(Boolean), f = list[0], key = f?.key;
     if (!f) return;
     // "Later" and "Intended" on an outage hold for its follow-ups as well; "False alarm" is about the one finding.
     const follows = this.fcFollowerKeys(list.map(x => x.key), kind).map(open).filter(Boolean);
-    const days = kind === "snooze" ? (this.fc?.later_days || 90) : kind === "keep" ? this.keepDays([...list, ...follows].some(x => this.findingCritical(x))) : 0;
-    const reason = kind === "snooze" ? this.t("fcLaterOneReason") : kind === "keep" ? this.t("fcKeepReason") : "";
+    const days = normal !== null ? normal : kind === "snooze" ? (this.fc?.later_days || 90) : kind === "keep" ? this.keepDays([...list, ...follows].some(x => this.findingCritical(x))) : 0;
+    const reason = kind === "snooze" ? this.t("fcLaterOneReason") : kind === "keep" ? this.t(normal !== null ? "fcNormalReason" : "fcKeepReason") : "";
     this.decide = null; this.markForm = null; this.fcMarkCtx = null;
     const done = [];
     const record = () => {
       if (!done.length) return;
       const own = done.filter(x => list.includes(x)), owner = own.length > 1 ? this.ownerKey(f) : this.findingKey(f), several = new Set(own.map(x => this.ownerKey(x))).size > 1;
-      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days);
+      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days, normal !== null ? this.t("fcNormalDone", { n: this.formatNumber(own.length) }) : "");
       if (done.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
     try {
@@ -922,6 +923,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-exit]").forEach(el => el.onclick = () => this.fcWizExit());
     root.querySelectorAll("[data-fc-look]").forEach(el => el.onclick = () => this.fcLook(el.dataset.fcLook === "1"));
     root.querySelectorAll("[data-fc-opt]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), el.dataset.fcOpt)));
+    root.querySelectorAll("[data-fc-normal]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), "keep", Number(el.dataset.fcNormal))));
     root.querySelectorAll("[data-fc-details]").forEach(el => el.addEventListener("toggle", () => { this.fcDetailsOpen = el.open ? el.dataset.fcDetails : this.fcDetailsOpen === el.dataset.fcDetails ? "" : this.fcDetailsOpen; }));
     root.querySelectorAll("[data-fc-moreways]").forEach(el => el.addEventListener("toggle", () => { this.fcMoreOpen = el.open ? el.dataset.fcMoreways : this.fcMoreOpen === el.dataset.fcMoreways ? "" : this.fcMoreOpen; }));
     root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));

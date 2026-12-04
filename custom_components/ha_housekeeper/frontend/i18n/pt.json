@@ -7079,5 +7079,18 @@
 "fcCheckPartSub": "Se estas funções deviam existir: três coisas a verificar.",
 "fcCheckPart1": "É normal enquanto o dispositivo está desligado ou nada está a decorrer?",
 "fcCheckPart2": "A aplicação do fabricante oferece agora estas funções?",
-"fcMarkHintDevice": "Uma nota no dispositivo. Silencia todas as falhas dele, mesmo que um dia desapareça por completo."
+"fcMarkHintDevice": "Uma nota no dispositivo. Silencia todas as falhas dele, mesmo que um dia desapareça por completo.",
+"fcNormalTitle": "Nestas {n} isto é normal",
+"fcNormalSub": "O dispositivo continua vigiado: se falhar por completo, o Housekeeper continua a avisar.",
+"fcNormalForever": "Para sempre",
+"fcNormalForeverHint": "Não volta a ser apresentado.",
+"fcNormalYear": "Durante um ano",
+"fcNormalDays": "Durante {n} dias",
+"fcNormalUntil": "O Housekeeper volta a perguntar a {date}.",
+"fcNormalNote": "Vale exatamente para estas entidades, mesmo que entretanto tenham voltado a estar disponíveis. Se mais uma falhar, é uma constatação nova. Para anular: Constatações, separador «{tab}».",
+"fcNormalCritical": "Há um objeto crítico entre eles, por isso só com prazo.",
+"fcNormalReason": "Confirmado como normal na limpeza",
+"fcNormalDone": "{n} constatações aceites como «normais». O dispositivo continua vigiado.",
+"fcKeepHintMany": "As {n} constatações, sem nota no objeto. Voltam a {date}.",
+"fcIgnoreHintMany": "O Housekeeper está errado aqui. As constatações desaparecem."
 }

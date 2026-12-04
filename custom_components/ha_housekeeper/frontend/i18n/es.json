@@ -7079,5 +7079,18 @@
 "fcCheckPartSub": "Si estas funciones deberían estar: tres cosas que revisar.",
 "fcCheckPart1": "¿Es normal mientras el dispositivo está apagado o no hay nada en marcha?",
 "fcCheckPart2": "¿La aplicación del fabricante ofrece ahora estas funciones?",
-"fcMarkHintDevice": "Una nota en el dispositivo. Silencia todas sus caídas, incluso si un día desaparece del todo."
+"fcMarkHintDevice": "Una nota en el dispositivo. Silencia todas sus caídas, incluso si un día desaparece del todo.",
+"fcNormalTitle": "En estas {n} es normal",
+"fcNormalSub": "El dispositivo sigue vigilado: si cae por completo, Housekeeper lo sigue avisando.",
+"fcNormalForever": "Para siempre",
+"fcNormalForeverHint": "No se volverá a presentar.",
+"fcNormalYear": "Durante un año",
+"fcNormalDays": "Durante {n} días",
+"fcNormalUntil": "Housekeeper volverá a preguntar el {date}.",
+"fcNormalNote": "Vale exactamente para estas entidades, también si entretanto volvieron a estar disponibles. Si cae otra más, es un hallazgo nuevo. Para deshacerlo: Hallazgos, pestaña «{tab}».",
+"fcNormalCritical": "Hay un objeto crítico entre ellos, así que solo con plazo.",
+"fcNormalReason": "Confirmado como normal en la limpieza",
+"fcNormalDone": "{n} hallazgos aceptados como «normales». El dispositivo sigue vigilado.",
+"fcKeepHintMany": "Los {n} hallazgos, sin nota en el objeto. Vuelven el {date}.",
+"fcIgnoreHintMany": "Housekeeper se equivoca aquí. Los hallazgos desaparecen."
 }

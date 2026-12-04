@@ -7079,5 +7079,18 @@
 "fcCheckPartSub": "如果这些功能本应存在：请检查三件事。",
 "fcCheckPart1": "在设备关闭或没有任务运行时，这是正常的吗？",
 "fcCheckPart2": "厂商的应用此刻是否提供这些功能？",
-"fcMarkHintDevice": "设备上的备注。它会让该设备的所有故障静默，即使它哪天彻底消失。"
+"fcMarkHintDevice": "设备上的备注。它会让该设备的所有故障静默，即使它哪天彻底消失。",
+"fcNormalTitle": "这 {n} 个属于正常情况",
+"fcNormalSub": "设备仍在监控中：如果它完全失联，Housekeeper 照样会报告。",
+"fcNormalForever": "永久",
+"fcNormalForeverHint": "不会再次提出。",
+"fcNormalYear": "一年",
+"fcNormalDays": "{n} 天",
+"fcNormalUntil": "Housekeeper 将在 {date} 再次询问。",
+"fcNormalNote": "仅对这些实体生效，即使它们期间曾恢复可用。如果又有实体失效，那是一条新发现。撤销方法：发现，“{tab}”标签页。",
+"fcNormalCritical": "其中有关键对象，因此只能设定期限。",
+"fcNormalReason": "清理时确认为正常",
+"fcNormalDone": "已将 {n} 条发现视为“正常”。设备仍在监控中。",
+"fcKeepHintMany": "全部 {n} 条发现，不在对象上加备注。{date} 再次出现。",
+"fcIgnoreHintMany": "Housekeeper 在这里判断错了。这些发现将消失。"
 }

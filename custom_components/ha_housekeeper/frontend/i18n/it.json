@@ -7079,5 +7079,18 @@
 "fcCheckPartSub": "Se queste funzioni dovrebbero esserci: tre cose da controllare.",
 "fcCheckPart1": "È normale finché il dispositivo è spento o non c’è nulla in corso?",
 "fcCheckPart2": "L’app del produttore offre ora queste funzioni?",
-"fcMarkHintDevice": "Una nota sul dispositivo. Mette a tacere tutti i suoi guasti, anche se un giorno sparisce del tutto."
+"fcMarkHintDevice": "Una nota sul dispositivo. Mette a tacere tutti i suoi guasti, anche se un giorno sparisce del tutto.",
+"fcNormalTitle": "Per queste {n} è normale",
+"fcNormalSub": "Il dispositivo resta sorvegliato: se si guasta del tutto, Housekeeper lo segnala ancora.",
+"fcNormalForever": "Per sempre",
+"fcNormalForeverHint": "Non verrà più riproposto.",
+"fcNormalYear": "Per un anno",
+"fcNormalDays": "Per {n} giorni",
+"fcNormalUntil": "Housekeeper chiederà di nuovo il {date}.",
+"fcNormalNote": "Vale esattamente per queste entità, anche se nel frattempo erano di nuovo raggiungibili. Se ne cade un’altra, è un nuovo rilevamento. Per annullare: Rilevamenti, scheda «{tab}».",
+"fcNormalCritical": "C’è un oggetto critico, quindi solo con una scadenza.",
+"fcNormalReason": "Confermato come normale durante la pulizia",
+"fcNormalDone": "{n} rilevamenti accettati come «normali». Il dispositivo resta sorvegliato.",
+"fcKeepHintMany": "Tutti i {n} rilevamenti, senza nota sull’oggetto. Tornano il {date}.",
+"fcIgnoreHintMany": "Housekeeper qui sbaglia. I rilevamenti spariscono."
 }

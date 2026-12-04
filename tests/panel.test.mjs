@@ -8605,8 +8605,8 @@ test("a card of several findings names each one and what uses the device, and a 
   assert.equal(el.fcRecCard(el.data.findings[1], "device:d").act, "mark", "nothing uses it: the object note");
 });
 
-test("a card of silent entities says what is the matter and since when, and recommends by what delivers and what is used", () => {
-  const { el } = panel("en");
+test("a card of silent entities says what is the matter and since when, and recommends by what delivers and what is used", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
   el._hass = { language: "en", callWS: async () => ({}) };
   el.render = () => {};
   const f = (key, days) => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: new Date(Date.now() - days * 86400000).toISOString(), confidence: 0.9 });
@@ -8619,6 +8619,14 @@ test("a card of silent entities says what is the matter and since when, and reco
   assert.ok(html.includes("2 entities of this device are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && html.indexOf("Rest time") < html.indexOf("Start"), "the problem first, the longest outage on top");
   assert.ok(html.includes("High impact") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
   assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "later");
+  assert.ok(html.includes("For these 2 this is normal") && html.includes('data-fc-normal="0"') && !html.includes('data-fc-opt="keep"') && html.includes("The findings go away"), "its own answer takes the place of Intended");
+  const sent = [], all = el.data.findings;
+  el._hass.callWS = async msg => { sent.push(msg); return {}; }; el.reloadAfterDecision = async () => {};
+  await el.fcDecide(["a", "b"], "keep", 0);
+  assert.ok(sent.filter(m => m.type.endsWith("/ignore")).every(m => m.kind === "keep" && m.reason && !("days" in m)) && el.fcToast.text.includes("stays watched"), "for good: kept without a time");
+  el.data = { ...el.data, findings: all.map(x => ({ ...x, ignored: false, ignore_info: null, impact_facts: [{ fact: "critical" }] })) }; el.fc.state.log = []; el.fcToast = null; el._rev++;
+  assert.ok(el.fcCards(3).includes('data-fc-normal="90"') && !el.fcCards(3).includes('data-fc-normal="0"'), "a critical object only with a time");
+  el.data = { ...el.data, findings: all.map(x => ({ ...x, ignored: false, ignore_info: null })) }; el._rev++;
   el.data = { ...el.data, objects: el.data.objects.slice(0, 3) };
   assert.ok(el.fcCards(3).includes("No entity of this device delivers a value, for 8 days."));
   assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "mark", "wholly silent and unused: the note");

@@ -7724,5 +7724,18 @@
 "fcCheckPartSub": "Ak by tam tieto funkcie mali byť: tri veci na preverenie.",
 "fcCheckPart1": "Je to normálne, kým je zariadenie vypnuté alebo nič nebeží?",
 "fcCheckPart2": "Ponúka aplikácia výrobcu tieto funkcie práve teraz?",
-"fcMarkHintDevice": "Poznámka na zariadení. Stíši všetky jeho výpadky, aj keby raz zmizlo úplne."
+"fcMarkHintDevice": "Poznámka na zariadení. Stíši všetky jeho výpadky, aj keby raz zmizlo úplne.",
+"fcNormalTitle": "Pri týchto ({n}) je to normálne",
+"fcNormalSub": "Zariadenie sa naďalej sleduje: ak vypadne úplne, Housekeeper to stále nahlási.",
+"fcNormalForever": "Natrvalo",
+"fcNormalForeverHint": "Už sa nebude predkladať.",
+"fcNormalYear": "Na jeden rok",
+"fcNormalDays": "Na {n} dní",
+"fcNormalUntil": "Housekeeper sa znova opýta {date}.",
+"fcNormalNote": "Platí presne pre tieto entity, aj keby boli medzitým opäť dostupné. Ak vypadne ďalšia, je to nové zistenie. Vrátiť späť: Zistenia, karta „{tab}“.",
+"fcNormalCritical": "Je medzi nimi kritický objekt, preto iba s lehotou.",
+"fcNormalReason": "Pri upratovaní potvrdené ako normálne",
+"fcNormalDone": "Zistenia prijaté ako „normálne“: {n}. Zariadenie sa naďalej sleduje.",
+"fcKeepHintMany": "Všetky zistenia ({n}), bez poznámky k objektu. Vrátia sa {date}.",
+"fcIgnoreHintMany": "Housekeeper sa tu mýli. Zistenia zmiznú."
 }

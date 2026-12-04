@@ -7079,5 +7079,18 @@
 "fcCheckPartSub": "Si ces fonctions devraient être là : trois choses à vérifier.",
 "fcCheckPart1": "Est-ce normal tant que l’appareil est éteint ou que rien ne tourne ?",
 "fcCheckPart2": "L’application du fabricant propose-t-elle ces fonctions en ce moment ?",
-"fcMarkHintDevice": "Une note sur l’appareil. Elle fait taire toutes ses pannes, même s’il disparaît un jour complètement."
+"fcMarkHintDevice": "Une note sur l’appareil. Elle fait taire toutes ses pannes, même s’il disparaît un jour complètement.",
+"fcNormalTitle": "Pour ces {n}, c’est normal",
+"fcNormalSub": "L’appareil reste surveillé : s’il tombe complètement en panne, Housekeeper le signale toujours.",
+"fcNormalForever": "Définitivement",
+"fcNormalForeverHint": "Ne sera plus proposé.",
+"fcNormalYear": "Pour un an",
+"fcNormalDays": "Pour {n} jours",
+"fcNormalUntil": "Housekeeper redemandera le {date}.",
+"fcNormalNote": "Vaut exactement pour ces entités, même si elles ont été joignables entre-temps. Si une autre tombe, c’est un nouveau constat. Pour annuler : Constats, onglet « {tab} ».",
+"fcNormalCritical": "Un objet critique en fait partie, donc seulement avec une échéance.",
+"fcNormalReason": "Confirmé comme normal lors du nettoyage",
+"fcNormalDone": "{n} constats pris comme « normaux ». L’appareil reste surveillé.",
+"fcKeepHintMany": "Les {n} constats, sans note sur l’objet. Reviennent le {date}.",
+"fcIgnoreHintMany": "Housekeeper se trompe ici. Les constats disparaissent."
 }

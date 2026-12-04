@@ -21,7 +21,34 @@ Object.assign(TEXT.en, {
   fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?",
 });
 
+Object.assign(TEXT.de, {
+  fcNormalTitle: "Bei diesen {n} ist das normal", fcNormalSub: "Das Gerät bleibt überwacht: Fällt es ganz aus, meldet Housekeeper das weiter.",
+  fcNormalForever: "Dauerhaft", fcNormalForeverHint: "Wird nicht wieder vorgelegt.", fcNormalYear: "Für ein Jahr", fcNormalDays: "Für {n} Tage", fcNormalUntil: "Am {date} fragt Housekeeper noch einmal.",
+  fcNormalNote: "Gilt für genau diese Entitäten, auch wenn sie zwischendurch wieder erreichbar waren. Fällt eine weitere aus, ist das ein neuer Befund. Zurücknehmen: Befunde, Reiter „{tab}“.",
+  fcNormalCritical: "Ein kritisches Objekt ist dabei, deshalb nur mit Frist.",
+  fcNormalReason: "Beim Aufräumen als normal bestätigt", fcNormalDone: "{n} Befunde als „normal“ übernommen. Das Gerät bleibt überwacht.",
+  fcKeepHintMany: "Alle {n} Befunde, ohne Notiz am Objekt. Kommen am {date} wieder.", fcIgnoreHintMany: "Housekeeper liegt hier falsch. Die Befunde verschwinden.",
+});
+Object.assign(TEXT.en, {
+  fcNormalTitle: "For these {n} this is normal", fcNormalSub: "The device stays watched: if it goes down completely, Housekeeper still reports it.",
+  fcNormalForever: "For good", fcNormalForeverHint: "Is not brought up again.", fcNormalYear: "For one year", fcNormalDays: "For {n} days", fcNormalUntil: "Housekeeper asks again on {date}.",
+  fcNormalNote: "Holds for exactly these entities, also when they were reachable again in between. If another one drops out, that is a new finding. To take it back: Findings, tab “{tab}”.",
+  fcNormalCritical: "A critical object is among them, so only with a time.",
+  fcNormalReason: "Confirmed as normal in the cleanup", fcNormalDone: "{n} findings taken as “normal”. The device stays watched.",
+  fcKeepHintMany: "All {n} findings, without a note on the object. They come back on {date}.", fcIgnoreHintMany: "Housekeeper is wrong here. The findings go away.",
+});
+
 class FcQueueMixin {
+  // "For these it is normal": the entities of a device that still answers are kept as they are, for good or for a time.
+  // It decides these findings only, so the device itself stays watched.
+  fcNormalTile(key, keys, kattr, critical) {
+    const t = (k, p) => this.t(k, p), id = `normal:${key}`, open = this.fcSelfOpen === id ? " open" : "";
+    const until = days => t("fcNormalUntil", { date: new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang) });
+    const row = (label, hint, days) => this.fcTitledRow(days ? "mdi:calendar-clock" : "mdi:all-inclusive", label, this.esc(hint), `data-fc-normal="${days}" ${kattr}`, t("fcVerbApply"));
+    const short = this.keepDays(true), rows = critical ? row(t("fcNormalDays", { n: short }), until(short), short) : `${row(t("fcNormalForever"), t("fcNormalForeverHint"), 0)}${row(t("fcNormalYear"), until(KEEP_DAYS), KEEP_DAYS)}`;
+    return `<details class="fcself fcnote fcnormal" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="${STATUS_TONES.keep.icon}"></ha-icon></span><span><b>${t("fcNormalTitle", { n: this.formatNumber(keys.length) })}</b><small>${t("fcNormalSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.esc(t("fcNormalNote", { tab: t("state_known") }))}${critical ? ` ${t("fcNormalCritical")}` : ""}</p></div></details>`;
+  }
+
   // "Replace or switch off": the ways that get rid of an entity, folded into one answer.
   fcChangeTile(id, entries) {
     const open = this.fcSelfOpen === `change:${id}` ? " open" : "", rows = entries.map(e => e.list).join("");
@@ -104,17 +131,19 @@ class FcQueueMixin {
     const covered = keys.length + this.fcFollowerKeys(keys, "snooze").length;
     const later_days = this.fc?.later_days || 90, date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
-    const words = { fcLaterHint: { date: date(later_days) }, fcLaterHintAll: { date: date(later_days), n: this.formatNumber(covered) }, fcKeepHint: { date: date(this.keepDays(critical) || 365) } };
+    const words = { fcLaterHint: { date: date(later_days) }, fcLaterHintAll: { date: date(later_days), n: this.formatNumber(covered) }, fcKeepHint: { date: date(this.keepDays(critical) || 365) }, fcKeepHintMany: { date: date(this.keepDays(critical) || 365), n: this.formatNumber(keys.length) } };
     // A large answer is its button as the title and a sentence; in the folded list it is a row with a title and a short verb.
     const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, words[hint]), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false), list: this.fcTitledRow(icon, label, this.esc(this.t(hint, words[hint])), attr, this.t(id === "mark" ? "fcVerbPick" : "fcVerbApply")) });
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
+    // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
+    const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
     const status = [
       f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}"`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
-      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
+      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
-      outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
-      row("ignore", opt("ignore"), t("decideKind_ignore"), "mdi:flag-outline", "fcIgnoreHint", false),
+      outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
+      row("ignore", opt("ignore"), t("decideKind_ignore"), "mdi:flag-outline", many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
     ].filter(Boolean);
     const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
@@ -141,6 +170,7 @@ class FcQueueMixin {
       big = (selfRec || recEntry?.id === "unknown" ? [mark, later] : young ? [self, mark] : [change, later]).filter(e => e && e !== recEntry);
       if (big.includes(change)) taken = changes;
     }
+    if (normal) big = selfRec ? [later, normal] : [normal, self];
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
     const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;

@@ -7089,7 +7089,20 @@
 "fcCheckPartSub": "6bd51c00",
 "fcCheckPart1": "0680b3cd",
 "fcCheckPart2": "3a5b5e91",
-"fcMarkHintDevice": "a0f6b9c5"
+"fcMarkHintDevice": "a0f6b9c5",
+"fcNormalTitle": "6693c33b",
+"fcNormalSub": "85b7a700",
+"fcNormalForever": "5e3084a9",
+"fcNormalForeverHint": "c7e24aec",
+"fcNormalYear": "f3bce985",
+"fcNormalDays": "fd78fe9f",
+"fcNormalUntil": "33d5d5ad",
+"fcNormalNote": "963ab16f",
+"fcNormalCritical": "0540155b",
+"fcNormalReason": "363cc835",
+"fcNormalDone": "9f80a65e",
+"fcKeepHintMany": "f57d08b3",
+"fcIgnoreHintMany": "57350120"
 },
 "setup": {
 "title": "644c2647",

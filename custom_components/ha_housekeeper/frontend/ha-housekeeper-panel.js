@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3428c1dee1"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"8d7be8bd70"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bbfb6a6bdb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4ae132d561"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2ba18176ea"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c41dc8f520"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c9e1f34c09"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"36dcdffbb0"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"73f42f5c3b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fe45fb5520"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dbebba55f6"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"142410fe4a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d311bf7e40"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0912d75c8a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -23377,10 +23377,10 @@ class FirstCleanupMixin {
 
   // The note under the card after an answer: what was done, with the way back for a few seconds. A decision on a
   // finding (it takes one click) always shows it and offers to change time and reason; anything else only for many at once.
-  fcNotify(entry, days = 0) {
+  fcNotify(entry, days = 0, said = "") {
     const decision = ["keep", "later", "hidden"].includes(entry.action);
     if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
-    this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}` };
+    this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
     this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast")?.remove?.(); } }, 12000);
     this._fcToastTimer?.unref?.();
@@ -23898,20 +23898,21 @@ class FirstCleanupMixin {
     return { pct, html: `<span class="fccounter">${text}</span>` };
   }
 
-  async fcDecide(keyOrKeys, kind) {
+  // ``normal``: the time of "for these it is normal" in days, 0 for good.
+  async fcDecide(keyOrKeys, kind, normal = null) {
     const open = k => this.data.findings.find(x => x.key === k && !x.ignored);
     const list = [].concat(keyOrKeys).map(open).filter(Boolean), f = list[0], key = f?.key;
     if (!f) return;
     // "Later" and "Intended" on an outage hold for its follow-ups as well; "False alarm" is about the one finding.
     const follows = this.fcFollowerKeys(list.map(x => x.key), kind).map(open).filter(Boolean);
-    const days = kind === "snooze" ? (this.fc?.later_days || 90) : kind === "keep" ? this.keepDays([...list, ...follows].some(x => this.findingCritical(x))) : 0;
-    const reason = kind === "snooze" ? this.t("fcLaterOneReason") : kind === "keep" ? this.t("fcKeepReason") : "";
+    const days = normal !== null ? normal : kind === "snooze" ? (this.fc?.later_days || 90) : kind === "keep" ? this.keepDays([...list, ...follows].some(x => this.findingCritical(x))) : 0;
+    const reason = kind === "snooze" ? this.t("fcLaterOneReason") : kind === "keep" ? this.t(normal !== null ? "fcNormalReason" : "fcKeepReason") : "";
     this.decide = null; this.markForm = null; this.fcMarkCtx = null;
     const done = [];
     const record = () => {
       if (!done.length) return;
       const own = done.filter(x => list.includes(x)), owner = own.length > 1 ? this.ownerKey(f) : this.findingKey(f), several = new Set(own.map(x => this.ownerKey(x))).size > 1;
-      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days);
+      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days, normal !== null ? this.t("fcNormalDone", { n: this.formatNumber(own.length) }) : "");
       if (done.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
     try {
@@ -23990,6 +23991,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-exit]").forEach(el => el.onclick = () => this.fcWizExit());
     root.querySelectorAll("[data-fc-look]").forEach(el => el.onclick = () => this.fcLook(el.dataset.fcLook === "1"));
     root.querySelectorAll("[data-fc-opt]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), el.dataset.fcOpt)));
+    root.querySelectorAll("[data-fc-normal]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), "keep", Number(el.dataset.fcNormal))));
     root.querySelectorAll("[data-fc-details]").forEach(el => el.addEventListener("toggle", () => { this.fcDetailsOpen = el.open ? el.dataset.fcDetails : this.fcDetailsOpen === el.dataset.fcDetails ? "" : this.fcDetailsOpen; }));
     root.querySelectorAll("[data-fc-moreways]").forEach(el => el.addEventListener("toggle", () => { this.fcMoreOpen = el.open ? el.dataset.fcMoreways : this.fcMoreOpen === el.dataset.fcMoreways ? "" : this.fcMoreOpen; }));
     root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));
@@ -24848,7 +24850,34 @@ Object.assign(TEXT.en, {
   fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?",
 });
 
+Object.assign(TEXT.de, {
+  fcNormalTitle: "Bei diesen {n} ist das normal", fcNormalSub: "Das Gerät bleibt überwacht: Fällt es ganz aus, meldet Housekeeper das weiter.",
+  fcNormalForever: "Dauerhaft", fcNormalForeverHint: "Wird nicht wieder vorgelegt.", fcNormalYear: "Für ein Jahr", fcNormalDays: "Für {n} Tage", fcNormalUntil: "Am {date} fragt Housekeeper noch einmal.",
+  fcNormalNote: "Gilt für genau diese Entitäten, auch wenn sie zwischendurch wieder erreichbar waren. Fällt eine weitere aus, ist das ein neuer Befund. Zurücknehmen: Befunde, Reiter „{tab}“.",
+  fcNormalCritical: "Ein kritisches Objekt ist dabei, deshalb nur mit Frist.",
+  fcNormalReason: "Beim Aufräumen als normal bestätigt", fcNormalDone: "{n} Befunde als „normal“ übernommen. Das Gerät bleibt überwacht.",
+  fcKeepHintMany: "Alle {n} Befunde, ohne Notiz am Objekt. Kommen am {date} wieder.", fcIgnoreHintMany: "Housekeeper liegt hier falsch. Die Befunde verschwinden.",
+});
+Object.assign(TEXT.en, {
+  fcNormalTitle: "For these {n} this is normal", fcNormalSub: "The device stays watched: if it goes down completely, Housekeeper still reports it.",
+  fcNormalForever: "For good", fcNormalForeverHint: "Is not brought up again.", fcNormalYear: "For one year", fcNormalDays: "For {n} days", fcNormalUntil: "Housekeeper asks again on {date}.",
+  fcNormalNote: "Holds for exactly these entities, also when they were reachable again in between. If another one drops out, that is a new finding. To take it back: Findings, tab “{tab}”.",
+  fcNormalCritical: "A critical object is among them, so only with a time.",
+  fcNormalReason: "Confirmed as normal in the cleanup", fcNormalDone: "{n} findings taken as “normal”. The device stays watched.",
+  fcKeepHintMany: "All {n} findings, without a note on the object. They come back on {date}.", fcIgnoreHintMany: "Housekeeper is wrong here. The findings go away.",
+});
+
 class FcQueueMixin {
+  // "For these it is normal": the entities of a device that still answers are kept as they are, for good or for a time.
+  // It decides these findings only, so the device itself stays watched.
+  fcNormalTile(key, keys, kattr, critical) {
+    const t = (k, p) => this.t(k, p), id = `normal:${key}`, open = this.fcSelfOpen === id ? " open" : "";
+    const until = days => t("fcNormalUntil", { date: new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang) });
+    const row = (label, hint, days) => this.fcTitledRow(days ? "mdi:calendar-clock" : "mdi:all-inclusive", label, this.esc(hint), `data-fc-normal="${days}" ${kattr}`, t("fcVerbApply"));
+    const short = this.keepDays(true), rows = critical ? row(t("fcNormalDays", { n: short }), until(short), short) : `${row(t("fcNormalForever"), t("fcNormalForeverHint"), 0)}${row(t("fcNormalYear"), until(KEEP_DAYS), KEEP_DAYS)}`;
+    return `<details class="fcself fcnote fcnormal" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="${STATUS_TONES.keep.icon}"></ha-icon></span><span><b>${t("fcNormalTitle", { n: this.formatNumber(keys.length) })}</b><small>${t("fcNormalSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.esc(t("fcNormalNote", { tab: t("state_known") }))}${critical ? ` ${t("fcNormalCritical")}` : ""}</p></div></details>`;
+  }
+
   // "Replace or switch off": the ways that get rid of an entity, folded into one answer.
   fcChangeTile(id, entries) {
     const open = this.fcSelfOpen === `change:${id}` ? " open" : "", rows = entries.map(e => e.list).join("");
@@ -24931,17 +24960,19 @@ class FcQueueMixin {
     const covered = keys.length + this.fcFollowerKeys(keys, "snooze").length;
     const later_days = this.fc?.later_days || 90, date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
-    const words = { fcLaterHint: { date: date(later_days) }, fcLaterHintAll: { date: date(later_days), n: this.formatNumber(covered) }, fcKeepHint: { date: date(this.keepDays(critical) || 365) } };
+    const words = { fcLaterHint: { date: date(later_days) }, fcLaterHintAll: { date: date(later_days), n: this.formatNumber(covered) }, fcKeepHint: { date: date(this.keepDays(critical) || 365) }, fcKeepHintMany: { date: date(this.keepDays(critical) || 365), n: this.formatNumber(keys.length) } };
     // A large answer is its button as the title and a sentence; in the folded list it is a row with a title and a short verb.
     const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, words[hint]), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false), list: this.fcTitledRow(icon, label, this.esc(this.t(hint, words[hint])), attr, this.t(id === "mark" ? "fcVerbPick" : "fcVerbApply")) });
     // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
+    // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
+    const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
     const status = [
       f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}"`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
-      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, "fcMarkHint", rec?.act === "mark") : null,
+      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
-      outageNote ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, "fcKeepHint", false),
-      row("ignore", opt("ignore"), t("decideKind_ignore"), "mdi:flag-outline", "fcIgnoreHint", false),
+      outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
+      row("ignore", opt("ignore"), t("decideKind_ignore"), "mdi:flag-outline", many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
     ].filter(Boolean);
     const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
@@ -24968,6 +24999,7 @@ class FcQueueMixin {
       big = (selfRec || recEntry?.id === "unknown" ? [mark, later] : young ? [self, mark] : [change, later]).filter(e => e && e !== recEntry);
       if (big.includes(change)) taken = changes;
     }
+    if (normal) big = selfRec ? [later, normal] : [normal, self];
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
     const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
