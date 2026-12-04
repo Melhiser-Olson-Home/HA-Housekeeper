@@ -2,6 +2,39 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### New
+
+- **Findings:**
+  - A view “Quiet” for findings that need no attention yet, each with the reason.
+  - Entries their integration no longer provides have a tab of their own under “Clean up”, grouped by integration.
+- **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
+- **Step-by-step cleanup:** a short way through only what matters, with the rest put off to “Later” in one click.
+
+### Changed
+
+- **Findings:**
+  - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
+  - “Open”, the menu number and the overview no longer count quiet findings and entries no longer provided; they are linked there.
+  - The texts for “unknown” speak of a missing value, not of something that is off.
+- **Guided cleanup:** the answers are large tiles with their explanation inside, in a page of readable width.
+- **Guided cleanup:** for outages Housekeeper cannot repair, “Check it yourself” is a folded answer of its own.
+- **Guided cleanup:** a card with several findings names each one and shows what uses the device; if it is in use, a longer outage recommends “Check it yourself”.
+- **Guided cleanup:** each card says in everyday words what is the matter and what may be behind it; the facts are folded under “Details”.
+- **Guided cleanup:** at most three large answers per card, the rest folded, and a compact view on phones.
+- **Guided cleanup:** “Later”, “Intended” and “False alarm” take one click; time and reason can be changed from the note afterwards, and an object note is set by picking its kind.
+- **Guided cleanup:** the recommendations respect the protection mode “Observe”, stage 4 names what cannot be removed and why, and each card says the impact once.
+
+### Fixed
+
+- **Guided cleanup:** the recommendation “Auto-pause” now comes with its button.
+- **Guided cleanup:** the recommendation “Later” no longer promises that a longer outage brings the finding back.
+- **Outages:** in the panel, “Later” and “Intended” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the guided cleanup.
+- **Guided cleanup:** the counter line counts the cards of the chosen way and stays understandable when something new comes in.
+- **Guided cleanup:** cards of entities without a value offer one answer per intention (meant so, replace or switch off, later) and say when a finding comes back.
+- **Guided cleanup:** “what uses it” (real use only), the numbers above a card, the duration, the device name and the names of the further ways are put right.
+
 ## 2.4.2 - 2026-12-01
 
 ### Fixed
