@@ -9580,10 +9580,10 @@ test("a quiet outage stands in the view of its own, not under Open or in the men
   el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
   assert.equal(el.findingTotal(), 2);
   assert.equal(el.visibleFindings().map(x => x.key).sort().join(), "due,loud");
-  assert.ok(el.statusChips().includes("Quiet (1)"));
+  assert.ok(el.statusChips().includes("Not urgent (1)"));
   el.findingStatus = "quiet";
   assert.equal(el.visibleFindings().map(x => x.key).join(), "quiet");
-  assert.ok(el.findingsView().includes("quiet: the device delivers other values"));
+  assert.ok(el.findingsView().includes("the device delivers other values"));
   el.data = { ...el.data, quarantine: [], objects: [{ object_type: "entity", object_id: "sensor.gone", name: "Gone", platform: "hue", reason: "not_provided" }],
     findings: [f("gone", { rule_id: "entity.not_provided", object_id: "sensor.gone", classification: "orphaned" })] };
   el.findingStatus = "";
