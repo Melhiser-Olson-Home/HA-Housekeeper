@@ -23,7 +23,8 @@ SAVE_DELAY = 10
 STAGES: Final = (1, 2, 3, 4, 5)
 REST_STAGES: Final = (4, 5)  # what can be put off together: nothing in them is urgent
 CHAIN_MIN: Final = 3  # an outage with at least this many follow-ups is a "large chain"
-OFFER_MIN: Final = 25  # open findings from which the cleanup is offered
+OFFER_MIN: Final = 10  # open findings from which the cleanup is offered
+OFFER_AGAIN: Final = 10  # after "not now", this many more open findings bring the offer back
 LATER_DAYS: Final = 90  # default time for the rest put off in stage 5
 BULK_LIMIT: Final = 1000  # findings put off in one step
 LOG_ACTIONS: Final = ("keep", "later", "hidden", "skip", "mark", "nothanks", "later_all", "pick")
@@ -133,6 +134,10 @@ def _clean(value: Any) -> dict[str, Any]:
         "start_count": count if isinstance(count, int) and count >= 0 else 0,
         "done": sorted(s for s in set(done) if s in STAGES) if isinstance(done, list) else [],
         "dismissed": value.get("dismissed") is True,
+        # How many findings were open when the offer was declined.
+        "dismissed_open": at
+        if isinstance(at := value.get("dismissed_open"), int) and at >= 0
+        else None,
         # Only the important stages (1 and 3) are gone through.
         "short": value.get("short") is True,
         # The offer to treat released follow-ups like their outage was answered.
@@ -174,9 +179,19 @@ class FirstCleanupStore:
         return bool(self._state["started_at"])
 
     def offered(self, open_count: int) -> bool:
-        """Whether the offer shows: not begun, not declined and many findings are open."""
+        """Whether the offer shows: not begun, enough findings open, and after "not now" enough more.
+
+        A "not now" from before the count was kept takes the first count seen afterwards.
+        """
         s = self._state
-        return not (s["started_at"] or s["dismissed"]) and open_count >= OFFER_MIN
+        if s["started_at"] or open_count < OFFER_MIN:
+            return False
+        if not s["dismissed"]:
+            return True
+        if s["dismissed_open"] is None:
+            s["dismissed_open"] = open_count
+            self._save()
+        return open_count >= s["dismissed_open"] + OFFER_AGAIN
 
     def begin(self, open_count: int, now: datetime, short: bool = False) -> None:
         """Start the cleanup, or start it over when it was finished."""
@@ -186,10 +201,14 @@ class FirstCleanupStore:
             **_clean({}),
             "started_at": now.isoformat(),
             "start_count": open_count,
-            "dismissed": self._state["dismissed"],
+            **self._declined(),
             "short": short,
         }
         self._save()
+
+    def _declined(self) -> dict[str, Any]:
+        """What a "not now" leaves behind; it outlives the tour."""
+        return {key: self._state[key] for key in ("dismissed", "dismissed_open")}
 
     def set_short(self, short: bool) -> None:
         """Go through the important stages only, or through all of them; what was done stays."""
@@ -199,7 +218,7 @@ class FirstCleanupStore:
 
     def reset(self) -> None:
         """Drop the tour back to where it was before it began; the decisions made in it stay."""
-        self._state = {**_clean({}), "dismissed": self._state["dismissed"]}
+        self._state = {**_clean({}), **self._declined()}
         self._save()
 
     def log_add(self, value: Any) -> None:
@@ -230,9 +249,10 @@ class FirstCleanupStore:
             self._state["released_seen"] = True
             self._save()
 
-    def dismiss(self) -> None:
-        """ "Not now": the offer goes, the button stays."""
+    def dismiss(self, open_count: int) -> None:
+        """ "Not now": the offer goes until more findings are open, the button stays."""
         self._state["dismissed"] = True
+        self._state["dismissed_open"] = open_count
         self._save()
 
     def set_stage(self, stage: int, done: bool | None, now: datetime) -> None:

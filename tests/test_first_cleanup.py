@@ -35,7 +35,7 @@ def test_every_open_finding_is_in_one_stage_and_a_follow_up_in_none() -> None:
 
 async def test_the_record_follows_the_cleanup_and_survives_a_reload(hass) -> None:
     store = FirstCleanupStore(hass)
-    assert store.offered(24) is False and store.offered(25) is True
+    assert store.offered(9) is False and store.offered(10) is True
     store.set_stage(2, True, NOW)
     assert store.state()["done"] == [], "nothing runs before it begins"
     store.begin(60, NOW)
@@ -69,8 +69,15 @@ async def test_the_record_follows_the_cleanup_and_survives_a_reload(hass) -> Non
 
     other = FirstCleanupStore(hass)
     await other.async_load()
-    other.dismiss()
-    assert other.offered(80) is False
+    other.dismiss(80)
+    assert other.offered(89) is False and other.offered(90) is True, "back with ten more"
+    other.reset()
+    assert other.offered(89) is False, "a reset keeps the 'not now'"
+    old = FirstCleanupStore(hass)
+    old._state["dismissed"] = True
+    assert old.offered(40) is False and old.offered(50) is True, (
+        "an older 'not now' counts from here"
+    )
 
 
 async def test_the_history_of_the_tour_is_kept_for_the_house_and_cleared_with_it(hass) -> None:

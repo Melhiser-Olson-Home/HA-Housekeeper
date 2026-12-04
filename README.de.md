@@ -69,6 +69,7 @@ Housekeeper verbindet Registry-Daten mit der laufenden Home-Assistant-Instanz un
 
 - **Inventar und Diagnose**: Entitäten, Geräte, Integrationen, Bereiche und Automationen an einem Ort; jedes Objekt wird mit Begründung eingeordnet (aktiv, nicht verfügbar, deaktiviert, verwaist).
 - **Befunde mit Wirkung**: defekte Verweise, verwaiste und lange nicht verfügbare Entitäten, mögliche Duplikate, ungenutzte Automationen und schwache Batterien, geordnet danach, wie viel daran hängt.
+- **Schritt für Schritt aufräumen**: ein geführter Weg durch die Befunde, Karte für Karte in Alltagssprache mit Empfehlung, auf Wunsch nur das Wichtige. Nichts passiert ohne deine Antwort, und jede Antwort lässt sich zurücknehmen.
 - **Beheben nach Themen**: Befunde liegen in vier Themen (Ausgefallen, Kaputte Verweise, Fehlerhafte Automationen, Überflüssig), jeder mit eigener Seite und den Wegen zur Behebung (der vorsichtige zuerst, je mit einem Knopf, der wie die Aktion heißt), dazu ein geführter Rundgang beim Aufräumen, dessen Karten sagen, was sie ändern würden, und die Ansicht „Einfach“ oder „Vollständig“, je nachdem, wie viel du sehen willst.
 - **Entitäten ersetzen**: ein Assistent überträgt Verweise, Statistik und IDs von alten auf neue Entitäten, auch bei Helfern.
 - **Abhängigkeiten**: sehen, womit eine Entität, ein Gerät oder eine Automation zusammenhängt und was beim Entfernen kaputtginge.

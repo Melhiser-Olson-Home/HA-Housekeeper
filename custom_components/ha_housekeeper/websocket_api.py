@@ -578,7 +578,7 @@ def websocket_first_cleanup_set(
     elif msg["action"] == "short":
         store.set_short(msg["short"])
     elif msg["action"] == "dismiss":
-        store.dismiss()
+        store.dismiss(_first_cleanup_reply(scanner)["open"])
     elif msg["action"] == "released":
         store.released_seen()
     elif msg["action"] == "reset":
