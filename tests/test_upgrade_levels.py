@@ -6,8 +6,10 @@ from homeassistant.core import HomeAssistant
 
 from custom_components.ha_housekeeper.causes import apply_causes
 from custom_components.ha_housekeeper.const import IGNORED_STORAGE_KEY, SIGNALS_STORAGE_KEY
+from custom_components.ha_housekeeper.first_cleanup import stage_keys
 from custom_components.ha_housekeeper.ignored import IgnoreStore
 from custom_components.ha_housekeeper.signals import SignalStore
+from custom_components.ha_housekeeper.urgency import chain_keys, follows_cause
 
 
 async def test_an_update_brings_nothing_back_and_announces_nothing_old(
@@ -60,3 +62,16 @@ def test_the_finding_of_a_cause_is_as_urgent_as_what_hangs_on_it() -> None:
         assert head["urgency"] == "now"
     apply_causes(objects, [], [head, below])
     assert head["urgency"] == "soon"
+
+
+def test_a_device_under_an_integration_is_part_of_its_chain() -> None:
+    causes = {
+        "i": {"id": "i", "finding_key": "int", "follower_keys": [], "child_ids": ["d"]},
+        "d": {"id": "d", "finding_key": "dev", "follower_keys": ["ent"], "parent_id": "i"},
+    }
+    assert chain_keys(causes["i"], causes) == ["dev", "ent"]
+    for key, cause_id in (("dev", "d"), ("ent", "d")):
+        assert follows_cause({"key": key, "cause_id": cause_id}, causes)
+    assert not follows_cause({"key": "int", "cause_id": "i"}, causes)
+    findings = [{"key": k, "urgency": "now"} for k in ("int", "dev", "ent")]
+    assert stage_keys({"causes": list(causes.values()), "findings": findings})[1] == ["int"]

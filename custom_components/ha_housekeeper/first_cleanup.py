@@ -17,6 +17,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import FIRST_CLEANUP_STORAGE_KEY, STORAGE_VERSION
 from .finding_topics import UNNEEDED
+from .urgency import chain_keys
 
 SAVE_DELAY = 10
 STAGES: Final = (1, 2, 3, 4, 5)
@@ -46,11 +47,9 @@ def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
     causes = snapshot.get("causes", [])
     # A chain that is watched as a whole is in no stage; the follow-ups of a cause that is only watched itself
     # stand on their own until it is rated.
+    by_id = {cause["id"]: cause for cause in causes if "id" in cause}
     followers = {
-        key
-        for cause in causes
-        if not cause.get("watching")
-        for key in cause.get("follower_keys", [])
+        key for cause in causes if not cause.get("watching") for key in chain_keys(cause, by_id)
     }
     stages: dict[int, list[str]] = {1: [], 2: [], 3: [], 4: [], 5: []}
     for finding in snapshot.get("findings", []):

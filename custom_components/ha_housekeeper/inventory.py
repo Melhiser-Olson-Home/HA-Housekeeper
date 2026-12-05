@@ -182,7 +182,7 @@ from .stale import StaleStore
 from .start_times import StartStore
 from .system_checks import goal_checks, service_checks
 from .system_usage import has_supervisor, supervisor_get
-from .urgency import apply_urgency
+from .urgency import apply_urgency, chain_keys
 from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
@@ -2767,9 +2767,8 @@ class InventoryScanner:
     def follower_keys(self, key: str) -> list[str]:
         """The follow-ups of the outage behind this finding, and those that were given its decision before."""
         causes = (self._snapshot or {}).get("causes", [])
-        keys = [
-            k for c in causes if c.get("finding_key") == key for k in c.get("follower_keys", [])
-        ]
+        by_id = {c["id"]: c for c in causes if "id" in c}
+        keys = [k for c in causes if c.get("finding_key") == key for k in chain_keys(c, by_id)]
         return list(dict.fromkeys([*keys, *self.ignored.linked(key)]))
 
     def follow_decision(

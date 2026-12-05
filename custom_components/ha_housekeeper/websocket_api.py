@@ -97,6 +97,7 @@ from .outage_levels import OUTAGE_KEYS, thresholds_from_options, thresholds_rise
 from .recorder_purge import TRIM_MAX_DAYS, TRIM_TABLES, count_history, count_older, count_trim
 from .references import preview_replacement
 from .texts import LANGUAGE_CODES
+from .urgency import chain_keys
 from .writelock import write_holder
 from .ws_common import (
     _scanner,
@@ -636,9 +637,10 @@ def websocket_first_cleanup_later(
     keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]]
     # An outage put off takes its follow-ups along, else they would come up on their own.
     chosen, along = set(keys), {}
+    by_id = {cause["id"]: cause for cause in snapshot.get("causes", []) if "id" in cause}
     for cause in snapshot.get("causes", []):
         if cause.get("finding_key") in chosen:
-            extra = [k for k in cause.get("follower_keys", []) if k not in chosen]
+            extra = [k for k in chain_keys(cause, by_id) if k not in chosen]
             along.update(dict.fromkeys(extra, cause["finding_key"]))
             keys += extra
     keys = keys[:BULK_LIMIT]

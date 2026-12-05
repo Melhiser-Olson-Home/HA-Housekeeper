@@ -831,7 +831,7 @@ class FirstCleanupMixin {
   fcFollowerKeys(keys, kind) {
     if (!["snooze", "keep"].includes(kind)) return [];
     const named = new Set(keys);
-    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => c.follower_keys || []))].filter(k => !named.has(k));
+    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => this.chainKeys(c)))].filter(k => !named.has(k));
   }
 
   fcMarkDecided(x, kind, reason, days) {

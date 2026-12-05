@@ -11893,12 +11893,26 @@ class CausesMixin {
   // "Look now" in the menu: the entries of the list that call for you now, a chain once.
   // A follow-up of an outage that has a finding of its own: it counts with that outage, not as an entry of its own.
   // While the cause itself is only watched, its follow-ups stand on their own (as in the stages of the cleanup).
-  isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key && !c.watching); }
+  isFollowerEntry(f) { return Boolean(this.chainHead(f)); }
+
+  // The topmost cause a finding counts with: its own or one further up that has a finding and is not only watched.
+  // So a device under an integration that does not load is no entry of its own, and a chain counts once.
+  chainHead(f) {
+    let head = null;
+    for (let c = f.cause_id && this.causeById(f.cause_id), n = 0; c && n < 20; c = this.causeById(c.parent_id), n++) if (c.finding_key && c.finding_key !== f.key && !c.watching) head = c;
+    return head;
+  }
+
+  // Everything that hangs below a cause: its follow-ups, and the causes under it with theirs.
+  chainKeys(c, depth = 0) {
+    const below = depth < 20 ? (c.child_ids || []).map(id => this.causeById(id)).filter(Boolean).flatMap(k => [...(k.finding_key ? [k.finding_key] : []), ...this.chainKeys(k, depth + 1)]) : [];
+    return [...(c.follower_keys || []), ...below];
+  }
 
   // The level of the entry a finding belongs to: a follow-up goes with the finding of its cause, as the tabs count it.
   // A watched finding that is open anyway (in work, due again) counts by its urgency, so every open entry has a tab.
   entryLevel(f) {
-    const own = this.isFollowerEntry(f) ? this.findingByKey(this.causeById(f.cause_id).finding_key) || f : f;
+    const head = this.chainHead(f), own = head ? this.findingByKey(head.finding_key) || f : f;
     const level = this.levelOf(own);
     return level === "watch" ? own.urgency || "whenever" : level;
   }
@@ -24085,7 +24099,7 @@ class FirstCleanupMixin {
   fcFollowerKeys(keys, kind) {
     if (!["snooze", "keep"].includes(kind)) return [];
     const named = new Set(keys);
-    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => c.follower_keys || []))].filter(k => !named.has(k));
+    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => this.chainKeys(c)))].filter(k => !named.has(k));
   }
 
   fcMarkDecided(x, kind, reason, days) {

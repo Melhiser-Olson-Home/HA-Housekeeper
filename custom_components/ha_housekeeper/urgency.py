@@ -261,18 +261,33 @@ def quiet(finding: dict[str, Any]) -> bool:
     )
 
 
-def follows_cause(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> bool:
-    """Whether a finding counts with its cause: the cause has a finding of its own and is not only watched itself.
+def chain_keys(cause: dict[str, Any], causes: dict[str, dict[str, Any]]) -> list[str]:
+    """Everything that hangs below a cause: its follow-ups, and the causes under it with theirs (a device
+    under an integration, an integration under an app)."""
+    keys = list(cause.get("follower_keys", []))
+    for child_id in cause.get("child_ids", []):
+        if child := causes.get(child_id):
+            if child.get("finding_key"):
+                keys.append(child["finding_key"])
+            keys += chain_keys(child, causes)
+    return keys
 
-    A chain is one item to look at, as the panel counts it; while the cause is only watched, its follow-ups stand
-    on their own.
+
+def follows_cause(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> bool:
+    """Whether a finding counts with a cause: its own or one further up has a finding of its own and is not
+    only watched itself.
+
+    A chain is one item to look at, as the panel counts it; while a cause is only watched, what hangs on it
+    stands on its own, unless something further up takes it.
     """
     cause = causes.get(finding.get("cause_id") or "")
-    return bool(
-        cause
-        and cause.get("finding_key") not in (None, finding["key"])
-        and not cause.get("watching")
-    )
+    for _ in range(len(causes)):
+        if not cause:
+            break
+        if cause.get("finding_key") not in (None, finding["key"]) and not cause.get("watching"):
+            return True
+        cause = causes.get(cause.get("parent_id") or "")
+    return False
 
 
 def counts(finding: dict[str, Any]) -> bool:

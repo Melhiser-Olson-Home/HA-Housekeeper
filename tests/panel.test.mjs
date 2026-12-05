@@ -9839,3 +9839,12 @@ test("a watched finding is no follow-up in the cleanup, and a device that must s
   assert.equal(el.fcGoneLocked(el.data.objects[0]), true);
 });
 
+test("a device under an integration that does not load counts with it, and an answer to the integration covers it", () => {
+  const { el } = panel("en");
+  const f = (key, rule_id, cause_id) => ({ key, rule_id, cause_id, object_id: key, impact: "high", urgency: "now", watching: false, ignored: false });
+  el.data = { ...DATA, findings: [f("int", "config_entry.not_loaded", "i"), f("dev", "device.down", "d"), f("ent", "entity.state_unavailable", "d")],
+    causes: [{ id: "i", finding_key: "int", follower_keys: [], child_ids: ["d"] }, { id: "d", finding_key: "dev", follower_keys: ["ent"], parent_id: "i", child_ids: [] }] };
+  assert.deepEqual([el.levelCount("now"), el.entryTotal()], [1, 1]);
+  assert.deepEqual([...el.fcFollowerKeys(["int"], "snooze")], ["dev", "ent"]);
+});
+
