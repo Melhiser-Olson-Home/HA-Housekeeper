@@ -120,7 +120,7 @@ from .hygiene import (
     orphan_statistics,
     statistic_continuity,
 )
-from .ignored import IgnoreStore
+from .ignored import KEEP_REVIEW_DAYS, IgnoreStore, due
 from .impact import apply_impact
 from .issues import (
     async_sync_backup_issue,
@@ -2370,6 +2370,9 @@ class InventoryScanner:
         registry = er.async_get(self.hass)
         now = datetime.now(UTC)
         for key in lifted:
+            # A follow-up can be gone right now: its decision is lifted all the same, there is nothing to mark.
+            if key not in held:
+                continue
             self._mark_ignored(held[key], registry)
             self.activity.record(
                 "auto",
@@ -2488,6 +2491,7 @@ class InventoryScanner:
         by: str | None = None,
         via: str | None = None,
         source: str | None = None,
+        followers_before: list[dict[str, Any]] | None = None,
     ) -> bool:
         """Hide or show one finding in the stored state and the cached snapshot.
 
@@ -2516,6 +2520,7 @@ class InventoryScanner:
                 impact=(finding.get("impact_steady") or finding.get("impact")) if finding else None,
                 followers=self._followers_of(key),
                 critical=self.finding_is_critical(key),
+                along=self._kept_along(previous, kind, now),
             )
 
         # A decision whose finding is away right now (it rests) can be changed or taken away as well.
@@ -2526,7 +2531,17 @@ class InventoryScanner:
             if not store():
                 return False
             self._record_decision(
-                key, ignored, kind, reason, days, now, by, via or source, finding, previous
+                key,
+                ignored,
+                kind,
+                reason,
+                days,
+                now,
+                by,
+                via or source,
+                finding,
+                previous,
+                followers_before,
             )
             return True
         if finding is None:
@@ -2534,7 +2549,17 @@ class InventoryScanner:
         if not store():
             return False
         self._record_decision(
-            key, ignored, kind, reason, days, now, by, via or source, finding, previous
+            key,
+            ignored,
+            kind,
+            reason,
+            days,
+            now,
+            by,
+            via or source,
+            finding,
+            previous,
+            followers_before,
         )
         self._refresh_finding(finding)
         return True
@@ -2551,6 +2576,7 @@ class InventoryScanner:
         source: str | None,
         finding: dict[str, Any] | None,
         previous: dict[str, Any] | None,
+        followers_before: list[dict[str, Any]] | None = None,
     ) -> None:
         """Write a decision on a finding (or taking it back) into the activity."""
         self.activity.record(
@@ -2563,10 +2589,23 @@ class InventoryScanner:
             until=(now + timedelta(days=days)).isoformat() if ignored and days else None,
             by=by,
             source=source,
-            undo={"type": "ignore", "key": key, "previous": previous, "after": now.isoformat()}
+            undo={
+                "type": "ignore",
+                "key": key,
+                "previous": previous,
+                "after": now.isoformat(),
+                "followers": followers_before or [],
+            }
             if ignored
             else None,
         )
+
+    def _kept_along(self, previous: dict[str, Any] | None, kind: str, now: datetime) -> str | None:
+        """The outage a follow-up stays with when it is decided again: only while that one is decided alike."""
+        if not (key := (previous or {}).get("along")):
+            return None
+        cause = self.ignored.entry(key)
+        return key if cause and cause["kind"] == kind and not due(cause, now) else None
 
     def _followers_of(self, key: str) -> int:
         """How many follow-ups hang on the finding right now; 0 for something that is no cause."""
@@ -2648,34 +2687,37 @@ class InventoryScanner:
     ) -> list[str]:
         """The same decision ("snooze" or "keep") for several findings, with one recount at the end.
 
-        Returns the keys decided; a finding that is gone, or a critical one without a time, is left.
+        Returns the keys decided; a finding that is gone is left. A critical one kept without a time
+        gets the review date, also when it only comes along with an outage.
         """
         now = datetime.now(UTC)
         until = now + timedelta(days=days) if days else None
         found = {f["key"]: f for f in (self._snapshot or {}).get("findings", [])}
         registry = er.async_get(self.hass)
-        put_off: list[tuple[str, dict[str, Any], dict[str, Any] | None]] = []
+        put_off: list[tuple[str, dict[str, Any], dict[str, Any] | None, int | None]] = []
         for key in keys:
             finding = found.get(key)
             previous = self.ignored.entry(key)
+            critical = self.finding_is_critical(key)
+            span = KEEP_REVIEW_DAYS if kind == "keep" and not days and critical else days
             if finding is None or not self.ignored.decide(
                 key,
                 kind,
                 now,
                 reason=reason,
-                until=until,
+                until=now + timedelta(days=span) if span else None,
                 by=by,
                 impact=finding.get("impact_steady") or finding.get("impact"),
                 followers=self._followers_of(key),
-                critical=self.finding_is_critical(key),
+                critical=critical,
                 along=(along or {}).get(key),
             ):
                 continue
             self._mark_ignored(finding, registry)
-            put_off.append((key, finding, previous))
+            put_off.append((key, finding, previous, span))
         if len(put_off) == 1:
-            key, finding, previous = put_off[0]
-            self._record_decision(key, True, kind, reason, days, now, by, source, finding, previous)
+            key, finding, previous, span = put_off[0]
+            self._record_decision(key, True, kind, reason, span, now, by, source, finding, previous)
         elif put_off:
             # One line for the whole action, so a bulk does not push the rest of the history out.
             self.activity.record(
@@ -2693,13 +2735,13 @@ class InventoryScanner:
                     "previous": None,
                     "items": [
                         {"key": key, "previous": previous, "after": now.isoformat()}
-                        for key, _, previous in put_off
+                        for key, _, previous, _ in put_off
                     ],
                 },
             )
         if put_off:
             self._after_decisions()
-        return [key for key, _, _ in put_off]
+        return [entry[0] for entry in put_off]
 
     def follower_keys(self, key: str) -> list[str]:
         """The follow-ups of the outage behind this finding, and those that were given its decision before."""
@@ -2747,6 +2789,35 @@ class InventoryScanner:
                 self._mark_ignored(finding, registry)
         self._after_decisions()
         return linked
+
+    def restore_followers(self, key: str, items: list[dict[str, Any]]) -> None:
+        """After the decision on an outage was undone: its follow-ups as they were before it.
+
+        One that was decided on its own since stays. Where the outage is no longer hidden by the
+        decision its follow-ups were given, those still holding it are shown again.
+        """
+        now = datetime.now(UTC)
+        changed: set[str] = set()
+        for item in items:
+            current = self.ignored.entry(item["key"])
+            if current is None or current.get("along") == key:
+                self.ignored.restore(item["key"], item["previous"])
+                changed.add(item["key"])
+        cause = self.ignored.entry(key)
+        if cause is None or cause["kind"] == "ignore" or due(cause, now):
+            for other in self.ignored.linked(key):
+                # With an outage that ran out, what ran out with it stays due and says so.
+                if cause is not None and cause["kind"] != "ignore" and self.ignored.is_due(other):
+                    continue
+                self.ignored.set_ignored(other, False, now)
+                changed.add(other)
+        if not changed:
+            return
+        registry = er.async_get(self.hass)
+        for finding in (self._snapshot or {}).get("findings", []):
+            if finding["key"] in changed:
+                self._mark_ignored(finding, registry)
+        self._after_decisions()
 
     def restore_decisions(self, items: list[dict[str, Any]], by: str | None = None) -> int:
         """Take back the decisions of a bulk action that are still as it left them; how many were."""

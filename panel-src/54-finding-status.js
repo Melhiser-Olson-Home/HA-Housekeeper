@@ -428,6 +428,12 @@ class FindingStatusMixin {
       .map(f => ({ key: f.key, name: this.findObject(this.findingKey(f))?.name || f.object_id, sub: this.statusLabel(f.classification), tip: this.findingTitle(f) }));
   }
 
+  // The label form opened in Cleanup belongs there: left or cancelled, it takes its one picked finding with it.
+  dropCleanupLabel() {
+    if (this.bulk?.from !== "cleanup") return;
+    this.bulk = null; this.findSel = new Set();
+  }
+
   // The frame every action under the selection bar shares: a title with a close button above, cancel and save below.
   actionHead(title, cancel) {
     return `<header class="acthead"><strong>${title}</strong><button type="button" class="iconbtn" ${cancel} aria-label="${this.esc(this.t("cancelRun"))}" title="${this.esc(this.t("cancelRun"))}"><ha-icon icon="mdi:close"></ha-icon></button></header>`;
@@ -587,11 +593,13 @@ class FindingStatusMixin {
       if (!finding) return;
       this._formAt = this.selected ? this.objectKey(this.selected) : "";
       this.decide = null; this.markForm = null;
-      await this.openExceptionFor([this.findingKey(finding)], "unknown");
+      // On a card of several findings the rule is offered for every "unknown" one of them.
+      const card = JSON.parse(el.dataset.keys || "[]").map(key => this.data.findings.find(f => f.key === key)).filter(f => f?.rule_id === "entity.state_unknown");
+      await this.openExceptionFor([...new Set([finding, ...card].map(f => this.findingKey(f)))], "unknown");
       if (this.excForm && this.fcWizOn()) { this.excForm.fcKey = finding.key; this.render(); }
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
-    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "" }; this.render(); });
+    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render(); });
     root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
@@ -606,7 +614,7 @@ class FindingStatusMixin {
       if (!this.findSel.size) this.bulk = null;
       this.render();
     });
-    root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.bulk = null; this.render(); });
+    root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
     root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab));
     const form = root.querySelector("[data-bulk-form]");
     if (form) {

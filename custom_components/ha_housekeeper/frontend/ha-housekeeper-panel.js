@@ -3367,6 +3367,7 @@ class FindingsMixin {
   }
 
   findingsView() {
+    this.dropCleanupLabel();
     const wiz = this.fcWizOn();
     if (this._impactOnce) { this.visibleFindings(); if (this.lv.findings) { this.lv.findings.f.impact = this._impactOnce; this.persistLv("findings"); } this._impactOnce = ""; }
     const all = this.sortedFindings(true).filter(f => this.statusMatch(f));
@@ -3448,7 +3449,8 @@ class FindingsMixin {
 
   // What "Open" leaves to the cleanup is said above the list, so nothing goes without a trace.
   leftoverNote() {
-    const n = this.findingStatus ? 0 : this.leftoverCount();
+    // A list narrowed to a cause, a stage or a correlation shows them, see ``statusMatch``.
+    const n = this.findingStatus || this.findingStage || this.findingCause || this.findingCorr ? 0 : this.leftoverCount();
     if (!n) return "";
     return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:package-variant-closed-remove"></ha-icon><span>${this.esc(this.tCount("providedNote", n))}</span><span class="spacer"></span><button class="btn quiet" data-jump="cleanup" data-jump-tab="provided">${this.t("providedNoteLink")}</button></div>`;
   }
@@ -3704,6 +3706,8 @@ class FindingsMixin {
     const keys = d.keys || [d.key], decided = [];
     const follows = d.fc && !d.edit ? this.fcFollowerKeys(keys, d.kind).map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean) : [];
     // What was decided goes into the history of the cleanup, also when a later one of the same action failed.
+    // Changing an outage changes its follow-ups with it; sent on their own they would leave it.
+    const handled = new Set();
     const record = () => {
       if (!d.fc || d.edit || !decided.length) return;
       try {
@@ -3714,6 +3718,7 @@ class FindingsMixin {
     };
     try {
       for (const key of keys) {
+        if (handled.has(key)) continue;
         const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: d.kind, reason: d.reason.trim(), ...(d.fc ? { source: "cleanup" } : {}) };
         if (Number(d.days)) msg.days = Number(d.days);
         const reply = await this._hass.callWS(msg);
@@ -3727,6 +3732,7 @@ class FindingsMixin {
           this._rev++;
         }
         if (d.fc && !d.edit) this.fcTakenAlong(reply, follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
+        if (d.edit) (reply?.followers || []).forEach(k => handled.add(k));
       }
       record();
       this.decide = null;
@@ -3736,7 +3742,7 @@ class FindingsMixin {
     } catch (err) {
       // The form stays open with the reason the person typed; the ones already decided are not sent again.
       record();
-      if (d.keys && decided.length) d.keys = keys.filter(k => !decided.some(x => x.key === k));
+      if (d.keys && decided.length) d.keys = keys.filter(k => !handled.has(k) && !decided.some(x => x.key === k));
       d.error = this.errText(err);
       if (decided.length) this.noteError?.("action", err);
     }
@@ -5423,7 +5429,8 @@ class CleanupMixin {
       if (!provided || this.lv.provided.sort !== "integration" || (i > 0 && integration(pg.rows[i - 1]) === integration(r))) return "";
       return `<tr class="static daygroup"><td colspan="${cols}">${this.esc(integration(r))} (${this.formatNumber(list.filter(o => integration(o) === integration(r)).length)})</td></tr>`;
     };
-    const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
+    const labelRow = r => (this.bulk?.from === "cleanup" && this.findSel.has(r.finding.key) ? this.bulkForm() : "");
+    const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) || labelRow(r) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
     const table = shownList.length ? this.listTable(listId, cells, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => (r.device ? 'class="static devrow"' : `${r.under ? 'class="devmember" ' : ""}data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"`) }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
     const n = this.cleanupSel.size;
     const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${provided ? this.t("providedHint") : device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
@@ -10320,7 +10327,7 @@ class LayoutMixin {
     const [view, id] = String(tab || "").split("|");
     if (!view || !id) return;
     (this.viewTab ||= {})[view] = id;
-    if (view === "cleanup") { this.cleanupSel = new Set(); if (this.lv?.cleanup) this.lv.cleanup.f = {}; this.pages = {}; }
+    if (view === "cleanup") { this.dropCleanupLabel(); this.cleanupSel = new Set(); if (this.lv?.cleanup) this.lv.cleanup.f = {}; this.pages = {}; }
     if (view === "unreferenced") { this.unrefTab = id; this.retryOrphanLast(); this.pages = {}; }
     this.render();
   }
@@ -14170,6 +14177,12 @@ class FindingStatusMixin {
       .map(f => ({ key: f.key, name: this.findObject(this.findingKey(f))?.name || f.object_id, sub: this.statusLabel(f.classification), tip: this.findingTitle(f) }));
   }
 
+  // The label form opened in Cleanup belongs there: left or cancelled, it takes its one picked finding with it.
+  dropCleanupLabel() {
+    if (this.bulk?.from !== "cleanup") return;
+    this.bulk = null; this.findSel = new Set();
+  }
+
   // The frame every action under the selection bar shares: a title with a close button above, cancel and save below.
   actionHead(title, cancel) {
     return `<header class="acthead"><strong>${title}</strong><button type="button" class="iconbtn" ${cancel} aria-label="${this.esc(this.t("cancelRun"))}" title="${this.esc(this.t("cancelRun"))}"><ha-icon icon="mdi:close"></ha-icon></button></header>`;
@@ -14329,11 +14342,13 @@ class FindingStatusMixin {
       if (!finding) return;
       this._formAt = this.selected ? this.objectKey(this.selected) : "";
       this.decide = null; this.markForm = null;
-      await this.openExceptionFor([this.findingKey(finding)], "unknown");
+      // On a card of several findings the rule is offered for every "unknown" one of them.
+      const card = JSON.parse(el.dataset.keys || "[]").map(key => this.data.findings.find(f => f.key === key)).filter(f => f?.rule_id === "entity.state_unknown");
+      await this.openExceptionFor([...new Set([finding, ...card].map(f => this.findingKey(f)))], "unknown");
       if (this.excForm && this.fcWizOn()) { this.excForm.fcKey = finding.key; this.render(); }
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
-    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "" }; this.render(); });
+    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render(); });
     root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
@@ -14348,7 +14363,7 @@ class FindingStatusMixin {
       if (!this.findSel.size) this.bulk = null;
       this.render();
     });
-    root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.bulk = null; this.render(); });
+    root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
     root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab));
     const form = root.querySelector("[data-bulk-form]");
     if (form) {
@@ -24979,11 +24994,7 @@ class FcRoundMixin {
     this.render();
   }
 
-  async fcRoundLater(key) {
-    await this.fcDecide([key], "snooze");
-    if (this.round?.rows) this.round.rows = this.round.rows.filter(r => r.finding_key !== key);
-    this.render();
-  }
+  fcRoundLater(key) { return this.onlyOnce(`fcRoundLater:${key}`, () => this.fcRoundLaterAll([key])); }
 
   bindFcRound(root) {
     const keysOf = el => { try { const k = JSON.parse(el.dataset.keys || "null"); if (Array.isArray(k) && k.length) return k; } catch (_) { /* one key */ } return [el.dataset.fcRpick]; };
@@ -25118,6 +25129,17 @@ class FcQueueMixin {
     return this.fcPlanStart(queued[0].key, reqs, queued.map(q => q.id));
   }
 
+  // The marks the run carried out: one whose steps did not run, or were undone, stays marked and can be run again.
+  fcQueueRan(ids, actions) {
+    const done = a => a.result?.state === "done";
+    if (!actions.some(done)) return [];
+    const queued = this.fcLogGet().filter(e => ids.includes(e.id));
+    return queued.filter(e => {
+      const own = actions.filter(a => [].concat(e.plan || []).some(r => r.kind === a.kind && r.object_id === a.object_id));
+      return !own.length || own.some(done);
+    }).map(e => e.id);
+  }
+
   // The plan ran: the entry stays in the history without its plan, so its cards stay out of the stage (a finding that is still open does not come back as a card).
   fcQueueDone(ids) {
     const log = this.fcLogGet();
@@ -25164,7 +25186,7 @@ class FcQueueMixin {
     // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
     const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
     const status = [
-      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}"`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
+      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
       outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
@@ -25587,7 +25609,7 @@ class FcRecommendMixin {
   async fcPlanDrop() {
     const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun;
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null;
-    if (ran) this.fcQueueDone(ran);
+    if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }

@@ -229,7 +229,10 @@ class IgnoreStore:
                 lifted.append(key)
                 # Its follow-ups were put off because of it, so they come back with it.
                 for other in self.linked(key):
-                    self._items[other]["until"] = self._items[other]["worse"] = now.isoformat()
+                    follow = self._items[other]
+                    if follow["kind"] != "snooze" or due(follow, now):
+                        continue
+                    follow["until"] = follow["worse"] = now.isoformat()
                     lifted.append(other)
                 changed = True
         if changed:

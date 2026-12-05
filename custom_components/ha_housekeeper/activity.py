@@ -81,6 +81,8 @@ def _clean(value: Any) -> dict[str, Any] | None:
             "after": _text(undo.get("after"), 40),
             # A bulk action is one entry; each decision it made keeps what it was before and what it left.
             "items": _bulk_items(undo.get("items")),
+            # The follow-ups of an outage as they were before its decision, so its undo can put them back.
+            "followers": _bulk_items(undo.get("followers")),
         }
         if isinstance(undo, dict) and undo.get("type") in UNDO_KINDS
         else None,
@@ -280,7 +282,7 @@ class ActivityStore:
                     and {
                         k: v
                         for k, v in e["undo"].items()
-                        if k not in ("previous", "after", "items")
+                        if k not in ("previous", "after", "items", "followers")
                     },
                 }
                 for e in page

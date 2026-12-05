@@ -348,7 +348,7 @@ class FcRecommendMixin {
   async fcPlanDrop() {
     const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun;
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null;
-    if (ran) this.fcQueueDone(ran);
+    if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }

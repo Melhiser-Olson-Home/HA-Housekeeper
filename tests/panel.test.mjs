@@ -9722,3 +9722,17 @@ test("entries no longer provided fold by device, and the box of a device picks a
   assert.ok(shadow.innerHTML.includes('data-sel="switch.two"') && !shadow.innerHTML.includes('data-sel="switch.one"'), "a search opens the device");
   assert.deepEqual([...el._devPicks["alexa:d1"]], ["switch.two"]);
 });
+
+test("changing an outage's answer leaves its follow-ups to the server, and a plan that did not run keeps its marks", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const sent = [];
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg.finding_key); return { followers: ["f"] }; } };
+  el.reloadAfterDecision = async () => {}; el.refreshData = async () => {}; el.render = () => {};
+  el.data = { ...DATA, findings: ["o", "f"].map(key => ({ key, rule_id: "device.down", object_id: key, impact: "low", ignored: true })), objects: [] };
+  el.decide = { key: "o", keys: ["o", "f"], fc: true, edit: true, kind: "snooze", days: 30, reason: "", error: "" };
+  await el.commitDecide();
+  assert.deepEqual(sent, ["o"]);
+  el.fc = { state: { log: [{ id: "p", stage: 3, action: "pick", keys: ["o"], object: "automation:automation.a", plan: { kind: "x", object_id: "y" } }] }, stages: { 3: ["o"] } };
+  assert.deepEqual([...el.fcQueueRan(["p"], [{ kind: "x", object_id: "y", result: { state: "not_run" } }])], []);
+  assert.deepEqual([...el.fcQueueRan(["p"], [{ kind: "x", object_id: "y", result: { state: "done" } }])], ["p"]);
+});

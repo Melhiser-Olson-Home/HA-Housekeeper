@@ -772,7 +772,7 @@ def websocket_activity_undo(
         return
     if undo["type"] == "ignore":
         scanner.restore_decision(undo["key"], undo["previous"], by)
-        scanner.release_followers(undo["key"])
+        scanner.restore_followers(undo["key"], undo.get("followers") or [])
     elif undo["type"] == "mark":
         object_type, _, object_id = undo["key"].partition(":")
         scanner.restore_mark(object_type, object_id, undo["previous"], by)
@@ -891,6 +891,7 @@ def websocket_ignore(
             return
     # Asked before the decision: a decided outage has no follow-ups any more.
     followers = scanner.follower_keys(msg["finding_key"])
+    before = [{"key": k, "previous": scanner.ignored.entry(k)} for k in followers]
     if not scanner.set_finding_ignored(
         msg["finding_key"],
         msg["ignored"],
@@ -899,6 +900,7 @@ def websocket_ignore(
         days=msg.get("days"),
         by=connection.user.id if connection.user else None,
         source=msg.get("source"),
+        followers_before=before,
     ):
         connection.send_error(msg["id"], "not_found", "Finding not found in the latest scan")
         return

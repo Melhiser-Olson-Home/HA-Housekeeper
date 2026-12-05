@@ -177,11 +177,7 @@ class FcRoundMixin {
     this.render();
   }
 
-  async fcRoundLater(key) {
-    await this.fcDecide([key], "snooze");
-    if (this.round?.rows) this.round.rows = this.round.rows.filter(r => r.finding_key !== key);
-    this.render();
-  }
+  fcRoundLater(key) { return this.onlyOnce(`fcRoundLater:${key}`, () => this.fcRoundLaterAll([key])); }
 
   bindFcRound(root) {
     const keysOf = el => { try { const k = JSON.parse(el.dataset.keys || "null"); if (Array.isArray(k) && k.length) return k; } catch (_) { /* one key */ } return [el.dataset.fcRpick]; };

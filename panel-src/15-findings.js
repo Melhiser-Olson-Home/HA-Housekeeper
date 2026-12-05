@@ -253,6 +253,7 @@ class FindingsMixin {
   }
 
   findingsView() {
+    this.dropCleanupLabel();
     const wiz = this.fcWizOn();
     if (this._impactOnce) { this.visibleFindings(); if (this.lv.findings) { this.lv.findings.f.impact = this._impactOnce; this.persistLv("findings"); } this._impactOnce = ""; }
     const all = this.sortedFindings(true).filter(f => this.statusMatch(f));
@@ -334,7 +335,8 @@ class FindingsMixin {
 
   // What "Open" leaves to the cleanup is said above the list, so nothing goes without a trace.
   leftoverNote() {
-    const n = this.findingStatus ? 0 : this.leftoverCount();
+    // A list narrowed to a cause, a stage or a correlation shows them, see ``statusMatch``.
+    const n = this.findingStatus || this.findingStage || this.findingCause || this.findingCorr ? 0 : this.leftoverCount();
     if (!n) return "";
     return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:package-variant-closed-remove"></ha-icon><span>${this.esc(this.tCount("providedNote", n))}</span><span class="spacer"></span><button class="btn quiet" data-jump="cleanup" data-jump-tab="provided">${this.t("providedNoteLink")}</button></div>`;
   }
@@ -590,6 +592,8 @@ class FindingsMixin {
     const keys = d.keys || [d.key], decided = [];
     const follows = d.fc && !d.edit ? this.fcFollowerKeys(keys, d.kind).map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean) : [];
     // What was decided goes into the history of the cleanup, also when a later one of the same action failed.
+    // Changing an outage changes its follow-ups with it; sent on their own they would leave it.
+    const handled = new Set();
     const record = () => {
       if (!d.fc || d.edit || !decided.length) return;
       try {
@@ -600,6 +604,7 @@ class FindingsMixin {
     };
     try {
       for (const key of keys) {
+        if (handled.has(key)) continue;
         const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: d.kind, reason: d.reason.trim(), ...(d.fc ? { source: "cleanup" } : {}) };
         if (Number(d.days)) msg.days = Number(d.days);
         const reply = await this._hass.callWS(msg);
@@ -613,6 +618,7 @@ class FindingsMixin {
           this._rev++;
         }
         if (d.fc && !d.edit) this.fcTakenAlong(reply, follows, d.kind, d.reason.trim(), Number(d.days) || 0, decided);
+        if (d.edit) (reply?.followers || []).forEach(k => handled.add(k));
       }
       record();
       this.decide = null;
@@ -622,7 +628,7 @@ class FindingsMixin {
     } catch (err) {
       // The form stays open with the reason the person typed; the ones already decided are not sent again.
       record();
-      if (d.keys && decided.length) d.keys = keys.filter(k => !decided.some(x => x.key === k));
+      if (d.keys && decided.length) d.keys = keys.filter(k => !handled.has(k) && !decided.some(x => x.key === k));
       d.error = this.errText(err);
       if (decided.length) this.noteError?.("action", err);
     }

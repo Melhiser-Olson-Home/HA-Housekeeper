@@ -93,6 +93,17 @@ class FcQueueMixin {
     return this.fcPlanStart(queued[0].key, reqs, queued.map(q => q.id));
   }
 
+  // The marks the run carried out: one whose steps did not run, or were undone, stays marked and can be run again.
+  fcQueueRan(ids, actions) {
+    const done = a => a.result?.state === "done";
+    if (!actions.some(done)) return [];
+    const queued = this.fcLogGet().filter(e => ids.includes(e.id));
+    return queued.filter(e => {
+      const own = actions.filter(a => [].concat(e.plan || []).some(r => r.kind === a.kind && r.object_id === a.object_id));
+      return !own.length || own.some(done);
+    }).map(e => e.id);
+  }
+
   // The plan ran: the entry stays in the history without its plan, so its cards stay out of the stage (a finding that is still open does not come back as a card).
   fcQueueDone(ids) {
     const log = this.fcLogGet();
@@ -139,7 +150,7 @@ class FcQueueMixin {
     // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
     const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
     const status = [
-      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}"`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
+      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
       outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),

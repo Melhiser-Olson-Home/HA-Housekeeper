@@ -2388,6 +2388,64 @@ async def test_the_follow_ups_of_an_outage_are_decided_with_it(
     )
 
 
+async def test_follow_ups_stay_with_their_outage_through_edits_undo_and_a_worse_state(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": key,
+            "object_id": f"sensor.{key}",
+            "topic": "down",
+            "impact": "high",
+            "impact_facts": [{"fact": "critical"}] if key == "f1" else [],
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+        for key in ("cause", "f0", "f1")
+    ]
+
+    def outage() -> None:
+        scanner.snapshot["causes"] = [
+            {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+        ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    decide = {"type": "ha_housekeeper/ignore", "finding_key": "cause", "ignored": True}
+    outage()
+    await call({**decide, "kind": "keep", "reason": "so"})
+    assert not scanner.ignored.entry("f0")["until"] and scanner.ignored.entry("f1")["until"], (
+        "a critical one keeps its review date"
+    )
+    await call({**decide, "kind": "snooze", "days": 30})
+    await call({**decide, "finding_key": "f0", "kind": "snooze", "days": 10})
+    assert scanner.ignored.entry("f0")["along"] == "cause"
+
+    before = scanner.ignored.entry("f1")
+    outage()
+    await call({**decide, "kind": "snooze", "days": 90})
+    page = await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]})
+    entry = next(e for e in page["result"]["items"] if e["key"] == "cause" and e["undo"])
+    await call({"type": "ha_housekeeper/activity_undo", "entry_id": entry["id"]})
+    assert scanner.ignored.entry("f1") == before
+
+    # Worse than when it was put off, and one follow-up is not there at the moment.
+    findings = [
+        {**f, "ignored": True, "ignored_by": "user", "ignore_info": {"kind": "snooze"}}
+        for f in scanner.snapshot["findings"]
+        if f["key"] != "f0"
+    ]
+    scanner.ignored._items["cause"]["impact_at"] = "low"
+    scanner.ignored._items["cause"]["followers_at"] = 2
+    scanner._review_decisions([], [], findings, [])
+    assert scanner.ignored.is_due("cause") and scanner.ignored.is_due("f0")
+
+
 async def test_a_decision_that_needs_a_time_is_refused_without_one_for_the_panel_and_the_service(
     hass: HomeAssistant, hass_ws_client
 ) -> None:

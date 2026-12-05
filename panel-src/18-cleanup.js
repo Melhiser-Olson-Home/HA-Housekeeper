@@ -900,7 +900,8 @@ class CleanupMixin {
       if (!provided || this.lv.provided.sort !== "integration" || (i > 0 && integration(pg.rows[i - 1]) === integration(r))) return "";
       return `<tr class="static daygroup"><td colspan="${cols}">${this.esc(integration(r))} (${this.formatNumber(list.filter(o => integration(o) === integration(r)).length)})</td></tr>`;
     };
-    const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
+    const labelRow = r => (this.bulk?.from === "cleanup" && this.findSel.has(r.finding.key) ? this.bulkForm() : "");
+    const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) || labelRow(r) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
     const table = shownList.length ? this.listTable(listId, cells, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => (r.device ? 'class="static devrow"' : `${r.under ? 'class="devmember" ' : ""}data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"`) }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
     const n = this.cleanupSel.size;
     const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${provided ? this.t("providedHint") : device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
