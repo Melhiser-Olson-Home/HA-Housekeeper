@@ -7,8 +7,17 @@
 ### Neu
 
 - **Befunde:**
-  - Ansicht „Nicht dringend“ für Befunde, die noch keine Aufmerksamkeit brauchen, jeweils mit dem Grund.
-  - Einträge, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert.
+  - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
+  - Ansicht „Wird beobachtet“ für frische Ausfälle, jeweils mit der Uhrzeit, bis zu der Housekeeper abwartet.
+  - Sensor „Jetzt ansehen“.
+  - Die Erklärung unter dem Ring sagt, welche Stufe oben unter Dringend und Offen steht, und nennt nur noch Punkte, die es gibt.
+  - Was ein Sprachassistent (Assist, Alexa, Google) verwenden darf, zählt als genutzt, wie ein Dashboard.
+  - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine, was der Router nur zeitweise sieht), wartet Housekeeper einen Tag ab, sie rufen nie „Jetzt ansehen“, und wenn nichts sie verwendet, fragt der Rundgang in Etappe 2, ob das bei dir normal ist.
+  - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach, sagt die Zeile das und rät, sie zu tauschen.
+  - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und gibt einen Rat. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. Der Schalter „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
+  - Ablagen: „Ist so gewollt“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Zurückgestellt“, „Lag falsch“ und „Erledigt“; „Nicht gezeigt“ entfällt.
+  - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
+  - Einträge, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
 - **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
 
@@ -16,21 +25,32 @@
 
 - **Befunde:**
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
-  - „Offen“, die Zahl im Menü und die Übersicht zählen nicht dringende Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen.
+  - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
+  - **Sensoren und Ereignisse zählen anders:** „Befunde“ und „Jetzt ansehen“ zählen nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal, der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.
+  - Die vier Schwellen für Ausfälle sind jetzt Wartezeiten: melden nach, abwarten bei aktiver Nutzung (neu 4 statt 1 Stunde), abwarten sonst, dauerhaft aus.
   - Die Texte zu „unbekannt“ sprechen von einem fehlenden Wert statt von etwas, das aus ist.
+  - Die Gewissheit steigt nicht mehr, nur weil ein Zustand lange dauert.
+  - Ein ausgefallenes Gerät, eine nicht geladene Integration oder eine gestoppte App ist mindestens so dringend wie die Ausfälle, die daran hängen; eine Ursache ist so dringend wie das Dringendste darunter.
 - **Schritt für Schritt aufräumen:**
+  - Die Etappen folgen den Stufen: zuerst „Jetzt ansehen“, zuletzt der Rest, der warten kann; was beobachtet wird, kommt nicht vor, und das Willkommen nennt die Zahl.
   - Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und bietet höchstens drei große Antworten.
   - „Später“, „Ist so gewollt“, „Fehlalarm“ und die Objekt-Notiz brauchen nur noch wenige Klicks.
   - Was Housekeeper nicht beheben kann, lässt sich unter „Selbst nachsehen“ prüfen.
-  - Startseite und Zählzeile zählen Karten, mehrere Befunde eines Objekts stehen auf einer Karte.
-  - Übersichtlicheres Aussehen, auch am Handy.
+  - Sind bei einem Gerät, das sich meldet, Entitäten ausgefallen, lässt sich das auch dauerhaft als normal übernehmen.
+  - Startseite und Zählzeile zählen Karten, mehrere Befunde eines Objekts stehen auf einer Karte, die zuerst sagt, was los ist.
+  - Übersichtlicheres Aussehen in allen Etappen, auch am Handy; jede Karte nennt oben ihre Etappe.
+  - „davon neu“ in der Zählzeile führt zu den neuen Karten.
+  - Das Angebot erscheint schon ab 10 offenen Befunden und kommt nach „Nicht jetzt“ wieder, wenn 10 weitere offen sind.
 
 ### Behoben
 
+- **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet beim Umschalten keinen Fehler mehr.
 - **Ausfälle:** „Später“ und „Ist so gewollt“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.
 - **Schritt für Schritt aufräumen:**
   - Empfehlungen versprechen nur, was geht, auch im Schutzmodus „Beobachten“; „Auto-Pause“ hat ihren Knopf.
   - „Wer verwendet das“ zählt nur echte Nutzung, und die Zahlen passen zueinander.
+  - Ein Plan, der nichts geändert hat, lässt die Vormerkungen stehen; schlägt „Später“ in Etappe 4 fehl, bleibt die Zeile.
+  - Die Karte zeigt nur ihren eigenen Plan, und was unterwegs entschieden wurde, kommt in Etappe 4 nicht in den Entfernen-Plan.
 
 ## 2.4.2 - 2026-12-01
 

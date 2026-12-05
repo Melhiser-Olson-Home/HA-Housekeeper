@@ -7,8 +7,17 @@
 ### New
 
 - **Findings:**
-  - A view “Not urgent” for findings that need no attention yet, each with the reason.
-  - Entries their integration no longer provides have a tab of their own under “Clean up”, grouped by integration.
+  - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
+  - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.
+  - Sensor “Look now”.
+  - The explanation under the ring says which level stands under Urgent and Open above, and names only items that exist.
+  - What a voice assistant (Assist, Alexa, Google) may use counts as used, like a dashboard.
+  - Devices people switch off (TVs, computers, printers, washing machines, what the router sees only at times) are waited out for a day, never call for “Look now”, and if nothing uses them, the cleanup asks in stage 2 whether that is normal for you.
+  - When the battery of a device that went silent was low last, the row says so and suggests changing it.
+  - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and gives a tip. What is new since your last visit is a band above the list. The switch “Simple · Technical” shows topic, certainty, rule and IDs.
+  - Shelves: “Intended” (also by an object note, a rule or a label), behind “More” “Put off”, “Was wrong” and “Done”; “Not shown” is gone.
+  - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
+  - Entries their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
 - **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click.
 
@@ -16,21 +25,32 @@
 
 - **Findings:**
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
-  - “Open”, the menu number and the overview no longer count findings that are not urgent and entries no longer provided; they are linked there.
+  - “Open” and the overview no longer count watched findings and entries no longer provided; they are linked there. The menu number counts “Look now” only.
+  - **Sensors and events count differently:** “Findings” and “Look now” count only “Look now” and “When you get to it”, a cause with its follow-ups once, the house status is urgent only with “Look now”, and `critical_finding` fires only for it. Automations built on these values may react differently.
+  - The four outage thresholds are now waiting times: report after, wait when in active use (now 4 instead of 1 hour), wait otherwise, off for good.
   - The texts for “unknown” speak of a missing value, not of something that is off.
+  - Certainty no longer rises just because a state lasts long.
+  - A device that is down, an integration that is not loaded or an app that is stopped is at least as urgent as the outages that hang on it; a dead automation below it raises the cause too.
 - **Step-by-step cleanup:**
+  - The stages follow the levels: “Look now” first, the rest that can wait last; what is being watched is left out, and the welcome names how much that is.
   - Each card says in everyday words what is the matter and what uses it, and offers at most three large answers.
   - “Later”, “Intended”, “False alarm” and the object note take only a few clicks.
   - What Housekeeper cannot repair can be looked at under “Check it yourself”.
-  - The start page and the counter line count cards; several findings of an object stand on one card.
-  - A clearer look, also on phones.
+  - Where entities of a device that still answers are down, this can be taken as normal, also for good.
+  - The start page and the counter line count cards; several findings of an object stand on one card, which says first what is the matter.
+  - A clearer look in all stages, also on phones; each card names its stage on top.
+  - “of them new” in the counter line leads to the new cards.
+  - The offer shows from 10 open findings and, after “Not now”, comes back once 10 more are open.
 
 ### Fixed
 
+- **Settings:** switching the notification about new broken references no longer shows an error.
 - **Outages:** in the panel, “Later” and “Intended” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the cleanup.
 - **Step-by-step cleanup:**
   - Recommendations promise only what works, also in the protection mode “Observe”; “Auto-pause” has its button.
   - “What uses it” counts real use only, and the numbers agree with each other.
+  - A plan that changed nothing keeps the marks; when “Later” fails in stage 4, the row stays.
+  - The card shows only its own plan, and what was decided on the way does not go into the removal plan of stage 4.
 
 ## 2.4.2 - 2026-12-01
 
