@@ -130,7 +130,11 @@ class FixMixin {
     // How the certainty comes about is a hint on the chip, not a chip of its own.
     const hint = f.confidence_level && !outage ? this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "") : "";
     const sure = f.confidence_level ? chip("shield-check-outline", this.t("fixSure", { n: Math.round(f.confidence * 100) }), "", hint) : "";
-    return [first, when, affects ? chip("link-variant", affects) : "", impact, sure].join("");
+    // A card that calls a missing action: which tab and card, and how many places of the dashboard call it.
+    const call = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0] : null;
+    const where = call?.place ? chip("view-dashboard-outline", this.placeParts(call.place).join(" · ")) : "";
+    const calls = call?.calls > 1 ? chip("link-variant", this.tCount("fixCalls", call.calls)) : "";
+    return [first, when, where, calls, affects ? chip("link-variant", affects) : "", impact, sure].join("");
   }
 
   // The object and the chips below it, instead of a row for each fact.
@@ -243,6 +247,9 @@ class FixMixin {
       }
       if (roundLink && !this.fixAll) list += `<p class="fixroundlink">${this.t("fixRoundMore")} <button type="button" class="link" data-fix-round>${this.t("fixRoundLink")}</button></p>`;
     }
+    // Why Housekeeper leaves a call of a dashboard to the person.
+    const byHand = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0]?.by_hand : "";
+    if (byHand && shown) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
     // A device that is down is not "kept" as it is: the object note says so for the device and its entities, so that one stands in its place.
     const outageNote = f.rule_id === "device.down" && object && MARK_TYPES.includes(object.object_type) && (shown || []).some(w => w.way === "mark");
     const exit = (kind, icon) => `<button type="button" class="btn" data-decide-open="${this.esc(f.key)}" data-decide-preset="${kind}" title="${this.esc(this.t(`decideKindHint_${kind}`))}"><ha-icon icon="${icon}"></ha-icon>${this.t(`decideKind_${kind}`)}</button>`;
@@ -435,4 +442,14 @@ Object.assign(TEXT.en, {
   reason_action_same: "Old and new action are the same.",
   reason_action_domain: "Old and new action belong to different domains.",
   reason_action_data: "What the call sends (data) stays as it is; the new action may expect other fields.",
+});
+Object.assign(TEXT.de, {
+  fixCalls: "{n} Stellen im Dashboard",
+  fixByHand_yaml: "Dieses Dashboard steht in einer YAML-Datei. Housekeeper schreibt es nicht um.",
+  fixByHand_popup: "Aufrufe in mitgeschickten Daten, etwa in einem Popup, schreibt Housekeeper nicht um. Passe sie im Editor an.",
+});
+Object.assign(TEXT.en, {
+  fixCalls: "{n} places in the dashboard",
+  fixByHand_yaml: "This dashboard lives in a YAML file. Housekeeper does not rewrite it.",
+  fixByHand_popup: "Housekeeper does not rewrite calls inside the data that is sent, in a popup for example. Adjust them in the editor.",
 });

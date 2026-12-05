@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"405ed4ad27"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3ee01eaebc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fc63bbc0ff"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4fd83fdf17"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"094c7da535"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"4d8bbd338b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e7a6ad94bb"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7596771f6a"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"fc4cbe0b0d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bafa07b08f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2cdc0f2ba3"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7f72a2bc6c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"163ddec81d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a1782746d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -11606,7 +11606,10 @@ class CausesMixin {
   tCount(key, n, vars = {}) { return this.t(n === 1 && TEXT.en[`${key}1`] ? `${key}1` : key, { ...vars, n: this.formatNumber(n), count: this.formatNumber(n) }); }
 
   causeCounts(c) {
-    if (c.kind === "service_missing") return this.tCount("causeCallers", c.follower_count);
+    if (c.kind === "service_missing") {
+      const kinds = ["automation", "script", "dashboard"].map(k => [k, (c.follower_keys || []).filter(key => key.startsWith(`${k}.`)).length]).filter(([, n]) => n);
+      return [this.tCount("causeCallers", c.follower_count), kinds.map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ")].filter(Boolean).join(": ");
+    }
     if (c.virtual) return this.tCount("causeUsers", c.follower_count);
     if (c.kind === "app_down") return this.t("causeBelow", { n: this.formatNumber(c.child_ids.length) });
     if (!c.follower_count && !Object.keys(c.consumers || {}).length) return this.t("causeNone");
@@ -11986,7 +11989,7 @@ Object.assign(TEXT.de, {
   cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
   cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
-  causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewLabel: "Ansicht", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Aktion {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Automationen und Skripte rufen ihn auf", outageServices: "{n} fehlende Aktionen", outageServices1: "1 fehlende Aktion", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
+  causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewLabel: "Ansicht", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Aktion {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Stellen rufen sie auf", outageServices: "{n} fehlende Aktionen", outageServices1: "1 fehlende Aktion", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
   findingsOfFollow: "davon {n} Folgen von Ausfällen", ogViewCountOf: "{m} Objekte mit {n} von {total} Befunden", ogViewCountOf1: "1 Objekt mit {n} von {total} Befunden", actOutages: "Ausfälle", ovFoundAt: "erkannt {age}", actOutagesOpen: "Weitere Ausfälle", actMissingTargets: "Fehlende Ziele",
 });
 Object.assign(TEXT.en, {
@@ -11994,7 +11997,7 @@ Object.assign(TEXT.en, {
   cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, last {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
   cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
-  causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} automations and scripts call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
+  causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
 
@@ -20962,10 +20965,10 @@ class ComponentsMixin {
 
 // Singular forms for texts that count findings, objects or places: "1 Automation" instead of "1 Automationen".
 Object.assign(TEXT.de, {
-  causeUses_automation1: "1 Automation betroffen", causeUses_script1: "1 Skript betroffen", causeUses_dashboard1: "1 Dashboard betroffen", causeUsers1: "1 Automation, Skript oder Dashboard verweist darauf", causeCallers1: "1 Automation oder Skript ruft ihn auf", visitAdded1: "1 neuer Befund", whyLevel1: "1 Objekt · {level} · {weight}",
+  causeUses_automation1: "1 Automation betroffen", causeUses_script1: "1 Skript betroffen", causeUses_dashboard1: "1 Dashboard betroffen", causeUsers1: "1 Automation, Skript oder Dashboard verweist darauf", causeCallers1: "1 Stelle ruft sie auf", visitAdded1: "1 neuer Befund", whyLevel1: "1 Objekt · {level} · {weight}",
 });
 Object.assign(TEXT.en, {
-  causeUses_automation1: "1 automation affected", causeUses_script1: "1 script affected", causeUses_dashboard1: "1 dashboard affected", causeUsers1: "1 automation, script or dashboard points to it", causeCallers1: "1 automation or script calls it", visitAdded1: "1 new finding", whyLevel1: "1 object · {level} · {weight}",
+  causeUses_automation1: "1 automation affected", causeUses_script1: "1 script affected", causeUses_dashboard1: "1 dashboard affected", causeUsers1: "1 automation, script or dashboard points to it", causeCallers1: "1 place calls it", visitAdded1: "1 new finding", whyLevel1: "1 object · {level} · {weight}",
 });
 
 // More singular forms: "1 Objekt" instead of "1 Objekte".
@@ -22229,7 +22232,11 @@ class FixMixin {
     // How the certainty comes about is a hint on the chip, not a chip of its own.
     const hint = f.confidence_level && !outage ? this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "") : "";
     const sure = f.confidence_level ? chip("shield-check-outline", this.t("fixSure", { n: Math.round(f.confidence * 100) }), "", hint) : "";
-    return [first, when, affects ? chip("link-variant", affects) : "", impact, sure].join("");
+    // A card that calls a missing action: which tab and card, and how many places of the dashboard call it.
+    const call = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0] : null;
+    const where = call?.place ? chip("view-dashboard-outline", this.placeParts(call.place).join(" · ")) : "";
+    const calls = call?.calls > 1 ? chip("link-variant", this.tCount("fixCalls", call.calls)) : "";
+    return [first, when, where, calls, affects ? chip("link-variant", affects) : "", impact, sure].join("");
   }
 
   // The object and the chips below it, instead of a row for each fact.
@@ -22342,6 +22349,9 @@ class FixMixin {
       }
       if (roundLink && !this.fixAll) list += `<p class="fixroundlink">${this.t("fixRoundMore")} <button type="button" class="link" data-fix-round>${this.t("fixRoundLink")}</button></p>`;
     }
+    // Why Housekeeper leaves a call of a dashboard to the person.
+    const byHand = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0]?.by_hand : "";
+    if (byHand && shown) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
     // A device that is down is not "kept" as it is: the object note says so for the device and its entities, so that one stands in its place.
     const outageNote = f.rule_id === "device.down" && object && MARK_TYPES.includes(object.object_type) && (shown || []).some(w => w.way === "mark");
     const exit = (kind, icon) => `<button type="button" class="btn" data-decide-open="${this.esc(f.key)}" data-decide-preset="${kind}" title="${this.esc(this.t(`decideKindHint_${kind}`))}"><ha-icon icon="${icon}"></ha-icon>${this.t(`decideKind_${kind}`)}</button>`;
@@ -22534,6 +22544,16 @@ Object.assign(TEXT.en, {
   reason_action_same: "Old and new action are the same.",
   reason_action_domain: "Old and new action belong to different domains.",
   reason_action_data: "What the call sends (data) stays as it is; the new action may expect other fields.",
+});
+Object.assign(TEXT.de, {
+  fixCalls: "{n} Stellen im Dashboard",
+  fixByHand_yaml: "Dieses Dashboard steht in einer YAML-Datei. Housekeeper schreibt es nicht um.",
+  fixByHand_popup: "Aufrufe in mitgeschickten Daten, etwa in einem Popup, schreibt Housekeeper nicht um. Passe sie im Editor an.",
+});
+Object.assign(TEXT.en, {
+  fixCalls: "{n} places in the dashboard",
+  fixByHand_yaml: "This dashboard lives in a YAML file. Housekeeper does not rewrite it.",
+  fixByHand_popup: "Housekeeper does not rewrite calls inside the data that is sent, in a popup for example. Adjust them in the editor.",
 });
 
 // The assistant "Replace entities": choose several old entities, give each its new one, then one plan (see device_pairs.py suggest_entities, cleanup.py _mark_target_clashes); mixed into the panel in 99-register.js.

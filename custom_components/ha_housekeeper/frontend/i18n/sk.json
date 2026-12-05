@@ -1,4 +1,7 @@
 {
+"fixCalls": "Miesta v dashboarde: {n}",
+"fixByHand_yaml": "Tento dashboard je v súbore YAML. Housekeeper ho neprepisuje.",
+"fixByHand_popup": "Volania v posielaných údajoch, napríklad vo vyskakovacom okne, Housekeeper neprepisuje. Uprav ich v editore.",
 "viewCountOf": "{n} z {total}",
 "rwModeAction": "Akcia",
 "rwCallHint": "Nahradí volanú akciu inou, napríklad po novom telefóne. Kým nepotvrdíš náhľad, nič sa nezmení.",
@@ -3153,7 +3156,7 @@
 "cause_floor_missing": "Poschodie {name} neexistuje",
 "cause_label_missing": "Štítok {name} neexistuje",
 "cause_tag_missing": "Tag {name} neexistuje",
-"causeCallers": "Volajú ju automatizácie a skripty: {n}",
+"causeCallers": "Miesta, ktoré ju volajú: {n}",
 "outageServices": {
 "one": "{n} chýbajúca akcia",
 "few": "{n} chýbajúce akcie",
@@ -7271,7 +7274,7 @@
 "causeUses_script1": "Dotknutý skript: 1",
 "causeUses_dashboard1": "Dotknutý dashboard: 1",
 "causeUsers1": "Odkazuje naň automatizácia, skript alebo dashboard: 1",
-"causeCallers1": "Volá ju automatizácia alebo skript: 1",
+"causeCallers1": "Volá ju 1 miesto",
 "visitAdded1": "1 nový nález",
 "whyLevel1": "1 objekt · {level} · {weight}",
 "exTrimToo": "Skrátiť aj starú históriu …",

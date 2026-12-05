@@ -205,7 +205,11 @@ def _judge(
         facts.append({"fact": "critical", "why": critical[finding["object_id"]]})
         high = True
     target = finding.get("affected_object")
-    if target and (target in critical or _kind_critical(target, None)):  # a missing one too
+    # A card that calls a lock's action which is gone locks nothing: the kind of the target counts for what acts.
+    acts = finding["rule_id"] != "dashboard.missing_service"
+    if (
+        acts and target and (target in critical or _kind_critical(target, None))
+    ):  # a missing one too
         facts.append({"fact": "target_critical", "id": target})
         high = True
     controlled = {t[7:] for t in controls.get(key, []) if t.startswith("entity:")} & critical.keys()

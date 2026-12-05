@@ -175,7 +175,7 @@ from .scan_health import ScanHealth
 from .scan_trigger import ScanRefused, scan_request
 from .seen import FirstSeenStore
 from .sensitive_fields import reauth_entry_ids
-from .service_check import action_callers, missing_service_findings
+from .service_check import action_callers, missing_dashboard_findings, missing_service_findings
 from .signals import SignalStore, situations
 from .signals import fire as signal_fire
 from .stale import StaleStore
@@ -2002,6 +2002,19 @@ class InventoryScanner:
                 item["platform"] = twin["platform"]
                 item["entity_status"] = twin["status"]
                 item["entity_reason"] = twin["reason"]
+        # An integration that is not loaded takes its actions with it: that outage is the cause.
+        unloaded_domains = {
+            entry.domain
+            for entry in config_entries
+            if entry.disabled_by is None
+            and entry.source != "ignore"
+            and _enum(entry.state) != "loaded"
+        }
+        action_findings = (
+            []
+            if preliminary
+            else self._dashboard_action_findings(dashboards, dashboard_findings, unloaded_domains)
+        )
         findings = (
             _entity_findings(entities, observed_at, self.outage_levels)
             + duplicate_findings(
@@ -2028,17 +2041,10 @@ class InventoryScanner:
                 []
                 if preliminary
                 else missing_service_findings(
-                    automations,
-                    self.hass.services.has_service,
-                    {
-                        entry.domain
-                        for entry in config_entries
-                        if entry.disabled_by is None
-                        and entry.source != "ignore"
-                        and _enum(entry.state) != "loaded"
-                    },
+                    automations, self.hass.services.has_service, unloaded_domains
                 )
             )
+            + action_findings
             + _config_entry_findings(
                 integrations,
                 observed_at,
@@ -3525,6 +3531,28 @@ class InventoryScanner:
             "references": references,
         }
         return [dashboard], edges
+
+    def _dashboard_action_findings(
+        self,
+        dashboards: list[dict[str, Any]],
+        broken: list[dict[str, Any]],
+        unloaded_domains: set[str],
+    ) -> list[dict[str, Any]]:
+        """The actions dashboards call that do not exist, each placed on its card."""
+        known = {item["object_id"]: item for item in dashboards}
+        found = missing_dashboard_findings(
+            {
+                ident: (config, known[ident].get("mode"))
+                for ident, config in self._dashboard_configs.items()
+            },
+            self.hass.services.has_service,
+            unloaded_domains,
+        )
+        for ident in {finding["object_id"] for finding in found}:
+            # Together with the broken references of the dashboard, so that a card counts the same for all.
+            same = [f for f in (*broken, *found) if f["object_id"] == ident]
+            annotate_findings(same, self._dashboard_configs[ident], known[ident]["references"])
+        return found
 
     async def _dashboard_inventory(
         self, existing: dict[str, set[str]]

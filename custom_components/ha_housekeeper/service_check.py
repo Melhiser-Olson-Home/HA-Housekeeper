@@ -50,17 +50,17 @@ def service_calls(actions: Any) -> list[tuple[str, str]]:
     return found
 
 
-def dashboard_calls(config: Any) -> set[str]:
-    """The actions a dashboard calls.
+def dashboard_call_places(config: Any) -> list[tuple[str, str, bool]]:
+    """Where a dashboard calls an action: (action, location, whether it stands inside content).
 
     A card may use a key ``service`` for anything, a sensor for one. So it counts only where the
     card says that this is a call: beside ``action: call-service`` or ``perform-action``, in a row or
     element of such a type, or as ``perform_action``. Content is read as well, because a popup keeps
     whole cards in the data of its call.
     """
-    found: set[str] = set()
+    found: list[tuple[str, str, bool]] = []
 
-    def walk(node: Any, depth: int) -> None:
+    def walk(node: Any, path: str, depth: int, content: bool) -> None:
         if depth > DASHBOARD_DEPTH:
             return
         if isinstance(node, Mapping):
@@ -69,18 +69,24 @@ def dashboard_calls(config: Any) -> set[str]:
                 keys.append("service")
             if node.get("type") in ROW_KINDS:
                 keys.extend(("service", "action"))
-            for key in keys:
+            for key in dict.fromkeys(keys):
                 value = node.get(key)
                 if isinstance(value, str) and SERVICE_SHAPE.match(value):
-                    found.add(value)
-            for child in node.values():
-                walk(child, depth + 1)
+                    found.append((value, f"{path}/{key}" if path else key, content))
+            for key, child in node.items():
+                where = f"{path}/{key}" if path else str(key)
+                walk(child, where, depth + 1, content or key in SKIPPED_KEYS)
         elif isinstance(node, list):
-            for child in node:
-                walk(child, depth + 1)
+            for index, child in enumerate(node):
+                walk(child, f"{path}/{index}" if path else str(index), depth + 1, content)
 
-    walk(config, 0)
+    walk(config, "", 0, False)
     return found
+
+
+def dashboard_calls(config: Any) -> set[str]:
+    """The actions a dashboard calls."""
+    return {action for action, _, _ in dashboard_call_places(config)}
 
 
 def action_callers(
@@ -102,6 +108,74 @@ def action_callers(
     return {action: sorted(keys) for action, keys in sorted(found.items())}
 
 
+def _in_outage(domain: str, name: str, unloaded_domains: Collection[str]) -> bool:
+    """Whether an integration that is not loaded explains that this action is gone.
+
+    A platform names its notify actions after itself (``notify.mobile_app_phone``).
+    """
+    if domain in unloaded_domains:
+        return True
+    return domain == "notify" and any(
+        name == other or name.startswith(f"{other}_") for other in unloaded_domains
+    )
+
+
+def _missing(
+    object_type: str, object_id: str, service: str, evidence: dict[str, Any]
+) -> dict[str, Any]:
+    return {
+        "rule_id": f"{object_type}.missing_service",
+        "object_id": object_id,
+        "classification": "broken_reference",
+        "confidence": 0.9,
+        "first_detected_at": None,
+        "affected_object": service,
+        "evidence": [{"kind": "missing_service", "source": "service_registry", **evidence}],
+    }
+
+
+def missing_dashboard_findings(
+    dashboards: Mapping[str, tuple[Any, str | None]],
+    has_service: Callable[[str, str], bool],
+    unloaded_domains: Collection[str],
+) -> list[dict[str, Any]]:
+    """One finding for each action a dashboard calls and that is not registered.
+
+    ``dashboards`` maps an ID to its configuration and mode. Housekeeper rewrites only a dashboard
+    saved by the editor, and never a call inside content: ``rewritable`` says whether there is
+    anything it can change, ``by_hand`` why a person has to.
+    """
+    findings = []
+    for ident, (config, mode) in dashboards.items():
+        places: dict[str, list[tuple[str, bool]]] = {}
+        for service, location, content in dashboard_call_places(config):
+            places.setdefault(service, []).append((location, content))
+        for service, found in places.items():
+            domain, name = service.split(".", 1)
+            if has_service(domain, name) or _in_outage(domain, name, unloaded_domains):
+                continue
+            direct = [location for location, content in found if not content]
+            stored = mode == "storage"
+            findings.append(
+                _missing(
+                    "dashboard",
+                    ident,
+                    service,
+                    {
+                        "location": direct[0] if direct else found[0][0],
+                        "calls": len(found),
+                        "rewritable": stored and bool(direct),
+                        "by_hand": "yaml"
+                        if not stored
+                        else None
+                        if len(direct) == len(found)
+                        else "popup",
+                    },
+                )
+            )
+    return findings
+
+
 def missing_service_findings(
     items: Iterable[dict[str, Any]],
     has_service: Callable[[str, str], bool],
@@ -115,24 +189,12 @@ def missing_service_findings(
         reported: set[str] = set()
         for service, location in service_calls(item.get("actions")):
             domain, name = service.split(".", 1)
-            if service in reported or domain in unloaded_domains or has_service(domain, name):
+            if service in reported or has_service(domain, name):
+                continue
+            if _in_outage(domain, name, unloaded_domains):
                 continue
             reported.add(service)
             findings.append(
-                {
-                    "rule_id": f"{item['object_type']}.missing_service",
-                    "object_id": item["object_id"],
-                    "classification": "broken_reference",
-                    "confidence": 0.9,
-                    "first_detected_at": None,
-                    "affected_object": service,
-                    "evidence": [
-                        {
-                            "kind": "missing_service",
-                            "source": "service_registry",
-                            "location": location,
-                        }
-                    ],
-                }
+                _missing(item["object_type"], item["object_id"], service, {"location": location})
             )
     return findings

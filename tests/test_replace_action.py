@@ -3,13 +3,14 @@
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
 pytest.importorskip("homeassistant")
 pytest.importorskip("pytest_homeassistant_custom_component")
 
+from homeassistant.components.lovelace.const import LOVELACE_DATA  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.util.yaml import load_yaml  # noqa: E402
 from test_cleanup_exec import fake_backup, make_scanner, run  # noqa: E402
@@ -23,7 +24,10 @@ from custom_components.ha_housekeeper.references import (  # noqa: E402
     rewrite,
     source_keys,
 )
-from custom_components.ha_housekeeper.service_check import action_callers  # noqa: E402
+from custom_components.ha_housekeeper.service_check import (  # noqa: E402
+    action_callers,
+    missing_dashboard_findings,
+)
 
 OLD, NEW = "notify.mobile_app_old", "notify.mobile_app_new"
 
@@ -145,3 +149,50 @@ def test_callers_include_dashboard_cards_and_lead_to_their_sources():
     assert list(action_callers([], {"other": other})) == [OLD]
     kept, changes, manual = rewrite(other, OLD, NEW, "action")
     assert kept == other and changes == [] and len(manual) == 2
+
+
+def test_a_dashboard_reports_missing_actions_and_offers_what_can_be_rewritten():
+    popup = {"tap_action": {"perform_action": "lock.gone"}}
+    cards = [
+        {"type": "button", "tap_action": {"action": "perform-action", "perform_action": OLD}},
+        {"type": "button", "tap_action": {"action": "fire-dom-event", "data": {"content": popup}}},
+        {"type": "custom:x", "service": "sensor.temperature"},
+    ]
+    config = {"views": [{"title": "Home", "cards": cards}]}
+    boards = {"home": (config, "storage"), "file": (config, "yaml")}
+
+    def none(domain, name):
+        return False
+
+    found = {
+        (f["object_id"], f["affected_object"]): f
+        for f in missing_dashboard_findings(boards, none, ())
+    }
+    assert set(found) == {(board, action) for board in boards for action in (OLD, "lock.gone")}
+    ways = {key: [w["way"] for w in _broken_ways(f, False)] for key, f in found.items()}
+    assert ways[("home", OLD)] == ["replace_target", "open_editor"]
+    assert ways[("home", "lock.gone")] == ways[("file", OLD)] == ["open_editor"]
+    keys = (("home", OLD), ("home", "lock.gone"), ("file", OLD))
+    assert [found[key]["evidence"][0]["by_hand"] for key in keys] == [None, "popup", "yaml"]
+    # an app that is not loaded explains its notify action
+    left = missing_dashboard_findings({"home": boards["home"]}, none, {"mobile_app"})
+    assert [f["affected_object"] for f in left] == ["lock.gone"]
+
+
+async def test_a_scan_places_the_missing_action_on_its_card_and_never_calls_for_now(
+    hass: HomeAssistant,
+):
+    tap = {"action": "perform-action", "perform_action": "lock.gone"}
+    config = {"views": [{"title": "Hall", "cards": [{"type": "button", "tap_action": tap}]}]}
+    board = SimpleNamespace(
+        mode="storage", config={"title": "Home"}, async_load=AsyncMock(return_value=config)
+    )
+    scanner = await make_scanner(hass)
+    hass.data[LOVELACE_DATA] = SimpleNamespace(
+        dashboards={"home": board}, resources=SimpleNamespace(async_items=list)
+    )
+    snapshot = await scanner.async_scan()
+    finding = next(f for f in snapshot["findings"] if f["rule_id"] == "dashboard.missing_service")
+    place = finding["evidence"][0]["place"]
+    assert (place["view"], place["card"], place["card_missing"]) == ("Hall", "button", 0)
+    assert finding["urgency"] != "now" and finding["topic"] == "broken_references"

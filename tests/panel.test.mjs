@@ -9901,3 +9901,17 @@ test("the count over the cleanup candidates names no findings", () => {
   const { el } = panel();
   assert.equal(el.t("viewCountOf", { n: "3", total: "20" }), "3 of 20");
 });
+
+test("a missing action on a dashboard names its card, counts the callers by kind and says why a person has to act", async () => {
+  const { el } = panel("en");
+  const f = { key: "dashboard.missing_service|home|notify.old", rule_id: "dashboard.missing_service", object_id: "home", topic: "broken_references", classification: "broken_reference", affected_object: "notify.old", cause_id: "c", evidence: [{ kind: "missing_service", location: "views/0/cards/0/tap_action/perform_action", calls: 2, by_hand: "popup", place: { view: "Hall", card: "button", card_path: "views/0/cards/0" } }] };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "dashboard", object_id: "home", name: "Home" }] };
+  el._hass = { language: "en", callWS: async () => ({ ways: [{ way: "open_editor", kind: "panel", recommended: true }] }) };
+  el.render = () => {};
+  el.openFix(f.key);
+  await new Promise(r => setTimeout(r, 0));
+  const html = el.fixView();
+  assert.ok(html.includes("Hall") && html.includes("2 places in the dashboard") && html.includes("in a popup"));
+  const cause = { kind: "service_missing", follower_count: 3, follower_keys: ["automation.missing_service|a|x", "dashboard.missing_service|home|x", "dashboard.missing_service|b|x"] };
+  assert.equal(el.causeCounts(cause), "3 places call it: 1 automation, 2 dashboard places");
+});

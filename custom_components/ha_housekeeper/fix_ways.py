@@ -98,7 +98,13 @@ def _broken_ways(finding: dict[str, Any], refactor_enabled: bool) -> list[dict[s
             )
         )
     elif (
-        kind == "service" and domain in ("automation", "script") and finding.get("affected_object")
+        kind == "service"
+        and finding.get("affected_object")
+        # A dashboard only where there is a call Housekeeper can rewrite: not a YAML file, not a popup's data.
+        and (
+            domain in ("automation", "script")
+            or (domain == "dashboard" and (finding.get("evidence") or [{}])[0].get("rewritable"))
+        )
     ):
         ways.append(
             _way(
