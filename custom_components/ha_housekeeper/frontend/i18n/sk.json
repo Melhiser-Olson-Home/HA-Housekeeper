@@ -33,7 +33,6 @@
 "impactFact_voice": "sprístupnené {n} hlasovým asistentom",
 "fcShortDevices1": "1 vypnuté zariadenie, ktoré nič nepoužíva, čaká v etape 2 na tvoju odpoveď.",
 "fcShortDevices": "{n} vypnutých zariadení, ktoré nič nepoužíva, čaká v etape 2 na tvoju odpoveď.",
-"decNoticeText": "„Známe“ sa teraz volá „Zámerné“. {n} nálezov označených ako Zámerné nemalo lehotu; po {days} dňoch sa znova zobrazia pod „Po termíne“. Lehotu možno zmeniť pri každom náleze.",
 "dueWorseUse": "teraz od toho závisí viac",
 "fcOffGone": "Ak ho už nepotrebuješ, Housekeeper ho vypne.",
 "fcOffAskNo": "Nie, malo by fungovať: sám skontroluj, prečo je vypnuté.",
