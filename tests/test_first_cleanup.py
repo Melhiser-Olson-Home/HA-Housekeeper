@@ -165,3 +165,15 @@ async def test_a_false_alarm_decided_on_a_card_stays_in_the_history(hass) -> Non
         }
     )
     assert [e["action"] for e in store.state()["log"]] == ["hidden"]
+
+
+def test_a_device_that_is_off_for_good_with_no_use_is_asked_about_in_stage_2() -> None:
+    off = {
+        "key": "tv",
+        "rule_id": "device.down",
+        "topic": "down",
+        "urgency": "whenever",
+        "long_off": True,
+    }
+    used = {**off, "key": "gw", "urgency": "now"}
+    assert stage_keys({"findings": [off, used], "causes": []})[2] == ["tv"]

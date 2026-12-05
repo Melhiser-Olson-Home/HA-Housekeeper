@@ -713,7 +713,9 @@ test("hidden findings are excluded from counts, lists and export unless shown", 
   assert.equal(JSON.parse(downloads[1].text).findings.length, 2);
   el.view = "findingsNav";
   el.render();
-  assert.ok(el.shadowRoot.innerHTML.includes("Not shown (1)"));
+  assert.ok(el.shadowRoot.innerHTML.includes("data-shelf-more") && !el.shadowRoot.innerHTML.includes("Was wrong (1)"), "a false alarm lies behind More");
+  el.folds = { ...el.folds, shelf: true }; el.render();
+  assert.ok(el.shadowRoot.innerHTML.includes("Was wrong (1)"));
 });
 
 test("detail page offers to hide and show findings, but not label-hidden ones", () => {
@@ -6191,7 +6193,7 @@ test("the notes on objects are a table with picking: the picked ones get a new r
   await el.commitMarkBulkEdit();
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { type: "ha_housekeeper/mark_set", object_type: "device", object_id: "d1", kind: "seasonal", reason: "winter", days: 90, window: { mode: "time", from: "21:00", to: "06:00" }, grace_minutes: 15 });
   el.showHiddenOf("device:d1");
-  assert.ok(el.findingStatus === "hidden" && el.lv.findings.q === "Tree lights" && el.view === "findingsNav", "the hidden findings of the object open in the list of findings");
+  assert.ok(el.findingStatus === "known" && el.lv.findings.q === "Tree lights" && el.view === "findingsNav", "the findings the note holds open in the list of findings, under Intended");
 });
 
 test("a new review date for notes that lift themselves keeps that, and a note turned into \"do not delete\" stops doing so", async () => {
@@ -7190,7 +7192,7 @@ test("the grouped findings list indents the rows below a head, offers the device
   assert.ok(html.includes('class="menuitem" data-watch-mark="device:d1"') && !html.includes('class="btn" data-watch-mark'), "the mark on the device is an item of the row menu");
   assert.ok(!el.findingsTable([el.data.findings[2]]).includes("finding-fold-gap"), "without a fold no room is kept");
   el.findingStatus = ""; el.statusCount = () => 1;
-  assert.ok(el.statusChips().includes(`Open (${el.findingTotal()})`) && el.findingTotal() === 3, "open counts every finding, the follow-ups too, as the list head does");
+  assert.ok(el.statusChips().includes(`All open (${el.findingTotal()})`) && el.findingTotal() === 3, "open counts every finding, the follow-ups too, as the list head does");
 });
 
 test("every finding stands below its object: a device gathers all kinds of its entities, one finding is named in the head", () => {
@@ -7435,7 +7437,7 @@ test("the vacation bar shows exactly the findings it holds back, not every findi
   shadow.querySelectorAll = selector => (selector === "[data-vac-go]" ? [go] : []);
   el.bindExceptions(shadow);
   go.onclick({ preventDefault() {} });
-  assert.equal(`${el.view}|${el.findingStatus}|${el.lv.findings.q}`, "findingsNav|hidden|");
+  assert.equal(`${el.view}|${el.findingStatus}|${el.lv.findings.q}`, "findingsNav|known|");
   assert.equal(el.visibleFindings().map(x => x.key).join(), "held");
   assert.ok(el.findingsView().includes("Held back for the vacation (1)"));
 });
@@ -7597,7 +7599,7 @@ test("another status than open puts a note above the list: the tiles count the o
   assert.ok(!el.findingsView().includes("statusnote"));
   el.findingStatus = "hidden";
   const html = el.findingsView();
-  assert.ok(html.includes("statusnote") && html.includes("“Not shown”") && html.includes('data-fstatus="open"'));
+  assert.ok(html.includes("statusnote") && html.includes("“Was wrong”") && html.includes('data-fstatus="open"'));
 });
 
 test("a missing reference reads as what the finding refers to", () => {
@@ -9754,3 +9756,16 @@ test("the cleanup lets go of a plan that is no longer its own, and the round lea
   assert.equal(el.fcQueued(3).length, 1);
 });
 
+
+test("stage 2 asks about a device that is off for good once no suggestion waits", () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const since = new Date(Date.now() - 9 * 864e5).toISOString();
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "tv", name: "Bedroom TV" }], causes: [], edges: [],
+    findings: [{ key: "device.down|tv|", rule_id: "device.down", object_id: "tv", classification: "problem", topic: "down", confidence: 0.9, ignored: false, impact: "high", urgency: "whenever", reach: "none", long_off: true, first_detected_at: since, impact_facts: [] }] };
+  el.oftenSuggestions = () => [];
+  el.fc = { later_days: 90, state: { started_at: since, stage: 2, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: ["device.down|tv|"], 3: [], 4: [], 5: [] } };
+  el.fcWiz = { step: 2, on: true }; el.view = "firstcleanup";
+  assert.equal(el.stageCount(2), 1);
+  const html = el.wizardView();
+  assert.ok(html.includes("Is this normal for you?") && html.includes("Bedroom TV") && html.includes("Can wait"));
+});

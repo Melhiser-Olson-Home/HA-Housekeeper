@@ -591,7 +591,7 @@ class ExceptionsMixin {
       this.selected = null; this.pages = {};
       // The findings held back are on the findings page, hidden for an exception; the rules in the settings.
       // The held findings are hidden ones, and only those of the vacation mode: other rules hide findings as well.
-      if (el.dataset.vacGo === "hidden") { this.noteJump?.("findingsNav"); this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "hidden"; this.findingHeld = true; } else { this.view = "exceptions"; (this.viewTab ||= {}).exceptions = "vacation"; }
+      if (el.dataset.vacGo === "hidden") { this.noteJump?.("findingsNav"); this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "known"; this.findingHeld = true; } else { this.view = "exceptions"; (this.viewTab ||= {}).exceptions = "vacation"; }
       if (el.dataset.vacGo === "new") { this.render(); if (!this.exc) await this.loadExceptions(); this.openException("", "vacation"); return; }
       this.render();
     });

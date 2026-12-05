@@ -413,6 +413,7 @@ class CausesMixin {
 
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
   reachLine(f) {
+    if (f.reach === undefined) return ""; // a snapshot from before the urgency
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     return [this.t(floor ? "reachFloor" : `reach_${f.reach || "none"}`), f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }

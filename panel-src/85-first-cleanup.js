@@ -109,7 +109,11 @@ class FirstCleanupMixin {
 
   fcFollowing() { return (this.data?.findings || []).filter(f => !f.ignored).length - this.fcStaged().length; }
 
-  stageCount(n) { return n === 2 ? (this.oftenSuggestions?.() || []).length : this.stageOpen(n).length; }
+  // Stage 2 holds the suggestions of the card and the devices that are off for good (one card each, after the suggestions).
+  stageCount(n) { return n === 2 ? (this.oftenSuggestions?.() || []).length + this.stageOpen(2).length : this.stageOpen(n).length; }
+
+  // Stage 2 shows its device cards once no suggestion waits.
+  fcDeviceCards(n) { return n === 2 && !this.fcOftenQueue().length && this.fcUnits(2).length > 0; }
 
   openFirstCleanup() {
     this.noteJump("firstcleanup");
@@ -193,7 +197,7 @@ class FirstCleanupMixin {
   }
 
   // The cards of a stage are all gone through; what is left is what was skipped, and going on needs no question.
-  fcSeen(n) { return [1, 2, 3, 4].includes(n) && !this.fcWiz?.look && this.stageCount(n) > 0 && !(n === 2 ? this.fcOftenQueue() : n === 4 ? (this.fcRoundQueue() || [null]) : this.fcUnits(n)).length; }
+  fcSeen(n) { return [1, 2, 3, 4].includes(n) && !this.fcWiz?.look && this.stageCount(n) > 0 && !(n === 2 ? [...this.fcOftenQueue(), ...this.fcUnits(2)] : n === 4 ? (this.fcRoundQueue() || [null]) : this.fcUnits(n)).length; }
 
   // The stages of the tour as it is gone through: all five, or the two that matter.
   fcShort() { return Boolean(this.fc?.state?.short); }
@@ -427,7 +431,7 @@ class FirstCleanupMixin {
 
   // The cards of a stage that are out of the queue: skipped, or marked for the plan of the stage (stage 1 and 3 keep that plan in the card, until it ran).
   fcSkipped(n) {
-    return new Set(this.fcLogGet().filter(e => e.stage === n && (e.action === "skip" || (e.action === "pick" && [1, 3].includes(n)))).flatMap(e => e.keys || [e.key]));
+    return new Set(this.fcLogGet().filter(e => e.stage === n && (e.action === "skip" || (e.action === "pick" && [1, 2, 3].includes(n)))).flatMap(e => e.keys || [e.key]));
   }
 
   // What was answered: not the skips, and not what is only marked for the plan (nothing happened to it yet).
@@ -640,7 +644,7 @@ class FirstCleanupMixin {
 
   // One card back: the last skip or decision of the stage is taken back, and the card shows once more.
   // The actions of a stage that "Previous" can take back: the answers of the cards, or in stage 2 the marks and refusals.
-  fcPrevActions(n) { return n === 2 ? ["mark", "nothanks", "skip"] : n === 4 ? ["keep", "later", "skip", "pick"] : ["keep", "later", "hidden", "mark", "skip", "pick"]; }
+  fcPrevActions(n) { return n === 2 ? ["mark", "nothanks", "skip", "keep", "later", "hidden", "pick"] : n === 4 ? ["keep", "later", "skip", "pick"] : ["keep", "later", "hidden", "mark", "skip", "pick"]; }
 
   // The foot of every card: back on the left, the way on at the right.
   fcFoot(left, right = "") { return `<div class="fcmore fcnav fccardfoot"><span class="fcnavl">${left}</span>${right}</div>`; }
@@ -992,13 +996,13 @@ class FirstCleanupMixin {
     let body;
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
-    else if (n === 2) body = look ? this.oftenCard() || this.fcEmpty() : this.fcOftenStep(count);
+    else if (n === 2) body = look ? this.oftenCard() || this.fcEmpty() : this.fcDeviceCards(2) ? this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";
     const seen = this.fcSeen(n), queued = this.fcQueued(n).length;
     // While the cards of a stage are being gone through, leaving it is one item of the menu; the card has its own "Skip".
-    const inCards = [1, 3].includes(n) && !look && count && !seen;
+    const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n)) && !look && count && !seen;
     // A card names its stage and how many are left, so the head and the figure under it are left out.
     const framed = body.includes('class="fcposline"');
     const next = inCards ? ""
@@ -1118,7 +1122,7 @@ Object.assign(TEXT.de, {
  
   fcStageFilter: "Etappe {n}: {name}", fcStage: "Etappe {n}",
   fcStage1: "Jetzt ansehen", fcStage1Hint: "Etwas, das du brauchst, funktioniert nicht. Sicherheit zuerst.",
-  fcStage2: "Vorschläge für Objekt-Notizen", fcStage2Hint: "Was oft ausfällt, bekommt besser eine Objekt-Notiz als einen Befund.",
+  fcStage2: "Ist das bei dir normal?", fcStage2Hint: "Was oft ausfällt oder schon lange aus ist: eine Antwort pro Objekt erledigt es mit allen Folgen.",
   fcStage3: "Bei Gelegenheit", fcStage3Hint: "Kaputt, aber im Alltag merkst du wenig davon.",
   fcStage4: "Überflüssiges", fcStage4Hint: "Die Aufräum-Runde: sicher Entfernbares gesammelt, der Rest einzeln.",
   fcStage5: "Kann warten", fcStage5Hint: "Housekeeper findet keine Verwendung: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
@@ -1158,7 +1162,7 @@ Object.assign(TEXT.en, {
  
   fcStageFilter: "Stage {n}: {name}", fcStage: "Stage {n}",
   fcStage1: "Look now", fcStage1Hint: "Something you need does not work. Safety first.",
-  fcStage2: "Suggestions for object notes", fcStage2Hint: "What often goes down is better held by an object note than reported as a finding.",
+  fcStage2: "Is this normal for you?", fcStage2Hint: "What often goes down or has been off for long: one answer per object settles it with all its follow-ups.",
   fcStage3: "When you get to it", fcStage3Hint: "Broken, but you notice little of it day to day.",
   fcStage4: "Unneeded", fcStage4Hint: "The cleanup round: what is safe to remove together, the rest one by one.",
   fcStage5: "Can wait", fcStage5Hint: "Housekeeper finds no use for these: put off together to “Later”; they come back through “Due”.",

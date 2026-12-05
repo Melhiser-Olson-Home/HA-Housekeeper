@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ab10d2a783"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5c179810fb"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5c7525b8f9"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b3d0a22ebd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"cd8c6d5e0e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6a6fe2c8e8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0737857df3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"97dfb5390e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e163fe0a49"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9b9c8d17b3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4efd244b36"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d814076a78"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"350d104337"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"bd18601992"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -1638,7 +1638,7 @@ class StylesMixin {
       *{box-sizing:border-box} button,input,select{font:inherit;color:inherit} button{cursor:pointer} h1,h2,h3,h4,p{margin:0}
       ha-icon{--mdc-icon-size:20px}
       .shell{min-height:100vh;display:block}
-      .nodetails .tech{display:none!important}.modeopt .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.viewchips{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0}.viewchips i{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));padding:2px 8px;border-radius:99px;border:1px solid var(--hk-border);color:var(--hk-muted);background:var(--hk-soft)}
+      .nodetails .tech{display:none!important}.chip.lvltab{display:inline-flex;align-items:center;gap:6px}.lvldot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--hk-gray)}.lvl-now .lvldot{background:var(--hk-red)}.lvl-soon .lvldot{background:var(--hk-amber)}.reachline{display:block;color:var(--hk-muted)}.findtech{margin-left:auto}.modeopt .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.viewchips{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0}.viewchips i{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));padding:2px 8px;border-radius:99px;border:1px solid var(--hk-border);color:var(--hk-muted);background:var(--hk-soft)}
       .sect{padding:14px 16px 6px;margin:0;font-size:calc(11px*var(--hk-fs,1));letter-spacing:.05em;text-transform:uppercase;color:var(--hk-muted);font-weight:700}.optswitch.viewdet{margin:4px 16px 12px;padding:12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);box-shadow:var(--hk-sh1),var(--hk-hi)}.viewcmp{margin:4px 16px 12px}.viewcmp td:first-child{font-weight:600;white-space:nowrap}
       .modelbl{margin-top:4px;font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted);font-weight:700}.viewchips i.okchip{border-color:color-mix(in srgb,var(--hk-green) 40%,var(--hk-border));color:color-mix(in srgb,var(--hk-green) 55%,var(--hk-text))}.viewchips i.nochip{border-color:color-mix(in srgb,var(--hk-amber) 45%,var(--hk-border));color:color-mix(in srgb,var(--hk-amber) 60%,var(--hk-text));background:color-mix(in srgb,var(--hk-amber) 8%,transparent)}
       .viewcmp td.yes{color:var(--hk-green);font-weight:700}.viewcmp td.no{color:color-mix(in srgb,var(--hk-amber) 70%,var(--hk-text));font-weight:600}.modefoot{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
@@ -3223,20 +3223,29 @@ class FindingsMixin {
       return `<th scope="col"${cls ? ` class="${cls}"` : ""} aria-sort="${on ? (st.dir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="thbtn" data-lsort="findings|${key}|${dir}">${this.t(label)}${on ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button></th>`;
     };
     const idSort = `<button type="button" class="thbtn th-alt tech" data-lsort="findings|id|asc">${this.t("sortId")}${st.sort === "id" ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`;
-    const head = `<thead><tr><th scope="col" class="selcol">${this.findHeadBox()}</th><th scope="col" aria-sort="${["name", "id"].includes(st.sort) ? (st.dir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="thbtn" data-lsort="findings|name|asc">${this.t("sortName")}${st.sort === "name" ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>${idSort}</th>${header("topic", "sortTopic")}${header("impact", "sortImpact", "desc")}${header("certainty", "sortCertainty", "desc", "tech")}${header("since", "sortSince", "desc")}${header("rule", "sortRuleGrouped")}<th scope="col"><span class="sr-only">${this.t("rowMenu")}</span></th></tr></thead>`;
+    const head = `<thead><tr><th scope="col" class="selcol">${this.findHeadBox()}</th><th scope="col" aria-sort="${["name", "id"].includes(st.sort) ? (st.dir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="thbtn" data-lsort="findings|name|asc">${this.t("sortName")}${st.sort === "name" ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>${idSort}</th>${header("topic", "sortTopic", "asc", "tech")}${header("impact", "sortImpact", "desc")}${header("certainty", "sortCertainty", "desc", "tech")}${header("since", "sortSince", "desc")}${header("rule", "sortRuleGrouped", "asc", "tech")}<th scope="col"><span class="sr-only">${this.t("rowMenu")}</span></th></tr></thead>`;
     // In the grouped view every row is a head of an object; in the flat one every row is a finding.
     const rows = body ?? items.map(item => (item.findings ? this.nodeRows(item) : this.findingTableRow(item))).join("");
-    return `<div class="tablewrap lt findings-table${this.isDenseList("findings") ? " dense-list" : ""}"><table>${head}<tbody>${rows}</tbody></table></div>${this.showTech() ? "" : `<p class="factnote moreline"><button type="button" class="btn quiet" data-pref="details|true"><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("showMore")}</button><span>${this.t("showMoreHint")}</span></p>`}`;
+    return `<div class="tablewrap lt findings-table${this.isDenseList("findings") ? " dense-list" : ""}"><table>${head}<tbody>${rows}</tbody></table></div>${this.findTech() ? "" : `<p class="factnote moreline"><button type="button" class="btn quiet" data-pref="${this.showTech() ? "findings_tech" : "details"}|true"><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("showMore")}</button><span>${this.t("showMoreHint")}</span></p>`}`;
   }
 
   // One finding as a row of the table; below a head (depth) it is indented and keeps the room of the fold arrow.
   findingTableRow(f, depth = 0, inGroup = false, gap = false) {
     const { key, object, title, subtitle } = this.findingRowContent(f, inGroup);
     const pick = `<input type="checkbox" class="selbox" data-fsel="${this.esc(f.key)}" ${this.findSel.has(f.key) ? "checked" : ""} aria-label="${this.esc(title)}">`;
-    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(f.classification))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small></span></button>`;
+    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(f.classification))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored || !this.reachLine(f) ? "" : `<small class="reachline">${this.esc(this.reachLine(f))}</small>`}</span></button>`;
     const name = depth || gap ? `<div class="finding-link-group"><span class="finding-fold-gap" aria-hidden="true"></span>${link}</div>` : link;
     const detail = this.rowDecide(f);
-    return `<tr class="finding-data${f.ignored ? " dim" : ""}${depth ? ` og lvl${Math.min(depth, 3)}` : ""}"><td class="selcol">${pick}</td><td>${name}</td><td data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `<span title="${this.esc(this.certaintyText(f))}">${Math.round(f.confidence * 100)} %</span>`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td data-label="${this.t("sortRule")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id).replace(/([._])/g, "$1<wbr>")}</small></td><td class="finding-action">${this.rowMenu(f)}</td></tr>${detail ? `<tr class="finding-detail"><td colspan="8">${detail}</td></tr>` : ""}`;
+    return `<tr class="finding-data${f.ignored ? " dim" : ""}${depth ? ` og lvl${Math.min(depth, 3)}` : ""}"><td class="selcol">${pick}</td><td>${name}</td><td class="tech" data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `<span title="${this.esc(this.certaintyText(f))}">${Math.round(f.confidence * 100)} %</span>`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td class="tech" data-label="${this.t("sortRule")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id).replace(/([._])/g, "$1<wbr>")}</small></td><td class="finding-action">${this.rowMenu(f)}</td></tr>${detail ? `<tr class="finding-detail"><td colspan="8">${detail}</td></tr>` : ""}`;
+  }
+
+  // The findings list in two depths: "Simple" (name, what hangs on it, level, since) and "Technical" (topic, certainty,
+  // rule and IDs as well). Remembered per user; the general "technical details" setting still hides them everywhere.
+  findTech() { return this.showTech() && [true, "true"].includes(this.prefs?.findings_tech); }
+
+  techSwitch() {
+    const on = this.findTech(), b = (v, label) => `<button type="button" class="chip ${on === v ? "active" : ""}" data-pref="findings_tech|${v}" aria-pressed="${on === v}">${this.t(label)}</button>`;
+    return this.showTech() ? `<span class="seg findtech" role="group" aria-label="${this.esc(this.t("techSwitch"))}">${b(false, "techSimple")}${b(true, "techFull")}</span>` : "";
   }
 
   findingSorts() {
@@ -3340,7 +3349,7 @@ class FindingsMixin {
 
   // Back to the plain list of the chosen status: the tiles, the notes and the list bar start empty.
   clearFindingFilters() {
-    this.findingFilter = ""; this.findingFollowers = false; this.findingAfter = false; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = "";
+    this.findingFilter = ""; this.findingLevel = ""; this.findingFollowers = false; this.findingAfter = false; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = "";
     const st = this.lvState("findings", "impact", "desc");
     st.q = ""; st.f = {}; this.persistLv("findings");
   }
@@ -3387,7 +3396,7 @@ class FindingsMixin {
       { name: "integration", label: "sortIntegration", all: this.t("allIntegrations"), options: values(f => this.findingIntegrations(f)).map(d => [d, d]) },
       { name: "reason", label: "causeLabel", all: this.t("allCauseTexts"), options: values(f => this.findingObjectReason(f)).map(r => [r, this.t(r), all.filter(f => this.findingObjectReason(f) === r).length]) },
       { name: "impact", label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
-      ...(this.findingStatus === "hidden" ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
+      ...(["known", "hidden"].includes(this.findingStatus) ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
     const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
@@ -3445,7 +3454,7 @@ class FindingsMixin {
     const anyOpen = this._nodeFoldIds.some(id => this.foldOpen(id, false));
     const foldBtn = grouped && nodes.length ? `<button class="chip" data-fold-all="${anyOpen ? "close" : "open"}">${this.t(anyOpen ? "foldNone" : "foldAll")}</button>` : "";
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
-    return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}<span class="spacer"></span>${fixedView ? "" : `${foldBtn}${this.viewSwitch(grouped)}`}</div>
+    return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}<span class="spacer"></span>${fixedView ? "" : `${foldBtn}${this.viewSwitch(grouped)}${this.techSwitch()}`}</div>
       ${this.statusNote()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
   }
 
@@ -3464,7 +3473,7 @@ class FindingsMixin {
     const name = s === "new" ? this.t("freshNew") : s === "inwork" ? this.t("freshInwork") : s === "due" ? this.t("stateDue") : this.t(`state_${s}`);
     const sets = s === "new" && this.visit?.at ? this.visitSets() : null;
     const extra = sets ? ` ${this.t("visitSummary", { fresh: this.formatNumber(sets.fresh.size), worse: this.formatNumber(sets.worse.size), date: this.formatDate(this.visit.at) })}` : "";
-    return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.esc(this.t("statusNoteText", { status: name }) + extra + (s === "hidden" ? ` ${this.t("statusNoteHidden")}` : s === "quiet" ? ` ${this.t("statusNoteQuiet")}` : ""))}</span><span class="spacer"></span><button class="btn quiet" data-fstatus="open">${this.t("statusNoteBack")}</button></div>`;
+    return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.esc(this.t("statusNoteText", { status: name }) + extra + (s === "known" ? ` ${this.t("statusNoteHidden")}` : s === "hidden" ? ` ${this.t("statusNoteWrong")}` : s === "quiet" ? ` ${this.t("statusNoteQuiet")}` : ""))}</span><span class="spacer"></span><button class="btn quiet" data-fstatus="open">${this.t("statusNoteBack")}</button></div>`;
   }
 
   // The objects of a grouped list: every head that is an object, the ones below a cause too, not the causes themselves.
@@ -3788,11 +3797,11 @@ class FindingsMixin {
 }
 Object.assign(TEXT.de, {
   refersTo: "Verweist auf {kind} {target}",
-  statusNoteText: "Die Liste zeigt den Status „{status}“. Die Kacheln oben zählen die offenen Befunde; ein Klick darauf schaltet zurück auf „Offen“.", statusNoteBack: "Zu den offenen", statusNoteHidden: "Ausgeblendet wird durch deinen Status, eine Objekt-Notiz, eine Ausnahmeregel oder ein Label; der Filter „Gründe“ trennt sie.",
+  statusNoteText: "Die Liste zeigt den Status „{status}“. Die Kacheln oben zählen die offenen Befunde; ein Klick darauf schaltet zurück auf „Offen“.", statusNoteBack: "Zu den offenen", statusNoteHidden: "Ist so gewollt durch deinen Status, eine Objekt-Notiz, eine Ausnahmeregel oder ein Label; der Filter „Gründe“ trennt sie.",
 });
 Object.assign(TEXT.en, {
   refersTo: "Refers to {kind} {target}",
-  statusNoteText: "The list shows the status “{status}”. The tiles above count the open findings; a click on one goes back to “Open”.", statusNoteBack: "To the open ones", statusNoteHidden: "Findings are hidden by your status, an object note, an exception rule or a label; the “Reasons” filter tells them apart.",
+  statusNoteText: "The list shows the status “{status}”. The tiles above count the open findings; a click on one goes back to “Open”.", statusNoteBack: "To the open ones", statusNoteHidden: "Intended by your status, an object note, an exception rule or a label; the “Reasons” filter tells them apart.",
 });
 
 // Texts for the findings that began together with an update or restart; merged into TEXT.
@@ -11120,7 +11129,7 @@ class MarksMixin {
     this.noteJump?.("findingsNav");
     this.view = "findingsNav"; this.pages = {}; this.selected = null; this.trail = [];
     this.clearFindingFilters();
-    this.findingStatus = "hidden";
+    this.findingStatus = "known";
     const st = this.lvState("findings", "impact", "desc");
     st.q = object?.name || object?.object_id || ""; this.persistLv("findings");
     this.render();
@@ -11417,6 +11426,7 @@ class OftenMixin {
 
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
+  levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
   level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchUntil: "Housekeeper wartet bis {time}.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 2", whyWeight_soon: "je 1", whyWeight_whenever: "je 0,5", whyWeight_watch: "kein Abzug",
   levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
   ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
@@ -11427,6 +11437,7 @@ Object.assign(TEXT.de, {
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
 });
 Object.assign(TEXT.en, {
+  levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
   level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchUntil: "Housekeeper waits until {time}.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "2 each", whyWeight_soon: "1 each", whyWeight_whenever: "0.5 each", whyWeight_watch: "nothing off",
   levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
   ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
@@ -11870,6 +11881,7 @@ class CausesMixin {
 
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
   reachLine(f) {
+    if (f.reach === undefined) return ""; // a snapshot from before the urgency
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     return [this.t(floor ? "reachFloor" : `reach_${f.reach || "none"}`), f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
@@ -13885,10 +13897,11 @@ class FindingStatusMixin {
     return this._planSets;
   }
 
-  // What the user decided: known (kept on purpose), snoozed, hidden; "" for an open finding.
+  // What the user decided: known (intended: by a status, an object note, a rule or a label), snoozed, hidden (a false
+  // alarm, "Housekeeper was wrong"); "" for an open finding.
   decidedState(f) {
     if (!f.ignored) return "";
-    if (f.ignored_by !== "user") return "hidden";
+    if (f.ignored_by !== "user") return "known";
     const kind = f.ignore_info?.kind;
     return kind === "keep" ? "known" : kind === "snooze" ? "snoozed" : "hidden";
   }
@@ -13992,7 +14005,7 @@ class FindingStatusMixin {
   statusMatch(f) {
     switch (this.findingStatus) {
       // A list narrowed to a cause, a stage or a correlation shows all of its findings, the quiet ones too.
-      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f));
+      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f)) && (!this.findingLevel || this.levelOf(f) === this.findingLevel);
       case "quiet": return this.isQuietFinding(f);
       case "all": return true;
       case "new": return this.visitSets().all.has(f.key);
@@ -14016,14 +14029,25 @@ class FindingStatusMixin {
 
   // One row for the state of a finding: open with its parts (new in the last days, in work, due again), then what was
   // decided and what was done. The tiles count within the chosen chip.
+  // The open findings of one level ("now", "soon", "whenever"), as the tabs above the list count them.
+  levelCount(level) { return this.openFindings().filter(f => this.levelOf(f) === level).length; }
+
   statusChips() {
-    const chip = (state, label, count, sub = false) => `<button class="chip${sub ? " sub" : ""} ${(this.findingStatus || "") === state ? "active" : ""}" data-fstatus="${state || "open"}" aria-pressed="${(this.findingStatus || "") === state}">${label} (${this.formatNumber(count)})</button>`;
+    const level = this.findingStatus ? "" : this.findingLevel || "";
+    const chip = (state, label, count, sub = false) => { const on = (this.findingStatus || "") === state && (state || !level); return `<button class="chip${sub ? " sub" : ""} ${on ? "active" : ""}" data-fstatus="${state || "open"}" aria-pressed="${on}">${label} (${this.formatNumber(count)})</button>`; };
+    // The tabs: what to look at now, when you get to it, what can wait; "All open" beside them.
+    const tabs = ["now", "soon", "whenever"].map(l => { const n = this.levelCount(l), on = level === l; return `<button class="chip lvltab lvl-${l} ${on ? "active" : ""}" data-flevel="${l}" aria-pressed="${on}"><i class="lvldot" aria-hidden="true"></i>${this.t(`level_${l}`)} (${this.formatNumber(n)})</button>`; });
     const parts = [["new", this.t("freshNew")], ["inwork", this.t("freshInwork")]].map(([s, label]) => [s, label, this.statusCount(s)]).filter(([s, , n]) => n || (s === "new" && this.visit?.at));
-    const decided = FINDING_STATES.filter(s => this.statusCount(s)), fixed = this.doneCount();
+    const fixed = this.doneCount();
     const quiet = this.quietCount();
-    const rest = [...(quiet || this.findingStatus === "quiet" ? [chip("quiet", this.t("state_quiet"), quiet)] : []), ...decided.map(s => chip(s, this.t(`state_${s}`), this.statusCount(s))), ...(fixed ? [chip("fixed", this.t("state_fixed"), fixed)] : [])];
+    // The shelves: "Intended" in sight, "Later", "Was wrong" and "Done" behind "More" unless one of them is chosen.
+    const more = [...["snoozed", "hidden"].filter(s => this.statusCount(s)).map(s => chip(s, this.t(`state_${s}`), this.statusCount(s))), ...(fixed ? [chip("fixed", this.t("state_fixed"), fixed)] : [])];
+    const moreOpen = this.folds?.shelf || ["snoozed", "hidden", "fixed"].includes(this.findingStatus);
+    const known = this.statusCount("known");
+    const shelf = [...(known || this.findingStatus === "known" ? [chip("known", this.t("state_known"), known)] : []), ...(more.length ? (moreOpen ? more : [`<button class="chip" data-shelf-more aria-expanded="false">${this.t("shelfMore")} ▾</button>`]) : [])];
+    const rest = [...(quiet || this.findingStatus === "quiet" ? [chip("quiet", this.t("state_quiet"), quiet)] : []), ...shelf];
     const due = this.statusCount("due");
-    return [chip("", this.t("stateOpen"), this.findingTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
+    return [...tabs, chip("", this.t("levelAll"), this.findingTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
   }
 
   doneDays() { return this.doneDaysSel || 30; }
@@ -14372,7 +14396,9 @@ class FindingStatusMixin {
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
     root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render(); });
-    root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-flevel]").forEach(el => el.onclick = () => { const l = el.dataset.flevel; this.findingLevel = this.findingLevel === l && !this.findingStatus ? "" : l; this.findingStatus = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-shelf-more]").forEach(el => el.onclick = () => { (this.folds ||= {}).shelf = true; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
     root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = () => { this.pickGroup(el.dataset.groupId); this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState); });
@@ -14429,7 +14455,7 @@ Object.assign(TEXT.en, {
   bulkScope_finding: "Only these findings", bulkScope_object: "All future findings of these objects", decideScope_object: "All future findings of this object", decideScopeHint_object: "A lasting rule; you set it in the next step.",
 });
 Object.assign(TEXT.de, {
-  workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyParts: "Gerät liefert andere Werte", quietWhyYoung: "erst seit Kurzem", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Später", state_hidden: "Nicht gezeigt",
+  workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyParts: "Gerät liefert andere Werte", quietWhyYoung: "erst seit Kurzem", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Zurückgestellt", state_hidden: "Lag falsch",
   doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Künftige Befunde ausblenden …", fselStatus: "Ausblenden …", fselStatusChange: "Status ändern …", outageStatusHint: "„Später“ und „Ist so gewollt“ gelten auch für die {n} Entitäten dahinter. Nach „Fehlalarm“ zählen sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageStatusHint1: "„Später“ und „Ist so gewollt“ gelten auch für die Entität dahinter. Nach „Fehlalarm“ zählt sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", statusTitle: "Befund entscheiden · {n} Befunde",
   decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseImpact: "Wirkung von {from} auf {to}", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
@@ -14445,7 +14471,7 @@ Object.assign(TEXT.de, {
   notDuplicate: "Ist kein Duplikat", notDuplicateReason: "Kein Duplikat (bestätigt)", openTwin: "Funktionierende Entität öffnen",
 });
 Object.assign(TEXT.en, {
-  workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyParts: "the device delivers other values", quietWhyYoung: "only for a short while", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Later", state_hidden: "Not shown",
+  workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyParts: "the device delivers other values", quietWhyYoung: "only for a short while", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Put off", state_hidden: "Was wrong",
   doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Hide future findings …", fselStatus: "Hide …", fselStatusChange: "Change status …", outageStatusHint: "“Later” and “Intended” also hold for the {n} entities behind it. After “False alarm” they count one by one as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageStatusHint1: "“Later” and “Intended” also hold for the entity behind it. After “False alarm” it counts on its own as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageMarkInstead: "Set an object note instead", statusTitle: "Decide on finding · {n} findings",
   decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseImpact: "impact from {from} to {to}", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",
@@ -16833,7 +16859,7 @@ class ExceptionsMixin {
       this.selected = null; this.pages = {};
       // The findings held back are on the findings page, hidden for an exception; the rules in the settings.
       // The held findings are hidden ones, and only those of the vacation mode: other rules hide findings as well.
-      if (el.dataset.vacGo === "hidden") { this.noteJump?.("findingsNav"); this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "hidden"; this.findingHeld = true; } else { this.view = "exceptions"; (this.viewTab ||= {}).exceptions = "vacation"; }
+      if (el.dataset.vacGo === "hidden") { this.noteJump?.("findingsNav"); this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "known"; this.findingHeld = true; } else { this.view = "exceptions"; (this.viewTab ||= {}).exceptions = "vacation"; }
       if (el.dataset.vacGo === "new") { this.render(); if (!this.exc) await this.loadExceptions(); this.openException("", "vacation"); return; }
       this.render();
     });
@@ -21943,7 +21969,7 @@ class ObjectGroupsMixin {
     // What a person reads first: the reason in words, or how many findings the object has; the rule ID small below.
     const rule = f.own ? `<span class="finding-label">${this.t("chip_outage")}</span><small class="finding-rule tech">${this.esc(f.own.rule_id)}</small>` : `<span class="finding-label">${this.esc(this.t(f.list.length === 1 ? "ogFindings1" : "ogFindings", { n: this.formatNumber(f.list.length) }))}</span>`;
     const menu = n.cause ? this.causeMenu(n.cause, f.own) : f.list.length === 1 ? this.rowMenu(f.list[0]) : object ? this.objectMenu(n.key, MARK_TYPES.includes(type) && !object.mark, true, { id, list: f.list }) : "";
-    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
+    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td class="tech" data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
     const decision = n.cause && f.own ? this.rowDecide(f.own) : "";
     const decide = decision ? `<tr class="finding-detail"><td colspan="8">${decision}</td></tr>` : "";
     if (!open) return head + decide;
@@ -21960,7 +21986,7 @@ class ObjectGroupsMixin {
     const title = [...this.placeParts(p)].join(" › ") || f.object_id;
     const sub = [this.t("brokenCount", { n: keys.length }), this.isOrphan(p) ? this.t("brokenOrphanShort") : ""].filter(Boolean).join(" · ");
     const fold = `<button type="button" class="finding-fold" data-fold="${this.esc(id)}" aria-expanded="${open}" aria-label="${this.esc(this.t(open ? "foldGroupClose" : "foldGroupOpen", { name: title }))}"><ha-icon class="foldarrow" icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button>`;
-    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol"><input type="checkbox" class="selbox" data-fsel-group="${this.esc(id)}" ${keys.every(k => this.findSel.has(k)) ? "checked" : ""} aria-label="${this.esc(title)}"></td><td><div class="finding-link-group">${fold}<button type="button" class="finding-link" data-fold="${this.esc(id)}">${this.tile("dashboard", "red")}<span class="finding-name"><strong>${this.esc(title)}</strong><small>${this.esc(sub)}</small></span></button></div></td><td data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || "–"}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `${Math.round(f.confidence * 100)} %`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td data-label="${this.t("sortRuleGrouped")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id)}</small></td><td class="finding-action"></td></tr>`;
+    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol"><input type="checkbox" class="selbox" data-fsel-group="${this.esc(id)}" ${keys.every(k => this.findSel.has(k)) ? "checked" : ""} aria-label="${this.esc(title)}"></td><td><div class="finding-link-group">${fold}<button type="button" class="finding-link" data-fold="${this.esc(id)}">${this.tile("dashboard", "red")}<span class="finding-name"><strong>${this.esc(title)}</strong><small>${this.esc(sub)}</small></span></button></div></td><td class="tech" data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || "–"}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `${Math.round(f.confidence * 100)} %`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id)}</small></td><td class="finding-action"></td></tr>`;
     const hint = open && this.isOrphan(p) ? `<tr class="finding-detail"><td colspan="8"><div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><p>${this.esc(this.t("brokenOrphan", { missing: p.card_missing, total: p.card_refs }))}</p></div></div></td></tr>` : "";
     return head + hint + (open ? g.members.map(m => this.findingTableRow(m, depth + 1, true)).join("") : "");
   }
@@ -23265,7 +23291,11 @@ class FirstCleanupMixin {
 
   fcFollowing() { return (this.data?.findings || []).filter(f => !f.ignored).length - this.fcStaged().length; }
 
-  stageCount(n) { return n === 2 ? (this.oftenSuggestions?.() || []).length : this.stageOpen(n).length; }
+  // Stage 2 holds the suggestions of the card and the devices that are off for good (one card each, after the suggestions).
+  stageCount(n) { return n === 2 ? (this.oftenSuggestions?.() || []).length + this.stageOpen(2).length : this.stageOpen(n).length; }
+
+  // Stage 2 shows its device cards once no suggestion waits.
+  fcDeviceCards(n) { return n === 2 && !this.fcOftenQueue().length && this.fcUnits(2).length > 0; }
 
   openFirstCleanup() {
     this.noteJump("firstcleanup");
@@ -23349,7 +23379,7 @@ class FirstCleanupMixin {
   }
 
   // The cards of a stage are all gone through; what is left is what was skipped, and going on needs no question.
-  fcSeen(n) { return [1, 2, 3, 4].includes(n) && !this.fcWiz?.look && this.stageCount(n) > 0 && !(n === 2 ? this.fcOftenQueue() : n === 4 ? (this.fcRoundQueue() || [null]) : this.fcUnits(n)).length; }
+  fcSeen(n) { return [1, 2, 3, 4].includes(n) && !this.fcWiz?.look && this.stageCount(n) > 0 && !(n === 2 ? [...this.fcOftenQueue(), ...this.fcUnits(2)] : n === 4 ? (this.fcRoundQueue() || [null]) : this.fcUnits(n)).length; }
 
   // The stages of the tour as it is gone through: all five, or the two that matter.
   fcShort() { return Boolean(this.fc?.state?.short); }
@@ -23583,7 +23613,7 @@ class FirstCleanupMixin {
 
   // The cards of a stage that are out of the queue: skipped, or marked for the plan of the stage (stage 1 and 3 keep that plan in the card, until it ran).
   fcSkipped(n) {
-    return new Set(this.fcLogGet().filter(e => e.stage === n && (e.action === "skip" || (e.action === "pick" && [1, 3].includes(n)))).flatMap(e => e.keys || [e.key]));
+    return new Set(this.fcLogGet().filter(e => e.stage === n && (e.action === "skip" || (e.action === "pick" && [1, 2, 3].includes(n)))).flatMap(e => e.keys || [e.key]));
   }
 
   // What was answered: not the skips, and not what is only marked for the plan (nothing happened to it yet).
@@ -23796,7 +23826,7 @@ class FirstCleanupMixin {
 
   // One card back: the last skip or decision of the stage is taken back, and the card shows once more.
   // The actions of a stage that "Previous" can take back: the answers of the cards, or in stage 2 the marks and refusals.
-  fcPrevActions(n) { return n === 2 ? ["mark", "nothanks", "skip"] : n === 4 ? ["keep", "later", "skip", "pick"] : ["keep", "later", "hidden", "mark", "skip", "pick"]; }
+  fcPrevActions(n) { return n === 2 ? ["mark", "nothanks", "skip", "keep", "later", "hidden", "pick"] : n === 4 ? ["keep", "later", "skip", "pick"] : ["keep", "later", "hidden", "mark", "skip", "pick"]; }
 
   // The foot of every card: back on the left, the way on at the right.
   fcFoot(left, right = "") { return `<div class="fcmore fcnav fccardfoot"><span class="fcnavl">${left}</span>${right}</div>`; }
@@ -24148,13 +24178,13 @@ class FirstCleanupMixin {
     let body;
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
-    else if (n === 2) body = look ? this.oftenCard() || this.fcEmpty() : this.fcOftenStep(count);
+    else if (n === 2) body = look ? this.oftenCard() || this.fcEmpty() : this.fcDeviceCards(2) ? this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";
     const seen = this.fcSeen(n), queued = this.fcQueued(n).length;
     // While the cards of a stage are being gone through, leaving it is one item of the menu; the card has its own "Skip".
-    const inCards = [1, 3].includes(n) && !look && count && !seen;
+    const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n)) && !look && count && !seen;
     // A card names its stage and how many are left, so the head and the figure under it are left out.
     const framed = body.includes('class="fcposline"');
     const next = inCards ? ""
@@ -24274,7 +24304,7 @@ Object.assign(TEXT.de, {
  
   fcStageFilter: "Etappe {n}: {name}", fcStage: "Etappe {n}",
   fcStage1: "Jetzt ansehen", fcStage1Hint: "Etwas, das du brauchst, funktioniert nicht. Sicherheit zuerst.",
-  fcStage2: "Vorschläge für Objekt-Notizen", fcStage2Hint: "Was oft ausfällt, bekommt besser eine Objekt-Notiz als einen Befund.",
+  fcStage2: "Ist das bei dir normal?", fcStage2Hint: "Was oft ausfällt oder schon lange aus ist: eine Antwort pro Objekt erledigt es mit allen Folgen.",
   fcStage3: "Bei Gelegenheit", fcStage3Hint: "Kaputt, aber im Alltag merkst du wenig davon.",
   fcStage4: "Überflüssiges", fcStage4Hint: "Die Aufräum-Runde: sicher Entfernbares gesammelt, der Rest einzeln.",
   fcStage5: "Kann warten", fcStage5Hint: "Housekeeper findet keine Verwendung: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
@@ -24314,7 +24344,7 @@ Object.assign(TEXT.en, {
  
   fcStageFilter: "Stage {n}: {name}", fcStage: "Stage {n}",
   fcStage1: "Look now", fcStage1Hint: "Something you need does not work. Safety first.",
-  fcStage2: "Suggestions for object notes", fcStage2Hint: "What often goes down is better held by an object note than reported as a finding.",
+  fcStage2: "Is this normal for you?", fcStage2Hint: "What often goes down or has been off for long: one answer per object settles it with all its follow-ups.",
   fcStage3: "When you get to it", fcStage3Hint: "Broken, but you notice little of it day to day.",
   fcStage4: "Unneeded", fcStage4Hint: "The cleanup round: what is safe to remove together, the rest one by one.",
   fcStage5: "Can wait", fcStage5Hint: "Housekeeper finds no use for these: put off together to “Later”; they come back through “Due”.",

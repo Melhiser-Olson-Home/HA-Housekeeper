@@ -115,10 +115,11 @@ class FindingStatusMixin {
     return this._planSets;
   }
 
-  // What the user decided: known (kept on purpose), snoozed, hidden; "" for an open finding.
+  // What the user decided: known (intended: by a status, an object note, a rule or a label), snoozed, hidden (a false
+  // alarm, "Housekeeper was wrong"); "" for an open finding.
   decidedState(f) {
     if (!f.ignored) return "";
-    if (f.ignored_by !== "user") return "hidden";
+    if (f.ignored_by !== "user") return "known";
     const kind = f.ignore_info?.kind;
     return kind === "keep" ? "known" : kind === "snooze" ? "snoozed" : "hidden";
   }
@@ -222,7 +223,7 @@ class FindingStatusMixin {
   statusMatch(f) {
     switch (this.findingStatus) {
       // A list narrowed to a cause, a stage or a correlation shows all of its findings, the quiet ones too.
-      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f));
+      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f)) && (!this.findingLevel || this.levelOf(f) === this.findingLevel);
       case "quiet": return this.isQuietFinding(f);
       case "all": return true;
       case "new": return this.visitSets().all.has(f.key);
@@ -246,14 +247,25 @@ class FindingStatusMixin {
 
   // One row for the state of a finding: open with its parts (new in the last days, in work, due again), then what was
   // decided and what was done. The tiles count within the chosen chip.
+  // The open findings of one level ("now", "soon", "whenever"), as the tabs above the list count them.
+  levelCount(level) { return this.openFindings().filter(f => this.levelOf(f) === level).length; }
+
   statusChips() {
-    const chip = (state, label, count, sub = false) => `<button class="chip${sub ? " sub" : ""} ${(this.findingStatus || "") === state ? "active" : ""}" data-fstatus="${state || "open"}" aria-pressed="${(this.findingStatus || "") === state}">${label} (${this.formatNumber(count)})</button>`;
+    const level = this.findingStatus ? "" : this.findingLevel || "";
+    const chip = (state, label, count, sub = false) => { const on = (this.findingStatus || "") === state && (state || !level); return `<button class="chip${sub ? " sub" : ""} ${on ? "active" : ""}" data-fstatus="${state || "open"}" aria-pressed="${on}">${label} (${this.formatNumber(count)})</button>`; };
+    // The tabs: what to look at now, when you get to it, what can wait; "All open" beside them.
+    const tabs = ["now", "soon", "whenever"].map(l => { const n = this.levelCount(l), on = level === l; return `<button class="chip lvltab lvl-${l} ${on ? "active" : ""}" data-flevel="${l}" aria-pressed="${on}"><i class="lvldot" aria-hidden="true"></i>${this.t(`level_${l}`)} (${this.formatNumber(n)})</button>`; });
     const parts = [["new", this.t("freshNew")], ["inwork", this.t("freshInwork")]].map(([s, label]) => [s, label, this.statusCount(s)]).filter(([s, , n]) => n || (s === "new" && this.visit?.at));
-    const decided = FINDING_STATES.filter(s => this.statusCount(s)), fixed = this.doneCount();
+    const fixed = this.doneCount();
     const quiet = this.quietCount();
-    const rest = [...(quiet || this.findingStatus === "quiet" ? [chip("quiet", this.t("state_quiet"), quiet)] : []), ...decided.map(s => chip(s, this.t(`state_${s}`), this.statusCount(s))), ...(fixed ? [chip("fixed", this.t("state_fixed"), fixed)] : [])];
+    // The shelves: "Intended" in sight, "Later", "Was wrong" and "Done" behind "More" unless one of them is chosen.
+    const more = [...["snoozed", "hidden"].filter(s => this.statusCount(s)).map(s => chip(s, this.t(`state_${s}`), this.statusCount(s))), ...(fixed ? [chip("fixed", this.t("state_fixed"), fixed)] : [])];
+    const moreOpen = this.folds?.shelf || ["snoozed", "hidden", "fixed"].includes(this.findingStatus);
+    const known = this.statusCount("known");
+    const shelf = [...(known || this.findingStatus === "known" ? [chip("known", this.t("state_known"), known)] : []), ...(more.length ? (moreOpen ? more : [`<button class="chip" data-shelf-more aria-expanded="false">${this.t("shelfMore")} ▾</button>`]) : [])];
+    const rest = [...(quiet || this.findingStatus === "quiet" ? [chip("quiet", this.t("state_quiet"), quiet)] : []), ...shelf];
     const due = this.statusCount("due");
-    return [chip("", this.t("stateOpen"), this.findingTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
+    return [...tabs, chip("", this.t("levelAll"), this.findingTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
   }
 
   doneDays() { return this.doneDaysSel || 30; }
@@ -602,7 +614,9 @@ class FindingStatusMixin {
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
     root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render(); });
-    root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-flevel]").forEach(el => el.onclick = () => { const l = el.dataset.flevel; this.findingLevel = this.findingLevel === l && !this.findingStatus ? "" : l; this.findingStatus = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-shelf-more]").forEach(el => el.onclick = () => { (this.folds ||= {}).shelf = true; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
     root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = () => { this.pickGroup(el.dataset.groupId); this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState); });
@@ -659,7 +673,7 @@ Object.assign(TEXT.en, {
   bulkScope_finding: "Only these findings", bulkScope_object: "All future findings of these objects", decideScope_object: "All future findings of this object", decideScopeHint_object: "A lasting rule; you set it in the next step.",
 });
 Object.assign(TEXT.de, {
-  workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyParts: "Gerät liefert andere Werte", quietWhyYoung: "erst seit Kurzem", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Später", state_hidden: "Nicht gezeigt",
+  workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyParts: "Gerät liefert andere Werte", quietWhyYoung: "erst seit Kurzem", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Zurückgestellt", state_hidden: "Lag falsch",
   doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Künftige Befunde ausblenden …", fselStatus: "Ausblenden …", fselStatusChange: "Status ändern …", outageStatusHint: "„Später“ und „Ist so gewollt“ gelten auch für die {n} Entitäten dahinter. Nach „Fehlalarm“ zählen sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageStatusHint1: "„Später“ und „Ist so gewollt“ gelten auch für die Entität dahinter. Nach „Fehlalarm“ zählt sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", statusTitle: "Befund entscheiden · {n} Befunde",
   decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseImpact: "Wirkung von {from} auf {to}", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
@@ -675,7 +689,7 @@ Object.assign(TEXT.de, {
   notDuplicate: "Ist kein Duplikat", notDuplicateReason: "Kein Duplikat (bestätigt)", openTwin: "Funktionierende Entität öffnen",
 });
 Object.assign(TEXT.en, {
-  workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyParts: "the device delivers other values", quietWhyYoung: "only for a short while", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Later", state_hidden: "Not shown",
+  workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyParts: "the device delivers other values", quietWhyYoung: "only for a short while", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Put off", state_hidden: "Was wrong",
   doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Hide future findings …", fselStatus: "Hide …", fselStatusChange: "Change status …", outageStatusHint: "“Later” and “Intended” also hold for the {n} entities behind it. After “False alarm” they count one by one as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageStatusHint1: "“Later” and “Intended” also hold for the entity behind it. After “False alarm” it counts on its own as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageMarkInstead: "Set an object note instead", statusTitle: "Decide on finding · {n} findings",
   decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseImpact: "impact from {from} to {to}", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",

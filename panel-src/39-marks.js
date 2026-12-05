@@ -217,7 +217,7 @@ class MarksMixin {
     this.noteJump?.("findingsNav");
     this.view = "findingsNav"; this.pages = {}; this.selected = null; this.trail = [];
     this.clearFindingFilters();
-    this.findingStatus = "hidden";
+    this.findingStatus = "known";
     const st = this.lvState("findings", "impact", "desc");
     st.q = object?.name || object?.object_id || ""; this.persistLv("findings");
     this.render();

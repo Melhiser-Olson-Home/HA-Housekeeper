@@ -1,8 +1,8 @@
 """The cleanup ("Aufräumen"): five stages through the open findings, and where the house stands.
 
 The stages are cut from the urgency (see ``urgency.py``), with no outline of their own: (1) "look
-now", (2) suggestions for marks (the panel's card; it has no findings of its own here), (3) "when
-you get to it", (4) "Unneeded" as a cleanup round, (5) the rest that can wait, put off together.
+now", (2) "is this normal for you?": the suggestions for marks (the panel's card) and the devices
+that are off for good with no use found, (3) "when you get to it", (4) "Unneeded" as a cleanup round, (5) the rest that can wait, put off together.
 What is still watched is in none of them. One record for the whole house, not per
 user: when it began, the stage, how many findings were open then, which stages are done.
 """
@@ -37,7 +37,8 @@ LOG_KEYS_LIMIT: Final = (
 
 
 def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
-    """The keys of the open findings in each stage 1, 3, 4 and 5; stage 2 is the panel's own card.
+    """The keys of the open findings in each stage; stage 2 holds the devices that are off for good, beside the
+    suggestions of the panel's own card.
 
     A finding lands in one stage only. A follow-up goes with its outage and is in none, and what is
     still watched is in none either.
@@ -50,7 +51,13 @@ def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
         if finding.get("ignored") or finding.get("watching") or key in followers:
             continue
         urgency = finding.get("urgency")
-        if finding.get("topic") == UNNEEDED:
+        if (
+            finding.get("rule_id") == "device.down"
+            and finding.get("long_off")
+            and urgency == "whenever"
+        ):
+            stages[2].append(key)
+        elif finding.get("topic") == UNNEEDED:
             stages[4].append(key)
         elif urgency == "now":
             stages[1].append(key)
