@@ -152,7 +152,7 @@ class FixMixin {
     const shared = other => other.split("_").filter(word => words.has(word)).length;
     return Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
       .sort((a, b) => shared(b) - shared(a) || a.localeCompare(b))
-      .map((other, i) => ({ object_id: `${domain}.${other}`, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
+      .map((other, i) => ({ object_id: `${domain}.${other}`, similar: shared(other) > 0, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
   }
 
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
@@ -176,7 +176,7 @@ class FixMixin {
     } else if (w.way === "cleanup_round") action = `<button type="button" class="btn" data-fix-round><ha-icon icon="mdi:broom"></ha-icon>${name}</button>`;
     else if (w.way === "replace_target" && w.target_kind) {
       const options = w.target_kind === "action" ? this.fixActionOptions(w.target) : (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
-      action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
+      action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
     } else if (w.way === "replace_target") action = `<button type="button" class="btn" data-fix-replace="${this.esc(w.target)}" data-fix-new="${this.esc(w.suggestion || "")}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>`;
     else if (w.way === "remove_reference" && this.fixAll) action = w.enabled
       ? `<button type="button" class="btn" data-fix-remove-all="${this.esc(w.target)}"><ha-icon icon="mdi:link-variant-minus"></ha-icon>${this.tCount("fixRemoveAll", this.fixAllFindings().filter(x => x.rule_id.startsWith("automation.")).length)}</button>`

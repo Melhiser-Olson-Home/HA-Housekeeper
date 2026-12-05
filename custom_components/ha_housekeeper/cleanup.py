@@ -1908,6 +1908,8 @@ def merge_requests(
             request = {"kind": action["kind"], "object_id": action["object_id"]}
             if action.get("target"):
                 request["target"] = action["target"]
+            if action["kind"] in REFERENCE_KINDS and action.get("target_kind"):
+                request["target_kind"] = action["target_kind"]  # an action or an area is no entity
             if action["kind"] in METER_KINDS | REPAIR_KINDS and action.get("mode"):
                 request["mode"] = action["mode"]
             if action.get("range"):

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7596771f6a"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"fc4cbe0b0d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bafa07b08f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2cdc0f2ba3"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7f72a2bc6c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"163ddec81d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a1782746d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"51e4244948"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"72abd2f7c1"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7b9f40509e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8b51bafc16"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fe850bdeb4"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"90fb781df9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5d921c8c9a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -688,6 +688,7 @@ Object.assign(TEXT.de, {
   undo_conflict_partial: "teilweise rückgängig gemacht; Rest zwischenzeitlich geändert", result_replaced: "Ersetzt",
   confirmWordReplace: "ERSETZEN", confirmedSummaryDeviceDisable: "{count} Geräte werden deaktiviert (Quarantäne). Das ist jederzeit umkehrbar, solange das Gerät unverändert bleibt.",
   confirmedSummaryDeviceRemove: "{count} Geräte werden samt Entitäten entfernt. Wiederherstellen legt den Registry-Eintrag neu an; Entitäten stellt die Integration bereit, wenn sie es kann.",
+  confirmedSummaryTarget: "{count} Stellen werden auf das neue Ziel umgestellt. Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", confirmedSummaryTargetOne: "1 Stelle wird auf das neue Ziel umgestellt. Die Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", check_calls_replaced: "Keine umgeschriebene Quelle ruft die alte Aktion mehr auf", source_call_elsewhere: "der Aufruf steht nicht in der Quelle selbst, etwa in einem Blueprint",
   confirmedSummaryReplace: "{count} Stellen werden auf die neue Entität umgestellt (Automationen, Skripte, Szenen, Dashboards, Energie). Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", confirmedSummaryReplaceOne: "1 Stelle wird auf die neue Entität umgestellt (Automationen, Skripte, Szenen, Dashboards, Energie). Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.",
   quarantineHint: "Entitäten und Geräte, die Housekeeper deaktiviert hat. Entfernen ist frühestens nach {days} Tagen möglich. Mit „Aus Quarantäne holen“ aktivierst du ein Objekt wieder.",
   deviceCandidatesHint: "Geräte ohne funktionierende Entitäten. Deaktivieren schickt sie in Quarantäne.", removalDeviceHint: "Geräte in Quarantäne. Entfernen ist erst nach {days} Tagen möglich.", deviceEntities: "{count} Entitäten", deviceNoEntities: "Keine Entitäten", sortEntities: "Entitäten",
@@ -721,6 +722,7 @@ Object.assign(TEXT.en, {
   undo_conflict_partial: "partly undone; the rest changed in the meantime", result_replaced: "Replaced",
   confirmWordReplace: "REPLACE", confirmedSummaryDeviceDisable: "{count} devices will be disabled (quarantine). This is reversible at any time while the device stays unchanged.",
   confirmedSummaryDeviceRemove: "{count} devices will be removed together with their entities. Restoring recreates the registry entry; the integration provides the entities if it can.",
+  confirmedSummaryTarget: "{count} places are switched to the new target. Each source is saved beforehand and can be put back while it is unchanged.", confirmedSummaryTargetOne: "1 place is switched to the new target. The source is saved beforehand and can be put back while it is unchanged.", check_calls_replaced: "No rewritten source calls the old action any more", source_call_elsewhere: "the call is not in the source itself, in a blueprint for one",
   confirmedSummaryReplace: "{count} places are switched to the new entity (automations, scripts, scenes, dashboards, Energy). Each source is saved beforehand and can be put back while it is unchanged.", confirmedSummaryReplaceOne: "1 place is switched to the new entity (automations, scripts, scenes, dashboards, Energy). Each source is saved beforehand and can be put back while it is unchanged.",
   quarantineHint: "Entities and devices Housekeeper has disabled. Removal is possible no earlier than after {days} days. “Take out of quarantine” enables an object again.",
   deviceCandidatesHint: "Devices without working entities. Disabling sends them to quarantine.", removalDeviceHint: "Devices in quarantine. Removal is possible only after {days} days.", deviceEntities: "{count} entities", deviceNoEntities: "No entities", sortEntities: "Entities",
@@ -4757,7 +4759,10 @@ class CleanupMixin {
       : executable.some(a => a.kind === "rename_entity") ? "confirmedSummaryRename"
       : executable.some(a => a.kind === "replace_references") ? "confirmedSummaryReplace" : executable.some(a => a.kind === "refactor_automation") ? "confirmedSummaryRefactor" : devices ? "confirmedSummaryDeviceDisable" : "confirmedSummary";
     const changes = executable.filter(a => a.kind === "replace_references").flatMap(a => a.sources || []).reduce((n, src) => n + (src.change_count || 0), 0);
-    return key === "confirmedSummaryReplace" ? this.t(changes === 1 ? "confirmedSummaryReplaceOne" : key, { count: changes }) : this.tCount(key, count);
+    if (key !== "confirmedSummaryReplace") return this.tCount(key, count);
+    // An action, an area or a label is no new entity.
+    const other = executable.some(a => a.kind === "replace_references" && a.target_kind && a.target_kind !== "entity") ? "confirmedSummaryTarget" : key;
+    return this.t(changes === 1 ? `${other}One` : other, { count: changes });
   }
 
   // "trigger/0/entity_id" reads as "Trigger 1 · entity_id"; a path in another shape stays as it is.
@@ -22254,7 +22259,7 @@ class FixMixin {
     const shared = other => other.split("_").filter(word => words.has(word)).length;
     return Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
       .sort((a, b) => shared(b) - shared(a) || a.localeCompare(b))
-      .map((other, i) => ({ object_id: `${domain}.${other}`, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
+      .map((other, i) => ({ object_id: `${domain}.${other}`, similar: shared(other) > 0, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
   }
 
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
@@ -22278,7 +22283,7 @@ class FixMixin {
     } else if (w.way === "cleanup_round") action = `<button type="button" class="btn" data-fix-round><ha-icon icon="mdi:broom"></ha-icon>${name}</button>`;
     else if (w.way === "replace_target" && w.target_kind) {
       const options = w.target_kind === "action" ? this.fixActionOptions(w.target) : (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
-      action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
+      action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
     } else if (w.way === "replace_target") action = `<button type="button" class="btn" data-fix-replace="${this.esc(w.target)}" data-fix-new="${this.esc(w.suggestion || "")}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>`;
     else if (w.way === "remove_reference" && this.fixAll) action = w.enabled
       ? `<button type="button" class="btn" data-fix-remove-all="${this.esc(w.target)}"><ha-icon icon="mdi:link-variant-minus"></ha-icon>${this.tCount("fixRemoveAll", this.fixAllFindings().filter(x => x.rule_id.startsWith("automation.")).length)}</button>`

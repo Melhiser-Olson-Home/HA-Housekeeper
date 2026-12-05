@@ -9915,3 +9915,11 @@ test("a missing action on a dashboard names its card, counts the callers by kind
   const cause = { kind: "service_missing", follower_count: 3, follower_keys: ["automation.missing_service|a|x", "dashboard.missing_service|home|x", "dashboard.missing_service|b|x"] };
   assert.equal(el.causeCounts(cause), "3 places call it: 1 automation, 2 dashboard places");
 });
+
+test("replacing an action speaks of a new target, and nothing is preselected without a similar one", () => {
+  const { el } = panel();
+  const action = { kind: "replace_references", target_kind: "action", executable: true, sources: [{ change_count: 2 }] };
+  assert.match(el.confirmSummary({ actions: [action] }, 1), /new target/);
+  el._hass = { services: { script: { reload: {}, turn_on: {} } } };
+  assert.ok(el.fixActionOptions("script.old_thing").every(o => !o.similar));
+});

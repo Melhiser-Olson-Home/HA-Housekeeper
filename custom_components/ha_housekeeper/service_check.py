@@ -22,7 +22,7 @@ ROW_KINDS = (
     *CALL_KINDS,
     "service-button",
 )  # rows and picture elements that carry the call themselves
-MAX_DEPTH = 12
+MAX_DEPTH = 60  # a call inside a few nested choose or if blocks is a call as well
 DASHBOARD_DEPTH = 60  # views, sections and stacks of cards nest far deeper than actions
 
 

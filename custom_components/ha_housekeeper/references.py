@@ -423,12 +423,15 @@ async def collect_sources(
             )
             continue
         _, changes, manual = rewrite(loaded["item"], old, new, target_kind)
+        # The scan saw this source call the action, but its text holds no call to rewrite: it comes from a
+        # blueprint, for one. Named for adjusting by hand, so the replacement does not look complete.
+        elsewhere = target_kind == "action" and not changes and not manual
         sources.append(
             {
                 **entry,
                 "name": loaded["name"],
-                "writable": True,
-                "reason": None,
+                "writable": not elsewhere,
+                "reason": "call_elsewhere" if elsewhere else None,
                 "hash": loaded["hash"],
                 "changes": changes[:MAX_LISTED],
                 "change_count": len(changes),

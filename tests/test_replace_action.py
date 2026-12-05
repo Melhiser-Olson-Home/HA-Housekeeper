@@ -16,7 +16,9 @@ from homeassistant.util.yaml import load_yaml  # noqa: E402
 from test_cleanup_exec import fake_backup, make_scanner, run  # noqa: E402
 from test_references import reload_services, write_config  # noqa: E402
 
-from custom_components.ha_housekeeper.cleanup import build_plan  # noqa: E402
+from custom_components.ha_housekeeper import references  # noqa: E402
+from custom_components.ha_housekeeper.cleanup import build_plan, merge_requests  # noqa: E402
+from custom_components.ha_housekeeper.cleanup_exec import _references_check  # noqa: E402
 from custom_components.ha_housekeeper.fix_ways import _broken_ways  # noqa: E402
 from custom_components.ha_housekeeper.references import (  # noqa: E402
     action_exists,
@@ -27,6 +29,7 @@ from custom_components.ha_housekeeper.references import (  # noqa: E402
 from custom_components.ha_housekeeper.service_check import (  # noqa: E402
     action_callers,
     missing_dashboard_findings,
+    service_calls,
 )
 
 OLD, NEW = "notify.mobile_app_old", "notify.mobile_app_new"
@@ -196,3 +199,43 @@ async def test_a_scan_places_the_missing_action_on_its_card_and_never_calls_for_
     place = finding["evidence"][0]["place"]
     assert (place["view"], place["card"], place["card_missing"]) == ("Hall", "button", 0)
     assert finding["urgency"] != "now" and finding["topic"] == "broken_references"
+
+
+def test_a_renewed_or_merged_plan_still_knows_what_it_replaces():
+    action = {
+        "kind": "replace_references",
+        "object_id": "script.old",
+        "target": "script.new",
+        "target_kind": "action",
+    }
+    entity = {k: v for k, v in action.items() if k != "target_kind"}
+    assert merge_requests([{"actions": [action]}])[0] == [action]
+    merged, conflicts, _ = merge_requests([{"actions": [action]}, {"actions": [entity]}])
+    assert (merged, len(conflicts)) == ([], 1), "an action and an entity are two requests"
+
+
+def test_a_call_deep_inside_blocks_is_found():
+    step = {"action": OLD}
+    for _ in range(6):
+        step = {"choose": [{"conditions": [], "sequence": [{"if": [], "then": [step]}]}]}
+    assert [service for service, _ in service_calls([step])] == [OLD]
+
+
+async def test_a_call_that_is_not_in_the_source_is_named_and_checked(hass: HomeAssistant):
+    snapshot = {"action_calls": {OLD: ["automation:from_blueprint"]}, "findings": [], "edges": []}
+    loaded = {
+        "item": {"use_blueprint": {"path": "x.yaml"}},
+        "name": "From a blueprint",
+        "hash": "h",
+    }
+    with patch.object(references, "load_source", AsyncMock(return_value=loaded)):
+        _, (source,) = await references.collect_sources(hass, snapshot, OLD, NEW, None, "action")
+    assert (source["writable"], source["reason"]) == (False, "call_elsewhere")
+    action = {"object_id": OLD, "target_kind": "action", "sources": []}
+    action["result"] = {"sources": [{"source": "automation:from_blueprint", "state": "done"}]}
+    assert _references_check(action, snapshot) == {
+        "check": "calls_replaced",
+        "object_id": OLD,
+        "ok": False,
+    }
+    assert _references_check(action, {**snapshot, "action_calls": {}})["ok"]

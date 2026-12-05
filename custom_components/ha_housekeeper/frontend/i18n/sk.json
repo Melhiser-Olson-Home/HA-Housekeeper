@@ -7019,6 +7019,15 @@
 "fcRecPause": "Automatické pozastavenie.",
 "fcRecPauseText": "Integrácia sa stále nedarí nastaviť. Automatické pozastavenie ju vypne a skúsi znova po 1, 3 a 6 hodinách a potom denne, až 7 dní.",
 "confirmedSummaryReplaceOne": "1 miesto sa prepne na novú entitu (automatizácie, skripty, scény, dashboardy, Energia). Každý zdroj sa vopred uloží a môže sa obnoviť, pokiaľ sa medzitým nezmení.",
+"confirmedSummaryTarget": {
+"one": "{count} miesto sa prepne na nový cieľ. Každý zdroj sa najprv uloží a dá sa vrátiť, kým sa nezmení.",
+"few": "{count} miesta sa prepnú na nový cieľ. Každý zdroj sa najprv uloží a dá sa vrátiť, kým sa nezmení.",
+"many": "{count} miesta sa prepne na nový cieľ. Každý zdroj sa najprv uloží a dá sa vrátiť, kým sa nezmení.",
+"other": "{count} miest sa prepne na nový cieľ. Každý zdroj sa najprv uloží a dá sa vrátiť, kým sa nezmení."
+},
+"confirmedSummaryTargetOne": "1 miesto sa prepne na nový cieľ. Zdroj sa najprv uloží a dá sa vrátiť, kým sa nezmení.",
+"check_calls_replaced": "Žiadny prepísaný zdroj už nevolá starú akciu",
+"source_call_elsewhere": "volanie nie je v samotnom zdroji, ale napríklad v blueprinte",
 "polRule_input_select_options": "Pomocník výberu: možnosť neexistuje (tip)",
 "polDesc_input_select_options": "Automatizácia porovnáva input_select s možnosťou, ktorú nemá, alebo ju vyberá. Porovnanie sa nikdy nezhodne a chyba zostáva nepovšimnutá.",
 "polAlso_input_select_options": "Chýba: {ids}",

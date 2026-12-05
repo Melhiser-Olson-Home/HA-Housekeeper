@@ -290,6 +290,16 @@ def _references_check(action: dict[str, Any], snapshot: dict[str, Any]) -> dict[
     done = {
         s["source"] for s in action["result"].get("sources") or [] if s.get("state") != "undone"
     }
+    if action.get("target_kind") == "action":
+        # An action is no entity: the new scan says who still calls it. What the preview named for
+        # adjusting by hand may still do so.
+        by_hand = {s["source"] for s in action.get("sources") or [] if s.get("manual")}
+        callers = set(snapshot.get("action_calls", {}).get(object_id, ()))
+        return {
+            "check": "calls_replaced",
+            "object_id": object_id,
+            "ok": not (done - by_hand) & callers,
+        }
     still = [
         e
         for e in snapshot["edges"]

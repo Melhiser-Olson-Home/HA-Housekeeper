@@ -195,7 +195,10 @@ class CleanupMixin {
       : executable.some(a => a.kind === "rename_entity") ? "confirmedSummaryRename"
       : executable.some(a => a.kind === "replace_references") ? "confirmedSummaryReplace" : executable.some(a => a.kind === "refactor_automation") ? "confirmedSummaryRefactor" : devices ? "confirmedSummaryDeviceDisable" : "confirmedSummary";
     const changes = executable.filter(a => a.kind === "replace_references").flatMap(a => a.sources || []).reduce((n, src) => n + (src.change_count || 0), 0);
-    return key === "confirmedSummaryReplace" ? this.t(changes === 1 ? "confirmedSummaryReplaceOne" : key, { count: changes }) : this.tCount(key, count);
+    if (key !== "confirmedSummaryReplace") return this.tCount(key, count);
+    // An action, an area or a label is no new entity.
+    const other = executable.some(a => a.kind === "replace_references" && a.target_kind && a.target_kind !== "entity") ? "confirmedSummaryTarget" : key;
+    return this.t(changes === 1 ? `${other}One` : other, { count: changes });
   }
 
   // "trigger/0/entity_id" reads as "Trigger 1 · entity_id"; a path in another shape stays as it is.
