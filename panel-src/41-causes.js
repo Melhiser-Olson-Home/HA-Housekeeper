@@ -15,10 +15,11 @@ class CausesMixin {
   causeLine(c) {
     const used = ["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, c.consumers[k]));
     const why = c.kind === "integration_down" ? [c.state ? this.t("causeState", { state: c.state }) : "", c.error || "", this.logLine(c.log)].filter(Boolean) : [];
-    return [...why, ...used, c.impact && c.impact !== "none" ? this.t(`impact_${c.impact}`) : ""].filter(Boolean).join(" · ");
+    const level = this.levelOf(c);
+    return [...why, ...used, level && level !== "none" ? this.t(`level_${level}`) : ""].filter(Boolean).join(" · ");
   }
 
-  // How long an integration has not been loaded and when that becomes more serious: "for 6 h · Medium in 18 h".
+  // How long an integration has not been loaded and how long Housekeeper still waits: "for 2 h · Housekeeper waits until 14:00".
   outageLine(c) { return this.outageLineOf(c.finding_key && this.data.findings.find(x => x.key === c.finding_key)); }
 
   // A length of time in hours as "40 min", "6 h" or "9 d".
@@ -28,13 +29,8 @@ class CausesMixin {
   outageLineOf(f) {
     const since = f && Date.parse(f.first_detected_at);
     if (!since) return "";
-    const m = this.data.meta || {};
     const hours = Math.max(0, (Date.now() - since) / 3600000);
-    // The next level and when it starts, from the four thresholds (info in minutes, the others in hours).
-    const steps = [[(m.outage_info_minutes ?? 15) / 60, "info"], [m.outage_low_hours ?? 1, "low"], [m.outage_medium_hours ?? 24, "medium"], [m.outage_high_hours ?? 168, "high"]];
-    const span = h => this.spanText(h);
-    const next = steps.find(([at]) => at > hours);
-    return [this.t("outageFor", { span: span(hours) }), next ? this.t("outageNext", { level: this.t(`chip_${next[1]}`), span: span(next[0] - hours) }) : ""].filter(Boolean).join(" · ");
+    return [this.t("outageFor", { span: this.spanText(hours) }), this.waitLine(f, hours)].filter(Boolean).join(" · ");
   }
 
   // The staircase of an outage by duration: each level with the hours it starts at.
@@ -136,10 +132,8 @@ class CausesMixin {
   // The impact as a chip of its own at the right of a row: how much the entry matters, or how long an outage has lasted.
   impactChip(level, full = false) {
     if (!level || level === "none") return "";
-    if (level in URGENCY_RANK) return `<span class="pill ${{ now: "red", soon: "warn", whenever: "mute", watch: "blue" }[level]}">${this.esc(this.t(`level_${level}`))}</span>`;
-    const tone = { high: "red", medium: "warn", low: "blue", info: "mute" }[level] || "mute";
-    // ``full``: where the chip stands alone, it says what is high: "high impact".
-    return `<span class="pill ${tone}">${this.esc(this.t(full && level !== "info" ? `impact_${level}` : `chip_${level}`))}</span>`;
+    const tone = { now: "red", soon: "warn", whenever: "mute", watch: "blue" }[level];
+    return tone ? `<span class="pill ${tone}">${this.esc(this.t(`level_${level}`))}</span>` : "";
   }
 
   // The reason of an entry (outage, unused, broken reference): a neutral outlined chip, it only names; the colour belongs to the impact.
@@ -406,9 +400,16 @@ class CausesMixin {
   }
 
   // "Look now" in the menu: the entries of the list that call for you now, a chain once.
-  nowCount() {
-    const follower = f => f.cause_id && this.causeById(f.cause_id)?.finding_key && this.causeById(f.cause_id).finding_key !== f.key;
-    return this.openFindings().filter(f => this.levelOf(f) === "now" && !follower(f)).length;
+  // A follow-up of an outage that has a finding of its own: it counts with that outage, not as an entry of its own.
+  isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key); }
+
+  nowCount() { return this.levelCount("now"); }
+
+  // What Housekeeper advises for a row, in a few words: the wait while it watches, otherwise the answer it recommends.
+  rowAdvice(f) {
+    if (f.ignored) return "";
+    if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
+    try { const rec = this.fcRecCard(f, this.findingKey(f)); return rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { return ""; }
   }
 
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
@@ -434,7 +435,7 @@ Object.assign(TEXT.de, {
   causesTitle: "Ausfälle",
   cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
-  cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingWhyAge: "weil es so lange aus ist, nicht weil etwas davon abhängt", ratingWhyUsed: "weil es so lange aus ist und etwas davon abhängt", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
+  cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
   causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewLabel: "Ansicht", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Dienst {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Automationen und Skripte rufen ihn auf", outageServices: "{n} fehlende Dienste", outageServices1: "1 fehlender Dienst", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
   findingsOfFollow: "davon {n} Folgen von Ausfällen", ogViewCountOf: "{m} Objekte mit {n} von {total} Befunden", ogViewCountOf1: "1 Objekt mit {n} von {total} Befunden", viewCountOf: "{n} von {total} Befunden", actOutages: "Ausfälle", ovFoundAt: "erkannt {age}", actOutagesOpen: "Weitere Ausfälle", actMissingTargets: "Fehlende Ziele",
 });
@@ -442,7 +443,7 @@ Object.assign(TEXT.en, {
   causesTitle: "Outages",
   cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, last {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
-  cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingWhyAge: "because it has been down so long, not because something depends on it", ratingWhyUsed: "because it has been down so long and something depends on it", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
+  cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
   causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Service {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} automations and scripts call it", outageServices: "{n} missing services", outageServices1: "1 missing service", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", viewCountOf: "{n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });

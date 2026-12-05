@@ -26,7 +26,8 @@ class FindingsMixin {
   impactLine(f, withFacts = true) {
     if (!f.impact) return "";
     const facts = withFacts ? (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
-    return `${this.t(`impact_${f.impact}`)}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
+    const level = this.levelOf(f);
+    return `${level ? this.t(`level_${level}`) : ""}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
   }
 
   // The entries of the findings list, as impact levels: every outage chain once at its top, every finding without a cause.
@@ -117,7 +118,7 @@ class FindingsMixin {
   findingTableRow(f, depth = 0, inGroup = false, gap = false) {
     const { key, object, title, subtitle } = this.findingRowContent(f, inGroup);
     const pick = `<input type="checkbox" class="selbox" data-fsel="${this.esc(f.key)}" ${this.findSel.has(f.key) ? "checked" : ""} aria-label="${this.esc(title)}">`;
-    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(f.classification))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored || !this.reachLine(f) ? "" : `<small class="reachline">${this.esc(this.reachLine(f))}</small>`}</span></button>`;
+    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(f.classification))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored ? "" : this.reachRow(f)}</span></button>`;
     const name = depth || gap ? `<div class="finding-link-group"><span class="finding-fold-gap" aria-hidden="true"></span>${link}</div>` : link;
     const detail = this.rowDecide(f);
     return `<tr class="finding-data${f.ignored ? " dim" : ""}${depth ? ` og lvl${Math.min(depth, 3)}` : ""}"><td class="selcol">${pick}</td><td>${name}</td><td class="tech" data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `<span title="${this.esc(this.certaintyText(f))}">${Math.round(f.confidence * 100)} %</span>`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td class="tech" data-label="${this.t("sortRule")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id).replace(/([._])/g, "$1<wbr>")}</small></td><td class="finding-action">${this.rowMenu(f)}</td></tr>${detail ? `<tr class="finding-detail"><td colspan="8">${detail}</td></tr>` : ""}`;
@@ -130,6 +131,12 @@ class FindingsMixin {
   techSwitch() {
     const on = this.findTech(), b = (v, label) => `<button type="button" class="chip ${on === v ? "active" : ""}" data-pref="findings_tech|${v}" aria-pressed="${on === v}">${this.t(label)}</button>`;
     return this.showTech() ? `<span class="seg findtech" role="group" aria-label="${this.esc(this.t("techSwitch"))}">${b(false, "techSimple")}${b(true, "techFull")}</span>` : "";
+  }
+
+  // The second line of a simple row: what hangs on it, and what Housekeeper advises.
+  reachRow(f) {
+    const parts = [this.reachLine(f), this.rowAdvice(f)].filter(Boolean);
+    return parts.length ? `<small class="reachline">${this.esc(parts.join(" · "))}</small>` : "";
   }
 
   findingSorts() {
@@ -339,7 +346,7 @@ class FindingsMixin {
     const foldBtn = grouped && nodes.length ? `<button class="chip" data-fold-all="${anyOpen ? "close" : "open"}">${this.t(anyOpen ? "foldNone" : "foldAll")}</button>` : "";
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}<span class="spacer"></span>${fixedView ? "" : `${foldBtn}${this.viewSwitch(grouped)}${this.techSwitch()}`}</div>
-      ${this.statusNote()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
+      ${this.statusNote()}${this.newsBand()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
   }
 
   // What "Open" leaves to the cleanup is said above the list, so nothing goes without a trace.
@@ -525,7 +532,7 @@ class FindingsMixin {
     if (info.at) parts[0] += ` · ${this.t("dueSince", { date: this.formatDate(info.at) })}`;
     if (info.worse) {
       parts.push(this.t("dueWorse"));
-      if (info.impact_at && f.impact && info.impact_at !== f.impact) parts.push(this.t("dueWorseImpact", { from: this.t(`chip_${info.impact_at}`), to: this.t(`chip_${f.impact}`) }));
+      if (info.impact_at && f.impact && info.impact_at !== f.impact) parts.push(this.t("dueWorseUse"));
       else parts.push(this.t("dueWorseFollowers"));
     } else if (info.until) parts.push(this.t("dueExpired", { date: this.formatDate(info.until) }));
     return parts.join(" · ");

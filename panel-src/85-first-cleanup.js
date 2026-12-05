@@ -631,10 +631,17 @@ class FirstCleanupMixin {
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt, group });
     const chips = `<span class="fcimpact">${this.impactChip(this.levelOf(unit[0]), true)}${this.fcNewMark(this.fcIsNew(unit))}</span>`;
     const title = obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(key)}">${this.esc(obj.name)}</button>` : this.esc(f.object_id);
-    return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div class="fcname"><h3>${title}</h3><small class="fcid" title="${this.esc(obj?.object_id || f.object_id)}">${this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? this.fcGroupBlock(unit, key, obj, main) : this.fcPlain(f, key, obj)}${this.fcFollowList(keys)}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}${this.fcFoot(`${prevBtn}${this.fcQueuedPill(n)}`, this.fcSkipBtn(f.key, kattr))}</div></section>`;
+    return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div class="fcname"><h3>${title}</h3><small class="fcid" title="${this.esc(obj?.object_id || f.object_id)}">${this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? this.fcGroupBlock(unit, key, obj, main) : this.fcPlain(f, key, obj)}${this.fcFollowList(keys)}${n === 2 ? this.fcOffAsk(obj) : ""}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}${this.fcFoot(`${prevBtn}${this.fcQueuedPill(n)}`, this.fcSkipBtn(f.key, kattr))}</div></section>`;
   }
 
   // The follow-ups an answer to this card covers, each by name.
+  // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
+  fcOffAsk(obj) {
+    const path = obj && this.haPath?.(obj);
+    const gone = path ? ` <a href="${this.esc(path)}" target="_top">${this.t("fcOffGone")}</a>` : "";
+    return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
+  }
+
   fcFollowList(keys) {
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (!follows.length) return "";
@@ -1126,7 +1133,7 @@ Object.assign(TEXT.de, {
   fcStage3: "Bei Gelegenheit", fcStage3Hint: "Kaputt, aber im Alltag merkst du wenig davon.",
   fcStage4: "Überflüssiges", fcStage4Hint: "Die Aufräum-Runde: sicher Entfernbares gesammelt, der Rest einzeln.",
   fcStage5: "Kann warten", fcStage5Hint: "Housekeeper findet keine Verwendung: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
-  fcRestLevels: "{low} Niedrig · {info} Info", fcRestObjects: "Objekte", fcRestObjects1: "1 Objekt", fcRestObjectsN: "{n} Objekte",
+  fcRestObjects: "Objekte", fcRestObjects1: "1 Objekt", fcRestObjectsN: "{n} Objekte",
   fcLaterTitle: "Rest auf „Später“ legen?", fcLaterYes: "Auf „Später“ legen", fcLaterConfirm: "{n} Befunde für {days} Tage auf „Später“ legen? Sie kommen danach als fällig zurück; nichts an Home Assistant ändert sich.", fcLaterReason: "Beim Aufräumen gesammelt zurückgestellt",
 });
 Object.assign(TEXT.en, {
@@ -1166,6 +1173,6 @@ Object.assign(TEXT.en, {
   fcStage3: "When you get to it", fcStage3Hint: "Broken, but you notice little of it day to day.",
   fcStage4: "Unneeded", fcStage4Hint: "The cleanup round: what is safe to remove together, the rest one by one.",
   fcStage5: "Can wait", fcStage5Hint: "Housekeeper finds no use for these: put off together to “Later”; they come back through “Due”.",
-  fcRestLevels: "{low} Low · {info} Info", fcRestObjects: "Objects", fcRestObjects1: "1 object", fcRestObjectsN: "{n} objects",
+  fcRestObjects: "Objects", fcRestObjects1: "1 object", fcRestObjectsN: "{n} objects",
   fcLaterTitle: "Put the rest off to “Later”?", fcLaterYes: "Put off", fcLaterConfirm: "Put {n} findings off for {days} days? They come back as due afterwards; nothing in Home Assistant changes.", fcLaterReason: "Put off together in the cleanup",
 });

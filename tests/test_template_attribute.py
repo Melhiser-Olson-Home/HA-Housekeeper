@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa
 
 from custom_components.ha_housekeeper.inventory import InventoryScanner  # noqa: E402
 from custom_components.ha_housekeeper.observations import ObservationStore  # noqa: E402
-from custom_components.ha_housekeeper.outage_levels import is_quiet  # noqa: E402
+from custom_components.ha_housekeeper.urgency import URGENCY_RANK  # noqa: E402
 
 TEMPLATE = "{{ state_attr('sensor.z', 'power_w') | float(0) }}"
 
@@ -63,8 +63,14 @@ async def test_a_template_that_reads_an_attribute_never_shown_is_a_finding_after
     )
     assert found[0]["evidence"][0]["attributes"] == ["power_w"]
     assert found[0]["classification"] == "problem" and found[0]["object_id"] == entry.entry_id
-    assert is_quiet({**found[0], "impact": "low"}), (
-        "a hint stays out of the overview and the notices"
+    from datetime import UTC as _UTC
+
+    from custom_components.ha_housekeeper.urgency import apply_urgency
+
+    hint = {**found[0], "impact_facts": []}
+    apply_urgency([], [hint], datetime.now(_UTC), (15, 4, 24, 168))
+    assert hint["urgency"] == "whenever" and URGENCY_RANK["whenever"] < URGENCY_RANK["soon"], (
+        "a hint can wait: it stays out of the overview and the notices"
     )
     # The attribute shows once: it is no longer missing, for good.
     hass.states.async_set("sensor.z", "5", {"power_w": 3})

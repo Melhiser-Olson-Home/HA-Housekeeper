@@ -2147,11 +2147,6 @@ class InventoryScanner:
             findings,
             causes,
             now=observed_at,
-            waits={
-                "outage_info_minutes": self.outage_info_minutes,
-                "stale_hours": self.stale_hours,
-                "unused_automation_days": self.unused_automation_days,
-            },
             patterns=self._outage_patterns(),
         )
         step("decisions_certainty")
