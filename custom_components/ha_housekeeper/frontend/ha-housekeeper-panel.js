@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"15d95a3062"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3d4ec4a059"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e9e0b20a02"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"905e8b01a4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"30337fb109"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"58894576a8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"98a90ac214"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5c6350fcbc"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"28bdeb3fff"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d607e1b54e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"976667ae94"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0a32119605"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0760c72e09"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c0b078b258"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -11440,7 +11440,7 @@ Object.assign(TEXT.de, {
   impactFact_voice: "für {n} Sprachassistenten freigegeben", reach_voice: "Ist für einen Sprachassistenten freigegeben.", batteryHint: "Die Batterie stand zuletzt bei {level} %, wahrscheinlich ist sie leer.", batteryChange: "Batterie tauschen", fcRecBattery: "Die Batterie stand zuletzt bei {level} %. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.",
   fcShortDevices: "{n} Geräte, die schon lange aus sind, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das schon lange aus ist, wartet in Etappe 2 auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
-  rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr? In Home Assistant entfernen",
+  rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr, schaltet Housekeeper es ab.",
   levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
   level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchUntil: "Housekeeper wartet bis {time}.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 2", whyWeight_soon: "je 1", whyWeight_whenever: "je 0,5", whyWeight_watch: "kein Abzug",
   levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
@@ -11455,7 +11455,7 @@ Object.assign(TEXT.en, {
   impactFact_voice: "exposed to {n} voice assistants", reach_voice: "It is exposed to a voice assistant.", batteryHint: "The battery was last at {level} %, it is probably empty.", batteryChange: "Change the battery", fcRecBattery: "The battery was last at {level} %. It is probably empty: change it, and the device reports again.",
   fcShortDevices: "{n} devices that have been off for long wait for your answer in stage 2.", fcShortDevices1: "1 device that has been off for long waits for your answer in stage 2.",
   dueWorseUse: "more hangs on it now",
-  rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more? Remove it in Home Assistant",
+  rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more: Housekeeper switches it off.",
   levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
   level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchUntil: "Housekeeper waits until {time}.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "2 each", whyWeight_soon: "1 each", whyWeight_whenever: "0.5 each", whyWeight_watch: "nothing off",
   levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
@@ -23563,7 +23563,7 @@ class FirstCleanupMixin {
     // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
     const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), devices = this.stageOpen(2).length, following = this.fcFollowing(), n = v => this.formatNumber(v);
     // What is marked for a plan has an answer; it only has not run yet.
-    const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
+    const marked = new Set([1, 2, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
     const waiting = [important - queued ? this.tCount("fcShortLookHint", important - queued) : "", queued ? this.tCount("fcShortQueued", queued) : ""].filter(Boolean).join(" ");
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
@@ -23888,8 +23888,7 @@ class FirstCleanupMixin {
   // The follow-ups an answer to this card covers, each by name.
   // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
   fcOffAsk(obj) {
-    const path = obj && this.haPath?.(obj);
-    const gone = path ? ` <button type="button" class="linkbtn" data-ha-path="${this.esc(path)}">${this.t("fcOffGone")}</button>` : "";
+    const gone = obj?.object_type === "device" && obj.status !== "disabled" ? ` ${this.esc(this.t("fcOffGone"))}` : "";
     return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
   }
 
@@ -24141,7 +24140,7 @@ class FirstCleanupMixin {
 
   // The open cards of a stage with their findings, skipped ones included: stage 3 has one per object, stage 5 one for the rest.
   fcOpenCards(n) {
-    const queued = new Set([1, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
+    const queued = new Set([1, 2, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
     const open = this.stageOpen(n).filter(f => !queued.has(f.key)), safe = n === 4 && !this.round?.single ? open.filter(f => this.fcShape?.safe.has(f.key)) : [];
     const together = new Set(safe.length >= 2 ? safe.map(f => f.key) : []);
     for (const f of open) {
@@ -24149,7 +24148,7 @@ class FirstCleanupMixin {
       (cards.get(card) || cards.set(card, []).get(card)).push(f);
     }
     // With all answered, what is only marked waits on one card more: nothing has run yet.
-    if (!cards.size && [1, 3, 4].includes(n)) {
+    if (!cards.size && [1, 2, 3, 4].includes(n)) {
       const marked = new Set(this.fcLogGet().filter(e => e.stage === n && e.action === "pick").flatMap(e => e.keys || [e.key])), waiting = this.stageOpen(n).filter(f => marked.has(f.key));
       if (waiting.length) cards.set("plan", waiting);
     }
@@ -24255,7 +24254,7 @@ class FirstCleanupMixin {
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
     // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
-    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcCards(2) : this.fcOftenStep(count);
+    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";
@@ -25183,6 +25182,9 @@ Object.assign(TEXT.de, {
   fcQueueDrop: "Entfernen", fcQueueRun: "Prüfen und ausführen", fcQueueRunHead: "Vorgemerkte Aktionen",
   fcQueueHint: "Noch ist nichts geändert. Erst nach der Vorschau läuft alles zusammen; vorher wird ein Backup gemacht, und du kannst danach alles rückgängig machen.",
   fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?",
+  fcGoneHead: "Brauche ich nicht mehr", fcGoneSub: "Housekeeper schaltet das Gerät ab.", fcGoneOff: "Gerät deaktivieren",
+  fcGoneOffText: "Danach meldet Housekeeper nichts mehr dazu. Einstellungen und Verlauf bleiben, du kannst es jederzeit wieder einschalten. Nach {days} Tagen kannst du es unter „Bereinigen“ ganz entfernen.",
+  fcGoneHa: "Gerät in Home Assistant öffnen",
 });
 Object.assign(TEXT.en, {
   fcQueueBtn: "Add to plan: {label}",
@@ -25192,6 +25194,9 @@ Object.assign(TEXT.en, {
   fcQueueDrop: "Remove", fcQueueRun: "Review and run", fcQueueRunHead: "Actions in the plan",
   fcQueueHint: "Nothing is changed yet. Only after the preview does everything run together; a backup is made first, and you can undo it all afterwards.",
   fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?",
+  fcGoneHead: "Not needed any more", fcGoneSub: "Housekeeper switches the device off.", fcGoneOff: "Disable the device",
+  fcGoneOffText: "Housekeeper then reports nothing more about it. Settings and history stay, and you can switch it on again at any time. After {days} days you can remove it altogether under “Clean up”.",
+  fcGoneHa: "Open the device in Home Assistant",
 });
 
 Object.assign(TEXT.de, {
@@ -25234,8 +25239,19 @@ class FcQueueMixin {
     return this.fcLogGet().filter(e => e.stage === n && e.action === "pick" && e.plan && e.object).map(e => ({ id: e.id, stage: n, key: e.object, keys: e.keys || [e.key], req: e.plan, name: e.name || "", label: e.label || "" }));
   }
 
-  // The buttons of the plans on the cards of stage 1 and 3 mark; on every other page they open the preview at once.
-  fcQueuing() { return Boolean(this.fcWizOn() && [1, 3].includes(this.fcWiz?.step) && !this.fcWiz.look && this.fcCardCtx?.n === this.fcWiz.step); }
+  // "Not needed any more" on a device card of stage 2: Housekeeper switches the device off (marked like any plan of a card);
+  // removing it is for later, after the wait under Cleanup. In the mode "Observe" only the way to Home Assistant is left.
+  fcGoneTile(key, obj) {
+    const t = (k, p) => this.t(k, p), id = `gone:${key}`, open = this.fcSelfOpen === id ? " open" : "";
+    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff");
+    const row = this.fcReadOnly() ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
+    const path = this.haPath?.(obj), ha = path ? `<div class="fcplanbtns"><button type="button" class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcGoneHa")}</button></div>` : "";
+    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
+    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t("fcGoneSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
+  }
+
+  // The buttons of the plans on the cards of stage 1, 2 and 3 mark; on every other page they open the preview at once.
+  fcQueuing() { return Boolean(this.fcWizOn() && [1, 2, 3].includes(this.fcWiz?.step) && !this.fcWiz.look && this.fcCardCtx?.n === this.fcWiz.step); }
 
   fcPlanClick(el) {
     const key = el.dataset.key, req = JSON.parse(el.dataset.fcPlan);
@@ -25355,6 +25371,8 @@ class FcQueueMixin {
       if (big.includes(change)) taken = changes;
     }
     if (normal) big = selfRec ? [later, normal] : [normal, self];
+    // Stage 2 asks whether the device is still needed: "Not needed any more" is one answer of its own beside the others.
+    if (this.fcCardCtx?.n === 2 && obj?.object_type === "device" && obj.status !== "disabled") big = [...big, { id: "gone", html: this.fcGoneTile(key, obj) }];
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
     const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
@@ -25388,8 +25406,8 @@ class FcQueueMixin {
     const list = others.map(e => place({ ...e, html: e.list || e.html })).join("");
     const rest = placed ? "" : form;
     // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
-    // "Replace or switch off" carries the note on marking itself.
-    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change").map(e => e.html).join("")}${rest}`);
+    // "Replace or switch off" and "Not needed any more" carry the note on marking themselves.
+    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change" && e.id !== "gone").map(e => e.html).join("")}${rest}`);
     const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
     const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>` : "";
     return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}`;

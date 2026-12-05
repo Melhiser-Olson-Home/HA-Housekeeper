@@ -1,4 +1,9 @@
 {
+"fcGoneHa": "Otvoriť zariadenie v Home Assistante",
+"fcGoneOffText": "Potom už Housekeeper o ňom nič nehlási. Nastavenia a história zostanú a kedykoľvek ho môžeš znova zapnúť. Po {days} dňoch ho môžeš úplne odstrániť v časti „Upratovanie“.",
+"fcGoneOff": "Zakázať zariadenie",
+"fcGoneSub": "Housekeeper zariadenie vypne.",
+"fcGoneHead": "Už to nepotrebujem",
 "fcRecBattery": "Batéria mala naposledy {level} %. Pravdepodobne je vybitá: vymeň ju a zariadenie sa znova ozve.",
 "batteryChange": "Vymeniť batériu",
 "batteryHint": "Batéria mala naposledy {level} %, pravdepodobne je vybitá.",
@@ -8,7 +13,7 @@
 "fcShortDevices": "{n} zariadení, ktoré sú dlho vypnuté, čaká na tvoju odpoveď v stupni 2.",
 "decNoticeText": "„Známe“ sa teraz volá „Zámerné“. {n} nálezov označených ako Zámerné nemalo lehotu; po {days} dňoch sa znova zobrazia pod „Po termíne“. Lehotu možno zmeniť pri každom náleze.",
 "dueWorseUse": "teraz od toho závisí viac",
-"fcOffGone": "Už to nepotrebuješ? Odstráň to v Home Assistant",
+"fcOffGone": "Ak ho už nepotrebuješ, Housekeeper ho vypne.",
 "fcOffAskNo": "Nie, malo by fungovať: sám skontroluj, prečo je vypnuté.",
 "fcOffAskYes": "Áno: poznámka k objektu to zaznamená a Housekeeper sa už nebude pýtať.",
 "newsShow": "Zobraziť",

@@ -1,4 +1,9 @@
 {
+"fcGoneHa": "Abrir el dispositivo en Home Assistant",
+"fcGoneOffText": "Después, Housekeeper ya no avisa de nada sobre él. Los ajustes y el historial se conservan, y puedes volver a activarlo cuando quieras. Pasados {days} días puedes eliminarlo del todo en «Limpiar».",
+"fcGoneOff": "Desactivar el dispositivo",
+"fcGoneSub": "Housekeeper desactiva el dispositivo.",
+"fcGoneHead": "Ya no lo necesito",
 "fcRecBattery": "La batería estaba por última vez al {level} %. Probablemente esté vacía: cámbiala y el dispositivo volverá a informar.",
 "batteryChange": "Cambiar la batería",
 "batteryHint": "La batería estaba por última vez al {level} %, probablemente esté vacía.",
@@ -7,7 +12,7 @@
 "fcShortDevices1": "1 dispositivo apagado desde hace tiempo espera tu respuesta en la etapa 2.",
 "fcShortDevices": "{n} dispositivos apagados desde hace tiempo esperan tu respuesta en la etapa 2.",
 "dueWorseUse": "ahora depende más de ello",
-"fcOffGone": "¿Ya no lo necesitas? Elimínalo en Home Assistant",
+"fcOffGone": "Si ya no lo necesitas, Housekeeper lo desactiva.",
 "fcOffAskNo": "No, debería funcionar: comprueba tú por qué está apagado.",
 "fcOffAskYes": "Sí: la nota del objeto lo deja registrado y Housekeeper no vuelve a preguntar.",
 "newsShow": "Mostrar",

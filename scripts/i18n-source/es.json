@@ -7117,7 +7117,7 @@
 "newsShow": "0df6f1ca",
 "fcOffAskYes": "8cdce0ff",
 "fcOffAskNo": "8b94ee84",
-"fcOffGone": "68b8df19",
+"fcOffGone": "8877408a",
 "dueWorseUse": "77da629d",
 "fcShortDevices": "27b8fc24",
 "fcShortDevices1": "838cc89c",
@@ -7125,7 +7125,12 @@
 "reach_voice": "2291f3b7",
 "batteryHint": "e8e05307",
 "batteryChange": "9f2857e4",
-"fcRecBattery": "769d6d84"
+"fcRecBattery": "769d6d84",
+"fcGoneHead": "dc2e1d61",
+"fcGoneSub": "f12936e4",
+"fcGoneOff": "f914a099",
+"fcGoneOffText": "48e1c767",
+"fcGoneHa": "c601815d"
 },
 "setup": {
 "title": "644c2647",

@@ -1,4 +1,9 @@
 {
+"fcGoneHa": "Abrir o dispositivo no Home Assistant",
+"fcGoneOffText": "Depois, o Housekeeper deixa de avisar sobre ele. As definições e o histórico ficam, e podes voltar a ativá-lo quando quiseres. Após {days} dias podes removê-lo por completo em «Limpar».",
+"fcGoneOff": "Desativar o dispositivo",
+"fcGoneSub": "O Housekeeper desativa o dispositivo.",
+"fcGoneHead": "Já não preciso",
 "fcRecBattery": "A bateria estava por último a {level} %. Provavelmente está vazia: troca-a e o dispositivo volta a reportar.",
 "batteryChange": "Trocar a bateria",
 "batteryHint": "A bateria estava por último a {level} %, provavelmente está vazia.",
@@ -7,7 +12,7 @@
 "fcShortDevices1": "1 dispositivo desligado há muito espera a tua resposta na etapa 2.",
 "fcShortDevices": "{n} dispositivos desligados há muito esperam a tua resposta na etapa 2.",
 "dueWorseUse": "agora depende mais disto",
-"fcOffGone": "Já não precisas? Remove-o no Home Assistant",
+"fcOffGone": "Se já não precisas dele, o Housekeeper desativa-o.",
 "fcOffAskNo": "Não, devia funcionar: verifica tu porque está desligado.",
 "fcOffAskYes": "Sim: a nota do objeto regista isso e o Housekeeper não volta a perguntar.",
 "newsShow": "Mostrar",

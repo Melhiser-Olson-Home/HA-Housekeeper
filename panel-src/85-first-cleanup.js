@@ -318,7 +318,7 @@ class FirstCleanupMixin {
     // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
     const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), devices = this.stageOpen(2).length, following = this.fcFollowing(), n = v => this.formatNumber(v);
     // What is marked for a plan has an answer; it only has not run yet.
-    const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
+    const marked = new Set([1, 2, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
     const waiting = [important - queued ? this.tCount("fcShortLookHint", important - queued) : "", queued ? this.tCount("fcShortQueued", queued) : ""].filter(Boolean).join(" ");
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
@@ -643,8 +643,7 @@ class FirstCleanupMixin {
   // The follow-ups an answer to this card covers, each by name.
   // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
   fcOffAsk(obj) {
-    const path = obj && this.haPath?.(obj);
-    const gone = path ? ` <button type="button" class="linkbtn" data-ha-path="${this.esc(path)}">${this.t("fcOffGone")}</button>` : "";
+    const gone = obj?.object_type === "device" && obj.status !== "disabled" ? ` ${this.esc(this.t("fcOffGone"))}` : "";
     return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
   }
 
@@ -896,7 +895,7 @@ class FirstCleanupMixin {
 
   // The open cards of a stage with their findings, skipped ones included: stage 3 has one per object, stage 5 one for the rest.
   fcOpenCards(n) {
-    const queued = new Set([1, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
+    const queued = new Set([1, 2, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
     const open = this.stageOpen(n).filter(f => !queued.has(f.key)), safe = n === 4 && !this.round?.single ? open.filter(f => this.fcShape?.safe.has(f.key)) : [];
     const together = new Set(safe.length >= 2 ? safe.map(f => f.key) : []);
     for (const f of open) {
@@ -904,7 +903,7 @@ class FirstCleanupMixin {
       (cards.get(card) || cards.set(card, []).get(card)).push(f);
     }
     // With all answered, what is only marked waits on one card more: nothing has run yet.
-    if (!cards.size && [1, 3, 4].includes(n)) {
+    if (!cards.size && [1, 2, 3, 4].includes(n)) {
       const marked = new Set(this.fcLogGet().filter(e => e.stage === n && e.action === "pick").flatMap(e => e.keys || [e.key])), waiting = this.stageOpen(n).filter(f => marked.has(f.key));
       if (waiting.length) cards.set("plan", waiting);
     }
@@ -1010,7 +1009,7 @@ class FirstCleanupMixin {
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
     // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
-    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcCards(2) : this.fcOftenStep(count);
+    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";

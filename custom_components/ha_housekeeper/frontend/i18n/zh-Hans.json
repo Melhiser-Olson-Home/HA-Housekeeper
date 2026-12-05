@@ -1,4 +1,9 @@
 {
+"fcGoneHa": "在 Home Assistant 中打开设备",
+"fcGoneOffText": "之后 Housekeeper 不再报告它的任何问题。设置和历史记录会保留，你随时可以重新启用它。{days} 天后，你可以在“清理”中将其彻底删除。",
+"fcGoneOff": "停用设备",
+"fcGoneSub": "Housekeeper 停用该设备。",
+"fcGoneHead": "不再需要",
 "fcRecBattery": "电池上次为 {level} %。很可能已耗尽：更换电池后设备会重新上报。",
 "batteryChange": "更换电池",
 "batteryHint": "电池上次为 {level} %，很可能已耗尽。",
@@ -7,7 +12,7 @@
 "fcShortDevices1": "1 个已长期关闭的设备在第 2 阶段等待你的回答。",
 "fcShortDevices": "{n} 个已长期关闭的设备在第 2 阶段等待你的回答。",
 "dueWorseUse": "现在有更多内容依赖它",
-"fcOffGone": "不再需要？在 Home Assistant 中删除",
+"fcOffGone": "如果你不再需要它，Housekeeper 会将其停用。",
 "fcOffAskNo": "否，它应该运行：自己检查它为何关闭。",
 "fcOffAskYes": "是：对象备注会记录下来，Housekeeper 不会再问。",
 "newsShow": "显示",

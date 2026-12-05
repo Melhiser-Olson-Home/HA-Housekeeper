@@ -1,4 +1,9 @@
 {
+"fcGoneHa": "Apri il dispositivo in Home Assistant",
+"fcGoneOffText": "Poi Housekeeper non segnala più nulla su di esso. Impostazioni e cronologia restano, e puoi riattivarlo in qualsiasi momento. Dopo {days} giorni puoi rimuoverlo del tutto in «Pulizia».",
+"fcGoneOff": "Disattiva il dispositivo",
+"fcGoneSub": "Housekeeper disattiva il dispositivo.",
+"fcGoneHead": "Non mi serve più",
 "fcRecBattery": "La batteria era per ultimo al {level} %. Probabilmente è scarica: cambiala e il dispositivo tornerà a segnalarsi.",
 "batteryChange": "Cambiare la batteria",
 "batteryHint": "La batteria era per ultimo al {level} %, probabilmente è scarica.",
@@ -7,7 +12,7 @@
 "fcShortDevices1": "1 dispositivo spento da tempo attende la tua risposta nella fase 2.",
 "fcShortDevices": "{n} dispositivi spenti da tempo attendono la tua risposta nella fase 2.",
 "dueWorseUse": "ora ne dipende di più",
-"fcOffGone": "Non ti serve più? Rimuovilo in Home Assistant",
+"fcOffGone": "Se non ti serve più, Housekeeper lo disattiva.",
 "fcOffAskNo": "No, dovrebbe funzionare: controlla tu perché è spento.",
 "fcOffAskYes": "Sì: la nota dell’oggetto lo registra e Housekeeper non chiede più.",
 "newsShow": "Mostra",

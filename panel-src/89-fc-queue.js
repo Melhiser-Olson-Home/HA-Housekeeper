@@ -10,6 +10,9 @@ Object.assign(TEXT.de, {
   fcQueueDrop: "Entfernen", fcQueueRun: "Prüfen und ausführen", fcQueueRunHead: "Vorgemerkte Aktionen",
   fcQueueHint: "Noch ist nichts geändert. Erst nach der Vorschau läuft alles zusammen; vorher wird ein Backup gemacht, und du kannst danach alles rückgängig machen.",
   fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?",
+  fcGoneHead: "Brauche ich nicht mehr", fcGoneSub: "Housekeeper schaltet das Gerät ab.", fcGoneOff: "Gerät deaktivieren",
+  fcGoneOffText: "Danach meldet Housekeeper nichts mehr dazu. Einstellungen und Verlauf bleiben, du kannst es jederzeit wieder einschalten. Nach {days} Tagen kannst du es unter „Bereinigen“ ganz entfernen.",
+  fcGoneHa: "Gerät in Home Assistant öffnen",
 });
 Object.assign(TEXT.en, {
   fcQueueBtn: "Add to plan: {label}",
@@ -19,6 +22,9 @@ Object.assign(TEXT.en, {
   fcQueueDrop: "Remove", fcQueueRun: "Review and run", fcQueueRunHead: "Actions in the plan",
   fcQueueHint: "Nothing is changed yet. Only after the preview does everything run together; a backup is made first, and you can undo it all afterwards.",
   fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?",
+  fcGoneHead: "Not needed any more", fcGoneSub: "Housekeeper switches the device off.", fcGoneOff: "Disable the device",
+  fcGoneOffText: "Housekeeper then reports nothing more about it. Settings and history stay, and you can switch it on again at any time. After {days} days you can remove it altogether under “Clean up”.",
+  fcGoneHa: "Open the device in Home Assistant",
 });
 
 Object.assign(TEXT.de, {
@@ -61,8 +67,19 @@ class FcQueueMixin {
     return this.fcLogGet().filter(e => e.stage === n && e.action === "pick" && e.plan && e.object).map(e => ({ id: e.id, stage: n, key: e.object, keys: e.keys || [e.key], req: e.plan, name: e.name || "", label: e.label || "" }));
   }
 
-  // The buttons of the plans on the cards of stage 1 and 3 mark; on every other page they open the preview at once.
-  fcQueuing() { return Boolean(this.fcWizOn() && [1, 3].includes(this.fcWiz?.step) && !this.fcWiz.look && this.fcCardCtx?.n === this.fcWiz.step); }
+  // "Not needed any more" on a device card of stage 2: Housekeeper switches the device off (marked like any plan of a card);
+  // removing it is for later, after the wait under Cleanup. In the mode "Observe" only the way to Home Assistant is left.
+  fcGoneTile(key, obj) {
+    const t = (k, p) => this.t(k, p), id = `gone:${key}`, open = this.fcSelfOpen === id ? " open" : "";
+    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff");
+    const row = this.fcReadOnly() ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
+    const path = this.haPath?.(obj), ha = path ? `<div class="fcplanbtns"><button type="button" class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcGoneHa")}</button></div>` : "";
+    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
+    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t("fcGoneSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
+  }
+
+  // The buttons of the plans on the cards of stage 1, 2 and 3 mark; on every other page they open the preview at once.
+  fcQueuing() { return Boolean(this.fcWizOn() && [1, 2, 3].includes(this.fcWiz?.step) && !this.fcWiz.look && this.fcCardCtx?.n === this.fcWiz.step); }
 
   fcPlanClick(el) {
     const key = el.dataset.key, req = JSON.parse(el.dataset.fcPlan);
@@ -182,6 +199,8 @@ class FcQueueMixin {
       if (big.includes(change)) taken = changes;
     }
     if (normal) big = selfRec ? [later, normal] : [normal, self];
+    // Stage 2 asks whether the device is still needed: "Not needed any more" is one answer of its own beside the others.
+    if (this.fcCardCtx?.n === 2 && obj?.object_type === "device" && obj.status !== "disabled") big = [...big, { id: "gone", html: this.fcGoneTile(key, obj) }];
     const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
     // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
     const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
@@ -215,8 +234,8 @@ class FcQueueMixin {
     const list = others.map(e => place({ ...e, html: e.list || e.html })).join("");
     const rest = placed ? "" : form;
     // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
-    // "Replace or switch off" carries the note on marking itself.
-    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change").map(e => e.html).join("")}${rest}`);
+    // "Replace or switch off" and "Not needed any more" carry the note on marking themselves.
+    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change" && e.id !== "gone").map(e => e.html).join("")}${rest}`);
     const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
     const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>` : "";
     return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}`;

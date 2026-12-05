@@ -1,4 +1,9 @@
 {
+"fcGoneHa": "Ouvrir l’appareil dans Home Assistant",
+"fcGoneOffText": "Housekeeper ne signale ensuite plus rien à son sujet. Les réglages et l’historique restent, et tu peux le réactiver à tout moment. Après {days} jours, tu peux le supprimer complètement sous « Nettoyer ».",
+"fcGoneOff": "Désactiver l’appareil",
+"fcGoneSub": "Housekeeper désactive l’appareil.",
+"fcGoneHead": "Je n’en ai plus besoin",
 "fcRecBattery": "La batterie était en dernier à {level} %. Elle est probablement vide : change-la, et l’appareil se signale à nouveau.",
 "batteryChange": "Changer la batterie",
 "batteryHint": "La batterie était en dernier à {level} %, elle est probablement vide.",
@@ -7,7 +12,7 @@
 "fcShortDevices1": "1 appareil éteint depuis longtemps attend ta réponse à l’étape 2.",
 "fcShortDevices": "{n} appareils éteints depuis longtemps attendent ta réponse à l’étape 2.",
 "dueWorseUse": "davantage en dépend maintenant",
-"fcOffGone": "Tu n’en as plus besoin ? Le supprimer dans Home Assistant",
+"fcOffGone": "Tu n’en as plus besoin : Housekeeper le désactive.",
 "fcOffAskNo": "Non, il devrait fonctionner : vérifie toi-même pourquoi il est éteint.",
 "fcOffAskYes": "Oui : la note d’objet le consigne, et Housekeeper ne redemande plus.",
 "newsShow": "Afficher",
