@@ -33,7 +33,7 @@
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
 - **Befunde:**
-  - Ruhigere Seite: statt der Kacheln eine schmale Zeile mit den Themen, ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
+  - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
   - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
   - **Sensoren und Ereignisse zählen anders:** „Befunde“ und „Jetzt ansehen“ zählen nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal, der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.

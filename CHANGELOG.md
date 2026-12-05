@@ -33,7 +33,7 @@
   - What was called “service” is called “action”, as in Home Assistant.
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
 - **Findings:**
-  - A calmer page: a narrow row of topics instead of the tiles, one button to the cleanup, display and export behind “View”.
+  - A calmer page: one button to the cleanup, display and export behind “View”.
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
   - “Open” and the overview no longer count watched findings and entries no longer provided; they are linked there. The menu number counts “Look now” only.
   - **Sensors and events count differently:** “Findings” and “Look now” count only “Look now” and “When you get to it”, a cause with its follow-ups once, the house status is urgent only with “Look now”, and `critical_finding` fires only for it. Automations built on these values may react differently.
