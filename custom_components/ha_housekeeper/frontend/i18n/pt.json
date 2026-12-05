@@ -1,4 +1,5 @@
 {
+"viewCountOf": "{n} de {total}",
 "rwModeAction": "Ação",
 "rwCallHint": "Substitui uma ação chamada por outra, por exemplo depois de um telemóvel novo. Nada muda até confirmares a pré-visualização.",
 "rwCallOld": "Ação antiga",
@@ -7034,7 +7035,7 @@
 "cleanupTileProvidedHint": "Entradas que a integração em execução já não fornece.",
 "cuProvided": "{n} entradas",
 "cuProvided1": "1 entrada",
-"providedHint": "A integração está em execução, mas já não fornece estas entradas. Remove-as ou mantém-nas como «Intencional» em ⋮. Só se podem remover depois de faltarem um dia.",
+"providedHint": "A integração funciona, mas já não fornece estas entradas. Podes removê-las (após um dia em falta) ou mantê-las como «Intencional» através de ⋮.",
 "providedNote": "{n} entradas que já não são fornecidas não estão aqui, mas em «Limpar».",
 "providedNote1": "1 entrada que já não é fornecida não está aqui, mas em «Limpar».",
 "providedNoteLink": "Mostrar",

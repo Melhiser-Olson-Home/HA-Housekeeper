@@ -1,4 +1,5 @@
 {
+"viewCountOf": "{n} di {total}",
 "rwModeAction": "Azione",
 "rwCallHint": "Sostituisce un'azione chiamata con un'altra, ad esempio dopo un telefono nuovo. Nulla cambia finché non confermi l'anteprima.",
 "rwCallOld": "Vecchia azione",
@@ -7034,7 +7035,7 @@
 "cleanupTileProvidedHint": "Voci che la loro integrazione attiva non fornisce più.",
 "cuProvided": "{n} voci",
 "cuProvided1": "1 voce",
-"providedHint": "L’integrazione è attiva ma non fornisce più queste voci. Rimuovile, oppure tienile come «Voluto» da ⋮. Si possono rimuovere quando mancano da un giorno.",
+"providedHint": "L'integrazione funziona ma non fornisce più queste voci. Puoi rimuoverle (dopo un giorno di assenza) o tenerle come «Voluto» tramite ⋮.",
 "providedNote": "{n} voci non più fornite non sono qui, ma sotto «Pulizia».",
 "providedNote1": "1 voce non più fornita non è qui, ma sotto «Pulizia».",
 "providedNoteLink": "Mostra",

@@ -1,4 +1,5 @@
 {
+"viewCountOf": "{n} z {total}",
 "rwModeAction": "Akcia",
 "rwCallHint": "Nahradí volanú akciu inou, napríklad po novom telefóne. Kým nepotvrdíš náhľad, nič sa nezmení.",
 "rwCallOld": "Stará akcia",
@@ -7650,7 +7651,7 @@
 "cleanupTileProvidedHint": "Záznamy, ktoré ich bežiaca integrácia už nedodáva.",
 "cuProvided": "{n} záznamov",
 "cuProvided1": "1 záznam",
-"providedHint": "Integrácia beží, ale tieto záznamy už nedodáva. Odstráň ich alebo si ich cez ⋮ ponechaj ako „Zámerné“. Odstrániť sa dajú, keď chýbajú jeden deň.",
+"providedHint": "Integrácia beží, ale tieto položky už neposkytuje. Môžeš ich odstrániť (po dni, keď chýbajú) alebo si ich cez ⋮ ponechať ako „Zámerné“.",
 "providedNote": "Záznamy, ktoré sa už nedodávajú ({n}), nie sú tu, ale pod „Upratovanie“.",
 "providedNote1": "1 záznam, ktorý sa už nedodáva, nie je tu, ale pod „Upratovanie“.",
 "providedNoteLink": "Zobraziť",

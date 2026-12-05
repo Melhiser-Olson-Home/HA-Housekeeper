@@ -7693,7 +7693,8 @@ test("a hint row with nothing to show is a quiet line without a jump", () => {
 test("the cleanup list offers its selection tools only with the first tick", () => {
   const { el } = panel("en");
   el.data = { ...DATA }; el.view = "cleanup";
-  assert.ok(!el.cleanupView().includes("data-sel-clear"));
+  const idle = el.cleanupView();
+  assert.ok(!idle.includes("data-sel-clear") && !idle.includes("data-plan-create") && !idle.includes("viewcount"), "without a pick and a filter: no pick bar and no count");
   el.cleanupSel = new Set(["x"]);
   assert.ok(el.cleanupView().includes("data-sel-clear") && el.cleanupView().includes("1 selected"));
 });

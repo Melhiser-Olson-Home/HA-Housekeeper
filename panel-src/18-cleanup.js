@@ -854,12 +854,14 @@ class CleanupMixin {
     const device = DEVICE_KINDS.includes(this.cleanupKind);
     const filterOptions = removal ? [["ready", this.t("removalReady")], ["waiting", this.t("waitingShort")]] : classes.map(c => [c, this.t(c)]);
     const filters = provided ? [{ name: "integration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
-    const bar = this.listBar(listId, { table: true, dense: true, sorts, filters });
     const list = this.refine(listId, all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model, provided && r.item.device_id ? this.findObject(`device:${r.item.device_id}`)?.name : ""].join(" "),
       filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r), integration: (r, v) => integration(r) === v }, sorts, tie: r => r.item.object_id,
     });
     const shownList = this.selOnlyOn("cleanup", this.cleanupSel.size) ? list.filter(r => this.cleanupSel.has(r.item.object_id)) : list;
+    // The kind decides what the list holds, so it stays in view; the count only speaks when something is left out.
+    const shownCount = shownList.length < all.length ? `<span class="viewcount" role="status">${this.t("viewCountOf", { n: this.formatNumber(shownList.length), total: this.formatNumber(all.length) })}</span>` : "";
+    const bar = this.listBar(listId, { table: true, dense: true, sorts, filters, lead: `${shownCount}${this.kindSelect()}` });
     // Sorted by integration, the entries no longer provided stand under their devices.
     const byDevice = provided && this.lv.provided.sort === "integration";
     const narrowed = byDevice && (Boolean(this.lv.provided.q.trim()) || Object.values(this.lv.provided.f).some(Boolean) || shownList !== list);
@@ -904,10 +906,12 @@ class CleanupMixin {
     const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) || labelRow(r) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
     const table = shownList.length ? this.listTable(listId, cells, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => (r.device ? 'class="static devrow"' : `${r.under ? 'class="devmember" ' : ""}data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"`) }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
     const n = this.cleanupSel.size;
+    if (!n && this.selOnly?.cleanup) this.selOnly.cleanup = false;
+    // The bar of the picks comes with the first one; until then nothing is there to decide.
+    const every = this._cleanupAll, allPicked = every.every(id => this.cleanupSel.has(id));
+    const picks = n ? `<div class="toolbar pickbar">${this.selPill("cleanup", n, n > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: this.formatNumber(n), max: MAX_PLAN_ACTIONS }), over: true } : {})}${every.length && !allPicked ? `<button type="button" class="chip" data-sel-all>${this.t("selAllOfList", { count: this.formatNumber(every.length) })}</button>` : ""}<button type="button" class="chip" data-sel-clear>${this.t("clearSelection")}</button><span class="toolgap"></span>${this.recorderChoice(removal)}<button class="btn ${REMOVAL_KINDS.includes(this.cleanupKind) ? "dangersoft" : "primary"}" data-plan-create ${this.cleanupBusy ? "disabled" : ""}>${this.cleanupBusy ? this.t("planCreating") : this.t(REMOVAL_KINDS.includes(this.cleanupKind) ? "prepareDelete" : "createPlan", { count: n })}</button></div>` : "";
     const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${provided ? this.t("providedHint") : device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
-      <div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", { attr: "data-sel-all", label: this.t("selAllOfList", { count: this.formatNumber(this._cleanupAll.length) }), disabled: !this._cleanupAll.length }, n > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: this.formatNumber(n), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${this.kindSelect()}${this.recorderChoice(removal)}
-      <button class="btn ${REMOVAL_KINDS.includes(this.cleanupKind) ? "dangersoft" : "primary"}" data-plan-create ${n && !this.cleanupBusy ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t(REMOVAL_KINDS.includes(this.cleanupKind) ? "prepareDelete" : "createPlan", { count: n })}</button>${this.viewCount(shownList.length)}</div>
-      ${bar}${table}${pg.footer}</div>`;
+      ${bar}${picks}${table}${pg.footer}</div>`;
     const typeSwitch = open === "quarantine" ? `<div class="seg qtype" role="group" aria-label="${this.esc(this.t("cleanupTabQuarantine"))}"><button class="chip ${quarantineType === "entity" ? "active" : ""}" data-qtype="entity">${this.t("qTypeEntities", { count: this.quarantineRows("entity").length })}</button><button class="chip ${quarantineType === "device" ? "active" : ""}" data-qtype="device">${this.t("qTypeDevices", { count: this.quarantineRows("device").length })}</button></div>` : "";
     const message = open === "quarantine" && this.releaseMessage ? `<p class="factnote" role="status">${this.esc(this.releaseMessage)}</p>` : "";
     return `<div class="stack">${this.planHeader()}${tiles}${typeSwitch}${open === "devices" ? this.recurringCard() : ""}${candidates}${message}</div>`;
@@ -1169,3 +1173,9 @@ class CleanupMixin {
     return `<div class="stack">${this.planHeader()}${nav}${body}</div>`;
   }
 }
+Object.assign(TEXT.de, {
+  viewCountOf: "{n} von {total}",
+});
+Object.assign(TEXT.en, {
+  viewCountOf: "{n} of {total}",
+});

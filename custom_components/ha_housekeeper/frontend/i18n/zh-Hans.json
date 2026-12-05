@@ -1,4 +1,5 @@
 {
+"viewCountOf": "{n} / {total}",
 "rwModeAction": "动作",
 "rwCallHint": "将调用的动作替换为另一个，例如换了新手机之后。确认预览之前不会有任何更改。",
 "rwCallOld": "旧动作",
@@ -7034,7 +7035,7 @@
 "cleanupTileProvidedHint": "正在运行的集成不再提供的条目。",
 "cuProvided": "{n} 个条目",
 "cuProvided1": "1 个条目",
-"providedHint": "集成正在运行，但不再提供这些条目。请移除，或通过 ⋮ 作为“有意为之”保留。缺失满一天后才能移除。",
+"providedHint": "集成在运行，但已不再提供这些条目。你可以删除它们（缺失满一天后），或通过 ⋮ 以“有意为之”保留。",
 "providedNote": "有 {n} 个不再提供的条目不在这里，而在“清理”下。",
 "providedNote1": "有 1 个不再提供的条目不在这里，而在“清理”下。",
 "providedNoteLink": "查看",

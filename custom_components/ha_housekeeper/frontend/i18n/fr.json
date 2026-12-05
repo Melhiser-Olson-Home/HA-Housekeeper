@@ -1,4 +1,5 @@
 {
+"viewCountOf": "{n} sur {total}",
 "rwModeAction": "Action",
 "rwCallHint": "Remplace une action appelée par une autre, par exemple après un nouveau téléphone. Rien ne change tant que tu n’as pas confirmé l’aperçu.",
 "rwCallOld": "Ancienne action",
@@ -7034,7 +7035,7 @@
 "cleanupTileProvidedHint": "Entrées que leur intégration en marche ne fournit plus.",
 "cuProvided": "{n} entrées",
 "cuProvided1": "1 entrée",
-"providedHint": "L’intégration fonctionne mais ne fournit plus ces entrées. Retire-les, ou garde-les comme « Voulu » via ⋮. Le retrait est possible quand elles manquent depuis un jour.",
+"providedHint": "L’intégration fonctionne mais ne fournit plus ces entrées. Tu peux les supprimer (après un jour d’absence) ou les garder comme « Voulu » via ⋮.",
 "providedNote": "{n} entrées qui ne sont plus fournies ne figurent pas ici, mais sous « Nettoyer ».",
 "providedNote1": "1 entrée qui n’est plus fournie ne figure pas ici, mais sous « Nettoyer ».",
 "providedNoteLink": "Afficher",

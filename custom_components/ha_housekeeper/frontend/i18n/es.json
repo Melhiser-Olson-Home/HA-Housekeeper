@@ -1,4 +1,5 @@
 {
+"viewCountOf": "{n} de {total}",
 "rwModeAction": "Acción",
 "rwCallHint": "Sustituye una acción llamada por otra, por ejemplo tras estrenar móvil. Nada cambia hasta que confirmes la vista previa.",
 "rwCallOld": "Acción antigua",
@@ -7034,7 +7035,7 @@
 "cleanupTileProvidedHint": "Entradas que su integración en marcha ya no entrega.",
 "cuProvided": "{n} entradas",
 "cuProvided1": "1 entrada",
-"providedHint": "La integración funciona, pero ya no entrega estas entradas. Quítalas o consérvalas como «Intencionado» desde ⋮. Se pueden quitar cuando llevan un día ausentes.",
+"providedHint": "La integración funciona, pero ya no proporciona estas entradas. Puedes eliminarlas (tras un día ausentes) o conservarlas como «Intencionado» mediante ⋮.",
 "providedNote": "{n} entradas que ya no se entregan no aparecen aquí, sino en «Limpiar».",
 "providedNote1": "1 entrada que ya no se entrega no aparece aquí, sino en «Limpiar».",
 "providedNoteLink": "Mostrar",
