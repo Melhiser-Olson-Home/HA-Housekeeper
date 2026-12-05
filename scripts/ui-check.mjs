@@ -27,7 +27,32 @@ const runChrome = async (file, args, options) => { try { return await run(file, 
 // environments (no connection to the page, no screenshot, no exit).
 // ``until`` ends the run early once it holds: a headless Chrome may write its screenshot and then
 // never exit, so the finished file counts as success.
-const run = (file, args, { timeout = 60000, maxBuffer = 1024 * 1024, encoding = "utf8", until } = {}) => new Promise((resolve, reject) => {
+// On macOS Chrome is started through `open`: with this script as its parent it can take 30 s and more for one shot
+// (seen with an ad-hoc signed Node and a virus scanner), through launchd about one. Its output then goes through files,
+// and a kill finds it by its own profile.
+const BUNDLE = process.platform === "darwin" ? /^(.*?\.app)\//.exec(chromePath())?.[1] : null;
+const run = (file, args, options = {}) => (BUNDLE && file === chromePath() ? runOpen(args, options) : runDirect(file, args, options));
+const runOpen = (args, { timeout = 60000, maxBuffer = 1024 * 1024, until } = {}) => new Promise((resolve, reject) => {
+  const profile = args.find(a => a.startsWith("--user-data-dir=")).slice("--user-data-dir=".length), io = `${profile}.io`;
+  fs.mkdirSync(io, { recursive: true });
+  const [outFile, errFile] = [path.join(io, "out"), path.join(io, "err")];
+  const child = spawn("open", ["-n", "-g", "-W", "--stdout", outFile, "--stderr", errFile, "-a", BUNDLE, "--args", ...args], { stdio: "ignore" });
+  const kill = () => { try { execFileSync("pkill", ["-9", "-f", profile], { stdio: "ignore" }); } catch { /* gone already */ } child.kill("SIGKILL"); };
+  const text = f => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
+  let done = false;
+  const finish = (fn, value) => { if (!done) { done = true; clearTimeout(timer); clearInterval(poll); fn(value); } };
+  const result = () => ({ stdout: text(outFile), stderr: text(errFile).slice(-4000) });
+  const poll = until ? setInterval(() => { if (until()) { kill(); finish(resolve, result()); } }, 250) : null;
+  const timer = setTimeout(() => { kill(); finish(reject, new Error(`timeout after ${timeout} ms: ${path.basename(BUNDLE)}`)); }, timeout);
+  child.on("error", err => finish(reject, err));
+  child.on("close", code => {
+    const r = result();
+    if (r.stdout.length > maxBuffer) finish(reject, new Error("output too large"));
+    else if (code === 0) finish(resolve, r);
+    else finish(reject, new Error(`open exited with ${code}: ${r.stderr.slice(-300)}`));
+  });
+});
+const runDirect = (file, args, { timeout = 60000, maxBuffer = 1024 * 1024, encoding = "utf8", until } = {}) => new Promise((resolve, reject) => {
   const child = spawn(file, args, { stdio: ["ignore", "pipe", "pipe"], detached: true }); // own process group, so a kill takes the helpers along
   const kill = () => { try { process.kill(-child.pid, "SIGKILL"); } catch { child.kill("SIGKILL"); } };
   let stdout = "", stderr = "", done = false;
