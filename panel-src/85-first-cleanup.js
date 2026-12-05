@@ -107,7 +107,12 @@ class FirstCleanupMixin {
   // The findings the stages hold, and the follow-ups that hang on an outage and are in none of them.
   fcStaged() { const all = new Set(Object.values(this.fc?.stages || {}).flat()); return (this.data?.findings || []).filter(f => !f.ignored && all.has(f.key)); }
 
-  fcFollowing() { return (this.data?.findings || []).filter(f => !f.ignored).length - this.fcStaged().length; }
+  fcFollowing() { return this.fcUnstaged().filter(f => !f.watching || this.isFollowerEntry(f)).length; }
+
+  // What is still watched is in no stage and in no number of the tour; the welcome says so.
+  fcWatched() { return this.fcUnstaged().filter(f => f.watching && !this.isFollowerEntry(f)).length; }
+
+  fcUnstaged() { const staged = new Set(this.fcStaged()); return (this.data?.findings || []).filter(f => !f.ignored && !staged.has(f)); }
 
   // Stage 2 holds the suggestions of the card and the devices that are off for good (one card each, after the suggestions).
   stageCount(n) { return n === 2 ? (this.oftenSuggestions?.() || []).length + this.stageOpen(2).length : this.stageOpen(n).length; }
@@ -307,7 +312,8 @@ class FirstCleanupMixin {
     const shortHint = `${holds(cards, important)}${cards < important ? ` ${this.t("fcTogether")}` : ""}`;
     const allHint = [holds(all, important + calm + following), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", this.t("fcPauseAny")].filter(Boolean).join(" ");
     const num = (value, label, hint, cls) => `<div class="fcnumbox ${cls}"><strong>${n(value)}</strong><b>${label}</b><small>${hint}</small></div>`;
-    const rest = following ? this.tCount("fcWelFollow", following) : "";
+    const watched = this.fcWatched();
+    const rest = [following ? this.tCount("fcWelFollow", following) : "", watched ? this.tCount("fcWelWatched", watched) : ""].filter(Boolean).join(" ");
     const short = important ? this.fcBigButton("data-fc-begin-short", "mdi:star-outline", this.t("fcOnlyImportant"), shortHint, true) : "";
     const off = this.fcReadOnly() ? `${this.notice("warn", this.t("fcOffWelcome", { mode: this.modeName() }))}<p><button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : "";
     return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><h2>${this.tCount("fcWelTitle", important + calm + following)}</h2><div class="fcnums">${num(important, this.t("fcWelImportant"), this.t("fcWelImportantHint"), important ? "hot" : "")}${num(calm, this.t("fcWelCalm"), this.t("fcWelCalmHint"), "")}</div>${rest ? `<p class="fcfacts">${rest}</p>` : ""}<p class="fcask">${this.t("fcWelAsk")}</p><div class="fcgos">${short}${this.fcBigButton("data-fc-begin", "mdi:format-list-numbered", this.t("fcAll"), allHint, !important)}</div>${off}<details class="fcfollows"><summary><span>${this.t("fcShowStages")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><p>${this.t("fcIntro")}</p><ol class="fcstagegrid">${stages}</ol></details></div></section>`;
@@ -1107,6 +1113,7 @@ class FirstCleanupMixin {
 Object.assign(TEXT.de, {
   fcEdit: "Frist oder Grund ändern", fcEditHead: "Frist oder Grund ändern: {what}", fcMarkMore: "Mehr Einstellungen …", fcMarkQuickNote: "Wird in einem Jahr neu geprüft. Solange wird das Objekt auch beim Aufräumen nicht entfernt. Jederzeit zurücknehmbar.",
   fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelImportant: "solltest du ansehen", fcWelImportantHint: "Ausfälle und Fehler, an denen etwas hängt.", fcWelCalm: "eilen nicht", fcWelCalmHint: "Reste und Befunde, für die Housekeeper keine Verwendung findet, auch in abgeschalteten Automationen.", fcWelFollow: "{n} Folgebefunde hängen an einer Ursache und werden mit ihr entschieden.", fcWelFollow1: "1 Folgebefund hängt an einer Ursache und wird mit ihr entschieden.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcShowStages: "Die Etappen ansehen", fcShortStep: "Schritt {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortQueued: "{n} vorgemerkt, noch nicht ausgeführt.", fcShortQueued1: "1 vorgemerkt, noch nicht ausgeführt.", fcAsk: "Was soll passieren?", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
+  fcWelWatched: "{n} Befunde werden noch beobachtet und sind nicht dabei.", fcWelWatched1: "1 Befund wird noch beobachtet und ist nicht dabei.",
   fcAllActivity: "Gesamte Aktivität", fcBandText: "Du bist mitten im Aufräumen, bei Etappe {n}.", fcBandBack: "Zurück zum Aufräumen", fcUndo: "Rückgängig", fcHistory: "Verlauf", fcHistoryHint: "Alles, was du beim Aufräumen entschieden hast, das Neueste zuerst.",
   fcHistoryNone: "Noch nichts entschieden.", fcHistoryCut: "Die {n} ältesten Einträge sind nicht mehr im Verlauf und lassen sich hier nicht mehr rückgängig machen. Die Entscheidungen selbst gelten weiter (Aktivität).", fcHistoryBack: "Zurück zum Aufräumen", fcLogMark: "Objekt-Notiz gesetzt", fcLogSkip: "Übersprungen", fcLogLaterAll: "{n} ruhige Befunde auf „Später“", fcLogSeveral: "{n} Vorschläge",
   
@@ -1137,16 +1144,17 @@ Object.assign(TEXT.de, {
  
   fcStageFilter: "Etappe {n}: {name}", fcStage: "Etappe {n}",
   fcStage1: "Jetzt ansehen", fcStage1Hint: "Etwas, das du brauchst, funktioniert nicht. Sicherheit zuerst.",
-  fcStage2: "Ist das bei dir normal?", fcStage2Hint: "Was oft ausfällt oder schon lange aus ist: eine Antwort pro Objekt erledigt es mit allen Folgen.",
+  fcStage2: "Ist das bei dir normal?", fcStage2Hint: "Was oft ausfällt, schon lange aus ist oder was man ausschaltet: eine Antwort pro Objekt erledigt es mit allen Folgen.",
   fcStage3: "Bei Gelegenheit", fcStage3Hint: "Kaputt, aber im Alltag merkst du wenig davon.",
   fcStage4: "Überflüssiges", fcStage4Hint: "Die Aufräum-Runde: sicher Entfernbares gesammelt, der Rest einzeln.",
-  fcStage5: "Kann warten", fcStage5Hint: "Housekeeper findet keine Verwendung: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
+  fcStage5: "Der Rest", fcStage5Hint: "Housekeeper findet keine Verwendung: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
   fcRestObjects: "Objekte", fcRestObjects1: "1 Objekt", fcRestObjectsN: "{n} Objekte",
   fcLaterTitle: "Rest auf „Später“ legen?", fcLaterYes: "Auf „Später“ legen", fcLaterConfirm: "{n} Befunde für {days} Tage auf „Später“ legen? Sie kommen danach als fällig zurück; nichts an Home Assistant ändert sich.", fcLaterReason: "Beim Aufräumen gesammelt zurückgestellt",
 });
 Object.assign(TEXT.en, {
   fcEdit: "Change time or reason", fcEditHead: "Change time or reason: {what}", fcMarkMore: "More settings …", fcMarkQuickNote: "Looked at again in a year. Until then the cleanup does not remove the object either. Can be taken back at any time.",
   fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelImportant: "worth a look", fcWelImportantHint: "Outages and faults that something depends on.", fcWelCalm: "can wait", fcWelCalmHint: "Leftovers and findings Housekeeper finds no use for, also in switched-off automations.", fcWelFollow: "{n} follow-ups hang on a cause and are decided with it.", fcWelFollow1: "1 follow-up hangs on a cause and is decided with it.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcShowStages: "Show the stages", fcShortStep: "Step {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortQueued: "{n} in the plan, not run yet.", fcShortQueued1: "1 in the plan, not run yet.", fcAsk: "What should happen?", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
+  fcWelWatched: "{n} findings are still being watched and are not part of this.", fcWelWatched1: "1 finding is still being watched and is not part of this.",
   fcAllActivity: "All activity", fcBandText: "You are in the middle of the cleanup, at stage {n}.", fcBandBack: "Back to the cleanup", fcUndo: "Undo", fcHistory: "History", fcHistoryHint: "All you decided in the cleanup, the newest first.",
   fcHistoryNone: "Nothing decided yet.", fcHistoryCut: "The {n} oldest entries are no longer in the history and cannot be undone here. The decisions themselves still hold (Activity).", fcHistoryBack: "Back to the cleanup", fcLogMark: "Object note set", fcLogSkip: "Skipped", fcLogLaterAll: "{n} quiet findings on “Later”", fcLogSeveral: "{n} suggestions",
   
@@ -1177,10 +1185,10 @@ Object.assign(TEXT.en, {
  
   fcStageFilter: "Stage {n}: {name}", fcStage: "Stage {n}",
   fcStage1: "Look now", fcStage1Hint: "Something you need does not work. Safety first.",
-  fcStage2: "Is this normal for you?", fcStage2Hint: "What often goes down or has been off for long: one answer per object settles it with all its follow-ups.",
+  fcStage2: "Is this normal for you?", fcStage2Hint: "What often goes down, has been off for long or is something people switch off: one answer per object settles it with all its follow-ups.",
   fcStage3: "When you get to it", fcStage3Hint: "Broken, but you notice little of it day to day.",
   fcStage4: "Unneeded", fcStage4Hint: "The cleanup round: what is safe to remove together, the rest one by one.",
-  fcStage5: "Can wait", fcStage5Hint: "Housekeeper finds no use for these: put off together to “Later”; they come back through “Due”.",
+  fcStage5: "The rest", fcStage5Hint: "Housekeeper finds no use for these: put off together to “Later”; they come back through “Due”.",
   fcRestObjects: "Objects", fcRestObjects1: "1 object", fcRestObjectsN: "{n} objects",
   fcLaterTitle: "Put the rest off to “Later”?", fcLaterYes: "Put off", fcLaterConfirm: "Put {n} findings off for {days} days? They come back as due afterwards; nothing in Home Assistant changes.", fcLaterReason: "Put off together in the cleanup",
 });

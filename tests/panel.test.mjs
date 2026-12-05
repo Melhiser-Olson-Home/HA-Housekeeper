@@ -9828,3 +9828,14 @@ test("a level tab shows only what is under it, and a watched outage is no empty 
   }
 });
 
+test("a watched finding is no follow-up in the cleanup, and a device that must stay is not offered for switching off", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, causes: [], edges: [], findings: [{ key: "w", watching: true, ignored: false }],
+    objects: [{ object_type: "device", object_id: "d", status: "unavailable" }, { object_type: "entity", object_id: "sensor.a", device_id: "d", status: "unavailable" }] };
+  el.fc = { stages: {} };
+  assert.deepEqual([el.fcFollowing(), el.fcWatched()], [0, 1]);
+  assert.equal(el.fcGoneLocked(el.data.objects[0]), false);
+  el.data.objects[1].marked_keep = true;
+  assert.equal(el.fcGoneLocked(el.data.objects[0]), true);
+});
+

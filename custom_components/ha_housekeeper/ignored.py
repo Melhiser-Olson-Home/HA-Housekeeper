@@ -22,6 +22,8 @@ from .const import IGNORED_STORAGE_KEY, STORAGE_VERSION
 from .impact import RANK
 
 SAVE_DELAY = 10
+# How findings are rated. A "later" stored under another rating has nothing to compare with.
+BASIS = "urgency"
 KEEP_REVIEW_DAYS = 90  # "meant to be so" without a time is looked at again after this long
 KINDS = ("ignore", "keep", "snooze")
 REASON_LIMIT = 200  # characters
@@ -92,6 +94,11 @@ class IgnoreStore:
             notice = data.get("notice")
             if isinstance(notice, dict) and isinstance(notice.get("count"), int):
                 self._notice = {"count": notice["count"], "days": KEEP_REVIEW_DAYS}
+        if isinstance(data, dict) and data.get("basis") != BASIS:
+            # Taken from the next scan on, so that an update alone brings nothing back as "worse".
+            for entry in self._items.values():
+                entry["impact_at"] = entry["followers_at"] = None
+            self._save()
         if not self._migrated:
             self._migrate(datetime.now(UTC))
 
@@ -251,4 +258,9 @@ class IgnoreStore:
         self._store.async_delay_save(self._data, SAVE_DELAY)
 
     def _data(self) -> dict[str, Any]:
-        return {"items": self._items, "migrated": self._migrated, "notice": self._notice}
+        return {
+            "items": self._items,
+            "migrated": self._migrated,
+            "notice": self._notice,
+            "basis": BASIS,
+        }

@@ -129,7 +129,9 @@ class ObjectGroupsMixin {
     const rank = Math.max(IMPACT_RANK[n.cause?.impact] ?? 0, ...list.map(f => IMPACT_RANK[f.impact] ?? 0));
     const impact = Object.keys(IMPACT_RANK).find(k => IMPACT_RANK[k] === rank) || "none";
     // The level of the head: the most urgent of the cause and of the findings below it.
-    const level = [...(n.cause ? [this.levelOf(n.cause)] : []), ...list.map(f => this.levelOf(f))].filter(Boolean).reduce((m, l) => ((URGENCY_RANK[l] ?? 0) > (URGENCY_RANK[m] ?? -1) ? l : m), "");
+    // Under a level tab only what is under it is listed, so the head names that level.
+    const tab = this.view === "findingsNav" && !this.findingStatus && list.length ? this.findingLevel : "";
+    const level = tab || [...(n.cause ? [this.levelOf(n.cause)] : []), ...list.map(f => this.levelOf(f))].filter(Boolean).reduce((m, l) => ((URGENCY_RANK[l] ?? 0) > (URGENCY_RANK[m] ?? -1) ? l : m), "");
     const conf = one ? [one.confidence, one.confidence] : [Math.min(...list.map(f => f.confidence ?? 0)), Math.max(...list.map(f => f.confidence ?? 0))];
     const times = (one ? [one.first_detected_at] : list.map(f => f.first_detected_at)).filter(Boolean).sort();
     const topics = new Set([...list, ...(own ? [own] : [])].map(f => this.findingTopic(f)));

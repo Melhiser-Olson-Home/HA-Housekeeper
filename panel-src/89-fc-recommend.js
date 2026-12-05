@@ -112,7 +112,8 @@ Object.assign(TEXT.en, {
   fcRecLaterShortNv: "No value for only {span}. The finding comes back early only if more hangs on it, not just because it goes on.",
 });
 
-const FC_CHAIN = 3;  // follow-ups from which an outage is a large chain, as stage 1 counts it
+const FC_CHAIN = 3;
+const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an outage is a large chain, as stage 1 counts it
 
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
@@ -370,9 +371,11 @@ class FcRecommendMixin {
     if (ran) this.fcPlanSettle(id, ran);
   }
 
-  async fcPlanSettle(id, ran) {
+  async fcPlanSettle(id, ran, tries = 0) {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: id });
+      // Still running: what it carried out is only known afterwards.
+      if (tries < FC_SETTLE_TRIES && (["backup", "running"].includes(plan?.status) || (plan?.status === "executed" && !plan.verification))) { setTimeout(() => this.fcPlanSettle(id, ran, tries + 1), FC_SETTLE_WAIT); return; }
       const done = this.fcQueueRan(ran, plan?.actions || []);
       if (done.length) { this.fcQueueDone(done); this.render(); }
     } catch (_) { /* the plan is gone: nothing ran, the marks stay */ }

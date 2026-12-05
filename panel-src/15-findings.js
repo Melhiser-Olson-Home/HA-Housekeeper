@@ -58,7 +58,8 @@ class FindingsMixin {
       if (!known.has(key) || !order.includes(level)) return;
       if (!worst.has(key) || order.indexOf(level) > order.indexOf(worst.get(key))) worst.set(key, level);
     };
-    for (const c of this.causeList().filter(c => !c.parent_id)) note(`${c.object_type}:${c.object_id}`, this.levelOf(c));
+    // A watched cause weighs nothing itself, as in the trend below the ring; its rated follow-ups count on their own.
+    for (const c of this.causeList().filter(c => !c.parent_id)) note(`${c.object_type}:${c.object_id}`, c.watching ? "watch" : this.levelOf(c));
     for (const f of this.data.findings.filter(f => !f.ignored)) note(this.findingKey(f), this.levelOf(f));
     const levels = [...worst.values()];
     const lines = [...order].reverse().map(level => {

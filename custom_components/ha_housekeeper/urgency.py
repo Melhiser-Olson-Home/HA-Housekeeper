@@ -91,6 +91,9 @@ def _own_reach(finding: dict[str, Any]) -> str:
     if finding["rule_id"] in IDLE_RULES:
         return "none"
     facts = {fact["fact"] for fact in finding.get("impact_facts") or []}
+    # Home Assistant exposes media players to Assist unasked: for a device people switch off that says nothing.
+    if finding.get("switch_off"):
+        facts.discard("voice")
     if facts & SAFETY_FACTS:
         return "safety"
     if facts & ACTIVE_FACTS:
@@ -202,12 +205,12 @@ def apply_urgency(
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     _, active_hours, other_hours, long_hours = levels
     for finding in findings:
-        for key in ("reach_lifted", "watch_until", "long_off", "switch_off"):
+        for key in ("reach_lifted", "watch_until", "long_off", "switch_off", "urgency_from"):
             finding.pop(key, None)
-        finding["reach"] = _own_reach(finding)
-        finding["guess"] = _guess(finding)
         if _switch_off(finding, by_key):
             finding["switch_off"] = True
+        finding["reach"] = _own_reach(finding)
+        finding["guess"] = _guess(finding)
     _lift_reach(findings, by_key)
     for finding in findings:
         finding["urgency"] = _urgency(finding)

@@ -75,7 +75,15 @@ class FcQueueMixin {
   // removing it is for later, after the wait under Cleanup. In the mode "Observe" only the way to Home Assistant is left.
   // Whether Housekeeper can switch the device off: not in the mode "Observe", and only while nothing uses it (the
   // server refuses to disable what an automation or a dashboard uses).
-  fcGoneOffer(obj) { return Boolean(obj?.object_type === "device" && obj.status !== "disabled" && !this.fcReadOnly() && !this.fcUsers(this.objectKey(obj)).length); }
+  fcGoneOffer(obj) { return Boolean(obj?.object_type === "device" && obj.status !== "disabled" && !this.fcReadOnly() && !this.fcUsers(this.objectKey(obj)).length && !this.fcGoneLocked(obj)); }
+
+  // The other things that stop a switch-off: "do not delete", an entity that works, a child device or devices below.
+  fcGoneLocked(obj) {
+    const kept = o => o.marked_keep || o.mark?.kind === "keep", id = obj.object_id, all = this.data?.objects || [];
+    const members = all.filter(o => o.object_type === "entity" && o.device_id === id);
+    return Boolean(kept(obj) || obj.device_kind === "child" || members.some(o => kept(o) || (o.status && !["orphaned", "unavailable", "unknown", "disabled"].includes(o.status)))
+      || all.some(o => o.object_type === "device" && (o.via_device_id === id || o.parent_device_id === id)));
+  }
 
   fcGoneTile(key, obj) {
     const t = (k, p) => this.t(k, p), id = `gone:${key}`, open = this.fcSelfOpen === id ? " open" : "";
@@ -143,7 +151,10 @@ class FcQueueMixin {
 
   // All cards of the stage are through and some plans are marked: the one card left lists them.
   fcQueueCard(n, prevBtn) {
-    const q = this.fcQueued(n), t = (k, p) => this.t(k, p), taken = new Set(q.flatMap(e => e.keys)), rest = this.stageOpen(n).filter(f => !taken.has(f.key)).length;
+    const q = this.fcQueued(n), t = (k, p) => this.t(k, p), taken = new Set(q.flatMap(e => e.keys));
+    // In stage 2 the skipped suggestions wait too, not only skipped findings.
+    const skipped = n === 2 ? (this.oftenSuggestions?.() || []).filter(x => this.fcSkipped(2).has(x.key)).length : 0;
+    const rest = this.stageOpen(n).filter(f => !taken.has(f.key)).length + skipped;
     const rows = q.map(e => `<li><span class="fcqname"><strong>${this.esc(e.name)}</strong><small>${this.esc(e.label)}</small></span><button type="button" class="btn quiet" data-fc-undo="${this.esc(e.id)}">${t("fcQueueDrop")}</button></li>`).join("");
     const again = rest ? this.fcAgainBtn() : "";
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";

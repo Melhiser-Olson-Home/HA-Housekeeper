@@ -146,6 +146,12 @@ def _consumers(entity_ids: list[str], users: dict[str, set[str]]) -> dict[str, i
     return {kind: n for kind, n in counts.items() if n}
 
 
+def _rate(finding: dict[str, Any], urgency: str) -> None:
+    """Give a finding the urgency its chain asks for; its own is kept for the next count."""
+    finding.setdefault("urgency_from", finding["urgency"])
+    finding["urgency"] = urgency
+
+
 def _top(levels: list[str]) -> str:
     return max(levels, default="none", key=RANK.__getitem__)
 
@@ -193,6 +199,8 @@ def apply_causes(
     Call it after the marks and the impact are applied: it counts only findings that are shown.
     """
     for finding in findings:
+        if "urgency_from" in finding:  # raised or capped by the causes of before
+            finding["urgency"] = finding.pop("urgency_from")
         finding.pop("cause_id", None)
         finding["topic"] = topic_of(finding["rule_id"])
     entity = {o["object_id"]: o for o in objects if o["object_type"] == "entity"}
@@ -309,6 +317,15 @@ def apply_causes(
             continue
         finding["cause_id"] = owner["id"]
         finding["topic"] = DOWN
+        # A device people switch off calls for no one "now", nor does what is dead because it is off.
+        head = next((f for f in shown if f["key"] == owner.get("finding_key")), None)
+        if (
+            head is not None
+            and head.get("switch_off")
+            and finding.get("reach") != "safety"
+            and finding.get("urgency") == "now"
+        ):
+            _rate(finding, "soon")
         owner["follower_count"] += 1
         owner["total_followers"] += 1
         if len(owner["follower_keys"]) < KEY_LIMIT:
@@ -331,4 +348,13 @@ def apply_causes(
     for cause in causes.values():
         if cause["parent_id"] is None:
             settle(cause)
+    # The finding of a cause stands for its chain in the list, the numbers and the cleanup: it is as urgent as the
+    # most urgent in it.
+    by_key = {f["key"]: f for f in shown}
+    for cause in causes.values():
+        head = by_key.get(cause.get("finding_key") or "")
+        if head is None or cause["watching"] or "urgency" not in head:
+            continue
+        if URGENCY_RANK[cause["urgency"]] > URGENCY_RANK[head["urgency"]]:
+            _rate(head, cause["urgency"])
     return sorted(causes.values(), key=lambda c: (-c["total_followers"], c["id"]))
