@@ -7811,5 +7811,16 @@
 "other": "{n} objektov je označených."
 },
 "fcRoundEndIs1": "{n} objekt je označený.",
-"fcRoundEndMay": "Zatiaľ sa nič nezmenilo. Niečo sa spustí až po náhľade, zálohe a tvojom potvrdení."
+"fcRoundEndMay": "Zatiaľ sa nič nezmenilo. Niečo sa spustí až po náhľade, zálohe a tvojom potvrdení.",
+"fcBandStep": "Si uprostred upratovania, na kroku {n}.",
+"fcNextStep": "Ďalej na krok {n}",
+"fcSkipStep": "Preskočiť krok",
+"fcStepClear": "Krok hotový",
+"fcSkipStepTitle": "Opustiť krok?",
+"fcSkipStepAsk": "V tomto kroku je stále otvorených: {n}. Pokračovať aj tak?",
+"fcStepCardsDone": "Všetky karty tohto kroku sú prezreté.",
+"fcStepLeftNow": "Otvorené v tomto kroku: {n}",
+"fcStepQueueNote": "Pripravené sa spustí až na konci kroku, s náhľadom a zálohou.",
+"fcRecFixNoWait": "Mimo prevádzky {span}. V tomto prípade Housekeeper nečaká.",
+"fcRecFixNoWaitNv": "Bez hodnoty {span}. V tomto prípade Housekeeper nečaká."
 }

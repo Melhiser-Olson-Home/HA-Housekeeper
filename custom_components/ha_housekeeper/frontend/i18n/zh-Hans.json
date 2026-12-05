@@ -7151,5 +7151,16 @@
 "fcSumSuggest1": "{n} 条建议",
 "fcRoundEndIs": "已标记 {n} 个对象。",
 "fcRoundEndIs1": "已标记 {n} 个对象。",
-"fcRoundEndMay": "目前尚未做任何更改。只有在预览、备份并经你确认后才会执行。"
+"fcRoundEndMay": "目前尚未做任何更改。只有在预览、备份并经你确认后才会执行。",
+"fcBandStep": "你正在清理中，位于第 {n} 步。",
+"fcNextStep": "前往第 {n} 步",
+"fcSkipStep": "跳过此步",
+"fcStepClear": "此步完成",
+"fcSkipStepTitle": "离开此步？",
+"fcSkipStepAsk": "此步仍有 {n} 个待处理。仍要继续吗？",
+"fcStepCardsDone": "此步的所有卡片都已查看。",
+"fcStepLeftNow": "此步有 {n} 个待处理",
+"fcStepQueueNote": "准备好的操作在此步结束时执行，带预览和备份。",
+"fcRecFixNoWait": "已故障 {span}。这种情况 Housekeeper 不会等待。",
+"fcRecFixNoWaitNv": "已 {span} 无数值。这种情况 Housekeeper 不会等待。"
 }

@@ -7151,5 +7151,16 @@
 "fcSumSuggest1": "{n} sugestão",
 "fcRoundEndIs": "{n} objetos estão marcados.",
 "fcRoundEndIs1": "{n} objeto está marcado.",
-"fcRoundEndMay": "Ainda nada foi alterado. Só depois da pré-visualização, da cópia de segurança e da tua confirmação é que algo é executado."
+"fcRoundEndMay": "Ainda nada foi alterado. Só depois da pré-visualização, da cópia de segurança e da tua confirmação é que algo é executado.",
+"fcBandStep": "Estás a meio da limpeza, no passo {n}.",
+"fcNextStep": "Para o passo {n}",
+"fcSkipStep": "Saltar passo",
+"fcStepClear": "Passo concluído",
+"fcSkipStepTitle": "Sair do passo?",
+"fcSkipStepAsk": "{n} ainda estão em aberto neste passo. Continuar mesmo assim?",
+"fcStepCardsDone": "Todos os cartões deste passo foram vistos.",
+"fcStepLeftNow": "{n} em aberto neste passo",
+"fcStepQueueNote": "O que é preparado só corre no fim do passo, com pré-visualização e cópia de segurança.",
+"fcRecFixNoWait": "Em falha há {span}. Neste caso o Housekeeper não espera.",
+"fcRecFixNoWaitNv": "Sem valor há {span}. Neste caso o Housekeeper não espera."
 }

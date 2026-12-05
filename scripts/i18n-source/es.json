@@ -7163,7 +7163,18 @@
 "confirmedSummaryTarget": "180e2c9d",
 "confirmedSummaryTargetOne": "6dc75fc3",
 "check_calls_replaced": "463facf2",
-"source_call_elsewhere": "27e1aa22"
+"source_call_elsewhere": "27e1aa22",
+"fcBandStep": "6587e8bf",
+"fcNextStep": "2505233f",
+"fcSkipStep": "7d44d397",
+"fcStepClear": "a3c1352a",
+"fcSkipStepTitle": "6d6e6fd6",
+"fcSkipStepAsk": "dda1967b",
+"fcStepCardsDone": "6edcdcf2",
+"fcStepLeftNow": "a2fbc2e6",
+"fcStepQueueNote": "cecbf1c8",
+"fcRecFixNoWait": "f4a62e14",
+"fcRecFixNoWaitNv": "ef39b2c8"
 },
 "setup": {
 "title": "644c2647",

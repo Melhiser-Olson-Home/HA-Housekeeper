@@ -5579,6 +5579,18 @@ test("the card recommends the object note for a quiet outage, as the page Fix do
   assert.equal(el.fcRecCard(f, "device:d1").act, "mark");
 });
 
+test("the short way counts steps up to its buttons, and an outage nobody waits for says no wait", () => {
+  const { el } = panel("en");
+  const f = { key: "a", rule_id: "config_entry.not_loaded", object_id: "e1", classification: "problem", urgency: "soon", reach: "none", watching: false, first_detected_at: new Date(Date.now() - 60000).toISOString() };
+  el.data = { ...DATA, objects: [...DATA.objects, { object_type: "config_entry", object_id: "e1", name: "Hub" }], findings: [f], causes: [] };
+  el.fcFixable = () => true;
+  assert.match(el.fcRecByFacts(f, "config_entry:e1").body, /does not wait in this case/);
+  el.fc = { state: { started_at: "x", short: true, stage: 1, done: [] }, open: 1, stages: { 1: [], 3: [] } };
+  el.fcWiz = { step: 1, look: false, on: true };
+  const html = el.wizardView();
+  assert.ok(html.includes("On to step 2") && !html.includes("stage 3"), "the short way never names a stage it does not count");
+});
+
 test("trimming the old history waits behind a quiet button while entities are only picked to be excluded", () => {
   const { el } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, recorder_available: true } };

@@ -72,6 +72,14 @@ Object.assign(TEXT.en, {
   fcRoundEndIs: "{n} objects are marked.", fcRoundEndIs1: "{n} object is marked.", fcRoundEndMay: "Nothing is changed yet. Only after preview, backup and your confirmation does anything run.",
 });
 
+Object.assign(TEXT.de, {
+  fcBandStep: "Du bist mitten im Aufräumen, bei Schritt {n}.", fcNextStep: "Weiter zu Schritt {n}", fcSkipStep: "Schritt überspringen", fcStepClear: "Schritt erledigt", fcSkipStepTitle: "Schritt verlassen?", fcSkipStepAsk: "In diesem Schritt sind noch {n} offen. Trotzdem weiter?", fcStepCardsDone: "Alle Karten dieses Schritts sind durchgesehen.", fcStepLeftNow: "{n} offen in diesem Schritt", fcStepQueueNote: "Vorgemerktes läuft erst am Ende des Schritts, mit Vorschau und Backup.", fcRecFixNoWait: "Seit {span} aus. Hier wartet Housekeeper nicht ab.", fcRecFixNoWaitNv: "Seit {span} ohne Wert. Hier wartet Housekeeper nicht ab.",
+});
+
+Object.assign(TEXT.en, {
+  fcBandStep: "You are in the middle of the cleanup, at step {n}.", fcNextStep: "On to step {n}", fcSkipStep: "Skip step", fcStepClear: "Step done", fcSkipStepTitle: "Leave the step?", fcSkipStepAsk: "{n} are still open in this step. Go on anyway?", fcStepCardsDone: "All cards of this step have been looked at.", fcStepLeftNow: "{n} open in this step", fcStepQueueNote: "What is marked runs only at the end of the step, with a preview and a backup.", fcRecFixNoWait: "Down for {span}. Housekeeper does not wait in this case.", fcRecFixNoWaitNv: "No value for {span}. Housekeeper does not wait in this case.",
+});
+
 class FirstCleanupMixin {
   ensureFirstCleanup() {
     if (this._fcFor === this.data || !this._hass?.callWS) return;
@@ -154,7 +162,7 @@ class FirstCleanupMixin {
     const w = this.fcWiz, state = this.fc?.state;
     if (!w || !state?.started_at || state.finished_at || !(w.step >= 1 && w.step <= 5)) return "";
     if (this.fcWizOn() && !this.selected) return "";
-    return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t("fcBandText", { n: this.fcShort() ? this.fcSteps().indexOf(w.step) + 1 || w.step : w.step })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
+    return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t(this.fcWord("fcBandText", "fcBandStep"), { n: this.fcNumber(w.step) })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
   }
 
   fcResume() {
@@ -211,6 +219,11 @@ class FirstCleanupMixin {
 
   fcAfter(n) { return this.fcSteps().find(i => i > n) || 6; }
 
+  // The short way counts its two steps, the full one its stages: each wording in both.
+  fcWord(stage, step) { return this.fcShort() ? step : stage; }
+
+  fcNumber(n) { return this.fcShort() ? this.fcSteps().indexOf(n) + 1 || n : n; }
+
   fcBefore(n) { return [...this.fcSteps()].reverse().find(i => i < n) || 0; }
 
   // Findings of some stages that are still open.
@@ -245,8 +258,8 @@ class FirstCleanupMixin {
       const next = this.fcAfter(n);
       if (next === 6) this.fcWizGo(6, false); else this.fcWizGo(next);
     };
-    if (queued) this.confirmAsk(this.t("fcQueueAsk", { n: this.formatNumber(queued) }), run, { title: this.t("fcSkipTitle"), yes: this.t("fcSkipYes"), danger: false });
-    else if (left) this.confirmAsk(this.t("fcSkipAsk", { n: this.formatNumber(left) }), run, { title: this.t("fcSkipTitle"), yes: this.t("fcSkipYes"), danger: false });
+    if (queued) this.confirmAsk(this.t("fcQueueAsk", { n: this.formatNumber(queued) }), run, { title: this.t(this.fcWord("fcSkipTitle", "fcSkipStepTitle")), yes: this.t("fcSkipYes"), danger: false });
+    else if (left) this.confirmAsk(this.t(this.fcWord("fcSkipAsk", "fcSkipStepAsk"), { n: this.formatNumber(left) }), run, { title: this.t(this.fcWord("fcSkipTitle", "fcSkipStepTitle")), yes: this.t("fcSkipYes"), danger: false });
     else run();
   }
 
@@ -290,7 +303,7 @@ class FirstCleanupMixin {
     const done = this.fc?.state?.done || [];
     const items = this.fcSteps().map(i => {
       const isDone = done.includes(i) && !this.stageCount(i), back = i < n && n <= 5;
-      return { label: this.t(`fcStage${i}`), state: isDone ? "done" : i === n ? "cur" : "todo", note: isDone ? this.t("fcStageClear") : "", attrs: back ? `data-fc-goto="${i}"` : undefined };
+      return { label: this.t(`fcStage${i}`), state: isDone ? "done" : i === n ? "cur" : "todo", note: isDone ? this.t(this.fcWord("fcStageClear", "fcStepClear")) : "", attrs: back ? `data-fc-goto="${i}"` : undefined };
     });
     return this.stepper(items, this.t("fcStepsLabel"));
   }
@@ -624,7 +637,7 @@ class FirstCleanupMixin {
     if (!queue.length && this.fcQueued(n).length) return this.fcQueueCard(n, prevBtn);
     if (!queue.length) {
       const rest = this.stageCount(n);
-      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(rest ? "fcCardsLeft" : "fcCardsDone", { n: this.formatNumber(rest) })}</div><div class="pad">${this.fcFoot(prevBtn, rest ? this.fcAgainBtn() : "")}</div></section>`;
+      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(rest ? "fcCardsLeft" : this.fcWord("fcCardsDone", "fcStepCardsDone"), { n: this.formatNumber(rest) })}</div><div class="pad">${this.fcFoot(prevBtn, rest ? this.fcAgainBtn() : "")}</div></section>`;
     }
     const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
     // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
@@ -1011,7 +1024,7 @@ class FirstCleanupMixin {
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
     if (n === 6) return `<div class="stack fcstack">${error}${top}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
     const count = this.stageCount(n);
-    const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n, count) : this.t("fcStageClear")}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
+    const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n, count) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     const look = this.fcWiz.look;
     let body;
     if (n === 4 && look) body = this.findingsView();
@@ -1028,12 +1041,12 @@ class FirstCleanupMixin {
     const framed = body.includes('class="fcposline"');
     const next = inCards ? ""
       : count && !seen || queued
-        ? `<button type="button" class="btn" data-fc-next>${this.t(count && !seen ? "fcSkip" : "fcNextStage", { n: this.fcAfter(n) })}</button>`
-        : `<button type="button" class="btn primary" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : "fcNextStage", { n: this.fcAfter(n) })}</button>`;
-    const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t("fcSkip")}</button>` : "";
+        ? `<button type="button" class="btn" data-fc-next>${this.t(count && !seen ? this.fcWord("fcSkip", "fcSkipStep") : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`
+        : `<button type="button" class="btn primary" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`;
+    const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
     const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-exit><ha-icon icon="mdi:pause-circle-outline"></ha-icon>${this.t("fcExit")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
-    const foot = `<div class="panel fcfoot"><button type="button" class="btn" data-fc-goto="${this.fcBefore(n)}" ${this.fcBefore(n) ? "" : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button><span class="fcprogress">${framed ? "" : count ? this.t("fcLeftNow", { n: this.formatNumber(count) }) : this.t("fcStageClear")}</span>${lookOff}${next}${menu}</div>`;
+    const foot = `<div class="panel fcfoot"><button type="button" class="btn" data-fc-goto="${this.fcBefore(n)}" ${this.fcBefore(n) ? "" : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button><span class="fcprogress">${framed ? "" : count ? this.t(this.fcWord("fcLeftNow", "fcStepLeftNow"), { n: this.formatNumber(count) }) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span>${lookOff}${next}${menu}</div>`;
     return `<div class="stack${look ? "" : " fcstack"}">${error}${top}${framed ? "" : head}${this.fcEditPanel()}${body}${toast}${foot}</div>`;
   }
 

@@ -195,7 +195,10 @@ class FcRecommendMixin {
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
     // Long is what Housekeeper no longer watches; a snapshot from before the urgency falls back to the day.
     const watched = f.urgency === undefined ? hours < (steps.find(([id]) => id === "medium") || [0, 24])[1] : Boolean(f.watching);
-    if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
+    // Younger than its wait and not watched: this kind of outage is not waited for at all.
+    const wait = f.reach === "safety" ? Infinity : (steps.find(([id]) => id === (f.reach === "active" && !f.switch_off ? "low" : "medium")) || [0, 24])[1];
+    const long = nv(f.urgency !== undefined && hours < wait ? "fcRecFixNoWait" : "fcRecFixLong");
+    if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(long, { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
     return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
   }
