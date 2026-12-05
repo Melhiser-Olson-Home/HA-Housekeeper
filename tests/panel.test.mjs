@@ -57,7 +57,7 @@ test("the overview has one findings link and shows active policy violations amon
   const { el } = panel("de");
   el.findingEntries = () => Array.from({ length: 6 }, (_, i) => ({ finding: { id: i } }));
   el.overviewFinding = () => '<div class="row">Befund</div>';
-  el.findingTotal = () => 6;
+  el.entryTotal = () => 6; // the link counts entries, a chain once
   el.todoItems = () => [];
   const todo = el.todoCard();
   assert.equal((todo.match(/Alle Befunde \(6\)/g) || []).length, 1);
@@ -9785,4 +9785,16 @@ test("the tabs, All open and the group heads count and show a chain by its cause
   assert.equal(el.nodeFacts({ key: "cause:device_down:d", cause: el.data.causes[0], findings: [own, follow], kids: [] }).level, "soon", "the head shows the level, not the old impact");
   el.prefs = el.sanitizePrefs({ findings_tech: "true", details: true });
   assert.equal(el.findTech(), true, "the technical view is kept");
+});
+
+test("a watched cause shows what its follow-ups need, and a watched finding in work still has a tab", () => {
+  const { el } = panel("en");
+  const f = (key, extra) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "low", urgency: "whenever", watching: false, ...extra });
+  const own = f("device.down|d|", { rule_id: "device.down", object_id: "d", cause_id: "device_down:d", watching: true });
+  const dead = f("automation.dead_actions|x|", { rule_id: "automation.dead_actions", object_id: "x", cause_id: "device_down:d", urgency: "now" });
+  const cause = { id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Hub", finding_key: own.key, follower_keys: [dead.key], follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "low", urgency: "now", watching: true };
+  el.data = { ...DATA, objects: [], edges: [], findings: [own, dead, f("sensor.w", { watching: true, in_work: true })], causes: [cause] };
+  assert.equal(el.levelOf(cause), "now", "the cause carries the urgency of what is not watched");
+  assert.equal(el.levelCount("now"), 1);
+  assert.equal(el.levelCount("now") + el.levelCount("soon") + el.levelCount("whenever"), el.entryTotal(), "every open entry has a tab");
 });

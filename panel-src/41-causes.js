@@ -359,6 +359,8 @@ class CausesMixin {
       if ((OUTAGE_RULES.includes(x.rule_id) || (x.kind && !x.virtual)) && ["info", "low"].includes(x.impact)) return "watch";
       return { high: "now", medium: "soon", low: "whenever", info: "whenever" }[x.impact] || "";
     }
+    // A cause is watched while its own outage is, but it carries the urgency of what hangs on it and is not watched.
+    if (x.kind && x.watching && x.urgency && x.urgency !== "none") return x.urgency;
     return x.watching ? "watch" : x.urgency;
   }
 
@@ -366,7 +368,7 @@ class CausesMixin {
 
   isQuiet(f) { return this.levelOf(f) === "watch"; }
 
-  quietCause(c) { return !c.virtual && (c.urgency === undefined ? ["info", "low"].includes(c.impact) : Boolean(c.watching)); }
+  quietCause(c) { return !c.virtual && this.levelOf(c) === "watch"; }
 
   // A finding of the view "Quiet": a quiet outage, or a quiet follow-up of a chain whose top cause is quiet. One that
   // is due again or in work asks for attention and stays open.
@@ -406,10 +408,11 @@ class CausesMixin {
   isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key && !c.watching); }
 
   // The level of the entry a finding belongs to: a follow-up goes with the finding of its cause, as the tabs count it.
+  // A watched finding that is open anyway (in work, due again) counts by its urgency, so every open entry has a tab.
   entryLevel(f) {
-    if (!this.isFollowerEntry(f)) return this.levelOf(f);
-    const key = this.causeById(f.cause_id).finding_key;
-    return this.levelOf(this.data.findings.find(x => x.key === key)) || this.levelOf(f);
+    const own = this.isFollowerEntry(f) ? this.findingByKey(this.causeById(f.cause_id).finding_key) || f : f;
+    const level = this.levelOf(own);
+    return level === "watch" ? own.urgency || "whenever" : level;
   }
 
   // The entries of "Open": a chain once, at the finding of its cause.
@@ -422,8 +425,8 @@ class CausesMixin {
     if (f.ignored) return "";
     if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
     // Asked for every row of every render: kept per finding until the data or a decision changes.
-    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}`;
-    if (this._adviceFor !== id) { this._adviceFor = id; this._advice = new Map(); }
+    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}|${this.autoPause ? (this.autoPause.pausable || []).length : "-"}`;
+    if (this._adviceFor !== id || this._adviceData !== this.data || this._advicePause !== this.autoPause) { this._adviceFor = id; this._adviceData = this.data; this._advicePause = this.autoPause; this._advice = new Map(); }
     if (this._advice.has(f.key)) return this._advice.get(f.key);
     let text = "";
     try { const rec = this.fcRecCard(f, this.findingKey(f)); text = rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { text = ""; }

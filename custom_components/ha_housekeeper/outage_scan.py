@@ -206,7 +206,7 @@ class OutageScans:
         parsed = [
             dt_util.parse_datetime(f["watch_until"])
             for f in snapshot.get("findings", [])
-            if f.get("watching") and f.get("watch_until")
+            if f.get("watching") and f.get("watch_until") and not f.get("ignored")
         ]
         ends: list[datetime] = [e for e in parsed if e is not None and e > now]
         if ends and (due is None or min(ends) < due):

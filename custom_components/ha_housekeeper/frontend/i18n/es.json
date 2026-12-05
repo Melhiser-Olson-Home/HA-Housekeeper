@@ -1,4 +1,6 @@
 {
+"fcShortDevices1": "1 dispositivo apagado desde hace tiempo espera tu respuesta en la etapa 2.",
+"fcShortDevices": "{n} dispositivos apagados desde hace tiempo esperan tu respuesta en la etapa 2.",
 "dueWorseUse": "ahora depende más de ello",
 "fcOffGone": "¿Ya no lo necesitas? Elimínalo en Home Assistant",
 "fcOffAskNo": "No, debería funcionar: comprueba tú por qué está apagado.",

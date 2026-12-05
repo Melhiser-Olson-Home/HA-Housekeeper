@@ -1,5 +1,6 @@
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
+  fcShortDevices: "{n} Geräte, die schon lange aus sind, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das schon lange aus ist, wartet in Etappe 2 auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr? In Home Assistant entfernen",
   levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
@@ -13,6 +14,7 @@ Object.assign(TEXT.de, {
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
 });
 Object.assign(TEXT.en, {
+  fcShortDevices: "{n} devices that have been off for long wait for your answer in stage 2.", fcShortDevices1: "1 device that has been off for long waits for your answer in stage 2.",
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more? Remove it in Home Assistant",
   levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",

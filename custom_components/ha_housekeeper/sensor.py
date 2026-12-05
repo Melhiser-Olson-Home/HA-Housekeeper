@@ -46,7 +46,7 @@ from .start_card import start_view
 from .update_card import STATES as UPDATE_STATES
 from .update_card import update_view
 from .urgency import counts as asks_attention
-from .urgency import is_now
+from .urgency import follows_cause, is_now
 from .vacation_card import STATES as VACATION_STATES
 from .vacation_card import vacation_view
 
@@ -73,7 +73,9 @@ def compute_values(snapshot: dict[str, Any] | None) -> dict[str, Any]:
     # "findings" counts what asks for attention ("look now" and "when you get to it"); the counts per kind
     # take everything that is shown and no longer watched, also what can wait.
     shown = [f for f in snapshot["findings"] if not f.get("ignored") and not f.get("watching")]
-    active = [f for f in shown if asks_attention(f)]
+    # A chain counts once, at its cause, as the panel's tabs and menu number do.
+    causes = {c["id"]: c for c in snapshot.get("causes", [])}
+    active = [f for f in shown if asks_attention(f) and not follows_cause(f, causes)]
     by_class = Counter(f["classification"] for f in shown)
     scanned = datetime.fromisoformat(snapshot["meta"]["scanned_at"])
     fresh = [

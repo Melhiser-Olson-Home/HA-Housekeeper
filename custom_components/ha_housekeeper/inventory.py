@@ -2656,9 +2656,19 @@ class InventoryScanner:
         self._mark_ignored(finding, er.async_get(self.hass))
         self._after_decisions()
 
+    def _rerate(self, snapshot: dict[str, Any]) -> None:
+        """Rate the levels again after a decision: what is put aside lifts nothing; the time stays the scan's."""
+        apply_urgency(
+            snapshot["objects"],
+            snapshot["findings"],
+            datetime.fromisoformat(snapshot["meta"]["scanned_at"]),
+            self.outage_levels,
+        )
+
     def _after_decisions(self) -> None:
         """Count the causes anew and tell the others, once the findings carry their decisions."""
         assert self._snapshot is not None
+        self._rerate(self._snapshot)
         self._snapshot["causes"] = apply_causes(
             self._snapshot["objects"], self._snapshot["edges"], self._snapshot["findings"]
         )
@@ -3067,6 +3077,7 @@ class InventoryScanner:
         self._apply_marks(snapshot["objects"], snapshot["findings"])
         snapshot["meta"]["vacation"] = self.vacation_meta(snapshot["findings"])
         snapshot["meta"]["marked_status_counts"] = marked_status_counts(snapshot["objects"])
+        self._rerate(snapshot)
         snapshot["causes"] = apply_causes(
             snapshot["objects"], snapshot["edges"], snapshot["findings"]
         )

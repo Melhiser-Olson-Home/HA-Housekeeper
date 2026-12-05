@@ -1,4 +1,6 @@
 {
+"fcShortDevices1": "1 dispositivo desligado há muito espera a tua resposta na etapa 2.",
+"fcShortDevices": "{n} dispositivos desligados há muito esperam a tua resposta na etapa 2.",
 "dueWorseUse": "agora depende mais disto",
 "fcOffGone": "Já não precisas? Remove-o no Home Assistant",
 "fcOffAskNo": "Não, devia funcionar: verifica tu porque está desligado.",

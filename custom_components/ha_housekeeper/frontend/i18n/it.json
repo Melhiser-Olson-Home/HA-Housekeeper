@@ -1,4 +1,6 @@
 {
+"fcShortDevices1": "1 dispositivo spento da tempo attende la tua risposta nella fase 2.",
+"fcShortDevices": "{n} dispositivi spenti da tempo attendono la tua risposta nella fase 2.",
 "dueWorseUse": "ora ne dipende di più",
 "fcOffGone": "Non ti serve più? Rimuovilo in Home Assistant",
 "fcOffAskNo": "No, dovrebbe funzionare: controlla tu perché è spento.",

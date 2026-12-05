@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7ff91da43b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f3cb5cf40a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"46911eba72"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b0a0bb7b42"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fb8366fc35"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"274709c7fa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"aed39be04a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"12137e5e7f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"1a1914f8ac"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0d89feae42"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ecf69643e8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e9b4e1ef3b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"682fb1ee5c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"68edac258b"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -2872,7 +2872,7 @@ class OverviewMixin {
     const pinned = new Set(this.reauthFindings().map(f => f.object_id));
     const entries = this.findingEntries().filter(e => !(pinned.has(e.finding?.object_id) && e.finding?.rule_id === "config_entry.reauth") && !(e.cause?.kind === "integration_down" && pinned.has(e.cause.object_id)) && !(e.finding?.rule_id === "config_entry.not_loaded" && this.apPausedItem(e.finding.object_id)));
     const entryRow = e => (e.cause ? this.overviewCause(e.cause) : this.overviewFinding(e.finding));
-    const all = `<button class="link" data-jump="findingsNav">${this.t("allFindings")} (${this.formatNumber(this.findingTotal())}) <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+    const all = `<button class="link" data-jump="findingsNav">${this.t("allFindings")} (${this.formatNumber(this.entryTotal())}) <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     const head = (g, n) => `<h3 class="foldhd todogrp ${g}">${this.t(`group_${g}`)} <span class="pill ${g === "red" ? "red" : "warn"}">${this.formatNumber(n)}</span></h3>`;
     const sections = [];
     if (groups.red.length) sections.push(`${head("red", groups.red.length)}${groups.red.map(row).join("")}`);
@@ -9941,7 +9941,7 @@ class SearchPagesMixin {
     const filters = [];
     const states = ["", "new", "inwork", "quiet", "known", "snoozed", "hidden", "fixed"];
     for (const state of states) {
-      const count = state === "" ? this.findingTotal() : state === "fixed" ? this.doneCount() : this.statusCount(state);
+      const count = state === "" ? this.entryTotal() : state === "fixed" ? this.doneCount() : this.statusCount(state);
       if (count) filters.push({ findingStatus: state, label: `${this.t("findingsNav")}: ${this.t(state === "" ? "stateOpen" : `state_${state}`)}`, count, words: SEARCH_STATE_WORDS[state] });
     }
     for (const [status, count] of Object.entries(this.data?.meta?.status_counts || {})) {
@@ -11437,6 +11437,7 @@ class OftenMixin {
 
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
+  fcShortDevices: "{n} Geräte, die schon lange aus sind, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das schon lange aus ist, wartet in Etappe 2 auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr? In Home Assistant entfernen",
   levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
@@ -11450,6 +11451,7 @@ Object.assign(TEXT.de, {
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
 });
 Object.assign(TEXT.en, {
+  fcShortDevices: "{n} devices that have been off for long wait for your answer in stage 2.", fcShortDevices1: "1 device that has been off for long waits for your answer in stage 2.",
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more? Remove it in Home Assistant",
   levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
@@ -11842,6 +11844,8 @@ class CausesMixin {
       if ((OUTAGE_RULES.includes(x.rule_id) || (x.kind && !x.virtual)) && ["info", "low"].includes(x.impact)) return "watch";
       return { high: "now", medium: "soon", low: "whenever", info: "whenever" }[x.impact] || "";
     }
+    // A cause is watched while its own outage is, but it carries the urgency of what hangs on it and is not watched.
+    if (x.kind && x.watching && x.urgency && x.urgency !== "none") return x.urgency;
     return x.watching ? "watch" : x.urgency;
   }
 
@@ -11849,7 +11853,7 @@ class CausesMixin {
 
   isQuiet(f) { return this.levelOf(f) === "watch"; }
 
-  quietCause(c) { return !c.virtual && (c.urgency === undefined ? ["info", "low"].includes(c.impact) : Boolean(c.watching)); }
+  quietCause(c) { return !c.virtual && this.levelOf(c) === "watch"; }
 
   // A finding of the view "Quiet": a quiet outage, or a quiet follow-up of a chain whose top cause is quiet. One that
   // is due again or in work asks for attention and stays open.
@@ -11889,10 +11893,11 @@ class CausesMixin {
   isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key && !c.watching); }
 
   // The level of the entry a finding belongs to: a follow-up goes with the finding of its cause, as the tabs count it.
+  // A watched finding that is open anyway (in work, due again) counts by its urgency, so every open entry has a tab.
   entryLevel(f) {
-    if (!this.isFollowerEntry(f)) return this.levelOf(f);
-    const key = this.causeById(f.cause_id).finding_key;
-    return this.levelOf(this.data.findings.find(x => x.key === key)) || this.levelOf(f);
+    const own = this.isFollowerEntry(f) ? this.findingByKey(this.causeById(f.cause_id).finding_key) || f : f;
+    const level = this.levelOf(own);
+    return level === "watch" ? own.urgency || "whenever" : level;
   }
 
   // The entries of "Open": a chain once, at the finding of its cause.
@@ -11905,8 +11910,8 @@ class CausesMixin {
     if (f.ignored) return "";
     if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
     // Asked for every row of every render: kept per finding until the data or a decision changes.
-    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}`;
-    if (this._adviceFor !== id) { this._adviceFor = id; this._advice = new Map(); }
+    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}|${this.autoPause ? (this.autoPause.pausable || []).length : "-"}`;
+    if (this._adviceFor !== id || this._adviceData !== this.data || this._advicePause !== this.autoPause) { this._adviceFor = id; this._adviceData = this.data; this._advicePause = this.autoPause; this._advice = new Map(); }
     if (this._advice.has(f.key)) return this._advice.get(f.key);
     let text = "";
     try { const rec = this.fcRecCard(f, this.findingKey(f)); text = rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { text = ""; }
@@ -13991,7 +13996,7 @@ class FindingStatusMixin {
         return "";
       };
       const lonely = [], followers = [];
-      for (const f of open) { if (f.cause_id && this.causeById(f.cause_id)?.finding_key && this.causeById(f.cause_id).finding_key !== f.key) followers.push(f); else lonely.push(f); }
+      for (const f of open) { if (this.isFollowerEntry(f)) followers.push(f); else lonely.push(f); }
       for (const f of lonely) { const kind = judge(f); if (kind === "fresh") fresh.add(f.key); else if (kind === "worse") worse.add(f.key); }
       // A "later" that came back because it got worse since the visit.
       for (const f of this.data.findings) if (f.resurfaced && f.due_info?.worse && since(f.due_info.worse) && !fresh.has(f.key)) worse.add(f.key);
@@ -14064,7 +14069,7 @@ class FindingStatusMixin {
 
   statusCount(state) {
     const list = this.data.findings;
-    if (state === "") return this.findingTotal();
+    if (state === "") return this.entryTotal();
     if (state === "quiet") return this.quietCount();
     return list.filter(f => (state === "new" ? this.visitSets().all.has(f.key) : state === "inwork" ? this.inWork(f) : state === "due" ? !f.ignored && f.resurfaced : this.decidedState(f) === state)).length;
   }
@@ -14078,7 +14083,7 @@ class FindingStatusMixin {
   // decided and what was done. The tiles count within the chosen chip.
   // The open findings of one level ("now", "soon", "whenever"), as the tabs above the list count them.
   // A chain counts once, at its cause, as the menu number does.
-  levelCount(level) { return this.openFindings().filter(f => this.levelOf(f) === level && !this.isFollowerEntry(f)).length; }
+  levelCount(level) { return this.openFindings().filter(f => !this.isFollowerEntry(f) && this.entryLevel(f) === level).length; }
 
   statusChips() {
     const level = this.findingStatus ? "" : this.findingLevel || "";
@@ -23548,13 +23553,14 @@ class FirstCleanupMixin {
 
   // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
   fcShortEnd() {
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
+    // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
+    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), devices = this.stageOpen(2).length, following = this.fcFollowing(), n = v => this.formatNumber(v);
     // What is marked for a plan has an answer; it only has not run yet.
     const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
     const waiting = [important - queued ? this.tCount("fcShortLookHint", important - queued) : "", queued ? this.tCount("fcShortQueued", queued) : ""].filter(Boolean).join(" ");
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
-    const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
+    const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), devices ? this.tCount("fcShortDevices", devices) : "", following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
     const buttons = [
       important ? this.fcBigButton(`data-fc-goto="${this.stageCount(1) ? 1 : 3}"`, "mdi:alert-circle-outline", this.t("fcShortLook"), waiting, true) : "",
       calm ? this.fcBigButton("data-fc-restlater", "mdi:clock-outline", this.t("fcShortLater", { n: n(Math.min(FC_BULK_LIMIT, calm)) }), this.t("fcShortLaterHint", { date: until }), !important) : "",

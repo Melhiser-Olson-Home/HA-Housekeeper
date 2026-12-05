@@ -1,4 +1,6 @@
 {
+"fcShortDevices1": "1 appareil éteint depuis longtemps attend ta réponse à l’étape 2.",
+"fcShortDevices": "{n} appareils éteints depuis longtemps attendent ta réponse à l’étape 2.",
 "dueWorseUse": "davantage en dépend maintenant",
 "fcOffGone": "Tu n’en as plus besoin ? Le supprimer dans Home Assistant",
 "fcOffAskNo": "Non, il devrait fonctionner : vérifie toi-même pourquoi il est éteint.",

@@ -1,4 +1,6 @@
 {
+"fcShortDevices1": "1 个已长期关闭的设备在第 2 阶段等待你的回答。",
+"fcShortDevices": "{n} 个已长期关闭的设备在第 2 阶段等待你的回答。",
 "dueWorseUse": "现在有更多内容依赖它",
 "fcOffGone": "不再需要？在 Home Assistant 中删除",
 "fcOffAskNo": "否，它应该运行：自己检查它为何关闭。",

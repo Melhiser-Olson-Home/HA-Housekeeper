@@ -174,7 +174,7 @@ class FindingStatusMixin {
         return "";
       };
       const lonely = [], followers = [];
-      for (const f of open) { if (f.cause_id && this.causeById(f.cause_id)?.finding_key && this.causeById(f.cause_id).finding_key !== f.key) followers.push(f); else lonely.push(f); }
+      for (const f of open) { if (this.isFollowerEntry(f)) followers.push(f); else lonely.push(f); }
       for (const f of lonely) { const kind = judge(f); if (kind === "fresh") fresh.add(f.key); else if (kind === "worse") worse.add(f.key); }
       // A "later" that came back because it got worse since the visit.
       for (const f of this.data.findings) if (f.resurfaced && f.due_info?.worse && since(f.due_info.worse) && !fresh.has(f.key)) worse.add(f.key);
@@ -247,7 +247,7 @@ class FindingStatusMixin {
 
   statusCount(state) {
     const list = this.data.findings;
-    if (state === "") return this.findingTotal();
+    if (state === "") return this.entryTotal();
     if (state === "quiet") return this.quietCount();
     return list.filter(f => (state === "new" ? this.visitSets().all.has(f.key) : state === "inwork" ? this.inWork(f) : state === "due" ? !f.ignored && f.resurfaced : this.decidedState(f) === state)).length;
   }
@@ -261,7 +261,7 @@ class FindingStatusMixin {
   // decided and what was done. The tiles count within the chosen chip.
   // The open findings of one level ("now", "soon", "whenever"), as the tabs above the list count them.
   // A chain counts once, at its cause, as the menu number does.
-  levelCount(level) { return this.openFindings().filter(f => this.levelOf(f) === level && !this.isFollowerEntry(f)).length; }
+  levelCount(level) { return this.openFindings().filter(f => !this.isFollowerEntry(f) && this.entryLevel(f) === level).length; }
 
   statusChips() {
     const level = this.findingStatus ? "" : this.findingLevel || "";

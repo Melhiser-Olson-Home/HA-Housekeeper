@@ -315,13 +315,14 @@ class FirstCleanupMixin {
 
   // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
   fcShortEnd() {
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
+    // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
+    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), devices = this.stageOpen(2).length, following = this.fcFollowing(), n = v => this.formatNumber(v);
     // What is marked for a plan has an answer; it only has not run yet.
     const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
     const waiting = [important - queued ? this.tCount("fcShortLookHint", important - queued) : "", queued ? this.tCount("fcShortQueued", queued) : ""].filter(Boolean).join(" ");
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
-    const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
+    const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), devices ? this.tCount("fcShortDevices", devices) : "", following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
     const buttons = [
       important ? this.fcBigButton(`data-fc-goto="${this.stageCount(1) ? 1 : 3}"`, "mdi:alert-circle-outline", this.t("fcShortLook"), waiting, true) : "",
       calm ? this.fcBigButton("data-fc-restlater", "mdi:clock-outline", this.t("fcShortLater", { n: n(Math.min(FC_BULK_LIMIT, calm)) }), this.t("fcShortLaterHint", { date: until }), !important) : "",

@@ -127,3 +127,26 @@ def test_a_hint_or_a_waiting_finding_is_no_news() -> None:
     assert quiet({"rule_id": "config_entry.missing_attribute"})
     assert quiet({"rule_id": "entity.state_unavailable", "waiting": True})
     assert not quiet({"rule_id": "entity.state_unavailable"})
+
+
+def test_the_sensors_count_a_chain_once_at_its_cause() -> None:
+    from custom_components.ha_housekeeper.sensor import compute_values
+
+    def finding(key: str, **extra: object) -> dict:
+        base = {"key": key, "rule_id": "entity.state_unavailable", "classification": "unavailable"}
+        return {**base, "urgency": "now", "watching": False, **extra}
+
+    cause = {"id": "device_down:d", "finding_key": "own", "watching": False}
+    snapshot = {
+        "meta": {"scanned_at": NOW.isoformat(), "preliminary": False},
+        "causes": [cause],
+        "findings": [
+            finding("own", rule_id="device.down"),
+            finding("follow", cause_id="device_down:d"),
+        ],
+    }
+    assert compute_values(snapshot)["look_now"] == 1
+    cause["watching"] = True
+    assert compute_values(snapshot)["look_now"] == 2, (
+        "while the cause is watched, its follow-up stands alone"
+    )

@@ -172,6 +172,20 @@ def quiet(finding: dict[str, Any]) -> bool:
     )
 
 
+def follows_cause(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> bool:
+    """Whether a finding counts with its cause: the cause has a finding of its own and is not only watched itself.
+
+    A chain is one item to look at, as the panel counts it; while the cause is only watched, its follow-ups stand
+    on their own.
+    """
+    cause = causes.get(finding.get("cause_id") or "")
+    return bool(
+        cause
+        and cause.get("finding_key") not in (None, finding["key"])
+        and not cause.get("watching")
+    )
+
+
 def counts(finding: dict[str, Any]) -> bool:
     """Whether a finding asks for attention: shown, not watched, and more than "can wait"."""
     return (
