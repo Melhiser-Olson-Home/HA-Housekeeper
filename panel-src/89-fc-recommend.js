@@ -157,7 +157,7 @@ class FcRecommendMixin {
 
   fcRecSelf(rec, f, key) {
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
+    if (!long || f.quiet_outage || f.switch_off || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
@@ -179,6 +179,8 @@ class FcRecommendMixin {
     const instead = body => (this.fcCanMark(obj) ? { act: "mark", head: t("fcRecTake"), body } : { act: "later", head: t("fcRecLater"), body, noFix: true });
     // The same as on the page "Fix": a device that has been off for a week with almost nothing on it is most likely off on purpose.
     if (f.quiet_outage && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecQuiet", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(f.first_detected_at)) / 3600000)) }) };
+    // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
+    if (f.switch_off && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.

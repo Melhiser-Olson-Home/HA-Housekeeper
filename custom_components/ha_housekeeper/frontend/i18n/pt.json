@@ -1,4 +1,5 @@
 {
+"fcRecSwitchOff": "Dispositivos deste tipo costumam estar desligados. Se for assim contigo, regista-o com uma nota de objeto e o Housekeeper não volta a perguntar.",
 "fcGoneHa": "Abrir o dispositivo no Home Assistant",
 "fcGoneOffText": "Depois, o Housekeeper deixa de avisar sobre ele. As definições e o histórico ficam, e podes voltar a ativá-lo quando quiseres. Após {days} dias podes removê-lo por completo em «Limpar».",
 "fcGoneOff": "Desativar o dispositivo",

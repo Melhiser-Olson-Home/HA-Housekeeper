@@ -171,3 +171,22 @@ def test_a_silent_device_with_a_low_last_battery_gets_a_hint() -> None:
     kept["sensor.door_battery"] = (60.0, "2026-12-01T10:00:00+00:00")
     apply_battery_hints(objects, [down], kept.get, 20)
     assert "battery_hint" not in down
+
+
+def test_a_device_people_switch_off_waits_a_day_and_is_asked_about_in_stage_2() -> None:
+    from custom_components.ha_housekeeper.first_cleanup import stage_keys
+
+    objects = [
+        {"object_type": "config_entry", "object_id": "e1", "domain": "philips_js"},
+        {"object_type": "device", "object_id": "tv", "config_entry_ids": ["e1"]},
+        _entity("switch.tv", device_id="tv", config_entry_id="e1"),
+        AUTO,
+    ]
+    edges = [_uses("automation:automation.x", "switch.tv")]
+    fresh, _ = _run(objects, edges, [_down("tv", 10, rule="device.down"), _down("switch.tv", 10)])
+    assert (fresh["switch_off"], fresh["watching"]) == (True, True), "a day, not 4 hours"
+    day, _ = _run(
+        objects, edges, [_down("tv", 30, rule="device.down", key="d"), _down("switch.tv", 30)]
+    )
+    assert (day["urgency"], day["watching"]) == ("soon", False)
+    assert stage_keys({"findings": [day]})[2] == ["d"]

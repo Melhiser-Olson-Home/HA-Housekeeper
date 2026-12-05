@@ -1,4 +1,5 @@
 {
+"fcRecSwitchOff": "这类设备经常处于关闭状态。如果你这里也是这样，用对象备注记下来，Housekeeper 就不会再问了。",
 "fcGoneHa": "在 Home Assistant 中打开设备",
 "fcGoneOffText": "之后 Housekeeper 不再报告它的任何问题。设置和历史记录会保留，你随时可以重新启用它。{days} 天后，你可以在“清理”中将其彻底删除。",
 "fcGoneOff": "停用设备",

@@ -1,4 +1,5 @@
 {
+"fcRecSwitchOff": "Zariadenia tohto druhu sú často vypnuté. Ak je to u teba tak, zaznamenaj to poznámkou k objektu a Housekeeper sa už nebude pýtať.",
 "fcGoneHa": "Otvoriť zariadenie v Home Assistante",
 "fcGoneOffText": "Potom už Housekeeper o ňom nič nehlási. Nastavenia a história zostanú a kedykoľvek ho môžeš znova zapnúť. Po {days} dňoch ho môžeš úplne odstrániť v časti „Upratovanie“.",
 "fcGoneOff": "Zakázať zariadenie",

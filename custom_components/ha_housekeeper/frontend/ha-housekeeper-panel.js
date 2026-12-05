@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5c6350fcbc"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"28bdeb3fff"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d607e1b54e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"976667ae94"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0a32119605"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0760c72e09"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c0b078b258"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"09c744b4d1"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"91f0873760"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bd4fed9f64"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6581cb3ebe"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"503b769af1"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5f7022bc62"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"d5b78924d5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -20987,6 +20987,8 @@ Object.assign(TEXT.en, {
 // The card recommends the object note for a quiet outage, as the page "Fix" does.
 Object.assign(TEXT.de, { fcRecQuiet: "Seit {span} aus, und kaum etwas hängt daran. Ist das so gewollt, passt eine Objekt-Notiz." });
 Object.assign(TEXT.en, { fcRecQuiet: "Down for {span}, and hardly anything depends on it. If it is off on purpose, an object note fits." });
+Object.assign(TEXT.de, { fcRecSwitchOff: "Geräte dieser Art sind oft ausgeschaltet. Ist das bei dir so, halte es mit einer Objekt-Notiz fest, dann fragt Housekeeper nicht wieder." });
+Object.assign(TEXT.en, { fcRecSwitchOff: "Devices of this kind are often switched off. If that is so for you, record it with an object note, and Housekeeper does not ask again." });
 
 // Templates with placeholders, so the word order can differ by language: the pager, the last scan, the way back.
 Object.assign(TEXT.de, {
@@ -25573,7 +25575,7 @@ class FcRecommendMixin {
 
   fcRecSelf(rec, f, key) {
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
+    if (!long || f.quiet_outage || f.switch_off || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
@@ -25595,6 +25597,8 @@ class FcRecommendMixin {
     const instead = body => (this.fcCanMark(obj) ? { act: "mark", head: t("fcRecTake"), body } : { act: "later", head: t("fcRecLater"), body, noFix: true });
     // The same as on the page "Fix": a device that has been off for a week with almost nothing on it is most likely off on purpose.
     if (f.quiet_outage && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecQuiet", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(f.first_detected_at)) / 3600000)) }) };
+    // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
+    if (f.switch_off && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.

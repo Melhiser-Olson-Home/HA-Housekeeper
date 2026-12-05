@@ -1,4 +1,5 @@
 {
+"fcRecSwitchOff": "Les appareils de ce type sont souvent éteints. Si c’est le cas chez toi, consigne-le avec une note d’objet, et Housekeeper ne redemande plus.",
 "fcGoneHa": "Ouvrir l’appareil dans Home Assistant",
 "fcGoneOffText": "Housekeeper ne signale ensuite plus rien à son sujet. Les réglages et l’historique restent, et tu peux le réactiver à tout moment. Après {days} jours, tu peux le supprimer complètement sous « Nettoyer ».",
 "fcGoneOff": "Désactiver l’appareil",

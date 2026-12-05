@@ -9772,6 +9772,8 @@ test("stage 2 asks about a device that is off for good once no suggestion waits"
   assert.ok(html.includes("Is this normal for you?") && html.includes("Bedroom TV") && html.includes("Can wait") && html.includes("No, it should run"));
   assert.ok(html.includes("Not needed any more") && html.includes("&quot;kind&quot;:&quot;disable_device&quot;"), "the device can be switched off from the card");
   assert.ok(el.fcQueuing(), "and that is marked for the end of the stage, as in stage 1 and 3");
+  el.data.findings[0].switch_off = true;
+  assert.equal(el.fcRecCard(el.data.findings[0], "device:tv").body, el.t("fcRecSwitchOff"), "a TV is most likely switched off");
 });
 
 test("the tabs, All open and the group heads count and show a chain by its cause and by the new levels", () => {

@@ -17,6 +17,9 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   app its watchdog restarts) is watched for a while first, 4 hours (the second threshold) when
   something active hangs on it, a day (the third) otherwise; safety, a setup error and an
   integration paused on purpose are never watched.
+- ``switch_off``: the device is of a kind people switch off (a TV, a computer, a printer, a washing machine, a
+  device the router only sees while it is on). Its outage is watched a day even when something active uses it,
+  it calls for no one "now" (unless it is safety), and the guided cleanup asks about it in stage 2.
 """
 
 from __future__ import annotations
@@ -44,6 +47,42 @@ FLOOR_RULES: Final = frozenset({OUTAGE_RULE, REAUTH_RULE, APP_RULE})
 # Outages that often come back by themselves: watched before they count.
 HEALING_RULES: Final = frozenset({*ENTITY_OUTAGE_RULES, DEVICE_RULE, OUTAGE_RULE, APP_RULE})
 HINT_RULE: Final = "config_entry.missing_attribute"
+# Integrations whose devices are switched off as a rule; kept short and named, a domain alone (media_player) says too
+# little: a speaker is meant to run.
+SWITCH_OFF_INTEGRATIONS: Final = frozenset(
+    {
+        # TVs, receivers and consoles
+        "androidtv",
+        "androidtv_remote",
+        "apple_tv",
+        "braviatv",
+        "dlna_dmr",
+        "enigma2",
+        "kodi",
+        "panasonic_viera",
+        "philips_js",
+        "playstation_network",
+        "samsungtv",
+        "vizio",
+        "webostv",
+        "xbox",
+        # computers and printers
+        "brother",
+        "hass_agent",
+        "ipp",
+        "lnxlink",
+        "system_bridge",
+        # household appliances
+        "home_connect",
+        "homeconnect_ws",
+        "lg_thinq",
+        "miele",
+        "smartthinq_sensors",
+        # devices a router only sees while they are on
+        "fritz",
+        "fritzbox_network",
+    }
+)
 
 
 def _own_reach(finding: dict[str, Any]) -> str:
@@ -70,6 +109,21 @@ def _heals(finding: dict[str, Any]) -> bool:
         kind = ((finding.get("evidence") or [{}])[0]).get("kind")
         return kind not in DIRECT_ENTRY_STATES and kind != "paused"
     return True
+
+
+def _switch_off(finding: dict[str, Any], by_key: dict[str, dict[str, Any]]) -> bool:
+    """Whether the device of this outage is of a kind people switch off (see ``SWITCH_OFF_INTEGRATIONS``)."""
+    if finding["rule_id"] == DEVICE_RULE:
+        device = by_key.get(f"device:{finding['object_id']}") or {}
+        domains = {
+            (by_key.get(f"config_entry:{entry}") or {}).get("domain")
+            for entry in device.get("config_entry_ids") or []
+        }
+    elif finding["rule_id"] in ENTITY_OUTAGE_RULES:
+        domains = {(by_key.get(f"entity:{finding['object_id']}") or {}).get("platform")}
+    else:
+        return False
+    return bool(domains & SWITCH_OFF_INTEGRATIONS)
 
 
 def _lift_reach(
@@ -115,8 +169,7 @@ def _urgency(finding: dict[str, Any]) -> str:
     if (
         level == "now"
         and reach == "active"
-        and finding["guess"]
-        and not finding.get("reach_lifted")
+        and ((finding["guess"] and not finding.get("reach_lifted")) or finding.get("switch_off"))
     ):
         level = "soon"
     if finding["rule_id"] in FLOOR_RULES and URGENCY_RANK[level] < URGENCY_RANK["soon"]:
@@ -137,10 +190,12 @@ def apply_urgency(
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     _, active_hours, other_hours, long_hours = levels
     for finding in findings:
-        for key in ("reach_lifted", "watch_until", "long_off"):
+        for key in ("reach_lifted", "watch_until", "long_off", "switch_off"):
             finding.pop(key, None)
         finding["reach"] = _own_reach(finding)
         finding["guess"] = _guess(finding)
+        if _switch_off(finding, by_key):
+            finding["switch_off"] = True
     _lift_reach(findings, by_key)
     for finding in findings:
         finding["urgency"] = _urgency(finding)
@@ -157,7 +212,8 @@ def apply_urgency(
             finding["long_off"] = True
         if finding["reach"] == "safety":
             continue
-        grace = timedelta(hours=active_hours if finding["reach"] == "active" else other_hours)
+        short = finding["reach"] == "active" and not finding.get("switch_off")
+        grace = timedelta(hours=active_hours if short else other_hours)
         if age < grace:
             finding["watching"] = True
             finding["watch_until"] = (since + grace).isoformat()

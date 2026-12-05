@@ -37,8 +37,8 @@ LOG_KEYS_LIMIT: Final = (
 
 
 def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
-    """The keys of the open findings in each stage; stage 2 holds the devices that are off for good, beside the
-    suggestions of the panel's own card.
+    """The keys of the open findings in each stage; stage 2 holds the devices that are off for good or of a kind
+    people switch off, beside the suggestions of the panel's own card.
 
     A finding lands in one stage only. A follow-up goes with its outage and is in none, and what is
     still watched is in none either.
@@ -58,10 +58,10 @@ def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
         if finding.get("ignored") or finding.get("watching") or key in followers:
             continue
         urgency = finding.get("urgency")
-        if (
-            finding.get("rule_id") == "device.down"
-            and finding.get("long_off")
-            and urgency == "whenever"
+        # A device that is off for good and nothing uses, or one of a kind people switch off: "is this normal?"
+        if finding.get("rule_id") == "device.down" and (
+            (finding.get("long_off") and urgency == "whenever")
+            or (finding.get("switch_off") and urgency != "now")
         ):
             stages[2].append(key)
         elif finding.get("topic") == UNNEEDED:
