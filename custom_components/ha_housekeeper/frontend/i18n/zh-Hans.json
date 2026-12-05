@@ -27,6 +27,7 @@
 "techSwitch": "列表详细程度",
 "statusNoteWrong": "这里是 Housekeeper 误报的内容。由此可以看出规则哪里有偏差。",
 "shelfMore": "更多",
+"levelEmpty": "“{level}”下目前没有内容。",
 "levelAll": "全部待处理",
 "whyWeight_whenever": "各 0.5",
 "whyWeight_watch": "不扣分",

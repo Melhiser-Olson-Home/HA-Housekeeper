@@ -28,6 +28,7 @@
 "techSwitch": "Подробность списка",
 "statusNoteWrong": "Здесь то, о чём Housekeeper сообщил ошибочно. Так видно, где правила ошибаются.",
 "shelfMore": "Ещё",
+"levelEmpty": "В разделе «{level}» сейчас ничего нет.",
 "levelAll": "Все открытые",
 "whyWeight_whenever": "по 0,5",
 "whyWeight_watch": "без вычета",

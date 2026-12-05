@@ -28,6 +28,7 @@
 "techSwitch": "Podrobnosť zoznamu",
 "statusNoteWrong": "Tu je to, čo Housekeeper nahlásil chybne. Vidíš tak, kde sa pravidlá mýlia.",
 "shelfMore": "Viac",
+"levelEmpty": "Pod „{level}“ teraz nič nie je.",
 "levelAll": "Všetky otvorené",
 "whyWeight_whenever": "po 0,5",
 "whyWeight_watch": "bez odpočtu",

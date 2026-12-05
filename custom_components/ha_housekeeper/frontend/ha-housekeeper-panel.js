@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"72aa8f5dd7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"51686205f2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7b4fd6c05d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3943734ae7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"997a985f97"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7d2c743469"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8c476afdd3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"29be5ab279"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e1f693f558"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2d6f2f1ee1"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"04794f3bae"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4189a9f582"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"4d2d358c9b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"da30967fbd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -3397,7 +3397,7 @@ class FindingsMixin {
     this._findAll = visible.map(f => f.key);
     const sorted = this.selOnlyOn("findings", this.findSel.size) ? visible.filter(f => this.findSel.has(f.key)) : visible;
     const st = this.lv.findings;
-    const open = ["", "all"].includes(this.findingStatus) && !this.findingFilter && !this.findingFollowers && !this.findingAfter && !this.findingOutages && !this.findingHeld && !this.findingStage && !this.findingCause && !this.findingCorr && !st.q && !Object.values(st.f || {}).some(Boolean);
+    const open = ["", "all"].includes(this.findingStatus) && !this.findingLevel && !this.findingFilter && !this.findingFollowers && !this.findingAfter && !this.findingOutages && !this.findingHeld && !this.findingStage && !this.findingCause && !this.findingCorr && !st.q && !Object.values(st.f || {}).some(Boolean);
     const grouped = !this.showFollowers;
     const values = pick => [...new Set(all.flatMap(f => [].concat(pick(f))).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)));
     // Each filter asks its own question: what kind of object, where, from which integration, how much it matters.
@@ -3461,7 +3461,7 @@ class FindingsMixin {
     const units = grouped ? nodes.map(item => { const [head, ...rows] = this.nodeRows(item).split(/(?=<tr class="finding-data)/); return { item, head, rows }; }) : null;
     const pg = this.paginate("findings", grouped ? units : items);
     const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
-    const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.t("noFindings")}</div>`}${pg.footer}`;
+    const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
     const anyOpen = this._nodeFoldIds.some(id => this.foldOpen(id, false));
     const foldBtn = grouped && nodes.length ? `<button class="chip" data-fold-all="${anyOpen ? "close" : "open"}">${this.t(anyOpen ? "foldNone" : "foldAll")}</button>` : "";
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
@@ -11441,7 +11441,7 @@ Object.assign(TEXT.de, {
   fcShortDevices: "{n} Geräte, die aus sind und die nichts verwendet, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das aus ist und das nichts verwendet, wartet in Etappe 2 auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr, schaltet Housekeeper es ab.",
-  levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
+  levelEmpty: "Unter „{level}“ steht gerade nichts.", levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
   level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchUntil: "Housekeeper wartet bis {time}.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 2", whyWeight_soon: "je 1", whyWeight_whenever: "je 0,5", whyWeight_watch: "kein Abzug",
   levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
   ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
@@ -11456,7 +11456,7 @@ Object.assign(TEXT.en, {
   fcShortDevices: "{n} devices that are off and that nothing uses wait for your answer in stage 2.", fcShortDevices1: "1 device that is off and that nothing uses waits for your answer in stage 2.",
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more: Housekeeper switches it off.",
-  levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
+  levelEmpty: "Nothing is under “{level}” right now.", levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
   level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchUntil: "Housekeeper waits until {time}.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "2 each", whyWeight_soon: "1 each", whyWeight_whenever: "0.5 each", whyWeight_watch: "nothing off",
   levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
   ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
@@ -21892,7 +21892,7 @@ class ObjectGroupsMixin {
 
   // The tree of the grouped list: the visible findings below their objects, the objects below their causes.
   // `all` is the list without the filters, for "2 of 6 findings match"; `keepCauses` keeps a cause that explains
-  // nothing visible (the open list without filters shows every outage).
+  // nothing visible (the open list without filters shows every outage). A watched one with nothing visible is not open.
   objectTree(list, all, keepCauses) {
     const nodes = new Map();
     const node = key => {
@@ -21919,7 +21919,7 @@ class ObjectGroupsMixin {
     }
     for (const n of nodes.values()) if (n.parent) n.parent.kids.push(n);
     const count = n => (n._count ??= n.findings.length + n.kids.reduce((s, k) => s + count(k), 0));
-    const keep = n => count(n) > 0 || (keepCauses && n.cause);
+    const keep = n => count(n) > 0 || (keepCauses && n.cause && !this.isQuiet(n.cause));
     const prune = n => { n.kids = n.kids.filter(keep); n.kids.forEach(prune); return n; };
     return [...nodes.values()].filter(n => !n.parent && keep(n)).map(prune);
   }

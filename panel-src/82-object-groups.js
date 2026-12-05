@@ -84,7 +84,7 @@ class ObjectGroupsMixin {
 
   // The tree of the grouped list: the visible findings below their objects, the objects below their causes.
   // `all` is the list without the filters, for "2 of 6 findings match"; `keepCauses` keeps a cause that explains
-  // nothing visible (the open list without filters shows every outage).
+  // nothing visible (the open list without filters shows every outage). A watched one with nothing visible is not open.
   objectTree(list, all, keepCauses) {
     const nodes = new Map();
     const node = key => {
@@ -111,7 +111,7 @@ class ObjectGroupsMixin {
     }
     for (const n of nodes.values()) if (n.parent) n.parent.kids.push(n);
     const count = n => (n._count ??= n.findings.length + n.kids.reduce((s, k) => s + count(k), 0));
-    const keep = n => count(n) > 0 || (keepCauses && n.cause);
+    const keep = n => count(n) > 0 || (keepCauses && n.cause && !this.isQuiet(n.cause));
     const prune = n => { n.kids = n.kids.filter(keep); n.kids.forEach(prune); return n; };
     return [...nodes.values()].filter(n => !n.parent && keep(n)).map(prune);
   }

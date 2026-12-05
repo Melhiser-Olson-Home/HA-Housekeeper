@@ -9815,3 +9815,16 @@ test("a row names a voice assistant as its use, and an empty battery with the ti
   el.data = { ...DATA, findings: [flat], causes: [] };
   assert.ok(el.reachLine(flat).includes("The battery was last at 8 %") && el.rowAdvice(flat) === "Tip: Change the battery");
 });
+
+test("a level tab shows only what is under it, and a watched outage is no empty row under All open", () => {
+  const { el, shadow } = panel("en");
+  const own = { key: "device.down|d|", rule_id: "device.down", object_id: "d", cause_id: "device_down:d", classification: "unavailable", confidence: 0.9, ignored: false, impact: "low", urgency: "watch", watching: true, evidence: [] };
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d", name: "TV in the bedroom" }], edges: [], findings: [own],
+    causes: [{ id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "TV in the bedroom", finding_key: own.key, follower_keys: [], follower_count: 0, total_followers: 0, child_ids: [], consumers: {}, impact: "low", urgency: "watch", watching: true }] };
+  el.view = "findingsNav";
+  for (const level of ["now", ""]) {
+    el.findingLevel = level; el.render();
+    assert.ok(!shadow.innerHTML.includes('data-fold="og:device:d"'), level || "all open");
+  }
+});
+

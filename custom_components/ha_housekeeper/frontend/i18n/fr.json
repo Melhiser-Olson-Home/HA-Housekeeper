@@ -27,6 +27,7 @@
 "techSwitch": "Niveau de détail de la liste",
 "statusNoteWrong": "Ici se trouve ce que Housekeeper a signalé à tort. Tu vois ainsi où les règles se trompent.",
 "shelfMore": "Plus",
+"levelEmpty": "Rien sous « {level} » pour le moment.",
 "levelAll": "Tous ouverts",
 "whyWeight_whenever": "0,5 chacun",
 "whyWeight_watch": "aucune déduction",

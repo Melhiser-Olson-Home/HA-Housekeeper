@@ -27,6 +27,7 @@
 "techSwitch": "Dettaglio dell’elenco",
 "statusNoteWrong": "Qui c’è ciò che Housekeeper ha segnalato per errore. Così vedi dove le regole sbagliano.",
 "shelfMore": "Altro",
+"levelEmpty": "Al momento non c’è nulla in «{level}».",
 "levelAll": "Tutti aperti",
 "whyWeight_whenever": "0,5 ciascuno",
 "whyWeight_watch": "nessuna detrazione",

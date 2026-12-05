@@ -27,6 +27,7 @@
 "techSwitch": "Detalle de la lista",
 "statusNoteWrong": "Aquí está lo que Housekeeper informó por error. Así ves dónde fallan las reglas.",
 "shelfMore": "Más",
+"levelEmpty": "Ahora mismo no hay nada en «{level}».",
 "levelAll": "Todos abiertos",
 "whyWeight_whenever": "0,5 cada uno",
 "whyWeight_watch": "sin descuento",
