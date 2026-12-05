@@ -485,3 +485,20 @@ def test_a_stored_time_without_a_zone_does_not_break_the_quiet_outage_check() ->
     old = (datetime.now(UTC) - timedelta(days=9)).replace(tzinfo=None).isoformat()
     assert _quiet_outage({"first_detected_at": old, "key": "k"}, {"causes": []}) is True
     assert _quiet_outage({"first_detected_at": "not a time", "key": "k"}, {}) is False
+
+
+def test_the_curves_leave_out_what_the_tiles_leave_out():
+    from custom_components.ha_housekeeper.history import make_checkpoint
+
+    def down(ident, **extra):
+        return {"rule_id": "entity.state_unavailable", "object_id": ident, "topic": "down", **extra}
+
+    findings = [
+        down("sensor.now", urgency="now"),
+        down("sensor.watched", urgency="soon", watching=True),
+        down("sensor.left", rule_id="entity.not_provided", impact="info", urgency="whenever"),
+        down("sensor.due", urgency="soon", watching=True, resurfaced=True),
+    ]
+    snapshot = {"meta": {"scanned_at": "x"}, "objects": [], "findings": findings, "causes": []}
+    point = make_checkpoint(snapshot)
+    assert (point["affected"], point["lead_object_topics"]) == (2, {"down": 2})

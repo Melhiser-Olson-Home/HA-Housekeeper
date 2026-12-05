@@ -144,6 +144,64 @@ def _owner(finding: dict[str, Any], devices: set[str], entity_device: dict[str, 
     return f"device:{device}" if device and device in devices else f"{kind}:{object_id}"
 
 
+def _aside(finding: dict[str, Any]) -> bool:
+    """Whether an open finding stands outside "Open" (``isAside`` in the panel): watched, or left over."""
+    if finding.get("resurfaced") or finding.get("in_work"):
+        return False
+    if finding.get("watching"):
+        return True
+    return finding.get("rule_id") == "entity.not_provided" and finding.get("impact") in (
+        "info",
+        "low",
+    )
+
+
+def _quiet_cause(cause: dict[str, Any]) -> bool:
+    """A cause that is only watched; one that carries the urgency of what hangs on it is not."""
+    return bool(cause.get("watching")) and cause.get("urgency") in (None, "none", "watch")
+
+
+def object_counts(
+    snapshot: dict[str, Any], findings: list[dict[str, Any]], listed: list[dict[str, Any]]
+) -> tuple[int, dict[str, int]]:
+    """How many objects ``findings`` and the ``listed`` causes name, and per topic the sites of work."""
+    # The tiles count objects: every object with an open finding, and per topic the objects with a finding of their own
+    # (a follow-up is a consequence, not a site of work), so a curve changes only when a house really gets better or worse.
+    devices = {i["object_id"] for i in snapshot["objects"] if i["object_type"] == "device"}
+    entity_device = {
+        i["object_id"]: i["device_id"]
+        for i in snapshot["objects"]
+        if i["object_type"] == "entity" and i.get("device_id")
+    }
+    causes = {c.get("id"): c for c in snapshot.get("causes", [])}
+    affected: set[str] = set()
+    sites: dict[str, set[str]] = {}
+    for finding in findings:
+        owner = _owner(finding, devices, entity_device)
+        name = str(finding.get("topic") or topic_of(finding["rule_id"]))
+        affected.add(owner)
+        site = sites.setdefault(name, set())
+        if not _is_follow_up(finding, causes):
+            site.add(owner)
+            continue
+        # The top of the chain stands for it when that has no finding of its own: a device that is down below an
+        # integration is no job of its own.
+        cause = causes.get(finding.get("cause_id") or "") or {}
+        for _ in range(20):
+            above = causes.get(cause.get("parent_id") or "")
+            if not above:
+                break
+            cause = above
+        if cause and not cause.get("virtual") and not cause.get("finding_key"):
+            site.add(f"{cause['object_type']}:{cause['object_id']}")
+    # The panel lists every real cause as an object of its own, whether or not it has a finding (a virtual one, a missing
+    # target, is no object), so the total counts them as well.
+    affected.update(f"{c['object_type']}:{c['object_id']}" for c in listed if not c.get("virtual"))
+    # A topic with findings is never "none": the objects it names are at least one.
+    lead_object_topics = {name: max(len(site), 1) for name, site in sites.items()}
+    return len(affected), lead_object_topics
+
+
 def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
     """Reduce a snapshot to what a later comparison needs."""
     objects: dict[str, dict[str, str]] = {}
@@ -181,42 +239,13 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
         topics[name] = topics.get(name, 0) + 1
         if not _is_follower(finding):
             lead_topics[name] = lead_topics.get(name, 0) + 1
-    # The tiles count objects: every object with an open finding, and per topic the objects with a finding of their own
-    # (a follow-up is a consequence, not a site of work), so a curve changes only when a house really gets better or worse.
-    devices = {i["object_id"] for i in snapshot["objects"] if i["object_type"] == "device"}
-    entity_device = {
-        i["object_id"]: i["device_id"]
-        for i in snapshot["objects"]
-        if i["object_type"] == "entity" and i.get("device_id")
-    }
-    causes = {c.get("id"): c for c in snapshot.get("causes", [])}
-    affected: set[str] = set()
-    sites: dict[str, set[str]] = {}
-    for finding in open_findings:
-        owner = _owner(finding, devices, entity_device)
-        name = str(finding.get("topic") or topic_of(finding["rule_id"]))
-        affected.add(owner)
-        site = sites.setdefault(name, set())
-        if not _is_follow_up(finding, causes):
-            site.add(owner)
-            continue
-        # The top of the chain stands for it when that has no finding of its own: a device that is down below an
-        # integration is no job of its own.
-        cause = causes.get(finding.get("cause_id") or "") or {}
-        for _ in range(20):
-            above = causes.get(cause.get("parent_id") or "")
-            if not above:
-                break
-            cause = above
-        if cause and not cause.get("virtual") and not cause.get("finding_key"):
-            site.add(f"{cause['object_type']}:{cause['object_id']}")
-    # The panel lists every real cause as an object of its own, whether or not it has a finding (a virtual one, a missing
-    # target, is no object), so the total counts them as well.
-    affected.update(
-        f"{c['object_type']}:{c['object_id']}" for c in causes.values() if not c.get("virtual")
+    # The curves of the tiles count what the tiles count: what is still watched and what an integration no longer
+    # provides stands in a place of its own and is not in them.
+    affected, lead_object_topics = object_counts(
+        snapshot,
+        [f for f in open_findings if not _aside(f)],
+        [c for c in snapshot.get("causes", []) if not _quiet_cause(c)],
     )
-    # A topic with findings is never "none": the objects it names are at least one.
-    lead_object_topics = {name: max(len(site), 1) for name, site in sites.items()}
     health_base, health_load = _health(snapshot)
     return {
         "at": snapshot["meta"]["scanned_at"],
@@ -231,7 +260,7 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
         "reasons": reasons,
         "topics": topics,
         "lead_topics": lead_topics,
-        "affected": len(affected),
+        "affected": affected,
         "lead_object_topics": lead_object_topics,
         "health_base": health_base,
         "health_load": health_load,

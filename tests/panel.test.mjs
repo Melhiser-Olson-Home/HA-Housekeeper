@@ -7323,6 +7323,9 @@ test("the findings page shows four topic tiles in a fixed order, each with its c
   assert.ok(down.includes("<b class=\"sumvalue\">1</b>") && down.includes("1 of them follow-ups") && down.includes('class="ibar"') && down.includes('class="high"'), "one object of its own with two findings, the bar knows the levels");
   assert.ok(html.includes('class="sumtile zero"'), "a topic without open findings is a quiet 0");
   assert.ok(el.findingsView().includes('class="rowmenu listmenu"'), "the switches in one menu");
+  assert.ok(/class="sumtile sumtotal red"/.test(el.findingsView()), "the first tile takes the colour of the highest level");
+  el.data = { ...el.data, findings: [f("n", "unneeded", "low")] };
+  assert.ok(/class="sumtile sumtotal mute"/.test(el.findingsView()) && !el.findingsView().includes('<i class="high"'), "nothing urgent: it is as quiet as the themes");
   el.fc = { offered: true, open: 3, stages: {} };
   assert.equal(el.findingsView().split("data-fc-open").length - 1, 1, "the offer is the way in as long as it stands");
 });

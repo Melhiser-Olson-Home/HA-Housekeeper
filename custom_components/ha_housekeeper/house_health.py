@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any, Final
 
 from .finding_topics import TOPICS, topic_of
-from .history import _finding_key, diff_checkpoints, make_checkpoint
+from .history import _finding_key, diff_checkpoints, object_counts
 from .urgency import URGENCY_RANK, quiet
 
 OK: Final = "ok"
@@ -25,7 +25,12 @@ def house_health(snapshot: dict[str, Any], previous: dict[str, Any] | None) -> d
     ``urgent`` while something is "look now", ``attention`` while something is "when you get to it"; what
     can wait or is still watched is listed on the card without a color. ``new`` and ``resolved`` are ``None`` while there is no scan to compare with.
     """
-    point = make_checkpoint(snapshot)
+    # The card lists what is watched too, so it counts every open finding, not only what the tiles of the panel do.
+    objects, by_topic = object_counts(
+        snapshot,
+        [f for f in snapshot["findings"] if not f.get("ignored") and not f.get("waiting")],
+        snapshot.get("causes", []),
+    )
     worst = {name: "none" for name in TOPICS}
     for finding in snapshot["findings"]:
         if finding.get("ignored") or finding.get("watching"):
@@ -49,10 +54,9 @@ def house_health(snapshot: dict[str, Any], previous: dict[str, Any] | None) -> d
         else ATTENTION
         if top >= URGENCY_RANK["soon"]
         else OK,
-        "objects": point["affected"],
+        "objects": objects,
         "topics": {
-            name: {"objects": point["lead_object_topics"].get(name, 0), "level": worst[name]}
-            for name in TOPICS
+            name: {"objects": by_topic.get(name, 0), "level": worst[name]} for name in TOPICS
         },
         "new": len(fresh) if changes else None,
         "resolved": changes["resolved_findings"]["total"] if changes else None,

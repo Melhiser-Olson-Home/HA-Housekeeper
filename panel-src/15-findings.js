@@ -329,8 +329,9 @@ class FindingsMixin {
     };
     const followers = openAll.filter(isFollower).length;
     const allObjects = this.countObjects(this.objectTree(openAll, openAll, true));
+    const worstAll = openAll.reduce((m, f) => Math.max(m, this.levelRank(f)), 0);
     // "All findings" clears the filters; it is not marked itself, only a filter that is on is.
-    const total = { label: this.t("allObjectsTile"), value: this.formatNumber(allObjects), sub: this.esc(this.t(openAll.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(openAll.length) })), tone: openAll.length ? "warn" : "ok", filter: "", active: false, spark: spark("affected", "bad") };
+    const total = { label: this.t("allObjectsTile"), value: this.formatNumber(allObjects), sub: this.esc(this.t(openAll.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(openAll.length) })), tone: !openAll.length ? "ok" : worstAll >= URGENCY_RANK.now ? "red" : worstAll >= URGENCY_RANK.soon ? "warn" : "mute", filter: "", active: false, spark: spark("affected", "bad") };
     const followLink = followers ? `<button type="button" class="link sumfollow${this.findingFollowers ? " on" : ""}" data-finding-followers aria-pressed="${Boolean(this.findingFollowers)}">${this.esc(this.t("findingsOfFollow", { n: this.formatNumber(followers) }))}</button>` : "";
     // "All findings" stands left of the topics; the follow-ups are named inside it. The whole tile clears the filters,
     // the link to the follow-ups lies above that.
