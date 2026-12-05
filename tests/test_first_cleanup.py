@@ -19,16 +19,18 @@ def test_every_open_finding_is_in_one_stage_and_a_follow_up_in_none() -> None:
         "findings": [
             _finding("chain", "down", "high"),
             _finding("small", "down", "high"),
-            _finding("follow", "down", "high"),
-            _finding("ref", "broken_references", "medium"),
+            _finding("follow", "down", "high", cause_id="c"),
+            _finding("ref", "broken_references", "medium", cause_id="gone"),
             _finding("old", "unneeded", "high"),
             _finding("quiet", "failing_automations", "low"),
             _finding("hidden", "down", "high", ignored=True),
             _finding("young", "down", "high", watching=True),
         ],
         "causes": [
-            {"finding_key": "chain", "total_followers": 3, "follower_keys": ["follow"]},
-            {"finding_key": "small", "total_followers": 1, "follower_keys": []},
+            {"id": "c", "finding_key": "chain", "total_followers": 3, "follower_keys": ["follow"]},
+            {"id": "s", "finding_key": "small", "total_followers": 1, "follower_keys": []},
+            # a missing target, or an integration without a finding yet: nothing to go with
+            {"id": "gone", "total_followers": 1, "follower_keys": ["ref"]},
         ],
     }
     stages = stage_keys(snapshot)

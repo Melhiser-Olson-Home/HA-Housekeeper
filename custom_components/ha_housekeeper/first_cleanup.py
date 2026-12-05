@@ -17,7 +17,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import FIRST_CLEANUP_STORAGE_KEY, STORAGE_VERSION
 from .finding_topics import UNNEEDED
-from .urgency import chain_keys
+from .urgency import follows_cause
 
 SAVE_DELAY = 10
 STAGES: Final = (1, 2, 3, 4, 5)
@@ -44,17 +44,13 @@ def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
     A finding lands in one stage only. A follow-up goes with its outage and is in none, and what is
     still watched is in none either.
     """
-    causes = snapshot.get("causes", [])
-    # A chain that is watched as a whole is in no stage; the follow-ups of a cause that is only watched itself
-    # stand on their own until it is rated.
-    by_id = {cause["id"]: cause for cause in causes if "id" in cause}
-    followers = {
-        key for cause in causes if not cause.get("watching") for key in chain_keys(cause, by_id)
-    }
+    # A follow-up goes with a finding further up, as the list and the sensor count it. Under a cause without a
+    # finding of its own (a missing target, an integration that failed just now) each stands for itself.
+    by_id = {cause["id"]: cause for cause in snapshot.get("causes", []) if "id" in cause}
     stages: dict[int, list[str]] = {1: [], 2: [], 3: [], 4: [], 5: []}
     for finding in snapshot.get("findings", []):
         key = finding["key"]
-        if finding.get("ignored") or finding.get("watching") or key in followers:
+        if finding.get("ignored") or finding.get("watching") or follows_cause(finding, by_id):
             continue
         urgency = finding.get("urgency")
         # A device nothing uses that is off for good, or of a kind people switch off: "is this normal?" One in use

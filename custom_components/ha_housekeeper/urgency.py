@@ -88,6 +88,8 @@ SWITCH_OFF_INTEGRATIONS: Final = frozenset(
 )
 # These also bring the router and its repeaters, which are meant to run.
 ROUTER_INTEGRATIONS: Final = frozenset({"fritz", "fritzbox_network"})
+# A repeater that comes in through the router has no firmware entity of its own; its name is all that tells.
+NETWORK_PARTS: Final = ("repeater", "powerline")
 
 
 def _own_reach(finding: dict[str, Any]) -> str:
@@ -133,7 +135,13 @@ def _switch_off_device(
     if not domains or not domains <= SWITCH_OFF_INTEGRATIONS:
         return False
     if domains <= ROUTER_INTEGRATIONS:
-        # Only seen by the router: tracked, and without a firmware of its own the router looks after.
+        # Only seen by the router: tracked, without a firmware of its own the router looks after, and not a part
+        # of the network by its name.
+        names = " ".join(
+            str(device.get(k) or "") for k in ("name", "original_name", "model")
+        ).lower()
+        if any(part in names for part in NETWORK_PARTS):
+            return False
         kinds = parts.get(device_id or "", set())
         return "device_tracker" in kinds and "update" not in kinds
     return True

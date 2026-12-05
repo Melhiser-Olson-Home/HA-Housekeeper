@@ -204,6 +204,10 @@ def test_a_device_people_switch_off_waits_a_day_and_is_asked_about_in_stage_2() 
     objects[0]["domain"], objects[1]["config_entry_ids"] = "fritz", ["e1"]
     objects.append(_entity("device_tracker.tv", device_id="tv", config_entry_id="e1"))
     (seen,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
+    objects[1]["name"] = "fritz.repeater"
+    (meshed,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
+    assert "switch_off" not in meshed, "a repeater behind the router has no firmware entity"
+    del objects[1]["name"]
     objects.append(_entity("update.tv", device_id="tv", config_entry_id="e1"))
     (repeater,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
     assert seen["switch_off"] and "switch_off" not in repeater, "a repeater is meant to run"

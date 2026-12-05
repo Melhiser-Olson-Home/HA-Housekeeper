@@ -73,5 +73,6 @@ def test_a_device_under_an_integration_is_part_of_its_chain() -> None:
     for key, cause_id in (("dev", "d"), ("ent", "d")):
         assert follows_cause({"key": key, "cause_id": cause_id}, causes)
     assert not follows_cause({"key": "int", "cause_id": "i"}, causes)
-    findings = [{"key": k, "urgency": "now"} for k in ("int", "dev", "ent")]
+    owner = {"int": "i", "dev": "d", "ent": "d"}
+    findings = [{"key": k, "urgency": "now", "cause_id": c} for k, c in owner.items()]
     assert stage_keys({"causes": list(causes.values()), "findings": findings})[1] == ["int"]
