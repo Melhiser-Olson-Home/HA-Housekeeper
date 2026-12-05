@@ -44,8 +44,8 @@ class FindingsMixin {
     return [...top, ...single];
   }
 
-  // The state of the house in points: the rated objects, minus the weight of each object that has a finding (high 2,
-  // medium 1, low a half, info nothing), scaled to 100 and never below 0. An object counts once, with its worst level;
+  // The state of the house in points: the rated objects, minus the weight of each object that has a finding (look now 5,
+  // when you get to it 2, can wait 1, being watched a half), scaled to 100 and never below 0. An object counts once, with its worst level;
   // the follow-ups of a cause are objects like any other and count with their own level. The colour does not come
   // from the number but from what is open: red while an urgent topic is, yellow while another topic or an object
   // with high or medium impact is, green otherwise. Maintenance (goals, reminders, quarantine) never colours it.
@@ -64,7 +64,7 @@ class FindingsMixin {
       if (!known.has(key) || !order.includes(level)) return;
       if (!worst.has(key) || order.indexOf(level) > order.indexOf(worst.get(key))) worst.set(key, level);
     };
-    // A watched cause weighs nothing itself, as in the trend below the ring; its rated follow-ups count on their own.
+    // A watched cause weighs as watched, as in the trend below the ring; its rated follow-ups count on their own.
     for (const c of this.causeList().filter(c => !c.parent_id)) note(`${c.object_type}:${c.object_id}`, c.watching ? "watch" : this.levelOf(c));
     for (const f of this.data.findings.filter(f => !f.ignored)) note(this.findingKey(f), this.levelOf(f));
     const levels = [...worst.values()];
@@ -79,7 +79,7 @@ class FindingsMixin {
     const pending = open.some(i => i.area !== "care") || levels.includes("now") || levels.includes("soon");
     const tone = red ? "red" : pending ? "warn" : "ok";
     const label = tone === "ok" ? "healthGood" : tone === "warn" ? "healthCheck" : "healthBad";
-    return { percent, tone, label, affected, base, tasks, red, later: tasks - red, load, ok: Math.max(0, Math.round((base - load) * 10) / 10), lines, stateRed, entries: levels.length };
+    return { percent, tone, label, affected, base, tasks, red, later: tasks - red, load, lines, stateRed, entries: levels.length };
   }
 
   findingRowContent(finding, inGroup = false) {

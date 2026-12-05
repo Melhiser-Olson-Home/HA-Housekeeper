@@ -260,7 +260,7 @@ class OverviewMixin {
       const label = `<button type="button" class="link" data-why-level="${l.level}" title="${this.esc(this.t("whyOpenLevel"))}">${this.tCount("whyLevel", l.n, { level: this.t(`level_${l.level}`), weight: this.t(`whyWeight_${l.level}`) })}</button>`;
       lines.push(row(label, l.points ? `− ${this.formatNumber(l.points)}` : "0", l.points ? "minus" : "minus mute"));
     }
-    lines.push(row(this.t("whyTotal"), this.formatNumber(health.ok), "total"));
+    lines.push(row(this.t("whyTotal"), health.load ? `− ${this.formatNumber(health.load)}` : "0", "total"));
     lines.push(row(this.t("whyShare"), this.t("pointsOf100", { n: this.formatNumber(health.percent) })));
     const groups = ["red", "open", "care"].map(g => `<p><b class="why-${g}">${this.t(`group_${g}`)}</b> ${this.t(`whyGroup_${g}`)}</p>`).join("");
     return `<div class="healthwhy" role="region" aria-label="${this.esc(this.t("healthWhy"))}"><div class="whygroups"><strong>${this.t("whyHeadTitle")}</strong>${groups}</div><strong>${this.t("whyRingTitle")}</strong><small>${this.t("whyRingIntro")}</small>${lines.join("")}<small>${this.t("whyNote")}</small></div>`;

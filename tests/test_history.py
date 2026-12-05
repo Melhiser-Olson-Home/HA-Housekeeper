@@ -211,7 +211,7 @@ def test_series_carries_open_findings_classes_and_the_state_of_the_house_for_the
     hass,
 ) -> None:
     def snap(at: str, findings: list[dict]) -> dict:
-        base = _snapshot(at, [("entity", "x.a", "active"), ("entity", "x.b", "active")])
+        base = _snapshot(at, [("entity", f"x.{name}", "active") for name in "abcd"])
         base["findings"] = findings
         return base
 
@@ -238,7 +238,7 @@ def test_series_carries_open_findings_classes_and_the_state_of_the_house_for_the
     )
     points = history.series()["points"]
     assert [(p["open"], p["health"]) for p in points] == [(0, 100.0), (2, 50.0)], (
-        "an object counts once, with its weight: medium takes off one"
+        "an object counts once, with its weight: medium takes off two"
     )
     assert points[0]["classes"] == {} and points[1]["classes"] == {
         "unused": 1,
@@ -275,7 +275,7 @@ def test_the_state_of_the_house_counts_the_followers_of_a_cause_as_objects(hass)
     history = ScanHistory(hass)
     snapshot = _snapshot(
         "2026-10-06T08:00:00+00:00",
-        [("entity", "x.a", "active"), ("entity", "x.b", "active"), ("entity", "x.c", "active")],
+        [("entity", f"x.{name}", "active") for name in "abcdef"],
     )
     finding = lambda object_id, **extra: {  # noqa: E731
         "rule_id": "entity.unavailable",
@@ -291,7 +291,9 @@ def test_the_state_of_the_house_counts_the_followers_of_a_cause_as_objects(hass)
     ]
     history.record(snapshot)
     point = history.series()["points"][0]
-    assert point["health"] == 50.0, "three objects, each taking off a half: the followers count too"
+    assert point["health"] == 50.0, (
+        "three of six objects, each taking off one: the followers count too"
+    )
 
 
 def test_an_automation_is_rated_once_not_also_as_its_registry_entity(hass) -> None:

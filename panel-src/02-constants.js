@@ -139,7 +139,7 @@ const FAULT_REASONS = ["outage", "stale"];
 const TOPIC_ORDER = ["down", "broken_references", "failing_automations", "unneeded"];
 // A filter that leaves at most this many findings opens the heads of the grouped list by itself.
 // The state of the house: what each object with a finding takes off, by its worst level (as in history.py).
-const HEALTH_WEIGHTS = { now: 2, soon: 1, whenever: 0.5, watch: 0 };
+const HEALTH_WEIGHTS = { now: 5, soon: 2, whenever: 1, watch: 0.5 };
 const LABEL_TYPES = ["entity", "automation", "script", "scene"];
 const HK_LABELS = ["housekeeper_keep", "housekeeper_ignore", "housekeeper_critical"];
 // One icon per action, the same in the selection bar and in the menu of a row.

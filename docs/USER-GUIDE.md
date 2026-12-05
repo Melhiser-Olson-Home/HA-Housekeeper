@@ -132,12 +132,12 @@ You set the four thresholds under **Settings → Scan and messages**. The level 
 The number in the ring ("State 90.9 points") is a **state in points out of 100**. It counts objects, not findings.
 
 1. The **starting value** is the number of rated objects (entities, devices, integrations, automations, scripts, scenes); the "Checked objects" tile shows the same number.
-2. Every object with a finding takes off by its **worst** level: **high 2**, **medium 1**, **low 0.5**, **info 0**.
+2. Every object with a finding takes off by its **most urgent** level: **Look now 5**, **When you get to it 2**, **Can wait 1**, **Being watched 0.5**.
 3. An object counts **once**, even with several findings. The follow-ups of an outage are objects too and count with their own level.
 4. Findings set to Intended, Later or False alarm do not count.
 5. **State = (starting value − sum of the deductions) ÷ starting value × 100**, rounded down to one decimal, so a house with a finding never reads 100, and never below 0.
 
-Example: 2000 rated objects, 100 with low findings (0.5 each = 50), 160 with medium findings (1 each = 160) and 100 with high findings (2 each = 200). Deduction 410, remaining 1590, state **79.5 of 100**. The card **How does this come about?** (click **Info** below the ring, or the ring itself) shows this calculation with your numbers; a click on a row opens the matching objects.
+Example: 2000 rated objects, 100 being watched (0.5 each = 50), 100 that can wait (1 each = 100), 80 for when you get to it (2 each = 160) and 20 to look at now (5 each = 100). Total deduction 410, state **79.5 of 100**. The card **How does this come about?** (click **Info** below the ring, or the ring itself) shows this calculation with your numbers; a click on a row opens the matching objects.
 
 The **colour** of the ring does not come from the number but from what is open, and is shown next to it in words: **red ("Urgent")** while an urgent topic is open (outages at the level high, backup, a full disk, say); **yellow ("Open")** for other open topics or objects with high or medium impact; **green ("In order")** otherwise. Maintenance (goals, reminders, quarantine) does not colour it.
 

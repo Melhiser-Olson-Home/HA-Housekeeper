@@ -61,18 +61,18 @@ SETTING_RULES = {
 
 
 # The state of the house in points, as the panel reads it: the number of rated objects, minus the weight of each
-# object that has a finding ("look now" 2, "when you get to it" 1, "can wait" a half), scaled to 100. An object
-# counts once, with its worst level; the followers of a cause are objects too. What is still watched weighs
-# nothing, so a restart leaves no dent. A snapshot from before the urgency is read from its impact.
+# object that has a finding ("look now" 5, "when you get to it" 2, "can wait" 1, still watched a half), scaled
+# to 100. An object counts once, with its worst level; the followers of a cause are objects too. A snapshot
+# from before the urgency is read from its impact.
 HEALTH_TYPES = frozenset({"entity", "automation", "script", "scene", "config_entry", "device"})
-HEALTH_WEIGHTS = {"now": 2.0, "soon": 1.0, "whenever": 0.5}
+HEALTH_WEIGHTS = {"now": 5.0, "soon": 2.0, "whenever": 1.0, "watch": 0.5}
 _FROM_IMPACT = {"high": "now", "medium": "soon", "low": "whenever"}
 
 
 def _level(item: dict[str, Any]) -> str:
     if "urgency" not in item:
         return _FROM_IMPACT.get(str(item.get("impact")), "none")
-    return "none" if item.get("watching") else str(item["urgency"])
+    return "watch" if item.get("watching") else str(item["urgency"])
 
 
 def _health(snapshot: dict[str, Any]) -> tuple[int, float]:

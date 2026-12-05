@@ -133,12 +133,12 @@ Die vier Schwellen stellst du unter **Einstellungen → Scan und Meldungen** ein
 Die Zahl im Ring („Zustand 90,9 Punkte“) ist ein **Zustand in Punkten von 100**. Sie zählt Objekte, nicht Befunde.
 
 1. **Ausgangswert** ist die Zahl der geprüften Objekte (Entitäten, Geräte, Integrationen, Automationen, Skripte, Szenen); die Kachel „Geprüfte Objekte“ zeigt dieselbe Zahl.
-2. Jedes Objekt mit Befund zieht nach seiner **schlimmsten** Stufe ab: **hoch 2**, **mittel 1**, **gering 0,5**, **Info 0**.
+2. Jedes Objekt mit Befund zieht nach seiner **dringendsten** Stufe ab: **Jetzt ansehen 5**, **Bei Gelegenheit 2**, **Kann warten 1**, **Wird beobachtet 0,5**.
 3. Ein Objekt zählt **einmal**, auch mit mehreren Befunden. Auch die Folgen eines Ausfalls sind eigene Objekte und zählen mit ihrer eigenen Stufe.
 4. Befunde mit „Ist so gewollt“, „Später“ und „Fehlalarm“ zählen nicht.
 5. **Zustand = (Ausgangswert − Summe der Abzüge) ÷ Ausgangswert × 100**, auf eine Dezimalstelle abgerundet, damit ein Haus mit Befund nie 100 zeigt, und nie unter 0.
 
-Beispiel: 2000 geprüfte Objekte, 100 mit geringen (je 0,5 = 50), 160 mit mittleren (je 1 = 160) und 100 mit hohen Befunden (je 2 = 200). Abzug 410, verbleibend 1590, Zustand **79,5 von 100**. Die Karte **Wie kommt das zustande?** (Klick auf **Info** unter dem Ring oder auf den Ring selbst) zeigt diese Rechnung mit deinen Zahlen; ein Klick auf eine Zeile öffnet die zugehörigen Objekte.
+Beispiel: 2000 geprüfte Objekte, 100 beobachtete (je 0,5 = 50), 100, die warten können (je 1 = 100), 80 bei Gelegenheit (je 2 = 160) und 20 zum jetzt Ansehen (je 5 = 100). Abzug gesamt 410, Zustand **79,5 von 100**. Die Karte **Wie kommt das zustande?** (Klick auf **Info** unter dem Ring oder auf den Ring selbst) zeigt diese Rechnung mit deinen Zahlen; ein Klick auf eine Zeile öffnet die zugehörigen Objekte.
 
 Die **Farbe** des Rings kommt nicht aus der Zahl, sondern aus dem, was offen ist, und steht daneben als Wort: **rot („Dringend“)**, solange ein dringendes Thema offen ist (etwa Ausfälle der Stufe hoch, Backup, voller Datenträger); **gelb („Offen“)** bei anderen offenen Themen oder Objekten mit hoher oder mittlerer Wirkung; sonst **grün („In Ordnung“)**. Wartung (Ziele, Erinnerungen, Quarantäne) färbt nicht.
 
