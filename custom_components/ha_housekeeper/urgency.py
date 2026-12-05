@@ -18,7 +18,8 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   something active hangs on it, a day (the third) otherwise; safety, a setup error and an
   integration paused on purpose are never watched.
 - ``switch_off``: the device is of a kind people switch off (a TV, a computer, a printer, a washing machine, a
-  device the router only sees while it is on). Its outage is watched a day even when something active uses it,
+  device the router only sees while it is on: it has a device tracker and no firmware update, so the router and
+  its repeaters do not count). Its outage is watched a day even when something active uses it,
   it calls for no one "now" (unless it is safety), and the guided cleanup asks about it in stage 2 when nothing
   uses it (one in use stays among those to look at). It counts only when all integrations of the device are on
   the list; an entity goes by its device.
@@ -80,11 +81,13 @@ SWITCH_OFF_INTEGRATIONS: Final = frozenset(
         "lg_thinq",
         "miele",
         "smartthinq_sensors",
-        # devices a router only sees while they are on
+        # devices a router only sees while they are on, see ``ROUTER_INTEGRATIONS``
         "fritz",
         "fritzbox_network",
     }
 )
+# These also bring the router and its repeaters, which are meant to run.
+ROUTER_INTEGRATIONS: Final = frozenset({"fritz", "fritzbox_network"})
 
 
 def _own_reach(finding: dict[str, Any]) -> str:
@@ -116,7 +119,9 @@ def _heals(finding: dict[str, Any]) -> bool:
     return True
 
 
-def _switch_off_device(device_id: str | None, by_key: dict[str, dict[str, Any]]) -> bool:
+def _switch_off_device(
+    device_id: str | None, by_key: dict[str, dict[str, Any]], parts: dict[str, set[str]]
+) -> bool:
     """Whether a device is of a kind people switch off: every integration it belongs to is one of
     ``SWITCH_OFF_INTEGRATIONS``. A router integration also adds its entry to devices it merely sees (a smart plug of
     another integration with the same network address); such a device does not count."""
@@ -125,19 +130,27 @@ def _switch_off_device(device_id: str | None, by_key: dict[str, dict[str, Any]])
         (by_key.get(f"config_entry:{entry}") or {}).get("domain")
         for entry in device.get("config_entry_ids") or []
     }
-    return bool(domains) and domains <= SWITCH_OFF_INTEGRATIONS
+    if not domains or not domains <= SWITCH_OFF_INTEGRATIONS:
+        return False
+    if domains <= ROUTER_INTEGRATIONS:
+        # Only seen by the router: tracked, and without a firmware of its own the router looks after.
+        kinds = parts.get(device_id or "", set())
+        return "device_tracker" in kinds and "update" not in kinds
+    return True
 
 
-def _switch_off(finding: dict[str, Any], by_key: dict[str, dict[str, Any]]) -> bool:
+def _switch_off(
+    finding: dict[str, Any], by_key: dict[str, dict[str, Any]], parts: dict[str, set[str]]
+) -> bool:
     """Whether the outage is one of a device people switch off; an entity goes by its device, so a device and the
     outages that hang on it are rated alike."""
     if finding["rule_id"] == DEVICE_RULE:
-        return _switch_off_device(finding["object_id"], by_key)
+        return _switch_off_device(finding["object_id"], by_key, parts)
     if finding["rule_id"] in ENTITY_OUTAGE_RULES:
         entity = by_key.get(f"entity:{finding['object_id']}") or {}
         if entity.get("device_id"):
-            return _switch_off_device(entity["device_id"], by_key)
-        return entity.get("platform") in SWITCH_OFF_INTEGRATIONS
+            return _switch_off_device(entity["device_id"], by_key, parts)
+        return entity.get("platform") in SWITCH_OFF_INTEGRATIONS - ROUTER_INTEGRATIONS
     return False
 
 
@@ -204,10 +217,15 @@ def apply_urgency(
     """
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     _, active_hours, other_hours, long_hours = levels
+    # What kinds of entities each device has: a router and what it only sees differ in them.
+    parts: dict[str, set[str]] = {}
+    for item in objects:
+        if item["object_type"] == "entity" and item.get("device_id"):
+            parts.setdefault(item["device_id"], set()).add(item["object_id"].partition(".")[0])
     for finding in findings:
         for key in ("reach_lifted", "watch_until", "long_off", "switch_off", "urgency_from"):
             finding.pop(key, None)
-        if _switch_off(finding, by_key):
+        if _switch_off(finding, by_key, parts):
             finding["switch_off"] = True
         finding["reach"] = _own_reach(finding)
         finding["guess"] = _guess(finding)

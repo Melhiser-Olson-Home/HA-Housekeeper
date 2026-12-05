@@ -201,3 +201,9 @@ def test_a_device_people_switch_off_waits_a_day_and_is_asked_about_in_stage_2() 
     objects.append({"object_type": "config_entry", "object_id": "e2", "domain": "shelly"})
     (plug,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
     assert "switch_off" not in plug, "a router entry on another integration's device does not count"
+    objects[0]["domain"], objects[1]["config_entry_ids"] = "fritz", ["e1"]
+    objects.append(_entity("device_tracker.tv", device_id="tv", config_entry_id="e1"))
+    (seen,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
+    objects.append(_entity("update.tv", device_id="tv", config_entry_id="e1"))
+    (repeater,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
+    assert seen["switch_off"] and "switch_off" not in repeater, "a repeater is meant to run"
