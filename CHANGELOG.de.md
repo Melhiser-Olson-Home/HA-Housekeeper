@@ -10,6 +10,8 @@
   - Dashboard-Karten, die eine fehlende Aktion aufrufen, sind jetzt ein Befund; nach dem Update können dadurch neue Befunde erscheinen.
   - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich direkt am Befund durch eine vorhandene ersetzen.
   - Der Assistent „Verweise ersetzen“ (bisher „Entitäten ersetzen“) stellt aufgerufene Aktionen um, auch auf Dashboard-Karten, die den Aufruf als solchen angeben.
+  - Auch Aktionen in Template-Helfern (etwa unter „Drücken“ eines Tasters) werden gefunden, gemeldet und ersetzt.
+  - Mehrere Aktionen lassen sich in einem Plan ersetzen.
 - **Befunde:**
   - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
   - Ansicht „Wird beobachtet“ für frische Ausfälle, jeweils mit der Uhrzeit, bis zu der Housekeeper abwartet.
