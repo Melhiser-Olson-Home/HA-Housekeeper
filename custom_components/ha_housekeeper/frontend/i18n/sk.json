@@ -1,4 +1,9 @@
 {
+"fcRecBattery": "Batéria mala naposledy {level} %. Pravdepodobne je vybitá: vymeň ju a zariadenie sa znova ozve.",
+"batteryChange": "Vymeniť batériu",
+"batteryHint": "Batéria mala naposledy {level} %, pravdepodobne je vybitá.",
+"reach_voice": "Je sprístupnené hlasovému asistentovi.",
+"impactFact_voice": "sprístupnené {n} hlasovým asistentom",
 "fcShortDevices1": "1 zariadenie, ktoré je dlho vypnuté, čaká na tvoju odpoveď v stupni 2.",
 "fcShortDevices": "{n} zariadení, ktoré sú dlho vypnuté, čaká na tvoju odpoveď v stupni 2.",
 "decNoticeText": "„Známe“ sa teraz volá „Zámerné“. {n} nálezov označených ako Zámerné nemalo lehotu; po {days} dňoch sa znova zobrazia pod „Po termíne“. Lehotu možno zmeniť pri každom náleze.",

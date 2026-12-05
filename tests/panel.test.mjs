@@ -9798,3 +9798,12 @@ test("a watched cause shows what its follow-ups need, and a watched finding in w
   assert.equal(el.levelCount("now"), 1);
   assert.equal(el.levelCount("now") + el.levelCount("soon") + el.levelCount("whenever"), el.entryTotal(), "every open entry has a tab");
 });
+
+test("a row names a voice assistant as its use, and an empty battery with the tip to change it", () => {
+  const { el } = panel("en");
+  const voice = { key: "v", rule_id: "entity.state_unavailable", object_id: "light.hall", urgency: "soon", reach: "visible", impact_facts: [{ fact: "voice", n: 1 }] };
+  assert.equal(el.reachLine(voice), "It is exposed to a voice assistant.");
+  const flat = { key: "b", rule_id: "device.down", object_id: "d1", urgency: "whenever", reach: "none", battery_hint: { level: 8, at: null } };
+  el.data = { ...DATA, findings: [flat], causes: [] };
+  assert.ok(el.reachLine(flat).includes("The battery was last at 8 %") && el.rowAdvice(flat) === "Tip: Change the battery");
+});

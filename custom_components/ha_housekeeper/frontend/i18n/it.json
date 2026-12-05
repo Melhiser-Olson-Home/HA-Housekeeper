@@ -1,4 +1,9 @@
 {
+"fcRecBattery": "La batteria era per ultimo al {level} %. Probabilmente è scarica: cambiala e il dispositivo tornerà a segnalarsi.",
+"batteryChange": "Cambiare la batteria",
+"batteryHint": "La batteria era per ultimo al {level} %, probabilmente è scarica.",
+"reach_voice": "È esposto a un assistente vocale.",
+"impactFact_voice": "esposto a {n} assistenti vocali",
 "fcShortDevices1": "1 dispositivo spento da tempo attende la tua risposta nella fase 2.",
 "fcShortDevices": "{n} dispositivi spenti da tempo attendono la tua risposta nella fase 2.",
 "dueWorseUse": "ora ne dipende di più",

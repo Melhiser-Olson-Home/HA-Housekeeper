@@ -169,6 +169,8 @@ class FcRecommendMixin {
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t("fcRecFixBroken") };
+    // The last battery level was low: most likely it is empty, which only a person can change.
+    if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };
     // "Fix" is only recommended where Housekeeper has a way to fix it; an outage it cannot repair gets the mark instead.
     const fixable = this.fcFixable(f, key), obj = this.findObject(key);
     // Where the only way is the auto-pause, the answer names it instead of a plain "Fix".

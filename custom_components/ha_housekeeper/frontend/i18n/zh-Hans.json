@@ -1,4 +1,9 @@
 {
+"fcRecBattery": "电池上次为 {level} %。很可能已耗尽：更换电池后设备会重新上报。",
+"batteryChange": "更换电池",
+"batteryHint": "电池上次为 {level} %，很可能已耗尽。",
+"reach_voice": "已向语音助手公开。",
+"impactFact_voice": "已向 {n} 个语音助手公开",
 "fcShortDevices1": "1 个已长期关闭的设备在第 2 阶段等待你的回答。",
 "fcShortDevices": "{n} 个已长期关闭的设备在第 2 阶段等待你的回答。",
 "dueWorseUse": "现在有更多内容依赖它",

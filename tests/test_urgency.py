@@ -150,3 +150,24 @@ def test_the_sensors_count_a_chain_once_at_its_cause() -> None:
     assert compute_values(snapshot)["look_now"] == 2, (
         "while the cause is watched, its follow-up stands alone"
     )
+
+
+def test_an_entity_a_voice_assistant_may_use_counts_as_seen() -> None:
+    (light,) = _run(
+        [_entity("light.hall", exposed_to=["cloud.alexa"])], [], [_down("light.hall", 30)]
+    )
+    assert light["urgency"] == "soon" and {"fact": "voice", "n": 1} in light["impact_facts"]
+
+
+def test_a_silent_device_with_a_low_last_battery_gets_a_hint() -> None:
+    from custom_components.ha_housekeeper.battery_hint import apply_battery_hints
+
+    battery = _entity("sensor.door_battery", device_id="d1", device_class="battery")
+    objects = [battery, _entity("binary_sensor.door", device_id="d1")]
+    down = _down("d1", 30, rule="device.down")
+    kept = {"sensor.door_battery": (8.0, "2026-12-01T10:00:00+00:00")}
+    apply_battery_hints(objects, [down], kept.get, 20)
+    assert down["battery_hint"] == {"level": 8, "at": "2026-12-01T10:00:00+00:00"}
+    kept["sensor.door_battery"] = (60.0, "2026-12-01T10:00:00+00:00")
+    apply_battery_hints(objects, [down], kept.get, 20)
+    assert "battery_hint" not in down

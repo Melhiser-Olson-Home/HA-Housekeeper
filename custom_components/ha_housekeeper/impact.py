@@ -223,6 +223,10 @@ def _judge(
         facts.append({"fact": "used_by_active", "n": len(active)})
     if boards:
         facts.append({"fact": "on_dashboards", "n": len(boards)})
+    # A voice assistant that may use it: seen like a dashboard, not more (exposed is not yet spoken to).
+    voice = (item or {}).get("exposed_to") or []
+    if voice:
+        facts.append({"fact": "voice", "n": len(voice)})
     own_active = kind in CONSUMERS and item is not None and item.get("status") == "active"
     if own_active:
         facts.append({"fact": "runs_active"})
@@ -236,6 +240,6 @@ def _judge(
         return "high", facts
     if active or own_active:
         return "medium", facts
-    if sources or kind in CONSUMERS:
+    if sources or voice or kind in CONSUMERS:
         return "low", facts
     return "info", facts

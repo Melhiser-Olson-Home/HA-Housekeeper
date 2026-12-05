@@ -424,6 +424,7 @@ class CausesMixin {
   rowAdvice(f) {
     if (f.ignored) return "";
     if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
+    if (f.battery_hint) return this.t("rowAdvice", { what: this.t("batteryChange") });
     // Asked for every row of every render: kept per finding until the data or a decision changes.
     const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}|${this.autoPause ? (this.autoPause.pausable || []).length : "-"}`;
     if (this._adviceFor !== id || this._adviceData !== this.data || this._advicePause !== this.autoPause) { this._adviceFor = id; this._adviceData = this.data; this._advicePause = this.autoPause; this._advice = new Map(); }
@@ -438,7 +439,11 @@ class CausesMixin {
   reachLine(f) {
     if (f.reach === undefined) return ""; // a snapshot from before the urgency
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
-    return [this.t(floor ? "reachFloor" : `reach_${f.reach || "none"}`), f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
+    const facts = new Set((f.impact_facts || []).map(x => x.fact));
+    const reach = f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
+    const battery = f.battery_hint ? this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) }) : "";
+    return [this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.

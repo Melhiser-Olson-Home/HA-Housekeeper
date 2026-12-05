@@ -7120,7 +7120,12 @@
 "fcOffGone": "68b8df19",
 "dueWorseUse": "77da629d",
 "fcShortDevices": "27b8fc24",
-"fcShortDevices1": "838cc89c"
+"fcShortDevices1": "838cc89c",
+"impactFact_voice": "92d49947",
+"reach_voice": "2291f3b7",
+"batteryHint": "e8e05307",
+"batteryChange": "9f2857e4",
+"fcRecBattery": "769d6d84"
 },
 "setup": {
 "title": "644c2647",

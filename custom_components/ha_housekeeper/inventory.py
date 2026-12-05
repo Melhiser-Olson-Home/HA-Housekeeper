@@ -43,6 +43,7 @@ from .backup_auto import BackupAutoStore
 from .backup_health import AttestStore, backup_health
 from .battery_care import BatteryStore
 from .battery_forecast import battery_forecast
+from .battery_hint import apply_battery_hints, battery_levels
 from .battery_kind import apply_battery_kinds
 from .battery_kind import excluded as battery_excluded
 from .blueprints import async_available, blueprint_path, missing_blueprint_findings
@@ -102,6 +103,7 @@ from .entry_states import EntryStateHistory
 from .events import EventLog
 from .exceptions import ExceptionStore, entry_traits, traits, verdict
 from .exceptions import matches as _hits
+from .exposure import voice_reach
 from .finding_topics import apply_topics
 from .first_cleanup import FirstCleanupStore
 from .fix_ways import mark_quiet_outages
@@ -2119,8 +2121,20 @@ class InventoryScanner:
         step("note_seen_stuck")
         apply_battery_kinds(objects, self.batteries.kinds)
         apply_topics(findings)
+        # A voice assistant that may use an entity is a use of it: it counts as seen, like a dashboard.
+        reach = voice_reach(self.hass, [o["object_id"] for o in entities])
+        for item in entities:
+            item.pop("exposed_to", None)
+            if item["object_id"] in reach:
+                item["exposed_to"] = reach[item["object_id"]]
         apply_impact(objects, edges, findings)
         apply_urgency(objects, findings, observed_at, self.outage_levels)
+        levels, present = battery_levels(objects)
+        if not preliminary:
+            self.observations.remember_batteries(levels, present, observed_at)
+        apply_battery_hints(
+            objects, findings, self.observations.last_battery, self.low_battery_percent
+        )
         step("impact")
         # When each finding was first seen; a preliminary scan misses findings and forgets none.
         # A source that could not be read leaves its findings out: what is missing then is not gone.

@@ -120,6 +120,17 @@ def _assistant_exposure(hass: HomeAssistant, entity_ids: list[str]) -> dict[str,
     return result
 
 
+def voice_reach(hass: HomeAssistant, entity_ids: list[str]) -> dict[str, list[str]]:
+    """Per entity: the voice assistants that are set up and may use it. One that cannot be read counts for none."""
+    reach: dict[str, list[str]] = {}
+    for name, info in _assistant_exposure(hass, entity_ids).items():
+        if info["status"] != "ok":
+            continue
+        for entity_id in info["exposed"]:
+            reach.setdefault(entity_id, []).append(name)
+    return reach
+
+
 def _expose_new(hass: HomeAssistant, assistants: dict[str, dict[str, Any]]) -> dict[str, bool]:
     """Per working cloud assistant: whether new entities are exposed by themselves. Unreadable is
     left out. Assist is not asked: Home Assistant exposes new entities to it by default."""

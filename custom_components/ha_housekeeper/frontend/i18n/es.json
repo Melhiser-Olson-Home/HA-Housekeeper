@@ -1,4 +1,9 @@
 {
+"fcRecBattery": "La batería estaba por última vez al {level} %. Probablemente esté vacía: cámbiala y el dispositivo volverá a informar.",
+"batteryChange": "Cambiar la batería",
+"batteryHint": "La batería estaba por última vez al {level} %, probablemente esté vacía.",
+"reach_voice": "Está expuesto a un asistente de voz.",
+"impactFact_voice": "expuesto a {n} asistentes de voz",
 "fcShortDevices1": "1 dispositivo apagado desde hace tiempo espera tu respuesta en la etapa 2.",
 "fcShortDevices": "{n} dispositivos apagados desde hace tiempo esperan tu respuesta en la etapa 2.",
 "dueWorseUse": "ahora depende más de ello",
