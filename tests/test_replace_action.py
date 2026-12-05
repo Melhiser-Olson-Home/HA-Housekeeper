@@ -134,3 +134,14 @@ def test_callers_include_dashboard_cards_and_lead_to_their_sources():
     assert source_keys({"action_calls": calls}, OLD, "action") == calls[OLD]
     new, changes, _ = rewrite(config, OLD, NEW, "action")
     assert len(changes) == 1 and changes[0]["location"].endswith("tap_action/perform_action")
+    # a key of its own in a foreign card is no call; a popup keeps its call in data, a card in JavaScript
+    popup = {"action": "fire-dom-event", "browser_mod": {"data": {"content": card}}}
+    other = {
+        "views": [
+            {"cards": [{"type": "custom:x", "service": "sensor.temperature"}, popup]},
+            {"cards": [{"type": "custom:button-card", "name": f"[[[ return '{OLD}' ]]]"}]},
+        ]
+    }
+    assert list(action_callers([], {"other": other})) == [OLD]
+    kept, changes, manual = rewrite(other, OLD, NEW, "action")
+    assert kept == other and changes == [] and len(manual) == 2

@@ -15,17 +15,23 @@ from typing import Any
 
 SERVICE_SHAPE = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 SERVICE_KEYS = ("action", "service", "perform_action")  # the last one: dashboard cards
-SKIPPED_KEYS = ("data", "data_template", "variables", "target")  # content, not calls
+# content, not calls
+SKIPPED_KEYS = ("data", "data_template", "service_data", "variables", "target")
+CALL_KINDS = ("call-service", "perform-action")  # how a dashboard names the step that calls one
+ROW_KINDS = (
+    *CALL_KINDS,
+    "service-button",
+)  # rows and picture elements that carry the call themselves
 MAX_DEPTH = 12
-DASHBOARD_DEPTH = 40  # views, sections and stacks of cards nest far deeper than actions
+DASHBOARD_DEPTH = 60  # views, sections and stacks of cards nest far deeper than actions
 
 
-def service_calls(actions: Any, max_depth: int = MAX_DEPTH) -> list[tuple[str, str]]:
+def service_calls(actions: Any) -> list[tuple[str, str]]:
     """The literal services an action list calls, with their place: (service, location)."""
     found: list[tuple[str, str]] = []
 
     def walk(value: Any, path: str, depth: int) -> None:
-        if depth > max_depth:
+        if depth > MAX_DEPTH:
             return
         if isinstance(value, dict):
             for key, child in value.items():
@@ -44,10 +50,43 @@ def service_calls(actions: Any, max_depth: int = MAX_DEPTH) -> list[tuple[str, s
     return found
 
 
+def dashboard_calls(config: Any) -> set[str]:
+    """The actions a dashboard calls.
+
+    A card may use a key ``service`` for anything, a sensor for one. So it counts only where the
+    card says that this is a call: beside ``action: call-service`` or ``perform-action``, in a row or
+    element of such a type, or as ``perform_action``. Content is read as well, because a popup keeps
+    whole cards in the data of its call.
+    """
+    found: set[str] = set()
+
+    def walk(node: Any, depth: int) -> None:
+        if depth > DASHBOARD_DEPTH:
+            return
+        if isinstance(node, Mapping):
+            keys = ["perform_action"]
+            if node.get("action") in CALL_KINDS:
+                keys.append("service")
+            if node.get("type") in ROW_KINDS:
+                keys.extend(("service", "action"))
+            for key in keys:
+                value = node.get(key)
+                if isinstance(value, str) and SERVICE_SHAPE.match(value):
+                    found.add(value)
+            for child in node.values():
+                walk(child, depth + 1)
+        elif isinstance(node, list):
+            for child in node:
+                walk(child, depth + 1)
+
+    walk(config, 0)
+    return found
+
+
 def action_callers(
     items: Iterable[dict[str, Any]], dashboards: Mapping[str, Any]
 ) -> dict[str, list[str]]:
-    """Which automations, scripts and dashboards call each action directly: action -> source keys.
+    """Which automations, scripts and dashboards call each action: action -> source keys.
 
     Only literal calls count; a template or a blueprint input that merely names an action does not.
     """
@@ -58,7 +97,7 @@ def action_callers(
         for service, _ in service_calls(item.get("actions")):
             found.setdefault(service, set()).add(f"{item['object_type']}:{item['object_id']}")
     for ident, config in dashboards.items():
-        for service, _ in service_calls(config, DASHBOARD_DEPTH):
+        for service in dashboard_calls(config):
             found.setdefault(service, set()).add(f"dashboard:{ident}")
     return {action: sorted(keys) for action, keys in sorted(found.items())}
 

@@ -89,14 +89,15 @@ def rewrite_action(value: Any, old: str, new: str) -> tuple[Any, list[dict[str, 
     """Return ``value`` with the called action ``old`` replaced by ``new``.
 
     Only the key that calls an action is rewritten; content (``data``, ``target``, ``variables``) never is.
-    A template that names the old action, and a blueprint input that is it, are reported for the person.
+    A call inside content (a popup keeps whole cards there), a template that names the old action and a
+    blueprint input that is it are reported for the person.
     """
     changes: list[dict[str, str]] = []
     manual: list[str] = []
 
     def walk(node: Any, path: str, content: bool, blueprint: bool) -> Any:
         if isinstance(node, str):
-            template = ("{{" in node or "{%" in node) and mentions(node, old)
+            template = any(mark in node for mark in ("{{", "{%", "[[[")) and mentions(node, old)
             if template or (blueprint and node == old):
                 manual.append(path)
             return node
@@ -104,9 +105,13 @@ def rewrite_action(value: Any, old: str, new: str) -> tuple[Any, list[dict[str, 
             result: dict[Any, Any] = {}
             for key, child in node.items():
                 child_path = f"{path}/{key}" if path else str(key)
-                if not content and key in SERVICE_KEYS and child == old:
-                    changes.append({"location": child_path, "from": old, "to": new})
-                    result[key] = new
+                if key in SERVICE_KEYS and child == old:
+                    if content:
+                        manual.append(child_path)
+                        result[key] = child
+                    else:
+                        changes.append({"location": child_path, "from": old, "to": new})
+                        result[key] = new
                     continue
                 result[key] = walk(
                     child,
