@@ -97,6 +97,18 @@ def _broken_ways(finding: dict[str, Any], refactor_enabled: bool) -> list[dict[s
                 target_kind=kind,
             )
         )
+    elif (
+        kind == "service" and domain in ("automation", "script") and finding.get("affected_object")
+    ):
+        ways.append(
+            _way(
+                "replace_target",
+                "panel",
+                True,
+                target=finding["affected_object"],
+                target_kind="action",
+            )
+        )
     if (
         finding["rule_id"].startswith("automation.")
         and kind in REMOVABLE_TARGETS

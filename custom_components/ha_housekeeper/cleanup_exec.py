@@ -106,6 +106,7 @@ from .cleanup import (
     end_interrupted,
     get_main_device,
     judge_action,
+    judge_call_replace_action,
     judge_id_replace_action,
     judge_purge_action,
     judge_rename_action,
@@ -140,6 +141,7 @@ from .references import (
     ENERGY_PARTS,
     YAML_FILES,
     SourceError,
+    action_exists,
     find_yaml_item,
     load_file,
     load_source,
@@ -2220,12 +2222,21 @@ class CleanupRunner:
                 return "source_changed"
             action["sources"] = sources
             if target_kind != "entity":
-                verdict = judge_id_replace_action(
-                    object_id,
-                    action["target"],
-                    target_kind,
-                    target_exists(snapshot, target_kind, action["target"]),
-                    sources,
+                verdict = (
+                    judge_call_replace_action(
+                        object_id,
+                        action["target"],
+                        action_exists(self.hass, action["target"]),
+                        sources,
+                    )
+                    if target_kind == "action"
+                    else judge_id_replace_action(
+                        object_id,
+                        action["target"],
+                        target_kind,
+                        target_exists(snapshot, target_kind, action["target"]),
+                        sources,
+                    )
                 )
                 if verdict["verdict"] == "blocked":
                     return "now_blocked"

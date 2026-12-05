@@ -2,18 +2,18 @@
 Object.assign(TEXT.de, {
   dryTitle: "Testlauf (erklärend)", dryHint: "Rechnet durch, was die Automation mit den aktuellen Zuständen und deinen Testzuständen tun würde. Es wird nichts ausgeführt und nichts an Geräte gesendet.",
   dryStateEntity: "Entität", dryStateValue: "Testzustand", dryAddState: "Testzustand hinzufügen", dryRemove: "Entfernen", dryRun: "Durchrechnen", dryRunning: "Rechne …", dryFailed: "Nicht möglich: {reason}",
-  dryTriggers: "Trigger", dryConditions: "Bedingungen", dryBranches: "Wahrscheinlicher Weg", dryCalls: "Aufgerufene Dienste", dryNoCalls: "Keine Dienste auf dem berechneten Weg.",
+  dryTriggers: "Trigger", dryConditions: "Bedingungen", dryBranches: "Wahrscheinlicher Weg", dryCalls: "Aufgerufene Aktionen", dryNoCalls: "Keine Aktionen auf dem berechneten Weg.",
   dryYes: "feuert", dryNo: "feuert nicht", dryOpen: "offen", dryTrue: "erfüllt", dryFalse: "nicht erfüllt, die Automation bräche hier ab", dryUnknown: "nicht beurteilbar",
-  dryUncertain: "Teile des Wegs lassen sich nicht sicher beurteilen; Dienste daraus sind als „unsicher“ markiert.", dryCertain: "sicher", dryMaybe: "unsicher",
+  dryUncertain: "Teile des Wegs lassen sich nicht sicher beurteilen; Aktionen daraus sind als „unsicher“ markiert.", dryCertain: "sicher", dryMaybe: "unsicher",
   dryCritical: "kritisch (Schloss, Alarm, Garage)", dryMissing: "fehlt: {list}", dryDisabled: "deaktiviert: {list}", dryTemplated: "Ziel per Vorlage",
   dryLimits: "Grenzen: Vorlagen, Sonne, Zonen, Geräte-Bedingungen und Abläufe außerhalb von Home Assistant werden nicht beurteilt.",
 });
 Object.assign(TEXT.en, {
   dryTitle: "Test run (explaining)", dryHint: "Works out what the automation would do with the current states and your test states. Nothing is executed and nothing is sent to devices.",
   dryStateEntity: "Entity", dryStateValue: "Test state", dryAddState: "Add test state", dryRemove: "Remove", dryRun: "Work it out", dryRunning: "Working …", dryFailed: "Not possible: {reason}",
-  dryTriggers: "Triggers", dryConditions: "Conditions", dryBranches: "Likely path", dryCalls: "Services called", dryNoCalls: "No services on the calculated path.",
+  dryTriggers: "Triggers", dryConditions: "Conditions", dryBranches: "Likely path", dryCalls: "Actions called", dryNoCalls: "No actions on the calculated path.",
   dryYes: "fires", dryNo: "does not fire", dryOpen: "open", dryTrue: "met", dryFalse: "not met, the automation would stop here", dryUnknown: "cannot be judged",
-  dryUncertain: "Parts of the path cannot be judged for certain; services from there are marked “uncertain”.", dryCertain: "certain", dryMaybe: "uncertain",
+  dryUncertain: "Parts of the path cannot be judged for certain; actions from there are marked “uncertain”.", dryCertain: "certain", dryMaybe: "uncertain",
   dryCritical: "critical (lock, alarm, garage)", dryMissing: "missing: {list}", dryDisabled: "disabled: {list}", dryTemplated: "target by template",
   dryLimits: "Limits: templates, sun, zones, device conditions and anything outside Home Assistant are not judged.",
 });

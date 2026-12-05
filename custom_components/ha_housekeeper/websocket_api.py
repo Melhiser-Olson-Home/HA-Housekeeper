@@ -95,7 +95,7 @@ from .meter import prepare_meter
 from .monitor import MonitorError, MonitorStore, evaluate
 from .outage_levels import OUTAGE_KEYS, thresholds_from_options, thresholds_rise
 from .recorder_purge import TRIM_MAX_DAYS, TRIM_TABLES, count_history, count_older, count_trim
-from .references import preview_replacement
+from .references import action_exists, preview_replacement
 from .texts import LANGUAGE_CODES
 from .urgency import chain_keys
 from .writelock import write_holder
@@ -1180,6 +1180,7 @@ async def _plan_from_requests(
         helper_import_data=helper_import_data,
         exposure_data=exposure_data,
         expose_new_data=expose_new_data,
+        action_exists=lambda ident: action_exists(hass, ident),
     )
     if with_history:
         await _add_history(hass, snapshot, plan)
@@ -1218,7 +1219,9 @@ async def websocket_helper_export(
                     vol.Optional("assistants"): vol.All(
                         [vol.In(exposure_edit.ASSISTANTS)], vol.Length(min=1)
                     ),
-                    vol.Optional("target_kind"): vol.In(("entity", "area", "floor", "label")),
+                    vol.Optional("target_kind"): vol.In(
+                        ("entity", "area", "floor", "label", "action")
+                    ),
                     vol.Optional("mode"): vol.In((*METER_MODES, *counter_repair.RANGE_MODES)),
                     vol.Optional("disable_old"): bool,
                     vol.Optional("delete_old"): bool,

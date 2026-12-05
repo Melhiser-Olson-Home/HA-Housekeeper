@@ -23,6 +23,7 @@ from homeassistant.util.yaml import dump, load_yaml
 from .cleanup import USAGE_RELATIONS, registry_fingerprint
 from .const import MAX_FILE_BACKUP, MAX_PLAN_SNAPSHOTS
 from .dashboard_analysis import HELPER_DOMAINS
+from .service_check import SERVICE_KEYS, SERVICE_SHAPE, SKIPPED_KEYS
 
 MAX_LISTED = 50  # changes and mentions kept per source in a plan; totals stay exact
 YAML_FILES = {"automation": "automations.yaml", "script": "scripts.yaml", "scene": "scenes.yaml"}
@@ -84,6 +85,46 @@ def rewrite_id(
     return walk(value, ""), changes, []
 
 
+def rewrite_action(value: Any, old: str, new: str) -> tuple[Any, list[dict[str, str]], list[str]]:
+    """Return ``value`` with the called action ``old`` replaced by ``new``.
+
+    Only the key that calls an action is rewritten; content (``data``, ``target``, ``variables``) never is.
+    A template that names the old action, and a blueprint input that is it, are reported for the person.
+    """
+    changes: list[dict[str, str]] = []
+    manual: list[str] = []
+
+    def walk(node: Any, path: str, content: bool, blueprint: bool) -> Any:
+        if isinstance(node, str):
+            template = ("{{" in node or "{%" in node) and mentions(node, old)
+            if template or (blueprint and node == old):
+                manual.append(path)
+            return node
+        if isinstance(node, Mapping):
+            result: dict[Any, Any] = {}
+            for key, child in node.items():
+                child_path = f"{path}/{key}" if path else str(key)
+                if not content and key in SERVICE_KEYS and child == old:
+                    changes.append({"location": child_path, "from": old, "to": new})
+                    result[key] = new
+                    continue
+                result[key] = walk(
+                    child,
+                    child_path,
+                    content or key in SKIPPED_KEYS,
+                    blueprint or key == "use_blueprint",
+                )
+            return result
+        if isinstance(node, list):
+            return [
+                walk(child, f"{path}/{index}" if path else str(index), content, blueprint)
+                for index, child in enumerate(node)
+            ]
+        return node
+
+    return walk(value, "", False, False), changes, manual
+
+
 def rewrite(
     value: Any, old: str, new: str, target_kind: str = "entity"
 ) -> tuple[Any, list[dict[str, str]], list[str]]:
@@ -94,6 +135,8 @@ def rewrite(
     """
     if target_kind in ID_KEYS:
         return rewrite_id(value, old, new, ID_KEYS[target_kind])
+    if target_kind == "action":
+        return rewrite_action(value, old, new)
     changes: list[dict[str, str]] = []
     manual: list[str] = []
 
@@ -268,17 +311,23 @@ def target_exists(snapshot: dict[str, Any], target_kind: str, ident: str) -> boo
     )
 
 
+def action_exists(hass: HomeAssistant, ident: str) -> bool:
+    """Whether Home Assistant has this action registered now."""
+    return bool(SERVICE_SHAPE.match(ident)) and hass.services.has_service(*ident.split(".", 1))
+
+
 def source_keys(snapshot: dict[str, Any], entity_id: str, target_kind: str = "entity") -> list[str]:
     """Objects that use ``entity_id``, in a stable order.
 
-    A missing area, floor or label has no object to hang edges on: its users are the findings about it.
+    A missing area, floor, label or action has no object to hang edges on: its users are the findings about it.
     """
-    if target_kind in ID_KEYS:
+    if target_kind in ID_KEYS or target_kind == "action":
+        suffix = "service" if target_kind == "action" else target_kind
         return sorted(
             {
                 f"{finding['rule_id'].partition('.')[0]}:{finding['object_id']}"
                 for finding in snapshot.get("findings", [])
-                if finding["rule_id"].endswith(f".missing_{target_kind}")
+                if finding["rule_id"].endswith(f".missing_{suffix}")
                 and finding.get("affected_object") == entity_id
             }
         )
@@ -402,6 +451,8 @@ async def preview_replacement(
     sources_print, sources = await collect_sources(hass, snapshot, old, new, lineage, target_kind)
     if target_kind in ID_KEYS:
         both = f"{target_exists(snapshot, target_kind, old)}|{target_exists(snapshot, target_kind, new)}"
+    elif target_kind == "action":
+        both = f"{action_exists(hass, old)}|{action_exists(hass, new)}"
     else:
         both = f"{entity_print(hass, old)}|{entity_print(hass, new)}"
     return text_hash(f"{sources_print}|{both}"), sources

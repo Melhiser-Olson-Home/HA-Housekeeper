@@ -9848,3 +9848,20 @@ test("a device under an integration that does not load counts with it, and an an
   assert.deepEqual([...el.fcFollowerKeys(["int"], "snooze")], ["dev", "ent"]);
 });
 
+test("a missing action offers the registered ones, the nearest first, and plans the replacement", async () => {
+  const { el } = panel("en");
+  const f = { key: "k1", rule_id: "automation.missing_service", object_id: "automation.a", topic: "broken_references", classification: "broken_reference", affected_object: "notify.mobile_app_old" };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "automation", object_id: "automation.a", name: "A" }] };
+  el._hass = { language: "en", services: { notify: { alexa: {}, mobile_app_new: {} } }, callWS: async () => ({ ways: [{ way: "replace_target", kind: "panel", recommended: true, target: "notify.mobile_app_old", target_kind: "action" }] }) };
+  el.render = () => {};
+  el.openFix("k1");
+  await new Promise(r => setTimeout(r, 0));
+  const html = el.fixView();
+  assert.ok(html.includes("Replace the action") && html.includes("notify.mobile_app_new (similar)") && html.indexOf("mobile_app_new") < html.indexOf("notify.alexa"));
+  let requests = null;
+  el.fixPlan = async r => { requests = r; };
+  const button = { dataset: { fixIdReplace: "notify.mobile_app_old", fixIdKind: "action" }, closest: sel => (sel === ".fixpick" ? { querySelector: () => ({ value: "notify.mobile_app_new" }) } : null), addEventListener() {} };
+  el.bindFix({ querySelectorAll: sel => (sel === "[data-fix-id-replace]" ? [button] : []), querySelector: () => null });
+  await button.onclick();
+  assert.equal(JSON.stringify(requests), JSON.stringify([{ kind: "replace_references", object_id: "notify.mobile_app_old", target: "notify.mobile_app_new", target_kind: "action" }]));
+});

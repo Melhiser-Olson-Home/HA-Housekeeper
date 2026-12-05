@@ -391,6 +391,9 @@ BLOCKING_REASONS = frozenset(
         "target_replaced",
         "same_entity",
         "different_domain",
+        "action_missing",
+        "action_same",
+        "action_domain",
         "target_not_working",
         "nothing_to_replace",
         "stats_missing_old",
@@ -647,6 +650,40 @@ def judge_id_replace_action(
     if not [s for s in action["sources"] if s["writable"] and s["changes"]]:
         reasons.append("nothing_to_replace")
     reasons.append("config_rewrite")
+    _verdict(action)
+    return action
+
+
+def judge_call_replace_action(
+    object_id: str, target: str | None, target_exists: bool, sources: list[dict[str, Any]] | None
+) -> dict[str, Any]:
+    """Judge replacing one called action (``notify.old_phone``) by another one that exists.
+
+    Only the name of the call is rewritten; what the call sends stays as it is, and another action may
+    expect other fields. So it is always at least ``review``.
+    """
+    action: dict[str, Any] = {
+        "kind": "replace_references",
+        "object_id": object_id,
+        "object_type": "action",
+        "target_kind": "action",
+        "target": target,
+        "name": object_id,
+        "verdict": "blocked",
+        "reasons": [],
+        "used_by": [],
+        "has_statistics": False,
+        "sources": sources or [],
+    }
+    reasons = action["reasons"]
+    if not target or not target_exists:
+        reasons.append("action_missing")
+    elif target == object_id:
+        reasons.append("action_same")
+    elif target.split(".", 1)[0] != object_id.split(".", 1)[0]:
+        reasons.append("action_domain")
+    _source_reasons(action["sources"], reasons)
+    reasons.extend(("action_data", "config_rewrite"))
     _verdict(action)
     return action
 
@@ -1535,7 +1572,8 @@ def _mark_target_clashes(actions: list[dict[str, Any]]) -> None:
         if not target:
             continue
         found = []
-        if targets.count(target) > 1:
+        # Two old phones may well call the same new action; two old entities cannot become one.
+        if targets.count(target) > 1 and action.get("target_kind") != "action":
             found.append("target_duplicate")
         if target in sources or action["object_id"] in targets:
             found.append("target_replaced")
@@ -1572,6 +1610,7 @@ def build_plan(
     helper_import_data: dict[str, list[str]] | None = None,
     exposure_data: dict[tuple[str, str], dict[str, Any]] | None = None,
     expose_new_data: dict[str, dict[str, Any]] | None = None,
+    action_exists: Callable[[str], bool] | None = None,
 ) -> dict[str, Any]:
     """Create a dry-run plan for ``requested`` actions from the latest snapshot.
 
@@ -1769,6 +1808,13 @@ def build_plan(
                     snapshot["edges"],
                     target=target,
                     sources=sources,
+                )
+            elif target_kind == "action":
+                action = judge_call_replace_action(
+                    object_id,
+                    target,
+                    bool(action_exists and action_exists(target)),
+                    sources,
                 )
             else:
                 action = judge_id_replace_action(

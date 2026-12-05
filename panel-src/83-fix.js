@@ -139,12 +139,23 @@ class FixMixin {
     return [failure.at ? this.formatDate(failure.at) : "", failure.step ? this.t("fixFailureStep", { step: failure.step }) : "", failure.error || ""].filter(Boolean).join(" · ");
   }
 
+  // The registered actions of the same domain, the ones with the most words of the missing name first.
+  fixActionOptions(missing) {
+    const [domain, name] = missing.split("."), words = new Set(name.split("_"));
+    const shared = other => other.split("_").filter(word => words.has(word)).length;
+    return Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
+      .sort((a, b) => shared(b) - shared(a) || a.localeCompare(b))
+      .map((other, i) => ({ object_id: `${domain}.${other}`, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
+  }
+
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
   // ``opts.queue``: the plans of the way are marked for the end of the stage (the cleanup); ``opts.badge`` false leaves the "recommended" badge out.
   fixWayCard(w, f, list = false, opts = {}) {
     const key = this.findingKey(f), object = this.findObject(key);
     let action = "";
-    const name = this.t(`fixWay_${w.way}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
+    // Replacing a called action is the way "replace the target" with a name and a sentence of its own.
+    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : w.way;
+    const name = this.t(`fixWay_${slug}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
     const badge = opts.badge ?? w.recommended;
     if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${name}</button>`;
     else if (w.way === "catch_error") {
@@ -157,8 +168,8 @@ class FixMixin {
       if (cause?.finding_key) action = `<button type="button" class="btn" data-fix-open="${this.esc(cause.finding_key)}"><ha-icon icon="mdi:arrow-right"></ha-icon>${name}</button>`;
     } else if (w.way === "cleanup_round") action = `<button type="button" class="btn" data-fix-round><ha-icon icon="mdi:broom"></ha-icon>${name}</button>`;
     else if (w.way === "replace_target" && w.target_kind) {
-      const options = (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
-      action = options.length ? `<span class="setrow"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t("fixReplaceNone")}</small>`;
+      const options = w.target_kind === "action" ? this.fixActionOptions(w.target) : (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
+      action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
     } else if (w.way === "replace_target") action = `<button type="button" class="btn" data-fix-replace="${this.esc(w.target)}" data-fix-new="${this.esc(w.suggestion || "")}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>`;
     else if (w.way === "remove_reference" && this.fixAll) action = w.enabled
       ? `<button type="button" class="btn" data-fix-remove-all="${this.esc(w.target)}"><ha-icon icon="mdi:link-variant-minus"></ha-icon>${this.tCount("fixRemoveAll", this.fixAllFindings().filter(x => x.rule_id.startsWith("automation.")).length)}</button>`
@@ -174,12 +185,12 @@ class FixMixin {
     // A way with a button says what it does once, on the button; the explanation stands beside it. One without (wait, restart) keeps its name as the title.
     // On the page Fix every way is one row: icon, what it does, and the button; only the recommended button is filled.
     if (list) {
-      if (!action) return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:information-outline"></ha-icon></span><span class="fctxt"><strong>${this.esc(name)}${badge ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${w.way}`))}</small></span></div>`;
+      if (!action) return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:information-outline"></ha-icon></span><span class="fctxt"><strong>${this.esc(name)}${badge ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${slug}`))}</small></span></div>`;
       const icon = w.way === "mark" ? FSEL_ICONS.mark : FIX_WAY_ICONS[w.way] || "mdi:wrench-outline";
-      return this.fixRow(icon, this.t(`fixWayHint_${w.way}`), action.replace('class="btn', w.recommended ? 'class="btn primary' : 'class="btn'), w.recommended, badge);
+      return this.fixRow(icon, this.t(`fixWayHint_${slug}`), action.replace('class="btn', w.recommended ? 'class="btn primary' : 'class="btn'), w.recommended, badge);
     }
     const pill = w.recommended ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : "";
-    const text = action ? `${pill}<span class="fixwayhint">${this.esc(this.t(`fixWayHint_${w.way}`))}</span>` : `<strong>${this.esc(name)}${pill ? ` ${pill.trim()}` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${w.way}`))}</small>`;
+    const text = action ? `${pill}<span class="fixwayhint">${this.esc(this.t(`fixWayHint_${slug}`))}</span>` : `<strong>${this.esc(name)}${pill ? ` ${pill.trim()}` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${slug}`))}</small>`;
     return `<div class="row fixway"><span class="row-text">${text}</span>${action}</div>`;
   }
 
@@ -311,7 +322,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fixObject); if (obj) { this._pendingTab = "actions"; this.openObject(obj); } });
     root.querySelectorAll("[data-fix-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fixReplace; this.replNew = el.dataset.fixNew || ""; }));
     root.querySelectorAll("[data-fix-id-replace]").forEach(el => el.onclick = async () => {
-      const target = el.closest(".row")?.querySelector("[data-fix-id-new]")?.value;
+      const target = el.closest(".fixpick")?.querySelector("[data-fix-id-new]")?.value;
       if (target) await this.fixPlan([{ kind: "replace_references", object_id: el.dataset.fixIdReplace, target, target_kind: el.dataset.fixIdKind }]);
     });
     root.querySelectorAll("[data-fix-catch]").forEach(el => el.onclick = async () => {
@@ -401,4 +412,24 @@ Object.assign(TEXT.en, {
   fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "The automation fails because something below it is down. Once the cause is fixed, it runs again by itself.",
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixWay_start_app: "Start the app", fixWayHint_start_app: "The app is stopped, its integration probably hangs on it. Start it in Home Assistant under Settings → Apps.",
+});
+Object.assign(TEXT.de, {
+  fixWay_replace_action: "Aktion ersetzen",
+  fixWayHint_replace_action: "Alle Stellen, die die fehlende Aktion aufrufen, auf eine vorhandene umstellen. Die Vorschau zeigt jede Stelle.",
+  fixActionNone: "Es gibt keine andere Aktion dieser Domain, auf die sich umstellen ließe.",
+  fixActionSimilar: "{name} (ähnlich)",
+  reason_action_missing: "Die neue Aktion gibt es nicht.",
+  reason_action_same: "Alte und neue Aktion sind identisch.",
+  reason_action_domain: "Alte und neue Aktion gehören zu verschiedenen Domains.",
+  reason_action_data: "Was die Aktion mitschickt (data), bleibt unverändert; die neue Aktion kann andere Felder erwarten.",
+});
+Object.assign(TEXT.en, {
+  fixWay_replace_action: "Replace the action",
+  fixWayHint_replace_action: "Move every place that calls the missing action to an existing one. The preview shows each place.",
+  fixActionNone: "There is no other action of this domain to move to.",
+  fixActionSimilar: "{name} (similar)",
+  reason_action_missing: "The new action does not exist.",
+  reason_action_same: "Old and new action are the same.",
+  reason_action_domain: "Old and new action belong to different domains.",
+  reason_action_data: "What the call sends (data) stays as it is; the new action may expect other fields.",
 });
