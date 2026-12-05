@@ -168,3 +168,13 @@ def test_an_integration_that_is_not_loaded_is_as_important_as_its_entities() -> 
     entity = dict(_unavailable("switch.a"), outage_level="low")
     apply_impact(objects, [_edge("automation:automation.x", "entity:switch.a")], [entry, entity])
     assert entry["impact"] == "medium" and entry["impact_facts"][0]["fact"] == "followers"
+
+
+def test_a_stopped_app_is_as_important_as_the_integration_that_hangs_on_it() -> None:
+    objects = [_entity("switch.a", config_entry_id="e1"), _auto("automation.x")]
+    app = {"rule_id": "app.stopped_in_use", "object_id": "core_mosquitto", "affected_object": "e1"}
+    entry = {"rule_id": "config_entry.not_loaded", "object_id": "e1", "outage_level": "low"}
+    entity = dict(_unavailable("switch.a"), outage_level="low")
+    edges = [_edge("automation:automation.x", "entity:switch.a")]
+    apply_impact(objects, edges, [app, entry, entity])
+    assert app["impact"] == "medium" and app["impact_facts"][0]["fact"] == "followers"

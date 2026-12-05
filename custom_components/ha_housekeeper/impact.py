@@ -11,6 +11,7 @@ sensors for smoke, gas, carbon monoxide, water leaks and safety.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from .const import CRITICAL_LABEL
@@ -26,6 +27,7 @@ RANK = {"none": 0, "info": 1, "low": 2, "medium": 3, "high": 4}
 OUTAGE_RULE = "config_entry.not_loaded"
 REAUTH_RULE = "config_entry.reauth"
 DEVICE_RULE = "device.down"
+APP_RULE = "app.stopped_in_use"
 ENTITY_OUTAGE_RULES = ("entity.state_unavailable", "entity.state_unknown")
 # An automation that does not fire is not broken: guarding something critical (an alarm, a leak
 # warning) is a reason for it to stay quiet, so criticality and many dependents do not raise these.
@@ -116,26 +118,36 @@ def apply_impact(
         finding["impact"], finding["impact_facts"] = level, facts[:FACT_LIMIT]
         # A "later" is lifted when a finding gets worse, not when an outage merely lasts longer.
         finding["impact_steady"] = steady
-    _lift_outages(by_key, findings, "device_id", (DEVICE_RULE,))
-    _lift_outages(by_key, findings, "config_entry_id", (OUTAGE_RULE, REAUTH_RULE))
+
+    # An outage matters at least as much as the outages it causes: what uses the entities counts for
+    # them, not for the device, integration or app above, which could otherwise stay "not urgent"
+    # while one of its own follow-ups is open. Upwards in order: entities, devices, integrations, apps.
+    def owner_of(field: str) -> Callable[[dict[str, Any]], str | None]:
+        return lambda f: (by_key.get(f"entity:{f['object_id']}") or {}).get(field)
+
+    integration_rules = (OUTAGE_RULE, REAUTH_RULE)
+    _lift(findings, ENTITY_OUTAGE_RULES, owner_of("device_id"), (DEVICE_RULE,), _own_id)
+    _lift(findings, ENTITY_OUTAGE_RULES, owner_of("config_entry_id"), integration_rules, _own_id)
+    _lift(findings, integration_rules, _own_id, (APP_RULE,), lambda f: f.get("affected_object"))
 
 
-def _lift_outages(
-    by_key: dict[str, dict[str, Any]],
+def _own_id(finding: dict[str, Any]) -> str | None:
+    return finding["object_id"]
+
+
+def _lift(
     findings: list[dict[str, Any]],
-    owner_field: str,
-    owner_rules: tuple[str, ...],
+    below_rules: tuple[str, ...],
+    below_owner: Callable[[dict[str, Any]], str | None],
+    above_rules: tuple[str, ...],
+    above_owner: Callable[[dict[str, Any]], str | None],
 ) -> None:
-    """A device or integration that is down matters at least as much as its entities that are down with it.
-
-    What uses the entities counts for them, not for the device or integration: without this the
-    outage could stay "not urgent" while one of its own follow-ups is open.
-    """
+    """Raise each finding of ``above_rules`` to the worst level of the findings below it."""
     worst: dict[str, tuple[str, str]] = {}
     for finding in findings:
-        if finding["rule_id"] not in ENTITY_OUTAGE_RULES:
+        if finding["rule_id"] not in below_rules:
             continue
-        owner = (by_key.get(f"entity:{finding['object_id']}") or {}).get(owner_field)
+        owner = below_owner(finding)
         if not owner:
             continue
         level, steady = worst.get(owner, ("none", "none"))
@@ -144,9 +156,10 @@ def _lift_outages(
             max(steady, finding["impact_steady"], key=RANK.__getitem__),
         )
     for finding in findings:
-        if finding["rule_id"] not in owner_rules or finding["object_id"] not in worst:
+        owner = above_owner(finding) if finding["rule_id"] in above_rules else None
+        if not owner or owner not in worst:
             continue
-        level, steady = worst[finding["object_id"]]
+        level, steady = worst[owner]
         if RANK[level] > RANK[finding["impact"]]:
             finding["impact"] = level
             finding["impact_facts"] = [
