@@ -6,11 +6,13 @@ const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions
 const FIX_FOLD_FROM = 7; // the ways of a finding fold from this many on
 const FIX_WAY_ICONS = { replace_target: "mdi:swap-horizontal", remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: "mdi:cancel", delete_automation: "mdi:delete-outline", object_actions: "mdi:tools" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
+const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
-  // "Fix all n": the page of a missing target; its follow-ups are the places that name it. One of them stands for the page.
+  // "Fix all n": the page of a missing target; its follow-ups are the places that name it. One of them stands for the page:
+  // one Housekeeper can rewrite, so the way to replace is offered (a dashboard in a YAML file or a popup is not).
   openFixAll(causeId) {
     const below = (this.data?.findings || []).filter(f => this.causeKeys(causeId).has(f.key));
-    const rep = below.find(f => f.rule_id.startsWith("automation.")) || below[0];
+    const rep = ["automation.", "script."].map(kind => below.find(f => f.rule_id.startsWith(kind))).find(Boolean) || below.find(f => f.evidence?.[0]?.rewritable) || below[0];
     if (rep) this.openFix(rep.key, causeId);
   }
 
@@ -146,13 +148,18 @@ class FixMixin {
     return [failure.at ? this.formatDate(failure.at) : "", failure.step ? this.t("fixFailureStep", { step: failure.step }) : "", failure.error || ""].filter(Boolean).join(" · ");
   }
 
-  // The registered actions of the same domain, the ones with the most words of the missing name first.
+  // The registered actions of the same domain, the ones with the most words of the missing name first. One is called
+  // similar only where it stands out: by a word that says something, or as the only one sharing any word. The words
+  // every phone has say nothing about whose it is.
   fixActionOptions(missing) {
     const [domain, name] = missing.split("."), words = new Set(name.split("_"));
-    const shared = other => other.split("_").filter(word => words.has(word)).length;
-    return Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
-      .sort((a, b) => shared(b) - shared(a) || a.localeCompare(b))
-      .map((other, i) => ({ object_id: `${domain}.${other}`, similar: shared(other) > 0, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
+    const shared = other => other.split("_").filter(word => words.has(word));
+    const telling = other => shared(other).filter(word => !FIX_COMMON_WORDS.has(word)).length;
+    const sorted = Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
+      .sort((a, b) => telling(b) - telling(a) || shared(b).length - shared(a).length || a.localeCompare(b));
+    const [first, second] = sorted;
+    const clear = Boolean(first) && (telling(first) > (second ? telling(second) : 0) || (shared(first).length > 0 && !(second && shared(second).length)));
+    return sorted.map((other, i) => ({ object_id: `${domain}.${other}`, similar: clear && i === 0, name: clear && i === 0 ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
   }
 
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
@@ -249,7 +256,7 @@ class FixMixin {
     }
     // Why Housekeeper leaves a call of a dashboard to the person.
     const byHand = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0]?.by_hand : "";
-    if (byHand && shown) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
+    if (byHand && shown && !(this.fixAll && f.evidence[0].rewritable)) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
     // A device that is down is not "kept" as it is: the object note says so for the device and its entities, so that one stands in its place.
     const outageNote = f.rule_id === "device.down" && object && MARK_TYPES.includes(object.object_type) && (shown || []).some(w => w.way === "mark");
     const exit = (kind, icon) => `<button type="button" class="btn" data-decide-open="${this.esc(f.key)}" data-decide-preset="${kind}" title="${this.esc(this.t(`decideKindHint_${kind}`))}"><ha-icon icon="${icon}"></ha-icon>${this.t(`decideKind_${kind}`)}</button>`;

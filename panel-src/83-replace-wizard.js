@@ -515,7 +515,7 @@ Object.assign(TEXT.de, {
   rwCallChoose: "Aktion wählen …",
   rwCallGone: "{name} (fehlt)",
   rwCallNone: "Keine Automation, kein Skript und kein Dashboard ruft eine Aktion direkt auf.",
-  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen, Skripten und Dashboards. Vorlagen und Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
+  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen und Skripten, auf Dashboards nur dort, wo die Karte ihn als Aufruf angibt. Eigene Karten, die eine Aktion anders nennen, Vorlagen, Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
 });
 Object.assign(TEXT.en, {
   rwModeAction: "Action",
@@ -525,5 +525,5 @@ Object.assign(TEXT.en, {
   rwCallChoose: "Choose an action …",
   rwCallGone: "{name} (missing)",
   rwCallNone: "No automation, script or dashboard calls an action directly.",
-  rwCallLimits: "Direct calls in automations, scripts and dashboards are found. Check by hand templates and blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
+  rwCallLimits: "Direct calls in automations and scripts are found, on dashboards only where the card states it as a call. Check by hand custom cards that name an action in another way, templates, blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
 });

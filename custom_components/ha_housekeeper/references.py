@@ -423,15 +423,18 @@ async def collect_sources(
             )
             continue
         _, changes, manual = rewrite(loaded["item"], old, new, target_kind)
-        # The scan saw this source call the action, but its text holds no call to rewrite: it comes from a
-        # blueprint, for one. Named for adjusting by hand, so the replacement does not look complete.
-        elsewhere = target_kind == "action" and not changes and not manual
+        # The scan saw this source call the action, but it holds no call to rewrite: it comes from a blueprint,
+        # or the source changed since the scan. Named for adjusting by hand, so nothing looks complete.
+        elsewhere = None
+        if target_kind == "action" and not changes and not manual:
+            blueprint = isinstance(loaded["item"], dict) and "use_blueprint" in loaded["item"]
+            elsewhere = "call_elsewhere" if blueprint else "call_not_found"
         sources.append(
             {
                 **entry,
                 "name": loaded["name"],
                 "writable": not elsewhere,
-                "reason": "call_elsewhere" if elsewhere else None,
+                "reason": elsewhere,
                 "hash": loaded["hash"],
                 "changes": changes[:MAX_LISTED],
                 "change_count": len(changes),

@@ -9,7 +9,7 @@
 - **Replacing actions:**
   - Dashboard cards that call a missing action are a finding now, so new findings can appear after the update.
   - A missing action (such as the `notify` of an old phone) can be replaced with an existing one right at its finding.
-  - The assistant “Replace references” (so far “Replace entities”) moves any called action, on dashboard cards as well.
+  - The assistant “Replace references” (so far “Replace entities”) moves called actions, also on dashboard cards that state the call as one.
 - **Findings:**
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
   - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.

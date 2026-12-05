@@ -16,9 +16,9 @@ from homeassistant.util.yaml import load_yaml  # noqa: E402
 from test_cleanup_exec import fake_backup, make_scanner, run  # noqa: E402
 from test_references import reload_services, write_config  # noqa: E402
 
-from custom_components.ha_housekeeper import references  # noqa: E402
+from custom_components.ha_housekeeper import cleanup_exec, references  # noqa: E402
 from custom_components.ha_housekeeper.cleanup import build_plan, merge_requests  # noqa: E402
-from custom_components.ha_housekeeper.cleanup_exec import _references_check  # noqa: E402
+from custom_components.ha_housekeeper.cleanup_exec import _calls_check  # noqa: E402
 from custom_components.ha_housekeeper.fix_ways import _broken_ways  # noqa: E402
 from custom_components.ha_housekeeper.references import (  # noqa: E402
     action_exists,
@@ -231,11 +231,24 @@ async def test_a_call_that_is_not_in_the_source_is_named_and_checked(hass: HomeA
     with patch.object(references, "load_source", AsyncMock(return_value=loaded)):
         _, (source,) = await references.collect_sources(hass, snapshot, OLD, NEW, None, "action")
     assert (source["writable"], source["reason"]) == (False, "call_elsewhere")
-    action = {"object_id": OLD, "target_kind": "action", "sources": []}
-    action["result"] = {"sources": [{"source": "automation:from_blueprint", "state": "done"}]}
-    assert _references_check(action, snapshot) == {
-        "check": "calls_replaced",
-        "object_id": OLD,
-        "ok": False,
-    }
-    assert _references_check(action, {**snapshot, "action_calls": {}})["ok"]
+    gone = {**loaded, "item": {"actions": []}}
+    with patch.object(references, "load_source", AsyncMock(return_value=gone)):
+        _, (source,) = await references.collect_sources(hass, snapshot, OLD, NEW, None, "action")
+    assert source["reason"] == "call_not_found"
+
+    key = "automation:from_blueprint"
+    action = {"object_id": OLD, "target": NEW, "target_kind": "action", "sources": []}
+    action["result"] = {"sources": [{"source": key, "state": "done"}]}
+
+    async def check(item, callers):
+        read = AsyncMock(return_value={**loaded, "item": item})
+        with patch.object(cleanup_exec, "load_source", read):
+            found = await _calls_check(hass, action, {"action_calls": {OLD: callers}})
+        return found["check"], found["ok"]
+
+    assert await check({"actions": []}, [key]) == ("calls_replaced", False)
+    assert await check({"actions": []}, []) == ("calls_replaced", True)
+    action["sources"] = [{"source": key, "manual": ["popup"]}]
+    assert await check({"actions": []}, [key]) == ("calls_replaced_hand", True)
+    left = {"actions": [{"action": OLD}]}
+    assert await check(left, [key]) == ("calls_replaced", False), "a call left beside the popup"

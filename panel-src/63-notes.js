@@ -142,7 +142,9 @@ class NotesMixin {
     const a = done[0], key = { replace_references: "logTitleReplace", rename_entity: "logTitleRename", migrate_meter: "logTitleMeter" }[a.kind];
     let title = this.t(key, { old: a.object_id, new: a.target });
     if (done.length > 1) title = this.t("logTitleMore", { title, n: done.length - 1 });
-    return { title: title.slice(0, 80), target: `entity:${a.target}`, ref: plan.plan_id };
+    // An action, an area or a label is no entity the entry could hang on.
+    const other = a.target_kind && a.target_kind !== "entity";
+    return { title: title.slice(0, 80), target: other ? "" : `entity:${a.target}`, ref: plan.plan_id };
   }
 
   logSuggestCard(plan) {

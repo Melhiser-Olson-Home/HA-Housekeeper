@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7a385a163b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"133a408222"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0ea494c76a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"af8509e984"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fee48f51f8"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b6b7088e2c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"aac9b8a0ea"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"aa188018f2"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7909913fca"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d3b6531201"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0a540b5936"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6d3b96c050"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"37a957d820"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3967ecfd54"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -688,7 +688,7 @@ Object.assign(TEXT.de, {
   undo_conflict_partial: "teilweise rückgängig gemacht; Rest zwischenzeitlich geändert", result_replaced: "Ersetzt",
   confirmWordReplace: "ERSETZEN", confirmedSummaryDeviceDisable: "{count} Geräte werden deaktiviert (Quarantäne). Das ist jederzeit umkehrbar, solange das Gerät unverändert bleibt.",
   confirmedSummaryDeviceRemove: "{count} Geräte werden samt Entitäten entfernt. Wiederherstellen legt den Registry-Eintrag neu an; Entitäten stellt die Integration bereit, wenn sie es kann.",
-  confirmedSummaryTarget: "{count} Stellen werden auf das neue Ziel umgestellt. Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", confirmedSummaryTargetOne: "1 Stelle wird auf das neue Ziel umgestellt. Die Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", check_calls_replaced: "Keine umgeschriebene Quelle ruft die alte Aktion mehr auf", source_call_elsewhere: "der Aufruf steht nicht in der Quelle selbst, etwa in einem Blueprint",
+  confirmedSummaryTarget: "{count} Stellen werden auf das neue Ziel umgestellt. Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", confirmedSummaryTargetOne: "1 Stelle wird auf das neue Ziel umgestellt. Die Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", check_calls_replaced: "Keine umgeschriebene Quelle ruft die alte Aktion mehr auf", source_call_elsewhere: "der Aufruf steht nicht in der Quelle selbst, sondern etwa im Blueprint", source_call_not_found: "der letzte Scan fand den Aufruf, jetzt steht er nicht in der Quelle: neu scannen oder selbst prüfen", check_calls_replaced_hand: "Keine umschreibbaren Aufrufe mehr; was als „von Hand“ genannt war, prüfst du selbst",
   confirmedSummaryReplace: "{count} Stellen werden auf die neue Entität umgestellt (Automationen, Skripte, Szenen, Dashboards, Energie). Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.", confirmedSummaryReplaceOne: "1 Stelle wird auf die neue Entität umgestellt (Automationen, Skripte, Szenen, Dashboards, Energie). Jede Quelle wird vorab gesichert und lässt sich zurücksetzen, solange sie unverändert ist.",
   quarantineHint: "Entitäten und Geräte, die Housekeeper deaktiviert hat. Entfernen ist frühestens nach {days} Tagen möglich. Mit „Aus Quarantäne holen“ aktivierst du ein Objekt wieder.",
   deviceCandidatesHint: "Geräte ohne funktionierende Entitäten. Deaktivieren schickt sie in Quarantäne.", removalDeviceHint: "Geräte in Quarantäne. Entfernen ist erst nach {days} Tagen möglich.", deviceEntities: "{count} Entitäten", deviceNoEntities: "Keine Entitäten", sortEntities: "Entitäten",
@@ -722,7 +722,7 @@ Object.assign(TEXT.en, {
   undo_conflict_partial: "partly undone; the rest changed in the meantime", result_replaced: "Replaced",
   confirmWordReplace: "REPLACE", confirmedSummaryDeviceDisable: "{count} devices will be disabled (quarantine). This is reversible at any time while the device stays unchanged.",
   confirmedSummaryDeviceRemove: "{count} devices will be removed together with their entities. Restoring recreates the registry entry; the integration provides the entities if it can.",
-  confirmedSummaryTarget: "{count} places are switched to the new target. Each source is saved beforehand and can be put back while it is unchanged.", confirmedSummaryTargetOne: "1 place is switched to the new target. The source is saved beforehand and can be put back while it is unchanged.", check_calls_replaced: "No rewritten source calls the old action any more", source_call_elsewhere: "the call is not in the source itself, in a blueprint for one",
+  confirmedSummaryTarget: "{count} places are switched to the new target. Each source is saved beforehand and can be put back while it is unchanged.", confirmedSummaryTargetOne: "1 place is switched to the new target. The source is saved beforehand and can be put back while it is unchanged.", check_calls_replaced: "No rewritten source calls the old action any more", source_call_elsewhere: "the call is not in the source itself but in its blueprint, for one", source_call_not_found: "the last scan found the call, now the source does not hold it: scan again or check it yourself", check_calls_replaced_hand: "No calls left that can be rewritten; check what was named as “by hand” yourself",
   confirmedSummaryReplace: "{count} places are switched to the new entity (automations, scripts, scenes, dashboards, Energy). Each source is saved beforehand and can be put back while it is unchanged.", confirmedSummaryReplaceOne: "1 place is switched to the new entity (automations, scripts, scenes, dashboards, Energy). Each source is saved beforehand and can be put back while it is unchanged.",
   quarantineHint: "Entities and devices Housekeeper has disabled. Removal is possible no earlier than after {days} days. “Take out of quarantine” enables an object again.",
   deviceCandidatesHint: "Devices without working entities. Disabling sends them to quarantine.", removalDeviceHint: "Devices in quarantine. Removal is possible only after {days} days.", deviceEntities: "{count} entities", deviceNoEntities: "No entities", sortEntities: "Entities",
@@ -17772,7 +17772,9 @@ class NotesMixin {
     const a = done[0], key = { replace_references: "logTitleReplace", rename_entity: "logTitleRename", migrate_meter: "logTitleMeter" }[a.kind];
     let title = this.t(key, { old: a.object_id, new: a.target });
     if (done.length > 1) title = this.t("logTitleMore", { title, n: done.length - 1 });
-    return { title: title.slice(0, 80), target: `entity:${a.target}`, ref: plan.plan_id };
+    // An action, an area or a label is no entity the entry could hang on.
+    const other = a.target_kind && a.target_kind !== "entity";
+    return { title: title.slice(0, 80), target: other ? "" : `entity:${a.target}`, ref: plan.plan_id };
   }
 
   logSuggestCard(plan) {
@@ -22144,11 +22146,13 @@ const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions
 const FIX_FOLD_FROM = 7; // the ways of a finding fold from this many on
 const FIX_WAY_ICONS = { replace_target: "mdi:swap-horizontal", remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: "mdi:cancel", delete_automation: "mdi:delete-outline", object_actions: "mdi:tools" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
+const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
-  // "Fix all n": the page of a missing target; its follow-ups are the places that name it. One of them stands for the page.
+  // "Fix all n": the page of a missing target; its follow-ups are the places that name it. One of them stands for the page:
+  // one Housekeeper can rewrite, so the way to replace is offered (a dashboard in a YAML file or a popup is not).
   openFixAll(causeId) {
     const below = (this.data?.findings || []).filter(f => this.causeKeys(causeId).has(f.key));
-    const rep = below.find(f => f.rule_id.startsWith("automation.")) || below[0];
+    const rep = ["automation.", "script."].map(kind => below.find(f => f.rule_id.startsWith(kind))).find(Boolean) || below.find(f => f.evidence?.[0]?.rewritable) || below[0];
     if (rep) this.openFix(rep.key, causeId);
   }
 
@@ -22284,13 +22288,18 @@ class FixMixin {
     return [failure.at ? this.formatDate(failure.at) : "", failure.step ? this.t("fixFailureStep", { step: failure.step }) : "", failure.error || ""].filter(Boolean).join(" · ");
   }
 
-  // The registered actions of the same domain, the ones with the most words of the missing name first.
+  // The registered actions of the same domain, the ones with the most words of the missing name first. One is called
+  // similar only where it stands out: by a word that says something, or as the only one sharing any word. The words
+  // every phone has say nothing about whose it is.
   fixActionOptions(missing) {
     const [domain, name] = missing.split("."), words = new Set(name.split("_"));
-    const shared = other => other.split("_").filter(word => words.has(word)).length;
-    return Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
-      .sort((a, b) => shared(b) - shared(a) || a.localeCompare(b))
-      .map((other, i) => ({ object_id: `${domain}.${other}`, similar: shared(other) > 0, name: i === 0 && shared(other) ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
+    const shared = other => other.split("_").filter(word => words.has(word));
+    const telling = other => shared(other).filter(word => !FIX_COMMON_WORDS.has(word)).length;
+    const sorted = Object.keys(this._hass?.services?.[domain] || {}).filter(other => other !== name)
+      .sort((a, b) => telling(b) - telling(a) || shared(b).length - shared(a).length || a.localeCompare(b));
+    const [first, second] = sorted;
+    const clear = Boolean(first) && (telling(first) > (second ? telling(second) : 0) || (shared(first).length > 0 && !(second && shared(second).length)));
+    return sorted.map((other, i) => ({ object_id: `${domain}.${other}`, similar: clear && i === 0, name: clear && i === 0 ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
   }
 
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
@@ -22387,7 +22396,7 @@ class FixMixin {
     }
     // Why Housekeeper leaves a call of a dashboard to the person.
     const byHand = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0]?.by_hand : "";
-    if (byHand && shown) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
+    if (byHand && shown && !(this.fixAll && f.evidence[0].rewritable)) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
     // A device that is down is not "kept" as it is: the object note says so for the device and its entities, so that one stands in its place.
     const outageNote = f.rule_id === "device.down" && object && MARK_TYPES.includes(object.object_type) && (shown || []).some(w => w.way === "mark");
     const exit = (kind, icon) => `<button type="button" class="btn" data-decide-open="${this.esc(f.key)}" data-decide-preset="${kind}" title="${this.esc(this.t(`decideKindHint_${kind}`))}"><ha-icon icon="${icon}"></ha-icon>${this.t(`decideKind_${kind}`)}</button>`;
@@ -23109,7 +23118,7 @@ Object.assign(TEXT.de, {
   rwCallChoose: "Aktion wählen …",
   rwCallGone: "{name} (fehlt)",
   rwCallNone: "Keine Automation, kein Skript und kein Dashboard ruft eine Aktion direkt auf.",
-  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen, Skripten und Dashboards. Vorlagen und Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
+  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen und Skripten, auf Dashboards nur dort, wo die Karte ihn als Aufruf angibt. Eigene Karten, die eine Aktion anders nennen, Vorlagen, Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
 });
 Object.assign(TEXT.en, {
   rwModeAction: "Action",
@@ -23119,7 +23128,7 @@ Object.assign(TEXT.en, {
   rwCallChoose: "Choose an action …",
   rwCallGone: "{name} (missing)",
   rwCallNone: "No automation, script or dashboard calls an action directly.",
-  rwCallLimits: "Direct calls in automations, scripts and dashboards are found. Check by hand templates and blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
+  rwCallLimits: "Direct calls in automations and scripts are found, on dashboards only where the card states it as a call. Check by hand custom cards that name an action in another way, templates, blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
 });
 
 // The assistant "Replace entities" from a CSV file: the file chooses the old entities and fills in the new ones (and, if it says so, the kind); everything after that is the assistant as it is (83-replace-wizard.js).

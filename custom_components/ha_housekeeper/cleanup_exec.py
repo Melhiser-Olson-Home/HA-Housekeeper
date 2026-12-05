@@ -290,16 +290,6 @@ def _references_check(action: dict[str, Any], snapshot: dict[str, Any]) -> dict[
     done = {
         s["source"] for s in action["result"].get("sources") or [] if s.get("state") != "undone"
     }
-    if action.get("target_kind") == "action":
-        # An action is no entity: the new scan says who still calls it. What the preview named for
-        # adjusting by hand may still do so.
-        by_hand = {s["source"] for s in action.get("sources") or [] if s.get("manual")}
-        callers = set(snapshot.get("action_calls", {}).get(object_id, ()))
-        return {
-            "check": "calls_replaced",
-            "object_id": object_id,
-            "ok": not (done - by_hand) & callers,
-        }
     still = [
         e
         for e in snapshot["edges"]
@@ -308,6 +298,31 @@ def _references_check(action: dict[str, Any], snapshot: dict[str, Any]) -> dict[
         and e.get("confidence", "certain") == "certain"
     ]
     return {"check": "references_replaced", "object_id": object_id, "ok": not still}
+
+
+async def _calls_check(
+    hass: HomeAssistant, action: dict[str, Any], snapshot: dict[str, Any]
+) -> dict[str, Any]:
+    """No rewritten source still calls the old action. An action is no entity: each source is read again for
+    calls Housekeeper could rewrite, and the new scan says who calls it at all. A source with places named for
+    adjusting by hand may still do so, and the check then says that only those are left."""
+    object_id = action["object_id"]
+    done = {
+        s["source"] for s in action["result"].get("sources") or [] if s.get("state") != "undone"
+    }
+    direct = False
+    for key in sorted(done):
+        try:
+            loaded = await load_source(hass, snapshot, key)
+        except SourceError:
+            direct = True
+            continue
+        direct = direct or bool(rewrite(loaded["item"], object_id, action["target"], "action")[1])
+    callers = done & set(snapshot.get("action_calls", {}).get(object_id, ()))
+    by_hand = {s["source"] for s in action.get("sources") or [] if s.get("manual")}
+    ok = not direct and not callers - by_hand
+    check = "calls_replaced_hand" if ok and callers else "calls_replaced"
+    return {"check": check, "object_id": object_id, "ok": ok}
 
 
 def _restore_data(entry: Any) -> dict[str, Any]:
@@ -2444,6 +2459,8 @@ class CleanupRunner:
             elif kind in PURGE_KINDS:
                 gone = object_id not in await statistics_left(self.hass, [object_id])
                 checks.append({"check": "statistics_gone", "object_id": object_id, "ok": gone})
+            elif action.get("target_kind") == "action":
+                checks.append(await _calls_check(self.hass, action, snapshot))
             else:
                 checks.append(_references_check(action, snapshot))
         new_broken = [

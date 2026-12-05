@@ -9938,3 +9938,19 @@ test("replacing an action speaks of a new target, and nothing is preselected wit
   el._hass = { services: { script: { reload: {}, turn_on: {} } } };
   assert.ok(el.fixActionOptions("script.old_thing").every(o => !o.similar));
 });
+
+test("fix all takes a place that can be rewritten, no phone is preselected by common words, and the logbook hangs on no action", () => {
+  const { el } = panel();
+  const yaml = { key: "y", rule_id: "dashboard.missing_service", evidence: [{ rewritable: false }] }, stored = { key: "s", rule_id: "dashboard.missing_service", evidence: [{ rewritable: true }] };
+  el.data = { findings: [yaml, stored] };
+  el.causeKeys = () => new Set(["y", "s"]);
+  let opened = "";
+  el.openFix = key => { opened = key; };
+  el.openFixAll("c");
+  assert.equal(opened, "s");
+  el._hass = { services: { notify: { mobile_app_anna: {}, mobile_app_zoe_phone: {} } } };
+  assert.ok(el.fixActionOptions("notify.mobile_app_old_phone").every(o => !o.similar));
+  assert.equal(el.fixActionOptions("notify.mobile_app_anna_old")[0].similar, true);
+  const plan = { plan_id: "p", status: "verified", actions: [{ kind: "replace_references", object_id: "notify.a", target: "notify.b", target_kind: "action", result: { state: "done" } }] };
+  assert.equal(el.logSuggestion(plan).target, "");
+});
