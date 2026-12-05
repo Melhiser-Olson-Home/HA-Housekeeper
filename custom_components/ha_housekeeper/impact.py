@@ -116,29 +116,35 @@ def apply_impact(
         finding["impact"], finding["impact_facts"] = level, facts[:FACT_LIMIT]
         # A "later" is lifted when a finding gets worse, not when an outage merely lasts longer.
         finding["impact_steady"] = steady
-    _lift_devices(by_key, findings)
+    _lift_outages(by_key, findings, "device_id", (DEVICE_RULE,))
+    _lift_outages(by_key, findings, "config_entry_id", (OUTAGE_RULE, REAUTH_RULE))
 
 
-def _lift_devices(by_key: dict[str, dict[str, Any]], findings: list[dict[str, Any]]) -> None:
-    """A device that is down matters at least as much as its entities that are down with it.
+def _lift_outages(
+    by_key: dict[str, dict[str, Any]],
+    findings: list[dict[str, Any]],
+    owner_field: str,
+    owner_rules: tuple[str, ...],
+) -> None:
+    """A device or integration that is down matters at least as much as its entities that are down with it.
 
-    What uses the entities counts for them, not for the device: without this the device could stay
-    "not urgent" while one of its own follow-ups is open.
+    What uses the entities counts for them, not for the device or integration: without this the
+    outage could stay "not urgent" while one of its own follow-ups is open.
     """
     worst: dict[str, tuple[str, str]] = {}
     for finding in findings:
         if finding["rule_id"] not in ENTITY_OUTAGE_RULES:
             continue
-        device = (by_key.get(f"entity:{finding['object_id']}") or {}).get("device_id")
-        if not device:
+        owner = (by_key.get(f"entity:{finding['object_id']}") or {}).get(owner_field)
+        if not owner:
             continue
-        level, steady = worst.get(device, ("none", "none"))
-        worst[device] = (
+        level, steady = worst.get(owner, ("none", "none"))
+        worst[owner] = (
             max(level, finding["impact"], key=RANK.__getitem__),
             max(steady, finding["impact_steady"], key=RANK.__getitem__),
         )
     for finding in findings:
-        if finding["rule_id"] != DEVICE_RULE or finding["object_id"] not in worst:
+        if finding["rule_id"] not in owner_rules or finding["object_id"] not in worst:
             continue
         level, steady = worst[finding["object_id"]]
         if RANK[level] > RANK[finding["impact"]]:
