@@ -9900,11 +9900,19 @@ test("the replace assistant replaces a called action, missing ones first", async
   el._hass = { language: "en", services: { light: { turn_on: {} }, notify: { mobile_app_new: {} } }, callWS: async msg => { requests.push(msg); return {}; } };
   el.render = () => {};
   el.openNewPlan = () => {};
-  Object.assign(el.rwState(), { call: true, callOld: "notify.mobile_app_old", callNew: "notify.mobile_app_new" });
+  Object.assign(el.rwState(), { call: true, calls: [{ old: "notify.mobile_app_old", target: "notify.mobile_app_new" }] });
   const html = el.rwCard();
   assert.ok(html.includes("notify.mobile_app_old (missing)") && html.indexOf("mobile_app_old (missing)") < html.indexOf('value="light.turn_on"') && html.includes("Home"));
   await el.rwCallCreate();
   assert.equal(JSON.stringify(requests[0].actions), JSON.stringify([{ kind: "replace_references", object_id: "notify.mobile_app_old", target: "notify.mobile_app_new", target_kind: "action" }]));
+  // a second row: it offers no action the first replaces, blocks the preview until complete, and goes into the same plan
+  el.rwCalls().push({ old: "", target: "" });
+  assert.match(el.rwCard(), /data-rw-call-create disabled/);
+  assert.ok(!el.rwCard().split('data-rw-call-old="1"')[1].split("</select>")[0].includes("mobile_app_old"));
+  el.rwCalls()[1] = { old: "light.turn_on", target: "light.toggle" };
+  el._hass.services.light.toggle = {};
+  await el.rwCallCreate();
+  assert.deepEqual(Array.from(requests[1].actions, a => a.object_id), ["notify.mobile_app_old", "light.turn_on"]);
 });
 
 test("the focus goes back to the row menu after a cancelled decision, and to the step heading on the page Fix", () => {

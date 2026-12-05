@@ -1,4 +1,8 @@
 {
+"rwCallUsedMany": "Se usan aquí",
+"rwCallAdd": "Otra acción",
+"rwCallDrop": "Quitar fila",
+"undo_conflict_later_step": "no se deshizo: un paso posterior cambió el mismo lugar. Deshazlo primero, o todos juntos.",
 "fixAllKind_config_entry": "{n} ayudantes",
 "fixAllKind_config_entry1": "1 ayudante",
 "cause_helper_calls": "Este ayudante llama a {n} acciones que no existen.",
@@ -9,7 +13,7 @@
 "fixByHand_popup": "Housekeeper no reescribe las llamadas dentro de los datos enviados, por ejemplo en una ventana emergente. Ajústalas en el editor.",
 "viewCountOf": "{n} de {total}",
 "rwModeAction": "Acción",
-"rwCallHint": "Sustituye una acción llamada por otra, por ejemplo tras estrenar móvil. Nada cambia hasta que confirmes la vista previa.",
+"rwCallHint": "Sustituye acciones llamadas por otras, por ejemplo tras cambiar de teléfono. Nada cambia hasta que confirmes la vista previa.",
 "rwCallOld": "Acción antigua",
 "rwCallNew": "Acción nueva",
 "rwCallChoose": "Elegir una acción …",

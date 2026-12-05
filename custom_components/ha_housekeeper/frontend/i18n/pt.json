@@ -1,4 +1,8 @@
 {
+"rwCallUsedMany": "Usadas aqui",
+"rwCallAdd": "Outra ação",
+"rwCallDrop": "Remover linha",
+"undo_conflict_later_step": "não anulado: um passo posterior alterou o mesmo local. Anula-o primeiro, ou todos juntos.",
 "fixAllKind_config_entry": "{n} ajudantes",
 "fixAllKind_config_entry1": "1 ajudante",
 "cause_helper_calls": "Este ajudante chama {n} ações que não existem.",
@@ -9,7 +13,7 @@
 "fixByHand_popup": "O Housekeeper não reescreve chamadas dentro dos dados enviados, por exemplo num popup. Ajusta-as no editor.",
 "viewCountOf": "{n} de {total}",
 "rwModeAction": "Ação",
-"rwCallHint": "Substitui uma ação chamada por outra, por exemplo depois de um telemóvel novo. Nada muda até confirmares a pré-visualização.",
+"rwCallHint": "Substitui ações chamadas por outras, por exemplo depois de um telemóvel novo. Nada muda até confirmares a pré-visualização.",
 "rwCallOld": "Ação antiga",
 "rwCallNew": "Ação nova",
 "rwCallChoose": "Escolher uma ação …",

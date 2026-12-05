@@ -1,4 +1,8 @@
 {
+"rwCallUsedMany": "Tu sa používajú",
+"rwCallAdd": "Ďalšia akcia",
+"rwCallDrop": "Odstrániť riadok",
+"undo_conflict_later_step": "nevrátené: neskorší krok zmenil to isté miesto. Najprv vráť ten, alebo všetky naraz.",
 "fixAllKind_config_entry": "Pomocníci: {n}",
 "fixAllKind_config_entry1": "1 pomocník",
 "cause_helper_calls": "Neexistujúce akcie, ktoré tento pomocník volá: {n}.",
@@ -9,7 +13,7 @@
 "fixByHand_popup": "Volania v posielaných údajoch, napríklad vo vyskakovacom okne, Housekeeper neprepisuje. Uprav ich v editore.",
 "viewCountOf": "{n} z {total}",
 "rwModeAction": "Akcia",
-"rwCallHint": "Nahradí volanú akciu inou, napríklad po novom telefóne. Kým nepotvrdíš náhľad, nič sa nezmení.",
+"rwCallHint": "Nahradí volané akcie inými, napríklad po novom telefóne. Kým nepotvrdíš náhľad, nič sa nezmení.",
 "rwCallOld": "Stará akcia",
 "rwCallNew": "Nová akcia",
 "rwCallChoose": "Vybrať akciu …",

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5ffabd6204"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a933247665"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c3c7177d67"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4a31164f33"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a77988305d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6d49a8e065"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1847ba058a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"982e1b0a5d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5d999f8155"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6d8b7ad4c2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c62dcae29f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"58d2a549b1"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"4cd829338a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a86a36ef9f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -1860,7 +1860,7 @@ class StylesMixin {
       @media(max-width:640px){.stepper .st{min-width:0}.stepper .st:not(.cur) .stname{display:none}.stepper .stbtn{max-width:none}.stepper .stline{margin-left:4px;margin-right:4px}}
       .panel>.stepper{margin:0;padding:14px 16px 8px}.stdetail[hidden]{display:none}.stdetail{padding:4px 16px 14px;border-bottom:1px solid var(--hk-border)}.stdetail .sthead{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.stdetail .sthead small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .rangechart .grid{stroke:var(--hk-border);stroke-width:1}
-      .bkcsum{padding:14px 16px 0}.bkcsum .sumtiles{margin-bottom:0}.bkcrule{display:grid;gap:8px;margin:14px 16px;padding:12px 14px;border-radius:12px;background:var(--hk-soft)}.bkcrule .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bkcrule input{width:76px}.bkcrule .line .btn{margin-left:auto}.errclose{float:right;margin:-3px -5px 0 10px;padding:3px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;line-height:0;--mdc-icon-size:18px}.errclose:hover{background:color-mix(in srgb,currentColor 14%,transparent)}.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px 16px;border-bottom:1px solid var(--hk-border)}.modecard.off{opacity:.55;cursor:not-allowed}.modecard.mc{--mc:var(--hk-blue);border-color:color-mix(in srgb,var(--mc) 30%,var(--hk-border));background:color-mix(in srgb,var(--mc) 8%,var(--hk-surface))}.modecard.mc:hover{background:color-mix(in srgb,var(--mc) 14%,var(--hk-surface))}.modecard.mc.on{border-color:var(--mc);box-shadow:0 0 0 2px color-mix(in srgb,var(--mc) 25%,transparent);background:color-mix(in srgb,var(--mc) 14%,var(--hk-surface))}.mcico{--mdc-icon-size:20px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 20%,transparent);color:var(--mc)}.rwresult{margin:0;padding:10px 16px}.rwgroup{margin:0;padding:14px 16px 4px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.exgrid.two{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:start}.exgrid.two>ha-icon{align-self:start;margin:24px 0 0}.exgrid>div{min-width:0}.exgrid label{display:block;margin-bottom:4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.exgrid>ha-icon{--mdc-icon-size:20px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-text);justify-self:center;margin-bottom:3px}@media(max-width:700px){.exgrid,.exgrid.two{grid-template-columns:minmax(0,1fr)}.exgrid>ha-icon,.exgrid.two>ha-icon{transform:rotate(90deg);margin:0;align-self:center}.exgrid .btn{justify-self:start}}.bkcrule .optswitch{margin:6px 0 0;padding:14px 0 0;border:0;border-top:1px solid var(--hk-border);border-radius:0;background:none}.bkcrule p,.bkcfoot small{display:block;margin:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));line-height:1.5}.bkcwarn{display:flex;gap:6px;align-items:flex-start;margin-top:4px;color:var(--hk-amber)}.bkcwarn ha-icon{--mdc-icon-size:14px;flex:none;margin-top:1px}.bkcfoot{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--hk-border)}.bkcfoot>div{flex:1 1 260px;min-width:0}.bkcerr{margin:6px 0 0;color:var(--hk-red);font-size:calc(12px*var(--hk-fs,1))}@media(max-width:640px){.bkcrow{grid-auto-flow:row}.bkcrow>.pill{grid-column:2;justify-self:start}}
+      .bkcsum{padding:14px 16px 0}.bkcsum .sumtiles{margin-bottom:0}.bkcrule{display:grid;gap:8px;margin:14px 16px;padding:12px 14px;border-radius:12px;background:var(--hk-soft)}.bkcrule .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bkcrule input{width:76px}.bkcrule .line .btn{margin-left:auto}.errclose{float:right;margin:-3px -5px 0 10px;padding:3px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;line-height:0;--mdc-icon-size:18px}.errclose:hover{background:color-mix(in srgb,currentColor 14%,transparent)}.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px 16px;border-bottom:1px solid var(--hk-border)}.modecard.off{opacity:.55;cursor:not-allowed}.modecard.mc{--mc:var(--hk-blue);border-color:color-mix(in srgb,var(--mc) 30%,var(--hk-border));background:color-mix(in srgb,var(--mc) 8%,var(--hk-surface))}.modecard.mc:hover{background:color-mix(in srgb,var(--mc) 14%,var(--hk-surface))}.modecard.mc.on{border-color:var(--mc);box-shadow:0 0 0 2px color-mix(in srgb,var(--mc) 25%,transparent);background:color-mix(in srgb,var(--mc) 14%,var(--hk-surface))}.mcico{--mdc-icon-size:20px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 20%,transparent);color:var(--mc)}.rwresult{margin:0;padding:10px 16px}.rwgroup{margin:0;padding:14px 16px 4px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.exgrid.two{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:start}.callrow{display:flex;align-items:center;border-bottom:1px solid var(--hk-border)}.callrow>.exgrid{flex:1;min-width:0;border-bottom:0}.callrow>.iconbtn{margin-right:10px}.callmore{padding:10px 16px}.exgrid.two>ha-icon{align-self:start;margin:24px 0 0}.exgrid>div{min-width:0}.exgrid label{display:block;margin-bottom:4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.exgrid>ha-icon{--mdc-icon-size:20px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-text);justify-self:center;margin-bottom:3px}@media(max-width:700px){.exgrid,.exgrid.two{grid-template-columns:minmax(0,1fr)}.exgrid>ha-icon,.exgrid.two>ha-icon{transform:rotate(90deg);margin:0;align-self:center}.exgrid .btn{justify-self:start}}.bkcrule .optswitch{margin:6px 0 0;padding:14px 0 0;border:0;border-top:1px solid var(--hk-border);border-radius:0;background:none}.bkcrule p,.bkcfoot small{display:block;margin:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));line-height:1.5}.bkcwarn{display:flex;gap:6px;align-items:flex-start;margin-top:4px;color:var(--hk-amber)}.bkcwarn ha-icon{--mdc-icon-size:14px;flex:none;margin-top:1px}.bkcfoot{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--hk-border)}.bkcfoot>div{flex:1 1 260px;min-width:0}.bkcerr{margin:6px 0 0;color:var(--hk-red);font-size:calc(12px*var(--hk-fs,1))}@media(max-width:640px){.bkcrow{grid-auto-flow:row}.bkcrow>.pill{grid-column:2;justify-self:start}}
       .pagebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pb-left,.pb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.pb-right{margin-left:auto}.pagebar .btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.pagebar ha-icon{--mdc-icon-size:18px}.pagebar ha-icon.spin{animation:hkspin 1s linear infinite}@keyframes hkspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pagebar ha-icon.spin{animation:none}}
       .navtiles.compact{grid-template-columns:repeat(auto-fit,minmax(max(200px,calc(100%/var(--cols,4) - 12px)),1fr));grid-auto-rows:1fr;gap:10px}.navtiles.compact .taskcard{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto auto auto;column-gap:14px;row-gap:3px;align-content:center;align-items:center;padding:10px 8px 10px 16px}.navtiles.compact .taskcard>ha-icon{grid-row:1 / span 4;margin:0}.navtiles.compact .taskcard>.navfacts{grid-column:2;display:flex;flex-wrap:nowrap;gap:6px;margin-top:4px;min-height:24px;overflow:hidden;min-width:0}.navtiles.compact .taskcard>.navfacts .pill{flex:none}.navtiles.fixed .taskcard>small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(min-width:641px){.navtiles.compact.five{grid-template-columns:repeat(6,minmax(0,1fr))}.navtiles.compact.five .taskcard{grid-column:span 2}.navtiles.compact.five .taskcard:nth-child(n+4){grid-column:span 3}}@media(max-width:640px){.navtiles.compact .taskcard>.navfacts{flex-wrap:wrap;min-height:0}.navtiles.compact .taskcard>.navfacts:empty{display:none}}.navtiles.compact .taskcard>strong{grid-column:2;grid-row:1}.navtiles.compact .taskcard>.setpill{grid-column:2;grid-row:2;flex-wrap:wrap;gap:6px;min-height:0;justify-self:start}.navtiles.compact .taskcard>.setpill:empty{display:none}.navtiles.compact .taskcard>.setpill.slot:empty{display:flex;min-height:24px}.navtiles.compact .taskcard>small{grid-column:2;grid-row:3}
       @media(max-width:640px){.navtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.navtiles .taskcard{grid-template-rows:auto auto;padding:10px}.navtiles .taskcard>ha-icon,.navtiles .taskcard>small{display:none}.navtiles.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.navtiles.compact .taskcard{grid-template-columns:1fr}.navtiles.compact .taskcard>strong,.navtiles.compact .taskcard>.setpill,.navtiles.compact .taskcard>.navfacts{grid-column:1}.toolbar.nosel [data-fsel-clear],.toolbar.nosel [data-sel-clear],.toolbar.nosel [data-sel-only],.toolbar.nosel .fbtns{display:none}}
@@ -23009,33 +23009,53 @@ class ReplaceWizardMixin {
 
   // -- a called action: the third way of the same assistant --------------------------------
 
+  // The pairs of the "Action" tab; there is always at least one row.
+  rwCalls() { return (this.rwState().calls ||= [{ old: "", target: "" }]); }
+
+  // The rows as they can be shown: an action that left the scan or the registry empties its field.
+  rwCallRows() {
+    const calls = this.data.action_calls || {};
+    return this.rwCalls().map(pair => {
+      const old = calls[pair.old] ? pair.old : "", news = old ? this.fixActionOptions(old) : [];
+      return { old, news, target: news.some(o => o.object_id === pair.target) ? pair.target : "" };
+    });
+  }
+
   rwCallCard() {
-    const rw = this.rwState(), calls = this.data.action_calls || {};
+    const rows = this.rwCallRows(), calls = this.data.action_calls || {};
     const gone = action => { const [domain, name] = action.split("."); return !this._hass?.services?.[domain]?.[name]; };
     const olds = Object.keys(calls).sort((a, b) => Number(gone(b)) - Number(gone(a)) || a.localeCompare(b));
-    const old = olds.includes(rw.callOld) ? rw.callOld : "", news = old ? this.fixActionOptions(old) : [];
-    const target = news.some(o => o.object_id === rw.callNew) ? rw.callNew : "";
     const option = (value, label, chosen) => `<option value="${this.esc(value)}" ${value === chosen ? "selected" : ""}>${this.esc(label)}</option>`;
     const select = (attr, label, options, chosen, off) => `<div><label>${this.t(label)}</label><select ${attr} aria-label="${this.esc(this.t(label))}" ${off ? "disabled" : ""}>${option("", this.t("rwCallChoose"), chosen)}${options}</select></div>`;
-    const found = (old ? calls[old] : []).map(key => {
+    // One old action per row, and no chain: what one row replaces is no new action of another, and the other way round.
+    const replaced = new Set(rows.map(r => r.old).filter(Boolean)), targets = new Set(rows.map(r => r.target));
+    const line = (row, i) => {
+      const free = olds.filter(a => a === row.old || (!replaced.has(a) && !targets.has(a)));
+      const news = row.news.filter(o => !replaced.has(o.object_id));
+      const fields = `<div class="exgrid two">${select(`data-rw-call-old="${i}"`, "rwCallOld", free.map(a => option(a, gone(a) ? this.t("rwCallGone", { name: a }) : a, row.old)).join(""), row.old)}<ha-icon icon="mdi:arrow-right" aria-hidden="true"></ha-icon>${select(`data-rw-call-new="${i}"`, "rwCallNew", news.map(o => option(o.object_id, o.name, row.target)).join(""), row.target, !row.old)}</div>`;
+      const drop = rows.length > 1 ? `<button type="button" class="iconbtn" data-rw-call-drop="${i}" aria-label="${this.esc(this.t("rwCallDrop"))}" title="${this.esc(this.t("rwCallDrop"))}"><ha-icon icon="mdi:close" aria-hidden="true"></ha-icon></button>` : "";
+      return `<div class="callrow">${fields}${drop}</div>${row.old && !row.news.length ? `<p class="factnote pad">${this.t("fixActionNone")}</p>` : ""}`;
+    };
+    const found = [...new Set(rows.flatMap(r => calls[r.old] || []))].map(key => {
       const obj = this.findObject(key), name = this.esc(obj?.name || key.split(":").slice(1).join(":"));
       return `<li class="usegroup"><div class="usehead">${obj ? `<button class="linklike" data-object="${this.esc(key)}">${name}</button>` : name} <small class="muted">${this.esc(this.t(key.startsWith("config_entry:") ? "helperKind" : key.split(":")[0]))}</small></div></li>`;
     });
-    const ready = old && target && !this.cleanupBusy;
+    const complete = rows.every(r => r.old && r.target);
+    const more = complete && olds.some(a => !replaced.has(a) && !targets.has(a));
     return `<div class="panel ovvis"><div class="panelhead"><div><h2>${this.t("repairTaskWizard")}</h2><p>${this.t("rwCallHint")}</p></div><div class="actions">${this.rwSeg()}</div></div>
-      ${olds.length ? `<div class="exgrid two">${select("data-rw-call-old", "rwCallOld", olds.map(a => option(a, gone(a) ? this.t("rwCallGone", { name: a }) : a, old)).join(""), old)}<ha-icon icon="mdi:arrow-right" aria-hidden="true"></ha-icon>${select("data-rw-call-new", "rwCallNew", news.map(o => option(o.object_id, o.name, target)).join(""), target, !old)}</div>` : `<div class="emptymsg">${this.t("rwCallNone")}</div>`}
-      ${old && !news.length ? `<p class="factnote pad">${this.t("fixActionNone")}</p>` : ""}
-      ${found.length ? `<div class="rwuses"><p class="rwgroup">${this.t("replUsedHere")} <span class="pill mute">${this.formatNumber(found.length)}</span></p><ul class="usegroups">${found.join("")}</ul></div>` : ""}
+      ${olds.length ? `${rows.map(line).join("")}<div class="callmore"><button type="button" class="btn" data-rw-call-add ${more ? "" : "disabled"}>${this.t("rwCallAdd")}</button></div>` : `<div class="emptymsg">${this.t("rwCallNone")}</div>`}
+      ${found.length ? `<div class="rwuses"><p class="rwgroup">${this.t(replaced.size > 1 ? "rwCallUsedMany" : "replUsedHere")} <span class="pill mute">${this.formatNumber(found.length)}</span></p><ul class="usegroups">${found.join("")}</ul></div>` : ""}
       <p class="factnote pad">${this.t("rwCallLimits")}</p>
-      <div class="setrow planfoot"><small class="u-m0">${this.t("repairDryRun")}</small><span class="rwfoot"><button class="btn" data-rw-cancel>${this.t("confirmCancel")}</button> <button class="btn primary" data-rw-call-create ${ready ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("replacePreview")}</button></span></div></div>`;
+      <div class="setrow planfoot"><small class="u-m0">${this.t("repairDryRun")}</small><span class="rwfoot"><button class="btn" data-rw-cancel>${this.t("confirmCancel")}</button> <button class="btn primary" data-rw-call-create ${complete && !this.cleanupBusy ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("replacePreview")}</button></span></div></div>`;
   }
 
   async rwCallCreate() {
-    const { callOld, callNew } = this.rwState();
-    if (!callOld || !callNew) return;
+    const rows = this.rwCallRows();
+    if (!rows.every(r => r.old && r.target)) return;
     this.cleanupBusy = true; this.cleanupError = ""; this.render();
     try {
-      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: [{ kind: "replace_references", object_id: callOld, target: callNew, target_kind: "action" }] });
+      const actions = rows.map(r => ({ kind: "replace_references", object_id: r.old, target: r.target, target_kind: "action" }));
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.openNewPlan(plan, null);
     } catch (err) { this.cleanupError = this.errText(err); }
     this.cleanupBusy = false; this.render();
@@ -23113,8 +23133,10 @@ class ReplaceWizardMixin {
     root.querySelectorAll("[data-rw-how-open]").forEach(el => el.onclick = () => { rw().howOpen = el.dataset.rwHowOpen; this.render(); });
     root.querySelectorAll("[data-rw-how-pick]").forEach(el => el.onclick = () => { const c = rw().choices[rw().howOpen]; if (c) c.how = el.dataset.rwHowPick; rw().howOpen = ""; this.render(); });
     root.querySelectorAll("[data-rw-mode]").forEach(el => el.onclick = () => { rw().call = el.dataset.rwMode === "action"; if (!rw().call) rw().single = el.dataset.rwMode === "one"; this.render(); });
-    root.querySelector("[data-rw-call-old]")?.addEventListener("change", ev => { rw().callOld = ev.target.value; rw().callNew = ""; this.render(); });
-    root.querySelector("[data-rw-call-new]")?.addEventListener("change", ev => { rw().callNew = ev.target.value; this.render(); });
+    root.querySelectorAll("[data-rw-call-old]").forEach(el => el.onchange = () => { this.rwCalls()[el.dataset.rwCallOld] = { old: el.value, target: "" }; this.render(); });
+    root.querySelectorAll("[data-rw-call-new]").forEach(el => el.onchange = () => { this.rwCalls()[el.dataset.rwCallNew].target = el.value; this.render(); });
+    root.querySelectorAll("[data-rw-call-drop]").forEach(el => el.onclick = () => { this.rwCalls().splice(Number(el.dataset.rwCallDrop), 1); this.render(); });
+    root.querySelector("[data-rw-call-add]")?.addEventListener("click", () => { this.rwCalls().push({ old: "", target: "" }); this.render(); });
     root.querySelector("[data-rw-call-create]")?.addEventListener("click", () => this.rwCallCreate());
     root.querySelectorAll("[data-rw-one-how]").forEach(el => el.onclick = () => { if (el.hasAttribute("data-off")) return; this.replHow = el.dataset.rwOneHow; this.render(); });
     this.bindReplaceCsv(root);
@@ -23123,7 +23145,7 @@ class ReplaceWizardMixin {
 }
 Object.assign(TEXT.de, {
   rwModeAction: "Aktion",
-  rwCallHint: "Ersetzt eine aufgerufene Aktion durch eine andere, zum Beispiel nach einem neuen Handy. Bis du die Vorschau bestätigst, ändert sich nichts.",
+  rwCallHint: "Ersetzt aufgerufene Aktionen durch andere, zum Beispiel nach einem neuen Handy. Bis du die Vorschau bestätigst, ändert sich nichts.",
   rwCallOld: "Alte Aktion",
   rwCallNew: "Neue Aktion",
   rwCallChoose: "Aktion wählen …",
@@ -23133,7 +23155,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   rwModeAction: "Action",
-  rwCallHint: "Replaces a called action with another one, for example after a new phone. Nothing changes until you confirm the preview.",
+  rwCallHint: "Replaces called actions with other ones, for example after a new phone. Nothing changes until you confirm the preview.",
   rwCallOld: "Old action",
   rwCallNew: "New action",
   rwCallChoose: "Choose an action …",
@@ -23154,6 +23176,22 @@ Object.assign(TEXT.en, {
   cause_helper_calls: "This helper calls {n} actions that do not exist.",
   cause_helper_calls1: "This helper calls an action that does not exist.",
   hint_helper_calls: "Replace the action or edit the helper.",
+});
+Object.assign(TEXT.de, {
+  rwCallAdd: "Weitere Aktion",
+  rwCallDrop: "Zeile entfernen",
+  undo_conflict_later_step: "nicht rückgängig gemacht: Ein späterer Schritt hat dieselbe Stelle geändert. Nimm ihn zuerst zurück oder alle zusammen.",
+});
+Object.assign(TEXT.en, {
+  rwCallAdd: "Another action",
+  rwCallDrop: "Remove row",
+  undo_conflict_later_step: "not undone: a later step changed the same place. Undo that one first, or all of them together.",
+});
+Object.assign(TEXT.de, {
+  rwCallUsedMany: "Hier werden sie verwendet",
+});
+Object.assign(TEXT.en, {
+  rwCallUsedMany: "Used here",
 });
 
 // The assistant "Replace entities" from a CSV file: the file chooses the old entities and fills in the new ones (and, if it says so, the kind); everything after that is the assistant as it is (83-replace-wizard.js).

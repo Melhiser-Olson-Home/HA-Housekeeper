@@ -191,6 +191,20 @@ def backup_is_local_only(hass: HomeAssistant) -> bool:
         return False
 
 
+def _written_over(plan: dict[str, Any], action: dict[str, Any]) -> bool:
+    """Whether a later step that is still in place rewrote a source this one wrote."""
+
+    def written(step: dict[str, Any]) -> set[str]:
+        result = step.get("result") or {}
+        if result.get("state") != "done":
+            return set()
+        return {s["source"] for s in result.get("sources") or [] if s.get("state") != "undone"}
+
+    later = plan["actions"][plan["actions"].index(action) + 1 :]
+    mine = written(action)
+    return any(mine & written(step) for step in later)
+
+
 class CleanupError(Exception):
     """A plan cannot be confirmed, executed or undone; the message code is user-facing."""
 
@@ -2575,7 +2589,12 @@ class CleanupRunner:
                 continue
             kind = action["kind"]
             try:
-                outcome = await self._undo_step(registry, action, result)
+                # A later step that stays has written over this one: taking this one back alone would
+                # look like a foreign change, or put half of the step back.
+                if _written_over(plan, action):
+                    outcome = "conflict_later_step"
+                else:
+                    outcome = await self._undo_step(registry, action, result)
             except Exception:
                 # One step that raises must not stop the rest, nor lose the journal save below.
                 _LOGGER.warning("Undoing %s failed", action["object_id"], exc_info=True)

@@ -1,4 +1,8 @@
 {
+"rwCallUsedMany": "Usate qui",
+"rwCallAdd": "Altra azione",
+"rwCallDrop": "Rimuovi riga",
+"undo_conflict_later_step": "non annullato: un passaggio successivo ha modificato lo stesso punto. Annulla prima quello, oppure tutti insieme.",
 "fixAllKind_config_entry": "{n} helper",
 "fixAllKind_config_entry1": "1 helper",
 "cause_helper_calls": "Questo helper chiama {n} azioni che non esistono.",
@@ -9,7 +13,7 @@
 "fixByHand_popup": "Housekeeper non riscrive le chiamate dentro i dati inviati, per esempio in un popup. Modificale nell'editor.",
 "viewCountOf": "{n} di {total}",
 "rwModeAction": "Azione",
-"rwCallHint": "Sostituisce un'azione chiamata con un'altra, ad esempio dopo un telefono nuovo. Nulla cambia finché non confermi l'anteprima.",
+"rwCallHint": "Sostituisce le azioni richiamate con altre, per esempio dopo un nuovo telefono. Nulla cambia finché non confermi l'anteprima.",
 "rwCallOld": "Vecchia azione",
 "rwCallNew": "Nuova azione",
 "rwCallChoose": "Scegli un'azione …",

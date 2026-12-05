@@ -1,4 +1,8 @@
 {
+"rwCallUsedMany": "Utilisées ici",
+"rwCallAdd": "Autre action",
+"rwCallDrop": "Retirer la ligne",
+"undo_conflict_later_step": "non annulé : une étape ultérieure a modifié le même endroit. Annule-la d’abord, ou toutes ensemble.",
 "fixAllKind_config_entry": "{n} entrées",
 "fixAllKind_config_entry1": "1 entrée",
 "cause_helper_calls": "Cette entrée appelle {n} actions qui n’existent pas.",
@@ -9,7 +13,7 @@
 "fixByHand_popup": "Housekeeper ne réécrit pas les appels situés dans les données envoyées, par exemple dans une fenêtre contextuelle. Ajuste-les dans l’éditeur.",
 "viewCountOf": "{n} sur {total}",
 "rwModeAction": "Action",
-"rwCallHint": "Remplace une action appelée par une autre, par exemple après un nouveau téléphone. Rien ne change tant que tu n’as pas confirmé l’aperçu.",
+"rwCallHint": "Remplace des actions appelées par d’autres, par exemple après un nouveau téléphone. Rien ne change tant que tu n’as pas confirmé l’aperçu.",
 "rwCallOld": "Ancienne action",
 "rwCallNew": "Nouvelle action",
 "rwCallChoose": "Choisir une action …",

@@ -312,3 +312,68 @@ async def test_a_missing_action_in_a_template_helper_is_found_replaced_and_undon
         outcome = await scanner.cleanup.undo(plan["plan_id"], None)
         assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
         assert entry.options["press"] == [{"action": OLD}]
+
+
+async def test_two_actions_in_one_automation_run_in_one_plan_and_only_undo_in_order(
+    hass: HomeAssistant,
+):
+    pairs = [(OLD, NEW), ("notify.mobile_app_gone", "notify.mobile_app_too")]
+    for _, new in pairs:
+        hass.services.async_register("notify", new.split(".")[1], AsyncMock())
+    path = write_config(
+        hass,
+        "automations.yaml",
+        "- id: auto-1\n  alias: Heating\n  trigger: []\n  action:\n"
+        + "".join(f"    - service: {old}\n" for old, _ in pairs),
+    )
+    reload_services(hass)
+    original = Path(path).read_text(encoding="utf-8")
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    hass.states.async_set("automation.heating", "on", {"friendly_name": "Heating", "id": "auto-1"})
+    automation = SimpleNamespace(
+        entity_id="automation.heating",
+        unique_id="auto-1",
+        name="Heating",
+        raw_config=load_yaml(path)[0],
+        referenced_entities=set(),
+        referenced_devices=set(),
+        referenced_areas=set(),
+        referenced_floors=set(),
+        referenced_labels=set(),
+    )
+    component = SimpleNamespace(entities=[automation])
+    with (
+        patch.object(
+            type(scanner),
+            "_runtime_component",
+            lambda self, domain: component if domain == "automation" else None,
+        ),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        snapshot = await scanner.async_scan()
+        data = {
+            (old, new, "action"): await preview_replacement(
+                hass, snapshot, old, new, None, "action"
+            )
+            for old, new in pairs
+        }
+        requests = [
+            {"kind": "replace_references", "object_id": old, "target": new, "target_kind": "action"}
+            for old, new in pairs
+        ]
+        plan = build_plan(
+            snapshot,
+            requests,
+            datetime.now(UTC),
+            reference_data=data,
+            action_exists=lambda ident: action_exists(hass, ident),
+        )
+        scanner.journal.add(plan)
+        await run(scanner, plan, [old for old, _ in pairs])
+        assert [step["service"] for step in load_yaml(path)[0]["action"]] == [n for _, n in pairs]
+        alone = await scanner.cleanup.undo(plan["plan_id"], [OLD])
+        assert alone["results"] == [{"object_id": OLD, "outcome": "conflict_later_step"}]
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert [r["outcome"] for r in outcome["results"]] == ["undone", "undone"]
+        assert Path(path).read_text(encoding="utf-8") == original

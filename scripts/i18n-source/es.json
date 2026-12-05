@@ -7144,7 +7144,7 @@
 "reason_action_domain": "6d976d9f",
 "reason_action_data": "36523f3e",
 "rwModeAction": "64cff131",
-"rwCallHint": "0c3f3614",
+"rwCallHint": "16322459",
 "rwCallOld": "f8813767",
 "rwCallNew": "79b92f59",
 "rwCallChoose": "d8ac1df6",
@@ -7190,7 +7190,11 @@
 "fixAllKind_config_entry1": "626b35a8",
 "cause_helper_calls": "add1d0c0",
 "cause_helper_calls1": "271c9ba3",
-"hint_helper_calls": "7b745b56"
+"hint_helper_calls": "7b745b56",
+"rwCallAdd": "c2faadae",
+"rwCallDrop": "1810fddd",
+"undo_conflict_later_step": "208155c8",
+"rwCallUsedMany": "052abc7b"
 },
 "setup": {
 "title": "644c2647",

@@ -1,4 +1,8 @@
 {
+"rwCallUsedMany": "使用位置",
+"rwCallAdd": "添加动作",
+"rwCallDrop": "移除此行",
+"undo_conflict_later_step": "未撤销：后面的步骤修改了同一位置。请先撤销该步骤，或一起全部撤销。",
 "fixAllKind_config_entry": "{n} 个辅助元素",
 "fixAllKind_config_entry1": "1 个辅助元素",
 "cause_helper_calls": "此辅助元素调用了 {n} 个不存在的动作。",
@@ -9,7 +13,7 @@
 "fixByHand_popup": "Housekeeper 不会改写发送数据内的调用（例如弹窗中的）。请在编辑器中修改。",
 "viewCountOf": "{n} / {total}",
 "rwModeAction": "动作",
-"rwCallHint": "将调用的动作替换为另一个，例如换了新手机之后。确认预览之前不会有任何更改。",
+"rwCallHint": "将调用的动作替换为其他动作，例如更换手机之后。在你确认预览之前，不会有任何改动。",
 "rwCallOld": "旧动作",
 "rwCallNew": "新动作",
 "rwCallChoose": "选择动作 …",
