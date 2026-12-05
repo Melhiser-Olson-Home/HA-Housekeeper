@@ -7,6 +7,7 @@
 ### Neu
 
 - **Aktionen ersetzen:**
+  - Dashboard-Karten, die eine fehlende Aktion aufrufen, sind jetzt ein Befund; nach dem Update können dadurch neue Befunde erscheinen.
   - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich direkt am Befund durch eine vorhandene ersetzen.
   - Der Assistent „Verweise ersetzen“ (bisher „Entitäten ersetzen“) stellt jede aufgerufene Aktion um, auch auf Dashboard-Karten.
 - **Befunde:**
@@ -50,6 +51,7 @@
 
 ### Behoben
 
+- **Befunde:** eine `notify`-Aktion wird nicht mehr als fehlend gemeldet, solange ihre Integration (etwa die Companion App) nicht geladen ist.
 - **Beheben:** „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
 - **Pläne:** Beim Umschreiben einer Automation bleibt `service:` erhalten und wird nicht mehr zu `action:`.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet beim Umschalten keinen Fehler mehr.

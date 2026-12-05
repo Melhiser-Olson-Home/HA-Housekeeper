@@ -7,6 +7,7 @@
 ### New
 
 - **Replacing actions:**
+  - Dashboard cards that call a missing action are a finding now, so new findings can appear after the update.
   - A missing action (such as the `notify` of an old phone) can be replaced with an existing one right at its finding.
   - The assistant “Replace references” (so far “Replace entities”) moves any called action, on dashboard cards as well.
 - **Findings:**
@@ -50,6 +51,7 @@
 
 ### Fixed
 
+- **Findings:** a `notify` action is no longer reported as missing while its integration (the companion app, say) is not loaded.
 - **Fix:** “Replace the target” for a missing area, floor or label did nothing when clicked.
 - **Plans:** rewriting an automation keeps `service:` and no longer turns it into `action:`.
 - **Settings:** switching the notification about new broken references no longer shows an error.
