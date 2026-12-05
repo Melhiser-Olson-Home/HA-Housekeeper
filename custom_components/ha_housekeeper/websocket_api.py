@@ -509,6 +509,12 @@ def websocket_visit_leave(
     connection.send_result(msg["id"], scanner.visits.leave(user, snapshot, datetime.now(UTC)))
 
 
+def _complete_scan(scanner: InventoryScanner) -> bool:
+    """Whether there is a scan whose findings can be counted: none yet, or a preliminary one, lacks some."""
+    snapshot = scanner.snapshot
+    return snapshot is not None and not snapshot.get("meta", {}).get("preliminary")
+
+
 def _first_cleanup_reply(scanner: InventoryScanner) -> dict[str, Any]:
     snapshot = scanner.snapshot or {}
     stages = stage_keys(snapshot)
@@ -516,7 +522,7 @@ def _first_cleanup_reply(scanner: InventoryScanner) -> dict[str, Any]:
     return _versioned(
         {
             "state": scanner.first_cleanup.state(),
-            "offered": scanner.first_cleanup.offered(open_count),
+            "offered": scanner.first_cleanup.offered(open_count, _complete_scan(scanner)),
             "open": open_count,
             "stages": {str(n): keys for n, keys in stages.items()},
             "later_days": LATER_DAYS,
@@ -578,7 +584,8 @@ def websocket_first_cleanup_set(
     elif msg["action"] == "short":
         store.set_short(msg["short"])
     elif msg["action"] == "dismiss":
-        store.dismiss(_first_cleanup_reply(scanner)["open"])
+        open_count = _first_cleanup_reply(scanner)["open"]
+        store.dismiss(open_count if _complete_scan(scanner) else None)
     elif msg["action"] == "released":
         store.released_seen()
     elif msg["action"] == "reset":

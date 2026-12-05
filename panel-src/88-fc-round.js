@@ -8,7 +8,13 @@ class FcRoundMixin {
     const round = this.round;
     if (!round?.rows) return null;
     const skipped = this.fcSkipped(4);
-    return round.rows.filter(r => r.group !== "blocked" && !round.picked.has(r.finding_key) && !skipped.has(r.finding_key));
+    return this.fcRoundOpen().filter(r => r.group !== "blocked" && !round.picked.has(r.finding_key) && !skipped.has(r.finding_key));
+  }
+
+  // The rows still to be decided. One decided meanwhile, in the list or on its detail page, is no card and in no plan.
+  fcRoundOpen() {
+    const decided = new Set((this.data?.findings || []).filter(f => f.ignored).map(f => f.key));
+    return (this.round?.rows || []).filter(r => !decided.has(r.finding_key));
   }
 
   // What of stage 4 has no card: marked for the plan, or locked for the plan.
@@ -63,7 +69,7 @@ class FcRoundMixin {
     if (queue === null) return `<section class="panel fcpanel"><div class="pad"><small>${this.t("loading")}</small></div></section>`;
     if (round.error) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>`;
     const prevBtn = this.fcPrevButton(4);
-    const picked = round.rows.filter(r => round.picked.has(r.finding_key));
+    const picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
     if (!queue.length) return this.fcRoundEnd(picked, prevBtn);
     const safe = this.fcRoundSafe(queue), together = safe.length >= 2 && !round.single;
     // A new card that was asked for shows first.
@@ -118,10 +124,10 @@ class FcRoundMixin {
 
   // Everything is answered: the marked ones go into one plan.
   fcRoundEnd(picked, prevBtn) {
-    const rest = this.stageCount(4) - picked.length, blocked = this.round.rows.filter(r => r.group === "blocked").length;
+    const rest = this.stageCount(4) - picked.length, blocked = this.fcRoundOpen().filter(r => r.group === "blocked").length;
     const locked = this.fcRoundLocked();
     if (!picked.length) {
-      const left = this.round.rows.filter(r => r.group !== "blocked").length;
+      const left = this.fcRoundOpen().filter(r => r.group !== "blocked").length;
       const text = left ? this.t("fcCardsLeft", { n: this.formatNumber(left) }) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
       return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad">${this.fcFoot(prevBtn, left ? this.fcAgainBtn() : "")}</div></section>${locked}`;
     }
@@ -187,7 +193,7 @@ class FcRoundMixin {
     root.querySelector("[data-fc-rlaterall]")?.addEventListener("click", ev => this.onlyOnce("fcRoundLaterAll", () => this.fcRoundLaterAll(JSON.parse(ev.currentTarget.dataset.fcRlaterall))));
     root.querySelector("[data-fc-rsingle]")?.addEventListener("click", () => { this.round.single = true; this.render(); });
     root.querySelectorAll("[data-fc-rmerge]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fcRmerge; this.replNew = el.dataset.into; }));
-    root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.round.rows.filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));
+    root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.fcRoundOpen().filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));
   }
 }
 Object.assign(TEXT.de, {

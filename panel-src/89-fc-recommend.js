@@ -325,7 +325,7 @@ class FcRecommendMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: Array.isArray(req) ? req : [req] });
       this.openNewPlan(plan, "card"); this.planChanges = null; this.cleanupError = "";
-      this.fcPlanKey = key; this.fcPlanReq = req;
+      this.fcPlanKey = key; this.fcPlanReq = req; this.fcPlanId = plan.plan_id;
       if (this.view === "fix") this.fixGo(2);
     } catch (err) { this.fcPlanError = this.errText(err); }
     this.planBusy = false; this.render();
@@ -347,14 +347,32 @@ class FcRecommendMixin {
 
   async fcPlanDrop() {
     const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun;
-    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null;
+    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
     if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }
 
+  // The card shows only its own plan. Closed on the plan page, or another plan opened, it lets go: the marks are back,
+  // less those the plan carried out meanwhile.
+  fcPlanOwn() {
+    const id = this.fcPlanId, ran = this.fcQueueRun;
+    if (!this.fcPlanKey || !id || this.plan?.plan_id === id) return;
+    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
+    if (ran) this.fcPlanSettle(id, ran);
+  }
+
+  async fcPlanSettle(id, ran) {
+    try {
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: id });
+      const done = this.fcQueueRan(ran, plan?.actions || []);
+      if (done.length) { this.fcQueueDone(done); this.render(); }
+    } catch (_) { /* the plan is gone: nothing ran, the marks stay */ }
+  }
+
   // The plan of the card: the preview with its one button, then the progress, then the result with the way back.
   fcPlanBlock() {
+    this.fcPlanOwn();
     const plan = this.plan, key = this.fcPlanKey;
     if (!key) return this.fcPlanError ? `<section class="panel fcplan"><div class="pad"><div class="error">${this.esc(this.fcPlanError)}</div></div></section>` : "";
     if (!plan) return "";

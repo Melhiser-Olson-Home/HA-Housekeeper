@@ -9736,3 +9736,18 @@ test("changing an outage's answer leaves its follow-ups to the server, and a pla
   assert.deepEqual([...el.fcQueueRan(["p"], [{ kind: "x", object_id: "y", result: { state: "not_run" } }])], []);
   assert.deepEqual([...el.fcQueueRan(["p"], [{ kind: "x", object_id: "y", result: { state: "done" } }])], ["p"]);
 });
+
+test("the cleanup lets go of a plan that is no longer its own, and the round leaves out what was decided meanwhile", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  el.render = () => {};
+  el._hass = { language: "en", callWS: async () => { throw new Error("gone"); } };
+  el.data = { ...DATA, findings: [{ key: "a", ignored: true }, { key: "b", ignored: false }] };
+  el.round = { rows: [{ finding_key: "a" }, { finding_key: "b" }], picked: new Set() };
+  assert.deepEqual([...el.fcRoundOpen()].map(r => r.finding_key), ["b"]);
+  el.fc = { state: { log: [{ id: "p", stage: 3, action: "pick", keys: ["b"], object: "o", plan: {} }] }, stages: { 3: ["b"] } };
+  el.fcPlanKey = "o"; el.fcPlanId = "mine"; el.fcQueueRun = ["p"]; el.plan = { plan_id: "other", status: "verified", actions: [] };
+  assert.equal(el.fcPlanBlock(), "");
+  assert.equal(el.fcPlanKey, "");
+  assert.equal(el.fcQueued(3).length, 1);
+});
+

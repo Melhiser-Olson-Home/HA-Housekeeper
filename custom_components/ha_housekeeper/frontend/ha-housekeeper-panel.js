@@ -22232,6 +22232,7 @@ class FixMixin {
   fixView() {
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
+    this.fcPlanOwn();
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
     if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div></div>`;
@@ -24825,7 +24826,13 @@ class FcRoundMixin {
     const round = this.round;
     if (!round?.rows) return null;
     const skipped = this.fcSkipped(4);
-    return round.rows.filter(r => r.group !== "blocked" && !round.picked.has(r.finding_key) && !skipped.has(r.finding_key));
+    return this.fcRoundOpen().filter(r => r.group !== "blocked" && !round.picked.has(r.finding_key) && !skipped.has(r.finding_key));
+  }
+
+  // The rows still to be decided. One decided meanwhile, in the list or on its detail page, is no card and in no plan.
+  fcRoundOpen() {
+    const decided = new Set((this.data?.findings || []).filter(f => f.ignored).map(f => f.key));
+    return (this.round?.rows || []).filter(r => !decided.has(r.finding_key));
   }
 
   // What of stage 4 has no card: marked for the plan, or locked for the plan.
@@ -24880,7 +24887,7 @@ class FcRoundMixin {
     if (queue === null) return `<section class="panel fcpanel"><div class="pad"><small>${this.t("loading")}</small></div></section>`;
     if (round.error) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>`;
     const prevBtn = this.fcPrevButton(4);
-    const picked = round.rows.filter(r => round.picked.has(r.finding_key));
+    const picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
     if (!queue.length) return this.fcRoundEnd(picked, prevBtn);
     const safe = this.fcRoundSafe(queue), together = safe.length >= 2 && !round.single;
     // A new card that was asked for shows first.
@@ -24935,10 +24942,10 @@ class FcRoundMixin {
 
   // Everything is answered: the marked ones go into one plan.
   fcRoundEnd(picked, prevBtn) {
-    const rest = this.stageCount(4) - picked.length, blocked = this.round.rows.filter(r => r.group === "blocked").length;
+    const rest = this.stageCount(4) - picked.length, blocked = this.fcRoundOpen().filter(r => r.group === "blocked").length;
     const locked = this.fcRoundLocked();
     if (!picked.length) {
-      const left = this.round.rows.filter(r => r.group !== "blocked").length;
+      const left = this.fcRoundOpen().filter(r => r.group !== "blocked").length;
       const text = left ? this.t("fcCardsLeft", { n: this.formatNumber(left) }) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
       return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad">${this.fcFoot(prevBtn, left ? this.fcAgainBtn() : "")}</div></section>${locked}`;
     }
@@ -25004,7 +25011,7 @@ class FcRoundMixin {
     root.querySelector("[data-fc-rlaterall]")?.addEventListener("click", ev => this.onlyOnce("fcRoundLaterAll", () => this.fcRoundLaterAll(JSON.parse(ev.currentTarget.dataset.fcRlaterall))));
     root.querySelector("[data-fc-rsingle]")?.addEventListener("click", () => { this.round.single = true; this.render(); });
     root.querySelectorAll("[data-fc-rmerge]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fcRmerge; this.replNew = el.dataset.into; }));
-    root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.round.rows.filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));
+    root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.fcRoundOpen().filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));
   }
 }
 Object.assign(TEXT.de, {
@@ -25586,7 +25593,7 @@ class FcRecommendMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: Array.isArray(req) ? req : [req] });
       this.openNewPlan(plan, "card"); this.planChanges = null; this.cleanupError = "";
-      this.fcPlanKey = key; this.fcPlanReq = req;
+      this.fcPlanKey = key; this.fcPlanReq = req; this.fcPlanId = plan.plan_id;
       if (this.view === "fix") this.fixGo(2);
     } catch (err) { this.fcPlanError = this.errText(err); }
     this.planBusy = false; this.render();
@@ -25608,14 +25615,32 @@ class FcRecommendMixin {
 
   async fcPlanDrop() {
     const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun;
-    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null;
+    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
     if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }
 
+  // The card shows only its own plan. Closed on the plan page, or another plan opened, it lets go: the marks are back,
+  // less those the plan carried out meanwhile.
+  fcPlanOwn() {
+    const id = this.fcPlanId, ran = this.fcQueueRun;
+    if (!this.fcPlanKey || !id || this.plan?.plan_id === id) return;
+    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
+    if (ran) this.fcPlanSettle(id, ran);
+  }
+
+  async fcPlanSettle(id, ran) {
+    try {
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: id });
+      const done = this.fcQueueRan(ran, plan?.actions || []);
+      if (done.length) { this.fcQueueDone(done); this.render(); }
+    } catch (_) { /* the plan is gone: nothing ran, the marks stay */ }
+  }
+
   // The plan of the card: the preview with its one button, then the progress, then the result with the way back.
   fcPlanBlock() {
+    this.fcPlanOwn();
     const plan = this.plan, key = this.fcPlanKey;
     if (!key) return this.fcPlanError ? `<section class="panel fcplan"><div class="pad"><div class="error">${this.esc(this.fcPlanError)}</div></div></section>` : "";
     if (!plan) return "";

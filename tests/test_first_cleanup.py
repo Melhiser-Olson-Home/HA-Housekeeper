@@ -75,6 +75,9 @@ async def test_the_record_follows_the_cleanup_and_survives_a_reload(hass) -> Non
     assert other.offered(89) is False, "a reset keeps the 'not now'"
     old = FirstCleanupStore(hass)
     old._state["dismissed"] = True
+    assert old.offered(12, False) is False and old.state()["dismissed_open"] is None, (
+        "a preliminary scan gives no count"
+    )
     assert old.offered(40) is False and old.offered(50) is True, (
         "an older 'not now' counts from here"
     )

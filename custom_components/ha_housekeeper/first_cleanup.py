@@ -178,10 +178,11 @@ class FirstCleanupStore:
         """Whether the tour was begun, also when it is finished: its pages can still be gone back to."""
         return bool(self._state["started_at"])
 
-    def offered(self, open_count: int) -> bool:
+    def offered(self, open_count: int, complete: bool = True) -> bool:
         """Whether the offer shows: not begun, enough findings open, and after "not now" enough more.
 
-        A "not now" from before the count was kept takes the first count seen afterwards.
+        A "not now" without a count takes the first one of a ``complete`` scan: a preliminary one
+        lacks whole kinds of findings.
         """
         s = self._state
         if s["started_at"] or open_count < OFFER_MIN:
@@ -189,6 +190,8 @@ class FirstCleanupStore:
         if not s["dismissed"]:
             return True
         if s["dismissed_open"] is None:
+            if not complete:
+                return False
             s["dismissed_open"] = open_count
             self._save()
         return open_count >= s["dismissed_open"] + OFFER_AGAIN
@@ -249,7 +252,7 @@ class FirstCleanupStore:
             self._state["released_seen"] = True
             self._save()
 
-    def dismiss(self, open_count: int) -> None:
+    def dismiss(self, open_count: int | None) -> None:
         """ "Not now": the offer goes until more findings are open, the button stays."""
         self._state["dismissed"] = True
         self._state["dismissed_open"] = open_count
