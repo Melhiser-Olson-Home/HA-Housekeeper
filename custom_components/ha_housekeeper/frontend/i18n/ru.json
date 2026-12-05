@@ -3579,7 +3579,6 @@
 "findingsOfFollow": "из них зависимых от сбоев: {n}",
 "ogViewCountOf": "Объектов: {m}, находок: {n} из {total}",
 "ogViewCountOf1": "1 объект, находок: {n} из {total}",
-"viewCountOf": "Находок: {n} из {total}",
 "actOutages": "Сбои",
 "ovFoundAt": "найдено {age}",
 "actOutagesOpen": "Другие сбои",

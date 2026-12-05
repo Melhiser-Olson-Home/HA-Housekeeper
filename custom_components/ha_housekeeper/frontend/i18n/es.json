@@ -2879,7 +2879,6 @@
 "findingsOfFollow": "{n} de ellos consecuencias de caídas",
 "ogViewCountOf": "{m} objetos con {n} de {total} hallazgos",
 "ogViewCountOf1": "1 objeto con {n} de {total} hallazgos",
-"viewCountOf": "{n} de {total} hallazgos",
 "actOutages": "Caídas",
 "ovFoundAt": "encontrado {age}",
 "actOutagesOpen": "Otras caídas",

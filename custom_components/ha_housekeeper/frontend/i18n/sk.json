@@ -3167,7 +3167,6 @@
 "findingsOfFollow": "{n} z nich nadväzuje na výpadky",
 "ogViewCountOf": "Objekty: {m}, nálezy: {n} z {total}",
 "ogViewCountOf1": "1 objekt, nálezy: {n} z {total}",
-"viewCountOf": "{n} z {total} nálezov",
 "actOutages": "Výpadky",
 "ovFoundAt": "nájdené {age}",
 "actOutagesOpen": "Ďalšie výpadky",

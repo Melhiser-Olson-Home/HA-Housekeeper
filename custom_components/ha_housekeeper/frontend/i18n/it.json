@@ -2924,7 +2924,6 @@
 "findingsOfFollow": "{n} di queste conseguenze di interruzioni",
 "ogViewCountOf": "{m} oggetti con {n} di {total} segnalazioni",
 "ogViewCountOf1": "1 oggetto con {n} di {total} segnalazioni",
-"viewCountOf": "{n} di {total} segnalazioni",
 "actOutages": "Interruzioni",
 "ovFoundAt": "trovata {age}",
 "actOutagesOpen": "Altre interruzioni",

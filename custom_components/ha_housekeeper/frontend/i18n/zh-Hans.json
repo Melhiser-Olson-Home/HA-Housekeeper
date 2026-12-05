@@ -2879,7 +2879,6 @@
 "findingsOfFollow": "其中 {n} 个为故障的后续项",
 "ogViewCountOf": "{m} 个对象，共 {n}/{total} 个发现项",
 "ogViewCountOf1": "1 个对象，共 {n}/{total} 个发现项",
-"viewCountOf": "{total} 个发现项中有 {n} 个",
 "actOutages": "故障",
 "ovFoundAt": "发现于 {age}",
 "actOutagesOpen": "其他故障",

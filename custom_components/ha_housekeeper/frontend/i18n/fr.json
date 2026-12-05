@@ -2879,7 +2879,6 @@
 "findingsOfFollow": "{n} d’entre eux conséquences de pannes",
 "ogViewCountOf": "{m} objets avec {n} des {total} constats",
 "ogViewCountOf1": "1 objet avec {n} des {total} constats",
-"viewCountOf": "{n} sur {total} constats",
 "actOutages": "Pannes",
 "ovFoundAt": "trouvé {age}",
 "actOutagesOpen": "Autres pannes",

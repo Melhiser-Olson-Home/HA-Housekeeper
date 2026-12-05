@@ -9896,3 +9896,8 @@ test("the focus goes back to the row menu after a cancelled decision, and to the
   el.openFix("k");
   assert.deepEqual(focused, ["menu", "head"]);
 });
+
+test("the count over the cleanup candidates names no findings", () => {
+  const { el } = panel();
+  assert.equal(el.t("viewCountOf", { n: "3", total: "20" }), "3 of 20");
+});
