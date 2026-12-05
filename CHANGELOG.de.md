@@ -18,7 +18,7 @@
   - Was ein Sprachassistent (Assist, Alexa, Google) verwenden darf, zählt als genutzt, wie ein Dashboard.
   - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine, was der Router nur zeitweise sieht), wartet Housekeeper einen Tag ab, sie rufen nie „Jetzt ansehen“, und wenn nichts sie verwendet, fragt der Rundgang in Etappe 2, ob das bei dir normal ist.
   - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach, sagt die Zeile das und rät, sie zu tauschen.
-  - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und gibt einen Rat. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. Der Schalter „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
+  - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und nennt den Weg. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
   - Ablagen: „Ist so gewollt“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Zurückgestellt“, „Lag falsch“ und „Erledigt“; „Nicht gezeigt“ entfällt.
   - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
   - Einträge, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
@@ -31,6 +31,7 @@
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
 - **Befunde:**
+  - Ruhigere Seite: statt der Kacheln eine schmale Zeile mit den Themen, ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
   - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
   - **Sensoren und Ereignisse zählen anders:** „Befunde“ und „Jetzt ansehen“ zählen nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal, der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.
@@ -39,6 +40,7 @@
   - Die Gewissheit steigt nicht mehr, nur weil ein Zustand lange dauert.
   - Ein ausgefallenes Gerät, eine nicht geladene Integration oder eine gestoppte App ist mindestens so dringend wie die Ausfälle, die daran hängen; eine Ursache ist so dringend wie das Dringendste darunter.
 - **Schritt für Schritt aufräumen:**
+  - Weniger Beiwerk: der Start zeigt die drei Stufen mit den Zahlen der Liste, die Karten stehen ohne Scan-Knopf, „Pause“ und ⋮ neben der Zählzeile.
   - Die Etappen folgen den Stufen: zuerst „Jetzt ansehen“, zuletzt der Rest, der warten kann; was beobachtet wird, kommt nicht vor, und das Willkommen nennt die Zahl.
   - Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und bietet höchstens drei große Antworten.
   - „Später“, „Ist so gewollt“, „Fehlalarm“ und die Objekt-Notiz brauchen nur noch wenige Klicks.

@@ -18,7 +18,7 @@
   - What a voice assistant (Assist, Alexa, Google) may use counts as used, like a dashboard.
   - Devices people switch off (TVs, computers, printers, washing machines, what the router sees only at times) are waited out for a day, never call for “Look now”, and if nothing uses them, the cleanup asks in stage 2 whether that is normal for you.
   - When the battery of a device that went silent was low last, the row says so and suggests changing it.
-  - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and gives a tip. What is new since your last visit is a band above the list. The switch “Simple · Technical” shows topic, certainty, rule and IDs.
+  - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and names the way. What is new since your last visit is a band above the list. “Simple · Technical” shows topic, certainty, rule and IDs.
   - Shelves: “Intended” (also by an object note, a rule or a label), behind “More” “Put off”, “Was wrong” and “Done”; “Not shown” is gone.
   - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
   - Entries their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
@@ -31,6 +31,7 @@
   - What was called “service” is called “action”, as in Home Assistant.
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
 - **Findings:**
+  - A calmer page: a narrow row of topics instead of the tiles, one button to the cleanup, display and export behind “View”.
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
   - “Open” and the overview no longer count watched findings and entries no longer provided; they are linked there. The menu number counts “Look now” only.
   - **Sensors and events count differently:** “Findings” and “Look now” count only “Look now” and “When you get to it”, a cause with its follow-ups once, the house status is urgent only with “Look now”, and `critical_finding` fires only for it. Automations built on these values may react differently.
@@ -39,6 +40,7 @@
   - Certainty no longer rises just because a state lasts long.
   - A device that is down, an integration that is not loaded or an app that is stopped is at least as urgent as the outages that hang on it; a dead automation below it raises the cause too.
 - **Step-by-step cleanup:**
+  - Less around it: the start shows the three levels with the numbers of the list, the cards stand without the scan button, “Pause” and ⋮ beside the counter.
   - The stages follow the levels: “Look now” first, the rest that can wait last; what is being watched is left out, and the welcome names how much that is.
   - Each card says in everyday words what is the matter and what uses it, and offers at most three large answers.
   - “Later”, “Intended”, “False alarm” and the object note take only a few clicks.
