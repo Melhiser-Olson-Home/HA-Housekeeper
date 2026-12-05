@@ -70,7 +70,7 @@ Housekeeper combines registry data and the live Home Assistant runtime to provid
 - **Findings with impact**: broken references, orphaned and long-unavailable entities, possible duplicates, unused automations and low batteries, ranked by how much depends on them.
 - **Step-by-step cleanup**: a guided way through the findings, card by card in everyday words with a recommendation, only what matters if you like. Nothing happens without your answer, and every answer can be taken back.
 - **Fix by topic**: findings sit in four topics (Down, Broken references, Failing automations, Unneeded), each with a page of its own and the ways to fix it (the careful way first, each with one button named like the action), a guided tour for cleaning up whose cards say what they would change, and the view “Simple” or “Full” for how much you want to see.
-- **Replace entities**: one assistant moves references, statistics and IDs from old entities to new ones, helpers included.
+- **Replace references**: one assistant moves references, statistics and IDs from old entities to new ones, helpers included, and moves calls of an action (say, after a new phone) to another one.
 - **Dependencies**: see what an entity, device or automation is connected to, and what would break if you removed it.
 - **Guided cleanup**: preview, explicit confirmation, backup, verification and undo, step by step. Nothing runs on its own.
 - **Maintenance views**: batteries (also in volts), reliability of integrations, recorder load and database, orphaned statistics (with a move to a successor), backup protection, automation runs, start times of Home Assistant and more.
