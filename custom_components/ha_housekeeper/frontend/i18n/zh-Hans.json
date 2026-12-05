@@ -2725,6 +2725,7 @@
 "rowMenu": "此行的操作",
 "impact_none": "无影响",
 "impactFact_outage_age": "故障持续时间",
+"impactFact_followers": "与其最重要的后续问题同等重要",
 "impactFact_critical": "关键：{why}",
 "impactFact_target_critical": "缺失的目标 {id} 为关键对象",
 "impactFact_controls_critical": "控制 {n} 个关键对象",

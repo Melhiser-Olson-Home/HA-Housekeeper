@@ -151,3 +151,12 @@ def test_a_gone_blueprint_ranks_higher_when_others_share_it() -> None:
     objects = [user(f"a{n}") for n in range(1, 8)]
     level, facts = _impact(objects, [], finding("a1"))
     assert level == "high" and "blueprint_shared" in facts
+
+
+def test_a_device_that_is_down_is_as_important_as_its_entities() -> None:
+    objects = [_entity("switch.a", device_id="d1"), _auto("automation.x")]
+    device = {"rule_id": "device.down", "object_id": "d1", "outage_level": "low"}
+    entity = dict(_unavailable("switch.a"), outage_level="low")
+    apply_impact(objects, [_edge("automation:automation.x", "entity:switch.a")], [device, entity])
+    assert entity["impact"] == device["impact"] == "medium"
+    assert device["impact_facts"][0]["fact"] == "followers"

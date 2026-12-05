@@ -3315,6 +3315,7 @@
 "rowMenu": "Действия для этой строки",
 "impact_none": "Без влияния",
 "impactFact_outage_age": "длительность простоя",
+"impactFact_followers": "так же важно, как его самое важное последствие",
 "impactFact_critical": "критично: {why}",
 "impactFact_target_critical": "отсутствующая цель {id} критична",
 "impactFact_controls_critical": {

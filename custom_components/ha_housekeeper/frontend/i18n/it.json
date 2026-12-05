@@ -2770,6 +2770,7 @@
 "rowMenu": "Azioni per questa riga",
 "impact_none": "Nessun impatto",
 "impactFact_outage_age": "durata dell'interruzione",
+"impactFact_followers": "importante quanto la sua conseguenza più importante",
 "impactFact_critical": "critico: {why}",
 "impactFact_target_critical": "la destinazione mancante {id} è critica",
 "impactFact_controls_critical": "controlla {n} oggetti critici",

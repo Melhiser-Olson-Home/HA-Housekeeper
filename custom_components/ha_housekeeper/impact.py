@@ -25,6 +25,8 @@ FACT_LIMIT = 5
 RANK = {"none": 0, "info": 1, "low": 2, "medium": 3, "high": 4}
 OUTAGE_RULE = "config_entry.not_loaded"
 REAUTH_RULE = "config_entry.reauth"
+DEVICE_RULE = "device.down"
+ENTITY_OUTAGE_RULES = ("entity.state_unavailable", "entity.state_unknown")
 # An automation that does not fire is not broken: guarding something critical (an alarm, a leak
 # warning) is a reason for it to stay quiet, so criticality and many dependents do not raise these.
 IDLE_RULES = ("automation.never_triggered", "automation.stale")
@@ -114,6 +116,38 @@ def apply_impact(
         finding["impact"], finding["impact_facts"] = level, facts[:FACT_LIMIT]
         # A "later" is lifted when a finding gets worse, not when an outage merely lasts longer.
         finding["impact_steady"] = steady
+    _lift_devices(by_key, findings)
+
+
+def _lift_devices(by_key: dict[str, dict[str, Any]], findings: list[dict[str, Any]]) -> None:
+    """A device that is down matters at least as much as its entities that are down with it.
+
+    What uses the entities counts for them, not for the device: without this the device could stay
+    "not urgent" while one of its own follow-ups is open.
+    """
+    worst: dict[str, tuple[str, str]] = {}
+    for finding in findings:
+        if finding["rule_id"] not in ENTITY_OUTAGE_RULES:
+            continue
+        device = (by_key.get(f"entity:{finding['object_id']}") or {}).get("device_id")
+        if not device:
+            continue
+        level, steady = worst.get(device, ("none", "none"))
+        worst[device] = (
+            max(level, finding["impact"], key=RANK.__getitem__),
+            max(steady, finding["impact_steady"], key=RANK.__getitem__),
+        )
+    for finding in findings:
+        if finding["rule_id"] != DEVICE_RULE or finding["object_id"] not in worst:
+            continue
+        level, steady = worst[finding["object_id"]]
+        if RANK[level] > RANK[finding["impact"]]:
+            finding["impact"] = level
+            finding["impact_facts"] = [
+                {"fact": "followers", "level": level},
+                *finding["impact_facts"],
+            ][:FACT_LIMIT]
+        finding["impact_steady"] = max(finding["impact_steady"], steady, key=RANK.__getitem__)
 
 
 def _blueprint_shared(

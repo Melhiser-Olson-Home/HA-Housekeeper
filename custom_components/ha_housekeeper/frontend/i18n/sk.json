@@ -2984,6 +2984,7 @@
 "rowMenu": "Akcie pre tento riadok",
 "impact_none": "Bez dopadu",
 "impactFact_outage_age": "trvanie výpadku",
+"impactFact_followers": "rovnako dôležité ako jeho najdôležitejší následok",
 "impactFact_critical": "kritické: {why}",
 "impactFact_target_critical": "chýbajúci cieľ {id} je kritický",
 "impactFact_controls_critical": "ovláda {n} kritických objektov",

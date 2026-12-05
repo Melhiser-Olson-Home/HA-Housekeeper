@@ -2725,6 +2725,7 @@
 "rowMenu": "Ações para esta linha",
 "impact_none": "Sem impacto",
 "impactFact_outage_age": "duração da falha",
+"impactFact_followers": "tão importante quanto a sua consequência mais importante",
 "impactFact_critical": "crítico: {why}",
 "impactFact_target_critical": "o destino em falta {id} é crítico",
 "impactFact_controls_critical": "controla {n} objetos críticos",

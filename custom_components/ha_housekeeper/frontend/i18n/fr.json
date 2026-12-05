@@ -2725,6 +2725,7 @@
 "rowMenu": "Actions pour cette ligne",
 "impact_none": "Aucun impact",
 "impactFact_outage_age": "durée de la panne",
+"impactFact_followers": "aussi important que sa conséquence la plus importante",
 "impactFact_critical": "critique : {why}",
 "impactFact_target_critical": "la cible manquante {id} est critique",
 "impactFact_controls_critical": "commande {n} objets critiques",
