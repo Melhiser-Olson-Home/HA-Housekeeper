@@ -6,6 +6,9 @@
 
 ### Neu
 
+- **Aktionen ersetzen:**
+  - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich direkt am Befund durch eine vorhandene ersetzen.
+  - Der Assistent „Verweise ersetzen“ (bisher „Entitäten ersetzen“) stellt jede aufgerufene Aktion um, auch auf Dashboard-Karten.
 - **Befunde:**
   - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
   - Ansicht „Wird beobachtet“ für frische Ausfälle, jeweils mit der Uhrzeit, bis zu der Housekeeper abwartet.
@@ -23,6 +26,9 @@
 
 ### Geändert
 
+- **Oberfläche:**
+  - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
+  - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
 - **Befunde:**
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
   - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
@@ -44,6 +50,8 @@
 
 ### Behoben
 
+- **Beheben:** „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
+- **Pläne:** Beim Umschreiben einer Automation bleibt `service:` erhalten und wird nicht mehr zu `action:`.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet beim Umschalten keinen Fehler mehr.
 - **Ausfälle:** „Später“ und „Ist so gewollt“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.
 - **Schritt für Schritt aufräumen:**

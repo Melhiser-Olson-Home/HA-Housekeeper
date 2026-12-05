@@ -6,6 +6,9 @@
 
 ### New
 
+- **Replacing actions:**
+  - A missing action (such as the `notify` of an old phone) can be replaced with an existing one right at its finding.
+  - The assistant “Replace references” (so far “Replace entities”) moves any called action, on dashboard cards as well.
 - **Findings:**
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
   - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.
@@ -23,6 +26,9 @@
 
 ### Changed
 
+- **Interface:**
+  - What was called “service” is called “action”, as in Home Assistant.
+  - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
 - **Findings:**
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
   - “Open” and the overview no longer count watched findings and entries no longer provided; they are linked there. The menu number counts “Look now” only.
@@ -44,6 +50,8 @@
 
 ### Fixed
 
+- **Fix:** “Replace the target” for a missing area, floor or label did nothing when clicked.
+- **Plans:** rewriting an automation keeps `service:` and no longer turns it into `action:`.
 - **Settings:** switching the notification about new broken references no longer shows an error.
 - **Outages:** in the panel, “Later” and “Intended” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the cleanup.
 - **Step-by-step cleanup:**
