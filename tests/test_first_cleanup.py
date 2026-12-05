@@ -10,7 +10,8 @@ NOW = datetime(2026, 10, 22, tzinfo=UTC)
 
 
 def _finding(key: str, topic: str, impact: str, **extra) -> dict:
-    return {"key": key, "topic": topic, "impact": impact, **extra}
+    urgency = {"high": "now", "medium": "soon", "low": "whenever", "info": "whenever"}[impact]
+    return {"key": key, "topic": topic, "impact": impact, "urgency": urgency, **extra}
 
 
 def test_every_open_finding_is_in_one_stage_and_a_follow_up_in_none() -> None:
@@ -23,6 +24,7 @@ def test_every_open_finding_is_in_one_stage_and_a_follow_up_in_none() -> None:
             _finding("old", "unneeded", "high"),
             _finding("quiet", "failing_automations", "low"),
             _finding("hidden", "down", "high", ignored=True),
+            _finding("young", "down", "high", watching=True),
         ],
         "causes": [
             {"finding_key": "chain", "total_followers": 3, "follower_keys": ["follow"]},
@@ -30,7 +32,7 @@ def test_every_open_finding_is_in_one_stage_and_a_follow_up_in_none() -> None:
         ],
     }
     stages = stage_keys(snapshot)
-    assert stages == {1: ["chain"], 2: [], 3: ["small", "ref"], 4: ["old"], 5: ["quiet"]}
+    assert stages == {1: ["chain", "small"], 2: [], 3: ["ref"], 4: ["old"], 5: ["quiet"]}
 
 
 async def test_the_record_follows_the_cleanup_and_survives_a_reload(hass) -> None:

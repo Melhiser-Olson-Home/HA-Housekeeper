@@ -626,7 +626,9 @@ async def test_sensors_expose_counts_and_follow_scans(hass: HomeAssistant) -> No
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert hass.states.get("sensor.ha_housekeeper_orphaned_entities").state == "1"
-    assert hass.states.get("sensor.ha_housekeeper_findings").state == "1"
+    # A leftover can wait: it is counted by its kind, not among the findings that ask for attention.
+    assert hass.states.get("sensor.ha_housekeeper_findings").state == "0"
+    assert hass.states.get("sensor.ha_housekeeper_look_now").state == "0"
     assert hass.states.get("sensor.ha_housekeeper_last_scan").state not in {
         "unknown",
         "unavailable",
@@ -642,7 +644,7 @@ async def test_sensors_expose_counts_and_follow_scans(hass: HomeAssistant) -> No
     finding = scanner.snapshot["findings"][0]
     scanner.set_finding_ignored(finding["key"], True)
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert hass.states.get("sensor.ha_housekeeper_findings").state == "0"
+    assert hass.states.get("sensor.ha_housekeeper_orphaned_entities").state == "0"
     health = hass.states.get("sensor.ha_housekeeper_house_health")
     assert health.attributes["topics"]["unneeded"]["objects"] == 0
 
@@ -2169,8 +2171,20 @@ async def test_first_cleanup_puts_the_rest_off_together_and_hides_nothing_else(
     snapshot["findings"] = [
         {**f, "classification": "x", "rule_id": "entity.stale", "object_type": "entity"}
         for f in (
-            {"key": "k_loud", "object_id": "sensor.d", "topic": "down", "impact": "high"},
-            {"key": "k_quiet", "object_id": "sensor.e", "topic": "down", "impact": "low"},
+            {
+                "key": "k_loud",
+                "object_id": "sensor.d",
+                "topic": "down",
+                "impact": "high",
+                "urgency": "now",
+            },
+            {
+                "key": "k_quiet",
+                "object_id": "sensor.e",
+                "topic": "down",
+                "impact": "low",
+                "urgency": "whenever",
+            },
         )
     ]
 

@@ -393,15 +393,15 @@ async def test_a_visit_records_the_findings_of_that_moment_per_user(
     snapshot = {
         "causes": [{"finding_key": "a", "total_followers": 3}],
         "findings": [
-            {"key": "a", "impact": "high"},
-            {"key": "b", "impact": "info"},
-            {"key": "c", "impact": "low", "ignored": True},
-            {"key": "d", "impact": "medium"},
+            {"key": "a", "urgency": "now"},
+            {"key": "b", "urgency": "whenever", "watching": True},
+            {"key": "c", "urgency": "soon", "ignored": True},
+            {"key": "d", "urgency": "whenever"},
         ],
     }
     visit = store.leave("u1", snapshot, datetime(2026, 10, 22, tzinfo=UTC))
-    assert visit["state"] == {"a": ["high", 3], "d": ["medium", 0]}, (
-        "info and hidden ones are no news"
+    assert visit["state"] == {"a": ["now", 3], "d": ["whenever", 0]}, (
+        "watched and hidden ones are no news"
     )
     assert store.get("u1") == visit and store.get("u2") is None
 

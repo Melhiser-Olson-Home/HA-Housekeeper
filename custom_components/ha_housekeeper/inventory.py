@@ -180,6 +180,7 @@ from .stale import StaleStore
 from .start_times import StartStore
 from .system_checks import goal_checks, service_checks
 from .system_usage import has_supervisor, supervisor_get
+from .urgency import apply_urgency
 from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
@@ -1444,7 +1445,7 @@ class InventoryScanner:
             active = [f for f in snapshot["findings"] if not f.get("ignored")]
             result.update(
                 findings=len(active),
-                high=sum(1 for f in active if f.get("impact") == "high"),
+                high=sum(1 for f in active if f.get("urgency") == "now" and not f.get("watching")),
                 scanned_at=snapshot["meta"]["scanned_at"],
                 preliminary=bool(snapshot["meta"].get("preliminary")),
             )
@@ -2119,6 +2120,7 @@ class InventoryScanner:
         apply_battery_kinds(objects, self.batteries.kinds)
         apply_topics(findings)
         apply_impact(objects, edges, findings)
+        apply_urgency(objects, findings, observed_at, self.outage_levels)
         step("impact")
         # When each finding was first seen; a preliminary scan misses findings and forgets none.
         # A source that could not be read leaves its findings out: what is missing then is not gone.

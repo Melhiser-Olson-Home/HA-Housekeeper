@@ -391,7 +391,7 @@ def preview(
         counts[result["state"]] += 1
         objects[object_id] = objects.get(object_id, 0) + 1
         overlap.update(r["id"] for r in others or [] if r["id"] not in own and matches(r, found))
-        if result["state"] != "due" and finding.get("impact") == "high" and len(important) < 5:
+        if result["state"] != "due" and finding.get("urgency") == "now" and len(important) < 5:
             important.append({"object_id": object_id, "name": names.get(object_id, object_id)})
     reach, of = _reach(hass, drafts, snapshot)
     hits = [

@@ -37,6 +37,7 @@ async def test_a_situation_is_announced_once_and_again_after_it_ended(hass) -> N
                 "rule_id": "r",
                 "classification": "unavailable",
                 "impact": "high",
+                "urgency": "now",
             },
             {
                 "key": "k2",
@@ -44,6 +45,7 @@ async def test_a_situation_is_announced_once_and_again_after_it_ended(hass) -> N
                 "rule_id": "r",
                 "classification": "unavailable",
                 "impact": "low",
+                "urgency": "whenever",
             },
         ],
         "quarantine": [

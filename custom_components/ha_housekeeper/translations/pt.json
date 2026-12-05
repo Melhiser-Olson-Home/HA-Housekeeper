@@ -18,10 +18,10 @@
         "description": "Uma falha passa a ser uma ocorrência após o primeiro limiar e sobe com a sua duração: info, baixa, média, alta. Os limiares têm de ser crescentes. As automatizações desligadas ou que nunca são executadas durante o número de dias indicado são comunicadas como não utilizadas. As análises regulares mantêm o histórico e as sugestões de reparação atualizados; após falhas, são feitas análises adicionais.",
         "data": {
           "show_in_sidebar": "Mostrar entrada na barra lateral",
-          "outage_info_minutes": "Comunicar uma falha como info após (minutos)",
-          "outage_low_hours": "Comunicar uma falha como baixa após (horas)",
-          "outage_medium_hours": "Comunicar uma falha como média após (horas)",
-          "outage_high_hours": "Comunicar uma falha como alta após (horas)",
+          "outage_info_minutes": "Reportar uma falha após (minutos)",
+          "outage_low_hours": "Esperar com uso ativo (horas)",
+          "outage_medium_hours": "Esperar nos outros casos (horas)",
+          "outage_high_hours": "Desligado de forma duradoura após (horas)",
           "unused_automation_days": "Comunicar automatizações não utilizadas após (dias, 0 = desligado)",
           "low_battery_percent": "Comunicar baterias como fracas com valor igual ou inferior a (percentagem)",
           "scan_interval_hours": "Analisar automaticamente a cada (horas, 0 = desligado)",
@@ -34,10 +34,10 @@
         },
         "data_description": {
           "show_in_sidebar": "Mostra o Housekeeper na barra lateral. Desligado: o painel continua acessível pela página da integração e em /ha-housekeeper.",
-          "outage_info_minutes": "Uma entidade ou integração que esteja em baixo durante este tempo passa a ser uma ocorrência de info.",
-          "outage_low_hours": "A partir desta duração, a falha é uma ocorrência baixa.",
-          "outage_medium_hours": "A partir desta duração, a falha é uma ocorrência média e conta nos sensores.",
-          "outage_high_hours": "A partir desta duração, a falha é uma ocorrência alta; uma falha que afete automatizações é alta mais cedo.",
+          "outage_info_minutes": "Após este tempo sem estado, uma falha torna-se uma ocorrência.",
+          "outage_low_hours": "Durante este tempo o Housekeeper observa uma falha usada por uma automação ou um script ativo antes de passar para «Ver agora».",
+          "outage_medium_hours": "Durante este tempo o Housekeeper observa todas as outras falhas antes de as classificar.",
+          "outage_high_hours": "A partir desta duração, uma falha conta como duradoura; o Housekeeper sugere então anotá-la como intencional. Não se torna mais urgente.",
           "unused_automation_days": "Uma automatização que esteja desligada ou que não seja executada há este número de dias é comunicada como não utilizada.",
           "low_battery_percent": "Uma bateria com este nível ou inferior é comunicada como fraca.",
           "scan_interval_hours": "O Housekeeper analisa por si próprio neste intervalo; falhas e atualizações acrescentam análises adicionais.",
@@ -103,6 +103,9 @@
     "sensor": {
       "findings": {
         "name": "Ocorrências"
+      },
+      "look_now": {
+        "name": "Ver agora"
       },
       "orphaned_entities": {
         "name": "Entidades órfãs"

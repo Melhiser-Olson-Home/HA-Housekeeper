@@ -161,7 +161,7 @@ def test_a_checkpoint_counts_the_objects_with_findings_and_the_sites_of_work_per
     assert point["lead_object_topics"] == {"down": 1, "broken_references": 1}
 
 
-def test_the_sensor_counts_new_findings_of_high_or_medium_impact_in_the_last_day() -> None:
+def test_the_sensor_counts_new_findings_that_ask_for_attention_in_the_last_day() -> None:
     from custom_components.ha_housekeeper.sensor import compute_values
 
     def finding(key, impact, first_seen, **extra):
@@ -170,6 +170,9 @@ def test_the_sensor_counts_new_findings_of_high_or_medium_impact_in_the_last_day
             "rule_id": "entity.x",
             "classification": "unavailable",
             "impact": impact,
+            "urgency": {"high": "now", "medium": "soon", "low": "whenever", "info": "whenever"}[
+                impact
+            ],
             "first_seen_at": first_seen,
             **extra,
         }

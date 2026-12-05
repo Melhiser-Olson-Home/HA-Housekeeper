@@ -18,10 +18,10 @@
         "description": "故障在达到第一个阈值后成为发现项，并随持续时间升级：信息、低、中、高。阈值必须递增。关闭或超过指定天数未运行的自动化会被报告为未使用。定期扫描会让历史记录和修复提示保持最新；出现故障后会追加扫描。",
         "data": {
           "show_in_sidebar": "在侧边栏显示入口",
-          "outage_info_minutes": "故障多久后报告为信息（分钟）",
-          "outage_low_hours": "故障多久后报告为低（小时）",
-          "outage_medium_hours": "故障多久后报告为中（小时）",
-          "outage_high_hours": "故障多久后报告为高（小时）",
+          "outage_info_minutes": "故障报告延迟（分钟）",
+          "outage_low_hours": "被启用内容使用时的等待时间（小时）",
+          "outage_medium_hours": "其他情况的等待时间（小时）",
+          "outage_high_hours": "长期关闭判定（小时）",
           "unused_automation_days": "未使用的自动化在多少天后报告（天，0 = 关闭）",
           "low_battery_percent": "电池低于或等于此电量时报告为低（百分比）",
           "scan_interval_hours": "每隔多少小时自动扫描（小时，0 = 关闭）",
@@ -34,10 +34,10 @@
         },
         "data_description": {
           "show_in_sidebar": "在侧边栏显示 Housekeeper。关闭后，仍可从集成页面和 /ha-housekeeper 访问面板。",
-          "outage_info_minutes": "实体或集成中断达到此时长后成为信息级发现项。",
-          "outage_low_hours": "从此时长起，故障成为低级发现项。",
-          "outage_medium_hours": "从此时长起，故障成为中级发现项，并计入传感器。",
-          "outage_high_hours": "从此时长起，故障成为高级发现项；影响自动化的故障会更早成为高级。",
+          "outage_info_minutes": "无状态持续这么久后，故障成为发现项。",
+          "outage_low_hours": "对于被已启用的自动化或脚本使用的故障，Housekeeper 会观察这么久，然后才归入“立即查看”。",
+          "outage_medium_hours": "对于其他所有故障，Housekeeper 会观察这么久后再分级。",
+          "outage_high_hours": "持续这么久后，故障被视为长期的；Housekeeper 会建议将其记为有意为之。它不会因此变得更紧急。",
           "unused_automation_days": "自动化处于关闭状态或超过这么多天未运行时，会被报告为未使用。",
           "low_battery_percent": "电池电量低于或等于此值时报告为低电量。",
           "scan_interval_hours": "Housekeeper 按此间隔自行扫描；故障和更新会追加额外扫描。",
@@ -103,6 +103,9 @@
     "sensor": {
       "findings": {
         "name": "发现项"
+      },
+      "look_now": {
+        "name": "立即查看"
       },
       "orphaned_entities": {
         "name": "孤立实体"

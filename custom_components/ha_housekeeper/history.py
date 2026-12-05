@@ -13,7 +13,6 @@ from homeassistant.util import dt as dt_util
 from .const import DEFAULT_HISTORY_DAYS, HISTORY_STORAGE_KEY, STORAGE_VERSION
 from .finding_topics import topic_of
 from .hygiene import finding_key as _finding_key
-from .outage_levels import is_quiet
 
 SAVE_DELAY = 10
 LIST_LIMIT = 500  # entries per section sent to the panel; totals stay exact
@@ -215,7 +214,9 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
         "at": snapshot["meta"]["scanned_at"],
         "objects": objects,
         # A quiet outage (info, low) is not a change: it enters the list once it is medium.
-        "findings": sorted({_finding_key(f) for f in snapshot["findings"] if not is_quiet(f)}),
+        "findings": sorted(
+            {_finding_key(f) for f in snapshot["findings"] if not f.get("watching")}
+        ),
         # For the sparklines: open findings, per class, and the state of the house.
         "open": len(open_findings),
         "classes": classes,
@@ -288,7 +289,9 @@ def diff_checkpoints(base: dict[str, Any], snapshot: dict[str, Any]) -> dict[str
 
     base_findings = set(base["findings"])
     new_findings = [
-        f for f in snapshot["findings"] if _finding_key(f) not in base_findings and not is_quiet(f)
+        f
+        for f in snapshot["findings"]
+        if _finding_key(f) not in base_findings and not f.get("watching")
     ]
     # Rules that read differently now than at the baseline: what vanished under them was not repaired.
     base_rules = base.get("rules") or {}

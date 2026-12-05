@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import QUARANTINE_DAYS, SIGNALS_STORAGE_KEY, STORAGE_VERSION
+from .urgency import is_now
 
 SAVE_DELAY = 10
 SEEN_LIMIT = 1000
@@ -43,7 +44,7 @@ def situations(
     """Everything that is the case now: key -> (event name, payload)."""
     found: dict[str, tuple[str, dict[str, Any]]] = {}
     for finding in snapshot["findings"]:
-        if finding.get("impact") == "high" and not finding.get("ignored"):
+        if is_now(finding):
             found[f"critical:{finding['key']}"] = (
                 "critical_finding",
                 {

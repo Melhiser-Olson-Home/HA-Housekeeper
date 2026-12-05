@@ -18,10 +18,10 @@
         "description": "Une indisponibilité devient un constat après le premier seuil et monte avec sa durée : info, faible, moyen, élevé. Les seuils doivent être croissants. Les automatisations désactivées ou qui n'ont pas tourné depuis le nombre de jours indiqué sont signalées comme inutilisées. Les scans réguliers gardent l'historique et les conseils de réparation à jour ; une indisponibilité déclenche des scans supplémentaires.",
         "data": {
           "show_in_sidebar": "Afficher l'entrée dans la barre latérale",
-          "outage_info_minutes": "Signaler une indisponibilité en info après (minutes)",
-          "outage_low_hours": "Signaler une indisponibilité en faible après (heures)",
-          "outage_medium_hours": "Signaler une indisponibilité en moyen après (heures)",
-          "outage_high_hours": "Signaler une indisponibilité en élevé après (heures)",
+          "outage_info_minutes": "Signaler une panne après (minutes)",
+          "outage_low_hours": "Attendre en cas d’usage actif (heures)",
+          "outage_medium_hours": "Attendre sinon (heures)",
+          "outage_high_hours": "Éteint durablement après (heures)",
           "unused_automation_days": "Signaler les automatisations inutilisées après (jours, 0 = désactivé)",
           "low_battery_percent": "Signaler les piles faibles à ce niveau ou en dessous (pourcentage)",
           "scan_interval_hours": "Scanner automatiquement toutes les (heures, 0 = désactivé)",
@@ -34,10 +34,10 @@
         },
         "data_description": {
           "show_in_sidebar": "Affiche Housekeeper dans la barre latérale. Désactivé : le panneau reste accessible depuis la page de l'intégration et via /ha-housekeeper.",
-          "outage_info_minutes": "Une entité ou une intégration indisponible pendant cette durée devient un constat de niveau info.",
-          "outage_low_hours": "À partir de cette durée, l'indisponibilité est un constat de niveau faible.",
-          "outage_medium_hours": "À partir de cette durée, l'indisponibilité est un constat de niveau moyen et compte dans les capteurs.",
-          "outage_high_hours": "À partir de cette durée, l'indisponibilité est un constat de niveau élevé ; une indisponibilité qui touche des automatisations passe en élevé plus tôt.",
+          "outage_info_minutes": "Après cette durée sans état, une panne devient un constat.",
+          "outage_low_hours": "Pendant cette durée, Housekeeper observe une panne utilisée par une automatisation ou un script activé avant qu’elle passe sous « À regarder maintenant ».",
+          "outage_medium_hours": "Pendant cette durée, Housekeeper observe toutes les autres pannes avant de les classer.",
+          "outage_high_hours": "À partir de cette durée, une panne compte comme durable ; Housekeeper suggère alors de la noter comme voulue. Elle n’en devient pas plus urgente.",
           "unused_automation_days": "Une automatisation désactivée ou qui n'a pas tourné depuis ce nombre de jours est signalée comme inutilisée.",
           "low_battery_percent": "Une pile à ce niveau ou en dessous est signalée comme faible.",
           "scan_interval_hours": "Housekeeper scanne de lui-même à cet intervalle ; les indisponibilités et les mises à jour ajoutent des scans supplémentaires.",
@@ -103,6 +103,9 @@
     "sensor": {
       "findings": {
         "name": "Constats"
+      },
+      "look_now": {
+        "name": "À regarder maintenant"
       },
       "orphaned_entities": {
         "name": "Entités orphelines"

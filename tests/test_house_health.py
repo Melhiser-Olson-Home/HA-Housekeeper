@@ -28,6 +28,7 @@ def _finding(rule_id: str, object_id: str, impact: str, **extra: object) -> dict
         "object_id": object_id,
         "classification": "unavailable",
         "impact": impact,
+        "urgency": {"high": "now", "medium": "soon", "low": "whenever", "info": "whenever"}[impact],
         **extra,
     }
 
@@ -40,7 +41,7 @@ def test_the_state_follows_the_worst_impact_and_the_topics_count_their_objects()
     assert result["state"] == "ok", (
         "a low impact is listed on the card but does not call for attention"
     )
-    assert result["topics"]["unneeded"] == {"objects": 1, "level": "low"}
+    assert result["topics"]["unneeded"] == {"objects": 1, "level": "whenever"}
     assert result["new"] is None and result["resolved"] is None, "no scan to compare with yet"
 
     snapshot = _snapshot(
@@ -54,7 +55,7 @@ def test_the_state_follows_the_worst_impact_and_the_topics_count_their_objects()
     )
     result = house_health(snapshot, make_checkpoint(quiet))
     assert result["state"] == "urgent"
-    assert result["topics"]["down"] == {"objects": 2, "level": "high"}, (
+    assert result["topics"]["down"] == {"objects": 2, "level": "now"}, (
         "a hidden finding counts for nothing"
     )
     assert result["topics"]["broken_references"] == {"objects": 0, "level": "none"}

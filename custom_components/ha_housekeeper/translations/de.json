@@ -18,10 +18,10 @@
         "description": "Ein Ausfall wird nach der ersten Schwelle ein Befund und steigt mit der Dauer: Info, niedrig, mittel, hoch. Die Schwellen müssen aufsteigen. Automationen, die ausgeschaltet sind oder die angegebene Zahl an Tagen nie laufen, werden als ungenutzt gemeldet. Regelmäßige Scans halten Verlauf und Reparaturhinweise aktuell; bei Ausfällen folgen zusätzliche Scans.",
         "data": {
           "show_in_sidebar": "Seitenleisten-Eintrag anzeigen",
-          "outage_info_minutes": "Ausfall als Info melden nach (Minuten)",
-          "outage_low_hours": "Ausfall als niedrig melden nach (Stunden)",
-          "outage_medium_hours": "Ausfall als mittel melden nach (Stunden)",
-          "outage_high_hours": "Ausfall als hoch melden nach (Stunden)",
+          "outage_info_minutes": "Ausfall melden nach (Minuten)",
+          "outage_low_hours": "Abwarten bei aktiver Nutzung (Stunden)",
+          "outage_medium_hours": "Abwarten sonst (Stunden)",
+          "outage_high_hours": "Dauerhaft aus nach (Stunden)",
           "unused_automation_days": "Ungenutzte Automationen melden nach (Tage, 0 = aus)",
           "low_battery_percent": "Batterie als schwach melden ab (Prozent)",
           "scan_interval_hours": "Automatisch scannen alle (Stunden, 0 = aus)",
@@ -34,10 +34,10 @@
         },
         "data_description": {
           "show_in_sidebar": "Zeigt Housekeeper in der Seitenleiste. Aus: das Panel bleibt über die Integrationsseite und /ha-housekeeper erreichbar.",
-          "outage_info_minutes": "Eine Entität oder Integration, die so lange ausgefallen ist, wird ein Befund der Stufe Info.",
-          "outage_low_hours": "Ab dieser Dauer ist der Ausfall ein niedriger Befund.",
-          "outage_medium_hours": "Ab dieser Dauer ist der Ausfall ein mittlerer Befund und zählt in den Sensoren.",
-          "outage_high_hours": "Ab dieser Dauer ist der Ausfall ein hoher Befund; ein Ausfall, der Automationen trifft, ist früher hoch.",
+          "outage_info_minutes": "Ab dieser Dauer ohne Zustand wird ein Ausfall ein Befund.",
+          "outage_low_hours": "So lange beobachtet Housekeeper einen Ausfall, den eine eingeschaltete Automation oder ein Skript verwendet, bevor er unter „Jetzt ansehen“ kommt.",
+          "outage_medium_hours": "So lange beobachtet Housekeeper alle anderen Ausfälle, bevor er sie einordnet.",
+          "outage_high_hours": "Ab dieser Dauer gilt ein Ausfall als dauerhaft; Housekeeper rät dann, ihn als gewollt zu vermerken. Dringender wird er dadurch nicht.",
           "unused_automation_days": "Eine Automation, die ausgeschaltet ist oder so viele Tage nicht gelaufen ist, wird als ungenutzt gemeldet.",
           "low_battery_percent": "Eine Batterie mit diesem Stand oder weniger wird als schwach gemeldet.",
           "scan_interval_hours": "Housekeeper scannt in diesem Abstand von selbst; Ausfälle und Updates bringen zusätzliche Scans.",
@@ -103,6 +103,9 @@
     "sensor": {
       "findings": {
         "name": "Befunde"
+      },
+      "look_now": {
+        "name": "Jetzt ansehen"
       },
       "orphaned_entities": {
         "name": "Verwaiste Entitäten"

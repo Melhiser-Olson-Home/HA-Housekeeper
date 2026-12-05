@@ -314,6 +314,7 @@ def status(
             findings=len(active),
             hidden=sum(1 for f in snapshot["findings"] if f.get("ignored") and not kept_back(f)),
             by_level=dict(Counter(f.get("impact") or "none" for f in active)),
+            by_urgency=dict(Counter(f.get("urgency") or "none" for f in active)),
         )
     return result
 
@@ -354,6 +355,8 @@ def summary(
                         "object_id": f["object_id"],
                         "name": clean_text(objects.get(f["object_id"], {}).get("name")),
                         "level": f.get("impact") or "none",
+                        "urgency": f.get("urgency") or "none",
+                        "watching": bool(f.get("watching")),
                     }
                     for f in rows[:SUMMARY_EXAMPLES]
                 ],
@@ -430,6 +433,8 @@ def findings(
             "type": target.get("object_type"),
             "name": clean_text(target.get("name")),
             "level": finding.get("impact") or "none",
+            "urgency": finding.get("urgency") or "none",
+            "watching": bool(finding.get("watching")),
             "topic": finding.get("topic"),
             "certainty": finding.get("confidence"),
             "certainty_level": finding.get("confidence_level"),
@@ -565,6 +570,8 @@ def object_card(
                 "rule": f["rule_id"],
                 "topic": f.get("topic"),
                 "level": f.get("impact") or "none",
+                "urgency": f.get("urgency") or "none",
+                "watching": bool(f.get("watching")),
                 "state": f["classification"],
                 "since": f.get("first_detected_at"),
                 "hidden": bool(f.get("ignored")),

@@ -1,0 +1,187 @@
+"""How urgent a finding is, in the words of the user: look now, when you get to it, or it can wait.
+
+The urgency comes from what hangs on the object (``reach``), never from how long a fault has
+lasted. The length of an outage only decides whether Housekeeper still waits (``watching``,
+until ``watch_until``) and whether it is off for good (``long_off``, for the guided cleanup).
+
+- ``reach``: ``safety`` (something critical), ``active`` (an automation or script that is on uses
+  it), ``visible`` (only dashboards or things that are off) or ``none`` (no use found). A device,
+  integration or app has at least the reach of the outages that hang on it.
+- ``urgency``: ``now`` for safety and active use, ``soon`` for visible use, ``whenever`` when no use
+  is found. A guess (``entity.stale``, a duplicate, a value that is normal at times) never reaches
+  ``now`` on its own. An integration that does not load and a stopped app are at least ``soon``:
+  they do not heal by themselves. What is left over (topic ``unneeded``) is always ``whenever``.
+- ``watching``: an outage that can heal by itself is watched for a while first, 4 hours (the second
+  threshold) when something active hangs on it, a day (the third) otherwise; safety is never watched.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from typing import Any, Final
+
+from .certainty import GUESSED, level_of
+from .finding_topics import UNNEEDED, topic_of
+from .impact import APP_RULE, DEVICE_RULE, ENTITY_OUTAGE_RULES, OUTAGE_RULE, REAUTH_RULE
+from .outage_levels import DIRECT_ENTRY_STATES, Levels
+
+URGENCY_RANK: Final = {"none": 0, "whenever": 1, "soon": 2, "now": 3}
+REACH_RANK: Final = {"none": 0, "visible": 1, "active": 2, "safety": 3}
+SAFETY_FACTS: Final = frozenset({"critical", "target_critical", "controls_critical"})
+ACTIVE_FACTS: Final = frozenset(
+    {"used_by_active", "runs_active", "runs_failing", "blueprint_shared"}
+)
+VISIBLE_FACTS: Final = frozenset({"on_dashboards", "many_dependents", "runs_inactive"})
+# An automation that does not fire breaks nothing: what it guards does not make it urgent.
+IDLE_RULES: Final = frozenset({"automation.never_triggered", "automation.stale"})
+# At least "soon": these do not heal by themselves and stop everything below them.
+FLOOR_RULES: Final = frozenset({OUTAGE_RULE, REAUTH_RULE, APP_RULE})
+# Outages that often come back by themselves: watched before they count.
+HEALING_RULES: Final = frozenset({*ENTITY_OUTAGE_RULES, DEVICE_RULE, OUTAGE_RULE, APP_RULE})
+HINT_RULE: Final = "config_entry.missing_attribute"
+
+
+def _own_reach(finding: dict[str, Any]) -> str:
+    if finding["rule_id"] in IDLE_RULES:
+        return "none"
+    facts = {fact["fact"] for fact in finding.get("impact_facts") or []}
+    if facts & SAFETY_FACTS:
+        return "safety"
+    if facts & ACTIVE_FACTS:
+        return "active"
+    if facts & VISIBLE_FACTS:
+        return "visible"
+    return "none"
+
+
+def _guess(finding: dict[str, Any]) -> bool:
+    return level_of(finding) == GUESSED or bool(finding.get("value_at_times"))
+
+
+def _heals(finding: dict[str, Any]) -> bool:
+    if finding["rule_id"] not in HEALING_RULES:
+        return False
+    if finding["rule_id"] == OUTAGE_RULE:
+        kind = ((finding.get("evidence") or [{}])[0]).get("kind")
+        return kind not in DIRECT_ENTRY_STATES
+    return True
+
+
+def _lift_reach(
+    findings: list[dict[str, Any]],
+    by_key: dict[str, dict[str, Any]],
+) -> None:
+    """A device, integration or app reaches at least as far as the outages that hang on it."""
+
+    def owner_of(field: str) -> Callable[[dict[str, Any]], str | None]:
+        return lambda f: (by_key.get(f"entity:{f['object_id']}") or {}).get(field)
+
+    def own_id(f: dict[str, Any]) -> str | None:
+        return str(f["object_id"])
+
+    steps = (
+        (ENTITY_OUTAGE_RULES, owner_of("device_id"), (DEVICE_RULE,), own_id),
+        (ENTITY_OUTAGE_RULES, owner_of("config_entry_id"), (OUTAGE_RULE, REAUTH_RULE), own_id),
+        ((OUTAGE_RULE, REAUTH_RULE), own_id, (APP_RULE,), lambda f: f.get("affected_object")),
+    )
+    for below_rules, below_owner, above_rules, above_owner in steps:
+        worst: dict[str, str] = {}
+        for finding in findings:
+            owner = below_owner(finding) if finding["rule_id"] in below_rules else None
+            if owner and REACH_RANK[finding["reach"]] > REACH_RANK[worst.get(owner, "none")]:
+                worst[owner] = finding["reach"]
+        for finding in findings:
+            owner = above_owner(finding) if finding["rule_id"] in above_rules else None
+            if owner and REACH_RANK[worst.get(owner, "none")] > REACH_RANK[finding["reach"]]:
+                finding["reach"] = worst[owner]
+                finding["reach_lifted"] = True
+
+
+def _urgency(finding: dict[str, Any]) -> str:
+    if (
+        finding["rule_id"] == HINT_RULE
+        or finding.get("topic", topic_of(finding["rule_id"])) == UNNEEDED
+    ):
+        return "whenever"
+    reach = finding["reach"]
+    level = {"safety": "now", "active": "now", "visible": "soon", "none": "whenever"}[reach]
+    # A guess does not call for you now; a stopped app that only inherits from below is no guess.
+    if (
+        level == "now"
+        and reach == "active"
+        and finding["guess"]
+        and not finding.get("reach_lifted")
+    ):
+        level = "soon"
+    if finding["rule_id"] in FLOOR_RULES and URGENCY_RANK[level] < URGENCY_RANK["soon"]:
+        level = "soon"
+    return level
+
+
+def apply_urgency(
+    objects: list[dict[str, Any]],
+    findings: list[dict[str, Any]],
+    now: datetime,
+    levels: Levels,
+) -> None:
+    """Set ``reach``, ``guess``, ``urgency``, ``watching``, ``watch_until`` and ``long_off``.
+
+    Call it after ``apply_impact``: it reads the facts behind the impact.
+    """
+    by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
+    _, active_hours, other_hours, long_hours = levels
+    for finding in findings:
+        for key in ("reach_lifted", "watch_until", "long_off"):
+            finding.pop(key, None)
+        finding["reach"] = _own_reach(finding)
+        finding["guess"] = _guess(finding)
+    _lift_reach(findings, by_key)
+    for finding in findings:
+        finding["urgency"] = _urgency(finding)
+        finding["watching"] = False
+        since_text = finding.get("first_detected_at")
+        if not _heals(finding) or not isinstance(since_text, str):
+            continue
+        try:
+            since = datetime.fromisoformat(since_text)
+        except ValueError:
+            continue
+        age = now - since
+        if age >= timedelta(hours=long_hours):
+            finding["long_off"] = True
+        if finding["reach"] == "safety":
+            continue
+        grace = timedelta(hours=active_hours if finding["urgency"] == "now" else other_hours)
+        if age < grace:
+            finding["watching"] = True
+            finding["watch_until"] = (since + grace).isoformat()
+    for finding in findings:
+        finding.pop("reach_lifted", None)
+
+
+def counts(finding: dict[str, Any]) -> bool:
+    """Whether a finding asks for attention: shown, not watched, and more than "can wait"."""
+    return (
+        not finding.get("ignored")
+        and not finding.get("watching")
+        and finding.get("urgency") in ("now", "soon")
+    )
+
+
+def is_now(finding: dict[str, Any]) -> bool:
+    """Whether a finding is "look now": shown, not watched, urgency ``now``."""
+    return (
+        not finding.get("ignored")
+        and not finding.get("watching")
+        and finding.get("urgency") == "now"
+    )
+
+
+def top_urgency(items: list[dict[str, Any]]) -> str:
+    """The most urgent of these findings that are not watched."""
+    return max(
+        (f.get("urgency") or "none" for f in items if not f.get("watching")),
+        default="none",
+        key=URGENCY_RANK.__getitem__,
+    )

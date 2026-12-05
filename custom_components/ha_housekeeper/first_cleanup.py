@@ -1,9 +1,9 @@
 """The cleanup ("Aufräumen"): five stages through the open findings, and where the house stands.
 
-The stages are cut from the topics and the impact, with no outline of their own: (1) outages that
-hold up many follow-ups, (2) suggestions for marks (the panel's card; it has no findings of its own
-here), (3) high or medium impact of the other topics but "Unneeded", (4) "Unneeded" as a cleanup
-round, (5) the rest, low or info impact, put off together. One record for the whole house, not per
+The stages are cut from the urgency (see ``urgency.py``), with no outline of their own: (1) "look
+now", (2) suggestions for marks (the panel's card; it has no findings of its own here), (3) "when
+you get to it", (4) "Unneeded" as a cleanup round, (5) the rest that can wait, put off together.
+What is still watched is in none of them. One record for the whole house, not per
 user: when it began, the stage, how many findings were open then, which stages are done.
 """
 
@@ -17,16 +17,18 @@ from homeassistant.helpers.storage import Store
 
 from .const import FIRST_CLEANUP_STORAGE_KEY, STORAGE_VERSION
 from .finding_topics import UNNEEDED
-from .impact import RANK
 
 SAVE_DELAY = 10
 STAGES: Final = (1, 2, 3, 4, 5)
 REST_STAGES: Final = (4, 5)  # what can be put off together: nothing in them is urgent
-CHAIN_MIN: Final = 3  # an outage with at least this many follow-ups is a "large chain"
 OFFER_MIN: Final = 10  # open findings from which the cleanup is offered
 OFFER_AGAIN: Final = 10  # after "not now", this many more open findings bring the offer back
 LATER_DAYS: Final = 90  # default time for the rest put off in stage 5
 BULK_LIMIT: Final = 1000  # findings put off in one step
+# How the stages are cut. A record from an older cut keeps its decisions, but the stages that now hold
+# something else (1, 3, 5) are open again.
+CUT: Final = "urgency"
+RECUT_STAGES: Final = (1, 3, 5)
 LOG_ACTIONS: Final = ("keep", "later", "hidden", "skip", "mark", "nothanks", "later_all", "pick")
 LOG_LIMIT: Final = 300  # entries of the history kept
 LOG_KEYS_LIMIT: Final = (
@@ -37,26 +39,22 @@ LOG_KEYS_LIMIT: Final = (
 def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
     """The keys of the open findings in each stage 1, 3, 4 and 5; stage 2 is the panel's own card.
 
-    A finding lands in one stage only. A follow-up goes with its outage and is in none.
+    A finding lands in one stage only. A follow-up goes with its outage and is in none, and what is
+    still watched is in none either.
     """
     causes = snapshot.get("causes", [])
     followers = {key for cause in causes for key in cause.get("follower_keys", [])}
-    chains = {
-        cause["finding_key"]
-        for cause in causes
-        if cause.get("finding_key") and cause.get("total_followers", 0) >= CHAIN_MIN
-    }
     stages: dict[int, list[str]] = {1: [], 2: [], 3: [], 4: [], 5: []}
     for finding in snapshot.get("findings", []):
         key = finding["key"]
-        if finding.get("ignored") or key in followers:
+        if finding.get("ignored") or finding.get("watching") or key in followers:
             continue
-        rank = RANK.get(finding.get("impact") or "none", 0)
-        if key in chains:
-            stages[1].append(key)
-        elif finding.get("topic") == UNNEEDED:
+        urgency = finding.get("urgency")
+        if finding.get("topic") == UNNEEDED:
             stages[4].append(key)
-        elif rank >= RANK["medium"]:
+        elif urgency == "now":
+            stages[1].append(key)
+        elif urgency == "soon":
             stages[3].append(key)
         else:
             stages[5].append(key)
@@ -127,7 +125,10 @@ def _clean(value: Any) -> dict[str, Any]:
     stage = value.get("stage")
     count = value.get("start_count")
     log = value.get("log")
+    if isinstance(done, list) and value.get("cut") != CUT:
+        done = [s for s in done if s not in RECUT_STAGES]
     return {
+        "cut": CUT,
         "started_at": value["started_at"] if isinstance(value.get("started_at"), str) else None,
         "finished_at": value["finished_at"] if isinstance(value.get("finished_at"), str) else None,
         "stage": stage if stage in STAGES else 1,

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"25eb4fe9f8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d6dc5e5550"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"78e23c1c1a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cd08485f03"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7dfa763366"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"69a45e5a79"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cde063df03"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ab10d2a783"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5c179810fb"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5c7525b8f9"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b3d0a22ebd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"cd8c6d5e0e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6a6fe2c8e8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0737857df3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -399,6 +399,8 @@ const NOTHING_REASONS = ["nothing_found", "nothing_to_do"];
 const LARGE_REMOVAL_SHARE = 0.5;
 const REPAIR_KINDS = ["repair_counter", "repair_range"];
 const IMPACT_RANK = { none: 0, info: 1, low: 2, medium: 3, high: 4 };
+// How urgent a finding is (urgency.py), with "watch" for what Housekeeper still waits for.
+const URGENCY_RANK = { none: 0, watch: 0.5, whenever: 1, soon: 2, now: 3 };
 const BACKUP_FAILURES = ["backup_failed", "backup_small_failed", "backup_unavailable", "no_backup_agent", "backup_unverified"];
 const DEVICE_KINDS = ["disable_device", "remove_device", "forget_device"];
 // What a finished action says it did; kinds not listed just say "done".
@@ -514,7 +516,7 @@ const FAULT_REASONS = ["outage", "stale"];
 const TOPIC_ORDER = ["down", "broken_references", "failing_automations", "unneeded"];
 // A filter that leaves at most this many findings opens the heads of the grouped list by itself.
 // The state of the house: what each object with a finding takes off, by its worst level (as in history.py).
-const HEALTH_WEIGHTS = { high: 2, medium: 1, low: 0.5, info: 0 };
+const HEALTH_WEIGHTS = { now: 2, soon: 1, whenever: 0.5, watch: 0 };
 const LABEL_TYPES = ["entity", "automation", "script", "scene"];
 const HK_LABELS = ["housekeeper_keep", "housekeeper_ignore", "housekeeper_critical"];
 // One icon per action, the same in the selection bar and in the menu of a row.
@@ -1119,10 +1121,10 @@ Object.assign(TEXT.de, {
   setTabLook: "Darstellung", setTabScan: "Scan und Meldungen", setTabInfo: "Info",
   setReadability: "Lesbarkeit",
   unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n} · {min}–{max}", optToDefault: "Standard", optGroupOutage: "Ausfälle", optGroupOutageHint: "Ab welcher Dauer ein Ausfall welche Stufe hat. Die Schwellen müssen aufsteigen; bei Ausfällen scannt Housekeeper zusätzlich, damit sie zur Zeit greifen.", optGroupOther: "Weitere Schwellen", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
-  optOutageInfoTitle: "Info", optOutageInfoHint: "Ab so vielen Minuten ohne Zustand gilt ein Ausfall als Info. Davor ist er kein Befund.",
-  optOutageLowTitle: "Niedrig", optOutageLowHint: "Ab so vielen Stunden ist ein Ausfall niedrig.",
-  optOutageMediumTitle: "Mittel", optOutageMediumHint: "Ab so vielen Stunden ist ein Ausfall mittel. Ab hier erscheint er in der Übersicht.",
-  optOutageHighTitle: "Hoch", optOutageHighHint: "Ab so vielen Stunden ist ein Ausfall hoch.",
+  optOutageInfoTitle: "Melden nach", optOutageInfoHint: "Ab so vielen Minuten ohne Zustand wird ein Ausfall ein Befund. Davor ist er keiner.",
+  optOutageLowTitle: "Abwarten bei aktiver Nutzung", optOutageLowHint: "So viele Stunden beobachtet Housekeeper einen Ausfall, den eine eingeschaltete Automation oder ein Skript verwendet, bevor er unter „Jetzt ansehen“ kommt.",
+  optOutageMediumTitle: "Abwarten sonst", optOutageMediumHint: "So viele Stunden beobachtet Housekeeper alle anderen Ausfälle, bevor er sie einordnet.",
+  optOutageHighTitle: "Dauerhaft aus", optOutageHighHint: "Ab so vielen Stunden gilt ein Ausfall als dauerhaft; Housekeeper rät dann, ihn als gewollt zu vermerken. Dringender wird er dadurch nicht.",
   unitMinutes: "Min.", optionsOrder: "Die Schwellen müssen aufsteigen: Info, niedrig, mittel, hoch.", optConvDays: "= {n} Tage", optConvHours: "= {n} Std.",
   optUnusedAutomationTitle: "Ungenutzte Automationen", optUnusedAutomationHint: "Ab wie vielen Tagen ohne Auslösung eine Automation als ungenutzt gilt. 0 schaltet die Prüfung aus.",
   optScanIntervalTitle: "Automatischer Scan", optScanIntervalHint: "Wie oft Housekeeper von selbst scannt. 0 schaltet den automatischen Scan aus.",
@@ -1150,10 +1152,10 @@ Object.assign(TEXT.en, {
   setTabLook: "Appearance", setTabScan: "Scan and messages", setTabInfo: "Info",
   setReadability: "Readability",
   unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n} · {min}–{max}", optToDefault: "Default", optGroupOutage: "Outages", optGroupOutageHint: "From which duration an outage has which level. The thresholds must rise; during outages Housekeeper scans extra so that they apply on time.", optGroupOther: "Further thresholds", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
-  optOutageInfoTitle: "Info", optOutageInfoHint: "After so many minutes without a state an outage counts as info. Before that it is no finding.",
-  optOutageLowTitle: "Low", optOutageLowHint: "After so many hours an outage is low.",
-  optOutageMediumTitle: "Medium", optOutageMediumHint: "After so many hours an outage is medium. From here it shows on the overview.",
-  optOutageHighTitle: "High", optOutageHighHint: "After so many hours an outage is high.",
+  optOutageInfoTitle: "Report after", optOutageInfoHint: "After so many minutes without a state an outage becomes a finding. Before that it is none.",
+  optOutageLowTitle: "Wait when in active use", optOutageLowHint: "For so many hours Housekeeper watches an outage that an automation or script that is on uses, before it goes under “Look now”.",
+  optOutageMediumTitle: "Wait otherwise", optOutageMediumHint: "For so many hours Housekeeper watches every other outage before rating it.",
+  optOutageHighTitle: "Off for good", optOutageHighHint: "After so many hours an outage counts as lasting; Housekeeper then suggests noting it as intended. It does not become more urgent.",
   unitMinutes: "min", optionsOrder: "The thresholds must rise: info, low, medium, high.", optConvDays: "= {n} days", optConvHours: "= {n} h",
   optUnusedAutomationTitle: "Unused automations", optUnusedAutomationHint: "After how many days without a trigger an automation counts as unused. 0 turns the check off.",
   optScanIntervalTitle: "Automatic scan", optScanIntervalHint: "How often Housekeeper scans by itself. 0 turns the automatic scan off.",
@@ -2733,7 +2735,7 @@ class OverviewMixin {
     if (updates.length) items.push({ key: "updates", area: "care", tone: "warn", icon: "mdi:package-up", text: this.t(updates.length === 1 ? "todoUpdates_1" : "todoUpdates_n", { n: this.formatNumber(updates.length) }), hintText: updates.slice(0, 3).map(u => u.name).join(", ") + (updates.length > 3 ? ", …" : ""), jump: 'data-jump="maintenance" data-jump-tab="updates"' });
     const aiPlans = this.aiProposalsTodo();
     if (aiPlans) items.push(aiPlans);
-    // Urgent is an outage at the level high (long, or at something critical); the others the overview counts are open.
+    // Urgent is an outage to look at now (something critical or active hangs on it); "when you get to it" is open.
     const urgent = this.countedOutages("high"), other = this.countedOutages("medium");
     if (urgent.length) items.push({ key: "outages", area: "findings", tone: "red", icon: "mdi:source-branch", label: "actOutages", hintText: this.outagesHint(urgent), count: urgent.length, jump: 'data-jump="findingsNav" data-filter="" data-jump-outages="high"' });
     if (other.length) items.push({ key: "outages_open", area: "findings", tone: "warn", icon: "mdi:source-branch", label: "actOutagesOpen", hintText: this.outagesHint(other), count: other.length, jump: 'data-jump="findingsNav" data-filter="" data-jump-outages="medium"' });
@@ -2838,7 +2840,7 @@ class OverviewMixin {
     const row = (label, value, cls = "") => `<div class="row ${cls}"><span>${label}</span><span>${value}</span></div>`;
     const lines = [row(this.t("whyStart"), this.formatNumber(health.base))];
     for (const l of health.lines) {
-      const label = `<button type="button" class="link" data-why-level="${l.level}" title="${this.esc(this.t("whyOpenLevel"))}">${this.tCount("whyLevel", l.n, { level: this.t(`impact_${l.level}`), weight: this.t(`whyWeight_${l.level}`) })}</button>`;
+      const label = `<button type="button" class="link" data-why-level="${l.level}" title="${this.esc(this.t("whyOpenLevel"))}">${this.tCount("whyLevel", l.n, { level: this.t(`level_${l.level}`), weight: this.t(`whyWeight_${l.level}`) })}</button>`;
       lines.push(row(label, l.points ? `− ${this.formatNumber(l.points)}` : "0", l.points ? "minus" : "minus mute"));
     }
     lines.push(row(this.t("whyTotal"), this.formatNumber(health.ok), "total"));
@@ -2952,8 +2954,8 @@ class OverviewMixin {
     const open = this.openFindings();
     const topicKpi = name => {
       const figures = this.topicFigures(name, open), mine = figures.mine;
-      const worst = mine.reduce((m, f) => Math.max(m, IMPACT_RANK[f.impact] ?? 0), 0);
-      return [`topic_${name}`, figures.objects, worst >= IMPACT_RANK.high ? "red" : worst >= IMPACT_RANK.medium ? "warn" : "", "findingsNav", "", `objtopic:${name}`, "bad", mine.length ? this.topicSub(figures, name) : "", `topic:${name}`, mine.length ? this.impactBar(mine) : ""];
+      const worst = mine.reduce((m, f) => Math.max(m, this.levelRank(f)), 0);
+      return [`topic_${name}`, figures.objects, worst >= URGENCY_RANK.now ? "red" : worst >= URGENCY_RANK.soon ? "warn" : "", "findingsNav", "", `objtopic:${name}`, "bad", mine.length ? this.topicSub(figures, name) : "", `topic:${name}`, mine.length ? this.impactBar(mine) : ""];
     };
     const openObjects = this.countObjects(this.objectTree(open, open, true));
     const due = open.filter(f => f.resurfaced).length;
@@ -3134,7 +3136,7 @@ class FindingsMixin {
   reasonTone(r) { const tone = FAULT_REASONS.includes(r) ? "red" : this.tone(r); return tone === "red" ? "red" : tone === "warn" ? "warn" : "mute"; }
 
   // Impact first, then how sure the diagnosis is: the fraction keeps the certainty from outranking a level.
-  impactScore(f) { return (IMPACT_RANK[f.impact] ?? 0) + (f.confidence || 0) / 2; }
+  impactScore(f) { return this.levelRank(f) * 10 + (IMPACT_RANK[f.impact] ?? 0) + (f.confidence || 0) / 2; }
 
   // The level and the facts behind it, as text: "High impact (critical · used by 3 automations)".
   impactLine(f, withFacts = true) {
@@ -3146,8 +3148,8 @@ class FindingsMixin {
   // The entries of the findings list, as impact levels: every outage chain once at its top, every finding without a cause.
   // Followers are not entries of their own; hidden, known and snoozed findings do not count.
   entryLevels() {
-    const top = this.causeList().filter(c => !c.parent_id).map(c => c.impact || "none");
-    const single = this.data.findings.filter(f => !f.ignored && !f.cause_id).map(f => f.impact || "none");
+    const top = this.causeList().filter(c => !c.parent_id).map(c => this.levelOf(c) || "none");
+    const single = this.data.findings.filter(f => !f.ignored && !f.cause_id).map(f => this.levelOf(f) || "none");
     return [...top, ...single];
   }
 
@@ -3166,13 +3168,13 @@ class FindingsMixin {
     this.ensureBackup?.(); this.ensureTrend?.();
     const open = this.todoItems().filter(i => i.key !== "db"), red = open.filter(i => i.tone === "red").length, tasks = open.length;
     const stateRed = open.filter(i => i.area === "state" && i.tone === "red").length;
-    const worst = new Map(), order = ["info", "low", "medium", "high"];
+    const worst = new Map(), order = ["watch", "whenever", "soon", "now"];
     const note = (key, level) => {
       if (!known.has(key) || !order.includes(level)) return;
       if (!worst.has(key) || order.indexOf(level) > order.indexOf(worst.get(key))) worst.set(key, level);
     };
-    for (const c of this.causeList().filter(c => !c.parent_id)) note(`${c.object_type}:${c.object_id}`, c.impact);
-    for (const f of this.data.findings.filter(f => !f.ignored)) note(this.findingKey(f), f.impact);
+    for (const c of this.causeList().filter(c => !c.parent_id)) note(`${c.object_type}:${c.object_id}`, this.levelOf(c));
+    for (const f of this.data.findings.filter(f => !f.ignored)) note(this.findingKey(f), this.levelOf(f));
     const levels = [...worst.values()];
     const lines = [...order].reverse().map(level => {
       const n = levels.filter(l => l === level).length;
@@ -3181,8 +3183,8 @@ class FindingsMixin {
     const load = Math.round(lines.reduce((sum, l) => sum + l.points, 0) * 10) / 10;
     // Rounded down, so that a house with a finding never reads 100.
     const percent = base > 0 ? Math.max(0, Math.floor(Math.round(1000 * (1 - load / base) * 1e6) / 1e6) / 10) : 100;
-    const affected = levels.filter(l => l !== "info").length;
-    const pending = open.some(i => i.area !== "care") || levels.includes("high") || levels.includes("medium");
+    const affected = levels.filter(l => l !== "watch").length;
+    const pending = open.some(i => i.area !== "care") || levels.includes("now") || levels.includes("soon");
     const tone = red ? "red" : pending ? "warn" : "ok";
     const label = tone === "ok" ? "healthGood" : tone === "warn" ? "healthCheck" : "healthBad";
     return { percent, tone, label, affected, base, tasks, red, later: tasks - red, load, ok: Math.max(0, Math.round((base - load) * 10) / 10), lines, stateRed, entries: levels.length };
@@ -3210,7 +3212,7 @@ class FindingsMixin {
   // pick = false outside the findings list: there is no bar for the actions on a selection there.
   findingRow(finding, inGroup = false, pick = true) {
     const { key, object, title, subtitle } = this.findingRowContent(finding, inGroup);
-    const button = `<button class="row ${finding.ignored ? "dim" : ""}" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${subtitle}${finding.first_detected_at ? `<span class="msince"> · ${this.t("sortSince")} ${this.formatDate(finding.first_detected_at)}</span>` : ""}</small></span>${this.kindChip(this.reasonLabel(this.findingReason(finding)))}${this.impactChip(finding.impact)}</button>`;
+    const button = `<button class="row ${finding.ignored ? "dim" : ""}" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${subtitle}${finding.first_detected_at ? `<span class="msince"> · ${this.t("sortSince")} ${this.formatDate(finding.first_detected_at)}</span>` : ""}</small></span>${this.kindChip(this.reasonLabel(this.findingReason(finding)))}${this.impactChip(this.levelOf(finding))}</button>`;
     return `<div class="rowwrap">${pick ? `<input type="checkbox" class="selbox" data-fsel="${this.esc(finding.key)}" ${this.findSel.has(finding.key) ? "checked" : ""} aria-label="${this.esc(title)}">` : ""}${button}${this.rowMenu(finding)}</div>${this.rowDecide(finding)}`;
   }
 
@@ -3234,7 +3236,7 @@ class FindingsMixin {
     const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(f.classification))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small></span></button>`;
     const name = depth || gap ? `<div class="finding-link-group"><span class="finding-fold-gap" aria-hidden="true"></span>${link}</div>` : link;
     const detail = this.rowDecide(f);
-    return `<tr class="finding-data${f.ignored ? " dim" : ""}${depth ? ` og lvl${Math.min(depth, 3)}` : ""}"><td class="selcol">${pick}</td><td>${name}</td><td data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(f.impact) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `<span title="${this.esc(this.certaintyText(f))}">${Math.round(f.confidence * 100)} %</span>`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td data-label="${this.t("sortRule")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id).replace(/([._])/g, "$1<wbr>")}</small></td><td class="finding-action">${this.rowMenu(f)}</td></tr>${detail ? `<tr class="finding-detail"><td colspan="8">${detail}</td></tr>` : ""}`;
+    return `<tr class="finding-data${f.ignored ? " dim" : ""}${depth ? ` og lvl${Math.min(depth, 3)}` : ""}"><td class="selcol">${pick}</td><td>${name}</td><td data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `<span title="${this.esc(this.certaintyText(f))}">${Math.round(f.confidence * 100)} %</span>`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td data-label="${this.t("sortRule")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id).replace(/([._])/g, "$1<wbr>")}</small></td><td class="finding-action">${this.rowMenu(f)}</td></tr>${detail ? `<tr class="finding-detail"><td colspan="8">${detail}</td></tr>` : ""}`;
   }
 
   findingSorts() {
@@ -3266,7 +3268,7 @@ class FindingsMixin {
     if (kept.type === "_causes") delete kept.type; // "causes only" is gone: the outage tile and the grouped list show them
     return this.refine("findings", byClass, {
       text: f => [this.findObject(this.findingKey(f))?.name, f.object_id, f.rule_id, f.affected_object].join(" "),
-      filters: { type: (f, v) => this.findingType(f) === v, area: (f, v) => this.findingArea(f) === v, integration: (f, v) => this.findingIntegrations(f).includes(v), reason: (f, v) => this.findingObjectReason(f) === v, impact: (f, v) => (f.impact || "none") === v, by: (f, v) => (["mark", "rule", "label"].includes(f.ignored_by) ? f.ignored_by : "user") === v },
+      filters: { type: (f, v) => this.findingType(f) === v, area: (f, v) => this.findingArea(f) === v, integration: (f, v) => this.findingIntegrations(f).includes(v), reason: (f, v) => this.findingObjectReason(f) === v, impact: (f, v) => (this.levelOf(f) || "none") === v, by: (f, v) => (["mark", "rule", "label"].includes(f.ignored_by) ? f.ignored_by : "user") === v },
       sorts: this.findingSorts(), tie: f => f.object_id,
     });
   }
@@ -3384,7 +3386,7 @@ class FindingsMixin {
       { name: "area", label: "sortArea", all: this.t("allAreas"), options: values(f => this.findingArea(f)).map(a => [a, a]) },
       { name: "integration", label: "sortIntegration", all: this.t("allIntegrations"), options: values(f => this.findingIntegrations(f)).map(d => [d, d]) },
       { name: "reason", label: "causeLabel", all: this.t("allCauseTexts"), options: values(f => this.findingObjectReason(f)).map(r => [r, this.t(r), all.filter(f => this.findingObjectReason(f) === r).length]) },
-      { name: "impact", label: "sortImpact", all: this.t("allSeverities"), options: ["high", "medium", "low", "info"].map(x => [x, this.t(`chip_${x}`)]) },
+      { name: "impact", label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
       ...(this.findingStatus === "hidden" ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
@@ -3403,8 +3405,8 @@ class FindingsMixin {
     const topicTile = name => {
       const figures = this.topicFigures(name, openAll), mine = figures.mine, label = this.t(`topic_${name}`);
       if (!mine.length) return { label, value: "0", tone: "zero", hint: this.t(`topicHint_${name}`), spark: spark(`objtopic:${name}`, "bad") };
-      const worst = mine.reduce((m, f) => Math.max(m, IMPACT_RANK[f.impact] ?? 0), 0);
-      return { label, value: this.formatNumber(figures.objects), sub: this.esc(this.topicSub(figures, name)), tone: worst >= IMPACT_RANK.high ? "red" : worst >= IMPACT_RANK.medium ? "warn" : "mute", bar: this.impactBar(mine), hint: this.t(`topicHint_${name}`), filter: `topic:${name}`, active: this.findingFilter === `topic:${name}`, spark: spark(`objtopic:${name}`, "bad") };
+      const worst = mine.reduce((m, f) => Math.max(m, this.levelRank(f)), 0);
+      return { label, value: this.formatNumber(figures.objects), sub: this.esc(this.topicSub(figures, name)), tone: worst >= URGENCY_RANK.now ? "red" : worst >= URGENCY_RANK.soon ? "warn" : "mute", bar: this.impactBar(mine), hint: this.t(`topicHint_${name}`), filter: `topic:${name}`, active: this.findingFilter === `topic:${name}`, spark: spark(`objtopic:${name}`, "bad") };
     };
     const followers = openAll.filter(isFollower).length;
     const allObjects = this.countObjects(this.objectTree(openAll, openAll, true));
@@ -3616,9 +3618,10 @@ class FindingsMixin {
 
   // How much matters in a group of findings: one segment per impact level, as wide as the number it stands for.
   impactBar(list) {
-    const counts = ["high", "medium", "low", "info"].map(level => [level, list.filter(f => (f.impact || "info") === level).length]).filter(([, n]) => n);
-    const label = counts.map(([level, n]) => `${n} ${this.t(`chip_${level}`)}`).join(", ");
-    return `<span class="ibar" role="img" aria-label="${this.esc(`${this.t("sortImpact")}: ${label}`)}">${counts.map(([level, n]) => `<i class="${level}" style="flex:${n}"></i>`).join("")}</span>`;
+    const tone = { now: "high", soon: "medium", whenever: "low", watch: "info" };
+    const counts = ["now", "soon", "whenever", "watch"].map(level => [level, list.filter(f => (this.levelOf(f) || "whenever") === level).length]).filter(([, n]) => n);
+    const label = counts.map(([level, n]) => `${n} ${this.t(`level_${level}`)}`).join(", ");
+    return `<span class="ibar" role="img" aria-label="${this.esc(`${this.t("sortImpact")}: ${label}`)}">${counts.map(([level, n]) => `<i class="${tone[level]}" style="flex:${n}"></i>`).join("")}</span>`;
   }
 
   // A finding that is due again, as one line: what was decided, since when, and what happened since.
@@ -9891,7 +9894,7 @@ const SEARCH_WORDS = {
 };
 // What a person may type for a finding status, besides its label.
 const SEARCH_STATE_WORDS = {
-  "": "offen open", new: "neu new", inwork: "in arbeit work", quiet: "nicht dringend leise niedrig not urgent quiet low", known: "ist so gewollt bekannt behalten intended known keep",
+  "": "offen open", new: "neu new", inwork: "in arbeit work", quiet: "wird beobachtet nicht dringend leise watched being watched not urgent quiet", known: "ist so gewollt bekannt behalten intended known keep",
   snoozed: "später zurückgestellt snoozed later", hidden: "ausgeblendet ignoriert fehlalarm nicht gezeigt hidden ignored false alarm not shown", fixed: "behoben repariert fixed repaired",
 };
 const SEARCH_PAGE_LIMIT = 5, SEARCH_FILTER_LIMIT = 5;
@@ -11414,19 +11417,21 @@ class OftenMixin {
 
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
-  levelsHintTitle: "Ausfälle werden nach Dauer gestuft", levelsHintText: "Ein Ausfall wird nach der Info-Schwelle ein Befund und steigt über niedrig und mittel auf hoch. Die Übersicht zählt ab mittel, dringend ist ein Ausfall ab hoch; Info und niedrig stehen auf der Befundseite. Die Schwellen stellst du in den Einstellungen ein.", levelsHintSettings: "Schwellen ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
+  level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchUntil: "Housekeeper wartet bis {time}.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 2", whyWeight_soon: "je 1", whyWeight_whenever: "je 0,5", whyWeight_watch: "kein Abzug",
+  levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
   ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
-  overviewQuiet: "{n} nicht dringend", whyOpenLevel: "Befunde dieser Stufe anzeigen",
-  sortImpact: "Wirkung", allSeverities: "Alle Wirkungen", chip_none: "Keine", viewsClear: "Keine Ansicht", impact_high: "Hohe Wirkung", impact_medium: "Mittlere Wirkung", impact_low: "Geringe Wirkung", impact_info: "Info", outageFor: "seit {span}", outageNext: "{level} in {span}", unitMin: "Min.", unitHour: "Std.", unitDay: "Tagen", chip_outage: "Ausfall", reasonProblem: "Automation gestört", allObjectTypes: "Alle Objektarten", followersFilter: "Folgen von Ausfällen", filterRemove: "Filter {name} entfernen", filterResetAll: "Alle Filter zurücksetzen", hintsLabel: "Nächste Schritte", hintOften: "{n} Vorschläge für Objekt-Notizen", hintCorr: "{n} Vorfälle nach Updates", hintOftenShort: "{n} Notiz-Vorschläge", hintCorrShort: "{n} Update-Vorfälle", allReasons: "Alle Gründe", chip_high: "Hoch", chip_medium: "Mittel", chip_low: "Niedrig", chip_info: "Info", rowMenu: "Aktionen für diese Zeile", impact_none: "Keine Wirkung",
+  overviewQuiet: "{n} werden beobachtet", whyOpenLevel: "Befunde dieser Stufe anzeigen",
+  sortImpact: "Stufe", allSeverities: "Alle Stufen", chip_none: "Keine", viewsClear: "Keine Ansicht", impact_high: "Hohe Wirkung", impact_medium: "Mittlere Wirkung", impact_low: "Geringe Wirkung", impact_info: "Info", outageFor: "seit {span}", outageNext: "{level} in {span}", unitMin: "Min.", unitHour: "Std.", unitDay: "Tagen", chip_outage: "Ausfall", reasonProblem: "Automation gestört", allObjectTypes: "Alle Objektarten", followersFilter: "Folgen von Ausfällen", filterRemove: "Filter {name} entfernen", filterResetAll: "Alle Filter zurücksetzen", hintsLabel: "Nächste Schritte", hintOften: "{n} Vorschläge für Objekt-Notizen", hintCorr: "{n} Vorfälle nach Updates", hintOftenShort: "{n} Notiz-Vorschläge", hintCorrShort: "{n} Update-Vorfälle", allReasons: "Alle Gründe", chip_high: "Hoch", chip_medium: "Mittel", chip_low: "Niedrig", chip_info: "Info", rowMenu: "Aktionen für diese Zeile", impact_none: "Keine Wirkung",
   impactFact_outage_age: "Dauer des Ausfalls", impactFact_followers: "so wichtig wie seine wichtigste Folge",impactFact_critical: "kritisch: {why}", impactFact_target_critical: "fehlendes Ziel {id} ist kritisch", impactFact_controls_critical: "steuert {n} kritische Objekte", impactFact_used_by_active: "von {n} aktiven Automationen oder Skripten genutzt", impactFact_on_dashboards: "auf {n} Dashboards", impactFact_many_dependents: "{n} Abhängige", impactFact_blueprint_shared: "{n} weitere nutzen denselben Blueprint", impactFact_runs_failing: "Läufe schlagen fehl", impactFact_runs_active: "läuft aktiv", impactFact_runs_inactive: "ist deaktiviert",
   reason_critical_object: "Kritisches Objekt (Schloss, Alarm, Wasser- oder Rauchmelder, Label housekeeper_critical): bitte einzeln bestätigen.",
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
 });
 Object.assign(TEXT.en, {
-  levelsHintTitle: "Outages are graded by how long they last", levelsHintText: "An outage becomes a finding after the info threshold and rises through low and medium to high. The overview counts from medium on and calls an outage urgent from high on; info and low are on the findings page. You set the thresholds in the settings.", levelsHintSettings: "See thresholds", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
+  level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchUntil: "Housekeeper waits until {time}.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "2 each", whyWeight_soon: "1 each", whyWeight_whenever: "0.5 each", whyWeight_watch: "nothing off",
+  levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
   ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
-  overviewQuiet: "{n} not urgent", whyOpenLevel: "Show the findings of this level",
-  sortImpact: "Impact", allSeverities: "All impacts", chip_none: "None", viewsClear: "No view", impact_high: "High impact", impact_medium: "Medium impact", impact_low: "Low impact", impact_info: "Info", outageFor: "for {span}", outageNext: "{level} in {span}", unitMin: "min", unitHour: "h", unitDay: "days", chip_outage: "Outage", reasonProblem: "Automation impaired", allObjectTypes: "All object types", followersFilter: "Follow-ups of outages", filterRemove: "Remove filter {name}", filterResetAll: "Reset all filters", hintsLabel: "Next steps", hintOften: "{n} suggestions for object notes", hintCorr: "{n} incidents after updates", hintOftenShort: "{n} note suggestions", hintCorrShort: "{n} update incidents", allReasons: "All reasons", chip_high: "High", chip_medium: "Medium", chip_low: "Low", chip_info: "Info", rowMenu: "Actions for this row", impact_none: "No impact",
+  overviewQuiet: "{n} being watched", whyOpenLevel: "Show the findings of this level",
+  sortImpact: "Level", allSeverities: "All levels", chip_none: "None", viewsClear: "No view", impact_high: "High impact", impact_medium: "Medium impact", impact_low: "Low impact", impact_info: "Info", outageFor: "for {span}", outageNext: "{level} in {span}", unitMin: "min", unitHour: "h", unitDay: "days", chip_outage: "Outage", reasonProblem: "Automation impaired", allObjectTypes: "All object types", followersFilter: "Follow-ups of outages", filterRemove: "Remove filter {name}", filterResetAll: "Reset all filters", hintsLabel: "Next steps", hintOften: "{n} suggestions for object notes", hintCorr: "{n} incidents after updates", hintOftenShort: "{n} note suggestions", hintCorrShort: "{n} update incidents", allReasons: "All reasons", chip_high: "High", chip_medium: "Medium", chip_low: "Low", chip_info: "Info", rowMenu: "Actions for this row", impact_none: "No impact",
   impactFact_outage_age: "length of the outage", impactFact_followers: "as important as its most important follow-up",impactFact_critical: "critical: {why}", impactFact_target_critical: "the missing target {id} is critical", impactFact_controls_critical: "controls {n} critical objects", impactFact_used_by_active: "used by {n} active automations or scripts", impactFact_on_dashboards: "on {n} dashboards", impactFact_many_dependents: "{n} dependents", impactFact_blueprint_shared: "{n} others use the same blueprint", impactFact_runs_failing: "its runs fail", impactFact_runs_active: "runs actively", impactFact_runs_inactive: "is disabled",
   reason_critical_object: "Critical object (lock, alarm, water or smoke sensor, label housekeeper_critical): confirm it on its own.",
   impactWhy_label: "label", impactWhy_device_label: "label on the device", impactWhy_area_label: "label on the area", impactWhy_kind: "kind of object",
@@ -11495,15 +11500,13 @@ class CausesMixin {
     return [["info", 0], ["low", m.outage_low_hours ?? 1], ["medium", m.outage_medium_hours ?? 24], ["high", m.outage_high_hours ?? 168]];
   }
 
-  // The block "Rating" of the detail page: how serious the finding is and why, how sure the diagnosis is, and what it
-  // would take to reach the next level. Only when the object has an open finding.
+  // The block "Rating" of the detail page: how urgent the finding is and why, how sure the diagnosis is, and whether
+  // Housekeeper still waits. Only when the object has an open finding.
   ratingBlock(item, key) {
     const finding = this.data.findings.filter(f => this.findingKey(f) === key && !f.ignored).sort((a, b) => this.impactScore(b) - this.impactScore(a))[0];
     if (!finding) return "";
     const cause = this.causeList().find(c => c.object_type === item.object_type && c.object_id === item.object_id);
-    const raw = cause?.impact && cause.impact !== "none" ? cause.impact : finding.impact;
-    const level = raw && raw !== "none" ? raw : "info";
-    const order = ["info", "low", "medium", "high"], idx = order.indexOf(level);
+    const level = this.levelOf(cause && !cause.virtual ? cause : finding) || "whenever";
     const outage = OUTAGE_RULES.includes(finding.rule_id) || Boolean(cause);
     const since = Date.parse(finding.first_detected_at);
     const hours = outage && since ? Math.max(0, (Date.now() - since) / 3600000) : null;
@@ -11515,45 +11518,24 @@ class CausesMixin {
       ["automation", "script", "dashboard"].filter(k => cause.consumers?.[k]).forEach(k => reasons.push(this.tCount(`causeUses_${k}`, cause.consumers[k])));
     }
     if (!reasons.length) reasons.push(this.t("ratingNoReason"));
-    let bar = "";
-    if (hours !== null) {
-      const steps = this.outageSteps();
-      let stage = 0; steps.forEach(([, at], i) => { if (at <= hours) stage = i; });
-      const end = steps[stage + 1]?.[1], frac = end ? Math.min(1, (hours - steps[stage][1]) / Math.max(0.001, end - steps[stage][1])) : 1;
-      bar = `<div class="rbar"><span style="width:${Math.round((stage + frac) / 4 * 100)}%"></span></div><div class="rticks">${steps.map(([lv, at], i) => `<span>${this.t(`chip_${lv}`)}${i ? ` ${this.t("ratingFrom", { span: this.spanText(at) })}` : ""}</span>`).join("")}</div>`;
-    }
     const why = this.t(`certWhy_${finding.classification}`), kind = why === `certWhy_${finding.classification}` ? "" : why;
-    const label = lv => this.t(`chip_${lv}`);
-    let next;
-    if (idx >= 3) next = `<i class="ratingicon"><ha-icon icon="mdi:check"></ha-icon></i><span>${this.t("ratingTop")}</span>`;
-    else {
-      const target = order[idx + 1], cond = this.t(`ratingNext_${level}`);
-      const steps = hours !== null ? this.outageSteps() : [], step = steps.find(([, at]) => at > hours);
-      const parts = [];
-      if (step && step[0] === target) parts.push(this.t("ratingNextBoth", { level: label(target), span: this.spanText(step[1] - hours), cond }));
-      else {
-        parts.push(this.t("ratingNextCond", { level: label(target), cond }));
-        if (step) parts.push(this.t("ratingNextDur", { level: label(step[0]), span: this.spanText(step[1] - hours) }));
-      }
-      next = `<i class="ratingicon"><ha-icon icon="mdi:arrow-top-right"></ha-icon></i><span>${parts.map(x => this.esc(x)).join(" ")}</span>`;
-    }
+    const wait = this.waitLine(finding, hours), next = wait ? `<i class="ratingicon"><ha-icon icon="mdi:timer-sand"></ha-icon></i><span>${this.esc(wait)}</span>` : "";
     const fixButton = labelKey => (finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t(labelKey)}</button></div>` : "");
-    // An outage reads as one answer: how long, what it leaves behind, why it matters. How sure Housekeeper is and what the next level takes sit behind "More".
+    // An outage reads as one answer: how long, what it leaves behind, why it matters. How sure Housekeeper is sits behind "More".
     if (hours !== null) {
-      const used = ["automation", "script", "dashboard"].some(k => cause?.consumers?.[k]);
       const sentence = cause?.kind === "device_down" ? this.causeDeviceLine(cause) : reasons.slice(1).join(" · "); // escaped once, where the line is written
       const sure = Math.round((finding.confidence || 0) * 100);
       return `<div class="rating"><h3 class="ratinghead">${this.t("ratingWhat")}</h3>
         <p class="ratinglead"><b>${this.esc(this.t("outageHeadline", { span: this.spanText(hours) }))}</b> ${this.esc(sentence)}</p>
-        <div class="rrow"><b>${this.t("ratingUrgency")}</b><div>${this.impactChip(level)}<div class="factnote">${this.t(used ? "ratingWhyUsed" : "ratingWhyAge")}</div></div></div>
+        <div class="rrow"><b>${this.t("ratingUrgency")}</b><div>${this.impactChip(level)}<div class="factnote">${this.esc(this.reachLine(finding))}</div></div></div>${next ? `<div class="rnext">${next}</div>` : ""}
         <details class="ratingmore"${sure < 80 ? " open" : ""}><summary>${this.t("ratingMore")}</summary>
           <div class="rrow"><b>${this.t("sortCertainty")}</b><div>${sure} %${kind ? ` <span class="factnote">${this.esc(kind)}</span>` : ""}<div class="factnote">${this.t("ratingCertMeaning")}</div></div></div>
-          ${bar}<div class="rnext">${next}</div></details>${fixButton("fixRowOutage")}</div>`;
+          </details>${fixButton("fixRowOutage")}</div>`;
     }
     return `<div class="rating"><h3 class="ratinghead">${this.t("ratingTitle")}</h3>
-      <div class="rrow"><b>${this.t("sortImpact")}</b><div>${this.impactChip(level)}<div class="factnote">${reasons.map(x => this.esc(x)).join(" · ")}</div>${bar}</div></div>
+      <div class="rrow"><b>${this.t("sortImpact")}</b><div>${this.impactChip(level)}<div class="factnote">${this.esc(this.reachLine(finding))}</div><div class="factnote">${reasons.map(x => this.esc(x)).join(" · ")}</div></div></div>
       <div class="rrow"><b>${this.t("sortCertainty")}</b><div>${Math.round((finding.confidence || 0) * 100)} %${kind ? ` <span class="factnote">${this.esc(kind)}</span>` : ""}<div class="factnote">${this.t("ratingCertMeaning")}</div>${finding.confidence_level ? `<div class="factnote">${this.esc(this.certaintyText(finding))}</div>` : ""}</div></div>
-      <div class="rnext">${next}</div>${finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixRowOpen")}</button></div>` : ""}</div>`;
+      ${next ? `<div class="rnext">${next}</div>` : ""}${finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixRowOpen")}</button></div>` : ""}</div>`;
   }
 
   // The short line of a row: the counts and, for an integration, how long it has been down; reason and log are for the detail page.
@@ -11611,6 +11593,7 @@ class CausesMixin {
   // The impact as a chip of its own at the right of a row: how much the entry matters, or how long an outage has lasted.
   impactChip(level, full = false) {
     if (!level || level === "none") return "";
+    if (level in URGENCY_RANK) return `<span class="pill ${{ now: "red", soon: "warn", whenever: "mute", watch: "blue" }[level]}">${this.esc(this.t(`level_${level}`))}</span>`;
     const tone = { high: "red", medium: "warn", low: "blue", info: "mute" }[level] || "mute";
     // ``full``: where the chip stands alone, it says what is high: "high impact".
     return `<span class="pill ${tone}">${this.esc(this.t(full && level !== "info" ? `impact_${level}` : `chip_${level}`))}</span>`;
@@ -11779,14 +11762,14 @@ class CausesMixin {
     const total = this.causeTotal(c), link = `${c.object_type}:${c.object_id}`;
     const title = this.esc(this.causeTitle(c)), own1 = c.finding_key && this.data.findings.find(x => x.key === c.finding_key);
     const sub = [total && c.kind !== "device_down" ? this.tCount("causeExplains", total) : "", this.causeShort(c)].filter(Boolean).join(" · ");
-    if (!total) return `<div class="rowwrap">${this.causeBox(c)}<button class="row rel" data-object="${this.esc(link)}">${this.tile(c.object_type, "red")}<span class="row-text"><strong>${title}</strong><small>${this.esc(sub)}</small></span>${this.kindChip(this.t("chip_outage"))}${this.impactChip(c.impact)}</button>${this.causeMenu(c, own1)}</div>${this.rowDecide(own1)}`;
+    if (!total) return `<div class="rowwrap">${this.causeBox(c)}<button class="row rel" data-object="${this.esc(link)}">${this.tile(c.object_type, "red")}<span class="row-text"><strong>${title}</strong><small>${this.esc(sub)}</small></span>${this.kindChip(this.t("chip_outage"))}${this.impactChip(this.levelOf(c))}</button>${this.causeMenu(c, own1)}</div>${this.rowDecide(own1)}`;
     return this.fold(`cause_${c.id}`, { tone: "red", title, sub, pill: this.tCount("causeFollowers", total) }, this.causeChildren(c), false);
   }
 
   causeChildren(c, includeOwn = true) {
     const link = `${c.object_type}:${c.object_id}`, own1 = c.finding_key && this.data.findings.find(x => x.key === c.finding_key);
     const byId = id => this.causeList().find(x => x.id === id);
-    const own = !includeOwn || c.virtual ? "" : `<div class="rowwrap">${this.causeBox(c)}<button class="row" data-object="${this.esc(link)}">${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(c.name)}</strong></span>${this.kindChip(this.t("chip_outage"))}${this.impactChip(own1 ? own1.impact : "")}</button>${this.causeMenu(c, own1)}</div>${this.rowDecide(own1)}`;
+    const own = !includeOwn || c.virtual ? "" : `<div class="rowwrap">${this.causeBox(c)}<button class="row" data-object="${this.esc(link)}">${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(c.name)}</strong></span>${this.kindChip(this.t("chip_outage"))}${this.impactChip(own1 ? this.levelOf(own1) : "")}</button>${this.causeMenu(c, own1)}</div>${this.rowDecide(own1)}`;
     const below = (c.child_ids || []).map(byId).filter(Boolean).map(x => this.causeEntry(x)).join("");
     const followers = (this.data.findings || []).filter(f => f.cause_id === c.id && !f.ignored && !CAUSE_OWN_RULES.includes(f.rule_id));
     const pg = this.paginate(`cause_${c.id}`, followers.map(f => this.findingRow(f)));
@@ -11796,7 +11779,7 @@ class CausesMixin {
 
   // The entries at the top of the findings list, as the overview shows them: by impact, a chain once at its top.
   findingEntries() {
-    const score = e => e.cause ? (IMPACT_RANK[e.cause.impact] ?? 0) + 0.5 + Math.min(this.causeTotal(e.cause), 999) / 2000 : this.impactScore(e.finding);
+    const score = e => e.cause ? this.levelRank(e.cause) * 10 + (IMPACT_RANK[e.cause.impact] ?? 0) + 0.5 + Math.min(this.causeTotal(e.cause), 999) / 2000 : this.impactScore(e.finding);
     return [...this.causeEntries().map(cause => ({ cause })), ...this.sortedFindings().filter(f => !f.cause_id).map(finding => ({ finding }))].sort((a, b) => score(b) - score(a));
   }
 
@@ -11808,7 +11791,7 @@ class CausesMixin {
     const target = c.virtual ? `data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}"` : `data-object="${this.esc(`${c.object_type}:${c.object_id}`)}"`;
     const down = c.kind === "integration_down" && !c.virtual && c.object_type === "config_entry";
     const hint = down && this.apWouldPause(c.object_id) ? this.t("apWouldPause") : "", act = down && this.apPausedItem(c.object_id) ? this.apRowAction(c.object_id, "not_loaded") : "", menu = down ? this.apRowMenu(c.object_id) : "";
-    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(c.impact)}${total ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
+    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
     return `<div class="rowwrap">${row}${act ? `<span class="apact">${act}</span>` : ""}${menu || '<span class="rowmenu rowslot"></span>'}</div>`;
   }
 
@@ -11818,7 +11801,7 @@ class CausesMixin {
     const { key, object, title } = this.findingRowContent(finding);
     const what = this.esc(object?.reason && !finding.affected_object ? this.t(object.reason) : this.findingTitle(finding));
     const since = finding.first_detected_at ? this.esc(this.t("ovFoundAt", { age: this.relTime(finding.first_detected_at) })) : "";
-    const row = `<button class="row" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${[what, since].filter(Boolean).join(" · ")}</small></span>${this.impactChip(finding.impact)}</button>`;
+    const row = `<button class="row" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${[what, since].filter(Boolean).join(" · ")}</small></span>${this.impactChip(this.levelOf(finding))}</button>`;
     return `<div class="rowwrap">${row}<span class="rowmenu rowslot"></span></div>`;
   }
 
@@ -11831,14 +11814,27 @@ class CausesMixin {
 
   // The number the findings are counted by: every chain of outages once, at its top, and every finding without an outage behind it; the follow-up findings of an outage are not counted again.
   // A quiet outage (info, low) is on the findings page only: not in the overview counts, not in what is new.
-  isQuiet(f) { return OUTAGE_RULES.includes(f.rule_id) && ["info", "low"].includes(f.impact); }
+  // How urgent an entry is (urgency.py): "watch" while Housekeeper still waits, otherwise now, soon or whenever.
+  // A snapshot from before the urgency (until the first scan after an update) is read from its impact.
+  levelOf(x) {
+    if (!x) return "";
+    if (x.urgency === undefined) {
+      if (OUTAGE_RULES.includes(x.rule_id) && ["info", "low"].includes(x.impact)) return "watch";
+      return { high: "now", medium: "soon", low: "whenever", info: "whenever" }[x.impact] || "";
+    }
+    return x.watching ? "watch" : x.urgency;
+  }
 
-  quietCause(c) { return !c.virtual && ["info", "low"].includes(c.impact); }
+  levelRank(x) { return URGENCY_RANK[this.levelOf(x)] ?? 0; }
+
+  isQuiet(f) { return this.levelOf(f) === "watch"; }
+
+  quietCause(c) { return !c.virtual && (c.urgency === undefined ? ["info", "low"].includes(c.impact) : Boolean(c.watching)); }
 
   // A finding of the view "Quiet": a quiet outage, or a quiet follow-up of a chain whose top cause is quiet. One that
   // is due again or in work asks for attention and stays open.
   isQuietFinding(f) {
-    if (f.ignored || f.resurfaced || !["info", "low"].includes(f.impact) || this.inWork(f)) return false;
+    if (f.ignored || f.resurfaced || this.inWork(f)) return false;
     if (this.isQuiet(f)) return true;
     let c = f.cause_id ? this.causeById(f.cause_id) : null;
     for (let n = 0; c?.parent_id && n < 20; n++) c = this.causeById(c.parent_id);
@@ -11858,7 +11854,32 @@ class CausesMixin {
   openFindings() { return this.data.findings.filter(f => !f.ignored && !this.isAside(f)); }
 
   // Why a finding is quiet, said in its row.
-  quietWhy(f) { return this.t(f.value_at_times ? "quietWhyParts" : this.isQuiet(f) ? "quietWhyYoung" : "quietWhyFollow"); }
+  quietWhy(f) { return f.watch_until ? this.t("watchUntil", { time: this.watchTime(f.watch_until) }) : this.t("quietWhyFollow"); }
+
+  // When the wait ends: the time today, otherwise the day and the time.
+  watchTime(at) {
+    const d = new Date(at), today = new Date().toDateString() === d.toDateString();
+    return today ? d.toLocaleTimeString(this.lang, { hour: "2-digit", minute: "2-digit" }) : d.toLocaleString(this.lang, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // "Look now" in the menu: the entries of the list that call for you now, a chain once.
+  nowCount() {
+    const follower = f => f.cause_id && this.causeById(f.cause_id)?.finding_key && this.causeById(f.cause_id).finding_key !== f.key;
+    return this.openFindings().filter(f => this.levelOf(f) === "now" && !follower(f)).length;
+  }
+
+  // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
+  reachLine(f) {
+    const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
+    return [this.t(floor ? "reachFloor" : `reach_${f.reach || "none"}`), f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+  }
+
+  // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
+  waitLine(f, hours) {
+    if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
+    if (f.long_off && hours !== null) return this.t("longOff", { span: this.spanText(hours) });
+    return "";
+  }
 
   // Every finding that asks for attention, the follow-ups of an outage too: the unit of the tiles, the list head, "Open" and the menu.
   findingTotal() { return this.openFindings().length; }
@@ -11869,7 +11890,7 @@ Object.assign(TEXT.de, {
   causesTitle: "Ausfälle",
   cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
-  cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Wirkung", ratingWhyAge: "weil es so lange aus ist, nicht weil etwas davon abhängt", ratingWhyUsed: "weil es so lange aus ist und etwas davon abhängt", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
+  cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingWhyAge: "weil es so lange aus ist, nicht weil etwas davon abhängt", ratingWhyUsed: "weil es so lange aus ist und etwas davon abhängt", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
   causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewLabel: "Ansicht", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Dienst {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Automationen und Skripte rufen ihn auf", outageServices: "{n} fehlende Dienste", outageServices1: "1 fehlender Dienst", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
   findingsOfFollow: "davon {n} Folgen von Ausfällen", ogViewCountOf: "{m} Objekte mit {n} von {total} Befunden", ogViewCountOf1: "1 Objekt mit {n} von {total} Befunden", viewCountOf: "{n} von {total} Befunden", actOutages: "Ausfälle", ovFoundAt: "erkannt {age}", actOutagesOpen: "Weitere Ausfälle", actMissingTargets: "Fehlende Ziele",
 });
@@ -11877,7 +11898,7 @@ Object.assign(TEXT.en, {
   causesTitle: "Outages",
   cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, last {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
-  cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Impact", ratingWhyAge: "because it has been down so long, not because something depends on it", ratingWhyUsed: "because it has been down so long and something depends on it", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
+  cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingWhyAge: "because it has been down so long, not because something depends on it", ratingWhyUsed: "because it has been down so long and something depends on it", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
   causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Service {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} automations and scripts call it", outageServices: "{n} missing services", outageServices1: "1 missing service", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", viewCountOf: "{n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
@@ -13908,13 +13929,15 @@ class FindingStatusMixin {
     if (this._visitKeys?.id === id) return this._visitKeys;
     const fresh = new Set(), worse = new Set(), found = { id, fresh, worse, all: new Set(), base };
     if (base && this.data?.findings) {
-      const rank = level => IMPACT_RANK[level] ?? 0, since = at => at && Date.parse(at) > Date.parse(base.at);
+      const rank = level => URGENCY_RANK[level] ?? 0, since = at => at && Date.parse(at) > Date.parse(base.at);
       const follows = f => (this.causeList().find(c => c.finding_key === f.key)?.total_followers) || 0;
       const open = this.data.findings.filter(f => !f.ignored || false);
       const judge = f => {
-        if (rank(f.impact) >= IMPACT_RANK.low && since(f.first_seen_at)) return "fresh";
+        const level = this.levelOf(f);
+        if (level === "watch") return "";
+        if (rank(level) >= URGENCY_RANK.soon && since(f.first_seen_at)) return "fresh";
         const was = base.state?.[f.key];
-        if (was && (rank(f.impact) > rank(was[0]) || follows(f) > was[1])) return "worse";
+        if (was && (rank(level) > rank(was[0]) || follows(f) > was[1])) return "worse";
         return "";
       };
       const lonely = [], followers = [];
@@ -13942,7 +13965,7 @@ class FindingStatusMixin {
   // The outages the overview counts: chains at their top, a device below an integration that is down is part of that
   // integration's chain, not an outage of its own; quiet ones (info, low) stay away.
   // level "high" keeps the urgent ones, "medium" the others; without a level all of them.
-  countedOutages(level = "") { return this.causeEntries().filter(c => !c.virtual && !this.quietCause(c) && (level === "high" ? c.impact === "high" : level === "medium" ? c.impact !== "high" : true)); }
+  countedOutages(level = "") { return this.causeEntries().filter(c => !c.virtual && !this.quietCause(c) && (level === "high" ? this.levelOf(c) === "now" : level === "medium" ? this.levelOf(c) === "soon" : true)); }
 
   // The missing targets (a virtual cause: the callers of one thing that is gone) are no outage; they have a row of their own.
   countedTargets() { return this.causeEntries().filter(c => c.virtual); }
@@ -14406,7 +14429,7 @@ Object.assign(TEXT.en, {
   bulkScope_finding: "Only these findings", bulkScope_object: "All future findings of these objects", decideScope_object: "All future findings of this object", decideScopeHint_object: "A lasting rule; you set it in the next step.",
 });
 Object.assign(TEXT.de, {
-  workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Nicht dringend", statusNoteQuiet: "Das sind Ausfälle, die noch keine Aufmerksamkeit brauchen. Wird ein Befund wichtiger, steht er wieder unter „Offen“.", quietWhyParts: "Gerät liefert andere Werte", quietWhyYoung: "erst seit Kurzem", quietWhyFollow: "Folge eines nicht dringenden Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Später", state_hidden: "Nicht gezeigt",
+  workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyParts: "Gerät liefert andere Werte", quietWhyYoung: "erst seit Kurzem", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Später", state_hidden: "Nicht gezeigt",
   doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Künftige Befunde ausblenden …", fselStatus: "Ausblenden …", fselStatusChange: "Status ändern …", outageStatusHint: "„Später“ und „Ist so gewollt“ gelten auch für die {n} Entitäten dahinter. Nach „Fehlalarm“ zählen sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageStatusHint1: "„Später“ und „Ist so gewollt“ gelten auch für die Entität dahinter. Nach „Fehlalarm“ zählt sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", statusTitle: "Befund entscheiden · {n} Befunde",
   decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseImpact: "Wirkung von {from} auf {to}", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
@@ -14422,7 +14445,7 @@ Object.assign(TEXT.de, {
   notDuplicate: "Ist kein Duplikat", notDuplicateReason: "Kein Duplikat (bestätigt)", openTwin: "Funktionierende Entität öffnen",
 });
 Object.assign(TEXT.en, {
-  workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Not urgent", statusNoteQuiet: "These are outages that need no attention yet. Once a finding matters more, it is under “Open” again.", quietWhyParts: "the device delivers other values", quietWhyYoung: "only for a short while", quietWhyFollow: "follows an outage that is not urgent", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Later", state_hidden: "Not shown",
+  workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyParts: "the device delivers other values", quietWhyYoung: "only for a short while", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Later", state_hidden: "Not shown",
   doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Hide future findings …", fselStatus: "Hide …", fselStatusChange: "Change status …", outageStatusHint: "“Later” and “Intended” also hold for the {n} entities behind it. After “False alarm” they count one by one as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageStatusHint1: "“Later” and “Intended” also hold for the entity behind it. After “False alarm” it counts on its own as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageMarkInstead: "Set an object note instead", statusTitle: "Decide on finding · {n} findings",
   decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseImpact: "impact from {from} to {to}", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",
@@ -14884,7 +14907,7 @@ Object.assign(TEXT.de, {
   counterNoneSub: "{count} Sensoren sehen unauffällig aus.", counterNotChecked: "Noch nicht geprüft", counterNotCheckedSub: "Housekeeper sucht falsche Werte in Zählern und Messwerten. Starte die Prüfung mit „Sensoren prüfen“.",
   stepSetup: "Einrichten",
   langCommunity: "Community", setLanguage: "Sprache", setLanguageHint: "Gilt für dieses Panel und wird in deinem Benutzerprofil gespeichert. Automatisch folgt der Sprache von Home Assistant.", langAuto: "Automatisch",
-  setTabProtection: "Schutzmodus", navCount_findingsNav: "{n} offene Befunde", navCount_batteries: "{n} schwache Batterien", navCount_reminders: "{n} fällige Erinnerungen", navCount_cleanup: "{n} in Quarantäne bereit zum Entfernen", navCount_repair: "{n} Sensorfehler zum Bereinigen", navCount_policies: "{n} Verstöße gegen Regeln oder verfehlte Ziele", navCount_other: "{n} Punkte zum Ansehen", setHintLook: "Sprache, Dichte und Darstellung.", setHintProtection: "Was Aufräumpläne ändern dürfen.", setHintScan: "Wann geprüft wird, Grenzwerte und Meldungen.", setHintInfo: "Version, Diagnose und Support.",
+  setTabProtection: "Schutzmodus", navCount_findingsNav: "{n} jetzt ansehen", navCount_batteries: "{n} schwache Batterien", navCount_reminders: "{n} fällige Erinnerungen", navCount_cleanup: "{n} in Quarantäne bereit zum Entfernen", navCount_repair: "{n} Sensorfehler zum Bereinigen", navCount_policies: "{n} Verstöße gegen Regeln oder verfehlte Ziele", navCount_other: "{n} Punkte zum Ansehen", setHintLook: "Sprache, Dichte und Darstellung.", setHintProtection: "Was Aufräumpläne ändern dürfen.", setHintScan: "Wann geprüft wird, Grenzwerte und Meldungen.", setHintInfo: "Version, Diagnose und Support.",
   setEveryHours: "alle {n} h", setManual: "von Hand", setOn: "an", setOff: "aus",
   maintHintBackup: "Backups prüfen, schützen und aufräumen.", maintHintUpdates: "Offene Updates und was vorher zu prüfen ist.", maintHintBlueprints: "Blueprints, die fehlen oder defekt sind.", maintHintGoals: "Eigene Grenzen für „in Ordnung“.",
   actRepairValues: "Werte reparieren", actHintRepair: "Falsche Werte im Verlauf und in der Statistik ersetzen.", actMeter: "Zähler wechseln", actHintMeter: "Die Statistik bei einem neuen Zähler fortführen.", actExchange: "Gerät austauschen", actHintExchange: "Durch ein neues Gerät ersetzen und alles übernehmen.",
@@ -14939,7 +14962,7 @@ Object.assign(TEXT.en, {
   counterNoneSub: "{count} sensors look fine.", counterNotChecked: "Not checked yet", counterNotCheckedSub: "Housekeeper looks for wrong values in counters and measurements. Start the check with “Check sensors”.",
   stepSetup: "Set up",
   langCommunity: "Community", setLanguage: "Language", setLanguageHint: "Applies to this panel and is saved in your user profile. Automatic follows the language of Home Assistant.", langAuto: "Automatic",
-  setTabProtection: "Protection mode", navCount_findingsNav: "{n} open findings", navCount_batteries: "{n} low batteries", navCount_reminders: "{n} reminders due", navCount_cleanup: "{n} in quarantine ready for removal", navCount_repair: "{n} sensor errors to repair", navCount_policies: "{n} rule violations or goals missed", navCount_other: "{n} items to look at", setHintLook: "Language, density and appearance.", setHintProtection: "What cleanup plans may change.", setHintScan: "When it checks, limits and messages.", setHintInfo: "Version, diagnostics and support.",
+  setTabProtection: "Protection mode", navCount_findingsNav: "{n} to look at now", navCount_batteries: "{n} low batteries", navCount_reminders: "{n} reminders due", navCount_cleanup: "{n} in quarantine ready for removal", navCount_repair: "{n} sensor errors to repair", navCount_policies: "{n} rule violations or goals missed", navCount_other: "{n} items to look at", setHintLook: "Language, density and appearance.", setHintProtection: "What cleanup plans may change.", setHintScan: "When it checks, limits and messages.", setHintInfo: "Version, diagnostics and support.",
   setEveryHours: "every {n} h", setManual: "manual", setOn: "on", setOff: "off",
   maintHintBackup: "Check, protect and tidy up backups.", maintHintUpdates: "Open updates and what to check first.", maintHintBlueprints: "Blueprints that are missing or broken.", maintHintGoals: "Your own limits for what in order means.",
   actRepairValues: "Repair values", actHintRepair: "Replace wrong values in the history and the statistics.", actMeter: "Replace the meter", actHintMeter: "Carry the statistics on with a new meter.", actExchange: "Exchange the device", actHintExchange: "Replace it with a new device and carry everything over.",
@@ -21920,7 +21943,7 @@ class ObjectGroupsMixin {
     // What a person reads first: the reason in words, or how many findings the object has; the rule ID small below.
     const rule = f.own ? `<span class="finding-label">${this.t("chip_outage")}</span><small class="finding-rule tech">${this.esc(f.own.rule_id)}</small>` : `<span class="finding-label">${this.esc(this.t(f.list.length === 1 ? "ogFindings1" : "ogFindings", { n: this.formatNumber(f.list.length) }))}</span>`;
     const menu = n.cause ? this.causeMenu(n.cause, f.own) : f.list.length === 1 ? this.rowMenu(f.list[0]) : object ? this.objectMenu(n.key, MARK_TYPES.includes(type) && !object.mark, true, { id, list: f.list }) : "";
-    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(f.impact) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
+    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
     const decision = n.cause && f.own ? this.rowDecide(f.own) : "";
     const decide = decision ? `<tr class="finding-detail"><td colspan="8">${decision}</td></tr>` : "";
     if (!open) return head + decide;
@@ -21937,7 +21960,7 @@ class ObjectGroupsMixin {
     const title = [...this.placeParts(p)].join(" › ") || f.object_id;
     const sub = [this.t("brokenCount", { n: keys.length }), this.isOrphan(p) ? this.t("brokenOrphanShort") : ""].filter(Boolean).join(" · ");
     const fold = `<button type="button" class="finding-fold" data-fold="${this.esc(id)}" aria-expanded="${open}" aria-label="${this.esc(this.t(open ? "foldGroupClose" : "foldGroupOpen", { name: title }))}"><ha-icon class="foldarrow" icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button>`;
-    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol"><input type="checkbox" class="selbox" data-fsel-group="${this.esc(id)}" ${keys.every(k => this.findSel.has(k)) ? "checked" : ""} aria-label="${this.esc(title)}"></td><td><div class="finding-link-group">${fold}<button type="button" class="finding-link" data-fold="${this.esc(id)}">${this.tile("dashboard", "red")}<span class="finding-name"><strong>${this.esc(title)}</strong><small>${this.esc(sub)}</small></span></button></div></td><td data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(f.impact) || "–"}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `${Math.round(f.confidence * 100)} %`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td data-label="${this.t("sortRuleGrouped")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id)}</small></td><td class="finding-action"></td></tr>`;
+    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol"><input type="checkbox" class="selbox" data-fsel-group="${this.esc(id)}" ${keys.every(k => this.findSel.has(k)) ? "checked" : ""} aria-label="${this.esc(title)}"></td><td><div class="finding-link-group">${fold}<button type="button" class="finding-link" data-fold="${this.esc(id)}">${this.tile("dashboard", "red")}<span class="finding-name"><strong>${this.esc(title)}</strong><small>${this.esc(sub)}</small></span></button></div></td><td data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || "–"}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `${Math.round(f.confidence * 100)} %`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td data-label="${this.t("sortRuleGrouped")}"><span class="finding-label">${this.esc(this.reasonLabel(this.findingReason(f)))}</span><small class="finding-rule tech">${this.esc(f.rule_id)}</small></td><td class="finding-action"></td></tr>`;
     const hint = open && this.isOrphan(p) ? `<tr class="finding-detail"><td colspan="8"><div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><p>${this.esc(this.t("brokenOrphan", { missing: p.card_missing, total: p.card_refs }))}</p></div></div></td></tr>` : "";
     return head + hint + (open ? g.members.map(m => this.findingTableRow(m, depth + 1, true)).join("") : "");
   }
@@ -23174,7 +23197,7 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   fcPosCards: "noch {n} Karten", fcPosCards1: "noch {n} Karte",
   fcRestHead: "{n} Befunde eilen nicht", fcRestHead1: "{n} Befund eilt nicht", fcRestAt: "an {n} Objekten", fcRestAt1: "an {n} Objekt",
-  fcRestIs: "Sie haben wenig oder keine Wirkung.", fcRestIsFree: "Sie haben wenig oder keine Wirkung, und nichts hängt daran.", fcRestHang: "Daran hängen {n} Folgebefunde.", fcRestHang1: "Daran hängt {n} Folgebefund.",
+  fcRestIs: "Housekeeper findet für sie kaum eine Verwendung.", fcRestIsFree: "Housekeeper findet für sie kaum eine Verwendung, und nichts hängt daran.", fcRestHang: "Daran hängen {n} Folgebefunde.", fcRestHang1: "Daran hängt {n} Folgebefund.",
   fcRestSafe: "An Home Assistant ändert sich nichts.", fcRestBackOn: "Kommt am {date} unter „Fällig“ zurück.", fcRestOther: "Andere Frist", fcRestOtherSub: "Selbst wählen, wann es wiederkommt.",
   fcRoundCollectName: "{n} Objekte ohne Verwendung", fcRoundCollectIs: "Diese {n} Objekte verwendet nichts.", fcRoundCollectOld: "Das älteste wurde {age} erkannt.",
   fcRoundLaterRun: "Geändert wird erst am Ende, in einem Plan mit Vorschau und Backup.", fcRoundOneSafe: "Dieses Objekt verwendet nichts.", fcRoundOneLook: "Sieht ungenutzt aus, aber etwas spricht gegen das Entfernen.",
@@ -23187,7 +23210,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   fcPosCards: "{n} cards left", fcPosCards1: "{n} card left",
   fcRestHead: "{n} findings can wait", fcRestHead1: "{n} finding can wait", fcRestAt: "on {n} objects", fcRestAt1: "on {n} object",
-  fcRestIs: "They have little or no impact.", fcRestIsFree: "They have little or no impact, and nothing hangs on them.", fcRestHang: "{n} follow-ups hang on them.", fcRestHang1: "{n} follow-up hangs on them.",
+  fcRestIs: "Housekeeper finds little or no use for them.", fcRestIsFree: "Housekeeper finds little or no use for them, and nothing hangs on them.", fcRestHang: "{n} follow-ups hang on them.", fcRestHang1: "{n} follow-up hangs on them.",
   fcRestSafe: "Nothing changes in Home Assistant.", fcRestBackOn: "Comes back under “Due” on {date}.", fcRestOther: "Another time", fcRestOtherSub: "Choose yourself when it comes back.",
   fcRoundCollectName: "{n} objects without use", fcRoundCollectIs: "Nothing uses these {n} objects.", fcRoundCollectOld: "The oldest was found {age}.",
   fcRoundLaterRun: "Nothing changes until the end, in one plan with preview and backup.", fcRoundOneSafe: "Nothing uses this object.", fcRoundOneLook: "It looks unused, but something speaks against removing it.",
@@ -23638,10 +23661,10 @@ class FirstCleanupMixin {
   fcLaterCard(count) {
     if (!count) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div></section>`;
     const open = this.stageOpen(5), days = this.fc.later_days || 90, n = this.formatNumber(count), t = (k, p) => this.t(k, p);
-    const level = k => open.filter(f => f.impact === k).length, owners = new Set(open.map(f => this.ownerKey(f))).size, followers = open.reduce((sum, f) => sum + this.fcFollowers(f), 0);
+    const owners = new Set(open.map(f => this.ownerKey(f))).size, followers = open.reduce((sum, f) => sum + this.fcFollowers(f), 0);
     const date = d => new Date(Date.now() + d * 864e5).toLocaleDateString(this.lang);
     const info = [
-      [t("fcInfoImpact"), t("fcRestLevels", { low: this.formatNumber(level("low")), info: this.formatNumber(count - level("low")) })],
+      [t("fcInfoImpact"), t("level_whenever")],
       [t("fcRestObjects"), t(owners === 1 ? "fcRestObjects1" : "fcRestObjectsN", { n: this.formatNumber(owners) })],
       [t("fcInfoLinks"), followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing")],
     ].map(([label, text]) => `<div class="fcirow static"><span></span><span>${this.esc(label)}</span><span>${this.esc(text)}</span><i></i></div>`).join("");
@@ -23758,7 +23781,7 @@ class FirstCleanupMixin {
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt, group });
-    const chips = `<span class="fcimpact">${this.impactChip(unit[0].impact, true)}${this.fcNewMark(this.fcIsNew(unit))}</span>`;
+    const chips = `<span class="fcimpact">${this.impactChip(this.levelOf(unit[0]), true)}${this.fcNewMark(this.fcIsNew(unit))}</span>`;
     const title = obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(key)}">${this.esc(obj.name)}</button>` : this.esc(f.object_id);
     return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div class="fcname"><h3>${title}</h3><small class="fcid" title="${this.esc(obj?.object_id || f.object_id)}">${this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? this.fcGroupBlock(unit, key, obj, main) : this.fcPlain(f, key, obj)}${this.fcFollowList(keys)}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}${this.fcFoot(`${prevBtn}${this.fcQueuedPill(n)}`, this.fcSkipBtn(f.key, kattr))}</div></section>`;
   }
@@ -24220,7 +24243,7 @@ class FirstCleanupMixin {
 }
 Object.assign(TEXT.de, {
   fcEdit: "Frist oder Grund ändern", fcEditHead: "Frist oder Grund ändern: {what}", fcMarkMore: "Mehr Einstellungen …", fcMarkQuickNote: "Wird in einem Jahr neu geprüft. Solange wird das Objekt auch beim Aufräumen nicht entfernt. Jederzeit zurücknehmbar.",
-  fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelImportant: "solltest du ansehen", fcWelImportantHint: "Ausfälle und Fehler mit Wirkung.", fcWelCalm: "eilen nicht", fcWelCalmHint: "Reste und Befunde mit wenig Wirkung, auch in abgeschalteten Automationen.", fcWelFollow: "{n} Folgebefunde hängen an einer Ursache und werden mit ihr entschieden.", fcWelFollow1: "1 Folgebefund hängt an einer Ursache und wird mit ihr entschieden.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcShowStages: "Die Etappen ansehen", fcShortStep: "Schritt {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortQueued: "{n} vorgemerkt, noch nicht ausgeführt.", fcShortQueued1: "1 vorgemerkt, noch nicht ausgeführt.", fcAsk: "Was soll passieren?", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
+  fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelImportant: "solltest du ansehen", fcWelImportantHint: "Ausfälle und Fehler, an denen etwas hängt.", fcWelCalm: "eilen nicht", fcWelCalmHint: "Reste und Befunde, für die Housekeeper keine Verwendung findet, auch in abgeschalteten Automationen.", fcWelFollow: "{n} Folgebefunde hängen an einer Ursache und werden mit ihr entschieden.", fcWelFollow1: "1 Folgebefund hängt an einer Ursache und wird mit ihr entschieden.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcShowStages: "Die Etappen ansehen", fcShortStep: "Schritt {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortQueued: "{n} vorgemerkt, noch nicht ausgeführt.", fcShortQueued1: "1 vorgemerkt, noch nicht ausgeführt.", fcAsk: "Was soll passieren?", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
   fcAllActivity: "Gesamte Aktivität", fcBandText: "Du bist mitten im Aufräumen, bei Etappe {n}.", fcBandBack: "Zurück zum Aufräumen", fcUndo: "Rückgängig", fcHistory: "Verlauf", fcHistoryHint: "Alles, was du beim Aufräumen entschieden hast, das Neueste zuerst.",
   fcHistoryNone: "Noch nichts entschieden.", fcHistoryCut: "Die {n} ältesten Einträge sind nicht mehr im Verlauf und lassen sich hier nicht mehr rückgängig machen. Die Entscheidungen selbst gelten weiter (Aktivität).", fcHistoryBack: "Zurück zum Aufräumen", fcLogMark: "Objekt-Notiz gesetzt", fcLogSkip: "Übersprungen", fcLogLaterAll: "{n} ruhige Befunde auf „Später“", fcLogSeveral: "{n} Vorschläge",
   
@@ -24247,20 +24270,20 @@ Object.assign(TEXT.de, {
   fcKpiLater: "Auf „Später“", fcProgress: "Fortschritt", fcFollowsChip: "{n} Folgen", fcFollowsChip1: "1 Folge", fcToFindings: "Offene Befunde ansehen",
   firstcleanup: "Schritt für Schritt aufräumen", round: "Aufräum-Runde", firstTitle: "Schritt für Schritt aufräumen", firstSubtitle: "Nichts passiert von allein. Du entscheidest bei jedem Schritt.",
   fcOffer: "{n} Befunde sind offen. Geh sie Schritt für Schritt durch, auf Wunsch nur das Wichtige.", fcBegin: "Aufräumen beginnen", fcNotNow: "Nicht jetzt", fcButton: "Schritt für Schritt aufräumen",
-  fcIntro: "Fünf Etappen aus Themen und Wirkung: zuerst, was viele Folgen hat, zuletzt der ruhige Rest. Du gehst die Befunde Karte für Karte durch und kannst jederzeit aufhören, der Stand bleibt.",
+  fcIntro: "Fünf Etappen nach Dringlichkeit: zuerst, was du jetzt ansehen solltest, zuletzt, was warten kann. Was gerade erst ausgefallen ist, beobachtet Housekeeper noch. Du gehst die Befunde Karte für Karte durch und kannst jederzeit aufhören, der Stand bleibt.",
  
   fcStageFilter: "Etappe {n}: {name}", fcStage: "Etappe {n}",
-  fcStage1: "Ausfälle mit vielen Folgen", fcStage1Hint: "Eine Ursache beseitigt viele Folgen auf einmal.",
+  fcStage1: "Jetzt ansehen", fcStage1Hint: "Etwas, das du brauchst, funktioniert nicht. Sicherheit zuerst.",
   fcStage2: "Vorschläge für Objekt-Notizen", fcStage2Hint: "Was oft ausfällt, bekommt besser eine Objekt-Notiz als einen Befund.",
-  fcStage3: "Hohe und mittlere Wirkung", fcStage3Hint: "Ausgefallen, kaputte Verweise und fehlerhafte Automationen mit Wirkung Hoch oder Mittel.",
+  fcStage3: "Bei Gelegenheit", fcStage3Hint: "Kaputt, aber im Alltag merkst du wenig davon.",
   fcStage4: "Überflüssiges", fcStage4Hint: "Die Aufräum-Runde: sicher Entfernbares gesammelt, der Rest einzeln.",
-  fcStage5: "Der ruhige Rest", fcStage5Hint: "Wirkung Niedrig oder Info: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
+  fcStage5: "Kann warten", fcStage5Hint: "Housekeeper findet keine Verwendung: gesammelt auf „Später“; es kommt über „Fällig“ zurück.",
   fcRestLevels: "{low} Niedrig · {info} Info", fcRestObjects: "Objekte", fcRestObjects1: "1 Objekt", fcRestObjectsN: "{n} Objekte",
   fcLaterTitle: "Rest auf „Später“ legen?", fcLaterYes: "Auf „Später“ legen", fcLaterConfirm: "{n} Befunde für {days} Tage auf „Später“ legen? Sie kommen danach als fällig zurück; nichts an Home Assistant ändert sich.", fcLaterReason: "Beim Aufräumen gesammelt zurückgestellt",
 });
 Object.assign(TEXT.en, {
   fcEdit: "Change time or reason", fcEditHead: "Change time or reason: {what}", fcMarkMore: "More settings …", fcMarkQuickNote: "Looked at again in a year. Until then the cleanup does not remove the object either. Can be taken back at any time.",
-  fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelImportant: "worth a look", fcWelImportantHint: "Outages and faults with an impact.", fcWelCalm: "can wait", fcWelCalmHint: "Leftovers and findings with little impact, also in switched-off automations.", fcWelFollow: "{n} follow-ups hang on a cause and are decided with it.", fcWelFollow1: "1 follow-up hangs on a cause and is decided with it.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcShowStages: "Show the stages", fcShortStep: "Step {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortQueued: "{n} in the plan, not run yet.", fcShortQueued1: "1 in the plan, not run yet.", fcAsk: "What should happen?", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
+  fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelImportant: "worth a look", fcWelImportantHint: "Outages and faults that something depends on.", fcWelCalm: "can wait", fcWelCalmHint: "Leftovers and findings Housekeeper finds no use for, also in switched-off automations.", fcWelFollow: "{n} follow-ups hang on a cause and are decided with it.", fcWelFollow1: "1 follow-up hangs on a cause and is decided with it.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcShowStages: "Show the stages", fcShortStep: "Step {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortQueued: "{n} in the plan, not run yet.", fcShortQueued1: "1 in the plan, not run yet.", fcAsk: "What should happen?", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
   fcAllActivity: "All activity", fcBandText: "You are in the middle of the cleanup, at stage {n}.", fcBandBack: "Back to the cleanup", fcUndo: "Undo", fcHistory: "History", fcHistoryHint: "All you decided in the cleanup, the newest first.",
   fcHistoryNone: "Nothing decided yet.", fcHistoryCut: "The {n} oldest entries are no longer in the history and cannot be undone here. The decisions themselves still hold (Activity).", fcHistoryBack: "Back to the cleanup", fcLogMark: "Object note set", fcLogSkip: "Skipped", fcLogLaterAll: "{n} quiet findings on “Later”", fcLogSeveral: "{n} suggestions",
   
@@ -24287,14 +24310,14 @@ Object.assign(TEXT.en, {
   fcKpiLater: "On “Later”", fcProgress: "Progress", fcFollowsChip: "{n} follow-ups", fcFollowsChip1: "1 follow-up", fcToFindings: "View open findings",
   firstcleanup: "Step-by-step cleanup", round: "Cleanup round", firstTitle: "Step-by-step cleanup", firstSubtitle: "Nothing happens by itself. You decide at every step.",
   fcOffer: "{n} findings are open. Go through them step by step, only what matters if you like.", fcBegin: "Begin the cleanup", fcNotNow: "Not now", fcButton: "Step-by-step cleanup",
-  fcIntro: "Five stages cut from topics and impact: first what has many follow-ups, last the quiet rest. You go through the findings card by card and can stop at any time; where you stood is kept.",
+  fcIntro: "Five stages by urgency: first what you should look at now, last what can wait. What has only just gone down, Housekeeper still watches. You go through the findings card by card and can stop at any time; where you stood is kept.",
  
   fcStageFilter: "Stage {n}: {name}", fcStage: "Stage {n}",
-  fcStage1: "Outages with many follow-ups", fcStage1Hint: "One cause clears many follow-ups at once.",
+  fcStage1: "Look now", fcStage1Hint: "Something you need does not work. Safety first.",
   fcStage2: "Suggestions for object notes", fcStage2Hint: "What often goes down is better held by an object note than reported as a finding.",
-  fcStage3: "High and medium impact", fcStage3Hint: "Down, broken references and failing automations with impact High or Medium.",
+  fcStage3: "When you get to it", fcStage3Hint: "Broken, but you notice little of it day to day.",
   fcStage4: "Unneeded", fcStage4Hint: "The cleanup round: what is safe to remove together, the rest one by one.",
-  fcStage5: "The quiet rest", fcStage5Hint: "Impact Low or Info: put off together to “Later”; it comes back through “Due”.",
+  fcStage5: "Can wait", fcStage5Hint: "Housekeeper finds no use for these: put off together to “Later”; they come back through “Due”.",
   fcRestLevels: "{low} Low · {info} Info", fcRestObjects: "Objects", fcRestObjects1: "1 object", fcRestObjectsN: "{n} objects",
   fcLaterTitle: "Put the rest off to “Later”?", fcLaterYes: "Put off", fcLaterConfirm: "Put {n} findings off for {days} days? They come back as due afterwards; nothing in Home Assistant changes.", fcLaterReason: "Put off together in the cleanup",
 });
@@ -24704,13 +24727,13 @@ class FcInfoMixin {
   }
 }
 Object.assign(TEXT.de, {
-  fcInfoTitle: "Warum steht das hier?", fcInfoDuration: "Dauer", fcInfoState: "Zustand", fcInfoLinks: "Daran hängt", fcInfoImpact: "Wirkung",
+  fcInfoTitle: "Warum steht das hier?", fcInfoDuration: "Dauer", fcInfoState: "Zustand", fcInfoLinks: "Daran hängt", fcInfoImpact: "Stufe",
   fcInfoPattern: "Muster", fcInfoOften: "Häufigkeit", fcInfoMean_: "Dauer", fcInfoEpisodes: "{n} Ausfälle in {days} Tagen", fcInfoMean: "Im Schnitt {span} pro Ausfall",
   fcInfoHides: "Die Objekt-Notiz blendet {n} Befunde aus", fcInfoHides1: "Die Objekt-Notiz blendet 1 Befund aus", fcInfoHidesNone: "Die Objekt-Notiz blendet keinen Befund aus",
   fcInfoNone: "Keine Angabe", fcInfoNothing: "Nichts hängt daran", fcInfoUsedBy: "Von {n} Objekten verwendet", fcInfoUsedBy1: "Von 1 Objekt verwendet",
 });
 Object.assign(TEXT.en, {
-  fcInfoTitle: "Why is this here?", fcInfoDuration: "Duration", fcInfoState: "State", fcInfoLinks: "Depends on it", fcInfoImpact: "Impact",
+  fcInfoTitle: "Why is this here?", fcInfoDuration: "Duration", fcInfoState: "State", fcInfoLinks: "Depends on it", fcInfoImpact: "Level",
   fcInfoPattern: "Pattern", fcInfoOften: "Frequency", fcInfoMean_: "Duration", fcInfoEpisodes: "{n} outages in {days} days", fcInfoMean: "{span} per outage on average",
   fcInfoHides: "The object note hides {n} findings", fcInfoHides1: "The object note hides 1 finding", fcInfoHidesNone: "The object note hides no finding",
   fcInfoNone: "No information", fcInfoNothing: "Nothing depends on it", fcInfoUsedBy: "Used by {n} objects", fcInfoUsedBy1: "Used by 1 object",
@@ -25275,9 +25298,9 @@ Object.assign(TEXT.de, {
   fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
-  fcRecFixLong: "Seit {span} aus, die Wirkung ist schon Mittel oder höher.",
+  fcRecFixLong: "Seit {span} aus, länger als Housekeeper abwartet.",
   fcRecFixFollows: "{n} Folgen hängen daran; eine Ursache löst sie alle.",
-  fcRecLaterShort: "Erst seit {span} aus. Früher kommt der Befund nur zurück, wenn mehr daran hängt oder die Wirkung steigt, nicht allein weil der Ausfall andauert.",
+  fcRecLaterShort: "Erst seit {span} aus. Früher kommt der Befund nur zurück, wenn mehr daran hängt, nicht allein weil der Ausfall andauert.",
   fcRecLaterOften: "Es fällt immer wieder aus; ein einzelner Ausfall sagt wenig. Für ein wiederkehrendes Muster passt eine Objekt-Notiz (Etappe 2).",
   fcRecPickSafe: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
   fcRecLaterLook: "Hier spricht etwas dagegen ({reason}). Erst ansehen, später entscheiden.",
@@ -25310,9 +25333,9 @@ Object.assign(TEXT.en, {
   fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
-  fcRecFixLong: "Down for {span}, the impact is already medium or higher.",
+  fcRecFixLong: "Down for {span}, longer than Housekeeper waits.",
   fcRecFixFollows: "{n} findings hang on it; one cause solves them all.",
-  fcRecLaterShort: "Down for only {span}. The finding comes back early only if more hangs on it or the impact rises, not just because the outage goes on.",
+  fcRecLaterShort: "Down for only {span}. The finding comes back early only if more hangs on it, not just because the outage goes on.",
   fcRecLaterOften: "It keeps failing; a single outage says little. For a recurring pattern an object note fits (stage 2).",
   fcRecPickSafe: "Nothing refers to it. It only runs at the end as one plan with preview and backup.",
   fcRecLaterLook: "Something speaks against it ({reason}). Look at it first, decide later.",
@@ -25366,18 +25389,18 @@ Object.assign(TEXT.de, {
   fcRecNoteFollowsNv: "{n} Folgen hängen daran. Ist das so gewollt, stellt eine Objekt-Notiz es samt Folgen still; sonst ersetze oder entferne es.",
   fcRecNoteLongNv: "Seit {span} ohne Wert. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
   fcRecNoteNoSinceNv: "Seit wann der Wert fehlt, ist nicht bekannt. Gehört das so, passt eine Objekt-Notiz; sonst ersetze oder entferne es.",
-  fcRecFixLongNv: "Seit {span} ohne Wert, die Wirkung ist schon Mittel oder höher.",
+  fcRecFixLongNv: "Seit {span} ohne Wert, länger als Housekeeper abwartet.",
   fcRecNoFixLongLookNv: "Seit {span} ohne Wert, und Housekeeper kann das nicht reparieren. Sollte dort ein Wert stehen, sieh selbst nach.",
-  fcRecLaterShortNv: "Erst seit {span} ohne Wert. Früher kommt der Befund nur zurück, wenn mehr daran hängt oder die Wirkung steigt, nicht allein weil es andauert.",
+  fcRecLaterShortNv: "Erst seit {span} ohne Wert. Früher kommt der Befund nur zurück, wenn mehr daran hängt, nicht allein weil es andauert.",
 });
 Object.assign(TEXT.en, {
   fcRecUnknown: "The device delivers other values. Some things have a value only at times.", fcUnknownHint: "A rule hides only “unknown”; “not available” is still reported.",
   fcRecNoteFollowsNv: "{n} findings hang on it. If that is meant to be, an object note silences it with everything that follows; otherwise replace or remove it.",
   fcRecNoteLongNv: "No value for {span}. If that is how it should be, an object note fits; otherwise replace or remove it.",
   fcRecNoteNoSinceNv: "It is not known since when the value is missing. If that is how it should be, an object note fits; otherwise replace or remove it.",
-  fcRecFixLongNv: "No value for {span}, the impact is already medium or higher.",
+  fcRecFixLongNv: "No value for {span}, longer than Housekeeper waits.",
   fcRecNoFixLongLookNv: "No value for {span}, and Housekeeper cannot repair this. If there should be a value, check it yourself.",
-  fcRecLaterShortNv: "No value for only {span}. The finding comes back early only if more hangs on it or the impact rises, not just because it goes on.",
+  fcRecLaterShortNv: "No value for only {span}. The finding comes back early only if more hangs on it, not just because it goes on.",
 });
 
 const FC_CHAIN = 3;  // follow-ups from which an outage is a large chain, as stage 1 counts it
@@ -26561,7 +26584,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const violations = (this.policies?.rules || []).filter(r => r.enabled).reduce((n, r) => n + (r.count || 0), 0);
     const impaired = (this.monitorFunctions?.() || []).filter(f => f.enabled !== false && (f.state === "problem" || f.incident_open)).length;
     const paused = this.autoPause?.paused?.length || 0;
-    const counts = this.data ? { findingsNav: this.findingTotal(), batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.counterScan?.items?.length || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
+    const counts = this.data ? { findingsNav: this.nowCount(), batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.counterScan?.items?.length || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
     const status = this.data ? this.navStatus(counts, violations, missedGoals) : {};
     return { counts, status };
   }

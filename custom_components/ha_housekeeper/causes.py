@@ -30,6 +30,7 @@ from .const import NO_VALUE_DOMAINS
 from .finding_topics import DOWN, topic_of
 from .impact import RANK, USAGE
 from .outage_levels import Levels, outage_level
+from .urgency import top_urgency
 
 OUTAGE_STATES = frozenset({"unavailable", "unknown"})  # an entity without a value
 KEY_LIMIT = 500
@@ -167,6 +168,11 @@ def _cause(
         "follower_keys": [f["key"] for f in followers[:KEY_LIMIT]],
         "consumers": _consumers(entity_ids, users),
         "impact": _top([f.get("impact", "none") for f in [*followers, *(own or [])]]),
+        "urgency": top_urgency([*followers, *(own or [])]),
+        # A chain is watched while its own outage is; one without a finding of its own while all of it is.
+        "watching": bool(own[0].get("watching"))
+        if own
+        else bool(followers) and all(f.get("watching") for f in followers),
         "parent_id": None,
         "child_ids": [],
         "total_followers": len(followers),
@@ -308,6 +314,7 @@ def apply_causes(
         if len(owner["follower_keys"]) < KEY_LIMIT:
             owner["follower_keys"].append(finding["key"])
         owner["impact"] = _top([owner["impact"], finding.get("impact", "none")])
+        owner["urgency"] = top_urgency([owner, finding])
 
     # The totals and the impact run up the chains: an app is as bad as the worst below it.
     def settle(cause: dict[str, Any]) -> None:
@@ -316,6 +323,7 @@ def apply_causes(
             settle(child)
             cause["total_followers"] += child["total_followers"] + bool(child.get("finding_key"))
             cause["impact"] = _top([cause["impact"], child["impact"]])
+            cause["urgency"] = top_urgency([cause, child])
 
     for cause in causes.values():
         if cause["parent_id"] is None:

@@ -100,7 +100,7 @@ def test_the_old_option_keeps_its_meaning_until_the_new_ones_are_saved() -> None
 
     assert thresholds_from_options({}) == {
         "outage_info_minutes": 15,
-        "outage_low_hours": 1,
+        "outage_low_hours": 4,
         "outage_medium_hours": 24,
         "outage_high_hours": 168,
     }

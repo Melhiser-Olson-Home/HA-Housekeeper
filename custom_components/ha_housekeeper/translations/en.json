@@ -18,10 +18,10 @@
         "description": "An outage becomes a finding after the first threshold and rises with its duration: info, low, medium, high. The thresholds must rise. Automations that are switched off or never run for the given number of days are reported as unused. Regular scans keep the history and the repair hints current; outages are followed by extra scans.",
         "data": {
           "show_in_sidebar": "Show sidebar entry",
-          "outage_info_minutes": "Report an outage as info after (minutes)",
-          "outage_low_hours": "Report an outage as low after (hours)",
-          "outage_medium_hours": "Report an outage as medium after (hours)",
-          "outage_high_hours": "Report an outage as high after (hours)",
+          "outage_info_minutes": "Report an outage after (minutes)",
+          "outage_low_hours": "Wait when in active use (hours)",
+          "outage_medium_hours": "Wait otherwise (hours)",
+          "outage_high_hours": "Off for good after (hours)",
           "unused_automation_days": "Report unused automations after (days, 0 = off)",
           "low_battery_percent": "Report batteries as low at or below (percent)",
           "scan_interval_hours": "Scan automatically every (hours, 0 = off)",
@@ -34,10 +34,10 @@
         },
         "data_description": {
           "show_in_sidebar": "Shows Housekeeper in the sidebar. Off: the panel stays reachable from the integration page and at /ha-housekeeper.",
-          "outage_info_minutes": "An entity or integration that is down this long becomes an info finding.",
-          "outage_low_hours": "From this duration the outage is a low finding.",
-          "outage_medium_hours": "From this duration the outage is a medium finding and counts in the sensors.",
-          "outage_high_hours": "From this duration the outage is a high finding; an outage that affects automations is high earlier.",
+          "outage_info_minutes": "After this long without a state an outage becomes a finding.",
+          "outage_low_hours": "For this long Housekeeper watches an outage that an automation or script that is on uses, before it goes under “Look now”.",
+          "outage_medium_hours": "For this long Housekeeper watches every other outage before rating it.",
+          "outage_high_hours": "From this duration an outage counts as lasting; Housekeeper then suggests noting it as intended. It does not become more urgent.",
           "unused_automation_days": "An automation that is switched off or has not run for this many days is reported as unused.",
           "low_battery_percent": "A battery at or below this level is reported as low.",
           "scan_interval_hours": "Housekeeper scans by itself at this interval; outages and updates add extra scans.",
@@ -103,6 +103,9 @@
     "sensor": {
       "findings": {
         "name": "Findings"
+      },
+      "look_now": {
+        "name": "Look now"
       },
       "orphaned_entities": {
         "name": "Orphaned entities"

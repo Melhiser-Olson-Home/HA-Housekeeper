@@ -864,7 +864,7 @@ test("findings render as a sortable table and compact rows change its layout", (
   assert.match(html, /data-lsort="findings\|id\|asc"/);
   assert.match(html, /data-dense="findings" aria-pressed="false"/);
   assert.match(html, /<span class="listbar-actions">/);
-  assert.match(html, /<td data-label="Impact">/);
+  assert.match(html, /<td data-label="Level">/);
   assert.equal((html.match(/class="finding-data/g) || []).length, 2);
   el.render = () => {};
   el.toggleDenseList("findings");
@@ -3690,18 +3690,19 @@ test("the button for findings after an update counts every finding and names the
   assert.ok(html.includes("3 findings began together with an update") && html.includes("1 of them follow-ups") && html.includes("3 objects with 3 findings"));
 });
 
-test("the detail page rates a finding: level with reasons, certainty, and what the next level takes", () => {
+test("the detail page rates a finding: level with what hangs on it, certainty, and how long Housekeeper still waits", () => {
   const { el } = panel("en");
   const ago = h => new Date(Date.now() - h * 3600000).toISOString();
-  const out = { key: "o", rule_id: "entity.state_unavailable", object_id: "light.a", classification: "unavailable", confidence: 0.75, ignored: false, impact: "low", impact_facts: [], first_detected_at: ago(6) };
-  const dup = { key: "d", rule_id: "entity.possible_duplicate", object_id: "sensor.x_2", classification: "possible_duplicate", confidence: 0.7, ignored: false, impact: "info", impact_facts: [], first_detected_at: ago(100) };
+  const out = { key: "o", rule_id: "entity.state_unavailable", object_id: "light.a", classification: "unavailable", confidence: 0.75, ignored: false, impact: "low", impact_facts: [], urgency: "whenever", reach: "none", watching: true, watch_until: ago(-18), first_detected_at: ago(6) };
+  const dup = { key: "d", rule_id: "entity.possible_duplicate", object_id: "sensor.x_2", classification: "possible_duplicate", confidence: 0.7, ignored: false, impact: "info", impact_facts: [], urgency: "whenever", reach: "none", guess: true, first_detected_at: ago(100) };
   el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [out, dup] };
   const a = el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out));
-  assert.ok(a.includes("for 6 h") && a.includes("75 %") && a.includes("rbar") && a.includes("Medium in 18 h or as soon as an active automation"));
+  assert.ok(a.includes("for 6 h") && a.includes("75 %") && a.includes("Being watched") && a.includes("Housekeeper waits until") && !a.includes("rbar"));
   const b = el.ratingBlock({ object_type: "entity", object_id: "sensor.x_2" }, el.findingKey(dup));
-  assert.ok(b.includes("Low as soon as a dashboard") && !b.includes("rbar") && b.includes("70 %"));
-  el.data.findings[0].impact = "high";
-  assert.ok(el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out)).includes("highest level"));
+  assert.ok(b.includes("Can wait") && b.includes("Housekeeper finds no use for it.") && b.includes("a guess") && b.includes("70 %"));
+  Object.assign(el.data.findings[0], { urgency: "now", reach: "active", watching: false });
+  const c = el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out));
+  assert.ok(c.includes("Look now") && c.includes("An automation or script that is on uses it.") && !c.includes("waits until"));
   assert.equal(el.ratingBlock({ object_type: "entity", object_id: "light.zz" }, "entity:light.zz"), "");
 });
 
@@ -5222,14 +5223,15 @@ test("the mark is a row of the Actions tab and a line of what is known, no longe
 
 test("the status is a state in points: each object once by its worst level, weighed 2, 1 and a half; the colour comes from what is open; the ring explains it", () => {
   const { el, shadow } = panel("en");
-  const f = (id, impact, extra = {}) => ({ rule_id: "entity.state_missing", object_id: id, classification: "orphaned", confidence: 0.9, evidence: [], impact, key: id, ...extra });
+  const U = { high: "now", medium: "soon", low: "whenever", info: "whenever" };
+  const f = (id, impact, extra = {}) => ({ rule_id: "entity.state_missing", object_id: id, classification: "orphaned", confidence: 0.9, evidence: [], impact, urgency: U[impact], watching: impact === "info", key: id, ...extra });
   const objects = Array.from({ length: 20 }, (_, i) => ({ object_type: "entity", object_id: `x.${i}`, name: `x.${i}`, status: "active" }));
-  const cause = (id, parent, impact) => ({ id, parent_id: parent, impact, object_type: "entity", object_id: "x.1" });
+  const cause = (id, parent, impact) => ({ id, parent_id: parent, impact, urgency: U[impact], object_type: "entity", object_id: "x.1" });
   el.data = { ...DATA, objects, causes: [cause("a", null, "high"), cause("b", "a", "high")], findings: [f("x.1", "high", { cause_id: "a" }), f("x.2", "medium"), f("x.2", "low", { rule_id: "entity.unused" }), f("x.3", "low"), f("x.4", "low", { ignored: true }), f("x.5", "info")] };
   const items = [{ tone: "warn", key: "quarantine", area: "care", count: 2 }];
   el.todoItems = () => items;
   let h = el.health();
-  assert.equal(h.load, 3.5, "the chain counts once at its cause, an object with two findings once, the hidden finding and info not at all");
+  assert.equal(h.load, 3.5, "the chain counts once at its cause, an object with two findings once, the hidden and the watched finding not at all");
   assert.equal(h.percent, 82.5);
   assert.equal(h.affected, 3, "the objects with a finding are the rows of the calculation, without info");
   assert.equal(h.tone, "warn", "an object with high impact is yellow while no urgent topic is open");
@@ -7332,10 +7334,10 @@ test("new since the last visit: new findings and findings that got worse, a foll
     findings: [down, follower, old, worse, same, quiet] };
   assert.equal(el.visitSets().all.size, 0, "without an earlier visit nothing is new");
   assert.equal(el.defaultFindingStatus(), "");
-  el.visit = { at: "2026-10-10T00:00:00+00:00", state: { [worse.key]: ["low", 0], [same.key]: ["low", 0] } };
+  el.visit = { at: "2026-10-10T00:00:00+00:00", state: { [worse.key]: ["whenever", 0], [same.key]: ["whenever", 0] } };
   el._visitKeys = null;
   const sets = el.visitSets();
-  assert.equal([...sets.fresh].sort().join(), `${down.key},${follower.key}`, "new from impact low up; a follow-up of a cause that is not shown does not count");
+  assert.equal([...sets.fresh].sort().join(), `${down.key},${follower.key}`, "new from \"when you get to it\" up; a follow-up of a cause that is not shown does not count");
   assert.equal([...sets.worse].join(), worse.key);
   assert.equal(el.defaultFindingStatus(), "new", "with news the page opens at the new ones");
   el.findingStatus = "new";
@@ -7488,7 +7490,7 @@ test("a number in the menu says what it counts", () => {
   const { el } = panel("en");
   assert.equal(el.navCountHint("batteries", 3), "3 low batteries");
   assert.equal(el.navCountHint("secrets", 2), "2 items to look at");
-  assert.ok(el.topbar().includes(`title="${el.navCountHint("findingsNav", el.findingTotal())}"`));
+  assert.ok(el.topbar().includes(`title="${el.navCountHint("findingsNav", el.nowCount())}"`));
 });
 
 test("a missing target in the overview opens the findings filtered to it and what it explains", () => {
@@ -7658,7 +7660,7 @@ test("the overview counts an outage chain once, at its top: a device below an in
   assert.equal(row.hintText, "1 integration, 1 device");
   el.data = { ...el.data, causes: [cause("int", "integration_down", { impact: "medium" }), cause("solo", "device_down")] };
   const items = el.todoItems(), groups = el.todoGroups(items);
-  assert.ok(groups.red.some(i => i.key === "outages" && i.count === 1) && groups.open.some(i => i.key === "outages_open" && i.count === 1), "only high is urgent, medium is open");
+  assert.ok(groups.red.some(i => i.key === "outages" && i.count === 1) && groups.open.some(i => i.key === "outages_open" && i.count === 1), "only \"look now\" is urgent, \"when you get to it\" is open");
 });
 
 test("maintenance on the to-do card is a group of its own with a head that folds it", () => {
@@ -7673,7 +7675,7 @@ test("a top finding of the overview says what it is and since when, without the 
   const f = { key: "k", rule_id: "automation.missing_entity", object_id: "automation.a1", classification: "broken_reference", confidence: 0.95, impact: "high", ignored: false, affected_object: "sensor.gone", first_detected_at: new Date(Date.now() - 3 * 864e5).toISOString(), evidence: [{ location: "actions[2]" }] };
   el.data = { ...DATA, findings: [f] };
   const row = el.overviewFinding(f);
-  assert.ok(row.includes("Refers to entity sensor.gone") && row.includes("found ") && !row.includes("actions[2]") && row.includes("High"));
+  assert.ok(row.includes("Refers to entity sensor.gone") && row.includes("found ") && !row.includes("actions[2]") && row.includes("Look now"));
 });
 
 test("a hint row with nothing to show is a quiet line without a jump", () => {
@@ -8008,7 +8010,7 @@ test("the first cleanup is offered, opens each stage as a list filter and puts t
   assert.ok(el.fcWizOn());
   let html = el.wizardView();
   assert.equal(el.fcWiz.step, 1, "a begun cleanup goes on at its stage");
-  assert.ok(html.includes("Stage 1 of 5") && html.includes("Outages with many follow-ups") && html.includes("1 card left"));
+  assert.ok(html.includes("Stage 1 of 5") && html.includes("Look now") && html.includes("1 card left"));
   assert.ok(html.includes('data-fc-opt="keep"') && html.includes('data-fc-opt="snooze"') && html.includes('data-fc-opt="ignore"') && !html.includes(" sel "), "a stage shows one card with the answers, none of them chosen");
   el.fcWizSet(3);
   el.fcLook(true);
@@ -8499,7 +8501,7 @@ test("stage 5 and stage 2 use the same frame: facts in fixed rows, the days of t
   const f = (key, impact) => ({ key, rule_id: "entity.unused", object_id: `sensor.${key}`, classification: "unused", impact, ignored: false });
   el.data = { ...DATA, findings: [f("a", "low"), f("b", "info")] };
   const html = el.fcLaterCard(2);
-  assert.ok(html.includes("2 findings can wait") && html.includes("1 Low · 1 Info") && html.includes("on 2 objects") && html.includes('data-fc-restdays="30"') && !html.includes('type="number"'));
+  assert.ok(html.includes("2 findings can wait") && html.includes("Can wait") && html.includes("on 2 objects") && html.includes('data-fc-restdays="30"') && !html.includes('type="number"'));
   assert.ok(html.includes('data-fc-restdays="365"') && !html.includes('data-fc-restdays="90"') && html.includes("data-fc-later"));
   const item = { key: "entity:sensor.x", hides: 3, often: { days: 30, info: { episodes: 12, mean_seconds: 7200, pattern_hour: 3 } } };
   const block = el.fcOftenInfo(item, { link: "entity:sensor.x", pattern: "Usually fails between 03:00 and 05:00" });
@@ -8678,7 +8680,7 @@ test("a card of silent entities says what is the matter and since when, and reco
   el.fcWiz = { step: 3, on: true };
   let html = el.fcCards(3);
   assert.ok(html.includes("2 entities are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && html.indexOf("Rest time") < html.indexOf("Start"), "the problem first, the longest outage on top");
-  assert.ok(html.includes("High impact") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
+  assert.ok(html.includes("Look now") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
   assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "later");
   assert.ok(html.includes("For these 2 this is normal") && html.includes('data-fc-normal="0"') && !html.includes('data-fc-opt="keep"') && html.includes("The findings go away"), "its own answer takes the place of Intended");
   const sent = [], all = el.data.findings;
@@ -9316,7 +9318,7 @@ test("a failed read of the details is asked for again, and removing decisions as
 test("the findings list keeps its filters behind one button that counts them, and opens them on a click", () => {
   const { el } = panel("en");
   el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1", ignored: false }] };
-  el.lv = {}; el._colOpen = ""; el.findingsView(); el.lv.findings.f.impact = "low";
+  el.lv = {}; el._colOpen = ""; el.findingsView(); el.lv.findings.f.impact = "whenever";
   let html = el.findingsView();
   assert.ok(html.includes('data-col-open="findings:filter"') && html.includes('class="filterbadge">1') && !html.includes('data-lf="findings|type"'));
   el._colOpen = "findings:filter";
@@ -9665,17 +9667,18 @@ test("after an answer on a card the focus goes to the heading of the next one, n
   assert.ok(el.fcFocusCard(saved) && focused === 1);
 });
 
-test("a quiet outage stands in the view of its own, not under Open or in the menu; a due or loud one stays open", () => {
+test("a watched outage stands in the view of its own, not under Open or in the menu; a due or loud one stays open", () => {
   const { el } = panel("en");
-  const f = (key, extra) => ({ key, rule_id: "entity.state_unknown", object_id: key, classification: "unknown", confidence: 0.75, ignored: false, impact: "low", ...extra });
-  el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("quiet", { value_at_times: true }), f("due", { resurfaced: true }), f("loud", { impact: "medium" })] };
+  const f = (key, extra) => ({ key, rule_id: "entity.state_unknown", object_id: key, classification: "unknown", confidence: 0.75, ignored: false, impact: "low", urgency: "whenever", ...extra });
+  const until = new Date(Date.now() + 3 * 3600000).toISOString();
+  el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("quiet", { watching: true, watch_until: until }), f("due", { resurfaced: true, watching: true }), f("loud", { urgency: "soon" })] };
   el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
   assert.equal(el.findingTotal(), 2);
   assert.equal(el.visibleFindings().map(x => x.key).sort().join(), "due,loud");
-  assert.ok(el.statusChips().includes("Not urgent (1)"));
+  assert.ok(el.statusChips().includes("Being watched (1)"));
   el.findingStatus = "quiet";
   assert.equal(el.visibleFindings().map(x => x.key).join(), "quiet");
-  assert.ok(el.findingsView().includes("the device delivers other values"));
+  assert.ok(el.findingsView().includes("Housekeeper waits until"));
   el.data = { ...el.data, quarantine: [], objects: [{ object_type: "entity", object_id: "sensor.gone", name: "Gone", platform: "hue", reason: "not_provided" }],
     findings: [f("gone", { rule_id: "entity.not_provided", object_id: "sensor.gone", classification: "orphaned" })] };
   el.findingStatus = "";

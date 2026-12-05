@@ -1,0 +1,93 @@
+"""The urgency comes from what hangs on a finding; the length of an outage only decides how long Housekeeper waits."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+pytest.importorskip("homeassistant")
+
+from custom_components.ha_housekeeper.impact import apply_impact  # noqa: E402
+from custom_components.ha_housekeeper.urgency import apply_urgency  # noqa: E402
+
+NOW = datetime(2026, 12, 5, 12, tzinfo=UTC)
+LEVELS = (15, 4, 24, 168)
+
+
+def _ago(hours: float) -> str:
+    return (NOW - timedelta(hours=hours)).isoformat()
+
+
+def _down(object_id: str, hours: float, rule: str = "entity.state_unavailable", **extra) -> dict:
+    return {
+        "rule_id": rule,
+        "object_id": object_id,
+        "classification": "unavailable",
+        "first_detected_at": _ago(hours),
+        "outage_level": "high",
+        **extra,
+    }
+
+
+def _run(objects: list[dict], edges: list[dict], findings: list[dict]) -> list[dict]:
+    apply_impact(objects, edges, findings)
+    apply_urgency(objects, findings, NOW, LEVELS)
+    return findings
+
+
+def _entity(object_id: str, **extra) -> dict:
+    return {"object_type": "entity", "object_id": object_id, "status": "unavailable", **extra}
+
+
+def _uses(source: str, target: str) -> dict:
+    return {"source": source, "target": f"entity:{target}", "relation": "TRIGGERS_ON"}
+
+
+AUTO = {"object_type": "automation", "object_id": "automation.x", "status": "active"}
+
+
+def test_age_alone_makes_nothing_urgent_and_use_does() -> None:
+    unused, used, shown = _run(
+        [_entity("sensor.a"), _entity("switch.b"), _entity("light.c"), AUTO],
+        [_uses("automation:automation.x", "switch.b"), _uses("dashboard:d", "light.c")],
+        [_down("sensor.a", 400), _down("switch.b", 2), _down("light.c", 30)],
+    )
+    assert (unused["urgency"], unused["watching"], unused["long_off"]) == ("whenever", False, True)
+    assert (used["urgency"], used["watching"]) == ("now", True), "active use waits 4 hours"
+    assert used["watch_until"] == _ago(-2)
+    assert (shown["urgency"], shown["watching"]) == ("soon", False)
+
+
+def test_safety_is_never_watched_and_a_guess_never_calls_now() -> None:
+    lock, stale = _run(
+        [_entity("lock.door"), _entity("sensor.soil"), AUTO],
+        [_uses("automation:automation.x", "sensor.soil")],
+        [_down("lock.door", 0.3), _down("sensor.soil", 80, rule="entity.stale")],
+    )
+    assert (lock["urgency"], lock["watching"]) == ("now", False)
+    assert stale["urgency"] == "soon"
+
+
+def test_an_outage_above_reaches_as_far_as_what_hangs_on_it() -> None:
+    objects = [_entity("switch.a", device_id="d1", config_entry_id="e1"), AUTO]
+    findings = _run(
+        objects,
+        [_uses("automation:automation.x", "switch.a")],
+        [
+            _down("switch.a", 30),
+            _down("d1", 30, rule="device.down"),
+            _down("e1", 30, rule="config_entry.not_loaded"),
+            {"rule_id": "app.stopped_in_use", "object_id": "mqtt", "affected_object": "e1"},
+        ],
+    )
+    assert [f["urgency"] for f in findings] == ["now", "now", "now", "now"]
+
+
+def test_an_integration_is_at_least_soon_and_a_device_is_not() -> None:
+    entry, device = _run(
+        [],
+        [],
+        [_down("e1", 30, rule="config_entry.not_loaded"), _down("d1", 30, rule="device.down")],
+    )
+    assert (entry["urgency"], device["urgency"]) == ("soon", "whenever")

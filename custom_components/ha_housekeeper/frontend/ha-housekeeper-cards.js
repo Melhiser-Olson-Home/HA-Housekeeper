@@ -1004,7 +1004,8 @@ class HKHealthCard extends HKCard {
 
   tile(name, topics) {
     const info = topics[name] || {}, n = info.objects || 0;
-    const tone = n && info.level === "high" ? "bad" : n && info.level === "medium" ? "warn" : n ? "" : "zero";
+    // "now" and "soon" since the urgency; "high" and "medium" from a sensor written before it.
+    const tone = n && ["now", "high"].includes(info.level) ? "bad" : n && ["soon", "medium"].includes(info.level) ? "warn" : n ? "" : "zero";
     const go = this._config.tap !== "none" && this._hass?.user?.is_admin && n;
     const link = go ? ` data-hk-panel="view=findingsNav&amp;filter=topic:${name}"` : "";
     return `<div class="hk-tile ${tone}${go ? " go" : ""}"${link}><div class="n">${this.esc(n)}</div><div class="l">${this.esc(this.t(`cardTopic_${name}`))}</div></div>`;
