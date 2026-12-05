@@ -449,9 +449,31 @@ class CausesMixin {
     if (this._adviceFor !== id || this._adviceData !== this.data || this._advicePause !== this.autoPause) { this._adviceFor = id; this._adviceData = this.data; this._advicePause = this.autoPause; this._advice = new Map(); }
     if (this._advice.has(f.key)) return this._advice.get(f.key);
     let text = "";
-    try { const rec = this.fcRecCard(f, this.findingKey(f)); text = rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { text = ""; }
+    try {
+      const rec = this.fcRecCard(f, this.findingKey(f)), way = rec?.act === "fix" && !rec.way ? this.rowWay(f) : null;
+      const what = way === null ? (rec?.head || "").replace(/[.。]$/, "") : way && this.t(`fixWay_${way}`);
+      text = what ? this.t("rowAdvice", { what }) : "";
+    } catch (_) { text = ""; }
     this._advice.set(f.key, text);
     return text;
+  }
+
+  // "Fix" names no way, so the row names the one the page Fix recommends (fix_ways.py); "" where there is none to name.
+  rowWay(f) {
+    const [domain, kind] = f.rule_id.split(".missing_");
+    if (f.classification === "broken_reference") {
+      if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
+      return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";
+    }
+    if (f.topic === "failing_automations") return f.cause_id ? "fix_cause" : "open_editor";
+    if (f.rule_id === "config_entry.reauth") return "reauth";
+    if (f.rule_id === "app.stopped_in_use") return "start_app";
+    if (f.rule_id === "config_entry.not_loaded") {
+      const state = f.evidence?.[0]?.kind;
+      return ["setup_retry", "setup_in_progress", "paused"].includes(state) ? "wait" : ["migration_error", "failed_unload"].includes(state) ? "restart_or_update" : "reload";
+    }
+    const obj = this.findObject(this.findingKey(f));
+    return obj && this.fixItems(obj, this.findingKey(f)).items.some(it => it.attr.startsWith("data-act-reload")) ? "reload" : "";
   }
 
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.

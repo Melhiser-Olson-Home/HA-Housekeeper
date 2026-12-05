@@ -1,6 +1,12 @@
 Object.assign(TEXT.de, { statusFollows1: "diesen Befund und {n} Folgebefund", statusFollows: "diesen Befund und {n} Folgebefunde" });
 Object.assign(TEXT.en, { statusFollows1: "this finding and {n} follow-up", statusFollows: "this finding and {n} follow-ups" });
 
+Object.assign(TEXT.de, {
+  rowUses: "Verwendet {target}. Das gibt es nicht mehr.", rowUsesAction: "Die {step}. Aktion verwendet {target}. Das gibt es nicht mehr.", rowUsesTrigger: "Der {step}. Auslöser verwendet {target}. Das gibt es nicht mehr.", rowUsesCondition: "Die {step}. Bedingung verwendet {target}. Das gibt es nicht mehr.", rowCalls: "Ruft {target} auf. Diese Aktion gibt es nicht.", rowCallsAction: "Die {step}. Aktion ruft {target} auf. Die gibt es nicht.",
+});
+Object.assign(TEXT.en, {
+  rowUses: "Uses {target}, which no longer exists.", rowUsesAction: "Action {step} uses {target}, which no longer exists.", rowUsesTrigger: "Trigger {step} uses {target}, which no longer exists.", rowUsesCondition: "Condition {step} uses {target}, which no longer exists.", rowCalls: "Calls {target}, an action that does not exist.", rowCallsAction: "Action {step} calls {target}, an action that does not exist.",
+});
 // FindingsMixin: methods of the panel element, mixed into the class in 99-register.js.
 class FindingsMixin {
   sortedFindings(includeIgnored = false) {
@@ -89,6 +95,8 @@ class FindingsMixin {
         ? this.esc(this.runLine(finding))
         : finding.rule_id === "entity.stale"
         ? this.esc(this.staleLine(finding))
+        : !this.findTech() && finding.classification === "broken_reference" && finding.affected_object && /^(automation|script)\.missing_/.test(finding.rule_id)
+        ? [this.brokenLine(finding), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
         : finding.affected_object
           ? [this.idLink(finding.affected_object), this.esc(this.placeText(finding, inGroup)), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
           : this.esc(object?.reason ? this.t(object.reason) : this.findingTitle(finding));
@@ -129,9 +137,34 @@ class FindingsMixin {
   // rule and IDs as well). Remembered per user; the general "technical details" setting still hides them everywhere.
   findTech() { return this.showTech() && [true, "true"].includes(this.prefs?.findings_tech); }
 
-  techSwitch() {
-    const on = this.findTech(), b = (v, label) => `<button type="button" class="chip ${on === v ? "active" : ""}" data-pref="findings_tech|${v}" aria-pressed="${on === v}">${this.t(label)}</button>`;
-    return this.showTech() ? `<span class="seg findtech" role="group" aria-label="${this.esc(this.t("techSwitch"))}">${b(false, "techSimple")}${b(true, "techFull")}</span>` : "";
+  // "View": how the list is shown (grouped or one by one, its depth, the rows) and its export, behind one button.
+  listMenu(grouped, hasHeads) {
+    const item = (attr, label, on, cls = "") => `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+    const view = [item('data-toggle-followers="grouped"', this.t("viewGrouped"), grouped), item('data-toggle-followers="flat"', this.t("viewFlat"), !grouped)];
+    const depth = this.showTech() ? [item('data-pref="findings_tech|false"', this.t("techSimple"), !this.findTech()), item('data-pref="findings_tech|true"', this.t("techFull"), this.findTech())] : [];
+    const anyOpen = (this._nodeFoldIds || []).some(id => this.foldOpen(id, false)), dense = this.isDenseList("findings");
+    const rows = [grouped && hasHeads ? item(`data-fold-all="${anyOpen ? "close" : "open"}"`, this.t(anyOpen ? "foldNone" : "foldAll")) : "", item('data-dense="findings"', this.t("denseOn"), dense)];
+    const files = [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="findings|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : ""));
+    return `<details class="rowmenu listmenu"><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${[view, depth, rows, files].map(g => g.join("")).filter(Boolean).join('<hr class="menusep">')}</div></details>`;
+  }
+
+  // The four themes as one narrow row below the levels, each with its open findings; a second click lifts the filter.
+  themeRow(open) {
+    const chips = TOPIC_ORDER.map(name => {
+      const figures = this.topicFigures(name, open), n = figures.mine.length, on = this.findingFilter === `topic:${name}`;
+      const hint = [this.t(`topicHint_${name}`), n ? this.topicSub(figures, name) : ""].filter(Boolean).join(" · ");
+      return `<button type="button" class="chip${on ? " active" : ""}" data-finding-filter="topic:${name}" aria-pressed="${on}" title="${this.esc(hint)}"${n || on ? "" : " disabled"}>${this.t(`topic_${name}`)} <em>${this.formatNumber(n)}</em></button>`;
+    }).join("");
+    return `<div class="chips themerow" role="group" aria-label="${this.esc(this.t("sortTopic"))}"><span class="themelabel">${this.t("sortTopic")}:</span>${chips}</div>`;
+  }
+
+  // A broken reference of an automation or script as a sentence: which step uses what is gone. The path itself is a technical detail.
+  brokenLine(f) {
+    const at = /^(actions?|sequence|triggers?|conditions?)(?:\/|\[)(\d+)/.exec(f.evidence?.[0]?.location || "");
+    const part = !at ? "" : at[1].startsWith("trigger") ? "Trigger" : at[1].startsWith("condition") ? "Condition" : "Action";
+    const call = f.rule_id.endsWith(".missing_service");
+    const key = call ? (part === "Action" ? "rowCallsAction" : "rowCalls") : `rowUses${part}`;
+    return this.esc(this.t(key, { step: at ? Number(at[2]) + 1 : "", target: "\u0001" })).replace("\u0001", () => this.idLink(f.affected_object));
   }
 
   // The second line of a simple row: what hangs on it, and what Housekeeper advises.
@@ -261,15 +294,8 @@ class FindingsMixin {
   findingsHelp() {
     const t = k => this.t(k);
     const terms = ["Finding", "Followups", "Watch", "Together"].map(k => `<div><h3>${t(`help${k}T`)}</h3><p>${t(`help${k}`)}</p></div>`).join("");
-    const nums = ["All", "Trend", "Tabs", "Follow", "Level", "Cert", "Since", "Watched", "Incidents", "Often"].map(k => `<b>${t(`helpN${k}T`)}</b><span>${t(`helpN${k}`)}</span>`).join("");
+    const nums = ["All", "Tabs", "Follow", "Level", "Cert", "Since", "Watched", "Incidents", "Often"].map(k => `<b>${t(`helpN${k}T`)}</b><span>${t(`helpN${k}`)}</span>`).join("");
     return `<section class="panel pad helpcard"><div class="helphead"><strong>${t("helpTitle")}</strong><button class="btn quiet" data-fold="findings_help" aria-expanded="true"><ha-icon icon="mdi:close"></ha-icon>${t("helpClose")}</button></div><div class="helpgrid">${terms}</div><div class="helpnums">${nums}</div></section>`;
-  }
-
-  // Grouped (every finding below its object, the objects below their causes) or flat (every finding a row of its own).
-  // The choice holds with filters too.
-  viewSwitch(grouped) {
-    const btn = (flat, label) => `<button type="button" class="chip ${flat === !grouped ? "active" : ""}" data-toggle-followers="${flat ? "flat" : "grouped"}" aria-pressed="${flat === !grouped}">${label}</button>`;
-    return `<span class="viewswitch seg" role="group" aria-label="${this.esc(this.t("viewLabel"))}">${btn(false, this.t("viewGrouped"))}${btn(true, this.t("viewFlat"))}</span>`;
   }
 
   findingsView() {
@@ -296,32 +322,14 @@ class FindingsMixin {
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
     const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
     this.setExporter("findings", "ha-housekeeper-findings", cols, () => this.exportRows().map(r => cols.map(c => r[c])));
-    const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters });
-    this.ensureSeries();
-    const spark = (key, rising) => this.series ? this.sparkline(key, rising) : "";
-    this.ensureCorrelations();
+        this.ensureCorrelations();
     const isFollower = f => this.isOutageFollower(f);
     const afterAll = all.filter(f => this.corr?.by_key?.[f.key]);
     const afterFollows = afterAll.filter(isFollower).length, afterCount = afterAll.length;
-    // The tiles are fixed: they count the open findings whatever status the list shows, every finding of a reason with
-    // the follow-ups, and every reason keeps its place; one without open findings stays as a quiet 0 that filters nothing.
+    // The themes count the open findings whatever status the list shows, every one with the follow-ups.
     const openAll = this.openFindings().filter(f => !f.waiting);
-    const topicTile = name => {
-      const figures = this.topicFigures(name, openAll), mine = figures.mine, label = this.t(`topic_${name}`);
-      if (!mine.length) return { label, value: "0", tone: "zero", hint: this.t(`topicHint_${name}`), spark: spark(`objtopic:${name}`, "bad") };
-      const worst = mine.reduce((m, f) => Math.max(m, this.levelRank(f)), 0);
-      return { label, value: this.formatNumber(figures.objects), sub: this.esc(this.topicSub(figures, name)), tone: worst >= URGENCY_RANK.now ? "red" : worst >= URGENCY_RANK.soon ? "warn" : "mute", bar: this.impactBar(mine), hint: this.t(`topicHint_${name}`), filter: `topic:${name}`, active: this.findingFilter === `topic:${name}`, spark: spark(`objtopic:${name}`, "bad") };
-    };
     const followers = openAll.filter(isFollower).length;
-    const allObjects = this.countObjects(this.objectTree(openAll, openAll, true));
-    // "All findings" clears the filters; it is not marked itself, only a filter that is on is.
-    const total = { label: this.t("allObjectsTile"), value: this.formatNumber(allObjects), sub: this.esc(this.t(openAll.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(openAll.length) })), tone: openAll.length ? "warn" : "ok", filter: "", active: false, spark: spark("affected", "bad") };
     const followLink = followers ? `<button type="button" class="link sumfollow${this.findingFollowers ? " on" : ""}" data-finding-followers aria-pressed="${Boolean(this.findingFollowers)}">${this.esc(this.t("findingsOfFollow", { n: this.formatNumber(followers) }))}</button>` : "";
-    // "All findings" stands left of the topics; the follow-ups are named inside it. The whole tile clears the filters,
-    // the link to the follow-ups lies above that.
-    const totalTile = `<div class="sumall"><div class="sumtile sumtotal ${total.tone}"><button type="button" class="sumstretch" data-finding-filter="" aria-label="${this.esc(total.label)}"></button><span class="sumlabel">${this.esc(total.label)}</span><b class="sumvalue">${total.value}</b><span class="sumsubs"><small>${total.sub}</small>${followLink}</span>${total.spark ? `<span class="spark-row">${total.spark}</span>` : ""}</div></div>`;
-    // One grid: "All" on the left, the four topics beside it, every tile of the same width and height.
-    const tiles = `<div class="findsum topics" role="group" aria-label="${this.esc(this.t("sumLabel"))}" style="--k:${TOPIC_ORDER.length}">${totalTile}<div class="sumrow" style="--r:1">${this.sumTileCells(TOPIC_ORDER.map(topicTile))}</div></div>`;
     const fixedView = this.findingStatus === "fixed";
     // Every head starts folded, however few the filter leaves; a head opened or closed by hand stays so.
     // Grouped: the heads of the objects, sorted by the chosen column. Flat: every finding for itself, in the same order.
@@ -345,11 +353,10 @@ class FindingsMixin {
     const units = grouped ? nodes.map(item => { const [head, ...rows] = this.nodeRows(item).split(/(?=<tr class="finding-data)/); return { item, head, rows }; }) : null;
     const pg = this.paginate("findings", grouped ? units : items);
     const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
-    const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
-    const anyOpen = this._nodeFoldIds.some(id => this.foldOpen(id, false));
-    const foldBtn = grouped && nodes.length ? `<button class="chip" data-fold-all="${anyOpen ? "close" : "open"}">${this.t(anyOpen ? "foldNone" : "foldAll")}</button>` : "";
+    const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count, followLink)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
+    const bar = this.listBar("findings", { table: true, note: false, tools: false, sorts: this.findingSorts(), filters, lead: this.listMenu(grouped, nodes.length > 0) });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
-    return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}<span class="spacer"></span>${fixedView ? "" : `${foldBtn}${this.viewSwitch(grouped)}${this.techSwitch()}`}</div>
+    return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}</div>${wiz || fixedView ? "" : this.themeRow(openAll)}
       ${this.statusNote()}${this.newsBand()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
   }
 
@@ -379,7 +386,9 @@ class FindingsMixin {
     this.ensureStability?.(); this.ensureWatches?.();
     const often = this.oftenSuggestions?.() || [], incidents = this.incidents?.() || [];
     const btn = (fold, icon, text, tone, short) => `<button type="button" class="hintbtn ${tone}${this.foldOpen(fold, false) ? " on" : ""}" data-fold="${fold}" aria-expanded="${this.foldOpen(fold, false)}" title="${this.esc(text)}"><ha-icon icon="${icon}"></ha-icon><span class="hlong">${this.esc(text)}</span><span class="hshort" aria-hidden="true">${this.esc(short)}</span><ha-icon icon="mdi:chevron-${this.foldOpen(fold, false) ? "down" : "right"}"></ha-icon></button>`;
-    const row = `<div class="panel hintrow"><span class="hintlabel">${this.t("hintsLabel")}</span><button type="button" class="hintbtn act" data-fc-open><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcButton")}</button>${often.length ? btn("often", "mdi:lightbulb-on-outline", this.tCount("hintOften", often.length), "warn", this.t("hintOftenShort", { n: this.formatNumber(often.length) })) : ""}${incidents.length ? btn("corr", "mdi:update", this.tCount("hintCorr", incidents.length), "mute", this.t("hintCorrShort", { n: this.formatNumber(incidents.length) })) : ""}</div>`;
+    // One way into the cleanup: the offer above carries it as long as it stands, this row afterwards.
+    const start = this.fc?.offered ? "" : `<button type="button" class="hintbtn act" data-fc-open><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcButton")}</button>`;
+    const row = !start && !often.length && !incidents.length ? "" : `<div class="panel hintrow"><span class="hintlabel">${this.t("hintsLabel")}</span>${start}${often.length ? btn("often", "mdi:lightbulb-on-outline", this.tCount("hintOften", often.length), "warn", this.t("hintOftenShort", { n: this.formatNumber(often.length) })) : ""}${incidents.length ? btn("corr", "mdi:update", this.tCount("hintCorr", incidents.length), "mute", this.t("hintCorrShort", { n: this.formatNumber(incidents.length) })) : ""}</div>`;
     return `${row}${this.foldOpen("often", false) ? this.oftenCard() : ""}${this.foldOpen("corr", false) ? this.corrGroupsCard(afterCount, afterFollows) : ""}`;
   }
 
@@ -396,10 +405,10 @@ class FindingsMixin {
       owners: new Set(mark.map(f => this.markOwner(f))), rules: new Set(rule.map(f => f.ignore_rule.id)), objects: new Set(label.map(f => this.findingKey(f))) };
   }
 
-  findSelBar(pageRows, count = "") {
+  findSelBar(pageRows, count = "", more = "") {
     const n = this.findSel.size;
     this._findPage = pageRows.flatMap(f => (f.findings ? this.nodeFindings(f) : [f])).map(f => f.key).filter(Boolean);
-    const total = `<span class="viewcount" role="status">${this.esc(count)}</span>`;
+    const total = `<span class="viewcount" role="status">${this.esc(count)}</span>${more}`;
     const facts = this.selectionFacts(), picked = facts.picked;
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length, marks = new Set(this.markTargets().values()).size;
     const removable = [...new Set(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id))];
@@ -701,9 +710,9 @@ class FindingsMixin {
 }
 Object.assign(TEXT.de, {
   refersTo: "Verweist auf {kind} {target}",
-  statusNoteText: "Die Liste zeigt den Status „{status}“. Die Kacheln oben zählen die offenen Befunde; ein Klick darauf schaltet zurück auf „Offen“.", statusNoteBack: "Zu den offenen", statusNoteHidden: "Ist so gewollt durch deinen Status, eine Objekt-Notiz, eine Ausnahmeregel oder ein Label; der Filter „Gründe“ trennt sie.",
+  statusNoteText: "Die Liste zeigt den Status „{status}“. Ein Klick auf eine Stufe oder ein Thema schaltet zurück zu den offenen Befunden.", statusNoteBack: "Zu den offenen", statusNoteHidden: "Ist so gewollt durch deinen Status, eine Objekt-Notiz, eine Ausnahmeregel oder ein Label; der Filter „Gründe“ trennt sie.",
 });
 Object.assign(TEXT.en, {
   refersTo: "Refers to {kind} {target}",
-  statusNoteText: "The list shows the status “{status}”. The tiles above count the open findings; a click on one goes back to “Open”.", statusNoteBack: "To the open ones", statusNoteHidden: "Intended by your status, an object note, an exception rule or a label; the “Reasons” filter tells them apart.",
+  statusNoteText: "The list shows the status “{status}”. A click on a level or a topic goes back to the open findings.", statusNoteBack: "To the open ones", statusNoteHidden: "Intended by your status, an object note, an exception rule or a label; the “Reasons” filter tells them apart.",
 });

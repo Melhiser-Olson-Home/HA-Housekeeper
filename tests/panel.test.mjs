@@ -3672,13 +3672,13 @@ test("the selection row of the findings list names the size of the view at its r
   assert.ok(/viewcount" role="status">3 objects with 3 findings/.test(el.findingsView()), "the flat list counts the same way");
 });
 
-test("a reason tile counts every finding of its reason and names the follow-ups below it", () => {
+test("a theme counts every finding of its topic and names the follow-ups in its hint", () => {
   const { el } = panel("en");
   const f = (key, cause) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "medium", cause_id: cause });
   el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("a"), f("b"), f("c", "device:x"), f("d", "device:x")] };
   el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
   const html = el.findingsView();
-  assert.ok(html.includes("Unavailable") && /sumvalue">2<\/b><small>objects · 4 findings · 2 of them follow-ups/.test(html));
+  assert.ok(/title="[^"]*objects · 4 findings · 2 of them follow-ups of outages"[^>]*>Unneeded <em>4<\/em>/.test(html));
 });
 
 test("the button for findings after an update counts every finding and names the follow-ups among them", () => {
@@ -5526,12 +5526,12 @@ test("the certainty tooltip names the level, the adjustments and that it is an e
   assert.equal(el.certaintyText({}), "", "a finding from before the levels says nothing");
 });
 
-test("the topic tiles carry a sparkline for the total and each topic, the status line of the overview the one for the score", () => {
+test("the findings page carries no sparklines, the series feed the overview", () => {
   const { el } = panel("en");
   const day = (n, share, open, unused) => ({ at: `2026-10-0${n}T08:00:00+00:00`, objects: 10, findings: open, open, share, classes: { unused }, lead: open, lead_classes: { unused }, reasons: { unused }, topics: { unneeded: unused }, lead_topics: { unneeded: unused }, affected: open, lead_object_topics: { unneeded: unused } });
   el.series = { points: [day(1, 90, 4, 2), day(2, 80, 6, 3), day(3, 70, 8, 5)] };
   const html = el.findingsView();
-  assert.ok((html.match(/class="spark"/g) || []).length >= 2);
+  assert.ok(!html.includes('class="spark"'), "the themes are one narrow row");
   assert.ok(el.sparkline("class:unused", "bad").includes("+3"));
   assert.ok(el.sparkline("lead:unused", "bad").includes("+3"));
   assert.ok(el.sparkline("reason:unused", "bad").includes("+3"));
@@ -6698,7 +6698,7 @@ test("an integration outage is a reason of its own, with a tile and a filter of 
   assert.equal(el.findingReason(el.data.findings[0]), "outage");
   assert.equal(el.findingReason(el.data.findings[1]), "orphaned");
   const html = el.findingsView();
-  assert.ok(html.includes("Outage") && html.includes("Objects with findings") && !html.includes("All reasons"), "the reason is set by the tiles only");
+  assert.ok(html.includes("Outage") && !html.includes("All reasons"), "the reason is set by the themes only");
   assert.ok(!html.includes('data-lf="findings|fresh"'), "new and in work are chips of the status row, not a filter of the list bar");
   el.findingFilter = "outage";
   assert.equal(el.visibleFindings().map(x => x.object_id).join(), "e1");
@@ -7263,7 +7263,7 @@ test("an exception is added from the menu of a finding or the selection bar, wit
   assert.equal(el.excForm.picks.map(p => `${p.kind}:${p.id}`).join(), "entity:light.a");
   el.view = "findingsNav";
   assert.ok(el.findingsView().includes("data-exc-form"));
-  assert.ok(el.findingsView().includes('data-exp-menu="findings"') && !el.findingsView().includes("data-export="), "the shared export button, no CSV and JSON chips");
+  assert.ok(el.findingsView().includes('data-exp-fmt="findings|csv"') && !el.findingsView().includes("data-export="), "the export sits in the menu View");
   // a rule on one object points to the object note of that object, whatever is ticked in the list
   el.findSel = new Set();
   assert.ok(el.excFormHtml(el.excForm).includes('data-exc-note-open="entity:light.a"') && el.excFormHtml(el.excForm).includes('class="effect"'), "one object: its object note is offered");
@@ -7302,16 +7302,19 @@ test("the headline names what is urgent, the to-do card has the same groups, and
   assert.equal(el.statusHeadline(), "Outages (5) and 2 more urgent items");
 });
 
-test("the findings page shows four topic tiles in a fixed order, each with its count and a bar by impact", () => {
+test("the findings page shows the four themes in one row in a fixed order, a theme without findings off, and one way into the cleanup", () => {
   const { el } = panel("en");
-  const f = (key, topic, impact, extra = {}) => ({ key, rule_id: "entity.x", object_id: key, classification: "unavailable", topic, confidence: 0.9, ignored: false, impact, ...extra });
-  el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("a", "unneeded", "low"), f("b", "down", "high"), f("c", "down", "info", { cause_id: "x" })] };
-  el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
-  const html = el.findingsView(), at = name => html.indexOf(`>${name}<`);
+  const f = (key, topic, extra = {}) => ({ key, rule_id: "entity.x", object_id: key, classification: "unavailable", topic, confidence: 0.9, ignored: false, ...extra });
+  el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [f("a", "unneeded"), f("b", "down"), f("c", "down", { cause_id: "x" })] };
+  el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
+  let html = el.findingsView();
+  const row = html.slice(html.indexOf("themerow")), at = name => row.indexOf(`>${name} <em>`);
   assert.ok(at("Down") > 0 && at("Down") < at("Broken references") && at("Broken references") < at("Failing automations") && at("Failing automations") < at("Unneeded"), "from the cause to the leftovers");
-  const down = html.slice(html.indexOf('data-finding-filter="topic:down"'), html.indexOf("</button>", html.indexOf('data-finding-filter="topic:down"')));
-  assert.ok(down.includes("<b class=\"sumvalue\">1</b>") && down.includes("1 of them follow-ups") && down.includes('class="ibar"') && down.includes('class="high"'), "one object of its own with two findings, the bar knows the levels");
-  assert.ok(html.includes('class="sumtile zero"'), "a topic without open findings is a quiet 0");
+  assert.ok(/data-finding-filter="topic:broken_references"[^>]*disabled/.test(row) && !html.includes("findsum"), "no tiles any more");
+  assert.ok(html.includes("data-finding-followers") && html.includes('class="rowmenu listmenu"'), "the follow-ups by the count, the switches in one menu");
+  el.fc = { offered: true, open: 3, stages: {} };
+  html = el.findingsView();
+  assert.equal(html.split("data-fc-open").length - 1, 1, "the offer is the way in as long as it stands");
 });
 
 test("the findings page: outages are one reason, stale is a fault, a tile starts from a plain list and the head counts within it", () => {
@@ -7597,14 +7600,14 @@ test("the topic tiles are fixed: they count the open findings whatever the statu
   assert.equal(`${el.findingStatus}|${el.findingFilter}`, "|topic:unneeded");
 });
 
-test("All findings stands left of the topic tiles and names the follow-ups inside the tile", () => {
+test("a row of the simple list says which step uses what is gone and names the way, the technical one shows the path", () => {
   const { el } = panel("en");
-  const f = (key, topic, extra = {}) => ({ key, rule_id: "entity.x", object_id: `sensor.${key}`, classification: "unavailable", topic, confidence: 0.9, ignored: false, ...extra });
-  el.data = { ...DATA, findings: [f("a", "down", { cause_id: "c1" }), f("b", "unneeded")] };
-  el.view = "findingsNav";
-  const html = el.findingsView(), all = html.slice(html.indexOf('class="sumall"'), html.indexOf('class="sumrow"'));
-  assert.ok(all.includes("data-finding-followers") && all.includes('data-finding-filter=""'), "the follow-ups link sits in the tile");
-  assert.ok(html.includes('class="findsum topics"') && html.includes('style="--r:1"'), "the four topics in one row");
+  const f = { key: "k", rule_id: "automation.missing_entity", object_id: "automation.c", classification: "broken_reference", topic: "broken_references", affected_object: "sensor.gone", urgency: "now", reach: "active", evidence: [{ location: "actions/2/target/entity_id" }] };
+  el.data = { ...DATA, findings: [f], causes: [] };
+  assert.match(el.findingRowContent(f).subtitle, /Action 3 uses .*sensor\.gone.*which no longer exists/);
+  assert.match(el.rowAdvice(f), /Replace the target/);
+  el.prefs = { ...el.prefs, details: true, findings_tech: true };
+  assert.ok(el.findingRowContent(f).subtitle.includes("actions/2/target/entity_id"));
 });
 
 test("another status than open puts a note above the list: the tiles count the open findings, one button goes back", () => {
