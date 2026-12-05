@@ -1225,7 +1225,7 @@ class HAHousekeeperPanel extends HTMLElement {
       });
       form.querySelector("[data-decide-reason]").oninput = ev => { this.decide.reason = ev.target.value; };
       form.querySelector("[data-decide-days]").onchange = ev => { this.decide.days = Number(ev.target.value); this.render(); };
-      form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.decide = null; this.render(); } };
+      form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.closeDecide(); } };
     });
     root.querySelectorAll("[data-reason-chip]").forEach(el => el.onclick = ev => {
       ev.preventDefault();
@@ -1235,7 +1235,7 @@ class HAHousekeeperPanel extends HTMLElement {
       input.dispatchEvent(new Event("input"));
       input.focus();
     });
-    root.querySelectorAll("[data-decide-cancel]").forEach(el => el.onclick = () => { this.decide = null; this.render(); });
+    root.querySelectorAll("[data-decide-cancel]").forEach(el => el.onclick = () => this.closeDecide());
     root.querySelectorAll("[data-fold-all]").forEach(el => el.onclick = () => this.foldAllFindings(el.dataset.foldAll === "open"));
     root.querySelectorAll("[data-finding-after]").forEach(el => el.onclick = () => { this.findingAfter = !this.findingAfter; this.pages = {}; this.render(); this.showList(); });
     root.querySelectorAll("[data-lf-set]").forEach(el => el.onclick = () => {

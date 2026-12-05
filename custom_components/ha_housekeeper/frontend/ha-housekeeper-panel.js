@@ -3721,6 +3721,15 @@ class FindingsMixin {
 
   openDecide(key, kind = "ignore") { if (this.markForm && this.findingKey(this.data.findings.find(f => f.key === key) || {}) === this.markForm.key && !(this.selected && this.objectKey(this.selected) === this.markForm.key)) this.markForm = null; this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(this.data.findings.find(f => f.key === key)), reason: "", error: "" }; this.render(); this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.(); }
 
+  // The form closes without an answer: the focus goes back to what opened it, in a row to its menu.
+  closeDecide() {
+    const d = this.decide;
+    this.decide = null; this.render();
+    if (!d || d.fc) return;  // a card of the cleanup keeps the focus itself
+    const opener = this.shadowRoot?.querySelector?.(`[data-decide-open="${String(d.key).replace(/["\\]/g, "\\$&")}"]`);
+    (opener?.closest?.("details.rowmenu")?.querySelector("summary") || opener)?.focus?.();
+  }
+
   async commitDecide() {
     const d = this.decide;
     if (!d) return;
@@ -22117,6 +22126,9 @@ class FixMixin {
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all);
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
     this.render();
+    // What opened the page is gone with the old one: the focus starts at the heading of the step.
+    const head = this.shadowRoot?.querySelector?.(".fixcard h3");
+    head?.setAttribute("tabindex", "-1"); head?.focus({ preventScroll: true });
     this.loadFixWays(key);
   }
 
@@ -27294,7 +27306,7 @@ class HAHousekeeperPanel extends HTMLElement {
       });
       form.querySelector("[data-decide-reason]").oninput = ev => { this.decide.reason = ev.target.value; };
       form.querySelector("[data-decide-days]").onchange = ev => { this.decide.days = Number(ev.target.value); this.render(); };
-      form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.decide = null; this.render(); } };
+      form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.closeDecide(); } };
     });
     root.querySelectorAll("[data-reason-chip]").forEach(el => el.onclick = ev => {
       ev.preventDefault();
@@ -27304,7 +27316,7 @@ class HAHousekeeperPanel extends HTMLElement {
       input.dispatchEvent(new Event("input"));
       input.focus();
     });
-    root.querySelectorAll("[data-decide-cancel]").forEach(el => el.onclick = () => { this.decide = null; this.render(); });
+    root.querySelectorAll("[data-decide-cancel]").forEach(el => el.onclick = () => this.closeDecide());
     root.querySelectorAll("[data-fold-all]").forEach(el => el.onclick = () => this.foldAllFindings(el.dataset.foldAll === "open"));
     root.querySelectorAll("[data-finding-after]").forEach(el => el.onclick = () => { this.findingAfter = !this.findingAfter; this.pages = {}; this.render(); this.showList(); });
     root.querySelectorAll("[data-lf-set]").forEach(el => el.onclick = () => {

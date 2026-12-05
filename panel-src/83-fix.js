@@ -27,6 +27,9 @@ class FixMixin {
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all);
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
     this.render();
+    // What opened the page is gone with the old one: the focus starts at the heading of the step.
+    const head = this.shadowRoot?.querySelector?.(".fixcard h3");
+    head?.setAttribute("tabindex", "-1"); head?.focus({ preventScroll: true });
     this.loadFixWays(key);
   }
 

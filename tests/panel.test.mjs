@@ -9880,3 +9880,19 @@ test("the replace assistant replaces a called action, missing ones first", async
   await el.rwCallCreate();
   assert.equal(JSON.stringify(requests[0].actions), JSON.stringify([{ kind: "replace_references", object_id: "notify.mobile_app_old", target: "notify.mobile_app_new", target_kind: "action" }]));
 });
+
+test("the focus goes back to the row menu after a cancelled decision, and to the step heading on the page Fix", () => {
+  const { el, shadow } = panel();
+  const focused = [];
+  const summary = { focus: () => focused.push("menu") };
+  const head = { setAttribute() {}, focus: () => focused.push("head") };
+  const opener = { closest: () => ({ querySelector: () => summary }) };
+  el.render = () => {};
+  el.loadFixWays = () => {};
+  shadow.querySelector = selector => selector === '[data-decide-open="k"]' ? opener : selector === ".fccard h3" ? null : selector === ".fixcard h3" ? head : null;
+  el.decide = { key: "k" };
+  el.closeDecide();
+  assert.equal(el.decide, null);
+  el.openFix("k");
+  assert.deepEqual(focused, ["menu", "head"]);
+});

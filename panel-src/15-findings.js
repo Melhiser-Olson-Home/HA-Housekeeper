@@ -604,6 +604,15 @@ class FindingsMixin {
 
   openDecide(key, kind = "ignore") { if (this.markForm && this.findingKey(this.data.findings.find(f => f.key === key) || {}) === this.markForm.key && !(this.selected && this.objectKey(this.selected) === this.markForm.key)) this.markForm = null; this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(this.data.findings.find(f => f.key === key)), reason: "", error: "" }; this.render(); this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.(); }
 
+  // The form closes without an answer: the focus goes back to what opened it, in a row to its menu.
+  closeDecide() {
+    const d = this.decide;
+    this.decide = null; this.render();
+    if (!d || d.fc) return;  // a card of the cleanup keeps the focus itself
+    const opener = this.shadowRoot?.querySelector?.(`[data-decide-open="${String(d.key).replace(/["\\]/g, "\\$&")}"]`);
+    (opener?.closest?.("details.rowmenu")?.querySelector("summary") || opener)?.focus?.();
+  }
+
   async commitDecide() {
     const d = this.decide;
     if (!d) return;
