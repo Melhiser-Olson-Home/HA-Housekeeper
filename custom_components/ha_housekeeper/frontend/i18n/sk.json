@@ -7427,10 +7427,6 @@
 "other": "{n} otvorených zistení"
 },
 "fcWelTitle1": "1 otvorené zistenie",
-"fcWelImportant": "stojí za pozretie",
-"fcWelImportantHint": "Výpadky a chyby, od ktorých niečo závisí.",
-"fcWelCalm": "môžu počkať",
-"fcWelCalmHint": "Zvyšky a nálezy, pre ktoré Housekeeper nenašiel použitie, aj vo vypnutých automatizáciách.",
 "fcWelFollow": {
 "one": "{n} následný nález závisí od príčiny a rozhodne sa s ňou.",
 "few": "{n} následné nálezy závisia od príčiny a rozhodnú sa s ňou.",
@@ -7620,7 +7616,7 @@
 "fcReleasedCardsHint": "Zostanú ako karty upratovania.",
 "fcPosSkipped": "preskočené: {n}",
 "fcPosAgain": "zobraziť znova",
-"fcNoteTitle": "Je to tak zámerne",
+"fcNoteTitle": "Zámer aj do budúcna",
 "plainSince_entity_state_unknown": "Už {span} neprichádza žiadna hodnota.",
 "plain_entity_state_unknown_may_long": "Buď neprichádza, alebo v tomto stave žiadna nie je.",
 "plainSince_entity_state_unavailable": "Nedostupné už {span}.",
@@ -7828,5 +7824,19 @@
 "rowUsesTrigger": "Spúšťač {step} používa {target}, ktorý už neexistuje.",
 "rowUsesCondition": "Podmienka {step} používa {target}, ktorý už neexistuje.",
 "rowCalls": "Volá {target}, akciu, ktorá neexistuje.",
-"rowCallsAction": "Akcia {step} volá {target}, akciu, ktorá neexistuje."
+"rowCallsAction": "Akcia {step} volá {target}, akciu, ktorá neexistuje.",
+"fcWelNowHint": "Niečo, čo potrebuješ, nefunguje.",
+"fcWelSoonHint": "Chyby, ktoré počkajú, ale nezmiznú.",
+"fcWelLaterHint": "Zvyšky a nálezy bez nájdeného použitia.",
+"fcWelGone": {
+"one": "K tomu {n} položka, ktorú integrácia už neposkytuje.",
+"few": "K tomu {n} položky, ktoré integrácia už neposkytuje.",
+"many": "K tomu {n} položky, ktoré integrácia už neposkytuje.",
+"other": "K tomu {n} položiek, ktoré integrácia už neposkytuje."
+},
+"fcWelGone1": "K tomu 1 položka, ktorú integrácia už neposkytuje.",
+"fcShortWay": "{now} a {soon}: {cards}.",
+"fcAllWay": "{cards}.",
+"fcStageSeen": "„{name}“ je prezreté.",
+"fcPause": "Pauza"
 }

@@ -80,6 +80,14 @@ Object.assign(TEXT.en, {
   fcBandStep: "You are in the middle of the cleanup, at step {n}.", fcNextStep: "On to step {n}", fcSkipStep: "Skip step", fcStepClear: "Step done", fcSkipStepTitle: "Leave the step?", fcSkipStepAsk: "{n} are still open in this step. Go on anyway?", fcStepCardsDone: "All cards of this step have been looked at.", fcStepLeftNow: "{n} open in this step", fcStepQueueNote: "What is marked runs only at the end of the step, with a preview and a backup.", fcRecFixNoWait: "Down for {span}. Housekeeper does not wait in this case.", fcRecFixNoWaitNv: "No value for {span}. Housekeeper does not wait in this case.",
 });
 
+Object.assign(TEXT.de, {
+  fcWelNowHint: "Etwas, das du brauchst, funktioniert nicht.", fcWelSoonHint: "Fehler, die warten können, aber nicht verschwinden.", fcWelLaterHint: "Reste und Befunde ohne gefundene Verwendung.", fcWelGone: "Dazu {n} Einträge, die ihre Integration nicht mehr liefert.", fcWelGone1: "Dazu 1 Eintrag, den seine Integration nicht mehr liefert.", fcShortWay: "{now} und {soon}: {cards}.", fcAllWay: "{cards}.", fcStageSeen: "„{name}“ ist durchgesehen.", fcPause: "Pause",
+});
+
+Object.assign(TEXT.en, {
+  fcWelNowHint: "Something you need does not work.", fcWelSoonHint: "Faults that can wait but do not go away.", fcWelLaterHint: "Leftovers and findings without a use that was found.", fcWelGone: "Plus {n} entries their integration no longer provides.", fcWelGone1: "Plus 1 entry its integration no longer provides.", fcShortWay: "{now} and {soon}: {cards}.", fcAllWay: "{cards}.", fcStageSeen: "“{name}” has been gone through.", fcPause: "Pause",
+});
+
 class FirstCleanupMixin {
   ensureFirstCleanup() {
     if (this._fcFor === this.data || !this._hass?.callWS) return;
@@ -318,18 +326,19 @@ class FirstCleanupMixin {
     const icons = { 1: "mdi:link-variant-off", 2: "mdi:lightbulb-on-outline", 3: "mdi:alert-circle-outline", 4: "mdi:broom", 5: "mdi:bell-sleep-outline" };
     const stages = [1, 2, 3, 4, 5].map(n => { const c = this.stageCount(n); return `<li class="fcstagetile"><span class="fcicon"><ha-icon icon="${icons[n]}"></ha-icon></span><strong>${this.t("fcStage", { n })} · ${this.t(`fcStage${n}`)}</strong><small>${this.t(`fcStage${n}Hint`)}</small>${c ? `<span class="pill mute">${this.t("fcLeft", { n: this.formatNumber(c) })}</span>` : ""}</li>`; }).join("");
     // The devices of stage 2 that are off for good can wait; the suggestions of stage 2 are no findings.
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), suggestions = (this.oftenSuggestions?.() || []).length, n = v => this.formatNumber(v);
+    const important = this.fcOpenIn(1, 3), suggestions = (this.oftenSuggestions?.() || []).length, n = v => this.formatNumber(v);
     const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 2, 3, 4, 5]);
-    // "28 cards for 133 findings": what a way holds, in both units.
-    const holds = (count, findings) => `${this.tCount("fcCards", count)} ${this.tCount("fcForFindings", findings)}`;
-    const shortHint = `${holds(cards, important)}${cards < important ? ` ${this.t("fcTogether")}` : ""}`;
-    const allHint = [holds(all, important + calm + following), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", this.t("fcPauseAny")].filter(Boolean).join(" ");
-    const num = (value, label, hint, cls) => `<div class="fcnumbox ${cls}"><strong>${n(value)}</strong><b>${label}</b><small>${hint}</small></div>`;
-    const watched = this.fcWatched();
-    const rest = [following ? this.tCount("fcWelFollow", following) : "", watched ? this.tCount("fcWelWatched", watched) : ""].filter(Boolean).join(" ");
+    // The numbers are those of the tabs of the list (a cause with its follow-ups once); the ways name their cards.
+    const levels = ["now", "soon", "whenever"].map(l => [l, this.levelCount(l)]), open = levels.reduce((sum, [, c]) => sum + c, 0);
+    const shortHint = this.t("fcShortWay", { now: this.t("level_now"), soon: this.t("level_soon"), cards: this.tCount("fcCards", cards) });
+    const allHint = [this.t("fcAllWay", { cards: this.tCount("fcCards", all) }), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", this.t("fcPauseAny")].filter(Boolean).join(" ");
+    const hint = { now: "fcWelNowHint", soon: "fcWelSoonHint", whenever: "fcWelLaterHint" };
+    const boxes = levels.map(([l, c]) => `<div class="fcnumbox lvl-${l}${c ? "" : " none"}"><strong>${n(c)}</strong><b>${this.t(`level_${l}`)}</b><small>${this.t(hint[l])}</small></div>`).join("");
+    const watched = this.fcWatched(), following = this.fcFollowing(), gone = this.leftoverCount();
+    const rest = [following ? this.tCount("fcWelFollow", following) : "", gone ? this.tCount("fcWelGone", gone) : "", watched ? this.tCount("fcWelWatched", watched) : ""].filter(Boolean).join(" ");
     const short = important ? this.fcBigButton("data-fc-begin-short", "mdi:star-outline", this.t("fcOnlyImportant"), shortHint, true) : "";
     const off = this.fcReadOnly() ? `${this.notice("warn", this.t("fcOffWelcome", { mode: this.modeName() }))}<p><button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : "";
-    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><h2>${this.tCount("fcWelTitle", important + calm + following)}</h2><div class="fcnums">${num(important, this.t("fcWelImportant"), this.t("fcWelImportantHint"), important ? "hot" : "")}${num(calm, this.t("fcWelCalm"), this.t("fcWelCalmHint"), "")}</div>${rest ? `<p class="fcfacts">${rest}</p>` : ""}<p class="fcask">${this.t("fcWelAsk")}</p><div class="fcgos">${short}${this.fcBigButton("data-fc-begin", "mdi:format-list-numbered", this.t("fcAll"), allHint, !important)}</div>${off}<details class="fcfollows"><summary><span>${this.t("fcShowStages")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><p>${this.t("fcIntro")}</p><ol class="fcstagegrid">${stages}</ol></details></div></section>`;
+    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad"><h2>${this.tCount("fcWelTitle", open)}</h2><div class="fcnums">${boxes}</div>${rest ? `<p class="fcfacts">${rest}</p>` : ""}<p class="fcask">${this.t("fcWelAsk")}</p><div class="fcgos">${short}${this.fcBigButton("data-fc-begin", "mdi:format-list-numbered", this.t("fcAll"), allHint, !important)}</div>${off}<details class="fcfollows"><summary><span>${this.t("fcShowStages")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><p>${this.t("fcIntro")}</p><ol class="fcstagegrid">${stages}</ol></details></div></section>`;
   }
 
   // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
@@ -390,7 +399,7 @@ class FirstCleanupMixin {
     if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
     this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
-    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast")?.remove?.(); } }, 12000);
+    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
     this._fcToastTimer?.unref?.();
   }
 
@@ -637,7 +646,7 @@ class FirstCleanupMixin {
     if (!queue.length && this.fcQueued(n).length) return this.fcQueueCard(n, prevBtn);
     if (!queue.length) {
       const rest = this.stageCount(n);
-      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(rest ? "fcCardsLeft" : this.fcWord("fcCardsDone", "fcStepCardsDone"), { n: this.formatNumber(rest) })}</div><div class="pad">${this.fcFoot(prevBtn, rest ? this.fcAgainBtn() : "")}</div></section>`;
+      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(rest ? "fcCardsLeft" : "fcStageSeen", { n: this.formatNumber(rest), name: this.t(`fcStage${n}`) })}</div><div class="pad">${this.fcFoot(prevBtn, rest ? this.fcAgainBtn() : "")}</div></section>`;
     }
     const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
     // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
@@ -686,7 +695,7 @@ class FirstCleanupMixin {
 
   fcPrevButton(n) {
     const some = this.fcLogGet().some(e => e.stage === n && this.fcPrevActions(n).includes(e.action));
-    return `<button type="button" class="btn" data-fc-prev ${some ? "" : "disabled"} title="${this.esc(this.t("fcPrevHint"))}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcPrev")}</button>`;
+    return `<button type="button" class="btn" data-fc-prev ${some ? "" : "disabled"}${this.fcToast ? " hidden" : ""} title="${this.esc(this.t("fcPrevHint"))}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcPrev")}</button>`;
   }
 
   fcPrev() {
@@ -1018,7 +1027,7 @@ class FirstCleanupMixin {
     const n = this.fcWiz.step, error = fc.error ? this.notice("warn", fc.error) : "";
     if (n === 0) return `<div class="stack fcstack">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
     const { html: counter, pct } = this.fcCounterHtml();
-    const bar = `<div class="fctop">${this.fcStepper(n)}${counter}</div><div class="fcbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
+    const bar = `<div class="fctop">${this.fcStepper(n)}<div class="fccounterrow">${counter}<!--tools--></div></div><div class="fcbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     const top = `${bar}${this.fcReleasedPanel(n)}`;
     if (this.fcWiz.history) return `<div class="stack">${error}${top}${this.fcHistoryPanel()}</div>`;
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
@@ -1039,15 +1048,21 @@ class FirstCleanupMixin {
     const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n)) && !look && count && !seen;
     // A card names its stage and how many are left, so the head and the figure under it are left out.
     const framed = body.includes('class="fcposline"');
+    // A stage with nothing left says so in its body; neither a head nor the foot repeats it.
+    const done = !look && !count && !queued;
     const next = inCards ? ""
       : count && !seen || queued
         ? `<button type="button" class="btn" data-fc-next>${this.t(count && !seen ? this.fcWord("fcSkip", "fcSkipStep") : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`
         : `<button type="button" class="btn primary" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`;
     const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
-    const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-exit><ha-icon icon="mdi:pause-circle-outline"></ha-icon>${this.t("fcExit")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
-    const foot = `<div class="panel fcfoot"><button type="button" class="btn" data-fc-goto="${this.fcBefore(n)}" ${this.fcBefore(n) ? "" : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button><span class="fcprogress">${framed ? "" : count ? this.t(this.fcWord("fcLeftNow", "fcStepLeftNow"), { n: this.formatNumber(count) }) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span>${lookOff}${next}${menu}</div>`;
-    return `<div class="stack${look ? "" : " fcstack"}">${error}${top}${framed ? "" : head}${this.fcEditPanel()}${body}${toast}${foot}</div>`;
+    const menuBack = this.fcBefore(n) ? `<button type="button" class="menuitem" data-fc-goto="${this.fcBefore(n)}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button>` : "";
+    const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
+    // Pause and the rest of the menu stand at the top; the foot holds only the way on.
+    const tools = `<div class="fctools"><button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}</div>`;
+    const said = framed || done ? "" : count ? this.t(this.fcWord("fcLeftNow", "fcStepLeftNow"), { n: this.formatNumber(count) }) : "";
+    const foot = lookOff || next ? `<div class="panel fcfoot"><span class="fcprogress">${said}</span>${lookOff}${next}</div>` : "";
+    return `<div class="stack${look ? "" : " fcstack"}">${error}${top.replace("<!--tools-->", () => tools)}${framed || done ? "" : head}${this.fcEditPanel()}${body}${toast}${foot}</div>`;
   }
 
   bindFirstCleanup(root) {
@@ -1125,7 +1140,7 @@ class FirstCleanupMixin {
 }
 Object.assign(TEXT.de, {
   fcEdit: "Frist oder Grund ändern", fcEditHead: "Frist oder Grund ändern: {what}", fcMarkMore: "Mehr Einstellungen …", fcMarkQuickNote: "Wird in einem Jahr neu geprüft. Solange wird das Objekt auch beim Aufräumen nicht entfernt. Jederzeit zurücknehmbar.",
-  fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelImportant: "solltest du ansehen", fcWelImportantHint: "Ausfälle und Fehler, an denen etwas hängt.", fcWelCalm: "eilen nicht", fcWelCalmHint: "Reste und Befunde, für die Housekeeper keine Verwendung findet, auch in abgeschalteten Automationen.", fcWelFollow: "{n} Folgebefunde hängen an einer Ursache und werden mit ihr entschieden.", fcWelFollow1: "1 Folgebefund hängt an einer Ursache und wird mit ihr entschieden.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcShowStages: "Die Etappen ansehen", fcShortStep: "Schritt {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortQueued: "{n} vorgemerkt, noch nicht ausgeführt.", fcShortQueued1: "1 vorgemerkt, noch nicht ausgeführt.", fcAsk: "Was soll passieren?", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
+  fcWelTitle: "{n} Befunde sind offen", fcWelTitle1: "1 Befund ist offen", fcWelFollow: "{n} Folgebefunde hängen an einer Ursache und werden mit ihr entschieden.", fcWelFollow1: "1 Folgebefund hängt an einer Ursache und wird mit ihr entschieden.", fcOnlyImportant: "Nur das Wichtige", fcCards: "{n} Karten", fcCards1: "1 Karte", fcAll: "Alles durchgehen", fcShowStages: "Die Etappen ansehen", fcShortStep: "Schritt {n} von 2", fcShortDone: "Das Wichtige ist durchgesehen", fcShortOpen: "{n} wichtige Befunde sind noch offen", fcShortOpen1: "1 wichtiger Befund ist noch offen", fcShortCalm: "{n} Befunde eilen nicht.", fcShortCalm1: "1 Befund eilt nicht.", fcShortNoCalm: "Sonst liegt nichts mehr da, was du entscheiden musst.", fcShortFollow: "{n} Folgen, deren Ursache noch besteht, bleiben in der Befundliste.", fcShortFollow1: "1 Folge, deren Ursache noch besteht, bleibt in der Befundliste.", fcShortLook: "Wichtiges noch einmal ansehen", fcShortLookHint: "{n} Befunde ohne Antwort.", fcShortLookHint1: "1 Befund ohne Antwort.", fcShortLater: "Den Rest ({n}) auf „Später“ und fertig", fcShortLaterHint: "Wird am {date} gemeinsam wieder fällig. An Home Assistant ändert sich nichts.", fcShortQueued: "{n} vorgemerkt, noch nicht ausgeführt.", fcShortQueued1: "1 vorgemerkt, noch nicht ausgeführt.", fcAsk: "Was soll passieren?", fcShortOn: "Weiter durchgehen", fcShortOnHint: "Karte für Karte, du kannst jederzeit aufhören.",
   fcWelWatched: "{n} Befunde werden noch beobachtet und sind nicht dabei.", fcWelWatched1: "1 Befund wird noch beobachtet und ist nicht dabei.",
   fcAllActivity: "Gesamte Aktivität", fcBandText: "Du bist mitten im Aufräumen, bei Etappe {n}.", fcBandBack: "Zurück zum Aufräumen", fcUndo: "Rückgängig", fcHistory: "Verlauf", fcHistoryHint: "Alles, was du beim Aufräumen entschieden hast, das Neueste zuerst.",
   fcHistoryNone: "Noch nichts entschieden.", fcHistoryCut: "Die {n} ältesten Einträge sind nicht mehr im Verlauf und lassen sich hier nicht mehr rückgängig machen. Die Entscheidungen selbst gelten weiter (Aktivität).", fcHistoryBack: "Zurück zum Aufräumen", fcLogMark: "Objekt-Notiz gesetzt", fcLogSkip: "Übersprungen", fcLogLaterAll: "{n} ruhige Befunde auf „Später“", fcLogSeveral: "{n} Vorschläge",
@@ -1139,7 +1154,7 @@ Object.assign(TEXT.de, {
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   
   fcKeep: "Ist so gewollt", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
-  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Du wählst die Art. Gilt auch für künftige Ausfälle.", fcNoteTitle: "Das ist absichtlich so", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Du wählst die Art. Gilt auch für künftige Ausfälle.", fcNoteTitle: "Auch künftig so gewollt", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcNoThanks: "Ablehnen", fcTakeAll: "Alle {n} Vorschläge übernehmen", fcTakeAllText: "Setzt bei allen die Objekt-Notiz. Vorher fragt Housekeeper nach.",
@@ -1166,7 +1181,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcEdit: "Change time or reason", fcEditHead: "Change time or reason: {what}", fcMarkMore: "More settings …", fcMarkQuickNote: "Looked at again in a year. Until then the cleanup does not remove the object either. Can be taken back at any time.",
-  fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelImportant: "worth a look", fcWelImportantHint: "Outages and faults that something depends on.", fcWelCalm: "can wait", fcWelCalmHint: "Leftovers and findings Housekeeper finds no use for, also in switched-off automations.", fcWelFollow: "{n} follow-ups hang on a cause and are decided with it.", fcWelFollow1: "1 follow-up hangs on a cause and is decided with it.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcShowStages: "Show the stages", fcShortStep: "Step {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortQueued: "{n} in the plan, not run yet.", fcShortQueued1: "1 in the plan, not run yet.", fcAsk: "What should happen?", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
+  fcWelTitle: "{n} findings are open", fcWelTitle1: "1 finding is open", fcWelFollow: "{n} follow-ups hang on a cause and are decided with it.", fcWelFollow1: "1 follow-up hangs on a cause and is decided with it.", fcOnlyImportant: "Only what matters", fcCards: "{n} cards", fcCards1: "1 card", fcAll: "Go through everything", fcShowStages: "Show the stages", fcShortStep: "Step {n} of 2", fcShortDone: "What matters is looked at", fcShortOpen: "{n} important findings are still open", fcShortOpen1: "1 important finding is still open", fcShortCalm: "{n} findings can wait.", fcShortCalm1: "1 finding can wait.", fcShortNoCalm: "Nothing else is left for you to decide.", fcShortFollow: "{n} follow-ups whose cause still stands stay in the list of findings.", fcShortFollow1: "1 follow-up whose cause still stands stays in the list of findings.", fcShortLook: "Look at the important ones again", fcShortLookHint: "{n} findings without an answer.", fcShortLookHint1: "1 finding without an answer.", fcShortLater: "Put the rest ({n}) off to “Later” and finish", fcShortLaterHint: "All of it comes due again on {date}. Nothing in Home Assistant changes.", fcShortQueued: "{n} in the plan, not run yet.", fcShortQueued1: "1 in the plan, not run yet.", fcAsk: "What should happen?", fcShortOn: "Go on", fcShortOnHint: "Card by card, stop at any time.",
   fcWelWatched: "{n} findings are still being watched and are not part of this.", fcWelWatched1: "1 finding is still being watched and is not part of this.",
   fcAllActivity: "All activity", fcBandText: "You are in the middle of the cleanup, at stage {n}.", fcBandBack: "Back to the cleanup", fcUndo: "Undo", fcHistory: "History", fcHistoryHint: "All you decided in the cleanup, the newest first.",
   fcHistoryNone: "Nothing decided yet.", fcHistoryCut: "The {n} oldest entries are no longer in the history and cannot be undone here. The decisions themselves still hold (Activity).", fcHistoryBack: "Back to the cleanup", fcLogMark: "Object note set", fcLogSkip: "Skipped", fcLogLaterAll: "{n} quiet findings on “Later”", fcLogSeveral: "{n} suggestions",
@@ -1180,7 +1195,7 @@ Object.assign(TEXT.en, {
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   
   fcKeep: "Intended", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",
-  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "You choose the kind. Covers future outages too.", fcNoteTitle: "It is meant to be like this", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "You choose the kind. Covers future outages too.", fcNoteTitle: "Intended from now on", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set object note", fcNoThanks: "Decline", fcTakeAll: "Take all {n} suggestions", fcTakeAllText: "Sets the object note on all of them. Housekeeper asks first.",

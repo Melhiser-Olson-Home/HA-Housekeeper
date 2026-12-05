@@ -6882,10 +6882,6 @@
 "fcMarkQuickNote": "Viene ricontrollato tra un anno. Fino ad allora nemmeno il riordino rimuove l'oggetto. Si può annullare in ogni momento.",
 "fcWelTitle": "{n} rilievi aperti",
 "fcWelTitle1": "1 rilievo aperto",
-"fcWelImportant": "da guardare",
-"fcWelImportantHint": "Guasti ed errori da cui dipende qualcosa.",
-"fcWelCalm": "possono aspettare",
-"fcWelCalmHint": "Residui e rilevamenti per cui Housekeeper non trova alcun utilizzo, anche in automazioni disattivate.",
 "fcWelFollow": "{n} rilievi successivi dipendono da una causa e vengono decisi con essa.",
 "fcWelFollow1": "1 rilievo successivo dipende da una causa e viene deciso con essa.",
 "fcOnlyImportant": "Solo l'importante",
@@ -7005,7 +7001,7 @@
 "fcReleasedCardsHint": "Restano come schede del riordino.",
 "fcPosSkipped": "{n} saltate",
 "fcPosAgain": "mostra di nuovo",
-"fcNoteTitle": "È così di proposito",
+"fcNoteTitle": "Voluto anche in futuro",
 "plainSince_entity_state_unknown": "Non arriva alcun valore da {span}.",
 "plain_entity_state_unknown_may_long": "O non arriva, o in questo stato non ce n’è.",
 "plainSince_entity_state_unavailable": "Non raggiungibile da {span}.",
@@ -7168,5 +7164,17 @@
 "rowUsesTrigger": "Il trigger {step} usa {target}, che non esiste più.",
 "rowUsesCondition": "La condizione {step} usa {target}, che non esiste più.",
 "rowCalls": "Chiama {target}, un’azione che non esiste.",
-"rowCallsAction": "L’azione {step} chiama {target}, un’azione che non esiste."
+"rowCallsAction": "L’azione {step} chiama {target}, un’azione che non esiste.",
+"fcWelNowHint": "Qualcosa che ti serve non funziona.",
+"fcWelSoonHint": "Errori che possono aspettare ma non spariscono.",
+"fcWelLaterHint": "Residui e rilievi senza un utilizzo trovato.",
+"fcWelGone": {
+"one": "Inoltre {n} voce che la sua integrazione non fornisce più.",
+"other": "Inoltre {n} voci che la loro integrazione non fornisce più."
+},
+"fcWelGone1": "Inoltre 1 voce che la sua integrazione non fornisce più.",
+"fcShortWay": "{now} e {soon}: {cards}.",
+"fcAllWay": "{cards}.",
+"fcStageSeen": "“{name}” è stato esaminato.",
+"fcPause": "Pausa"
 }

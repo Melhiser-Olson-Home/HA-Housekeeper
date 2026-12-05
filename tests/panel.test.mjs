@@ -5591,6 +5591,16 @@ test("the short way counts steps up to its buttons, and an outage nobody waits f
   assert.ok(html.includes("On to step 2") && !html.includes("stage 3"), "the short way never names a stage it does not count");
 });
 
+test("on the cards the tour keeps title, pause and menu, and a finished stage says it once", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [], causes: [] };
+  el.fc = { state: { started_at: "x", stage: 1, done: [] }, open: 0, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
+  el.view = "firstcleanup"; el.fcWiz = { step: 1, look: false, on: true };
+  assert.ok(!el.heading().includes('data-action="scan"') && !el.heading().includes('class="sub"'));
+  const html = el.wizardView();
+  assert.ok(html.includes("data-fc-exit") && html.includes("has been gone through") && !html.includes("fchead") && !html.includes("Stage done</span><"));
+});
+
 test("trimming the old history waits behind a quiet button while entities are only picked to be excluded", () => {
   const { el } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, recorder_available: true } };
@@ -9600,11 +9610,12 @@ test("the welcome of the cleanup counts in findings and offers only what matters
   el.fc = { later_days: 90, state: { started_at: null, done: [], log: [] }, stages: { 1: ["a"], 2: [], 3: ["b"], 4: ["c"], 5: ["d"] } };
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return el.fc; } };
   el.render = () => {}; el.refreshData = async () => {};
-  const f = key => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, impact: "low", ignored: false });
+  const f = (key, i) => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, impact: "low", urgency: ["now", "soon"][i] || "whenever", ignored: false });
   el.data = { ...DATA, findings: ["a", "b", "c", "d", "e"].map(f), causes: [], objects: [] };
   const welcome = el.fcWelcome();
   assert.ok(welcome.includes("5 findings are open") && welcome.includes("data-fc-begin-short") && welcome.includes("1 follow-up hangs on a cause"));
-  assert.ok(welcome.includes("2 cards for 2 findings.") && welcome.includes("4 cards for 5 findings."), "both ways in both units");
+  assert.ok(welcome.includes("Look now and When you get to it: 2 cards.") && welcome.includes("4 cards."), "the levels of the list, the ways in cards");
+  assert.ok([1, 1, 3].every((c, i) => welcome.includes(`lvl-${["now", "soon", "whenever"][i]}"><strong>${c}</strong>`)), "the numbers of the tabs");
   el.fc.state = { started_at: "2026-12-03T10:00:00+00:00", done: [1], stage: 1, short: true, log: [] };
   assert.equal(el.fcResumeStep(), 3, "only the two important stages");
   assert.equal(el.fcAfter(3), 6);

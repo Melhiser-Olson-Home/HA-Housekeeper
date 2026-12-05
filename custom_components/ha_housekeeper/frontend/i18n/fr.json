@@ -6882,10 +6882,6 @@
 "fcMarkQuickNote": "Réexaminé dans un an. D’ici là, le rangement ne supprime pas non plus l’objet. Annulable à tout moment.",
 "fcWelTitle": "{n} constats sont ouverts",
 "fcWelTitle1": "1 constat est ouvert",
-"fcWelImportant": "à regarder",
-"fcWelImportantHint": "Pannes et erreurs dont quelque chose dépend.",
-"fcWelCalm": "peuvent attendre",
-"fcWelCalmHint": "Restes et constats pour lesquels Housekeeper ne trouve aucune utilisation, aussi dans des automatisations désactivées.",
 "fcWelFollow": "{n} constats consécutifs dépendent d’une cause et sont décidés avec elle.",
 "fcWelFollow1": "1 constat consécutif dépend d’une cause et est décidé avec elle.",
 "fcOnlyImportant": "Seulement l’important",
@@ -7005,7 +7001,7 @@
 "fcReleasedCardsHint": "Elles restent des cartes du rangement.",
 "fcPosSkipped": "{n} passées",
 "fcPosAgain": "les revoir",
-"fcNoteTitle": "C’est voulu ainsi",
+"fcNoteTitle": "Voulu aussi à l’avenir",
 "plainSince_entity_state_unknown": "Aucune valeur n’arrive depuis {span}.",
 "plain_entity_state_unknown_may_long": "Soit elle n’arrive pas, soit il n’y en a pas dans cet état.",
 "plainSince_entity_state_unavailable": "Injoignable depuis {span}.",
@@ -7168,5 +7164,17 @@
 "rowUsesTrigger": "Le déclencheur {step} utilise {target}, qui n’existe plus.",
 "rowUsesCondition": "La condition {step} utilise {target}, qui n’existe plus.",
 "rowCalls": "Appelle {target}, une action qui n’existe pas.",
-"rowCallsAction": "L’action {step} appelle {target}, une action qui n’existe pas."
+"rowCallsAction": "L’action {step} appelle {target}, une action qui n’existe pas.",
+"fcWelNowHint": "Quelque chose dont tu as besoin ne fonctionne pas.",
+"fcWelSoonHint": "Des erreurs qui peuvent attendre mais ne disparaissent pas.",
+"fcWelLaterHint": "Restes et constats sans utilisation trouvée.",
+"fcWelGone": {
+"one": "Et {n} entrée que son intégration ne fournit plus.",
+"other": "Et {n} entrées que leur intégration ne fournit plus."
+},
+"fcWelGone1": "Et 1 entrée que son intégration ne fournit plus.",
+"fcShortWay": "{now} et {soon} : {cards}.",
+"fcAllWay": "{cards}.",
+"fcStageSeen": "« {name} » a été passé en revue.",
+"fcPause": "Pause"
 }

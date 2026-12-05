@@ -6882,10 +6882,6 @@
 "fcMarkQuickNote": "É revisto daqui a um ano. Até lá a arrumação também não remove o objeto. Pode ser anulado a qualquer momento.",
 "fcWelTitle": "{n} constatações em aberto",
 "fcWelTitle1": "1 constatação em aberto",
-"fcWelImportant": "convém ver",
-"fcWelImportantHint": "Falhas e erros de que algo depende.",
-"fcWelCalm": "podem esperar",
-"fcWelCalmHint": "Restos e ocorrências para os quais o Housekeeper não encontra uso, também em automações desativadas.",
 "fcWelFollow": "{n} constatações seguintes dependem de uma causa e são decididas com ela.",
 "fcWelFollow1": "1 constatação seguinte depende de uma causa e é decidida com ela.",
 "fcOnlyImportant": "Só o importante",
@@ -7005,7 +7001,7 @@
 "fcReleasedCardsHint": "Continuam como cartões da arrumação.",
 "fcPosSkipped": "{n} saltados",
 "fcPosAgain": "mostrar de novo",
-"fcNoteTitle": "É assim de propósito",
+"fcNoteTitle": "Pretendido também no futuro",
 "plainSince_entity_state_unknown": "Não chega nenhum valor há {span}.",
 "plain_entity_state_unknown_may_long": "Ou não está a chegar, ou neste estado não existe.",
 "plainSince_entity_state_unavailable": "Inacessível há {span}.",
@@ -7168,5 +7164,17 @@
 "rowUsesTrigger": "O acionador {step} usa {target}, que já não existe.",
 "rowUsesCondition": "A condição {step} usa {target}, que já não existe.",
 "rowCalls": "Chama {target}, uma ação que não existe.",
-"rowCallsAction": "A ação {step} chama {target}, uma ação que não existe."
+"rowCallsAction": "A ação {step} chama {target}, uma ação que não existe.",
+"fcWelNowHint": "Algo de que precisas não funciona.",
+"fcWelSoonHint": "Erros que podem esperar, mas não desaparecem.",
+"fcWelLaterHint": "Restos e constatações sem utilização encontrada.",
+"fcWelGone": {
+"one": "E ainda {n} entrada que a integração já não fornece.",
+"other": "E ainda {n} entradas que a integração já não fornece."
+},
+"fcWelGone1": "E ainda 1 entrada que a integração já não fornece.",
+"fcShortWay": "{now} e {soon}: {cards}.",
+"fcAllWay": "{cards}.",
+"fcStageSeen": "“{name}” foi visto.",
+"fcPause": "Pausa"
 }
