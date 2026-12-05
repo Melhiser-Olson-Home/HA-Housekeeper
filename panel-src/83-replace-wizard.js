@@ -405,7 +405,7 @@ class ReplaceWizardMixin {
     const select = (attr, label, options, chosen, off) => `<div><label>${this.t(label)}</label><select ${attr} aria-label="${this.esc(this.t(label))}" ${off ? "disabled" : ""}>${option("", this.t("rwCallChoose"), chosen)}${options}</select></div>`;
     const found = (old ? calls[old] : []).map(key => {
       const obj = this.findObject(key), name = this.esc(obj?.name || key.split(":").slice(1).join(":"));
-      return `<li class="usegroup"><div class="usehead">${obj ? `<button class="linklike" data-object="${this.esc(key)}">${name}</button>` : name} <small class="muted">${this.esc(this.t(key.split(":")[0]))}</small></div></li>`;
+      return `<li class="usegroup"><div class="usehead">${obj ? `<button class="linklike" data-object="${this.esc(key)}">${name}</button>` : name} <small class="muted">${this.esc(this.t(key.startsWith("config_entry:") ? "helperKind" : key.split(":")[0]))}</small></div></li>`;
     });
     const ready = old && target && !this.cleanupBusy;
     return `<div class="panel ovvis"><div class="panelhead"><div><h2>${this.t("repairTaskWizard")}</h2><p>${this.t("rwCallHint")}</p></div><div class="actions">${this.rwSeg()}</div></div>
@@ -514,8 +514,8 @@ Object.assign(TEXT.de, {
   rwCallNew: "Neue Aktion",
   rwCallChoose: "Aktion wählen …",
   rwCallGone: "{name} (fehlt)",
-  rwCallNone: "Keine Automation, kein Skript und kein Dashboard ruft eine Aktion direkt auf.",
-  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen und Skripten, auf Dashboards nur dort, wo die Karte ihn als Aufruf angibt. Eigene Karten, die eine Aktion anders nennen, Vorlagen, Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
+  rwCallNone: "Keine Automation, kein Skript, kein Dashboard und kein Template-Helfer ruft eine Aktion direkt auf.",
+  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen, Skripten und Template-Helfern, auf Dashboards nur dort, wo die Karte ihn als Aufruf angibt. Eigene Karten, die eine Aktion anders nennen, Vorlagen, Blueprint-Eingaben, die eine Aktion nur nennen, und Template-Entitäten aus YAML-Dateien prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
 });
 Object.assign(TEXT.en, {
   rwModeAction: "Action",
@@ -524,6 +524,20 @@ Object.assign(TEXT.en, {
   rwCallNew: "New action",
   rwCallChoose: "Choose an action …",
   rwCallGone: "{name} (missing)",
-  rwCallNone: "No automation, script or dashboard calls an action directly.",
-  rwCallLimits: "Direct calls in automations and scripts are found, on dashboards only where the card states it as a call. Check by hand custom cards that name an action in another way, templates, blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
+  rwCallNone: "No automation, script, dashboard or template helper calls an action directly.",
+  rwCallLimits: "Direct calls in automations, scripts and template helpers are found, on dashboards only where the card states it as a call. Check by hand custom cards that name an action in another way, templates, blueprint inputs that only name an action, and template entities defined in YAML files. What the call sends (data) stays as it is.",
+});
+Object.assign(TEXT.de, {
+  fixAllKind_config_entry: "{n} Helfer",
+  fixAllKind_config_entry1: "1 Helfer",
+  cause_helper_calls: "Dieser Helfer ruft {n} Aktionen auf, die es nicht gibt.",
+  cause_helper_calls1: "Dieser Helfer ruft eine Aktion auf, die es nicht gibt.",
+  hint_helper_calls: "Die Aktion ersetzen oder den Helfer bearbeiten.",
+});
+Object.assign(TEXT.en, {
+  fixAllKind_config_entry: "{n} helpers",
+  fixAllKind_config_entry1: "1 helper",
+  cause_helper_calls: "This helper calls {n} actions that do not exist.",
+  cause_helper_calls1: "This helper calls an action that does not exist.",
+  hint_helper_calls: "Replace the action or edit the helper.",
 });

@@ -1,4 +1,4 @@
-"""Automations and scripts that call a service which does not exist (any more).
+"""Automations, scripts and template helpers that call a service which does not exist (any more).
 
 Removing an integration removes its services; what still calls them fails at that step, or, with
 ``continue_on_error``, fails unnoticed. Only a literal ``domain.service`` is looked at: a template,
@@ -26,7 +26,7 @@ MAX_DEPTH = 60  # a call inside a few nested choose or if blocks is a call as we
 DASHBOARD_DEPTH = 60  # views, sections and stacks of cards nest far deeper than actions
 
 
-def service_calls(actions: Any) -> list[tuple[str, str]]:
+def service_calls(actions: Any, root: str = "actions") -> list[tuple[str, str]]:
     """The literal services an action list calls, with their place: (service, location)."""
     found: list[tuple[str, str]] = []
 
@@ -46,7 +46,7 @@ def service_calls(actions: Any) -> list[tuple[str, str]]:
             for index, child in enumerate(value):
                 walk(child, f"{path}/{index}", depth + 1)
 
-    walk(actions, "actions", 0)
+    walk(actions, root, 0)
     return found
 
 
@@ -90,9 +90,11 @@ def dashboard_calls(config: Any) -> set[str]:
 
 
 def action_callers(
-    items: Iterable[dict[str, Any]], dashboards: Mapping[str, Any]
+    items: Iterable[dict[str, Any]],
+    dashboards: Mapping[str, Any],
+    helpers: Mapping[str, Any] | None = None,
 ) -> dict[str, list[str]]:
-    """Which automations, scripts and dashboards call each action: action -> source keys.
+    """Which automations, scripts, dashboards and template helpers call each action: action -> source keys.
 
     Only literal calls count; a template or a blueprint input that merely names an action does not.
     """
@@ -102,6 +104,9 @@ def action_callers(
             continue
         for service, _ in service_calls(item.get("actions")):
             found.setdefault(service, set()).add(f"{item['object_type']}:{item['object_id']}")
+    for ident, options in (helpers or {}).items():
+        for service, _ in service_calls(options, ""):
+            found.setdefault(service, set()).add(f"config_entry:{ident}")
     for ident, config in dashboards.items():
         for service in dashboard_calls(config):
             found.setdefault(service, set()).add(f"dashboard:{ident}")
@@ -180,21 +185,28 @@ def missing_service_findings(
     items: Iterable[dict[str, Any]],
     has_service: Callable[[str, str], bool],
     unloaded_domains: Collection[str],
+    helpers: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """One finding for each service an automation or script calls that is not registered."""
+    """One finding for each service an automation, script or template helper calls that is not registered.
+
+    ``helpers`` maps the ID of a template helper to its options; its actions lie there (``press``,
+    ``turn_on`` and so on), so all of them are read.
+    """
+    sources = [
+        (item["object_type"], item["object_id"], item.get("actions"), "actions")
+        for item in items
+        if item["object_type"] in ("automation", "script")
+    ]
+    sources += [("config_entry", ident, options, "") for ident, options in (helpers or {}).items()]
     findings = []
-    for item in items:
-        if item["object_type"] not in ("automation", "script"):
-            continue
+    for object_type, object_id, actions, root in sources:
         reported: set[str] = set()
-        for service, location in service_calls(item.get("actions")):
+        for service, location in service_calls(actions, root):
             domain, name = service.split(".", 1)
             if service in reported or has_service(domain, name):
                 continue
             if _in_outage(domain, name, unloaded_domains):
                 continue
             reported.add(service)
-            findings.append(
-                _missing(item["object_type"], item["object_id"], service, {"location": location})
-            )
+            findings.append(_missing(object_type, object_id, service, {"location": location}))
     return findings

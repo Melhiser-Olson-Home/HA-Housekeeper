@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"e91fd336b4"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"323febb813"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"49404b52e6"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1cb8a665b5"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"495e859bcf"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b2464748d3"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"aab66981ad"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5ffabd6204"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a933247665"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c3c7177d67"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4a31164f33"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a77988305d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6d49a8e065"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1847ba058a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -4572,6 +4572,7 @@ class SettingsMixin {
 }
 
 // CleanupMixin: methods of the panel element, mixed into the class in 99-register.js.
+const HELPER_ACTION = /^(press|turn_on|turn_off|set_level|set_hs|set_temperature|set_percentage|open_cover|close_cover|stop_cover|set_cover_position|lock|unlock|open|set_value|select_option|install|disarm|arm_[a-z_]+|trigger|start|set_fan_speed|stop|pause|return_to_base|clean_spot|locate)\/(\d+)\/(.*)$/;
 const STATS_BLOCKS = ["stats_type_differs", "stats_unit_differs", "stats_missing_old", "stats_nothing_to_import"]; // the reasons that leave "no joined statistics" as the way on
 const OPEN_DETAIL_KINDS = ["replace_references", "rename_entity", "migrate_meter"]; // their preview is the point of the row, so it stays open
 
@@ -4777,7 +4778,11 @@ class CleanupMixin {
   // "trigger/0/entity_id" reads as "Trigger 1 · entity_id"; a path in another shape stays as it is.
   sourceSpot(location) {
     const m = /^(triggers?|conditions?|actions?|sequence)(?:\[(\d+)\]|\/(\d+))(?:[./](.*))?$/.exec(location || "");
-    if (!m) return location || "";
+    if (!m) {
+      // A template helper keeps its actions under their own names: "press/0/action".
+      const h = HELPER_ACTION.exec(location || "");
+      return h ? `${h[1]} · ${this.t("srcAction")} ${Number(h[2]) + 1} · ${h[3]}` : location || "";
+    }
     const word = { trigger: "srcTrigger", condition: "srcCondition", action: "srcAction", sequence: "srcAction" }[m[1].replace(/s$/, "")];
     return `${this.t(word)} ${Number(m[2] ?? m[3]) + 1}${m[4] ? ` · ${m[4]}` : ""}`;
   }
@@ -7073,6 +7078,12 @@ class DiagnosisMixin {
       const helperBroken = this.data.findings.filter(f => f.rule_id === "config_entry.missing_entity" && f.object_id === item.object_id);
       helperBroken.forEach(f => rows.push(this.check(t("missing_entity"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
       if (helperBroken.length) { cause = t("cause_helper_broken", { count: helperBroken.length }); hint = t("hint_helper_broken"); tone = "red"; }
+      const helperCalls = this.data.findings.filter(f => f.rule_id === "config_entry.missing_service" && f.object_id === item.object_id);
+      helperCalls.forEach(f => rows.push(this.check(t("missing_service"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
+      if (helperCalls.length) {
+        const calls = this.tCount("cause_helper_calls", helperCalls.length);
+        cause = helperBroken.length ? `${cause} ${calls}` : calls; hint = helperBroken.length ? hint : t("hint_helper_calls"); tone = "red";
+      }
     } else if (["automation", "script", "scene", "dashboard"].includes(item.object_type)) {
       const key = this.objectKey(item);
       const broken = this.data.findings.filter(f => this.findingKey(f) === key && f.rule_id.includes(".missing_"));
@@ -11621,7 +11632,7 @@ class CausesMixin {
 
   causeCounts(c) {
     if (c.kind === "service_missing") {
-      const kinds = ["automation", "script", "dashboard"].map(k => [k, (c.follower_keys || []).filter(key => key.startsWith(`${k}.`)).length]).filter(([, n]) => n);
+      const kinds = ["automation", "script", "dashboard", "config_entry"].map(k => [k, (c.follower_keys || []).filter(key => key.startsWith(`${k}.`)).length]).filter(([, n]) => n);
       return [this.tCount("causeCallers", c.follower_count), kinds.map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ")].filter(Boolean).join(": ");
     }
     if (c.virtual) return this.tCount("causeUsers", c.follower_count);
@@ -22221,7 +22232,7 @@ class FixMixin {
     const own = cause && cause.finding_key === f.key, since = f.first_detected_at || f.first_seen_at;
     const pattern = (f.confidence_notes || []).find(n => n.code === "pattern");
     const all = this.fixAllFindings(), allCause = this.fixAll ? this.causeById(this.fixAll) : null;
-    const kinds = ["automation", "script", "dashboard"].map(k => [k, all.filter(x => x.rule_id.startsWith(`${k}.`)).length]).filter(([, n]) => n).map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ");
+    const kinds = ["automation", "script", "dashboard", "config_entry"].map(k => [k, all.filter(x => x.rule_id.startsWith(`${k}.`)).length]).filter(([, n]) => n).map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ");
     const [R, A, B, G, M] = ["alert-circle-outline:red", "progress-wrench:amber", "clock-outline:blue", "eye-off-outline:green", "link-variant:blue"];
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
     const object = this.findObject(this.findingKey(f));
@@ -23008,7 +23019,7 @@ class ReplaceWizardMixin {
     const select = (attr, label, options, chosen, off) => `<div><label>${this.t(label)}</label><select ${attr} aria-label="${this.esc(this.t(label))}" ${off ? "disabled" : ""}>${option("", this.t("rwCallChoose"), chosen)}${options}</select></div>`;
     const found = (old ? calls[old] : []).map(key => {
       const obj = this.findObject(key), name = this.esc(obj?.name || key.split(":").slice(1).join(":"));
-      return `<li class="usegroup"><div class="usehead">${obj ? `<button class="linklike" data-object="${this.esc(key)}">${name}</button>` : name} <small class="muted">${this.esc(this.t(key.split(":")[0]))}</small></div></li>`;
+      return `<li class="usegroup"><div class="usehead">${obj ? `<button class="linklike" data-object="${this.esc(key)}">${name}</button>` : name} <small class="muted">${this.esc(this.t(key.startsWith("config_entry:") ? "helperKind" : key.split(":")[0]))}</small></div></li>`;
     });
     const ready = old && target && !this.cleanupBusy;
     return `<div class="panel ovvis"><div class="panelhead"><div><h2>${this.t("repairTaskWizard")}</h2><p>${this.t("rwCallHint")}</p></div><div class="actions">${this.rwSeg()}</div></div>
@@ -23117,8 +23128,8 @@ Object.assign(TEXT.de, {
   rwCallNew: "Neue Aktion",
   rwCallChoose: "Aktion wählen …",
   rwCallGone: "{name} (fehlt)",
-  rwCallNone: "Keine Automation, kein Skript und kein Dashboard ruft eine Aktion direkt auf.",
-  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen und Skripten, auf Dashboards nur dort, wo die Karte ihn als Aufruf angibt. Eigene Karten, die eine Aktion anders nennen, Vorlagen, Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
+  rwCallNone: "Keine Automation, kein Skript, kein Dashboard und kein Template-Helfer ruft eine Aktion direkt auf.",
+  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen, Skripten und Template-Helfern, auf Dashboards nur dort, wo die Karte ihn als Aufruf angibt. Eigene Karten, die eine Aktion anders nennen, Vorlagen, Blueprint-Eingaben, die eine Aktion nur nennen, und Template-Entitäten aus YAML-Dateien prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
 });
 Object.assign(TEXT.en, {
   rwModeAction: "Action",
@@ -23127,8 +23138,22 @@ Object.assign(TEXT.en, {
   rwCallNew: "New action",
   rwCallChoose: "Choose an action …",
   rwCallGone: "{name} (missing)",
-  rwCallNone: "No automation, script or dashboard calls an action directly.",
-  rwCallLimits: "Direct calls in automations and scripts are found, on dashboards only where the card states it as a call. Check by hand custom cards that name an action in another way, templates, blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
+  rwCallNone: "No automation, script, dashboard or template helper calls an action directly.",
+  rwCallLimits: "Direct calls in automations, scripts and template helpers are found, on dashboards only where the card states it as a call. Check by hand custom cards that name an action in another way, templates, blueprint inputs that only name an action, and template entities defined in YAML files. What the call sends (data) stays as it is.",
+});
+Object.assign(TEXT.de, {
+  fixAllKind_config_entry: "{n} Helfer",
+  fixAllKind_config_entry1: "1 Helfer",
+  cause_helper_calls: "Dieser Helfer ruft {n} Aktionen auf, die es nicht gibt.",
+  cause_helper_calls1: "Dieser Helfer ruft eine Aktion auf, die es nicht gibt.",
+  hint_helper_calls: "Die Aktion ersetzen oder den Helfer bearbeiten.",
+});
+Object.assign(TEXT.en, {
+  fixAllKind_config_entry: "{n} helpers",
+  fixAllKind_config_entry1: "1 helper",
+  cause_helper_calls: "This helper calls {n} actions that do not exist.",
+  cause_helper_calls1: "This helper calls an action that does not exist.",
+  hint_helper_calls: "Replace the action or edit the helper.",
 });
 
 // The assistant "Replace entities" from a CSV file: the file chooses the old entities and fills in the new ones (and, if it says so, the kind); everything after that is the assistant as it is (83-replace-wizard.js).

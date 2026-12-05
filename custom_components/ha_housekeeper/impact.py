@@ -78,7 +78,10 @@ def apply_impact(
             o["critical"] = critical[o["object_id"]]
     users: dict[str, list[str]] = {}
     controls: dict[str, list[str]] = {}
+    provided: dict[str, list[str]] = {}
     for edge in edges:
+        if edge["relation"] == "PROVIDES":
+            provided.setdefault(edge["source"], []).append(edge["target"])
         if edge["relation"] not in USAGE:
             continue
         users.setdefault(edge["target"], []).append(edge["source"])
@@ -96,7 +99,12 @@ def apply_impact(
             key = (o["object_type"], path)
             sharing[key] = sharing.get(key, 0) + 1
     for finding in findings:
-        level, facts = _judge(finding, by_key, users, controls, critical)
+        used = users
+        if finding["rule_id"] == "config_entry.missing_service":
+            # Nothing uses a helper itself: a dead action matters as much as the use of its entities.
+            helper = f"config_entry:{finding['object_id']}"
+            used = {helper: [s for e in provided.get(helper, []) for s in users.get(e, [])]}
+        level, facts = _judge(finding, by_key, used, controls, critical)
         if finding["rule_id"].endswith(".missing_blueprint"):
             level = _blueprint_shared(finding, by_key, sharing, level, facts)
         steady = level  # what it is without the age of an outage: only age made it grow, no change of the finding

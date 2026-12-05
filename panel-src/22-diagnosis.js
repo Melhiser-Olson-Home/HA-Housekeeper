@@ -117,6 +117,12 @@ class DiagnosisMixin {
       const helperBroken = this.data.findings.filter(f => f.rule_id === "config_entry.missing_entity" && f.object_id === item.object_id);
       helperBroken.forEach(f => rows.push(this.check(t("missing_entity"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
       if (helperBroken.length) { cause = t("cause_helper_broken", { count: helperBroken.length }); hint = t("hint_helper_broken"); tone = "red"; }
+      const helperCalls = this.data.findings.filter(f => f.rule_id === "config_entry.missing_service" && f.object_id === item.object_id);
+      helperCalls.forEach(f => rows.push(this.check(t("missing_service"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
+      if (helperCalls.length) {
+        const calls = this.tCount("cause_helper_calls", helperCalls.length);
+        cause = helperBroken.length ? `${cause} ${calls}` : calls; hint = helperBroken.length ? hint : t("hint_helper_calls"); tone = "red";
+      }
     } else if (["automation", "script", "scene", "dashboard"].includes(item.object_type)) {
       const key = this.objectKey(item);
       const broken = this.data.findings.filter(f => this.findingKey(f) === key && f.rule_id.includes(".missing_"));

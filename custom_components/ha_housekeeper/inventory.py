@@ -2041,7 +2041,10 @@ class InventoryScanner:
                 []
                 if preliminary
                 else missing_service_findings(
-                    automations, self.hass.services.has_service, unloaded_domains
+                    automations,
+                    self.hass.services.has_service,
+                    unloaded_domains,
+                    self._template_options(),
                 )
             )
             + action_findings
@@ -2288,7 +2291,9 @@ class InventoryScanner:
             },
             "objects": objects,
             "edges": edges,
-            "action_calls": action_callers(automations, self._dashboard_configs),
+            "action_calls": action_callers(
+                automations, self._dashboard_configs, self._template_options()
+            ),
             "findings": findings,
             "causes": causes,
             "reminders": self.reminders.view(
@@ -3284,6 +3289,11 @@ class InventoryScanner:
                     if subentry_id:
                         found.setdefault((entry_id, subentry_id), []).append(device.id)
         return found
+
+    def _template_options(self) -> dict[str, dict[str, Any]]:
+        """The settings of the template helpers, which hold the actions they call."""
+        entries = self.hass.config_entries.async_entries("template")
+        return {entry.entry_id: dict(entry.options) for entry in entries}
 
     def _helper_inventory(
         self, existing: dict[str, set[str]]

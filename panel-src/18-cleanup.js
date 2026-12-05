@@ -1,4 +1,5 @@
 // CleanupMixin: methods of the panel element, mixed into the class in 99-register.js.
+const HELPER_ACTION = /^(press|turn_on|turn_off|set_level|set_hs|set_temperature|set_percentage|open_cover|close_cover|stop_cover|set_cover_position|lock|unlock|open|set_value|select_option|install|disarm|arm_[a-z_]+|trigger|start|set_fan_speed|stop|pause|return_to_base|clean_spot|locate)\/(\d+)\/(.*)$/;
 const STATS_BLOCKS = ["stats_type_differs", "stats_unit_differs", "stats_missing_old", "stats_nothing_to_import"]; // the reasons that leave "no joined statistics" as the way on
 const OPEN_DETAIL_KINDS = ["replace_references", "rename_entity", "migrate_meter"]; // their preview is the point of the row, so it stays open
 
@@ -204,7 +205,11 @@ class CleanupMixin {
   // "trigger/0/entity_id" reads as "Trigger 1 · entity_id"; a path in another shape stays as it is.
   sourceSpot(location) {
     const m = /^(triggers?|conditions?|actions?|sequence)(?:\[(\d+)\]|\/(\d+))(?:[./](.*))?$/.exec(location || "");
-    if (!m) return location || "";
+    if (!m) {
+      // A template helper keeps its actions under their own names: "press/0/action".
+      const h = HELPER_ACTION.exec(location || "");
+      return h ? `${h[1]} · ${this.t("srcAction")} ${Number(h[2]) + 1} · ${h[3]}` : location || "";
+    }
     const word = { trigger: "srcTrigger", condition: "srcCondition", action: "srcAction", sequence: "srcAction" }[m[1].replace(/s$/, "")];
     return `${this.t(word)} ${Number(m[2] ?? m[3]) + 1}${m[4] ? ` · ${m[4]}` : ""}`;
   }

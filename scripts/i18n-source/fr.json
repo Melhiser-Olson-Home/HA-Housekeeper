@@ -7149,8 +7149,8 @@
 "rwCallNew": "79b92f59",
 "rwCallChoose": "d8ac1df6",
 "rwCallGone": "ea0129ca",
-"rwCallNone": "f85c172e",
-"rwCallLimits": "ec9a7117",
+"rwCallNone": "43ac3484",
+"rwCallLimits": "b1e895fa",
 "fixCalls": "fc101d32",
 "fixByHand_yaml": "11768483",
 "fixByHand_popup": "c02e454a",
@@ -7185,7 +7185,12 @@
 "fcShortWay": "5c92567f",
 "fcAllWay": "5a2d22b8",
 "fcStageSeen": "cb39ef63",
-"fcPause": "858e4ba7"
+"fcPause": "858e4ba7",
+"fixAllKind_config_entry": "ad41b235",
+"fixAllKind_config_entry1": "626b35a8",
+"cause_helper_calls": "add1d0c0",
+"cause_helper_calls1": "271c9ba3",
+"hint_helper_calls": "7b745b56"
 },
 "setup": {
 "title": "644c2647",

@@ -9940,6 +9940,8 @@ test("a missing action on a dashboard names its card, counts the callers by kind
   assert.ok(html.includes("Hall") && html.includes("2 places in the dashboard") && html.includes("in a popup"));
   const cause = { kind: "service_missing", follower_count: 3, follower_keys: ["automation.missing_service|a|x", "dashboard.missing_service|home|x", "dashboard.missing_service|b|x"] };
   assert.equal(el.causeCounts(cause), "3 places call it: 1 automation, 2 dashboard places");
+  assert.equal(el.causeCounts({ kind: "service_missing", follower_count: 1, follower_keys: ["config_entry.missing_service|e|x"] }), "1 place calls it: 1 helper");
+  assert.equal(el.sourceSpot("press/0/action"), "press · Action 1 · action");
 });
 
 test("replacing an action speaks of a new target, and nothing is preselected without a similar one", () => {

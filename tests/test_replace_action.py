@@ -12,7 +12,9 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 
 from homeassistant.components.lovelace.const import LOVELACE_DATA  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util.yaml import load_yaml  # noqa: E402
+from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 from test_cleanup_exec import fake_backup, make_scanner, run  # noqa: E402
 from test_references import reload_services, write_config  # noqa: E402
 
@@ -252,3 +254,61 @@ async def test_a_call_that_is_not_in_the_source_is_named_and_checked(hass: HomeA
     assert await check({"actions": []}, [key]) == ("calls_replaced_hand", True)
     left = {"actions": [{"action": OLD}]}
     assert await check(left, [key]) == ("calls_replaced", False), "a call left beside the popup"
+
+
+async def test_a_missing_action_in_a_template_helper_is_found_replaced_and_undone(
+    hass: HomeAssistant,
+):
+    hass.services.async_register("notify", "mobile_app_new", AsyncMock())
+    options = {"template_type": "button", "name": "Bell", "press": [{"action": OLD}]}
+    entry = MockConfigEntry(domain="template", title="Bell", options=options)
+    entry.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create(
+        "button", "template", "bell", config_entry=entry, suggested_object_id="bell"
+    )
+    card = {"type": "button", "entity": "button.bell"}
+    board = SimpleNamespace(
+        mode="storage",
+        config={"title": "Home"},
+        async_load=AsyncMock(return_value={"views": [{"cards": [card]}]}),
+    )
+    scanner = await make_scanner(hass)
+    hass.data[LOVELACE_DATA] = SimpleNamespace(
+        dashboards={"home": board}, resources=SimpleNamespace(async_items=list)
+    )
+    manager, _ = fake_backup()
+    with (
+        patch.object(hass.config_entries, "async_reload", AsyncMock()),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        snapshot = await scanner.async_scan()
+        finding = next(
+            f for f in snapshot["findings"] if f["rule_id"] == "config_entry.missing_service"
+        )
+        assert finding["evidence"][0]["location"] == "press/0/action"
+        assert finding["impact"] == "low"  # the button it makes stands on a dashboard
+        assert _broken_ways(finding, False)[0]["target_kind"] == "action"
+        request = {
+            "kind": "replace_references",
+            "object_id": OLD,
+            "target": NEW,
+            "target_kind": "action",
+        }
+        data = {
+            (OLD, NEW, "action"): await preview_replacement(
+                hass, snapshot, OLD, NEW, None, "action"
+            )
+        }
+        plan = build_plan(
+            snapshot,
+            [request],
+            datetime.now(UTC),
+            reference_data=data,
+            action_exists=lambda ident: action_exists(hass, ident),
+        )
+        scanner.journal.add(plan)
+        await run(scanner, plan, [OLD])
+        assert entry.options["press"] == [{"action": NEW}]
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
+        assert entry.options["press"] == [{"action": OLD}]

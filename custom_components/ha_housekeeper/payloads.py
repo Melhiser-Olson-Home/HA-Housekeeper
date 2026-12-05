@@ -254,7 +254,9 @@ class Snapshot(TypedDict):
     meta: dict[str, Any]
     objects: list[dict[str, Any]]
     edges: list[dict[str, Any]]
-    action_calls: dict[str, list[str]]  # action -> automations, scripts and dashboards that call it
+    action_calls: dict[
+        str, list[str]
+    ]  # action -> automations, scripts, dashboards and helpers that call it
     findings: list[dict[str, Any]]
     causes: list[dict[str, Any]]
     reminders: list[dict[str, Any]]

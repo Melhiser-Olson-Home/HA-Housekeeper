@@ -100,7 +100,7 @@ class CausesMixin {
 
   causeCounts(c) {
     if (c.kind === "service_missing") {
-      const kinds = ["automation", "script", "dashboard"].map(k => [k, (c.follower_keys || []).filter(key => key.startsWith(`${k}.`)).length]).filter(([, n]) => n);
+      const kinds = ["automation", "script", "dashboard", "config_entry"].map(k => [k, (c.follower_keys || []).filter(key => key.startsWith(`${k}.`)).length]).filter(([, n]) => n);
       return [this.tCount("causeCallers", c.follower_count), kinds.map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ")].filter(Boolean).join(": ");
     }
     if (c.virtual) return this.tCount("causeUsers", c.follower_count);
