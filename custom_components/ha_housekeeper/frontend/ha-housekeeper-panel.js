@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"09c744b4d1"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"91f0873760"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bd4fed9f64"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6581cb3ebe"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"503b769af1"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5f7022bc62"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"d5b78924d5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"18762302c9"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a152ea89c6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cc1faa4403"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a0502f7dc"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2ec986c60d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"106cfd19a7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0c45d9fb24"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -11438,7 +11438,7 @@ class OftenMixin {
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
   impactFact_voice: "für {n} Sprachassistenten freigegeben", reach_voice: "Ist für einen Sprachassistenten freigegeben.", batteryHint: "Die Batterie stand zuletzt bei {level} %, wahrscheinlich ist sie leer.", batteryChange: "Batterie tauschen", fcRecBattery: "Die Batterie stand zuletzt bei {level} %. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.",
-  fcShortDevices: "{n} Geräte, die schon lange aus sind, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das schon lange aus ist, wartet in Etappe 2 auf deine Antwort.",
+  fcShortDevices: "{n} Geräte, die aus sind und die nichts verwendet, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das aus ist und das nichts verwendet, wartet in Etappe 2 auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr, schaltet Housekeeper es ab.",
   levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
@@ -11453,7 +11453,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   impactFact_voice: "exposed to {n} voice assistants", reach_voice: "It is exposed to a voice assistant.", batteryHint: "The battery was last at {level} %, it is probably empty.", batteryChange: "Change the battery", fcRecBattery: "The battery was last at {level} %. It is probably empty: change it, and the device reports again.",
-  fcShortDevices: "{n} devices that have been off for long wait for your answer in stage 2.", fcShortDevices1: "1 device that has been off for long waits for your answer in stage 2.",
+  fcShortDevices: "{n} devices that are off and that nothing uses wait for your answer in stage 2.", fcShortDevices1: "1 device that is off and that nothing uses waits for your answer in stage 2.",
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more: Housekeeper switches it off.",
   levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
@@ -23890,7 +23890,7 @@ class FirstCleanupMixin {
   // The follow-ups an answer to this card covers, each by name.
   // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
   fcOffAsk(obj) {
-    const gone = obj?.object_type === "device" && obj.status !== "disabled" ? ` ${this.esc(this.t("fcOffGone"))}` : "";
+    const gone = this.fcGoneOffer(obj) ? ` ${this.esc(this.t("fcOffGone"))}` : "";
     return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
   }
 
@@ -24184,7 +24184,7 @@ class FirstCleanupMixin {
   // The cards of the way that is gone through: open, answered, and new since the start.
   fcWayCounts() {
     const steps = this.fcSteps();
-    const open = steps.reduce((c, n) => c + (n === 2 ? this.stageCount(2) : this.fcOpenCards(n).size), 0);
+    const open = steps.reduce((c, n) => c + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0) + this.fcOpenCards(n).size, 0);
     const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).length;
     return { open, done, fresh: this.fcFreshCards().length };
   }
@@ -24228,6 +24228,8 @@ class FirstCleanupMixin {
 
   // The head of a stage of cards counts what the line above the card counts: open, and of those the skipped.
   fcStagePill(n, count) {
+    // Stage 2: the suggestions and the devices, less what is marked for the plan.
+    if (n === 2) { const marked = new Set(this.fcQueued(2).flatMap(e => e.keys)); return this.t("fcLeft", { n: this.formatNumber(count - this.stageOpen(2).filter(f => marked.has(f.key)).length) }); }
     if (![1, 3].includes(n)) return this.t("fcLeft", { n: this.formatNumber(count) });
     const queued = new Set(this.fcQueued(n).flatMap(e => e.keys));
     const cards = new Set(this.stageOpen(n).filter(f => !queued.has(f.key)).map(f => (n === 3 ? this.ownerKey(f) : f.key))).size, skipped = this.fcSkippedCards(n);
@@ -24256,7 +24258,7 @@ class FirstCleanupMixin {
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
     // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
-    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
+    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && (this.stageOpen(2).length || this.fcPlanKey || this.fcQueued(2).length) ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";
@@ -25186,7 +25188,9 @@ Object.assign(TEXT.de, {
   fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?",
   fcGoneHead: "Brauche ich nicht mehr", fcGoneSub: "Housekeeper schaltet das Gerät ab.", fcGoneOff: "Gerät deaktivieren",
   fcGoneOffText: "Danach meldet Housekeeper nichts mehr dazu. Einstellungen und Verlauf bleiben, du kannst es jederzeit wieder einschalten. Nach {days} Tagen kannst du es unter „Bereinigen“ ganz entfernen.",
-  fcGoneHa: "Gerät in Home Assistant öffnen",
+  fcGoneHa: "Gerät in Home Assistant öffnen", fcGoneSubHa: "In Home Assistant deaktivieren oder entfernen.",
+  fcGoneUsed: "{n} Objekte verwenden es noch. Housekeeper schaltet es erst ab, wenn nichts es mehr verwendet; in Home Assistant geht es trotzdem.",
+  fcGoneUsed1: "1 Objekt verwendet es noch. Housekeeper schaltet es erst ab, wenn nichts es mehr verwendet; in Home Assistant geht es trotzdem.",
 });
 Object.assign(TEXT.en, {
   fcQueueBtn: "Add to plan: {label}",
@@ -25198,7 +25202,9 @@ Object.assign(TEXT.en, {
   fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?",
   fcGoneHead: "Not needed any more", fcGoneSub: "Housekeeper switches the device off.", fcGoneOff: "Disable the device",
   fcGoneOffText: "Housekeeper then reports nothing more about it. Settings and history stay, and you can switch it on again at any time. After {days} days you can remove it altogether under “Clean up”.",
-  fcGoneHa: "Open the device in Home Assistant",
+  fcGoneHa: "Open the device in Home Assistant", fcGoneSubHa: "Disable or remove it in Home Assistant.",
+  fcGoneUsed: "{n} objects still use it. Housekeeper switches it off only once nothing uses it; in Home Assistant you can do it anyway.",
+  fcGoneUsed1: "1 object still uses it. Housekeeper switches it off only once nothing uses it; in Home Assistant you can do it anyway.",
 });
 
 Object.assign(TEXT.de, {
@@ -25243,13 +25249,17 @@ class FcQueueMixin {
 
   // "Not needed any more" on a device card of stage 2: Housekeeper switches the device off (marked like any plan of a card);
   // removing it is for later, after the wait under Cleanup. In the mode "Observe" only the way to Home Assistant is left.
+  // Whether Housekeeper can switch the device off: not in the mode "Observe", and only while nothing uses it (the
+  // server refuses to disable what an automation or a dashboard uses).
+  fcGoneOffer(obj) { return Boolean(obj?.object_type === "device" && obj.status !== "disabled" && !this.fcReadOnly() && !this.fcUsers(this.objectKey(obj)).length); }
+
   fcGoneTile(key, obj) {
     const t = (k, p) => this.t(k, p), id = `gone:${key}`, open = this.fcSelfOpen === id ? " open" : "";
-    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff");
-    const row = this.fcReadOnly() ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
+    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff"), used = this.fcUsers(key).length;
+    const row = !this.fcGoneOffer(obj) ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
     const path = this.haPath?.(obj), ha = path ? `<div class="fcplanbtns"><button type="button" class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcGoneHa")}</button></div>` : "";
-    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
-    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t("fcGoneSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
+    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : used ? `<p class="fcfacts">${this.tCount("fcGoneUsed", used)}</p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
+    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t(row ? "fcGoneSub" : "fcGoneSubHa")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
   }
 
   // The buttons of the plans on the cards of stage 1, 2 and 3 mark; on every other page they open the preview at once.

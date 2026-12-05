@@ -58,10 +58,12 @@ def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
         if finding.get("ignored") or finding.get("watching") or key in followers:
             continue
         urgency = finding.get("urgency")
-        # A device that is off for good and nothing uses, or one of a kind people switch off: "is this normal?"
-        if finding.get("rule_id") == "device.down" and (
-            (finding.get("long_off") and urgency == "whenever")
-            or (finding.get("switch_off") and urgency != "now")
+        # A device nothing uses that is off for good, or of a kind people switch off: "is this normal?" One in use
+        # stays among those to look at, so the short way does not pass it by.
+        if (
+            finding.get("rule_id") == "device.down"
+            and urgency == "whenever"
+            and (finding.get("long_off") or finding.get("switch_off"))
         ):
             stages[2].append(key)
         elif finding.get("topic") == UNNEEDED:

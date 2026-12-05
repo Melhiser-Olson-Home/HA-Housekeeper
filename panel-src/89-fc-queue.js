@@ -12,7 +12,9 @@ Object.assign(TEXT.de, {
   fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?",
   fcGoneHead: "Brauche ich nicht mehr", fcGoneSub: "Housekeeper schaltet das Gerät ab.", fcGoneOff: "Gerät deaktivieren",
   fcGoneOffText: "Danach meldet Housekeeper nichts mehr dazu. Einstellungen und Verlauf bleiben, du kannst es jederzeit wieder einschalten. Nach {days} Tagen kannst du es unter „Bereinigen“ ganz entfernen.",
-  fcGoneHa: "Gerät in Home Assistant öffnen",
+  fcGoneHa: "Gerät in Home Assistant öffnen", fcGoneSubHa: "In Home Assistant deaktivieren oder entfernen.",
+  fcGoneUsed: "{n} Objekte verwenden es noch. Housekeeper schaltet es erst ab, wenn nichts es mehr verwendet; in Home Assistant geht es trotzdem.",
+  fcGoneUsed1: "1 Objekt verwendet es noch. Housekeeper schaltet es erst ab, wenn nichts es mehr verwendet; in Home Assistant geht es trotzdem.",
 });
 Object.assign(TEXT.en, {
   fcQueueBtn: "Add to plan: {label}",
@@ -24,7 +26,9 @@ Object.assign(TEXT.en, {
   fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?",
   fcGoneHead: "Not needed any more", fcGoneSub: "Housekeeper switches the device off.", fcGoneOff: "Disable the device",
   fcGoneOffText: "Housekeeper then reports nothing more about it. Settings and history stay, and you can switch it on again at any time. After {days} days you can remove it altogether under “Clean up”.",
-  fcGoneHa: "Open the device in Home Assistant",
+  fcGoneHa: "Open the device in Home Assistant", fcGoneSubHa: "Disable or remove it in Home Assistant.",
+  fcGoneUsed: "{n} objects still use it. Housekeeper switches it off only once nothing uses it; in Home Assistant you can do it anyway.",
+  fcGoneUsed1: "1 object still uses it. Housekeeper switches it off only once nothing uses it; in Home Assistant you can do it anyway.",
 });
 
 Object.assign(TEXT.de, {
@@ -69,13 +73,17 @@ class FcQueueMixin {
 
   // "Not needed any more" on a device card of stage 2: Housekeeper switches the device off (marked like any plan of a card);
   // removing it is for later, after the wait under Cleanup. In the mode "Observe" only the way to Home Assistant is left.
+  // Whether Housekeeper can switch the device off: not in the mode "Observe", and only while nothing uses it (the
+  // server refuses to disable what an automation or a dashboard uses).
+  fcGoneOffer(obj) { return Boolean(obj?.object_type === "device" && obj.status !== "disabled" && !this.fcReadOnly() && !this.fcUsers(this.objectKey(obj)).length); }
+
   fcGoneTile(key, obj) {
     const t = (k, p) => this.t(k, p), id = `gone:${key}`, open = this.fcSelfOpen === id ? " open" : "";
-    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff");
-    const row = this.fcReadOnly() ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
+    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff"), used = this.fcUsers(key).length;
+    const row = !this.fcGoneOffer(obj) ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
     const path = this.haPath?.(obj), ha = path ? `<div class="fcplanbtns"><button type="button" class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcGoneHa")}</button></div>` : "";
-    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
-    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t("fcGoneSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
+    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : used ? `<p class="fcfacts">${this.tCount("fcGoneUsed", used)}</p>` : `<p class="fcfacts">${t("fcQueueNote")}</p>`;
+    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t(row ? "fcGoneSub" : "fcGoneSubHa")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
   }
 
   // The buttons of the plans on the cards of stage 1, 2 and 3 mark; on every other page they open the preview at once.

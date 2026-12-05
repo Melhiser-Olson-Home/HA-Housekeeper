@@ -183,10 +183,21 @@ def test_a_device_people_switch_off_waits_a_day_and_is_asked_about_in_stage_2() 
         AUTO,
     ]
     edges = [_uses("automation:automation.x", "switch.tv")]
-    fresh, _ = _run(objects, edges, [_down("tv", 10, rule="device.down"), _down("switch.tv", 10)])
+    fresh, entity = _run(
+        objects, edges, [_down("tv", 10, rule="device.down"), _down("switch.tv", 10)]
+    )
     assert (fresh["switch_off"], fresh["watching"]) == (True, True), "a day, not 4 hours"
+    assert entity["switch_off"], "an entity goes by its device"
     day, _ = _run(
         objects, edges, [_down("tv", 30, rule="device.down", key="d"), _down("switch.tv", 30)]
     )
     assert (day["urgency"], day["watching"]) == ("soon", False)
-    assert stage_keys({"findings": [day]})[2] == ["d"]
+    assert stage_keys({"findings": [day]})[3] == ["d"], "in use: among those to look at"
+    unused, _ = _run(
+        objects, [], [_down("tv", 30, rule="device.down", key="d"), _down("switch.tv", 30)]
+    )
+    assert stage_keys({"findings": [unused]})[2] == ["d"]
+    objects[1]["config_entry_ids"] = ["e1", "e2"]
+    objects.append({"object_type": "config_entry", "object_id": "e2", "domain": "shelly"})
+    (plug,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
+    assert "switch_off" not in plug, "a router entry on another integration's device does not count"

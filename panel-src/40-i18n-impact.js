@@ -1,7 +1,7 @@
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
   impactFact_voice: "für {n} Sprachassistenten freigegeben", reach_voice: "Ist für einen Sprachassistenten freigegeben.", batteryHint: "Die Batterie stand zuletzt bei {level} %, wahrscheinlich ist sie leer.", batteryChange: "Batterie tauschen", fcRecBattery: "Die Batterie stand zuletzt bei {level} %. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.",
-  fcShortDevices: "{n} Geräte, die schon lange aus sind, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das schon lange aus ist, wartet in Etappe 2 auf deine Antwort.",
+  fcShortDevices: "{n} Geräte, die aus sind und die nichts verwendet, warten in Etappe 2 auf deine Antwort.", fcShortDevices1: "1 Gerät, das aus ist und das nichts verwendet, wartet in Etappe 2 auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr, schaltet Housekeeper es ab.",
   levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
@@ -16,7 +16,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   impactFact_voice: "exposed to {n} voice assistants", reach_voice: "It is exposed to a voice assistant.", batteryHint: "The battery was last at {level} %, it is probably empty.", batteryChange: "Change the battery", fcRecBattery: "The battery was last at {level} %. It is probably empty: change it, and the device reports again.",
-  fcShortDevices: "{n} devices that have been off for long wait for your answer in stage 2.", fcShortDevices1: "1 device that has been off for long waits for your answer in stage 2.",
+  fcShortDevices: "{n} devices that are off and that nothing uses wait for your answer in stage 2.", fcShortDevices1: "1 device that is off and that nothing uses waits for your answer in stage 2.",
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more: Housekeeper switches it off.",
   levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",

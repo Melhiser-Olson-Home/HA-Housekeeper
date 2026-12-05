@@ -9774,6 +9774,10 @@ test("stage 2 asks about a device that is off for good once no suggestion waits"
   assert.ok(el.fcQueuing(), "and that is marked for the end of the stage, as in stage 1 and 3");
   el.data.findings[0].switch_off = true;
   assert.equal(el.fcRecCard(el.data.findings[0], "device:tv").body, el.t("fcRecSwitchOff"), "a TV is most likely switched off");
+  el.data = { ...el.data, objects: [...el.data.objects, { object_type: "automation", object_id: "automation.x", name: "Evening" }], edges: [{ source: "automation:automation.x", target: "device:tv", relation: "TRIGGERS_ON" }] };
+  assert.ok(!el.wizardView().includes("&quot;kind&quot;:&quot;disable_device&quot;"), "what is in use is not marked to be switched off");
+  el.data.findings = []; el.fc.stages[2] = []; el.fcPlanKey = "device:tv"; el.fcPlanBlock = () => "PLANBLOCK";
+  assert.ok(el.wizardView().includes("PLANBLOCK"), "the result of the run stays when the last device is gone");
 });
 
 test("the tabs, All open and the group heads count and show a chain by its cause and by the new levels", () => {

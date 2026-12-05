@@ -1,4 +1,7 @@
 {
+"fcGoneUsed1": "1 objeto ainda o usa. O Housekeeper só o desativa quando nada o usar; no Home Assistant podes fazê-lo na mesma.",
+"fcGoneUsed": "{n} objetos ainda o usam. O Housekeeper só o desativa quando nada o usar; no Home Assistant podes fazê-lo na mesma.",
+"fcGoneSubHa": "Desativa-o ou remove-o no Home Assistant.",
 "fcRecSwitchOff": "Dispositivos deste tipo costumam estar desligados. Se for assim contigo, regista-o com uma nota de objeto e o Housekeeper não volta a perguntar.",
 "fcGoneHa": "Abrir o dispositivo no Home Assistant",
 "fcGoneOffText": "Depois, o Housekeeper deixa de avisar sobre ele. As definições e o histórico ficam, e podes voltar a ativá-lo quando quiseres. Após {days} dias podes removê-lo por completo em «Limpar».",
@@ -10,8 +13,8 @@
 "batteryHint": "A bateria estava por último a {level} %, provavelmente está vazia.",
 "reach_voice": "Está exposto a um assistente de voz.",
 "impactFact_voice": "exposto a {n} assistentes de voz",
-"fcShortDevices1": "1 dispositivo desligado há muito espera a tua resposta na etapa 2.",
-"fcShortDevices": "{n} dispositivos desligados há muito esperam a tua resposta na etapa 2.",
+"fcShortDevices1": "1 dispositivo desligado que nada usa espera a tua resposta na etapa 2.",
+"fcShortDevices": "{n} dispositivos desligados que nada usa esperam a tua resposta na etapa 2.",
 "dueWorseUse": "agora depende mais disto",
 "fcOffGone": "Se já não precisas dele, o Housekeeper desativa-o.",
 "fcOffAskNo": "Não, devia funcionar: verifica tu porque está desligado.",

@@ -7119,8 +7119,8 @@
 "fcOffAskNo": "8b94ee84",
 "fcOffGone": "8877408a",
 "dueWorseUse": "77da629d",
-"fcShortDevices": "27b8fc24",
-"fcShortDevices1": "838cc89c",
+"fcShortDevices": "6a663724",
+"fcShortDevices1": "9ec9ddf2",
 "impactFact_voice": "92d49947",
 "reach_voice": "2291f3b7",
 "batteryHint": "e8e05307",
@@ -7131,7 +7131,10 @@
 "fcGoneOff": "f914a099",
 "fcGoneOffText": "48e1c767",
 "fcGoneHa": "c601815d",
-"fcRecSwitchOff": "c47845c9"
+"fcRecSwitchOff": "c47845c9",
+"fcGoneSubHa": "6f0bf60c",
+"fcGoneUsed": "4d624548",
+"fcGoneUsed1": "a17cc537"
 },
 "setup": {
 "title": "644c2647",

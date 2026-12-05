@@ -1,4 +1,7 @@
 {
+"fcGoneUsed1": "1 objet l’utilise encore. Housekeeper ne le désactive que lorsque plus rien ne l’utilise ; dans Home Assistant, c’est possible quand même.",
+"fcGoneUsed": "{n} objets l’utilisent encore. Housekeeper ne le désactive que lorsque plus rien ne l’utilise ; dans Home Assistant, c’est possible quand même.",
+"fcGoneSubHa": "Le désactiver ou le supprimer dans Home Assistant.",
 "fcRecSwitchOff": "Les appareils de ce type sont souvent éteints. Si c’est le cas chez toi, consigne-le avec une note d’objet, et Housekeeper ne redemande plus.",
 "fcGoneHa": "Ouvrir l’appareil dans Home Assistant",
 "fcGoneOffText": "Housekeeper ne signale ensuite plus rien à son sujet. Les réglages et l’historique restent, et tu peux le réactiver à tout moment. Après {days} jours, tu peux le supprimer complètement sous « Nettoyer ».",
@@ -10,8 +13,8 @@
 "batteryHint": "La batterie était en dernier à {level} %, elle est probablement vide.",
 "reach_voice": "Il est exposé à un assistant vocal.",
 "impactFact_voice": "exposé à {n} assistants vocaux",
-"fcShortDevices1": "1 appareil éteint depuis longtemps attend ta réponse à l’étape 2.",
-"fcShortDevices": "{n} appareils éteints depuis longtemps attendent ta réponse à l’étape 2.",
+"fcShortDevices1": "1 appareil éteint que rien n’utilise attend ta réponse à l’étape 2.",
+"fcShortDevices": "{n} appareils éteints que rien n’utilise attendent ta réponse à l’étape 2.",
 "dueWorseUse": "davantage en dépend maintenant",
 "fcOffGone": "Tu n’en as plus besoin : Housekeeper le désactive.",
 "fcOffAskNo": "Non, il devrait fonctionner : vérifie toi-même pourquoi il est éteint.",

@@ -1,4 +1,7 @@
 {
+"fcGoneUsed1": "仍有 1 个对象在使用它。只有在没有任何对象使用它时，Housekeeper 才会停用它；在 Home Assistant 中你仍然可以这样做。",
+"fcGoneUsed": "仍有 {n} 个对象在使用它。只有在没有任何对象使用它时，Housekeeper 才会停用它；在 Home Assistant 中你仍然可以这样做。",
+"fcGoneSubHa": "在 Home Assistant 中停用或删除它。",
 "fcRecSwitchOff": "这类设备经常处于关闭状态。如果你这里也是这样，用对象备注记下来，Housekeeper 就不会再问了。",
 "fcGoneHa": "在 Home Assistant 中打开设备",
 "fcGoneOffText": "之后 Housekeeper 不再报告它的任何问题。设置和历史记录会保留，你随时可以重新启用它。{days} 天后，你可以在“清理”中将其彻底删除。",
@@ -10,8 +13,8 @@
 "batteryHint": "电池上次为 {level} %，很可能已耗尽。",
 "reach_voice": "已向语音助手公开。",
 "impactFact_voice": "已向 {n} 个语音助手公开",
-"fcShortDevices1": "1 个已长期关闭的设备在第 2 阶段等待你的回答。",
-"fcShortDevices": "{n} 个已长期关闭的设备在第 2 阶段等待你的回答。",
+"fcShortDevices1": "1 台已关闭且未被使用的设备在第 2 阶段等待你的答复。",
+"fcShortDevices": "{n} 台已关闭且未被使用的设备在第 2 阶段等待你的答复。",
 "dueWorseUse": "现在有更多内容依赖它",
 "fcOffGone": "如果你不再需要它，Housekeeper 会将其停用。",
 "fcOffAskNo": "否，它应该运行：自己检查它为何关闭。",

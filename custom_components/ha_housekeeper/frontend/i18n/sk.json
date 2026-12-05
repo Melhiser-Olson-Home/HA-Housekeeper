@@ -1,4 +1,7 @@
 {
+"fcGoneUsed1": "Ešte ho používa 1 objekt. Housekeeper ho vypne, až keď ho nič nepoužíva; v Home Assistante to ide aj tak.",
+"fcGoneUsed": "Ešte ho používa {n} objektov. Housekeeper ho vypne, až keď ho nič nepoužíva; v Home Assistante to ide aj tak.",
+"fcGoneSubHa": "Zakáž alebo odstráň ho v Home Assistante.",
 "fcRecSwitchOff": "Zariadenia tohto druhu sú často vypnuté. Ak je to u teba tak, zaznamenaj to poznámkou k objektu a Housekeeper sa už nebude pýtať.",
 "fcGoneHa": "Otvoriť zariadenie v Home Assistante",
 "fcGoneOffText": "Potom už Housekeeper o ňom nič nehlási. Nastavenia a história zostanú a kedykoľvek ho môžeš znova zapnúť. Po {days} dňoch ho môžeš úplne odstrániť v časti „Upratovanie“.",
@@ -10,8 +13,8 @@
 "batteryHint": "Batéria mala naposledy {level} %, pravdepodobne je vybitá.",
 "reach_voice": "Je sprístupnené hlasovému asistentovi.",
 "impactFact_voice": "sprístupnené {n} hlasovým asistentom",
-"fcShortDevices1": "1 zariadenie, ktoré je dlho vypnuté, čaká na tvoju odpoveď v stupni 2.",
-"fcShortDevices": "{n} zariadení, ktoré sú dlho vypnuté, čaká na tvoju odpoveď v stupni 2.",
+"fcShortDevices1": "1 vypnuté zariadenie, ktoré nič nepoužíva, čaká v etape 2 na tvoju odpoveď.",
+"fcShortDevices": "{n} vypnutých zariadení, ktoré nič nepoužíva, čaká v etape 2 na tvoju odpoveď.",
 "decNoticeText": "„Známe“ sa teraz volá „Zámerné“. {n} nálezov označených ako Zámerné nemalo lehotu; po {days} dňoch sa znova zobrazia pod „Po termíne“. Lehotu možno zmeniť pri každom náleze.",
 "dueWorseUse": "teraz od toho závisí viac",
 "fcOffGone": "Ak ho už nepotrebuješ, Housekeeper ho vypne.",

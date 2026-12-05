@@ -643,7 +643,7 @@ class FirstCleanupMixin {
   // The follow-ups an answer to this card covers, each by name.
   // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
   fcOffAsk(obj) {
-    const gone = obj?.object_type === "device" && obj.status !== "disabled" ? ` ${this.esc(this.t("fcOffGone"))}` : "";
+    const gone = this.fcGoneOffer(obj) ? ` ${this.esc(this.t("fcOffGone"))}` : "";
     return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
   }
 
@@ -937,7 +937,7 @@ class FirstCleanupMixin {
   // The cards of the way that is gone through: open, answered, and new since the start.
   fcWayCounts() {
     const steps = this.fcSteps();
-    const open = steps.reduce((c, n) => c + (n === 2 ? this.stageCount(2) : this.fcOpenCards(n).size), 0);
+    const open = steps.reduce((c, n) => c + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0) + this.fcOpenCards(n).size, 0);
     const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).length;
     return { open, done, fresh: this.fcFreshCards().length };
   }
@@ -981,6 +981,8 @@ class FirstCleanupMixin {
 
   // The head of a stage of cards counts what the line above the card counts: open, and of those the skipped.
   fcStagePill(n, count) {
+    // Stage 2: the suggestions and the devices, less what is marked for the plan.
+    if (n === 2) { const marked = new Set(this.fcQueued(2).flatMap(e => e.keys)); return this.t("fcLeft", { n: this.formatNumber(count - this.stageOpen(2).filter(f => marked.has(f.key)).length) }); }
     if (![1, 3].includes(n)) return this.t("fcLeft", { n: this.formatNumber(count) });
     const queued = new Set(this.fcQueued(n).flatMap(e => e.keys));
     const cards = new Set(this.stageOpen(n).filter(f => !queued.has(f.key)).map(f => (n === 3 ? this.ownerKey(f) : f.key))).size, skipped = this.fcSkippedCards(n);
@@ -1009,7 +1011,7 @@ class FirstCleanupMixin {
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
     // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
-    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
+    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && (this.stageOpen(2).length || this.fcPlanKey || this.fcQueued(2).length) ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";

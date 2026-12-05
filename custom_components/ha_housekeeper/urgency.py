@@ -19,7 +19,9 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   integration paused on purpose are never watched.
 - ``switch_off``: the device is of a kind people switch off (a TV, a computer, a printer, a washing machine, a
   device the router only sees while it is on). Its outage is watched a day even when something active uses it,
-  it calls for no one "now" (unless it is safety), and the guided cleanup asks about it in stage 2.
+  it calls for no one "now" (unless it is safety), and the guided cleanup asks about it in stage 2 when nothing
+  uses it (one in use stays among those to look at). It counts only when all integrations of the device are on
+  the list; an entity goes by its device.
 """
 
 from __future__ import annotations
@@ -111,19 +113,29 @@ def _heals(finding: dict[str, Any]) -> bool:
     return True
 
 
+def _switch_off_device(device_id: str | None, by_key: dict[str, dict[str, Any]]) -> bool:
+    """Whether a device is of a kind people switch off: every integration it belongs to is one of
+    ``SWITCH_OFF_INTEGRATIONS``. A router integration also adds its entry to devices it merely sees (a smart plug of
+    another integration with the same network address); such a device does not count."""
+    device = by_key.get(f"device:{device_id}") or {}
+    domains = {
+        (by_key.get(f"config_entry:{entry}") or {}).get("domain")
+        for entry in device.get("config_entry_ids") or []
+    }
+    return bool(domains) and domains <= SWITCH_OFF_INTEGRATIONS
+
+
 def _switch_off(finding: dict[str, Any], by_key: dict[str, dict[str, Any]]) -> bool:
-    """Whether the device of this outage is of a kind people switch off (see ``SWITCH_OFF_INTEGRATIONS``)."""
+    """Whether the outage is one of a device people switch off; an entity goes by its device, so a device and the
+    outages that hang on it are rated alike."""
     if finding["rule_id"] == DEVICE_RULE:
-        device = by_key.get(f"device:{finding['object_id']}") or {}
-        domains = {
-            (by_key.get(f"config_entry:{entry}") or {}).get("domain")
-            for entry in device.get("config_entry_ids") or []
-        }
-    elif finding["rule_id"] in ENTITY_OUTAGE_RULES:
-        domains = {(by_key.get(f"entity:{finding['object_id']}") or {}).get("platform")}
-    else:
-        return False
-    return bool(domains & SWITCH_OFF_INTEGRATIONS)
+        return _switch_off_device(finding["object_id"], by_key)
+    if finding["rule_id"] in ENTITY_OUTAGE_RULES:
+        entity = by_key.get(f"entity:{finding['object_id']}") or {}
+        if entity.get("device_id"):
+            return _switch_off_device(entity["device_id"], by_key)
+        return entity.get("platform") in SWITCH_OFF_INTEGRATIONS
+    return False
 
 
 def _lift_reach(
