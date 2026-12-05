@@ -1,4 +1,5 @@
 {
+"whyRingIntro": "El anillo cuenta todos los hallazgos, cada objeto una vez; la cabecera solo nombra de ellos las caídas y los destinos que faltan. Una caída «Revisar ahora» aparece arriba en Urgente, una «Cuando tengas tiempo» en Abierto; lo que puede esperar solo cuenta aquí.",
 "fcGoneUsed1": "1 objeto todavía lo usa. Housekeeper solo lo desactiva cuando nada lo usa; en Home Assistant puedes hacerlo de todos modos.",
 "fcGoneUsed": "{n} objetos todavía lo usan. Housekeeper solo lo desactiva cuando nada lo usa; en Home Assistant puedes hacerlo de todos modos.",
 "fcGoneSubHa": "Desactívalo o elimínalo en Home Assistant.",
@@ -3953,9 +3954,9 @@
 "topFindingsSub": "no contados como puntos propios",
 "whyHeadTitle": "El titular",
 "whyRingTitle": "El anillo",
-"whyGroup_red": "es lo que ahora mismo rompe algo: caídas de nivel alto (largas, o en algo crítico), nuevos hallazgos críticos, un acceso que hay que renovar, una función vigilada con una avería, retrocesos tras un plan, un problema de copia de seguridad o de base de datos, un disco casi lleno.",
-"whyGroup_open": "es un estado que conviene revisar: un análisis antiguo, una función vigilada poco clara, un disco que se va llenando.",
-"whyGroup_care": "son actualizaciones, recordatorios, objetivos, cuarentena y repositorios de HACS eliminados. Nunca colorean el anillo.",
+"whyGroup_red": "es lo que ahora mismo rompe algo: caídas «Revisar ahora» (algo crítico o una automatización activa depende de ellas), un acceso que hay que renovar, una función vigilada con una avería, retrocesos tras un plan, un problema de copia de seguridad o de base de datos, un disco casi lleno.",
+"whyGroup_open": "es lo que deberías revisar cuando tengas tiempo: caídas «Cuando tengas tiempo» (por ejemplo en un panel o un asistente de voz), destinos que faltan y a los que algo apunta, un análisis antiguo, una función vigilada poco clara, un disco que se va llenando.",
+"whyGroup_care": "son actualizaciones, recordatorios, objetivos de automatizaciones, propuestas del acceso de IA, reglas vencidas, cuarentena y repositorios de HACS eliminados. Nunca colorean el anillo.",
 "statusObjects": "{affected} de {base} objetos con un hallazgo",
 "statusHealth": "Estado {percent} puntos",
 "healthWhy": "¿Cómo se calcula esto?",

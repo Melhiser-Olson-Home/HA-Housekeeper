@@ -1,4 +1,5 @@
 {
+"whyRingIntro": "L’anello conta tutti i rilievi, ogni oggetto una volta; l’intestazione ne nomina solo i disservizi e le destinazioni mancanti. Un disservizio «Da guardare ora» sta sopra in Urgente, uno «Quando hai tempo» in Aperto; ciò che può aspettare conta solo qui.",
 "fcGoneUsed1": "1 oggetto lo usa ancora. Housekeeper lo disattiva solo quando nulla lo usa più; in Home Assistant puoi farlo comunque.",
 "fcGoneUsed": "{n} oggetti lo usano ancora. Housekeeper lo disattiva solo quando nulla lo usa più; in Home Assistant puoi farlo comunque.",
 "fcGoneSubHa": "Disattivalo o rimuovilo in Home Assistant.",
@@ -4059,9 +4060,9 @@
 "topFindingsSub": "non contati come voci a sé",
 "whyHeadTitle": "Il titolo",
 "whyRingTitle": "L’anello",
-"whyGroup_red": "è ciò che ora rompe qualcosa: disservizi di livello alto (lunghi, o su qualcosa di critico), nuovi rilievi critici, un accesso da rinnovare, una funzione monitorata con un guasto, passi indietro dopo un piano, un problema di backup o di database, un disco quasi pieno.",
-"whyGroup_open": "è uno stato da controllare: una scansione vecchia, una funzione monitorata poco chiara, un disco che si sta riempiendo.",
-"whyGroup_care": "sono aggiornamenti, promemoria, obiettivi, quarantena e repository HACS rimossi. Non colorano mai l’anello.",
+"whyGroup_red": "è ciò che ora rompe qualcosa: disservizi «Da guardare ora» (ne dipende qualcosa di critico o un’automazione attiva), un accesso da rinnovare, una funzione monitorata con un guasto, passi indietro dopo un piano, un problema di backup o di database, un disco quasi pieno.",
+"whyGroup_open": "è ciò che dovresti controllare quando hai tempo: disservizi «Quando hai tempo» (ad esempio su una dashboard o un assistente vocale), destinazioni mancanti a cui qualcosa punta, una scansione vecchia, una funzione monitorata poco chiara, un disco che si sta riempiendo.",
+"whyGroup_care": "sono aggiornamenti, promemoria, obiettivi delle automazioni, proposte dell’accesso IA, regole scadute, quarantena e repository HACS rimossi. Non colorano mai l’anello.",
 "statusObjects": "{affected} di {base} oggetti con un rilievo",
 "statusHealth": "Stato {percent} punti",
 "healthWhy": "Come si arriva a questo valore?",

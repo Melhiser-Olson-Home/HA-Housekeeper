@@ -3826,9 +3826,9 @@
 "topFindingsSub": "397e866d",
 "whyHeadTitle": "a03717ed",
 "whyRingTitle": "e80b7b8f",
-"whyGroup_red": "1a316f92",
-"whyGroup_open": "4a17e3a2",
-"whyGroup_care": "f6e53fc4",
+"whyGroup_red": "e872b5cf",
+"whyGroup_open": "7c63924b",
+"whyGroup_care": "a874b396",
 "statusObjects": "6c819b98",
 "statusHealth": "7c7f82fd",
 "healthWhy": "b442e820",
@@ -7136,7 +7136,8 @@
 "fcGoneUsed": "4d624548",
 "fcGoneUsed1": "a17cc537",
 "selAllOfList": "291a4746",
-"selOverMax": "10757924"
+"selOverMax": "10757924",
+"whyRingIntro": "d295f5be"
 },
 "setup": {
 "title": "644c2647",

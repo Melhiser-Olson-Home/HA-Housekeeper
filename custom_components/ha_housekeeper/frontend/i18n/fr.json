@@ -1,4 +1,5 @@
 {
+"whyRingIntro": "L’anneau compte tous les constats, chaque objet une fois ; l’en-tête n’en nomme que les pannes et les cibles manquantes. Une panne « À regarder maintenant » figure plus haut sous Urgent, une « Quand tu as le temps » sous Ouvert ; ce qui peut attendre ne compte qu’ici.",
 "fcGoneUsed1": "1 objet l’utilise encore. Housekeeper ne le désactive que lorsque plus rien ne l’utilise ; dans Home Assistant, c’est possible quand même.",
 "fcGoneUsed": "{n} objets l’utilisent encore. Housekeeper ne le désactive que lorsque plus rien ne l’utilise ; dans Home Assistant, c’est possible quand même.",
 "fcGoneSubHa": "Le désactiver ou le supprimer dans Home Assistant.",
@@ -3953,9 +3954,9 @@
 "topFindingsSub": "non comptés comme éléments à part",
 "whyHeadTitle": "Le titre",
 "whyRingTitle": "L’anneau",
-"whyGroup_red": "ce qui casse quelque chose maintenant : pannes de niveau élevé (longues, ou sur quelque chose de critique), nouveaux constats critiques, une connexion à renouveler, une fonction surveillée en défaut, régressions après un plan, un problème de sauvegarde ou de base de données, un disque presque plein.",
-"whyGroup_open": "état à vérifier : une analyse ancienne, une fonction surveillée peu claire, un disque qui se remplit.",
-"whyGroup_care": "mises à jour, rappels, objectifs, quarantaine et dépôts HACS supprimés. Ils ne colorent jamais l’anneau.",
+"whyGroup_red": "ce qui casse quelque chose maintenant : pannes « À regarder maintenant » (quelque chose de critique ou une automatisation active en dépend), une connexion à renouveler, une fonction surveillée en défaut, régressions après un plan, un problème de sauvegarde ou de base de données, un disque presque plein.",
+"whyGroup_open": "ce que tu devrais vérifier quand tu as le temps : pannes « Quand tu as le temps » (par exemple sur un tableau de bord ou un assistant vocal), cibles manquantes vers lesquelles quelque chose pointe, une analyse ancienne, une fonction surveillée peu claire, un disque qui se remplit.",
+"whyGroup_care": "mises à jour, rappels, objectifs d’automatisations, propositions de l’accès IA, règles arrivées à échéance, quarantaine et dépôts HACS supprimés. Ils ne colorent jamais l’anneau.",
 "statusObjects": "{affected} objets sur {base} avec un constat",
 "statusHealth": "État {percent} points",
 "healthWhy": "D’où cela vient-il ?",

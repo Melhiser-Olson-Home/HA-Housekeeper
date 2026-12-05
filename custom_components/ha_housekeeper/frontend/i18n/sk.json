@@ -1,4 +1,5 @@
 {
+"whyRingIntro": "Kruh počíta všetky nálezy, každý objekt raz; hlavička z nich uvádza len výpadky a chýbajúce ciele. Výpadok „Pozrieť teraz“ je hore v časti Naliehavé, výpadok „Keď budeš mať čas“ v časti Otvorené; čo môže počkať, sa počíta len tu.",
 "fcGoneUsed1": "Ešte ho používa 1 objekt. Housekeeper ho vypne, až keď ho nič nepoužíva; v Home Assistante to ide aj tak.",
 "fcGoneUsed": "Ešte ho používa {n} objektov. Housekeeper ho vypne, až keď ho nič nepoužíva; v Home Assistante to ide aj tak.",
 "fcGoneSubHa": "Zakáž alebo odstráň ho v Home Assistante.",
@@ -4314,9 +4315,9 @@
 "topFindingsSub": "nepočítajú sa ako samostatné položky",
 "whyHeadTitle": "Hlavný údaj",
 "whyRingTitle": "Kruh",
-"whyGroup_red": "je to, čo teraz niečo narúša: výpadky s vysokou závažnosťou (dlhé alebo kritické), nové kritické nálezy, potreba opätovného prihlásenia, porucha sledovanej funkcie, problémy po vykonaní plánu, so zálohou či databázou alebo takmer plný disk.",
-"whyGroup_open": "je stav, ktorý treba skontrolovať: stará kontrola, nejasný stav sledovanej funkcie alebo dochádzajúce miesto na disku.",
-"whyGroup_care": "sú aktualizácie, pripomienky, ciele, karanténa a odstránené repozitáre HACS. Nemenia farbu kruhu.",
+"whyGroup_red": "je to, čo teraz niečo narúša: výpadky „Pozrieť teraz“ (závisí od nich niečo kritické alebo zapnutá automatizácia), potreba opätovného prihlásenia, porucha sledovanej funkcie, problémy po vykonaní plánu, so zálohou či databázou alebo takmer plný disk.",
+"whyGroup_open": "je to, čo by si mal skontrolovať, keď budeš mať čas: výpadky „Keď budeš mať čas“ (napríklad na dashboarde alebo pri hlasovom asistentovi), chýbajúce ciele, na ktoré niečo odkazuje, stará kontrola, nejasný stav sledovanej funkcie alebo dochádzajúce miesto na disku.",
+"whyGroup_care": "sú aktualizácie, pripomienky, ciele automatizácií, návrhy prístupu AI, pravidlá po termíne, karanténa a odstránené repozitáre HACS. Nemenia farbu kruhu.",
 "statusObjects": "Objekty s nálezom: {affected} z {base}",
 "statusHealth": "Stav: {percent} bodov",
 "healthWhy": "Ako sa to počíta?",

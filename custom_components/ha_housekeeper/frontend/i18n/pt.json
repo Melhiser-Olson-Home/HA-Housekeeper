@@ -1,4 +1,5 @@
 {
+"whyRingIntro": "O anel conta todas as ocorrências, cada objeto uma vez; o cabeçalho só nomeia delas as falhas e os destinos em falta. Uma falha «Ver agora» aparece acima em Urgente, uma «Quando tiveres tempo» em Aberto; o que pode esperar só conta aqui.",
 "fcGoneUsed1": "1 objeto ainda o usa. O Housekeeper só o desativa quando nada o usar; no Home Assistant podes fazê-lo na mesma.",
 "fcGoneUsed": "{n} objetos ainda o usam. O Housekeeper só o desativa quando nada o usar; no Home Assistant podes fazê-lo na mesma.",
 "fcGoneSubHa": "Desativa-o ou remove-o no Home Assistant.",
@@ -3953,9 +3954,9 @@
 "topFindingsSub": "não contadas como itens próprios",
 "whyHeadTitle": "O título",
 "whyRingTitle": "O anel",
-"whyGroup_red": "é o que avaria algo agora: falhas de nível alto (longas, ou em algo crítico), novas ocorrências críticas, um início de sessão que precisa de renovação, uma função monitorizada com falha, retrocessos após um plano, um problema de cópia de segurança ou de base de dados, um disco quase cheio.",
-"whyGroup_open": "é estado que deve ser verificado: uma análise antiga, uma função monitorizada pouco clara, um disco que está a encher.",
-"whyGroup_care": "são atualizações, lembretes, objetivos, quarentena e repositórios HACS removidos. Nunca colorem o anel.",
+"whyGroup_red": "é o que avaria algo agora: falhas «Ver agora» (algo crítico ou uma automação ativa depende delas), um início de sessão que precisa de renovação, uma função monitorizada com falha, retrocessos após um plano, um problema de cópia de segurança ou de base de dados, um disco quase cheio.",
+"whyGroup_open": "é o que deves verificar quando tiveres tempo: falhas «Quando tiveres tempo» (por exemplo num painel ou num assistente de voz), destinos em falta para os quais algo aponta, uma análise antiga, uma função monitorizada pouco clara, um disco que está a encher.",
+"whyGroup_care": "são atualizações, lembretes, objetivos de automações, propostas do acesso de IA, regras vencidas, quarentena e repositórios HACS removidos. Nunca colorem o anel.",
 "statusObjects": "{affected} de {base} objetos com uma ocorrência",
 "statusHealth": "Estado {percent} pontos",
 "healthWhy": "Como se chega a isto?",
