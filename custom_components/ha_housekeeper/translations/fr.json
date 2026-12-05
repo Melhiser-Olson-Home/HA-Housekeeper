@@ -15,7 +15,7 @@
     "step": {
       "init": {
         "title": "Options de HA Housekeeper",
-        "description": "Une indisponibilité devient un constat après le premier seuil et monte avec sa durée : info, faible, moyen, élevé. Les seuils doivent être croissants. Les automatisations désactivées ou qui n'ont pas tourné depuis le nombre de jours indiqué sont signalées comme inutilisées. Les scans réguliers gardent l'historique et les conseils de réparation à jour ; une indisponibilité déclenche des scans supplémentaires.",
+        "description": "Une panne devient un constat après le premier seuil. Housekeeper l’observe alors un moment, moins longtemps si une automatisation activée l’utilise ; à partir du dernier seuil, elle compte comme éteinte durablement. Le temps ne rend pas un constat plus urgent. Les seuils doivent être croissants. Les automatisations désactivées ou qui ne s’exécutent jamais pendant le nombre de jours indiqué sont signalées comme inutilisées. Des analyses régulières tiennent l’historique et les indications de réparation à jour ; les pannes déclenchent des analyses supplémentaires.",
         "data": {
           "show_in_sidebar": "Afficher l'entrée dans la barre latérale",
           "outage_info_minutes": "Signaler une panne après (minutes)",

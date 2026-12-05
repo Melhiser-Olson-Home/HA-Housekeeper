@@ -30,7 +30,7 @@ from .const import NO_VALUE_DOMAINS
 from .finding_topics import DOWN, topic_of
 from .impact import RANK, USAGE
 from .outage_levels import Levels, outage_level
-from .urgency import top_urgency
+from .urgency import URGENCY_RANK, top_urgency
 
 OUTAGE_STATES = frozenset({"unavailable", "unknown"})  # an entity without a value
 KEY_LIMIT = 500
@@ -314,7 +314,10 @@ def apply_causes(
         if len(owner["follower_keys"]) < KEY_LIMIT:
             owner["follower_keys"].append(finding["key"])
         owner["impact"] = _top([owner["impact"], finding.get("impact", "none")])
-        owner["urgency"] = top_urgency([owner, finding])
+        # The cause keeps what it has (its own figure already leaves out what is watched); only the new one is filtered.
+        owner["urgency"] = max(
+            owner["urgency"], top_urgency([finding]), key=URGENCY_RANK.__getitem__
+        )
 
     # The totals and the impact run up the chains: an app is as bad as the worst below it.
     def settle(cause: dict[str, Any]) -> None:
@@ -323,7 +326,7 @@ def apply_causes(
             settle(child)
             cause["total_followers"] += child["total_followers"] + bool(child.get("finding_key"))
             cause["impact"] = _top([cause["impact"], child["impact"]])
-            cause["urgency"] = top_urgency([cause, child])
+            cause["urgency"] = max(cause["urgency"], child["urgency"], key=URGENCY_RANK.__getitem__)
 
     for cause in causes.values():
         if cause["parent_id"] is None:

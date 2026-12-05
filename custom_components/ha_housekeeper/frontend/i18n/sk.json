@@ -1,4 +1,5 @@
 {
+"decNoticeText": "„Známe“ sa teraz volá „Zámerné“. {n} nálezov označených ako Zámerné nemalo lehotu; po {days} dňoch sa znova zobrazia pod „Po termíne“. Lehotu možno zmeniť pri každom náleze.",
 "dueWorseUse": "teraz od toho závisí viac",
 "fcOffGone": "Už to nepotrebuješ? Odstráň to v Home Assistant",
 "fcOffAskNo": "Nie, malo by fungovať: sám skontroluj, prečo je vypnuté.",
@@ -1690,7 +1691,7 @@
 "optDefault": "Predvolené {n} · {min}–{max}",
 "optToDefault": "Predvolené",
 "optGroupOutage": "Výpadky",
-"optGroupOutageHint": "Po akej dobe má výpadok akú závažnosť. Limity musia postupne rásť; počas výpadkov Housekeeper kontroluje častejšie, aby sa uplatnili načas.",
+"optGroupOutageHint": "Kedy sa výpadok stane nálezom, ako dlho ho Housekeeper sleduje a odkedy sa považuje za trvalo vypnutý. Prahy musia stúpať; pri výpadkoch Housekeeper skenuje navyše, aby platili načas.",
 "optGroupOther": "Ďalšie limity",
 "optConvDay": "= 1 deň",
 "optOutageInfoTitle": "Hlásiť po",
@@ -1702,7 +1703,7 @@
 "optOutageHighTitle": "Trvalo vypnuté",
 "optOutageHighHint": "Po toľkých hodinách sa výpadok považuje za trvalý; Housekeeper potom navrhne zaznamenať ho ako zámerný. Naliehavejší tým nie je.",
 "unitMinutes": "min",
-"optionsOrder": "Limity musia rásť v poradí: informatívna, nízka, stredná, vysoká.",
+"optionsOrder": "Prahy musia stúpať: hlásiť, čakať pri aktívnom použití, čakať inak, trvalo vypnuté.",
 "optConvDays": {
 "one": "= 1 deň",
 "few": "= {n} dni",
@@ -4310,7 +4311,7 @@
 "whyLevel": "{n} objektov · {level} · {weight}",
 "whyTotal": "Zostáva",
 "whyShare": "Stav",
-"whyNote": "Každý objekt sa započítava raz podľa najhoršej úrovne a odpočítava 2, 1 alebo 0,5 bodu; následné nálezy príčiny sú samostatné objekty a započítavajú sa vlastnou úrovňou. Zvyšná hodnota sa prepočíta na 100 bodov a neklesne pod nulu. Farba ukazuje, či treba niečo riešiť: červená pri naliehavých položkách, žltá pri otvorených alebo objektoch s vysokým či stredným dopadom, inak zelená. Údržba (ciele, pripomienky, karanténa) farbu nemení. Skryté, známe a odložené nálezy sa nepočítajú.",
+"whyNote": "Každý objekt sa počíta raz, so svojou najnaliehavejšou úrovňou, a odpočíta 2 (Pozrieť teraz), 1 (Keď budeš mať čas) alebo 0,5 (Môže počkať); aj následky príčiny sú objekty a počítajú sa so svojou úrovňou. Stav je zvyšok prepočítaný na 100 bodov, najmenej 0. Farba ukazuje, či treba niečo urobiť: červená pri naliehavých bodoch, žltá pri otvorených bodoch alebo objektoch na pozretie teraz či keď budeš mať čas, inak zelená; údržba (ciele, pripomienky, karanténa) nefarbí. Odložené a sledované nálezy sa nepočítajú.",
 "unit_outages_1": "výpadok",
 "unit_outages_n": "výpadky",
 "unit_followup_1": "plán",

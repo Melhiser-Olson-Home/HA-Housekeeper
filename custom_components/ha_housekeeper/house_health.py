@@ -11,7 +11,7 @@ from typing import Any, Final
 
 from .finding_topics import TOPICS, topic_of
 from .history import _finding_key, diff_checkpoints, make_checkpoint
-from .urgency import URGENCY_RANK
+from .urgency import URGENCY_RANK, quiet
 
 OK: Final = "ok"
 ATTENTION: Final = "attention"
@@ -41,7 +41,7 @@ def house_health(snapshot: dict[str, Any], previous: dict[str, Any] | None) -> d
     fresh = [
         f
         for f in snapshot["findings"]
-        if not f.get("ignored") and not f.get("watching") and _finding_key(f) not in known
+        if not f.get("ignored") and not quiet(f) and _finding_key(f) not in known
     ]
     return {
         "state": URGENT

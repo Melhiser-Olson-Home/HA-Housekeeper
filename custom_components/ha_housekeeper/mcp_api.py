@@ -314,7 +314,10 @@ def status(
             findings=len(active),
             hidden=sum(1 for f in snapshot["findings"] if f.get("ignored") and not kept_back(f)),
             by_level=dict(Counter(f.get("impact") or "none" for f in active)),
-            by_urgency=dict(Counter(f.get("urgency") or "none" for f in active)),
+            by_urgency=dict(
+                Counter(f.get("urgency") or "none" for f in active if not f.get("watching"))
+            ),
+            watching=sum(1 for f in active if f.get("watching")),
         )
     return result
 

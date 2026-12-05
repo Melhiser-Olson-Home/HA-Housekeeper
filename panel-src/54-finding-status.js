@@ -169,6 +169,8 @@ class FindingStatusMixin {
         if (rank(level) >= URGENCY_RANK.soon && since(f.first_seen_at)) return "fresh";
         const was = base.state?.[f.key];
         if (was && (rank(level) > rank(was[0]) || follows(f) > was[1])) return "worse";
+        // Not in the visit, though seen before it: it was still watched then (or put aside), and it asks for attention now.
+        if (!was && Object.keys(base.state || {}).length && rank(level) >= URGENCY_RANK.soon) return "fresh";
         return "";
       };
       const lonely = [], followers = [];
@@ -233,7 +235,7 @@ class FindingStatusMixin {
   statusMatch(f) {
     switch (this.findingStatus) {
       // A list narrowed to a cause, a stage or a correlation shows all of its findings, the quiet ones too.
-      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f)) && (!this.findingLevel || this.levelOf(f) === this.findingLevel);
+      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f)) && (!this.findingLevel || this.entryLevel(f) === this.findingLevel);
       case "quiet": return this.isQuietFinding(f);
       case "all": return true;
       case "new": return this.visitSets().all.has(f.key);
@@ -277,7 +279,7 @@ class FindingStatusMixin {
     const shelf = [...(known || this.findingStatus === "known" ? [chip("known", this.t("state_known"), known)] : []), ...(more.length ? (moreOpen ? more : [`<button class="chip" data-shelf-more aria-expanded="false">${this.t("shelfMore")} ▾</button>`]) : [])];
     const rest = [...(quiet || this.findingStatus === "quiet" ? [chip("quiet", this.t("state_quiet"), quiet)] : []), ...shelf];
     const due = this.statusCount("due");
-    return [...tabs, chip("", this.t("levelAll"), this.findingTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
+    return [...tabs, chip("", this.t("levelAll"), this.entryTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
   }
 
   doneDays() { return this.doneDaysSel || 30; }
@@ -690,7 +692,7 @@ Object.assign(TEXT.de, {
   decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
   statusCriticalHint: "Kritisches Objekt: „Ist so gewollt“ gilt höchstens befristet und wird danach wieder vorgelegt.",
-  decNoticeText: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. {n} Befunde mit „Ist so gewollt“ hatten keine Frist; sie werden nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich je Befund ändern.", decNoticeText1: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. Ein Befund mit „Ist so gewollt“ hatte keine Frist; er wird nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich ändern.", decNoticeOk: "Verstanden",
+  decNoticeText: "„Bekannt“ heißt jetzt „Ist so gewollt“. {n} Befunde mit „Ist so gewollt“ hatten keine Frist; sie werden nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich je Befund ändern.", decNoticeText1: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. Ein Befund mit „Ist so gewollt“ hatte keine Frist; er wird nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich ändern.", decNoticeOk: "Verstanden",
   statusScopeHint: "Gilt nur für diese Befunde. Ein neuer Befund am selben Objekt ist wieder offen.", reasonChipsLabel: "Gründe zur Auswahl", reasonChip1: "Absichtlich so", reasonChip2: "Wird ersetzt", reasonChip3: "Nicht relevant", reasonChip4: "Saisonal", reasonChipf1: "Messwert falsch", reasonChipf2: "Gerät wird anders genutzt", reasonChipf3: "Regel passt nicht",
   markOnDeviceSub: "am Gerät {name}", changesHa: "ändert Home Assistant", hiddenBy_user: "Deine Entscheidung", hiddenBy_mark: "Objekt-Notiz", hiddenBy_rule: "Ausnahme", hiddenBy_label: "Label", hiddenByAll: "Alle Gründe",
   coverBy_user: "deine Entscheidung ({n})", coverBy_label: "das Label „Ignorieren“ ({n})", coverBy_rule: "eine Regel ({n})", coverMark: "Schon ausgeblendet durch {by}. Die Objekt-Notiz gilt daneben und schützt das Objekt vor dem Aufräumen.", coverRule: "Schon ausgeblendet durch {by}. Die Regel gilt daneben.",
@@ -706,7 +708,7 @@ Object.assign(TEXT.en, {
   decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",
   statusCriticalHint: "Critical object: “Intended” holds only for a time and is shown again afterwards.",
-  decNoticeText: "“Known” is now “Intended”, “Snoozed” is now “Later”. {n} findings marked Intended had no time; they are shown again under “Due” after {days} days. The time can be changed for each finding.", decNoticeText1: "“Known” is now “Intended”, “Snoozed” is now “Later”. One finding marked Intended had no time; it is shown again under “Due” after {days} days. The time can be changed.", decNoticeOk: "Understood",
+  decNoticeText: "“Known” is now “Intended”. {n} findings marked Intended had no time; they are shown again under “Due” after {days} days. The time can be changed for each finding.", decNoticeText1: "“Known” is now “Intended”, “Snoozed” is now “Later”. One finding marked Intended had no time; it is shown again under “Due” after {days} days. The time can be changed.", decNoticeOk: "Understood",
   statusScopeHint: "Applies to these findings only. A new finding on the same object is open again.", reasonChipsLabel: "Ready-made reasons", reasonChip1: "On purpose", reasonChip2: "Being replaced", reasonChip3: "Not relevant", reasonChip4: "Seasonal", reasonChipf1: "Value is wrong", reasonChipf2: "Device is used differently", reasonChipf3: "Rule does not fit",
   markOnDeviceSub: "on the device {name}", changesHa: "changes Home Assistant", hiddenBy_user: "Your decision", hiddenBy_mark: "Object note", hiddenBy_rule: "Exception", hiddenBy_label: "Label", hiddenByAll: "All reasons",
   coverBy_user: "your decision ({n})", coverBy_label: "the label “Ignore” ({n})", coverBy_rule: "a rule ({n})", coverMark: "Already hidden by {by}. The object note applies besides and keeps the object from the cleanup.", coverRule: "Already hidden by {by}. The rule applies besides.",

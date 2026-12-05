@@ -356,7 +356,7 @@ class CausesMixin {
   levelOf(x) {
     if (!x) return "";
     if (x.urgency === undefined) {
-      if (OUTAGE_RULES.includes(x.rule_id) && ["info", "low"].includes(x.impact)) return "watch";
+      if ((OUTAGE_RULES.includes(x.rule_id) || (x.kind && !x.virtual)) && ["info", "low"].includes(x.impact)) return "watch";
       return { high: "now", medium: "soon", low: "whenever", info: "whenever" }[x.impact] || "";
     }
     return x.watching ? "watch" : x.urgency;
@@ -373,6 +373,7 @@ class CausesMixin {
   isQuietFinding(f) {
     if (f.ignored || f.resurfaced || this.inWork(f)) return false;
     if (this.isQuiet(f)) return true;
+    if (f.urgency !== undefined) return false; // each finding knows whether it is watched; the chain is read only for old snapshots
     let c = f.cause_id ? this.causeById(f.cause_id) : null;
     for (let n = 0; c?.parent_id && n < 20; n++) c = this.causeById(c.parent_id);
     return Boolean(c && this.quietCause(c));
@@ -401,7 +402,18 @@ class CausesMixin {
 
   // "Look now" in the menu: the entries of the list that call for you now, a chain once.
   // A follow-up of an outage that has a finding of its own: it counts with that outage, not as an entry of its own.
-  isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key); }
+  // While the cause itself is only watched, its follow-ups stand on their own (as in the stages of the cleanup).
+  isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key && !c.watching); }
+
+  // The level of the entry a finding belongs to: a follow-up goes with the finding of its cause, as the tabs count it.
+  entryLevel(f) {
+    if (!this.isFollowerEntry(f)) return this.levelOf(f);
+    const key = this.causeById(f.cause_id).finding_key;
+    return this.levelOf(this.data.findings.find(x => x.key === key)) || this.levelOf(f);
+  }
+
+  // The entries of "Open": a chain once, at the finding of its cause.
+  entryTotal() { return this.openFindings().filter(f => !this.isFollowerEntry(f)).length; }
 
   nowCount() { return this.levelCount("now"); }
 
@@ -409,7 +421,14 @@ class CausesMixin {
   rowAdvice(f) {
     if (f.ignored) return "";
     if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
-    try { const rec = this.fcRecCard(f, this.findingKey(f)); return rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { return ""; }
+    // Asked for every row of every render: kept per finding until the data or a decision changes.
+    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}`;
+    if (this._adviceFor !== id) { this._adviceFor = id; this._advice = new Map(); }
+    if (this._advice.has(f.key)) return this._advice.get(f.key);
+    let text = "";
+    try { const rec = this.fcRecCard(f, this.findingKey(f)); text = rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { text = ""; }
+    this._advice.set(f.key, text);
+    return text;
   }
 
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.

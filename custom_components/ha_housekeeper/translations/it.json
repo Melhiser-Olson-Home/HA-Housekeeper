@@ -15,7 +15,7 @@
     "step": {
       "init": {
         "title": "Opzioni di HA Housekeeper",
-        "description": "Un'interruzione diventa un rilevamento dopo la prima soglia e sale di livello con la sua durata: info, basso, medio, alto. Le soglie devono essere crescenti. Le automazioni disattivate o mai eseguite per il numero di giorni indicato vengono segnalate come inutilizzate. Le scansioni regolari mantengono aggiornati la cronologia e i suggerimenti di riparazione; dopo le interruzioni vengono eseguite scansioni aggiuntive.",
+        "description": "Un guasto diventa un rilevamento dopo la prima soglia. Housekeeper lo osserva poi per un po’, meno se un’automazione attiva lo usa; dall’ultima soglia conta come spento a lungo. Il tempo non rende un rilevamento più urgente. Le soglie devono essere crescenti. Le automazioni disattivate o che non vengono mai eseguite per il numero di giorni indicato sono segnalate come inutilizzate. Le scansioni regolari mantengono aggiornati la cronologia e gli avvisi di riparazione; i guasti attivano scansioni aggiuntive.",
         "data": {
           "show_in_sidebar": "Mostra la voce nella barra laterale",
           "outage_info_minutes": "Segnala un guasto dopo (minuti)",

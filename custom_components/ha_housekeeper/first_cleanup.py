@@ -26,9 +26,9 @@ OFFER_AGAIN: Final = 10  # after "not now", this many more open findings bring t
 LATER_DAYS: Final = 90  # default time for the rest put off in stage 5
 BULK_LIMIT: Final = 1000  # findings put off in one step
 # How the stages are cut. A record from an older cut keeps its decisions, but the stages that now hold
-# something else (1, 3, 5) are open again.
+# something else (1, 2, 3, 5) are open again.
 CUT: Final = "urgency"
-RECUT_STAGES: Final = (1, 3, 5)
+RECUT_STAGES: Final = (1, 2, 3, 5)
 LOG_ACTIONS: Final = ("keep", "later", "hidden", "skip", "mark", "nothanks", "later_all", "pick")
 LOG_LIMIT: Final = 300  # entries of the history kept
 LOG_KEYS_LIMIT: Final = (
@@ -44,7 +44,14 @@ def stage_keys(snapshot: dict[str, Any]) -> dict[int, list[str]]:
     still watched is in none either.
     """
     causes = snapshot.get("causes", [])
-    followers = {key for cause in causes for key in cause.get("follower_keys", [])}
+    # A chain that is watched as a whole is in no stage; the follow-ups of a cause that is only watched itself
+    # stand on their own until it is rated.
+    followers = {
+        key
+        for cause in causes
+        if not cause.get("watching")
+        for key in cause.get("follower_keys", [])
+    }
     stages: dict[int, list[str]] = {1: [], 2: [], 3: [], 4: [], 5: []}
     for finding in snapshot.get("findings", []):
         key = finding["key"]

@@ -186,7 +186,7 @@ class FirstCleanupMixin {
 
   // "As a list": the plain list (or card of suggestions) of the stage instead of the cards.
   fcLook(on) {
-    this.fcWiz.look = on; this.findingStage = on && [1, 3, 4, 5].includes(this.fcWiz.step) ? this.fcWiz.step : 0;
+    this.fcWiz.look = on; this.findingStage = on && [1, 2, 3, 4, 5].includes(this.fcWiz.step) ? this.fcWiz.step : 0;
     this.pages = {}; this.render();
   }
 
@@ -299,8 +299,9 @@ class FirstCleanupMixin {
   fcWelcome() {
     const icons = { 1: "mdi:link-variant-off", 2: "mdi:lightbulb-on-outline", 3: "mdi:alert-circle-outline", 4: "mdi:broom", 5: "mdi:bell-sleep-outline" };
     const stages = [1, 2, 3, 4, 5].map(n => { const c = this.stageCount(n); return `<li class="fcstagetile"><span class="fcicon"><ha-icon icon="${icons[n]}"></ha-icon></span><strong>${this.t("fcStage", { n })} · ${this.t(`fcStage${n}`)}</strong><small>${this.t(`fcStage${n}Hint`)}</small>${c ? `<span class="pill mute">${this.t("fcLeft", { n: this.formatNumber(c) })}</span>` : ""}</li>`; }).join("");
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), following = this.fcFollowing(), suggestions = this.stageCount(2), n = v => this.formatNumber(v);
-    const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 3, 4, 5]);
+    // The devices of stage 2 that are off for good can wait; the suggestions of stage 2 are no findings.
+    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), suggestions = (this.oftenSuggestions?.() || []).length, n = v => this.formatNumber(v);
+    const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 2, 3, 4, 5]);
     // "28 cards for 133 findings": what a way holds, in both units.
     const holds = (count, findings) => `${this.tCount("fcCards", count)} ${this.tCount("fcForFindings", findings)}`;
     const shortHint = `${holds(cards, important)}${cards < important ? ` ${this.t("fcTogether")}` : ""}`;
@@ -314,7 +315,7 @@ class FirstCleanupMixin {
 
   // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
   fcShortEnd() {
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
+    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
     // What is marked for a plan has an answer; it only has not run yet.
     const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
@@ -443,7 +444,9 @@ class FirstCleanupMixin {
     const log = this.fcLogGet(), sum = (...actions) => log.filter(e => actions.includes(e.action)).reduce((c, e) => c + (e.n ?? 1), 0);
     const keep = sum("keep"), later = sum("later", "later_all"), marks = sum("mark"), declined = sum("nothanks");
     // Answers of the cards that hide a finding, and the marks set from a card (they stand for findings, not for suggestions of stage 2).
-    const cardMarks = log.filter(e => e.action === "mark" && e.stage !== 2).reduce((c, e) => c + (e.n ?? 1), 0);
+    // In stage 2 a mark on a device card names findings (their keys hold "|"), one on a suggestion names an object.
+    const ofFindings = e => e.stage !== 2 || (e.keys || [e.key]).some(k => String(k).includes("|"));
+    const cardMarks = log.filter(e => e.action === "mark" && ofFindings(e)).reduce((c, e) => c + (e.n ?? 1), 0);
     const left = this.fcStaged().length, start = this.fc.state.start_count || 0, findings = keep + later + sum("hidden") + cardMarks;
     const picked = new Set(log.filter(e => e.action === "pick" && e.stage === 4).flatMap(e => e.keys || [e.key]));
     const pending = (this.data?.findings || []).filter(f => !f.ignored && picked.has(f.key)).length;
@@ -471,8 +474,9 @@ class FirstCleanupMixin {
     const sub = mode === "all" ? this.t("fcEndSubAll") : mode === "done" ? this.t("fcEndSubCards", { cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.done) }) : this.t("fcEndSubNone", { now: n(left) });
     const rows = [1, 2, 3, 4, 5].map(stage => {
       const c = this.stageCount(stage), result = mode === "none" ? "" : this.fcStageParts(stage).join(" · ") || (c ? "" : this.t("fcSumNone"));
-      const cards = c && stage !== 2 ? this.fcOpenCards(stage).size : 0;
-      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${stage === 2 ? this.tCount("fcSumSuggest", c) : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c)}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
+      const cards = c ? this.fcOpenCards(stage).size : 0, sug = stage === 2 ? (this.oftenSuggestions?.() || []).length : 0;
+      const label = stage === 2 ? [sug ? this.tCount("fcSumSuggest", sug) : "", cards ? this.tCount("fcCardsOpen", cards) : ""].filter(Boolean).join(" · ") : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c);
+      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${label}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
       const num = c ? `<span class="fcnum">${stage}</span>` : `<span class="fcnum ok"><ha-icon icon="mdi:check"></ha-icon></span>`;
       return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span>${mode === "none" ? "" : `<span class="fcrres">${this.esc(result)}</span>`}${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span>${mode === "none" ? "" : `<span class="fcrres"></span>`}<span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
@@ -501,7 +505,8 @@ class FirstCleanupMixin {
     if (n === 4) { this.openRound(); return; }
     this.noteJump("findingsNav");
     this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "";
-    if (n === 2) (this.folds ||= {}).often = true; else this.findingStage = n;
+    if (n === 2) (this.folds ||= {}).often = true;
+    if (n !== 2 || this.stageOpen(2).length) this.findingStage = n;
     this.render();
   }
 
@@ -638,7 +643,7 @@ class FirstCleanupMixin {
   // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
   fcOffAsk(obj) {
     const path = obj && this.haPath?.(obj);
-    const gone = path ? ` <a href="${this.esc(path)}" target="_top">${this.t("fcOffGone")}</a>` : "";
+    const gone = path ? ` <button type="button" class="linkbtn" data-ha-path="${this.esc(path)}">${this.t("fcOffGone")}</button>` : "";
     return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
   }
 
@@ -693,7 +698,7 @@ class FirstCleanupMixin {
     const decline = this.fcAnswer("fcsugno", "mdi:close-circle-outline", t("fcNoThanks"), t("fcSugNo"), `data-fc-oskip="${this.esc(r.key)}"`);
     const title = this.findObject(r.link) ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(r.link)}">${this.esc(r.title)}</button>` : this.esc(r.title);
     const pill = r.hides ? `<span class="fcimpact"><span class="pill mute">${this.oftenFindings(r.hides)}</span></span>` : "";
-    return `<section class="panel fccard${this.fcAnim(`2:${r.key}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(2, items.length)}</small><div class="fctitle">${this.tile(r.type, "warn")}<div><h3>${title}</h3><small class="fcid" title="${this.esc(r.id)}">${this.esc(r.id)}</small></div>${pill}</div><p class="fcwhat"><strong>${this.esc(is)}</strong></p><p class="fcmay">${t(when ? "fcSugMayWhen" : "fcSugMay")}</p>${rest}${this.fcAnswers([[take, true], [decline, false]])}${takeAll}${this.fcDetails(r.key, this.fcOftenInfo(first, r))}${this.fcFoot(this.fcPrevButton(2), this.fcSkipBtn(r.key, `data-keys="${this.esc(JSON.stringify([r.key]))}"`))}</div></section>`;
+    return `<section class="panel fccard${this.fcAnim(`2:${r.key}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(2, items.length + this.fcUnits(2).length)}</small><div class="fctitle">${this.tile(r.type, "warn")}<div><h3>${title}</h3><small class="fcid" title="${this.esc(r.id)}">${this.esc(r.id)}</small></div>${pill}</div><p class="fcwhat"><strong>${this.esc(is)}</strong></p><p class="fcmay">${t(when ? "fcSugMayWhen" : "fcSugMay")}</p>${rest}${this.fcAnswers([[take, true], [decline, false]])}${takeAll}${this.fcDetails(r.key, this.fcOftenInfo(first, r))}${this.fcFoot(this.fcPrevButton(2), this.fcSkipBtn(r.key, `data-keys="${this.esc(JSON.stringify([r.key]))}"`))}</div></section>`;
   }
 
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
@@ -1003,7 +1008,8 @@ class FirstCleanupMixin {
     let body;
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
-    else if (n === 2) body = look ? this.oftenCard() || this.fcEmpty() : this.fcDeviceCards(2) ? this.fcCards(2) : this.fcOftenStep(count);
+    // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
+    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";

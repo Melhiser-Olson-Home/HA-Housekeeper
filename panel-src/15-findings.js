@@ -25,7 +25,7 @@ class FindingsMixin {
   // The level and the facts behind it, as text: "High impact (critical · used by 3 automations)".
   impactLine(f, withFacts = true) {
     if (!f.impact) return "";
-    const facts = withFacts ? (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
+    const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
     const level = this.levelOf(f);
     return `${level ? this.t(`level_${level}`) : ""}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
   }
@@ -111,7 +111,7 @@ class FindingsMixin {
     const head = `<thead><tr><th scope="col" class="selcol">${this.findHeadBox()}</th><th scope="col" aria-sort="${["name", "id"].includes(st.sort) ? (st.dir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="thbtn" data-lsort="findings|name|asc">${this.t("sortName")}${st.sort === "name" ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>${idSort}</th>${header("topic", "sortTopic", "asc", "tech")}${header("impact", "sortImpact", "desc")}${header("certainty", "sortCertainty", "desc", "tech")}${header("since", "sortSince", "desc")}${header("rule", "sortRuleGrouped", "asc", "tech")}<th scope="col"><span class="sr-only">${this.t("rowMenu")}</span></th></tr></thead>`;
     // In the grouped view every row is a head of an object; in the flat one every row is a finding.
     const rows = body ?? items.map(item => (item.findings ? this.nodeRows(item) : this.findingTableRow(item))).join("");
-    return `<div class="tablewrap lt findings-table${this.isDenseList("findings") ? " dense-list" : ""}"><table>${head}<tbody>${rows}</tbody></table></div>${this.findTech() ? "" : `<p class="factnote moreline"><button type="button" class="btn quiet" data-pref="${this.showTech() ? "findings_tech" : "details"}|true"><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("showMore")}</button><span>${this.t("showMoreHint")}</span></p>`}`;
+    return `<div class="tablewrap lt findings-table${this.isDenseList("findings") ? " dense-list" : ""}"><table>${head}<tbody>${rows}</tbody></table></div>${this.findTech() ? "" : `<p class="factnote moreline"><button type="button" class="btn quiet" data-findtech-on data-pref="${this.showTech() ? "findings_tech" : "details"}|true"><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("showMore")}</button><span>${this.t("showMoreHint")}</span></p>`}`;
   }
 
   // One finding as a row of the table; below a head (depth) it is indented and keeps the room of the fold arrow.
@@ -165,6 +165,9 @@ class FindingsMixin {
     const byClass = [outages, held, cause, corr, stage].reduce((list, keys) => (keys ? list.filter(f => keys.has(f.key)) : list), afterOnly);
     const kept = this.lvState("findings", "impact", "desc").f;
     delete kept.fresh; // new and in work are chips of the status row now
+    // A filter saved with the old levels is read in the new ones.
+    const old = { high: "now", medium: "soon", low: "whenever", info: "whenever" }[kept.impact];
+    if (old) { kept.impact = old; this.persistLv("findings"); }
     if (kept.type === "_causes") delete kept.type; // "causes only" is gone: the outage tile and the grouped list show them
     return this.refine("findings", byClass, {
       text: f => [this.findObject(this.findingKey(f))?.name, f.object_id, f.rule_id, f.affected_object].join(" "),
@@ -179,7 +182,7 @@ class FindingsMixin {
     return list.map(f => {
       const key = this.findingKey(f), object = this.findObject(key);
       return {
-        rule_id: f.rule_id, classification: f.classification, confidence: f.confidence, impact: f.impact || "", cause: f.cause_id || "",
+        rule_id: f.rule_id, classification: f.classification, confidence: f.confidence, level: this.levelOf(f) || "", impact: f.impact || "", cause: f.cause_id || "",
         object_id: f.object_id, name: object?.name || "", affected_object: f.affected_object || "",
         first_detected_at: f.first_detected_at || "", location: f.evidence?.[0]?.location || "",
       };
@@ -290,7 +293,7 @@ class FindingsMixin {
       ...(["known", "hidden"].includes(this.findingStatus) ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
-    const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
+    const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
     this.setExporter("findings", "ha-housekeeper-findings", cols, () => this.exportRows().map(r => cols.map(c => r[c])));
     const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters });
     this.ensureSeries();

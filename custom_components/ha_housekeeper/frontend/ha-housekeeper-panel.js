@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5718ef54b6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"44ce56c90b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fdcde33426"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"07610acbb1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0ef44fb952"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"08728ca2c6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a7360b4a78"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7ff91da43b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f3cb5cf40a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"46911eba72"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b0a0bb7b42"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fb8366fc35"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"274709c7fa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"aed39be04a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3610b5ef7c"}];
 
 const TEXT = {
   de: {
@@ -1120,12 +1120,12 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   setTabLook: "Darstellung", setTabScan: "Scan und Meldungen", setTabInfo: "Info",
   setReadability: "Lesbarkeit",
-  unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n} · {min}–{max}", optToDefault: "Standard", optGroupOutage: "Ausfälle", optGroupOutageHint: "Ab welcher Dauer ein Ausfall welche Stufe hat. Die Schwellen müssen aufsteigen; bei Ausfällen scannt Housekeeper zusätzlich, damit sie zur Zeit greifen.", optGroupOther: "Weitere Schwellen", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
+  unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n} · {min}–{max}", optToDefault: "Standard", optGroupOutage: "Ausfälle", optGroupOutageHint: "Wann ein Ausfall ein Befund wird, wie lange Housekeeper ihn beobachtet und ab wann er als dauerhaft aus gilt. Die Schwellen müssen aufsteigen; bei Ausfällen scannt Housekeeper zusätzlich, damit sie zur Zeit greifen.", optGroupOther: "Weitere Schwellen", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
   optOutageInfoTitle: "Melden nach", optOutageInfoHint: "Ab so vielen Minuten ohne Zustand wird ein Ausfall ein Befund. Davor ist er keiner.",
   optOutageLowTitle: "Abwarten bei aktiver Nutzung", optOutageLowHint: "So viele Stunden beobachtet Housekeeper einen Ausfall, den eine eingeschaltete Automation oder ein Skript verwendet, bevor er unter „Jetzt ansehen“ kommt.",
   optOutageMediumTitle: "Abwarten sonst", optOutageMediumHint: "So viele Stunden beobachtet Housekeeper alle anderen Ausfälle, bevor er sie einordnet.",
   optOutageHighTitle: "Dauerhaft aus", optOutageHighHint: "Ab so vielen Stunden gilt ein Ausfall als dauerhaft; Housekeeper rät dann, ihn als gewollt zu vermerken. Dringender wird er dadurch nicht.",
-  unitMinutes: "Min.", optionsOrder: "Die Schwellen müssen aufsteigen: Info, niedrig, mittel, hoch.", optConvDays: "= {n} Tage", optConvHours: "= {n} Std.",
+  unitMinutes: "Min.", optionsOrder: "Die Schwellen müssen aufsteigen: melden, abwarten bei aktiver Nutzung, abwarten sonst, dauerhaft aus.", optConvDays: "= {n} Tage", optConvHours: "= {n} Std.",
   optUnusedAutomationTitle: "Ungenutzte Automationen", optUnusedAutomationHint: "Ab wie vielen Tagen ohne Auslösung eine Automation als ungenutzt gilt. 0 schaltet die Prüfung aus.",
   optScanIntervalTitle: "Automatischer Scan", optScanIntervalHint: "Wie oft Housekeeper von selbst scannt. 0 schaltet den automatischen Scan aus.",
   optLowBatteryTitle: "Schwache Batterie", optLowBatteryHint: "Unter diesem Ladestand erscheint ein Batteriegerät in der Liste der schwachen Batterien.",
@@ -1151,12 +1151,12 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   setTabLook: "Appearance", setTabScan: "Scan and messages", setTabInfo: "Info",
   setReadability: "Readability",
-  unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n} · {min}–{max}", optToDefault: "Default", optGroupOutage: "Outages", optGroupOutageHint: "From which duration an outage has which level. The thresholds must rise; during outages Housekeeper scans extra so that they apply on time.", optGroupOther: "Further thresholds", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
+  unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n} · {min}–{max}", optToDefault: "Default", optGroupOutage: "Outages", optGroupOutageHint: "When an outage becomes a finding, how long Housekeeper watches it and from when it counts as off for good. The thresholds must rise; during outages Housekeeper scans extra so that they apply on time.", optGroupOther: "Further thresholds", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
   optOutageInfoTitle: "Report after", optOutageInfoHint: "After so many minutes without a state an outage becomes a finding. Before that it is none.",
   optOutageLowTitle: "Wait when in active use", optOutageLowHint: "For so many hours Housekeeper watches an outage that an automation or script that is on uses, before it goes under “Look now”.",
   optOutageMediumTitle: "Wait otherwise", optOutageMediumHint: "For so many hours Housekeeper watches every other outage before rating it.",
   optOutageHighTitle: "Off for good", optOutageHighHint: "After so many hours an outage counts as lasting; Housekeeper then suggests noting it as intended. It does not become more urgent.",
-  unitMinutes: "min", optionsOrder: "The thresholds must rise: info, low, medium, high.", optConvDays: "= {n} days", optConvHours: "= {n} h",
+  unitMinutes: "min", optionsOrder: "The thresholds must rise: report, wait when in active use, wait otherwise, off for good.", optConvDays: "= {n} days", optConvHours: "= {n} h",
   optUnusedAutomationTitle: "Unused automations", optUnusedAutomationHint: "After how many days without a trigger an automation counts as unused. 0 turns the check off.",
   optScanIntervalTitle: "Automatic scan", optScanIntervalHint: "How often Housekeeper scans by itself. 0 turns the automatic scan off.",
   optLowBatteryTitle: "Low battery", optLowBatteryHint: "Below this level a battery device appears in the list of low batteries.",
@@ -1462,6 +1462,7 @@ class ThemeMixin {
     prefs.viewAsked = typeof saved.viewAsked === "boolean" ? saved.viewAsked : true; // saved preferences without the answer belong to someone who was never asked
     if (Number.isInteger(saved.moreUses) && saved.moreUses >= -1 && saved.moreUses <= 99) prefs.moreUses = saved.moreUses;
     prefs.details = typeof saved.details === "boolean" ? saved.details : prefs.view === "full"; // the technical details follow the view until they are set by hand
+    if ([true, "true"].includes(saved.findings_tech)) prefs.findings_tech = true; // the findings list in its technical depth
     return prefs;
   }
 
@@ -1507,7 +1508,7 @@ class ThemeMixin {
 
   setPref(key, raw) {
     const value = key === "pageSize" ? Number(raw) : raw;
-    this.prefs = { ...this.prefs, [key]: key === "details" ? raw === true || raw === "true" : value };
+    this.prefs = { ...this.prefs, [key]: ["details", "findings_tech"].includes(key) ? raw === true || raw === "true" : value };
     if (key === "view") this.prefs.details = value === "full"; // a change of the view sets the technical details; they stay changeable
     if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
@@ -2604,7 +2605,7 @@ class OverviewMixin {
   // Said once per browser: outages are graded by how long they last, and only medium and high show on the overview.
   levelsBanner() {
     let seen = false;
-    try { seen = globalThis.localStorage?.getItem("ha_housekeeper.levels_hint") === "1"; } catch (_) { seen = false; }
+    try { seen = globalThis.localStorage?.getItem("ha_housekeeper.levels_hint_urgency") === "1"; } catch (_) { seen = false; }
     if (seen || this.data?.meta?.preliminary) return "";
     return `<div class="panel u-mb14" data-levels-hint><div class="row levelsrow"><span class="tile mute"><ha-icon icon="mdi:stairs-up"></ha-icon></span><span class="row-text"><strong>${this.t("levelsHintTitle")}</strong><small>${this.t("levelsHintText")}</small></span><button class="btn" data-levels-go>${this.t("levelsHintSettings")}</button><button class="btn quiet" data-levels-ok>${this.t("levelsHintOk")}</button></div></div>`;
   }
@@ -3141,7 +3142,7 @@ class FindingsMixin {
   // The level and the facts behind it, as text: "High impact (critical · used by 3 automations)".
   impactLine(f, withFacts = true) {
     if (!f.impact) return "";
-    const facts = withFacts ? (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
+    const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
     const level = this.levelOf(f);
     return `${level ? this.t(`level_${level}`) : ""}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
   }
@@ -3227,7 +3228,7 @@ class FindingsMixin {
     const head = `<thead><tr><th scope="col" class="selcol">${this.findHeadBox()}</th><th scope="col" aria-sort="${["name", "id"].includes(st.sort) ? (st.dir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="thbtn" data-lsort="findings|name|asc">${this.t("sortName")}${st.sort === "name" ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>${idSort}</th>${header("topic", "sortTopic", "asc", "tech")}${header("impact", "sortImpact", "desc")}${header("certainty", "sortCertainty", "desc", "tech")}${header("since", "sortSince", "desc")}${header("rule", "sortRuleGrouped", "asc", "tech")}<th scope="col"><span class="sr-only">${this.t("rowMenu")}</span></th></tr></thead>`;
     // In the grouped view every row is a head of an object; in the flat one every row is a finding.
     const rows = body ?? items.map(item => (item.findings ? this.nodeRows(item) : this.findingTableRow(item))).join("");
-    return `<div class="tablewrap lt findings-table${this.isDenseList("findings") ? " dense-list" : ""}"><table>${head}<tbody>${rows}</tbody></table></div>${this.findTech() ? "" : `<p class="factnote moreline"><button type="button" class="btn quiet" data-pref="${this.showTech() ? "findings_tech" : "details"}|true"><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("showMore")}</button><span>${this.t("showMoreHint")}</span></p>`}`;
+    return `<div class="tablewrap lt findings-table${this.isDenseList("findings") ? " dense-list" : ""}"><table>${head}<tbody>${rows}</tbody></table></div>${this.findTech() ? "" : `<p class="factnote moreline"><button type="button" class="btn quiet" data-findtech-on data-pref="${this.showTech() ? "findings_tech" : "details"}|true"><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("showMore")}</button><span>${this.t("showMoreHint")}</span></p>`}`;
   }
 
   // One finding as a row of the table; below a head (depth) it is indented and keeps the room of the fold arrow.
@@ -3281,6 +3282,9 @@ class FindingsMixin {
     const byClass = [outages, held, cause, corr, stage].reduce((list, keys) => (keys ? list.filter(f => keys.has(f.key)) : list), afterOnly);
     const kept = this.lvState("findings", "impact", "desc").f;
     delete kept.fresh; // new and in work are chips of the status row now
+    // A filter saved with the old levels is read in the new ones.
+    const old = { high: "now", medium: "soon", low: "whenever", info: "whenever" }[kept.impact];
+    if (old) { kept.impact = old; this.persistLv("findings"); }
     if (kept.type === "_causes") delete kept.type; // "causes only" is gone: the outage tile and the grouped list show them
     return this.refine("findings", byClass, {
       text: f => [this.findObject(this.findingKey(f))?.name, f.object_id, f.rule_id, f.affected_object].join(" "),
@@ -3295,7 +3299,7 @@ class FindingsMixin {
     return list.map(f => {
       const key = this.findingKey(f), object = this.findObject(key);
       return {
-        rule_id: f.rule_id, classification: f.classification, confidence: f.confidence, impact: f.impact || "", cause: f.cause_id || "",
+        rule_id: f.rule_id, classification: f.classification, confidence: f.confidence, level: this.levelOf(f) || "", impact: f.impact || "", cause: f.cause_id || "",
         object_id: f.object_id, name: object?.name || "", affected_object: f.affected_object || "",
         first_detected_at: f.first_detected_at || "", location: f.evidence?.[0]?.location || "",
       };
@@ -3406,7 +3410,7 @@ class FindingsMixin {
       ...(["known", "hidden"].includes(this.findingStatus) ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
-    const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
+    const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
     this.setExporter("findings", "ha-housekeeper-findings", cols, () => this.exportRows().map(r => cols.map(c => r[c])));
     const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters });
     this.ensureSeries();
@@ -9910,8 +9914,8 @@ const SEARCH_WORDS = {
 };
 // What a person may type for a finding status, besides its label.
 const SEARCH_STATE_WORDS = {
-  "": "offen open", new: "neu new", inwork: "in arbeit work", quiet: "wird beobachtet nicht dringend leise watched being watched not urgent quiet", known: "ist so gewollt bekannt behalten intended known keep",
-  snoozed: "später zurückgestellt snoozed later", hidden: "ausgeblendet ignoriert fehlalarm nicht gezeigt hidden ignored false alarm not shown", fixed: "behoben repariert fixed repaired",
+  "": "offen open", new: "neu new", inwork: "in arbeit work", quiet: "wird beobachtet nicht dringend leise watched being watched not urgent quiet", known: "ist so gewollt bekannt behalten intended known keep ausgeblendet ignoriert objekt-notiz regel label hidden ignored",
+  snoozed: "später zurückgestellt snoozed later", hidden: "lag falsch fehlalarm falsch gemeldet was wrong false alarm", fixed: "behoben repariert fixed repaired",
 };
 const SEARCH_PAGE_LIMIT = 5, SEARCH_FILTER_LIMIT = 5;
 
@@ -11835,7 +11839,7 @@ class CausesMixin {
   levelOf(x) {
     if (!x) return "";
     if (x.urgency === undefined) {
-      if (OUTAGE_RULES.includes(x.rule_id) && ["info", "low"].includes(x.impact)) return "watch";
+      if ((OUTAGE_RULES.includes(x.rule_id) || (x.kind && !x.virtual)) && ["info", "low"].includes(x.impact)) return "watch";
       return { high: "now", medium: "soon", low: "whenever", info: "whenever" }[x.impact] || "";
     }
     return x.watching ? "watch" : x.urgency;
@@ -11852,6 +11856,7 @@ class CausesMixin {
   isQuietFinding(f) {
     if (f.ignored || f.resurfaced || this.inWork(f)) return false;
     if (this.isQuiet(f)) return true;
+    if (f.urgency !== undefined) return false; // each finding knows whether it is watched; the chain is read only for old snapshots
     let c = f.cause_id ? this.causeById(f.cause_id) : null;
     for (let n = 0; c?.parent_id && n < 20; n++) c = this.causeById(c.parent_id);
     return Boolean(c && this.quietCause(c));
@@ -11880,7 +11885,18 @@ class CausesMixin {
 
   // "Look now" in the menu: the entries of the list that call for you now, a chain once.
   // A follow-up of an outage that has a finding of its own: it counts with that outage, not as an entry of its own.
-  isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key); }
+  // While the cause itself is only watched, its follow-ups stand on their own (as in the stages of the cleanup).
+  isFollowerEntry(f) { const c = f.cause_id && this.causeById(f.cause_id); return Boolean(c?.finding_key && c.finding_key !== f.key && !c.watching); }
+
+  // The level of the entry a finding belongs to: a follow-up goes with the finding of its cause, as the tabs count it.
+  entryLevel(f) {
+    if (!this.isFollowerEntry(f)) return this.levelOf(f);
+    const key = this.causeById(f.cause_id).finding_key;
+    return this.levelOf(this.data.findings.find(x => x.key === key)) || this.levelOf(f);
+  }
+
+  // The entries of "Open": a chain once, at the finding of its cause.
+  entryTotal() { return this.openFindings().filter(f => !this.isFollowerEntry(f)).length; }
 
   nowCount() { return this.levelCount("now"); }
 
@@ -11888,7 +11904,14 @@ class CausesMixin {
   rowAdvice(f) {
     if (f.ignored) return "";
     if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
-    try { const rec = this.fcRecCard(f, this.findingKey(f)); return rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { return ""; }
+    // Asked for every row of every render: kept per finding until the data or a decision changes.
+    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}`;
+    if (this._adviceFor !== id) { this._adviceFor = id; this._advice = new Map(); }
+    if (this._advice.has(f.key)) return this._advice.get(f.key);
+    let text = "";
+    try { const rec = this.fcRecCard(f, this.findingKey(f)); text = rec?.head ? this.t("rowAdvice", { what: rec.head.replace(/[.。]$/, "") }) : ""; } catch (_) { text = ""; }
+    this._advice.set(f.key, text);
+    return text;
   }
 
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
@@ -13963,6 +13986,8 @@ class FindingStatusMixin {
         if (rank(level) >= URGENCY_RANK.soon && since(f.first_seen_at)) return "fresh";
         const was = base.state?.[f.key];
         if (was && (rank(level) > rank(was[0]) || follows(f) > was[1])) return "worse";
+        // Not in the visit, though seen before it: it was still watched then (or put aside), and it asks for attention now.
+        if (!was && Object.keys(base.state || {}).length && rank(level) >= URGENCY_RANK.soon) return "fresh";
         return "";
       };
       const lonely = [], followers = [];
@@ -14027,7 +14052,7 @@ class FindingStatusMixin {
   statusMatch(f) {
     switch (this.findingStatus) {
       // A list narrowed to a cause, a stage or a correlation shows all of its findings, the quiet ones too.
-      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f)) && (!this.findingLevel || this.levelOf(f) === this.findingLevel);
+      case "": return !f.ignored && Boolean(this.findingStage || this.findingCause || this.findingCorr || !this.isAside(f)) && (!this.findingLevel || this.entryLevel(f) === this.findingLevel);
       case "quiet": return this.isQuietFinding(f);
       case "all": return true;
       case "new": return this.visitSets().all.has(f.key);
@@ -14071,7 +14096,7 @@ class FindingStatusMixin {
     const shelf = [...(known || this.findingStatus === "known" ? [chip("known", this.t("state_known"), known)] : []), ...(more.length ? (moreOpen ? more : [`<button class="chip" data-shelf-more aria-expanded="false">${this.t("shelfMore")} ▾</button>`]) : [])];
     const rest = [...(quiet || this.findingStatus === "quiet" ? [chip("quiet", this.t("state_quiet"), quiet)] : []), ...shelf];
     const due = this.statusCount("due");
-    return [...tabs, chip("", this.t("levelAll"), this.findingTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
+    return [...tabs, chip("", this.t("levelAll"), this.entryTotal()), ...parts.map(([s, label, n]) => chip(s, label, n, true)), ...(due ? [chip("due", this.t("stateDue"), due).replace('class="chip', 'class="chip warn')] : []), ...(rest.length ? ['<span class="chipsep" aria-hidden="true"></span>', ...rest] : [])].join("");
   }
 
   doneDays() { return this.doneDaysSel || 30; }
@@ -14484,7 +14509,7 @@ Object.assign(TEXT.de, {
   decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
   statusCriticalHint: "Kritisches Objekt: „Ist so gewollt“ gilt höchstens befristet und wird danach wieder vorgelegt.",
-  decNoticeText: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. {n} Befunde mit „Ist so gewollt“ hatten keine Frist; sie werden nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich je Befund ändern.", decNoticeText1: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. Ein Befund mit „Ist so gewollt“ hatte keine Frist; er wird nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich ändern.", decNoticeOk: "Verstanden",
+  decNoticeText: "„Bekannt“ heißt jetzt „Ist so gewollt“. {n} Befunde mit „Ist so gewollt“ hatten keine Frist; sie werden nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich je Befund ändern.", decNoticeText1: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. Ein Befund mit „Ist so gewollt“ hatte keine Frist; er wird nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich ändern.", decNoticeOk: "Verstanden",
   statusScopeHint: "Gilt nur für diese Befunde. Ein neuer Befund am selben Objekt ist wieder offen.", reasonChipsLabel: "Gründe zur Auswahl", reasonChip1: "Absichtlich so", reasonChip2: "Wird ersetzt", reasonChip3: "Nicht relevant", reasonChip4: "Saisonal", reasonChipf1: "Messwert falsch", reasonChipf2: "Gerät wird anders genutzt", reasonChipf3: "Regel passt nicht",
   markOnDeviceSub: "am Gerät {name}", changesHa: "ändert Home Assistant", hiddenBy_user: "Deine Entscheidung", hiddenBy_mark: "Objekt-Notiz", hiddenBy_rule: "Ausnahme", hiddenBy_label: "Label", hiddenByAll: "Alle Gründe",
   coverBy_user: "deine Entscheidung ({n})", coverBy_label: "das Label „Ignorieren“ ({n})", coverBy_rule: "eine Regel ({n})", coverMark: "Schon ausgeblendet durch {by}. Die Objekt-Notiz gilt daneben und schützt das Objekt vor dem Aufräumen.", coverRule: "Schon ausgeblendet durch {by}. Die Regel gilt daneben.",
@@ -14500,7 +14525,7 @@ Object.assign(TEXT.en, {
   decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",
   statusCriticalHint: "Critical object: “Intended” holds only for a time and is shown again afterwards.",
-  decNoticeText: "“Known” is now “Intended”, “Snoozed” is now “Later”. {n} findings marked Intended had no time; they are shown again under “Due” after {days} days. The time can be changed for each finding.", decNoticeText1: "“Known” is now “Intended”, “Snoozed” is now “Later”. One finding marked Intended had no time; it is shown again under “Due” after {days} days. The time can be changed.", decNoticeOk: "Understood",
+  decNoticeText: "“Known” is now “Intended”. {n} findings marked Intended had no time; they are shown again under “Due” after {days} days. The time can be changed for each finding.", decNoticeText1: "“Known” is now “Intended”, “Snoozed” is now “Later”. One finding marked Intended had no time; it is shown again under “Due” after {days} days. The time can be changed.", decNoticeOk: "Understood",
   statusScopeHint: "Applies to these findings only. A new finding on the same object is open again.", reasonChipsLabel: "Ready-made reasons", reasonChip1: "On purpose", reasonChip2: "Being replaced", reasonChip3: "Not relevant", reasonChip4: "Seasonal", reasonChipf1: "Value is wrong", reasonChipf2: "Device is used differently", reasonChipf3: "Rule does not fit",
   markOnDeviceSub: "on the device {name}", changesHa: "changes Home Assistant", hiddenBy_user: "Your decision", hiddenBy_mark: "Object note", hiddenBy_rule: "Exception", hiddenBy_label: "Label", hiddenByAll: "All reasons",
   coverBy_user: "your decision ({n})", coverBy_label: "the label “Ignore” ({n})", coverBy_rule: "a rule ({n})", coverMark: "Already hidden by {by}. The object note applies besides and keeps the object from the cleanup.", coverRule: "Already hidden by {by}. The rule applies besides.",
@@ -14950,7 +14975,7 @@ Object.assign(TEXT.de, {
   whyGroup_open: "ist Zustand, der geprüft werden sollte: ein alter Scan, eine unklare überwachte Funktion, eine Platte, die voll wird.",
   whyGroup_care: "sind Updates, Erinnerungen, Ziele, Quarantäne und entfernte HACS-Repositorys. Sie färben den Ring nie.",
   statusObjects: "{affected} von {base} Objekten mit Befund", statusHealth: "Zustand {percent} Punkte", healthWhy: "Wie kommt das zustande?", healthInfo: "Info",
-  ratedObjects: "Geprüfte Objekte", pointsOf100: "{n} von 100", whyStart: "Ausgangswert · geprüfte Objekte", whyLevel: "{n} Objekte · {level} · {weight}", whyTotal: "Verbleibend", whyShare: "Zustand", whyNote: "Jedes Objekt zählt einmal, mit seiner schlimmsten Stufe, und zieht 2, 1 oder 0,5 ab; auch die Folgen einer Ursache sind Objekte und zählen mit ihrer eigenen Stufe. Der Zustand ist der Rest, umgerechnet auf 100 Punkte, mindestens 0. Die Farbe zeigt, ob etwas zu tun ist: rot bei dringenden Punkten, gelb bei offenen Punkten oder Objekten mit hoher oder mittlerer Wirkung, sonst grün; Wartung (Ziele, Erinnerungen, Quarantäne) färbt nicht. Ausgeblendete, bekannte und zurückgestellte Befunde zählen nicht.",
+  ratedObjects: "Geprüfte Objekte", pointsOf100: "{n} von 100", whyStart: "Ausgangswert · geprüfte Objekte", whyLevel: "{n} Objekte · {level} · {weight}", whyTotal: "Verbleibend", whyShare: "Zustand", whyNote: "Jedes Objekt zählt einmal, mit seiner dringendsten Stufe, und zieht 2 (Jetzt ansehen), 1 (Bei Gelegenheit) oder 0,5 (Kann warten) ab; auch die Folgen einer Ursache sind Objekte und zählen mit ihrer eigenen Stufe. Der Zustand ist der Rest, umgerechnet auf 100 Punkte, mindestens 0. Die Farbe zeigt, ob etwas zu tun ist: rot bei dringenden Punkten, gelb bei offenen Punkten oder Objekten, die du jetzt oder bei Gelegenheit ansehen solltest, sonst grün; Wartung (Ziele, Erinnerungen, Quarantäne) färbt nicht. Abgelegte und beobachtete Befunde zählen nicht.",
  
   unit_outages_1: "Ausfall", unit_outages_n: "Ausfälle", unit_followup_1: "Plan", unit_followup_n: "Pläne", unit_reminders_1: "Erinnerung", unit_reminders_n: "Erinnerungen", unit_criteria_1: "Ziel", unit_criteria_n: "Ziele", unit_critical_1: "Befund", unit_critical_n: "Befunde", unit_backup_1: "Problem", unit_backup_n: "Probleme", unit_quarantine_1: "Objekt", unit_quarantine_n: "Objekte",
   statusTasks: "{count} Aufgaben warten auf dich", statusTasksJump: "Zur Liste der Aufgaben springen", statusAllGood: "Alles in Ordnung",
@@ -15005,7 +15030,7 @@ Object.assign(TEXT.en, {
   whyGroup_open: "is state that should be checked: an old scan, a monitored function that is unclear, a disk that is filling up.",
   whyGroup_care: "are updates, reminders, goals, quarantine and removed HACS repositories. They never colour the ring.",
   statusObjects: "{affected} of {base} objects with a finding", statusHealth: "State {percent} points", healthWhy: "How does this come about?", healthInfo: "Info",
-  ratedObjects: "Checked objects", pointsOf100: "{n} of 100", whyStart: "Starting value · checked objects", whyLevel: "{n} objects · {level} · {weight}", whyTotal: "Remaining", whyShare: "State", whyNote: "Every object counts once, with its worst level, and takes off 2, 1 or 0.5; the follow-ups of a cause are objects too and count with their own level. The state is what remains, scaled to 100 points, never below 0. The colour shows whether something needs doing: red for urgent items, yellow for open items or objects with high or medium impact, green otherwise; maintenance (goals, reminders, quarantine) does not colour it. Hidden, known and snoozed findings do not count.",
+  ratedObjects: "Checked objects", pointsOf100: "{n} of 100", whyStart: "Starting value · checked objects", whyLevel: "{n} objects · {level} · {weight}", whyTotal: "Remaining", whyShare: "State", whyNote: "Every object counts once, with its most urgent level, and takes off 2 (Look now), 1 (When you get to it) or 0.5 (Can wait); the follow-ups of a cause are objects too and count with their own level. The state is what remains, scaled to 100 points, never below 0. The colour shows whether something needs doing: red for urgent items, yellow for open items or objects to look at now or when you get to it, green otherwise; maintenance (goals, reminders, quarantine) does not colour it. Findings put aside and findings being watched do not count.",
  
   unit_outages_1: "outage", unit_outages_n: "outages", unit_followup_1: "plan", unit_followup_n: "plans", unit_reminders_1: "reminder", unit_reminders_n: "reminders", unit_criteria_1: "goal", unit_criteria_n: "goals", unit_critical_1: "finding", unit_critical_n: "findings", unit_backup_1: "problem", unit_backup_n: "problems", unit_quarantine_1: "object", unit_quarantine_n: "objects",
   statusTasks: "{count} tasks are waiting for you", statusTasksJump: "Jump to the list of tasks", statusAllGood: "All good",
@@ -21895,10 +21920,12 @@ class ObjectGroupsMixin {
     const list = this.nodeFindings(n), own = this.nodeOwn(n), one = own || (list.length === 1 ? list[0] : null);
     const rank = Math.max(IMPACT_RANK[n.cause?.impact] ?? 0, ...list.map(f => IMPACT_RANK[f.impact] ?? 0));
     const impact = Object.keys(IMPACT_RANK).find(k => IMPACT_RANK[k] === rank) || "none";
+    // The level of the head: the most urgent of the cause and of the findings below it.
+    const level = [...(n.cause ? [this.levelOf(n.cause)] : []), ...list.map(f => this.levelOf(f))].filter(Boolean).reduce((m, l) => ((URGENCY_RANK[l] ?? 0) > (URGENCY_RANK[m] ?? -1) ? l : m), "");
     const conf = one ? [one.confidence, one.confidence] : [Math.min(...list.map(f => f.confidence ?? 0)), Math.max(...list.map(f => f.confidence ?? 0))];
     const times = (one ? [one.first_detected_at] : list.map(f => f.first_detected_at)).filter(Boolean).sort();
     const topics = new Set([...list, ...(own ? [own] : [])].map(f => this.findingTopic(f)));
-    return (n._facts = { list, own, one, impact, topic: topics.size === 1 ? [...topics][0] : null, conf: list.length || own ? conf : [null, null], since: [times[0] || null, times[times.length - 1] || null] });
+    return (n._facts = { list, own, one, impact, level, topic: topics.size === 1 ? [...topics][0] : null, conf: list.length || own ? conf : [null, null], since: [times[0] || null, times[times.length - 1] || null] });
   }
 
   groupNodeName(n) { return n.cause ? n.cause.name : this.findObject(n.key)?.name || n.key.slice(n.key.indexOf(":") + 1); }
@@ -21957,7 +21984,7 @@ class ObjectGroupsMixin {
         case "certainty": return f.conf[desc ? 1 : 0];
         case "topic": return f.topic ? TOPIC_ORDER.indexOf(f.topic) : null;
         case "rule": return f.own?.rule_id || f.list[0]?.rule_id || n.cause?.kind;
-        default: return (IMPACT_RANK[f.impact] ?? 0) + (f.conf[1] || 0) / 2;
+        default: return (URGENCY_RANK[f.level] ?? 0) * 10 + (IMPACT_RANK[f.impact] ?? 0) + (f.conf[1] || 0) / 2;
       }
     };
     return nodes.map(n => ({ n, v: value(n) })).sort((a, b) => {
@@ -21993,7 +22020,7 @@ class ObjectGroupsMixin {
     // What a person reads first: the reason in words, or how many findings the object has; the rule ID small below.
     const rule = f.own ? `<span class="finding-label">${this.t("chip_outage")}</span><small class="finding-rule tech">${this.esc(f.own.rule_id)}</small>` : `<span class="finding-label">${this.esc(this.t(f.list.length === 1 ? "ogFindings1" : "ogFindings", { n: this.formatNumber(f.list.length) }))}</span>`;
     const menu = n.cause ? this.causeMenu(n.cause, f.own) : f.list.length === 1 ? this.rowMenu(f.list[0]) : object ? this.objectMenu(n.key, MARK_TYPES.includes(type) && !object.mark, true, { id, list: f.list }) : "";
-    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td class="tech" data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
+    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td class="tech" data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(f.level) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
     const decision = n.cause && f.own ? this.rowDecide(f.own) : "";
     const decide = decision ? `<tr class="finding-detail"><td colspan="8">${decision}</td></tr>` : "";
     if (!open) return head + decide;
@@ -23392,7 +23419,7 @@ class FirstCleanupMixin {
 
   // "As a list": the plain list (or card of suggestions) of the stage instead of the cards.
   fcLook(on) {
-    this.fcWiz.look = on; this.findingStage = on && [1, 3, 4, 5].includes(this.fcWiz.step) ? this.fcWiz.step : 0;
+    this.fcWiz.look = on; this.findingStage = on && [1, 2, 3, 4, 5].includes(this.fcWiz.step) ? this.fcWiz.step : 0;
     this.pages = {}; this.render();
   }
 
@@ -23505,8 +23532,9 @@ class FirstCleanupMixin {
   fcWelcome() {
     const icons = { 1: "mdi:link-variant-off", 2: "mdi:lightbulb-on-outline", 3: "mdi:alert-circle-outline", 4: "mdi:broom", 5: "mdi:bell-sleep-outline" };
     const stages = [1, 2, 3, 4, 5].map(n => { const c = this.stageCount(n); return `<li class="fcstagetile"><span class="fcicon"><ha-icon icon="${icons[n]}"></ha-icon></span><strong>${this.t("fcStage", { n })} · ${this.t(`fcStage${n}`)}</strong><small>${this.t(`fcStage${n}Hint`)}</small>${c ? `<span class="pill mute">${this.t("fcLeft", { n: this.formatNumber(c) })}</span>` : ""}</li>`; }).join("");
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), following = this.fcFollowing(), suggestions = this.stageCount(2), n = v => this.formatNumber(v);
-    const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 3, 4, 5]);
+    // The devices of stage 2 that are off for good can wait; the suggestions of stage 2 are no findings.
+    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), suggestions = (this.oftenSuggestions?.() || []).length, n = v => this.formatNumber(v);
+    const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 2, 3, 4, 5]);
     // "28 cards for 133 findings": what a way holds, in both units.
     const holds = (count, findings) => `${this.tCount("fcCards", count)} ${this.tCount("fcForFindings", findings)}`;
     const shortHint = `${holds(cards, important)}${cards < important ? ` ${this.t("fcTogether")}` : ""}`;
@@ -23520,7 +23548,7 @@ class FirstCleanupMixin {
 
   // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
   fcShortEnd() {
-    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
+    const important = this.fcOpenIn(1, 3), calm = this.fcOpenIn(2, 4, 5), following = this.fcFollowing(), n = v => this.formatNumber(v);
     // What is marked for a plan has an answer; it only has not run yet.
     const marked = new Set([1, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].flatMap(s => this.stageOpen(s)).filter(f => marked.has(f.key)).length;
@@ -23649,7 +23677,9 @@ class FirstCleanupMixin {
     const log = this.fcLogGet(), sum = (...actions) => log.filter(e => actions.includes(e.action)).reduce((c, e) => c + (e.n ?? 1), 0);
     const keep = sum("keep"), later = sum("later", "later_all"), marks = sum("mark"), declined = sum("nothanks");
     // Answers of the cards that hide a finding, and the marks set from a card (they stand for findings, not for suggestions of stage 2).
-    const cardMarks = log.filter(e => e.action === "mark" && e.stage !== 2).reduce((c, e) => c + (e.n ?? 1), 0);
+    // In stage 2 a mark on a device card names findings (their keys hold "|"), one on a suggestion names an object.
+    const ofFindings = e => e.stage !== 2 || (e.keys || [e.key]).some(k => String(k).includes("|"));
+    const cardMarks = log.filter(e => e.action === "mark" && ofFindings(e)).reduce((c, e) => c + (e.n ?? 1), 0);
     const left = this.fcStaged().length, start = this.fc.state.start_count || 0, findings = keep + later + sum("hidden") + cardMarks;
     const picked = new Set(log.filter(e => e.action === "pick" && e.stage === 4).flatMap(e => e.keys || [e.key]));
     const pending = (this.data?.findings || []).filter(f => !f.ignored && picked.has(f.key)).length;
@@ -23677,8 +23707,9 @@ class FirstCleanupMixin {
     const sub = mode === "all" ? this.t("fcEndSubAll") : mode === "done" ? this.t("fcEndSubCards", { cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.done) }) : this.t("fcEndSubNone", { now: n(left) });
     const rows = [1, 2, 3, 4, 5].map(stage => {
       const c = this.stageCount(stage), result = mode === "none" ? "" : this.fcStageParts(stage).join(" · ") || (c ? "" : this.t("fcSumNone"));
-      const cards = c && stage !== 2 ? this.fcOpenCards(stage).size : 0;
-      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${stage === 2 ? this.tCount("fcSumSuggest", c) : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c)}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
+      const cards = c ? this.fcOpenCards(stage).size : 0, sug = stage === 2 ? (this.oftenSuggestions?.() || []).length : 0;
+      const label = stage === 2 ? [sug ? this.tCount("fcSumSuggest", sug) : "", cards ? this.tCount("fcCardsOpen", cards) : ""].filter(Boolean).join(" · ") : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c);
+      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${label}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
       const num = c ? `<span class="fcnum">${stage}</span>` : `<span class="fcnum ok"><ha-icon icon="mdi:check"></ha-icon></span>`;
       return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span>${mode === "none" ? "" : `<span class="fcrres">${this.esc(result)}</span>`}${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span>${mode === "none" ? "" : `<span class="fcrres"></span>`}<span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
@@ -23707,7 +23738,8 @@ class FirstCleanupMixin {
     if (n === 4) { this.openRound(); return; }
     this.noteJump("findingsNav");
     this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "";
-    if (n === 2) (this.folds ||= {}).often = true; else this.findingStage = n;
+    if (n === 2) (this.folds ||= {}).often = true;
+    if (n !== 2 || this.stageOpen(2).length) this.findingStage = n;
     this.render();
   }
 
@@ -23844,7 +23876,7 @@ class FirstCleanupMixin {
   // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
   fcOffAsk(obj) {
     const path = obj && this.haPath?.(obj);
-    const gone = path ? ` <a href="${this.esc(path)}" target="_top">${this.t("fcOffGone")}</a>` : "";
+    const gone = path ? ` <button type="button" class="linkbtn" data-ha-path="${this.esc(path)}">${this.t("fcOffGone")}</button>` : "";
     return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
   }
 
@@ -23899,7 +23931,7 @@ class FirstCleanupMixin {
     const decline = this.fcAnswer("fcsugno", "mdi:close-circle-outline", t("fcNoThanks"), t("fcSugNo"), `data-fc-oskip="${this.esc(r.key)}"`);
     const title = this.findObject(r.link) ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(r.link)}">${this.esc(r.title)}</button>` : this.esc(r.title);
     const pill = r.hides ? `<span class="fcimpact"><span class="pill mute">${this.oftenFindings(r.hides)}</span></span>` : "";
-    return `<section class="panel fccard${this.fcAnim(`2:${r.key}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(2, items.length)}</small><div class="fctitle">${this.tile(r.type, "warn")}<div><h3>${title}</h3><small class="fcid" title="${this.esc(r.id)}">${this.esc(r.id)}</small></div>${pill}</div><p class="fcwhat"><strong>${this.esc(is)}</strong></p><p class="fcmay">${t(when ? "fcSugMayWhen" : "fcSugMay")}</p>${rest}${this.fcAnswers([[take, true], [decline, false]])}${takeAll}${this.fcDetails(r.key, this.fcOftenInfo(first, r))}${this.fcFoot(this.fcPrevButton(2), this.fcSkipBtn(r.key, `data-keys="${this.esc(JSON.stringify([r.key]))}"`))}</div></section>`;
+    return `<section class="panel fccard${this.fcAnim(`2:${r.key}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(2, items.length + this.fcUnits(2).length)}</small><div class="fctitle">${this.tile(r.type, "warn")}<div><h3>${title}</h3><small class="fcid" title="${this.esc(r.id)}">${this.esc(r.id)}</small></div>${pill}</div><p class="fcwhat"><strong>${this.esc(is)}</strong></p><p class="fcmay">${t(when ? "fcSugMayWhen" : "fcSugMay")}</p>${rest}${this.fcAnswers([[take, true], [decline, false]])}${takeAll}${this.fcDetails(r.key, this.fcOftenInfo(first, r))}${this.fcFoot(this.fcPrevButton(2), this.fcSkipBtn(r.key, `data-keys="${this.esc(JSON.stringify([r.key]))}"`))}</div></section>`;
   }
 
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
@@ -24209,7 +24241,8 @@ class FirstCleanupMixin {
     let body;
     if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
-    else if (n === 2) body = look ? this.oftenCard() || this.fcEmpty() : this.fcDeviceCards(2) ? this.fcCards(2) : this.fcOftenStep(count);
+    // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
+    else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && this.stageOpen(2).length ? this.fcCards(2) : this.fcOftenStep(count);
     else if (n === 5) body = look ? this.findingsView() : this.fcLaterCard(count);
     else body = look ? this.findingsView() : this.fcPlanBlock() + this.fcCards(n);
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";
@@ -24724,7 +24757,7 @@ class FcInfoMixin {
 
   // The reasons behind the impact; the level itself is the chip above and is not said twice.
   fcImpactWhy(f) {
-    return (f.impact_facts || []).map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
+    return (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
   }
 
   // What the object is and where it belongs, so nobody has to open the detail page to know which one it is.
@@ -25492,8 +25525,10 @@ class FcRecommendMixin {
       const editable = ["automation", "script", "dashboard"].includes(obj?.object_type) && this.haPath(obj);
       return editable && unit.every(f => f.classification === "broken_reference" || f.topic === "failing_automations") ? { act: "editor", head: `${t("fixWay_open_editor")}.`, body: t("fcRecManyEditor", { n: this.formatNumber(unit.length) }) } : null;
     }
+    // Short is what Housekeeper still watches; a snapshot from before the urgency falls back to the day.
     const medium = (this.outageSteps().find(([id]) => id === "medium") || [0, 24])[1];
-    if (g.old !== null && g.old < medium) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(g.old) }) };
+    const watched = unit.every(f => f.urgency === undefined ? g.old !== null && g.old < medium : f.watching);
+    if (g.old !== null && watched) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(g.old) }) };
     const used = this.fcUsers(key, g.alive ? g.keys : null).length;
     if (used) return { act: "check", head: t("fcCheckHead"), body: this.tCount("fcRecSilentUsed", used) };
     if (!g.alive && g.old !== null && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSilentDead") };
@@ -25538,7 +25573,9 @@ class FcRecommendMixin {
     if (followers >= 5) return note ? noted(t(nv("fcRecNoteFollows"), { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
     if (!since) return note ? noted(t(nv("fcRecNoteNoSince"))) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
-    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
+    // Long is what Housekeeper no longer watches; a snapshot from before the urgency falls back to the day.
+    const watched = f.urgency === undefined ? hours < (steps.find(([id]) => id === "medium") || [0, 24])[1] : Boolean(f.watching);
+    if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
     return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
   }
@@ -26836,7 +26873,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.view === "findingsNav" && !wasFindings) this.findingStatus = this.defaultFindingStatus(); this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });
@@ -27127,7 +27164,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); } });
     root.querySelectorAll("[data-more-info]").forEach(el => el.onclick = () => this.moreInfo(el.dataset.moreInfo));
     root.querySelectorAll("[data-ha-path]").forEach(el => el.onclick = () => this.navigateHA(el.dataset.haPath));
-    root.querySelectorAll("[data-pref]").forEach(el => el.onclick = () => { const [key, value] = el.dataset.pref.split("|"); this.setPref(key, value); });
+    root.querySelectorAll("[data-pref]").forEach(el => el.onclick = () => { const [key, value] = el.dataset.pref.split("|"); if ("findtechOn" in el.dataset && key === "details") this.prefs = { ...this.prefs, findings_tech: true }; this.setPref(key, value); });
     root.querySelectorAll("[data-view-ask]").forEach(el => el.onclick = () => this.answerViewAsk(el.dataset.viewAsk));
     root.querySelectorAll("[data-pref-switch]").forEach(el => el.onchange = () => this.setPref(el.dataset.prefSwitch, el.checked));
     root.querySelectorAll("[data-pref-select]").forEach(el => el.onchange = () => this.setPref(el.dataset.prefSelect, el.value));
@@ -27240,10 +27277,10 @@ class HAHousekeeperPanel extends HTMLElement {
       const kind = el.dataset.bhSave, date = root.querySelector(`[data-bh-date="${kind}"]`)?.value;
       this.loadBackup({ type: "ha_housekeeper/backup_attest", kind, ...(date ? { date } : {}) });
     });
-    root.querySelector("[data-levels-ok]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint", "1"); } catch (_) { /* no storage */ } this.render(); });
-    root.querySelector("[data-levels-go]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint", "1"); } catch (_) { /* no storage */ } this.noteJump("settings"); this.settingsTab = "scan"; this.view = "settings"; this.selected = null; this.pages = {}; this.render(); });
+    root.querySelector("[data-levels-ok]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.render(); });
+    root.querySelector("[data-levels-go]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.noteJump("settings"); this.settingsTab = "scan"; this.view = "settings"; this.selected = null; this.pages = {}; this.render(); });
     this.bindOften(root);
-    root.querySelectorAll("[data-why-level]").forEach(el => el.onclick = () => { this.noteJump("findingsNav"); this.view = "findingsNav"; this.pages = {}; this.clearFindingFilters(); this.findingStatus = ""; this._impactOnce = el.dataset.whyLevel; this.render(); });
+    root.querySelectorAll("[data-why-level]").forEach(el => el.onclick = () => { this.noteJump("findingsNav"); this.view = "findingsNav"; this.pages = {}; this.clearFindingFilters(); this.findingStatus = el.dataset.whyLevel === "watch" ? "quiet" : ""; this._impactOnce = el.dataset.whyLevel === "watch" ? "" : el.dataset.whyLevel; this.render(); });
     root.querySelectorAll("[data-watch-mark]").forEach(el => el.onclick = async ev => { ev.stopPropagation(); await this.openMarkHere(el.dataset.watchMark); });
     // The batteries: pick rows, then one battery type for all of them.
     const batSel = () => (this.batSel ||= new Set());

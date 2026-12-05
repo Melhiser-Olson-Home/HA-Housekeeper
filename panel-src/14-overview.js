@@ -21,7 +21,7 @@ class OverviewMixin {
   // Said once per browser: outages are graded by how long they last, and only medium and high show on the overview.
   levelsBanner() {
     let seen = false;
-    try { seen = globalThis.localStorage?.getItem("ha_housekeeper.levels_hint") === "1"; } catch (_) { seen = false; }
+    try { seen = globalThis.localStorage?.getItem("ha_housekeeper.levels_hint_urgency") === "1"; } catch (_) { seen = false; }
     if (seen || this.data?.meta?.preliminary) return "";
     return `<div class="panel u-mb14" data-levels-hint><div class="row levelsrow"><span class="tile mute"><ha-icon icon="mdi:stairs-up"></ha-icon></span><span class="row-text"><strong>${this.t("levelsHintTitle")}</strong><small>${this.t("levelsHintText")}</small></span><button class="btn" data-levels-go>${this.t("levelsHintSettings")}</button><button class="btn quiet" data-levels-ok>${this.t("levelsHintOk")}</button></div></div>`;
   }

@@ -9771,3 +9771,18 @@ test("stage 2 asks about a device that is off for good once no suggestion waits"
   const html = el.wizardView();
   assert.ok(html.includes("Is this normal for you?") && html.includes("Bedroom TV") && html.includes("Can wait") && html.includes("No, it should run"));
 });
+
+test("the tabs, All open and the group heads count and show a chain by its cause and by the new levels", () => {
+  const { el } = panel("en");
+  const f = (key, extra) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "high", urgency: "whenever", watching: false, ...extra });
+  const own = f("device.down|d|", { rule_id: "device.down", object_id: "d", cause_id: "device_down:d", urgency: "soon" });
+  const follow = f("sensor.a", { cause_id: "device_down:d" });
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d", name: "Hub" }], edges: [], findings: [own, follow, f("sensor.b")],
+    causes: [{ id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Hub", finding_key: own.key, follower_keys: [follow.key], follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "high", urgency: "soon", watching: false }] };
+  assert.equal(el.levelCount("soon") + el.levelCount("whenever"), el.entryTotal(), "the tabs add up to All open");
+  el.findingLevel = "soon";
+  assert.deepEqual(el.visibleFindings().map(x => x.key).sort(), [follow.key, own.key].sort(), "a follow-up goes with the tab of its cause");
+  assert.equal(el.nodeFacts({ key: "cause:device_down:d", cause: el.data.causes[0], findings: [own, follow], kids: [] }).level, "soon", "the head shows the level, not the old impact");
+  el.prefs = el.sanitizePrefs({ findings_tech: "true", details: true });
+  assert.equal(el.findTech(), true, "the technical view is kept");
+});

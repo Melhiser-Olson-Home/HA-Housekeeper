@@ -15,7 +15,7 @@
     "step": {
       "init": {
         "title": "Opciones de HA Housekeeper",
-        "description": "Una caída se convierte en hallazgo tras el primer umbral y sube de nivel con su duración: info, bajo, medio, alto. Los umbrales deben ser crecientes. Las automatizaciones desactivadas o que no se ejecutan durante el número de días indicado se notifican como sin uso. Los análisis periódicos mantienen actualizados el historial y las sugerencias de reparación; tras las caídas se hacen análisis adicionales.",
+        "description": "Una caída se convierte en hallazgo tras el primer umbral. Housekeeper la observa entonces un tiempo, menos si una automatización activada la usa; a partir del último umbral cuenta como apagada de forma duradera. El tiempo no hace un hallazgo más urgente. Los umbrales deben ser crecientes. Las automatizaciones desactivadas o que nunca se ejecutan durante el número de días indicado se notifican como sin uso. Los análisis periódicos mantienen al día el historial y los avisos de reparación; las caídas provocan análisis adicionales.",
         "data": {
           "show_in_sidebar": "Mostrar entrada en la barra lateral",
           "outage_info_minutes": "Informar de una caída tras (minutos)",

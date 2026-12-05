@@ -15,7 +15,7 @@
     "step": {
       "init": {
         "title": "HA Housekeeper options",
-        "description": "An outage becomes a finding after the first threshold and rises with its duration: info, low, medium, high. The thresholds must rise. Automations that are switched off or never run for the given number of days are reported as unused. Regular scans keep the history and the repair hints current; outages are followed by extra scans.",
+        "description": "An outage becomes a finding after the first threshold. Housekeeper then watches it for a while, shorter when an automation that is on uses it; from the last threshold it counts as off for good. Time does not make a finding more urgent. The thresholds must rise. Automations that are switched off or never run for the given number of days are reported as unused. Regular scans keep the history and the repair hints current; outages are followed by extra scans.",
         "data": {
           "show_in_sidebar": "Show sidebar entry",
           "outage_info_minutes": "Report an outage after (minutes)",

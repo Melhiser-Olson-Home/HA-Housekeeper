@@ -140,8 +140,10 @@ class FcRecommendMixin {
       const editable = ["automation", "script", "dashboard"].includes(obj?.object_type) && this.haPath(obj);
       return editable && unit.every(f => f.classification === "broken_reference" || f.topic === "failing_automations") ? { act: "editor", head: `${t("fixWay_open_editor")}.`, body: t("fcRecManyEditor", { n: this.formatNumber(unit.length) }) } : null;
     }
+    // Short is what Housekeeper still watches; a snapshot from before the urgency falls back to the day.
     const medium = (this.outageSteps().find(([id]) => id === "medium") || [0, 24])[1];
-    if (g.old !== null && g.old < medium) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(g.old) }) };
+    const watched = unit.every(f => f.urgency === undefined ? g.old !== null && g.old < medium : f.watching);
+    if (g.old !== null && watched) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(g.old) }) };
     const used = this.fcUsers(key, g.alive ? g.keys : null).length;
     if (used) return { act: "check", head: t("fcCheckHead"), body: this.tCount("fcRecSilentUsed", used) };
     if (!g.alive && g.old !== null && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSilentDead") };
@@ -186,7 +188,9 @@ class FcRecommendMixin {
     if (followers >= 5) return note ? noted(t(nv("fcRecNoteFollows"), { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
     if (!since) return note ? noted(t(nv("fcRecNoteNoSince"))) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();
-    if (hours >= (steps.find(([id]) => id === "medium") || [0, 24])[1]) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
+    // Long is what Housekeeper no longer watches; a snapshot from before the urgency falls back to the day.
+    const watched = f.urgency === undefined ? hours < (steps.find(([id]) => id === "medium") || [0, 24])[1] : Boolean(f.watching);
+    if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(nv("fcRecFixLong"), { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
     return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
   }

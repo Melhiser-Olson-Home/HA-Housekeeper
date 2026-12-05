@@ -15,7 +15,7 @@
     "step": {
       "init": {
         "title": "Nastavenia HA Housekeeper",
-        "description": "Výpadky sa hodnotia podľa trvania: najprv informatívne, potom ako nízke, stredné alebo vysoké. Kontroly aktualizujú históriu a odporúčania. Nepoužívané automatizácie sa označujú podľa intervalu; ostatné limity upravujú kontrolu batérií, senzorov a údržby.",
+        "description": "Výpadok sa po prvom prahu stane nálezom. Housekeeper ho potom chvíľu sleduje, kratšie, ak ho používa zapnutá automatizácia; od posledného prahu sa považuje za trvalo vypnutý. Čas nálezu nepridáva na naliehavosti. Prahy musia stúpať. Automatizácie, ktoré sú vypnuté alebo sa počas zadaného počtu dní nikdy nespustia, sa hlásia ako nepoužívané. Pravidelné skeny udržiavajú históriu a upozornenia na opravy aktuálne; po výpadkoch nasledujú ďalšie skeny.",
         "data": {
           "show_in_sidebar": "Zobraziť položku v bočnom paneli",
           "outage_info_minutes": "Hlásiť výpadok po (minúty)",

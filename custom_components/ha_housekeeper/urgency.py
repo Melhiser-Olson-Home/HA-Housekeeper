@@ -8,11 +8,15 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   it), ``visible`` (only dashboards or things that are off) or ``none`` (no use found). A device,
   integration or app has at least the reach of the outages that hang on it.
 - ``urgency``: ``now`` for safety and active use, ``soon`` for visible use, ``whenever`` when no use
-  is found. A guess (``entity.stale``, a duplicate, a value that is normal at times) never reaches
-  ``now`` on its own. An integration that does not load and a stopped app are at least ``soon``:
-  they do not heal by themselves. What is left over (topic ``unneeded``) is always ``whenever``.
-- ``watching``: an outage that can heal by itself is watched for a while first, 4 hours (the second
-  threshold) when something active hangs on it, a day (the third) otherwise; safety is never watched.
+  is found. A guess (``entity.stale``, a duplicate, a value that is normal at times) with active use
+  is ``soon``, not ``now``; safety outweighs a guess. An integration that does not load and a stopped
+  app are at least ``soon``: once their wait is over, they do not come back by themselves. What is
+  left over (topic ``unneeded``) is always ``whenever``. What the user has put aside (ignored) lifts
+  nothing above it.
+- ``watching``: an outage that can come back by itself (an integration Home Assistant retries, an
+  app its watchdog restarts) is watched for a while first, 4 hours (the second threshold) when
+  something active hangs on it, a day (the third) otherwise; safety, a setup error and an
+  integration paused on purpose are never watched.
 """
 
 from __future__ import annotations
@@ -64,7 +68,7 @@ def _heals(finding: dict[str, Any]) -> bool:
         return False
     if finding["rule_id"] == OUTAGE_RULE:
         kind = ((finding.get("evidence") or [{}])[0]).get("kind")
-        return kind not in DIRECT_ENTRY_STATES
+        return kind not in DIRECT_ENTRY_STATES and kind != "paused"
     return True
 
 
@@ -88,7 +92,8 @@ def _lift_reach(
     for below_rules, below_owner, above_rules, above_owner in steps:
         worst: dict[str, str] = {}
         for finding in findings:
-            owner = below_owner(finding) if finding["rule_id"] in below_rules else None
+            below = finding["rule_id"] in below_rules and not finding.get("ignored")
+            owner = below_owner(finding) if below else None
             if owner and REACH_RANK[finding["reach"]] > REACH_RANK[worst.get(owner, "none")]:
                 worst[owner] = finding["reach"]
         for finding in findings:
@@ -152,12 +157,19 @@ def apply_urgency(
             finding["long_off"] = True
         if finding["reach"] == "safety":
             continue
-        grace = timedelta(hours=active_hours if finding["urgency"] == "now" else other_hours)
+        grace = timedelta(hours=active_hours if finding["reach"] == "active" else other_hours)
         if age < grace:
             finding["watching"] = True
             finding["watch_until"] = (since + grace).isoformat()
     for finding in findings:
         finding.pop("reach_lifted", None)
+
+
+def quiet(finding: dict[str, Any]) -> bool:
+    """Whether a finding is no news yet: watched, still waiting before it counts, or only a hint."""
+    return (
+        bool(finding.get("watching") or finding.get("waiting")) or finding["rule_id"] == HINT_RULE
+    )
 
 
 def counts(finding: dict[str, Any]) -> bool:

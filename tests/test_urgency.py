@@ -91,3 +91,39 @@ def test_an_integration_is_at_least_soon_and_a_device_is_not() -> None:
         [_down("e1", 30, rule="config_entry.not_loaded"), _down("d1", 30, rule="device.down")],
     )
     assert (entry["urgency"], device["urgency"]) == ("soon", "whenever")
+
+
+def test_a_watched_cause_keeps_the_urgency_of_what_hangs_on_it() -> None:
+    from custom_components.ha_housekeeper.causes import apply_causes
+
+    objects = [
+        {"object_type": "device", "object_id": "d1", "name": "Hub"},
+        {
+            "object_type": "entity",
+            "object_id": "switch.a",
+            "device_id": "d1",
+            "status": "unavailable",
+        },
+        {"object_type": "automation", "object_id": "automation.x", "status": "active"},
+    ]
+    down = {"key": "d", "rule_id": "device.down", "object_id": "d1", "classification": "problem"}
+    entity = {"key": "e", "rule_id": "entity.state_unavailable", "object_id": "switch.a"}
+    dead = {"key": "x", "rule_id": "automation.dead_actions", "object_id": "automation.x"}
+    down.update(urgency="whenever", watching=True)
+    entity.update(classification="unavailable", urgency="now", watching=False)
+    dead.update(
+        classification="problem",
+        urgency="whenever",
+        watching=False,
+        evidence=[{"entities": ["switch.a"], "total": 1}],
+    )
+    causes = apply_causes(objects, [], [down, entity, dead])
+    assert [c["urgency"] for c in causes if c["kind"] == "device_down"] == ["now"]
+
+
+def test_a_hint_or_a_waiting_finding_is_no_news() -> None:
+    from custom_components.ha_housekeeper.urgency import quiet
+
+    assert quiet({"rule_id": "config_entry.missing_attribute"})
+    assert quiet({"rule_id": "entity.state_unavailable", "waiting": True})
+    assert not quiet({"rule_id": "entity.state_unavailable"})

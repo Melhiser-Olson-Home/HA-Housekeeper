@@ -15,7 +15,7 @@
     "step": {
       "init": {
         "title": "Opções do HA Housekeeper",
-        "description": "Uma falha passa a ser uma ocorrência após o primeiro limiar e sobe com a sua duração: info, baixa, média, alta. Os limiares têm de ser crescentes. As automatizações desligadas ou que nunca são executadas durante o número de dias indicado são comunicadas como não utilizadas. As análises regulares mantêm o histórico e as sugestões de reparação atualizados; após falhas, são feitas análises adicionais.",
+        "description": "Uma falha torna-se uma ocorrência após o primeiro limiar. O Housekeeper observa-a então durante algum tempo, menos se uma automação ativa a usar; a partir do último limiar conta como desligada de forma duradoura. O tempo não torna uma ocorrência mais urgente. Os limiares têm de ser crescentes. As automações desativadas ou que nunca correm durante o número de dias indicado são reportadas como não usadas. As análises regulares mantêm o histórico e os avisos de reparação atualizados; as falhas desencadeiam análises adicionais.",
         "data": {
           "show_in_sidebar": "Mostrar entrada na barra lateral",
           "outage_info_minutes": "Reportar uma falha após (minutos)",
