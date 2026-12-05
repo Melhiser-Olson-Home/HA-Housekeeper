@@ -319,15 +319,25 @@ def action_exists(hass: HomeAssistant, ident: str) -> bool:
 def source_keys(snapshot: dict[str, Any], entity_id: str, target_kind: str = "entity") -> list[str]:
     """Objects that use ``entity_id``, in a stable order.
 
-    A missing area, floor, label or action has no object to hang edges on: its users are the findings about it.
+    A missing area, floor or label has no object to hang edges on: its users are the findings about it.
+    A called action is not an object either: its users are those the scan saw calling it, and the findings.
     """
-    if target_kind in ID_KEYS or target_kind == "action":
-        suffix = "service" if target_kind == "action" else target_kind
+    if target_kind == "action":
+        return sorted(
+            set(snapshot.get("action_calls", {}).get(entity_id, ()))
+            | {
+                f"{finding['rule_id'].partition('.')[0]}:{finding['object_id']}"
+                for finding in snapshot.get("findings", [])
+                if finding["rule_id"].endswith(".missing_service")
+                and finding.get("affected_object") == entity_id
+            }
+        )
+    if target_kind in ID_KEYS:
         return sorted(
             {
                 f"{finding['rule_id'].partition('.')[0]}:{finding['object_id']}"
                 for finding in snapshot.get("findings", [])
-                if finding["rule_id"].endswith(f".missing_{suffix}")
+                if finding["rule_id"].endswith(f".missing_{target_kind}")
                 and finding.get("affected_object") == entity_id
             }
         )

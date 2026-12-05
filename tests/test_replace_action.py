@@ -21,7 +21,9 @@ from custom_components.ha_housekeeper.references import (  # noqa: E402
     action_exists,
     preview_replacement,
     rewrite,
+    source_keys,
 )
+from custom_components.ha_housekeeper.service_check import action_callers  # noqa: E402
 
 OLD, NEW = "notify.mobile_app_old", "notify.mobile_app_new"
 
@@ -119,3 +121,16 @@ async def test_a_missing_action_is_replaced_in_the_automation_and_undone(hass: H
         outcome = await scanner.cleanup.undo(plan["plan_id"], None)
         assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
         assert load_yaml(path)[0]["action"][0]["service"] == OLD
+
+
+def test_callers_include_dashboard_cards_and_lead_to_their_sources():
+    card = {"type": "button", "tap_action": {"action": "perform-action", "perform_action": OLD}}
+    config = {"views": [{"sections": [{"cards": [{"type": "grid", "cards": [card]}]}]}]}
+    calls = action_callers(
+        [{"object_type": "script", "object_id": "script.a", "actions": [{"action": OLD}]}],
+        {"home": config},
+    )
+    assert calls == {OLD: ["dashboard:home", "script:script.a"]}
+    assert source_keys({"action_calls": calls}, OLD, "action") == calls[OLD]
+    new, changes, _ = rewrite(config, OLD, NEW, "action")
+    assert len(changes) == 1 and changes[0]["location"].endswith("tap_action/perform_action")

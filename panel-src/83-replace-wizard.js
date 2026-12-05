@@ -3,7 +3,7 @@ Object.assign(TEXT.de, {
   rwOldTitle: "Alte Entität danach", rwOld_none: "Nichts tun", rwOld_disable: "Deaktivieren (Quarantäne)", rwOld_delete: "Löschen", rwOldHint: "Deaktivieren lässt sich rückgängig machen. Bei „ID übernehmen“ entfällt das, die alte Entität bekommt dort ohnehin eine andere ID.", rwOldWarn: "Nur bei einer Entität, die ihre Integration nicht mehr liefert; sonst käme sie zurück. Gehört sie einem Helfer, wird der ganze Helfer gelöscht. „Rückgängig“ stellt nur den Eintrag wieder her. Vorher entsteht ein Backup.", reason_delete_old: "Die alte Entität wird gelöscht. Rückgängig stellt nur den Eintrag wieder her.",
   rwRecTitle: "Verlauf der alten Entität", rwRecHint: "„Behalten“ lässt ihn als verwaiste Statistik im Recorder, später einzeln löschbar.", rwRecHintMixed: "Gilt nur für Paare, bei denen die Statistik nicht übernommen wird. Behalten lässt ihn als verwaiste Statistik im Recorder.", rwRecCarried: "Die Statistik wird in die neue Entität übernommen, es bleibt kein Verlauf zurück.", rwRecWarn: "Gelöschter Verlauf lässt sich nur mit dem Backup zurückholen, auch wenn du das Löschen rückgängig machst.",
   planOldDisabled: "Alte Entität: deaktiviert", planOldDeleted: "Alte Entität: gelöscht", planOldHelper: "Alter Helfer: gelöscht", reason_delete_old_helper: "Die alte Entität gehört einem Helfer: er wird mit allen seinen Entitäten gelöscht.", reason_delete_old_provided: "Die Integration liefert die alte Entität noch, sie käme zurück. Sie lässt sich nur deaktivieren.",
-  repairTaskWizard: "Entitäten ersetzen", repairTaskWizardHint: "Eine oder mehrere Entitäten durch neue ersetzen: Verweise umstellen, Statistik und ID übernehmen. Zum Beispiel beim Wechsel eines Zählers oder einer Integration.",
+  repairTaskWizard: "Verweise ersetzen", repairTaskWizardHint: "Entitäten oder eine Aktion durch neue ersetzen: Verweise umstellen, bei Entitäten auch Statistik und ID übernehmen. Zum Beispiel beim Wechsel eines Zählers, einer Integration oder des Handys.",
   rwOneHint: "Ersetzt eine Entität durch eine andere. Was dabei geschieht, wählst du unten; bis du die Vorschau bestätigst, ändert sich nichts.",
   rwModeOne: "Eine Entität", rwModeMany: "Mehrere Entitäten", rwGroupKeep: "Die neue Entität behält ihre ID", rwGroupTake: "Die neue Entität übernimmt die alte ID",
   rwOffPair: "Die beiden Entitäten passen nicht zusammen.", rwOffNoStats: "Die alte Entität hat keine Statistik.", rwOffUnused: "Die alte Entität wird nirgends verwendet, es gibt keine Verweise umzustellen.", rwOffUnit: "Einheit oder Geräteklasse weichen ab.", rwResultLabel: "Ergebnis:",
@@ -38,7 +38,7 @@ Object.assign(TEXT.en, {
   rwOldTitle: "Old entity afterwards", rwOld_none: "Do nothing", rwOld_disable: "Disable (quarantine)", rwOld_delete: "Delete", rwOldHint: "Disabling can be undone. Not needed for \"take over the ID\": the old entity gets another ID there anyway.", rwOldWarn: "Only for an entity its integration no longer provides; otherwise it would come back. If it belongs to a helper, the whole helper is deleted. \"Undo\" only restores the entry. A backup is made first.", reason_delete_old: "The old entity is deleted. Undo only restores the entry.",
   rwRecTitle: "History of the old entity", rwRecHint: "\"Keep\" leaves it as an orphaned statistic in the recorder, deletable one by one later.", rwRecHintMixed: "Only for pairs whose statistics are not carried over. Keep leaves it as an orphaned statistic in the recorder.", rwRecCarried: "The statistics are carried over to the new entity, no history is left behind.", rwRecWarn: "Deleted history can only be restored from the backup, even if you undo the deletion.",
   planOldDisabled: "Old entity: disabled", planOldDeleted: "Old entity: deleted", planOldHelper: "Old helper: deleted", reason_delete_old_helper: "The old entity belongs to a helper: it is deleted with all its entities.", reason_delete_old_provided: "The integration still provides the old entity, it would come back. It can only be disabled.",
-  repairTaskWizard: "Replace entities", repairTaskWizardHint: "Replace one or several entities with new ones: switch references, take over statistics and ID. For example when changing a meter or an integration.",
+  repairTaskWizard: "Replace references", repairTaskWizardHint: "Replace entities or an action with new ones: switch references, for entities also take over statistics and ID. For example when changing a meter, an integration or your phone.",
   rwOneHint: "Replaces one entity with another. You choose below what happens; nothing changes until you confirm the preview.",
   rwModeOne: "One entity", rwModeMany: "Several entities", rwGroupKeep: "The new entity keeps its ID", rwGroupTake: "The new entity takes over the old ID",
   rwOffPair: "The two entities do not fit together.", rwOffNoStats: "The old entity has no statistics.", rwOffUnused: "The old entity is not used anywhere, so there are no references to switch.", rwOffUnit: "Unit or device class differ.", rwResultLabel: "Result:",
@@ -393,16 +393,50 @@ class ReplaceWizardMixin {
     return `<div class="setrow"><div><label>${this.esc(pair.name)}</label></div></div><div class="modecards" role="radiogroup" aria-label="${this.esc(this.t("rwColHow"))}">${cards}</div>`;
   }
 
+  // -- a called action: the third way of the same assistant --------------------------------
+
+  rwCallCard() {
+    const rw = this.rwState(), calls = this.data.action_calls || {};
+    const gone = action => { const [domain, name] = action.split("."); return !this._hass?.services?.[domain]?.[name]; };
+    const olds = Object.keys(calls).sort((a, b) => Number(gone(b)) - Number(gone(a)) || a.localeCompare(b));
+    const old = olds.includes(rw.callOld) ? rw.callOld : "", news = old ? this.fixActionOptions(old) : [];
+    const target = news.some(o => o.object_id === rw.callNew) ? rw.callNew : "";
+    const option = (value, label, chosen) => `<option value="${this.esc(value)}" ${value === chosen ? "selected" : ""}>${this.esc(label)}</option>`;
+    const select = (attr, label, options, chosen, off) => `<div><label>${this.t(label)}</label><select ${attr} aria-label="${this.esc(this.t(label))}" ${off ? "disabled" : ""}>${option("", this.t("rwCallChoose"), chosen)}${options}</select></div>`;
+    const found = (old ? calls[old] : []).map(key => {
+      const obj = this.findObject(key), name = this.esc(obj?.name || key.split(":").slice(1).join(":"));
+      return `<li class="usegroup"><div class="usehead">${obj ? `<button class="linklike" data-object="${this.esc(key)}">${name}</button>` : name} <small class="muted">${this.esc(this.t(key.split(":")[0]))}</small></div></li>`;
+    });
+    const ready = old && target && !this.cleanupBusy;
+    return `<div class="panel ovvis"><div class="panelhead"><div><h2>${this.t("repairTaskWizard")}</h2><p>${this.t("rwCallHint")}</p></div><div class="actions">${this.rwSeg()}</div></div>
+      ${olds.length ? `<div class="exgrid two">${select("data-rw-call-old", "rwCallOld", olds.map(a => option(a, gone(a) ? this.t("rwCallGone", { name: a }) : a, old)).join(""), old)}<ha-icon icon="mdi:arrow-right" aria-hidden="true"></ha-icon>${select("data-rw-call-new", "rwCallNew", news.map(o => option(o.object_id, o.name, target)).join(""), target, !old)}</div>` : `<div class="emptymsg">${this.t("rwCallNone")}</div>`}
+      ${old && !news.length ? `<p class="factnote pad">${this.t("fixActionNone")}</p>` : ""}
+      ${found.length ? `<div class="rwuses"><p class="rwgroup">${this.t("replUsedHere")} <span class="pill mute">${this.formatNumber(found.length)}</span></p><ul class="usegroups">${found.join("")}</ul></div>` : ""}
+      <p class="factnote pad">${this.t("rwCallLimits")}</p>
+      <div class="setrow planfoot"><small class="u-m0">${this.t("repairDryRun")}</small><span class="rwfoot"><button class="btn" data-rw-cancel>${this.t("confirmCancel")}</button> <button class="btn primary" data-rw-call-create ${ready ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("replacePreview")}</button></span></div></div>`;
+  }
+
+  async rwCallCreate() {
+    const { callOld, callNew } = this.rwState();
+    if (!callOld || !callNew) return;
+    this.cleanupBusy = true; this.cleanupError = ""; this.render();
+    try {
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: [{ kind: "replace_references", object_id: callOld, target: callNew, target_kind: "action" }] });
+      this.openNewPlan(plan, null);
+    } catch (err) { this.cleanupError = this.errText(err); }
+    this.cleanupBusy = false; this.render();
+  }
+
   rwCard() {
     const rw = this.rwState();
-    return rw.single ? this.rwOneCard() : rw.step === 2 ? this.rwSetupCard() : this.rwPickCard();
+    return rw.call ? this.rwCallCard() : rw.single ? this.rwOneCard() : rw.step === 2 ? this.rwSetupCard() : this.rwPickCard();
   }
 
   // -- one entity: the same assistant for a single pair ------------------------------------
 
   rwSeg() {
-    const one = this.rwState().single;
-    return `<div class="seg" role="group" aria-label="${this.esc(this.t("repairTaskWizard"))}">${[["one", "rwModeOne", one], ["many", "rwModeMany", !one]].map(([v, k, on]) => `<button class="chip ${on ? "active" : ""}" data-rw-mode="${v}" aria-pressed="${on}">${this.t(k)}</button>`).join("")}</div>`;
+    const { single, call } = this.rwState(), one = single && !call;
+    return `<div class="seg" role="group" aria-label="${this.esc(this.t("repairTaskWizard"))}">${[["one", "rwModeOne", one], ["many", "rwModeMany", !single && !call], ["action", "rwModeAction", Boolean(call)]].map(([v, k, on]) => `<button class="chip ${on ? "active" : ""}" data-rw-mode="${v}" aria-pressed="${on}">${this.t(k)}</button>`).join("")}</div>`;
   }
 
   // What the panel can say before a preview: which kinds fit this pair (the reason stands on the card that does not), and the one that is chosen.
@@ -464,9 +498,32 @@ class ReplaceWizardMixin {
     root.querySelectorAll("[data-rw-skip]").forEach(el => el.onclick = () => { this.rwChoose(el.dataset.rwSkip, ""); this.render(); });
     root.querySelectorAll("[data-rw-how-open]").forEach(el => el.onclick = () => { rw().howOpen = el.dataset.rwHowOpen; this.render(); });
     root.querySelectorAll("[data-rw-how-pick]").forEach(el => el.onclick = () => { const c = rw().choices[rw().howOpen]; if (c) c.how = el.dataset.rwHowPick; rw().howOpen = ""; this.render(); });
-    root.querySelectorAll("[data-rw-mode]").forEach(el => el.onclick = () => { rw().single = el.dataset.rwMode === "one"; this.render(); });
+    root.querySelectorAll("[data-rw-mode]").forEach(el => el.onclick = () => { rw().call = el.dataset.rwMode === "action"; if (!rw().call) rw().single = el.dataset.rwMode === "one"; this.render(); });
+    root.querySelector("[data-rw-call-old]")?.addEventListener("change", ev => { rw().callOld = ev.target.value; rw().callNew = ""; this.render(); });
+    root.querySelector("[data-rw-call-new]")?.addEventListener("change", ev => { rw().callNew = ev.target.value; this.render(); });
+    root.querySelector("[data-rw-call-create]")?.addEventListener("click", () => this.rwCallCreate());
     root.querySelectorAll("[data-rw-one-how]").forEach(el => el.onclick = () => { if (el.hasAttribute("data-off")) return; this.replHow = el.dataset.rwOneHow; this.render(); });
     this.bindReplaceCsv(root);
     root.querySelectorAll("[data-act-replace-many]").forEach(el => el.onclick = () => this.rwStart([el.dataset.actReplaceMany]));
   }
 }
+Object.assign(TEXT.de, {
+  rwModeAction: "Aktion",
+  rwCallHint: "Ersetzt eine aufgerufene Aktion durch eine andere, zum Beispiel nach einem neuen Handy. Bis du die Vorschau bestätigst, ändert sich nichts.",
+  rwCallOld: "Alte Aktion",
+  rwCallNew: "Neue Aktion",
+  rwCallChoose: "Aktion wählen …",
+  rwCallGone: "{name} (fehlt)",
+  rwCallNone: "Keine Automation, kein Skript und kein Dashboard ruft eine Aktion direkt auf.",
+  rwCallLimits: "Gefunden werden direkte Aufrufe in Automationen, Skripten und Dashboards. Vorlagen und Blueprint-Eingaben, die eine Aktion nur nennen, und Aktionen in Helfern prüfst du von Hand. Was die Aktion mitschickt (data), bleibt unverändert.",
+});
+Object.assign(TEXT.en, {
+  rwModeAction: "Action",
+  rwCallHint: "Replaces a called action with another one, for example after a new phone. Nothing changes until you confirm the preview.",
+  rwCallOld: "Old action",
+  rwCallNew: "New action",
+  rwCallChoose: "Choose an action …",
+  rwCallGone: "{name} (missing)",
+  rwCallNone: "No automation, script or dashboard calls an action directly.",
+  rwCallLimits: "Direct calls in automations, scripts and dashboards are found. Check by hand templates and blueprint inputs that only name an action, and actions inside helpers. What the call sends (data) stays as it is.",
+});

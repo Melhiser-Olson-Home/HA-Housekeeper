@@ -175,7 +175,7 @@ from .scan_health import ScanHealth
 from .scan_trigger import ScanRefused, scan_request
 from .seen import FirstSeenStore
 from .sensitive_fields import reauth_entry_ids
-from .service_check import missing_service_findings
+from .service_check import action_callers, missing_service_findings
 from .signals import SignalStore, situations
 from .signals import fire as signal_fire
 from .stale import StaleStore
@@ -1873,6 +1873,7 @@ class InventoryScanner:
             existing_objects
         )
         lap("automations")
+        self._dashboard_configs: dict[str, Any] = {}
         dashboards, dashboard_edges, dashboard_findings = await self._dashboard_inventory(
             existing_objects
         )
@@ -2281,6 +2282,7 @@ class InventoryScanner:
             },
             "objects": objects,
             "edges": edges,
+            "action_calls": action_callers(automations, self._dashboard_configs),
             "findings": findings,
             "causes": causes,
             "reminders": self.reminders.view(
@@ -3544,6 +3546,7 @@ class InventoryScanner:
         edges: list[dict[str, str]] = []
         findings: list[dict[str, Any]] = []
         configs: dict[str, Any] = {}
+        self._dashboard_configs = configs
         unreadable: list[dict[str, str]] = []
         for url_path, dashboard in lovelace.dashboards.items():
             try:

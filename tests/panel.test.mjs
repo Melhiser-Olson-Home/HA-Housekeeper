@@ -9865,3 +9865,17 @@ test("a missing action offers the registered ones, the nearest first, and plans 
   await button.onclick();
   assert.equal(JSON.stringify(requests), JSON.stringify([{ kind: "replace_references", object_id: "notify.mobile_app_old", target: "notify.mobile_app_new", target_kind: "action" }]));
 });
+
+test("the replace assistant replaces a called action, missing ones first", async () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, action_calls: { "light.turn_on": ["script:script.a"], "notify.mobile_app_old": ["dashboard:home"] }, objects: [{ object_type: "dashboard", object_id: "home", name: "Home" }] };
+  const requests = [];
+  el._hass = { language: "en", services: { light: { turn_on: {} }, notify: { mobile_app_new: {} } }, callWS: async msg => { requests.push(msg); return {}; } };
+  el.render = () => {};
+  el.openNewPlan = () => {};
+  Object.assign(el.rwState(), { call: true, callOld: "notify.mobile_app_old", callNew: "notify.mobile_app_new" });
+  const html = el.rwCard();
+  assert.ok(html.includes("notify.mobile_app_old (missing)") && html.indexOf("mobile_app_old (missing)") < html.indexOf('value="light.turn_on"') && html.includes("Home"));
+  await el.rwCallCreate();
+  assert.equal(JSON.stringify(requests[0].actions), JSON.stringify([{ kind: "replace_references", object_id: "notify.mobile_app_old", target: "notify.mobile_app_new", target_kind: "action" }]));
+});
