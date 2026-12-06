@@ -342,7 +342,7 @@ class StylesMixin {
 .lfgroup{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hk-border);align-items:start}
 .lfname{padding-top:7px;font-weight:600}
 .lfchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lfchip{border-radius:99px}.lfchip{display:inline-flex;align-items:center;gap:6px}.lfchip.none{opacity:.55}.lfchip:hover{border-color:var(--hk-blue)}.lfchip.on{background:var(--hk-blue-solid,var(--hk-blue));border-color:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-weight:600}.lfchip.on::before{content:"\\2713"}
+.lfchip{border-radius:99px}.lfchip{display:inline-flex;align-items:center;gap:6px}.fixwhy{display:block;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));margin-top:3px}.fixrecline{margin:0 0 10px}.fixrecline b{color:var(--hk-text)}.lfchip.none{opacity:.55}.lfchip:hover{border-color:var(--hk-blue)}.lfchip.on{background:var(--hk-blue-solid,var(--hk-blue));border-color:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-weight:600}.lfchip.on::before{content:"\\2713"}
 .lffind{flex:1 1 100%;min-width:0;padding:7px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}
 .lfchip i{font-style:normal;color:var(--hk-muted);background:var(--hk-soft);border-radius:99px;padding:0 8px;font-weight:500;font-size:calc(12px*var(--hk-fs,1))}.lfchip.on i{background:rgba(255,255,255,.22);color:inherit}
 .lffoot{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--hk-soft)}.lffoot strong{font-size:calc(15px*var(--hk-fs,1))}

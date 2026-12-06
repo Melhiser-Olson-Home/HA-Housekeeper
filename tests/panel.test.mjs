@@ -8196,7 +8196,7 @@ test("an action has one name wherever it stands: menus, rows and buttons say the
     ["actDisableAuto", "fixWay_disable_automation"], ["autoDelete", "fixWay_delete_automation"],
     ["actReload", "fixWay_reload"],
     ["actReplaceThis", "actReplaceTwin", "actReplaceMany", "fixWay_replace_entity"],
-    ["actMark", "markSet", "fixWay_mark"], ["excCreate", "actRule"], ["actExchange", "fixWay_exchange"],
+    ["actMark", "markSet"], ["fcNoteTitle", "fixWay_mark"], ["excCreate", "actRule"], ["actExchange", "fixWay_exchange"],
     ["fixWay_object_actions", "fixOpenActions"],
   ];
   for (const lang of ["de", "en"]) {
@@ -10130,4 +10130,26 @@ test("a chip of the filter pop-up counts the rows it would show, with the search
   assert.equal(el.lfCount("t", "other", "z"), undefined);
   const html = el.filterChips("t", [{ name: "area", multi: true, label: "sortArea", all: "All", options: [["bath", "Bath"], ["hall", "Hall"]] }], el.lv.t, 1, 2);
   assert.ok(html.includes("<i>1</i>") && html.includes("<strong>2 matches</strong>"));
+});
+
+test("the page Fix recommends what the cleanup recommends, says why, and looks again after a repair by hand", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "device.down", object_id: "d1", topic: "down", ignored: false };
+  el.data = { ...DATA, findings: [f], objects: [], causes: [] };
+  el.fixKey = "k"; el.fixItems = () => ({ items: [] }); el.findObject = () => ({ object_type: "device", object_id: "d1", name: "TV" });
+  el.fixWays = [{ way: "reload", kind: "panel", recommended: true }, { way: "mark", kind: "panel" }];
+  el.fcRecCard = () => ({ act: "mark", head: "Take it.", body: "Off most of the time." });
+  let html = el.fixDecide(f);
+  assert.ok(html.includes('<span class="fixwhy">Why: Off most of the time.</span>'), "the reason stands under the recommended way");
+  assert.ok(/class="btn primary" data-watch-mark="device:d1"><ha-icon[^>]*><\/ha-icon>Intended from now on/.test(html) && html.includes('aria-describedby="fxh'), "and the note is the filled button, described by its sentence");
+  assert.ok(html.includes("Intended from now on") && !html.includes("Set object note"), "the note has the name of the cleanup");
+  el.fcRecCard = () => ({ act: "later", head: "Later.", body: "It was down a short time." });
+  html = el.fixDecide(f);
+  assert.ok(html.includes("fixrecline") && html.includes("Recommendation: Later."), "an answer that is no way here stands above the list");
+  assert.ok(!html.includes("pill ok"), "and no way carries the badge");
+  const g = { key: "g", rule_id: "automation.missing_entity", object_id: "a1", topic: "broken_references", ignored: false };
+  el.fixWays = [{ way: "open_editor", kind: "link", path: "/config/automation/edit/1", recommended: true }];
+  el.fcRecCard = () => ({ act: "fix", head: "Fix.", body: "The target is gone." });
+  html = el.fixDecide(g);
+  assert.ok(html.includes("data-fix-self-done") && html.includes("Check") && html.includes("Opens Home Assistant in a new tab"), "a broken reference offers the look again and says that it opens a tab");
 });

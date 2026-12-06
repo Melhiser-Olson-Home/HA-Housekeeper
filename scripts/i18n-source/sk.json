@@ -5897,7 +5897,7 @@
 "fixBack": "76900f1b",
 "fixRowOpen": "21f1595b",
 "fixStepUnderstand": "7ba9b8b2",
-"fixStepDecide": "1c1245c0",
+"fixStepDecide": "cfb17824",
 "fixStepRun": "5fbdc5fe",
 "fixStepCheck": "9d60841e",
 "fixWhat": "8f20aad7",
@@ -5931,8 +5931,8 @@
 "fixWayHint_open_integration": "250ee699",
 "fixWay_reauth": "f8fea550",
 "fixWayHint_reauth": "a7660f99",
-"fixWay_mark": "734176cc",
-"fixWayHint_mark": "a671fa9b",
+"fixWay_mark": "d003991c",
+"fixWayHint_mark": "541b63ff",
 "fixWay_exchange": "53b683c2",
 "fixWayHint_exchange": "f6f515a8",
 "fixWay_replace_entity": "b9a7d2b8",
@@ -6610,7 +6610,7 @@
 "ratingMore": "8c87ccae",
 "fixRowOutage": "1c1245c0",
 "ratingFollowers1": "d390f966",
-"fixKeepMoved": "52b6c4ab",
+"fixKeepMoved": "27333ab2",
 "fixDownQuestion": "dbefb4ef",
 "confirmMarkRemoveOne": "35d9b0b6",
 "confirmDecisionRemoveOne": "71f7e698",
@@ -7225,7 +7225,8 @@
 "filterFind": "e8430539",
 "fixChipSince": "35a64391",
 "navCount_findingsNav_now": "40c7cf7e",
-"navCount_findingsNav_calm": "d83883f6"
+"navCount_findingsNav_calm": "d83883f6",
+"fixWhy": "72c393a4"
 },
 "setup": {
 "title": "644c2647",

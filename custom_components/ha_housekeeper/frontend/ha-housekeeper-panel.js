@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1e1678a4c3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7d753c36fc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c88b8e0d3b"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d22b9348d6"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5163b85f68"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7537a46b43"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a937a1dc71"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5d6a7e73e1"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"fb2019e918"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"226a412d0e"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"decb57d2da"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"70f9441d55"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"08457b2bda"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2a4adcbf62"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8a1036286b"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5121ce196e"}];
 
 const TEXT = {
   de: {
@@ -1954,7 +1954,7 @@ class StylesMixin {
 .lfgroup{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hk-border);align-items:start}
 .lfname{padding-top:7px;font-weight:600}
 .lfchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lfchip{border-radius:99px}.lfchip{display:inline-flex;align-items:center;gap:6px}.lfchip.none{opacity:.55}.lfchip:hover{border-color:var(--hk-blue)}.lfchip.on{background:var(--hk-blue-solid,var(--hk-blue));border-color:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-weight:600}.lfchip.on::before{content:"\\2713"}
+.lfchip{border-radius:99px}.lfchip{display:inline-flex;align-items:center;gap:6px}.fixwhy{display:block;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));margin-top:3px}.fixrecline{margin:0 0 10px}.fixrecline b{color:var(--hk-text)}.lfchip.none{opacity:.55}.lfchip:hover{border-color:var(--hk-blue)}.lfchip.on{background:var(--hk-blue-solid,var(--hk-blue));border-color:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-weight:600}.lfchip.on::before{content:"\\2713"}
 .lffind{flex:1 1 100%;min-width:0;padding:7px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}
 .lfchip i{font-style:normal;color:var(--hk-muted);background:var(--hk-soft);border-radius:99px;padding:0 8px;font-weight:500;font-size:calc(12px*var(--hk-fs,1))}.lfchip.on i{background:rgba(255,255,255,.22);color:inherit}
 .lffoot{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--hk-soft)}.lffoot strong{font-size:calc(15px*var(--hk-fs,1))}
@@ -22505,14 +22505,24 @@ class FixMixin {
 
   // One way as a row of the list: icon, the sentence that says what it does (with the badge when it is the recommended one), the button.
   fixRow(icon, hint, button, recommended, badge = recommended) {
-    return `<div class="fcway"><span class="fcii fcii-${recommended ? "blue" : "mute"}"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="fctxt"><span class="fcwayhint">${badge ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : ""}${this.esc(hint)}</span></span>${button}</div>`;
+    const id = `fxh${(this._fxh = (this._fxh || 0) + 1)}`; // the button is described by its sentence, for a screen reader
+    return `<div class="fcway"><span class="fcii fcii-${recommended ? "blue" : "mute"}"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="fctxt"><span class="fcwayhint" id="${id}">${badge ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : ""}${this.esc(hint)}</span></span>${button.replace("<button ", `<button aria-describedby="${id}" `)}</div>`;
+  }
+
+  // The reason of the recommendation, as one line under the sentence of the way; a row without a sentence stays as it is.
+  fixWhy(html, text) { return text ? html.replace("</span></span>", `</span><span class="fixwhy">${this.esc(this.t("fixWhy", { text }))}</span></span>`) : html; }
+
+  // A way that opens Home Assistant says so under its sentence, as in the cleanup.
+  fixNewTab(html, w, f) {
+    if (!["open_editor", "open_integration", "reauth", "start_app"].includes(w.way)) return html;
+    return this.fcAddLine(html, "fcleaves", w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint");
   }
 
   // The plans of the object itself (disable, remove, replace the twin) as rows, each with its preview here, and one row to the rest of the object's actions.
   fixObjectRows(object, key, rec) {
     const items = this.fixItems(object, key).items, own = items.filter(it => it.plan);
     const more = items.length > own.length || !items.length;
-    const rows = own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr) }));
+    const rows = own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }));
     const rest = more ? { rec: false, html: `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:tools"></ha-icon></span><span class="fctxt"><strong>${this.t("fixOpenActions")}</strong><small>${this.t("fixMoreActionsHint")}</small></span><button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("actOpen")}</button></div>` } : null;
     return { rows, rest, own };
   }
@@ -22523,25 +22533,34 @@ class FixMixin {
     const shown = ways && this.fixAll ? ways.filter(w => ["replace_target", "remove_reference"].includes(w.way)) : ways;
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
     const sorted0 = ws => [...ws].sort((a, b) => Number(b.recommended) - Number(a.recommended));
-    let list;
+    let list, recLine = "";
     if (shown === null) list = `<p class="factnote">${this.t("loading")}</p>`;
     else {
       // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
       const roundLink = f.topic === "unneeded" && sorted0(shown).some(w => ["disable_automation", "delete_automation"].includes(w.way)) && sorted0(shown).some(w => w.way === "cleanup_round");
       const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
       const group = object ? this.fixObjectRows(object, key, null) : null;
+      // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
+      const rec = object ? this.fcRecCard(f, key) : null, asked = rec && (rec.act === "editor" || OUTAGE_RULES.includes(f.rule_id)) ? rec.act : "fix";
+      const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twin = group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
-      const objectRec = twin || (ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
+      const objectRec = twin || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
       const objectRows = object ? this.fixObjectRows(object, key, objectRec) : { rows: [], rest: null };
       const entries = [...objectRows.rows];
       for (const w of ways) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
-        const way = { ...w, recommended: Boolean(w.recommended) && !twin };
-        entries.push({ rec: way.recommended, html: this.fixWayCard(way, f, true) });
+        const way = { ...w, recommended: pick(w) && !twin };
+        entries.push({ rec: way.recommended, html: this.fixNewTab(this.fcMarkOff(this.fixWayCard(way, f, true), FC_PLAN_WAYS.includes(w.way)), w, f) });
       }
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
+      // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
+      const lead = entries.find(e => e.rec);
+      if (lead) lead.html = this.fixWhy(lead.html, rec?.body);
+      else if (rec?.body && asked !== "fix") recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
+      // After a reference was repaired by hand, Housekeeper looks again.
+      if (!this.fixAll && f.topic === "broken_references") entries.push({ rec: false, html: this.fixRow("mdi:check", this.t("fcRecheckAsk"), `<button type="button" class="btn" data-fix-self-done>${this.t("fcRecheckBtn")}</button>`, false) });
       if (!entries.length) list = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
       else {
         // Up to six ways stay in view; the folding starts with seven.
@@ -22557,9 +22576,10 @@ class FixMixin {
     const exit = (kind, icon) => `<button type="button" class="btn" data-decide-open="${this.esc(f.key)}" data-decide-preset="${kind}" title="${this.esc(this.t(`decideKindHint_${kind}`))}"><ha-icon icon="${icon}"></ha-icon>${this.t(`decideKind_${kind}`)}</button>`;
     // The exits decide one finding; for a missing target the selection below decides several.
     if (this.fixAll) return `${error}${list}`;
+    list = recLine + list;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
-    const self = f.in_work || (ways || []).some(w => w.kind === "info") ? `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button>` : "";
-    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", "mdi:check")}${exit("snooze", "mdi:clock-outline")}${exit("ignore", "mdi:bell-off-outline")}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved")}</small>` : ""}</div>${this.rowDecide(f)}`;
+    const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button>` : "";
+    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", "mdi:flag-outline")}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}`;
   }
 
   // For a cause with several findings below it: pick which to include, then one way for all.
@@ -22668,7 +22688,7 @@ Object.assign(TEXT.de, {
   fixNext: "Weiter", fixStepOf: "Schritt {n} von 3", fixMoreActionsHint: "Weitere Aktionen dieses Objekts, etwa austauschen oder Werte reparieren.", fixOtherWays: "Andere Wege ({n})", fixSelfDone: "Selbst erledigt: nachprüfen", fixRunNone: "Hier läuft noch nichts. Wähle bei „Entscheiden“ einen Weg: was Housekeeper selbst ausführen kann, zeigt sich zuerst als Vorschau, und erst dein Klick ändert etwas.", fixPickCount: "{picked} von {total} gewählt, dann ein Weg für alle.", fixPickNone: "Wähle mindestens eine Stelle, dann ein Weg für alle.",
   fixAllOpen: "Alle {n} beheben", fixAllPlaces: "{n} Stellen verweisen darauf", fixAllKind_automation: "{n} Automationen", fixAllKind_automation1: "1 Automation", fixAllKind_script: "{n} Skripte", fixAllKind_script1: "1 Skript", fixAllKind_dashboard: "{n} Dashboard-Stellen", fixAllKind_dashboard1: "1 Dashboard-Stelle", fixAllPlaces1: "1 Stelle verweist darauf", fixRemoveAll1: "Aus 1 Automation entfernen", fixRemoveAll: "Aus {n} Automationen entfernen",
   fix: "Beheben", fixTitle: "Beheben", fixSubtitle: "Verstehen und entscheiden, ausführen, nachprüfen.", fixBack: "Zurück", fixRowOpen: "Beheben", fixRowSub: "Zeigt die Wege, die zu diesem Befund passen", fixRowSubDelete: "Zeigt die Wege, z. B. Deaktivieren oder Löschen (erst Vorschau)",
-  fixStepUnderstand: "Verstehen und entscheiden", fixStepDecide: "Was tun?", fixStepRun: "Ausführen", fixStepCheck: "Nachprüfen",
+  fixStepUnderstand: "Verstehen und entscheiden", fixStepDecide: "Was soll passieren?", fixStepRun: "Ausführen", fixStepCheck: "Nachprüfen",
   fixIdleDays: "Seit {n} Tagen nicht ausgelöst", fixIdleDays1: "Seit 1 Tag nicht ausgelöst", fixNeverTriggered: "Noch nie ausgelöst", fixSure: "{n} % sicher",
   fixRoundMore: "Mehr Objekte aufräumen?", fixRoundLink: "Alles Überflüssige durchgehen (Aufräum-Runde)",
   fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixExits: "Oder ausblenden, nicht beheben", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
@@ -22679,7 +22699,7 @@ Object.assign(TEXT.de, {
   fixWay_restart_or_update: "Home Assistant neu starten oder aktualisieren", fixWayHint_restart_or_update: "Eine Migration oder das Entladen ist hängen geblieben; meist hilft ein Neustart oder ein Update der Integration.",
   fixWay_open_integration: "Integration ansehen", fixWayHint_open_integration: "Die Integrationsseite zeigt den Fehler und bietet dort „Neu laden“ an.",
   fixWay_reauth: "Neu anmelden", fixWayHint_reauth: "Die Zugangsdaten gelten nicht mehr. Die Integrationsseite führt durch die Anmeldung.",
-  fixWay_mark: "Objekt-Notiz setzen …", fixWayHint_mark: "Housekeeper meldet es dann nicht mehr als ausgefallen und fragt später noch einmal nach. Auch mit Zeitfenster. Die Notiz gilt für das Gerät und seine Entitäten.", fixKeepMoved: "„Ist so gewollt“ steht bei einem Ausfall als Notiz oben: Sie deckt das Gerät und seine Entitäten ab.", fixDownQuestion: "{name} ist seit {span} aus. Ist das so gewollt?",
+  fixWay_mark: "Auch künftig so gewollt", fixWayHint_mark: "Housekeeper meldet es dann nicht mehr als ausgefallen und fragt später noch einmal nach. Die Notiz gilt für das Gerät und seine Entitäten.", fixKeepMoved: "„{name}“ deckt bei einem Ausfall das Gerät und seine Entitäten ab.", fixWhy: "Warum: {text}", fixDownQuestion: "{name} ist seit {span} aus. Ist das so gewollt?",
   fixWay_exchange: "Gerät austauschen", fixWayHint_exchange: "Für ein ersetztes Gerät: Automationen und Szenen auf das neue Gerät umstellen.",
   fixWay_replace_entity: "Entität ersetzen", fixWayHint_replace_entity: "Alle Stellen, die diese Entität nutzen, auf eine andere umstellen.",
   fixWay_disable_automation: "Automation deaktivieren", fixWayHint_disable_automation: "Schaltet die Automation aus; sie bleibt erhalten und lässt sich wieder einschalten. Mit Vorschau, Bestätigung und Rückgängig.",
@@ -22699,7 +22719,7 @@ Object.assign(TEXT.en, {
   fixNext: "Next", fixStepOf: "Step {n} of 3", fixMoreActionsHint: "More actions of this object, such as exchanging it or repairing values.", fixOtherWays: "Other ways ({n})", fixSelfDone: "Did it myself: check", fixRunNone: "Nothing runs here yet. Choose a way under “Decide”: what Housekeeper can run itself shows as a preview first, and only your click changes anything.", fixPickCount: "{picked} of {total} chosen, then one way for all.", fixPickNone: "Choose at least one place, then one way for all.",
   fixAllOpen: "Fix all {n}", fixAllPlaces: "{n} places refer to it", fixAllKind_automation: "{n} automations", fixAllKind_automation1: "1 automation", fixAllKind_script: "{n} scripts", fixAllKind_script1: "1 script", fixAllKind_dashboard: "{n} dashboard places", fixAllKind_dashboard1: "1 dashboard place", fixAllPlaces1: "1 place refers to it", fixRemoveAll1: "Remove from 1 automation", fixRemoveAll: "Remove from {n} automations",
   fix: "Fix", fixTitle: "Fix", fixSubtitle: "Understand and decide, carry out, check.", fixBack: "Back", fixRowOpen: "Fix", fixRowSub: "Shows the ways that fit this finding", fixRowSubDelete: "Shows the ways, e.g. disable or delete (preview first)",
-  fixStepUnderstand: "Understand and decide", fixStepDecide: "What to do?", fixStepRun: "Carry out", fixStepCheck: "Check",
+  fixStepUnderstand: "Understand and decide", fixStepDecide: "What should happen?", fixStepRun: "Carry out", fixStepCheck: "Check",
   fixIdleDays: "Not triggered for {n} days", fixIdleDays1: "Not triggered for 1 day", fixNeverTriggered: "Never triggered", fixSure: "{n} % sure",
   fixRoundMore: "Clean up more objects?", fixRoundLink: "Go through everything unneeded (cleanup round)",
   fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixExits: "Or hide it, do not fix it", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
@@ -22710,7 +22730,7 @@ Object.assign(TEXT.en, {
   fixWay_restart_or_update: "Restart or update Home Assistant", fixWayHint_restart_or_update: "A migration or an unload got stuck; a restart or an update of the integration usually helps.",
   fixWay_open_integration: "Look at the integration", fixWayHint_open_integration: "The integration page shows the error and offers “Reload” there.",
   fixWay_reauth: "Log in again", fixWayHint_reauth: "The credentials no longer work. The integration page leads through the login.",
-  fixWay_mark: "Set object note …", fixWayHint_mark: "Housekeeper then stops reporting it as down and asks again later. Also with a time window. The note covers the device and its entities.", fixKeepMoved: "“Intended” is the object note above for an outage: it covers the device and its entities.", fixDownQuestion: "{name} has been down for {span}. Is that intended?",
+  fixWay_mark: "Intended from now on", fixWayHint_mark: "Housekeeper then stops reporting it as down and asks again later. The note covers the device and its entities.", fixKeepMoved: "“{name}” covers the device and its entities for an outage.", fixWhy: "Why: {text}", fixDownQuestion: "{name} has been down for {span}. Is that intended?",
   fixWay_exchange: "Exchange the device", fixWayHint_exchange: "For a replaced device: move automations and scenes to the new device.",
   fixWay_replace_entity: "Replace the entity", fixWayHint_replace_entity: "Move every place that uses this entity to another one.",
   fixWay_disable_automation: "Disable the automation", fixWayHint_disable_automation: "Switches the automation off; it is kept and can be switched on again. With preview, confirmation and undo.",
