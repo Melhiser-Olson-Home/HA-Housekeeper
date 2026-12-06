@@ -23,7 +23,7 @@
   - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and names the way. What is new since your last visit is a band above the list. “Simple · Technical” shows topic, certainty, rule and IDs.
   - Shelves: “Intended” (also by an object note, a rule or a label), behind “More” “Put off”, “Was wrong” and “Done”; “Not shown” is gone.
   - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
-  - Entries their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
+  - Entities their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
 - **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click.
 
@@ -37,7 +37,7 @@
 - **Findings:**
   - A calmer page: one button to the cleanup, display and export behind “View”.
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
-  - “Open” and the overview no longer count watched findings and entries no longer provided; they are linked there. The menu number counts “Look now” only.
+  - “Open” and the overview no longer count watched findings and entities no longer provided; they are linked there. The menu number counts “Look now” only.
   - **Sensors and events count differently:** “Findings” and “Look now” count only “Look now” and “When you get to it”, a cause with its follow-ups once, the house status is urgent only with “Look now”, and `critical_finding` fires only for it. Automations built on these values may react differently.
   - The four outage thresholds are now waiting times: report after, wait when in active use (now 4 instead of 1 hour), wait otherwise, off for good.
   - The texts for “unknown” speak of a missing value, not of something that is off.

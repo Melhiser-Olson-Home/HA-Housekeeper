@@ -23,7 +23,7 @@
   - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und nennt den Weg. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
   - Ablagen: „Ist so gewollt“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Zurückgestellt“, „Lag falsch“ und „Erledigt“; „Nicht gezeigt“ entfällt.
   - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
-  - Einträge, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
+  - Entitäten, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
 - **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
 
@@ -37,7 +37,7 @@
 - **Befunde:**
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
-  - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Einträge nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
+  - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Entitäten nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
   - **Sensoren und Ereignisse zählen anders:** „Befunde“ und „Jetzt ansehen“ zählen nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal, der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.
   - Die vier Schwellen für Ausfälle sind jetzt Wartezeiten: melden nach, abwarten bei aktiver Nutzung (neu 4 statt 1 Stunde), abwarten sonst, dauerhaft aus.
   - Die Texte zu „unbekannt“ sprechen von einem fehlenden Wert statt von etwas, das aus ist.
