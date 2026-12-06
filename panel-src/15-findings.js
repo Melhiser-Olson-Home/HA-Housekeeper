@@ -137,15 +137,13 @@ class FindingsMixin {
   // rule and IDs as well). Remembered per user; the general "technical details" setting still hides them everywhere.
   findTech() { return this.showTech() && [true, "true"].includes(this.prefs?.findings_tech); }
 
-  // "View": how the list is shown (grouped or one by one, its depth, the rows) and its export, behind one button.
+  // "View" of the findings: how the list is shown (grouped or one by one, its depth, folding); the rows and the export come from viewMenu.
   listMenu(grouped, hasHeads) {
-    const item = (attr, label, on, cls = "") => `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+    const item = (...args) => this.menuItem(...args);
     const view = [item('data-toggle-followers="grouped"', this.t("viewGrouped"), grouped), item('data-toggle-followers="flat"', this.t("viewFlat"), !grouped)];
     const depth = this.showTech() ? [item('data-pref="findings_tech|false"', this.t("techSimple"), !this.findTech()), item('data-pref="findings_tech|true"', this.t("techFull"), this.findTech())] : [];
-    const anyOpen = (this._nodeFoldIds || []).some(id => this.foldOpen(id, false)), dense = this.isDenseList("findings");
-    const rows = [grouped && hasHeads ? item(`data-fold-all="${anyOpen ? "close" : "open"}"`, this.t(anyOpen ? "foldNone" : "foldAll")) : "", item('data-dense="findings"', this.t("denseOn"), dense)];
-    const files = [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="findings|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : ""));
-    return `<details class="rowmenu listmenu"><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${[view, depth, rows, files].map(g => g.join("")).filter(Boolean).join('<hr class="menusep">')}</div></details>`;
+    const anyOpen = (this._nodeFoldIds || []).some(id => this.foldOpen(id, false));
+    return { groups: [view, depth], rows: grouped && hasHeads ? [item(`data-fold-all="${anyOpen ? "close" : "open"}"`, this.t(anyOpen ? "foldNone" : "foldAll"))] : [] };
   }
 
   // A broken reference of an automation or script as a sentence: which step uses what is gone. The path itself is a technical detail.
@@ -362,7 +360,7 @@ class FindingsMixin {
     const pg = this.paginate("findings", grouped ? units : items);
     const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
     const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
-    const bar = this.listBar("findings", { table: true, note: false, tools: false, sorts: this.findingSorts(), filters, lead: this.listMenu(grouped, nodes.length > 0) });
+    const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters, menu: this.listMenu(grouped, nodes.length > 0) });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}</div>
       ${this.statusNote()}${this.newsBand()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;

@@ -2177,7 +2177,7 @@ class ListsMixin {
     requestAnimationFrame(() => this.shadowRoot?.querySelector(".filteron, .listbar")?.scrollIntoView?.({ block: top ? "start" : "nearest" }));
   }
 
-  listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true }) {
+  listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {} }) {
     const st = this.lv[id];
     for (const f of filters) if (st.f[f.name] && !f.options.some(([v]) => v === st.f[f.name])) delete st.f[f.name]; // a kept value this list no longer offers
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
@@ -2191,16 +2191,23 @@ class ListsMixin {
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
     const on = filters.filter(f => st.f[f.name]).map(f => `${f.all}: ${(f.options.find(([v]) => v === st.f[f.name]) || [])[1] ?? st.f[f.name]}`);
     const noteHtml = note ? this.filterNote(on, `data-lf-set="${id}||"`) : ""; // a list with notes of its own leaves this out
-    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools })}</span></div>`;
+    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
   }
 
-  // "View" of a list, one button behind the search and filters: compact rows, the switchable columns (`columns`: { key, label })
-  // and the export. Each part is optional; with none the button is left out. Picking a column keeps the menu open.
-  viewMenu(id, { dense = false, columns = [], files = true } = {}) {
-    const item = (attr, label, on, cls = "") => `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+  // One entry of a menu: a check mark when `on` is set (true or false), a blank place when it is false or unset.
+  menuItem(attr, label, on, cls = "") {
+    return `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+  }
+
+  // "View" of a list, one button behind the search and filters: the list's own groups (`groups`, lists of entries), then compact rows
+  // (with `rows` in front of it), the switchable columns (`columns`: { key, label }) and the export. Each part is optional; with
+  // none the button is left out. Picking a column keeps the menu open.
+  viewMenu(id, { dense = false, columns = [], files = true, groups: own = [], rows = [] } = {}) {
+    const item = (...args) => this.menuItem(...args);
     const ex = files ? this._exporters?.[id] : null;
     const groups = [
-      dense ? [item(`data-dense="${this.esc(id)}"`, this.t("denseOn"), this.isDenseList(id))] : [],
+      ...own,
+      [...rows, ...(dense ? [item(`data-dense="${this.esc(id)}"`, this.t("denseOn"), this.isDenseList(id))] : [])],
       columns.length ? [`<div class="menuhead">${this.t("viewColsHead")}</div>`, ...columns.map(c => item(`data-col="${id}|${c.key}"`, this.t(c.label), !this.colHidden(id, c.key)))] : [],
       ex ? [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="${id}|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : "")).concat(GUIDED_EXPORT_LISTS.includes(id) ? [item("data-exp-guided", this.t("xpGuided"))] : []) : [],
     ].filter(g => g.length);
@@ -3259,15 +3266,13 @@ class FindingsMixin {
   // rule and IDs as well). Remembered per user; the general "technical details" setting still hides them everywhere.
   findTech() { return this.showTech() && [true, "true"].includes(this.prefs?.findings_tech); }
 
-  // "View": how the list is shown (grouped or one by one, its depth, the rows) and its export, behind one button.
+  // "View" of the findings: how the list is shown (grouped or one by one, its depth, folding); the rows and the export come from viewMenu.
   listMenu(grouped, hasHeads) {
-    const item = (attr, label, on, cls = "") => `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+    const item = (...args) => this.menuItem(...args);
     const view = [item('data-toggle-followers="grouped"', this.t("viewGrouped"), grouped), item('data-toggle-followers="flat"', this.t("viewFlat"), !grouped)];
     const depth = this.showTech() ? [item('data-pref="findings_tech|false"', this.t("techSimple"), !this.findTech()), item('data-pref="findings_tech|true"', this.t("techFull"), this.findTech())] : [];
-    const anyOpen = (this._nodeFoldIds || []).some(id => this.foldOpen(id, false)), dense = this.isDenseList("findings");
-    const rows = [grouped && hasHeads ? item(`data-fold-all="${anyOpen ? "close" : "open"}"`, this.t(anyOpen ? "foldNone" : "foldAll")) : "", item('data-dense="findings"', this.t("denseOn"), dense)];
-    const files = [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="findings|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : ""));
-    return `<details class="rowmenu listmenu"><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${[view, depth, rows, files].map(g => g.join("")).filter(Boolean).join('<hr class="menusep">')}</div></details>`;
+    const anyOpen = (this._nodeFoldIds || []).some(id => this.foldOpen(id, false));
+    return { groups: [view, depth], rows: grouped && hasHeads ? [item(`data-fold-all="${anyOpen ? "close" : "open"}"`, this.t(anyOpen ? "foldNone" : "foldAll"))] : [] };
   }
 
   // A broken reference of an automation or script as a sentence: which step uses what is gone. The path itself is a technical detail.
@@ -3484,7 +3489,7 @@ class FindingsMixin {
     const pg = this.paginate("findings", grouped ? units : items);
     const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
     const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
-    const bar = this.listBar("findings", { table: true, note: false, tools: false, sorts: this.findingSorts(), filters, lead: this.listMenu(grouped, nodes.length > 0) });
+    const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters, menu: this.listMenu(grouped, nodes.length > 0) });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}</div>
       ${this.statusNote()}${this.newsBand()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;
