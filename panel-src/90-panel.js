@@ -794,6 +794,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // What the number beside a page in the menu counts: the page opens as it was left, the number names its part.
   navCountHint(view, n) {
+    if (view === "findingsNav") { const now = this.nowCount(); return this.t(now ? "navCount_findingsNav_now" : "navCount_findingsNav_calm", { n: this.formatNumber(n), now: this.formatNumber(now) }); }
     const key = ["findingsNav", "batteries", "reminders", "cleanup", "repair", "policies", "exceptions"].includes(view) ? `navCount_${view}` : "navCount_other";
     return this.t(key, { n: this.formatNumber(n) });
   }
@@ -804,7 +805,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const violations = (this.policies?.rules || []).filter(r => r.enabled).reduce((n, r) => n + (r.count || 0), 0);
     const impaired = (this.monitorFunctions?.() || []).filter(f => f.enabled !== false && (f.state === "problem" || f.incident_open)).length;
     const paused = this.autoPause?.paused?.length || 0;
-    const counts = this.data ? { findingsNav: this.nowCount(), batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.counterScan?.items?.length || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
+    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.counterScan?.items?.length || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
     const status = this.data ? this.navStatus(counts, violations, missedGoals) : {};
     return { counts, status };
   }
@@ -816,7 +817,8 @@ class HAHousekeeperPanel extends HTMLElement {
     const mark = view => {
       const st = status[view];
       if (st) return `<span class="pill ${st.tone} navst" title="${this.esc(st.hint)}" aria-label="${this.esc(st.hint)}">${this.esc(st.text)}</span>`;
-      return counts[view] !== undefined ? `<em title="${this.esc(this.navCountHint(view, counts[view]))}" aria-label="${this.esc(this.navCountHint(view, counts[view]))}">${typeof counts[view] === "number" ? this.formatNumber(counts[view]) : this.esc(counts[view])}</em>` : "";
+      const tone = view === "findingsNav" && counts[view] ? (this.nowCount() ? " red" : this.levelCount("soon") ? " amber" : "") : "";
+      return counts[view] !== undefined ? `<em${tone ? ` class="${tone.trim()}"` : ""} title="${this.esc(this.navCountHint(view, counts[view]))}" aria-label="${this.esc(this.navCountHint(view, counts[view]))}">${typeof counts[view] === "number" ? this.formatNumber(counts[view]) : this.esc(counts[view])}</em>` : "";
     };
     const item = view => `<button class="nav${view === "settings" ? " iconly" : ""} ${this.view === view ? "active" : ""}" data-view="${view}" ${this.view === view ? 'aria-current="page"' : ""}${view === "settings" ? ` aria-label="${this.esc(this.t(view))}" title="${this.esc(this.t(view))}"` : ""}><ha-icon icon="${NAV_ICONS[view]}"></ha-icon><span>${this.t(view)}</span>${mark(view)}</button>`;
     const [direct, ...menus] = this.navGroups();

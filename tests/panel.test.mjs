@@ -7568,7 +7568,14 @@ test("a number in the menu says what it counts", () => {
   const { el } = panel("en");
   assert.equal(el.navCountHint("batteries", 3), "3 low batteries");
   assert.equal(el.navCountHint("secrets", 2), "2 items to look at");
-  assert.ok(el.topbar().includes(`title="${el.navCountHint("findingsNav", el.nowCount())}"`));
+  // The number beside Findings is every open entry; its colour and its tooltip say how many of them are urgent, and nothing open shows no number.
+  const finding = () => el.topbar().match(/data-view="findingsNav"[^>]*>.*?<\/button>/s)[0];
+  el.findingsTotal = () => 0; assert.ok(!finding().includes("<em"), "nothing open: no number");
+  el.findingsTotal = () => 12; el.nowCount = () => 3; el.levelCount = () => 0;
+  assert.ok(finding().includes('<em class="red" title="12 open, 3 of them to look at now"'), "urgent: red, the tooltip names both");
+  el.nowCount = () => 0; el.levelCount = l => (l === "soon" ? 2 : 0);
+  assert.ok(finding().includes('<em class="amber" title="12 open, nothing urgent"'), "open but not urgent: amber");
+  el.levelCount = () => 0; assert.ok(finding().includes('<em title="12 open, nothing urgent"'), "only what can wait: neutral");
 });
 
 test("a missing target in the overview opens the findings filtered to it and what it explains", () => {

@@ -436,6 +436,8 @@ class CausesMixin {
   entryTotal() { return this.openFindings().filter(f => !this.isFollowerEntry(f)).length; }
 
   nowCount() { return this.levelCount("now"); }
+  // Every open entry of the list of findings, whatever its level: the number beside the page in the menu.
+  findingsTotal() { return ["now", "soon", "whenever"].reduce((sum, l) => sum + this.levelCount(l), 0); }
 
   // What Housekeeper advises for a row, in a few words: the wait while it watches, otherwise the answer it recommends.
   rowAdvice(f) {
