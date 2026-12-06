@@ -3647,6 +3647,18 @@ test("the follow-ups of a chain sit indented below it, and one button opens or c
   assert.ok(!el.findingsView().includes("og lvl1"));
 });
 
+test("an outage opened under a status or filter still shows the follow-ups the list leaves out", () => {
+  const { el } = panel("en");
+  const cause = { id: "device_down:d1", kind: "device_down", object_type: "device", object_id: "d1", name: "Keypad", follower_count: 2, total_followers: 2, consumers: {}, impact: "high", parent_id: null, child_ids: [], finding_key: "own" };
+  const f = (key, extra = {}) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "high", impact_facts: [], first_detected_at: new Date().toISOString(), ...extra });
+  el.data = { ...DATA, objects: [], edges: [], causes: [cause], findings: [f("own", { rule_id: "device.down", cause_id: "device_down:d1" }), f("x", { cause_id: "device_down:d1" }), f("y", { cause_id: "device_down:d1" })] };
+  el.lvState("findings", "name", "asc"); el._findAll = ["own"]; el.folds = { "og:device:d1": true };
+  const html = el.nodeRows({ key: "device:d1", findings: [el.data.findings[0]], kids: [], parent: null, cause, total: 1 });
+  assert.ok(html.includes("2 follow-ups do not belong to this list") && (html.match(/finding-data ctxrow/g) || []).length === 2, "both follow-ups are there, dimmed");
+  el._findAll = ["own", "x", "y"];
+  assert.ok(!el.nodeRows({ key: "device:d1", findings: [el.data.findings[0]], kids: [], parent: null, cause, total: 1 }).includes("ctxrow"), "nothing is added when the list shows them");
+});
+
 test("labels are always a row: the own ones, or a note that none are assigned", () => {
   const { el } = panel("en");
   el.data = { ...DATA, objects: [{ object_type: "label", object_id: "l1", name: "Kitchen" }], edges: [], findings: [] };

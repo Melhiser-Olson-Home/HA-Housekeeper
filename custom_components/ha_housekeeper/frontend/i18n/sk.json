@@ -7850,5 +7850,7 @@
 "fcAllWay": "{cards}.",
 "fcStageSeen": "„{name}“ je prezreté.",
 "fcPause": "Pauza",
-"viewColsHead": "Stĺpce"
+"viewColsHead": "Stĺpce",
+"ogOutside": "Následné nálezy ({n}) nepatria do tohto zoznamu a sú tu len na orientáciu.",
+"ogOutside1": "1 následný nález nepatrí do tohto zoznamu a je tu len na orientáciu."
 }

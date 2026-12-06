@@ -7188,5 +7188,7 @@
 "fcAllWay": "{cards}.",
 "fcStageSeen": "“{name}” è stato esaminato.",
 "fcPause": "Pausa",
-"viewColsHead": "Colonne"
+"viewColsHead": "Colonne",
+"ogOutside": "{n} conseguenze non appartengono a questa lista e sono qui solo per orientarti.",
+"ogOutside1": "1 conseguenza non appartiene a questa lista ed è qui solo per orientarti."
 }

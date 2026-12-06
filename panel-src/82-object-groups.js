@@ -3,12 +3,14 @@
 // is down, missing target) is the head of its object, and the objects it explains hang below it:
 // app › integration › device › findings. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
+  ogOutside: "{n} Folgen passen nicht zu dieser Liste und stehen nur zur Orientierung hier.", ogOutside1: "1 Folge passt nicht zu dieser Liste und steht nur zur Orientierung hier.",
   ogNoValue: "{n} von {m} Entitäten ohne Wert", ogNoValue1: "1 von {m} Entitäten ohne Wert", ogKind: "{label} ({n})",
   ogMatch: "{n} von {m} Befunden der Gruppe passen zum Filter", ogMatch1: "{n} von {m} Befunden der Gruppe passt zum Filter", ogMarkHides: "{mark} · {n} Ausfälle ausgeblendet", ogMarkHides1: "{mark} · 1 Ausfall ausgeblendet",
   ogFindings: "{n} Befunde", ogFindings1: "1 Befund", ogViewCount: "{m} Objekte mit {n} Befunden", ogViewCount1: "1 Objekt mit {n} Befunden", ogViewCountOne: "1 Objekt mit 1 Befund", ogViewOutages: "{o} Ausfälle mit {n} Befunden", ogViewOutage1: "1 Ausfall mit {n} Befunden", ogViewOutageOne: "1 Ausfall mit 1 Befund",
   ogNew: "jüngster: {age}", selectObjectFindings: "Alle Befunde von {name} auswählen", certSpanHint: "Sicherheit des unsichersten bis zum sichersten Befund dieses Objekts", ogOf: "Gerät {name}", fselPart: "{n} von {m}",
 });
 Object.assign(TEXT.en, {
+  ogOutside: "{n} follow-ups do not belong to this list and are only shown here for orientation.", ogOutside1: "1 follow-up does not belong to this list and is only shown here for orientation.",
   ogNoValue: "{n} of {m} entities without a value", ogNoValue1: "1 of {m} entities without a value", ogKind: "{label} ({n})",
   ogMatch: "{n} of {m} findings of the group match the filter", ogMatch1: "{n} of {m} findings of the group matches the filter", ogMarkHides: "{mark} · {n} outages hidden", ogMarkHides1: "{mark} · 1 outage hidden",
   ogFindings: "{n} findings", ogFindings1: "1 finding", ogViewCount: "{m} objects with {n} findings", ogViewCount1: "1 object with {n} findings", ogViewCountOne: "1 object with 1 finding", ogViewOutages: "{o} outages with {n} findings", ogViewOutage1: "1 outage with {n} findings", ogViewOutageOne: "1 outage with 1 finding",
@@ -237,7 +239,21 @@ class ObjectGroupsMixin {
     const own = n.findings.filter(x => x !== f.own);
     const cards = n.key.startsWith("dashboard:") ? this.groupBroken(own) : own;
     const below = cards.map(x => (x.members ? this.cardRows(x, depth + 1) : this.findingTableRow(x, depth + 1))).join("");
-    return head + decide + this.sortNodes(n.kids).map(k => this.nodeRows(k, depth + 1)).join("") + below;
+    return head + decide + this.sortNodes(n.kids).map(k => this.nodeRows(k, depth + 1)).join("") + below + this.outsideRows(n, depth + 1);
+  }
+
+  // The follow-ups of an outage that the list leaves out (a status or a filter is set): the red counter on the head counts them, so
+  // opened, the head shows them too, dimmed and without a box, under a line that says why they are here.
+  outsideRows(n, depth) {
+    const c = n.cause;
+    if (!c) return "";
+    const ids = new Set([c.id]);
+    for (let grew = true; grew;) { grew = false; for (const x of this.causeList()) if (!ids.has(x.id) && ids.has(x.parent_id)) { ids.add(x.id); grew = true; } }
+    const shown = new Set(this._findAll || []);
+    const list = (this.data?.findings || []).filter(f => ids.has(f.cause_id) && f.key !== c.finding_key && !f.ignored && !shown.has(f.key));
+    if (!list.length) return "";
+    const note = `<tr class="finding-detail ctxnote"><td colspan="8"><span class="factnote">${this.esc(this.tCount("ogOutside", list.length))}</span></td></tr>`;
+    return note + list.map(f => this.findingTableRow(f, depth).replace('<tr class="finding-data', '<tr class="finding-data ctxrow').replace(/<td class="selcol">.*?<\/td>/, '<td class="selcol"></td>')).join("");
   }
 
   // A card of a dashboard with several broken references: a head of its own, the references below it.

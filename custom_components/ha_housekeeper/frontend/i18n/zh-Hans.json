@@ -7185,5 +7185,7 @@
 "fcAllWay": "{cards}。",
 "fcStageSeen": "“{name}”已查看完毕。",
 "fcPause": "暂停",
-"viewColsHead": "列"
+"viewColsHead": "列",
+"ogOutside": "有 {n} 个后续项不属于此列表，仅在此处供参考。",
+"ogOutside1": "有 1 个后续项不属于此列表，仅在此处供参考。"
 }
