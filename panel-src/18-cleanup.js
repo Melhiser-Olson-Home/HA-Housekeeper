@@ -1112,9 +1112,9 @@ class CleanupMixin {
         { key: "total", label: "journalColActions", dir: "desc", get: p => p.summary?.total ?? 0 },
       ],
       filters: [
-        { name: "status", all: this.t("journalAllStatus"), options: statuses.map(x => [x, this.t(`plan_status_${x}`)]) },
-        ...(follows.length ? [{ name: "follow", all: this.t("journalAllFollow"), options: follows.map(x => [x, this.t(`fu_${x}`)]) }] : []),
-        ...(plans.some(p => p.via === "mcp") ? [{ name: "origin", all: this.t("journalAllOrigin"), options: [["ai_open", this.t("journalOriginAiOpen")], ["ai", this.t("journalOriginAi")], ["panel", this.t("journalOriginPanel")]] }] : []),
+        { name: "status", all: this.t("journalAllStatus"), multi: true, options: statuses.map(x => [x, this.t(`plan_status_${x}`)]) },
+        ...(follows.length ? [{ name: "follow", all: this.t("journalAllFollow"), multi: true, options: follows.map(x => [x, this.t(`fu_${x}`)]) }] : []),
+        ...(plans.some(p => p.via === "mcp") ? [{ name: "origin", all: this.t("journalAllOrigin"), multi: true, options: [["ai_open", this.t("journalOriginAiOpen")], ["ai", this.t("journalOriginAi")], ["panel", this.t("journalOriginPanel")]] }] : []),
       ],
       filterFns: { status: (p, v) => statusOf(p) === v, follow: (p, v) => fuState(p) === v, origin: (p, v) => (v === "panel" ? p.via !== "mcp" : v === "ai" ? p.via === "mcp" : this.aiProposal(p)) },
       text: p => `${this.formatDate(p.created_at)} ${this.t(`plan_status_${statusOf(p)}`)}`, tie: p => p.created_at,

@@ -6832,6 +6832,23 @@ test("the inventory takes several statuses, labels and helper gaps at once, and 
   assert.equal(el.statusFilter, "broken", "a jump sets one status, as before");
 });
 
+test("the journal of plans takes several states at once and counts the hits", () => {
+  const { el, shadow } = panel("en");
+  el.data = { ...DATA, objects: [], edges: [], findings: [], quarantine: [] };
+  el.view = "journal";
+  const at = new Date().toISOString();
+  const plan = (id, status) => ({ plan_id: id, created_at: at, status, summary: { total: 1, ok: 1, review: 0, blocked: 0 } });
+  el.journal = [plan("a", "dry_run"), plan("b", "dry_run"), plan("c", "aborted"), plan("d", "dry_run"), plan("e", "aborted"), plan("f", "partial")];
+  el._colOpen = "journal:filter";
+  el.render();
+  assert.ok(shadow.innerHTML.includes('data-lf-chip="journal|status"') && shadow.innerHTML.includes("data-multi"));
+  el.lfToggle("journal", "status", "dry_run", true); el.lfToggle("journal", "status", "aborted", true);
+  el.render();
+  assert.equal(JSON.stringify(el.lv.journal.f.status), '["dry_run","aborted"]');
+  assert.ok(shadow.innerHTML.includes("5 matches"));
+  assert.ok(!shadow.innerHTML.includes('data-plan-open="f"'), "the plan in another state is out");
+});
+
 test("the mark form offers a time window and the mark line says when it applies", () => {
   const { el } = panel("en");
   const window = { mode: "time", from: "21:00", to: "06:00" };
