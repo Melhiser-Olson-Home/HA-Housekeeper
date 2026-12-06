@@ -36,6 +36,7 @@
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
   - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“.
 - **Befunde:**
+  - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
   - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Entitäten nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
@@ -44,6 +45,7 @@
   - Die Texte zu „unbekannt“ sprechen von einem fehlenden Wert statt von etwas, das aus ist.
   - Die Gewissheit steigt nicht mehr, nur weil ein Zustand lange dauert.
   - Ein ausgefallenes Gerät, eine nicht geladene Integration oder eine gestoppte App ist mindestens so dringend wie die Ausfälle, die daran hängen; eine Ursache ist so dringend wie das Dringendste darunter.
+  - Wortlaut: Spalten und Sätze setzen „seit“ oder „Stand“ nicht mehr vor „vor 3 Tagen“ („Erkannt“, „Beobachtet“, „In Quarantäne genommen“), in allen Sprachen.
 - **Schritt für Schritt aufräumen:**
   - Weniger Beiwerk: der Start zeigt die drei Stufen mit den Zahlen der Liste, die Karten stehen ohne Scan-Knopf, „Pause“ und ⋮ neben der Zählzeile.
   - Die Etappen folgen den Stufen: zuerst „Jetzt ansehen“, zuletzt der Rest, der warten kann; was beobachtet wird, kommt nicht vor, und das Willkommen nennt die Zahl.
@@ -60,6 +62,10 @@
 
 - **Befunde:** eine `notify`-Aktion wird nicht mehr als fehlend gemeldet, solange ihre Integration (etwa die Companion App) nicht geladen ist.
 - **Beheben:** „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
+- **Beheben:** Eine fehlende Aktion, für die es nichts zum Ersetzen gibt, wird nicht mehr als „Ziel ersetzen“ empfohlen, sondern der Editor.
+- **Neu:** Die Filter der Befundliste sind Chips, die man kombinieren kann (mehrere Werte je Filter), mit der Zahl der Treffer; was aktiv ist, lässt sich einzeln abwählen.
+- **Beheben:** Ein Sensor, der nichts Neues meldet, bekommt nicht mehr „Beheben“ ohne Knopf; die Karte sagt, was los ist, und empfiehlt ein längeres Limit (direkt in der Karte einstellbar) oder, wenn er weit länger still ist, die Quelle anzusehen.
+- **Beheben:** Eine Automation oder ein Skript, die wegen eines Ausfalls darunter nichts mehr tun, nennen die Ursache (oder den Editor) als Weg statt der Wege einer Entität; die Automation lässt sich am Befund deaktivieren.
 - **Pläne:** Beim Umschreiben einer Automation bleibt `service:` erhalten und wird nicht mehr zu `action:`.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet beim Umschalten keinen Fehler mehr.
 - **Ausfälle:** „Später“ und „Ist so gewollt“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.

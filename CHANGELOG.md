@@ -36,6 +36,7 @@
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
   - Lists: compact rows, columns and export sit in one “View” menu.
 - **Findings:**
+  - An automation that calls a missing action can be switched off or deleted right at its finding; deleting is recommended when that call is all it does and nothing uses it. A row “Did it yourself?” scans again.
   - A calmer page: one button to the cleanup, display and export behind “View”.
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
   - “Open” and the overview no longer count watched findings and entities no longer provided; they are linked there. The menu number counts “Look now” only.
@@ -44,6 +45,7 @@
   - The texts for “unknown” speak of a missing value, not of something that is off.
   - Certainty no longer rises just because a state lasts long.
   - A device that is down, an integration that is not loaded or an app that is stopped is at least as urgent as the outages that hang on it; a dead automation below it raises the cause too.
+  - Wording: columns and sentences no longer put “since”, “from” or “state” in front of “3 days ago” (“Detected”, “Observed”, “Quarantined”, “Updated …”), in all languages.
 - **Step-by-step cleanup:**
   - Less around it: the start shows the three levels with the numbers of the list, the cards stand without the scan button, “Pause” and ⋮ beside the counter.
   - The stages follow the levels: “Look now” first, the rest that can wait last; what is being watched is left out, and the welcome names how much that is.
@@ -60,6 +62,10 @@
 
 - **Findings:** a `notify` action is no longer reported as missing while its integration (the companion app, say) is not loaded.
 - **Fix:** “Replace the target” for a missing area, floor or label did nothing when clicked.
+- **Fix:** a missing action with nothing to replace it by is no longer recommended as “Replace the target”; the editor is.
+- **New:** the filters of the findings list are chips you can combine (several values per filter), shown with the number of matches; what is active can be taken off one by one.
+- **Fix:** a sensor that reports nothing new is no longer offered “Fix” without a button; the card says what is wrong and recommends a longer limit (set right in the card), or looking at the source when it has been silent far longer.
+- **Fix:** an automation or script that does nothing because of an outage below it names the cause (or the editor) as its way instead of the ways of an entity; the automation can be switched off at its finding.
 - **Plans:** rewriting an automation keeps `service:` and no longer turns it into `action:`.
 - **Settings:** switching the notification about new broken references no longer shows an error.
 - **Outages:** in the panel, “Later” and “Intended” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the cleanup.
