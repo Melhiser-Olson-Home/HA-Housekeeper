@@ -6863,6 +6863,7 @@
 "findingWaitingTitle": "Il suggerimento è nell’elenco, ma conta solo dal {date}: fino ad allora l’entità viene osservata.",
 "fixAttrSeen": "Visto",
 "fixAttrSeenNote": "L’entità {entity} ha mostrato finora questi attributi (in rosso: quello che viene letto e non è mai arrivato). Osservata dal {since}.",
+"fixChipSince": "Rilevato il {date}",
 "fixAttrWaiting": "Il suggerimento conta solo dal {date}.",
 "viaMcpReason": "Motivo dell’agente, testo non verificato",
 "todoAiPlans_1": "1 proposta dell’IA ti aspetta",

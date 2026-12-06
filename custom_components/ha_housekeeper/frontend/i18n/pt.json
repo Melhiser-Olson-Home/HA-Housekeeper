@@ -6863,6 +6863,7 @@
 "findingWaitingTitle": "A indicação está na lista, mas só conta a partir de {date}: até lá a entidade é observada.",
 "fixAttrSeen": "Visto",
 "fixAttrSeenNote": "A entidade {entity} mostrou até agora estes atributos (a vermelho: o que é lido e nunca apareceu). Observada desde {since}.",
+"fixChipSince": "Detetado em {date}",
 "fixAttrWaiting": "A indicação só conta a partir de {date}.",
 "viaMcpReason": "Motivo do agente, texto não verificado",
 "todoAiPlans_1": "1 proposta da IA espera por ti",

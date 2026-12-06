@@ -7383,6 +7383,7 @@
 "findingWaitingTitle": "Upozornenie je v zozname, ale počíta sa až od {date}: dovtedy sa entita sleduje.",
 "fixAttrSeen": "Videné",
 "fixAttrSeenNote": "Entita {entity} zatiaľ zobrazila tieto atribúty (červený: ten, ktorý sa číta a nikdy neprišiel). Sleduje sa od {since}.",
+"fixChipSince": "Zistené {date}",
 "fixAttrWaiting": "Upozornenie sa počíta až od {date}.",
 "viaMcpReason": "Dôvod agenta, text nie je overený",
 "todoAiPlans_1": "Čaká na teba 1 návrh od AI",

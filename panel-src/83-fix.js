@@ -126,7 +126,7 @@ class FixMixin {
     const first = unneeded
       ? chip("clock-outline", f.rule_id === "automation.stale" && object.last_triggered ? this.tCount("fixIdleDays", this.daysSince(object.last_triggered)) : f.rule_id === "automation.never_triggered" ? this.t("fixNeverTriggered") : this.findingTitle(f), "warn")
       : chip("alert-circle-outline", outage ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad");
-    const when = !unneeded && !outage && since ? chip("clock-outline", `${this.t("sortSince")} ${this.formatDate(since)}`) : "";
+    const when = !unneeded && !outage && since ? chip("clock-outline", this.t("fixChipSince", { date: this.formatDate(since) })) : "";
     const affects = cause && own && cause.kind === "device_down" ? this.causeDeviceLine(cause) : cause && own && cause.total_followers ? this.tCount("fixFollowers", cause.total_followers) : "";
     const impact = f.impact ? chip("eye-off-outline", this.impactLine(f)) : "";
     // How the certainty comes about is a hint on the chip, not a chip of its own.
