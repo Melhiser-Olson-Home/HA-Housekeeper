@@ -181,6 +181,7 @@ from .signals import SignalStore, situations
 from .signals import fire as signal_fire
 from .stale import StaleStore
 from .start_times import StartStore
+from .state_returns import read_returns
 from .system_checks import goal_checks, service_checks
 from .system_usage import has_supervisor, supervisor_get
 from .urgency import apply_urgency, chain_keys
@@ -678,6 +679,8 @@ def _reaches_info(item: dict[str, Any], now: datetime, levels: Levels | None) ->
 
 # An entity that came back with a value this often after it had none is one that comes and goes: normal without one.
 FOLLOW_RETURNS: Final = 2
+HISTORY_RETURNS_WINDOW: Final = timedelta(days=14)
+HISTORY_RETURNS_TTL: Final = timedelta(hours=24)
 
 
 def _entity_findings(
@@ -1044,6 +1047,7 @@ class InventoryScanner:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self.observations = ObservationStore(hass)
+        self._history_returns: dict[str, tuple[datetime, int]] = {}
         self.first_seen = FirstSeenStore(hass)
         self.access_state = AccessState(hass)
         self.visits = VisitStore(hass)
@@ -1993,6 +1997,8 @@ class InventoryScanner:
                     ),
                     observed_at,
                 )
+        await self._add_history_returns(entities)
+        step("history_returns")
         if not preliminary:
             self.stale.observe(
                 entities,
@@ -2374,6 +2380,38 @@ class InventoryScanner:
         device_id = entry.device_id if entry is not None else finding["object_id"]
         device = dr.async_get(self.hass).async_get(device_id) if device_id else None
         return device is not None and IGNORE_LABEL in device.labels
+
+    async def _add_history_returns(self, entities: list[dict[str, Any]]) -> None:
+        """Count from the recorder how often a sensor without a value had one again, so the answer is there at once.
+
+        Only an unknown entity that is a finding already (it had a value) is looked at, and a day-old answer is
+        kept, so the history is read once a day per entity at most. The counts only add to what Housekeeper saw itself.
+        """
+        now = datetime.now(UTC)
+        wanted = [
+            e
+            for e in entities
+            if e["status"] == "unknown"
+            and e.get("device_id")
+            and e.get("had_value")
+            and e.get("returns", 0) < FOLLOW_RETURNS
+            and not e.get("state_class")
+        ]
+        stale = [
+            e["object_id"]
+            for e in wanted
+            if (cached := self._history_returns.get(e["object_id"])) is None
+            or now - cached[0] >= HISTORY_RETURNS_TTL
+        ]
+        if stale:
+            found = await read_returns(self.hass, stale, (now - HISTORY_RETURNS_WINDOW).timestamp())
+            if found is not None:
+                for entity_id in stale:
+                    self._history_returns[entity_id] = (now, found.get(entity_id, 0))
+        for e in wanted:
+            cached = self._history_returns.get(e["object_id"])
+            if cached:
+                e["returns"] = max(e.get("returns", 0), cached[1])
 
     def _ignored_by(self, finding: dict[str, Any], registry: Any) -> str | None:
         """Return why a finding is hidden: by the user, or by the ignore label."""

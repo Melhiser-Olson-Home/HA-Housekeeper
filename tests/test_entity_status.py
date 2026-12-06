@@ -328,3 +328,31 @@ async def test_the_observation_counts_how_often_an_object_came_back(hass) -> Non
         await store.async_update({"entity:sensor.x": state}, t0 + timedelta(hours=step))
     assert store.returns("entity:sensor.x") == 2
     assert store.had_value("entity:sensor.x")
+
+
+async def test_the_history_adds_the_returns_once_a_day_and_only_for_known_candidates(hass) -> None:
+    from unittest.mock import patch
+
+    from custom_components.ha_housekeeper.inventory import InventoryScanner
+
+    scanner = InventoryScanner.__new__(InventoryScanner)
+    scanner.hass = hass
+    scanner._history_returns = {}
+    base = {"status": "unknown", "device_id": "d1", "had_value": True, "returns": 0}
+    entities = [
+        {**base, "object_id": "sensor.a"},
+        {**base, "object_id": "sensor.b", "had_value": False},
+        {**base, "object_id": "sensor.c", "state_class": "measurement"},
+    ]
+    calls: list[list[str]] = []
+
+    async def fake(_hass, ids, _start):
+        calls.append(list(ids))
+        return {"sensor.a": 3}
+
+    with patch("custom_components.ha_housekeeper.inventory.read_returns", fake):
+        await scanner._add_history_returns(entities)
+        await scanner._add_history_returns(entities)
+    assert entities[0]["returns"] == 3
+    assert entities[1]["returns"] == 0 and entities[2]["returns"] == 0
+    assert calls == [["sensor.a"]], "read once, the second scan takes the answer of the day"
