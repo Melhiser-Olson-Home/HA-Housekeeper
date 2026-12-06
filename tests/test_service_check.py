@@ -63,3 +63,24 @@ def test_missing_services_are_causes_with_their_callers() -> None:
         "service_missing:notify.old",
         "service_missing:tado.x",
     ]
+
+
+def test_an_automation_whose_only_step_is_the_missing_call_is_marked() -> None:
+    def automation(object_id, actions, **extra):
+        return {"object_type": "automation", "object_id": object_id, "actions": actions, **extra}
+
+    gone = {"action": "notify.old"}
+    items = [
+        automation("automation.lone", [gone]),
+        automation("automation.more", [gone, {"action": "light.turn_on"}]),
+        automation("automation.branch", [{"if": [], "then": [gone]}]),
+        automation("automation.blueprint", [gone], blueprint="a/b.yaml"),
+    ]
+    found = missing_service_findings(items, lambda d, s: f"{d}.{s}" in KNOWN, set())
+    marked = {f["object_id"]: bool(f["evidence"][0].get("only_step")) for f in found}
+    assert marked == {
+        "automation.lone": True,
+        "automation.more": False,
+        "automation.branch": False,
+        "automation.blueprint": False,
+    }

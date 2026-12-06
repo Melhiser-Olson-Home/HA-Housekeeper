@@ -257,6 +257,6 @@ class FcQueueMixin {
     const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change" && e.id !== "gone").map(e => e.html).join("")}${rest}`);
     const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t(this.fcWord("fcQueueNote", "fcStepQueueNote"))}</p>`;
     const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>` : "";
-    return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}`;
+    return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}${this.fcRecheckRow(f)}`;
   }
 }

@@ -257,8 +257,19 @@ def test_the_ways_to_fix_a_broken_reference_replace_an_entity_or_open_the_editor
     assert [w["way"] for w in ways_for(helper, {})] == ["open_editor"]
     service = {**entity, "rule_id": "automation.missing_service", "affected_object": "x.y"}
     action_ways = ways_for(service, {})
-    assert [w["way"] for w in action_ways] == ["replace_target", "open_editor"]
+    assert [w["way"] for w in action_ways] == [
+        "replace_target",
+        "disable_automation",
+        "delete_automation",
+        "open_editor",
+    ]
     assert action_ways[0]["target_kind"] == "action" and action_ways[0]["recommended"]
+    # The call is all the automation does: deleting is advised, unless something uses the automation.
+    lone = {**service, "evidence": [{"only_step": True}]}
+    advised = ways_for(lone, {"edges": []})
+    assert [w["way"] for w in advised if w["recommended"]] == ["delete_automation"]
+    used = {"edges": [{"target": "entity:a", "source": "script:s", "relation": "REFERENCES"}]}
+    assert [w["way"] for w in ways_for(lone, used) if w["recommended"]] == ["replace_target"]
     scene = {**entity, "rule_id": "scene.missing_entity"}
     assert "remove_reference" not in [w["way"] for w in ways_for(scene, {})]
 

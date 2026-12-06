@@ -53,7 +53,7 @@ class FixMixin {
   async loadFixWays(key) {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/fix_ways", finding_key: key });
-      if (this.fixKey === key) { this.fixWays = reply?.ways || []; this.fixWaysFailed = false; if (this.fixShown()) this.render(); }
+      if (this.fixKey === key) { this.fixWays = this.fixWaysFit(reply?.ways || []); this.fixWaysFailed = false; if (this.fixShown()) this.render(); }
     } catch (_) { if (this.fixKey === key) { this.fixWays = []; this.fixWaysFailed = true; if (this.fixShown()) this.render(); } }
     const finding = this.data?.findings?.find(x => x.key === key);
     if (finding?.topic !== "failing_automations") return;
@@ -162,6 +162,19 @@ class FixMixin {
     return sorted.map((other, i) => ({ object_id: `${domain}.${other}`, similar: clear && i === 0, name: clear && i === 0 ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
   }
 
+  // What a "replace the target" way can switch to: the registered actions of the domain, or the other objects of the kind.
+  fixReplaceOptions(w) {
+    return w.target_kind === "action" ? this.fixActionOptions(w.target) : (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
+  }
+
+  // A way to replace the target where there is nothing to replace it by leads nowhere: it is not recommended, the editor is.
+  fixWaysFit(ways) {
+    const empty = w => w.way === "replace_target" && w.target_kind && !this.fixReplaceOptions(w).length;
+    if (!ways.some(empty)) return ways;
+    const list = ways.map(w => (empty(w) ? { ...w, recommended: false } : w));
+    return list.some(w => w.recommended) ? list : list.map(w => (w.way === "open_editor" ? { ...w, recommended: true } : w));
+  }
+
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
   // ``opts.queue``: the plans of the way are marked for the end of the stage (the cleanup); ``opts.badge`` false leaves the "recommended" badge out.
   fixWayCard(w, f, list = false, opts = {}) {
@@ -182,7 +195,7 @@ class FixMixin {
       if (cause?.finding_key) action = `<button type="button" class="btn" data-fix-open="${this.esc(cause.finding_key)}"><ha-icon icon="mdi:arrow-right"></ha-icon>${name}</button>`;
     } else if (w.way === "cleanup_round") action = `<button type="button" class="btn" data-fix-round><ha-icon icon="mdi:broom"></ha-icon>${name}</button>`;
     else if (w.way === "replace_target" && w.target_kind) {
-      const options = w.target_kind === "action" ? this.fixActionOptions(w.target) : (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
+      const options = this.fixReplaceOptions(w);
       action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
     } else if (w.way === "replace_target") action = `<button type="button" class="btn" data-fix-replace="${this.esc(w.target)}" data-fix-new="${this.esc(w.suggestion || "")}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>`;
     else if (w.way === "remove_reference" && this.fixAll) action = w.enabled

@@ -7190,5 +7190,13 @@
 "fcPause": "Pausa",
 "viewColsHead": "Colonne",
 "ogOutside": "{n} conseguenze non appartengono a questa lista e sono qui solo per orientarti.",
-"ogOutside1": "1 conseguenza non appartiene a questa lista ed è qui solo per orientarti."
+"ogOutside1": "1 conseguenza non appartiene a questa lista ed è qui solo per orientarti.",
+"fcRecFixLoneAdvised": "La chiamata è la sua unica azione e Housekeeper non trova nulla che la usi. Senza la chiamata non fa più nulla.",
+"fcRecFixLoneUsed": "Altri elementi usano questa automazione. Meglio modificarla tu stesso che eliminarla.",
+"fcRecFixNotLone": "Housekeeper non può dire con certezza che questa chiamata sia tutto ciò che fa. Correggi tu il punto.",
+"fcRecheckAsk": "Fatto da te, per esempio in Home Assistant?",
+"fcRecheckBtn": "Verifica",
+"fcRecheckOpen": "Ancora aperto: la nuova scansione trova ancora l’errore.",
+"fcRecheckAgain": "Verifica di nuovo",
+"fcRecheckDone": "Fatto: la scansione non trova più questo rilevamento."
 }

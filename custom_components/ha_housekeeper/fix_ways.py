@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote
 
+from .cleanup import USAGE_RELATIONS
 from .finding_topics import BROKEN_REFERENCES, DOWN, FAILING_AUTOMATIONS, UNNEEDED
 
 WAIT_STATES = ("setup_retry", "setup_in_progress", "paused")
@@ -59,6 +60,20 @@ def mark_quiet_outages(snapshot: dict[str, Any]) -> None:
             finding.pop("quiet_outage", None)
 
 
+def mark_deletions(snapshot: dict[str, Any]) -> None:
+    """Flag the automations whose lost call is all they do (``lone_call``), and where deleting is advised.
+
+    The card of the first cleanup reads both flags before the ways of the finding have come in.
+    """
+    for finding in snapshot.get("findings", []):
+        finding.pop("lone_call", None)
+        finding.pop("delete_advised", None)
+        if lone_call(finding):
+            finding["lone_call"] = True
+            if deletion_advised(finding, snapshot):
+                finding["delete_advised"] = True
+
+
 def _way(way: str, kind: str, recommended: bool = False, **fields: Any) -> dict[str, Any]:
     return {"way": way, "kind": kind, "recommended": recommended, **fields}
 
@@ -72,8 +87,29 @@ ID_TARGETS = (
 REWRITABLE_OWNERS = ("automation", "script", "scene", "dashboard")
 
 
-def _broken_ways(finding: dict[str, Any], refactor_enabled: bool) -> list[dict[str, Any]]:
+def lone_call(finding: dict[str, Any]) -> bool:
+    """Whether the call that is gone is all the automation does (see ``service_check._lone_call``)."""
+    return finding.get("rule_id") == "automation.missing_service" and bool(
+        (finding.get("evidence") or [{}])[0].get("only_step")
+    )
+
+
+def deletion_advised(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
+    """Deleting is the best way: the call that is gone is all the automation does, and nothing uses it."""
+    if not lone_call(finding):
+        return False
+    key = f"entity:{finding['object_id']}"
+    return not any(
+        edge["target"] == key and edge["relation"] in USAGE_RELATIONS
+        for edge in snapshot.get("edges", [])
+    )
+
+
+def _broken_ways(
+    finding: dict[str, Any], refactor_enabled: bool, snapshot: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
     """The ways for a reference whose target is gone: replace the target (an entity), or open the editor."""
+    snapshot = snapshot or {}
     domain, _, kind = finding["rule_id"].partition(".missing_")
     ways: list[dict[str, Any]] = []
     if kind == "entity" and finding.get("affected_object"):
@@ -128,7 +164,25 @@ def _broken_ways(finding: dict[str, Any], refactor_enabled: bool) -> list[dict[s
                 enabled=refactor_enabled,
             )
         )
-    ways.append(_way("open_editor", "panel", not ways))
+    if finding["rule_id"] == "automation.missing_service" and kind == "service":
+        # Switching it off or deleting it: both with a preview. Only where the call is all it does, and nothing
+        # uses it, is deleting the recommended way; else the editor is.
+        advised = deletion_advised(finding, snapshot)
+        if advised:
+            for way in ways:
+                way["recommended"] = False
+        automation: dict[str, Any] = next(
+            (
+                o
+                for o in snapshot.get("objects", [])
+                if o["object_type"] == "automation" and o["object_id"] == finding["object_id"]
+            ),
+            {},
+        )
+        if automation.get("status") != "disabled":
+            ways.append(_way("disable_automation", "panel"))
+        ways.append(_way("delete_automation", "panel", advised))
+    ways.append(_way("open_editor", "panel", not any(w["recommended"] for w in ways)))
     return ways
 
 
@@ -165,7 +219,7 @@ def ways_for(
 ) -> list[dict[str, Any]]:
     """The ways for one finding of the topics "down" and "broken references"; others have none yet."""
     if finding.get("topic") == BROKEN_REFERENCES:
-        return _broken_ways(finding, refactor_enabled)
+        return _broken_ways(finding, refactor_enabled, snapshot)
     if finding.get("topic") == FAILING_AUTOMATIONS:
         caused = bool(finding.get("cause_id"))
         ways: list[dict[str, Any]] = [_way("fix_cause", "panel", True)] if caused else []

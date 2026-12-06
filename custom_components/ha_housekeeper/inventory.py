@@ -106,7 +106,7 @@ from .exceptions import matches as _hits
 from .exposure import voice_reach
 from .finding_topics import apply_topics
 from .first_cleanup import FirstCleanupStore
-from .fix_ways import mark_quiet_outages
+from .fix_ways import mark_deletions, mark_quiet_outages
 from .goals import GoalStore
 from .goals import evaluate as evaluate_goals
 from .goals import measure as measure_goals
@@ -2123,11 +2123,19 @@ class InventoryScanner:
             if f["rule_id"] in ("automation.never_triggered", "automation.stale")
             and not f.get("ignored")
         }
+        # So can an automation that calls an action that is gone: the careful step beside deleting it.
+        broken = {
+            f["object_id"]
+            for f in findings
+            if f["rule_id"] == "automation.missing_service" and not f.get("ignored")
+        }
         for item in entities:
             if item["object_id"] in stuck:
                 item["blocked_automation"] = True
             if item["object_id"] in unused:
                 item["unused_automation"] = True
+            if item["object_id"] in broken:
+                item["broken_automation"] = True
         step("note_seen_stuck")
         apply_battery_kinds(objects, self.batteries.kinds)
         apply_topics(findings)
@@ -2700,6 +2708,7 @@ class InventoryScanner:
             self._snapshot["objects"], self._snapshot["edges"], self._snapshot["findings"]
         )
         mark_quiet_outages(self._snapshot)
+        mark_deletions(self._snapshot)
         self._sync_issues(self._snapshot)
         self.announce_changes()
 
@@ -3108,6 +3117,7 @@ class InventoryScanner:
             snapshot["objects"], snapshot["edges"], snapshot["findings"]
         )
         mark_quiet_outages(snapshot)
+        mark_deletions(snapshot)
         self._sync_issues(snapshot)
         self.announce_changes()
 

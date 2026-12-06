@@ -1106,6 +1106,7 @@ class FirstCleanupMixin {
       this.render();
     });
     root.querySelector("[data-fc-again]")?.addEventListener("click", () => { const stage = this.fcWiz.step, log = this.fcLogGet(); log.splice(0, log.length, ...log.filter(e => !(e.stage === stage && e.action === "skip"))); this.fcLogCall({ action: "log_unskip", stage }); this.render(); });
+    root.querySelectorAll("[data-fc-recheck]").forEach(el => el.onclick = () => this.fcRecheck(el.dataset.fcRecheck));
     root.querySelector("[data-fc-newround]")?.addEventListener("click", () => this.fcNewRound());
     root.querySelector("[data-fc-prev]")?.addEventListener("click", () => this.fcPrev());
     root.querySelector("[data-fc-reset]")?.addEventListener("click", () => this.fcReset());

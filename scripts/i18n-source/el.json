@@ -7188,7 +7188,15 @@
 "fcRecNoteNoSinceNv": "82f29956",
 "fcRecFixLongNv": "d22c6d64",
 "fcRecNoFixLongLookNv": "c2069c5a",
-"fcRecLaterShortNv": "f9a363d0"
+"fcRecLaterShortNv": "f9a363d0",
+"fcRecFixLoneAdvised": "ff1f76be",
+"fcRecFixLoneUsed": "b093149e",
+"fcRecFixNotLone": "a0003b63",
+"fcRecheckAsk": "8cddf464",
+"fcRecheckBtn": "9d60841e",
+"fcRecheckOpen": "bc6cabe9",
+"fcRecheckAgain": "fb7099ad",
+"fcRecheckDone": "a7180f37"
 },
 "setup": {
 "title": "644c2647",

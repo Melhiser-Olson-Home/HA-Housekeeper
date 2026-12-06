@@ -193,13 +193,15 @@ def missing_service_findings(
     ``turn_on`` and so on), so all of them are read.
     """
     sources = [
-        (item["object_type"], item["object_id"], item.get("actions"), "actions")
+        (item["object_type"], item["object_id"], item.get("actions"), "actions", _lone_call(item))
         for item in items
         if item["object_type"] in ("automation", "script")
     ]
-    sources += [("config_entry", ident, options, "") for ident, options in (helpers or {}).items()]
+    sources += [
+        ("config_entry", ident, options, "", False) for ident, options in (helpers or {}).items()
+    ]
     findings = []
-    for object_type, object_id, actions, root in sources:
+    for object_type, object_id, actions, root, lone in sources:
         reported: set[str] = set()
         for service, location in service_calls(actions, root):
             domain, name = service.split(".", 1)
@@ -208,5 +210,23 @@ def missing_service_findings(
             if _in_outage(domain, name, unloaded_domains):
                 continue
             reported.add(service)
-            findings.append(_missing(object_type, object_id, service, {"location": location}))
+            evidence: dict[str, Any] = {"location": location}
+            if lone:
+                evidence["only_step"] = True
+            findings.append(_missing(object_type, object_id, service, evidence))
     return findings
+
+
+def _lone_call(item: dict[str, Any]) -> bool:
+    """Whether an automation does nothing but this one call: one step at the top, no other call inside.
+
+    An automation made from a blueprint is left out: the fault lies in the blueprint, not in the
+    automation itself.
+    """
+    actions = item.get("actions")
+    if item["object_type"] != "automation" or item.get("blueprint"):
+        return False
+    if not isinstance(actions, list) or len(actions) != 1:
+        return False
+    calls = service_calls(actions)
+    return len(calls) == 1 and calls[0][1] in ("actions/0/action", "actions/0/service")

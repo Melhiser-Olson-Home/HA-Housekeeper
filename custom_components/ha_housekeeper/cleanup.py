@@ -36,7 +36,12 @@ METER_STATISTICS_MODES = frozenset({"both", "statistics", "replace_statistics"})
 METER_REFERENCE_MODE = "replace_statistics"
 PURGE_KINDS = frozenset({"purge_statistics"})
 DELETE_CANDIDATE_RULES = frozenset(
-    {"automation.never_triggered", "automation.stale", "automation.disabled_long"}
+    {
+        "automation.never_triggered",
+        "automation.stale",
+        "automation.disabled_long",
+        "automation.missing_service",
+    }
 )
 TRIM_KINDS = frozenset({"trim_history"})  # deletes old state rows of one entity; statistics stay
 TRIM_DAYS = (1, 3650)
@@ -944,7 +949,7 @@ def judge_automation_deletion(
 ) -> dict[str, Any]:
     """Judge removing one automation from its YAML file.
 
-    Only an automation with a finding that calls it unused or switched off for long, defined in
+    Only an automation with a finding that calls it unused, switched off for long or calling an action that is gone, defined in
     ``automations.yaml``, qualifies. Mentions elsewhere (scripts, scenes, dashboards) do not block,
     but they are listed and the plan is always ``review``. Undo puts the whole file back.
     """
@@ -1447,7 +1452,11 @@ def judge_entity_action(
         reasons.append("already_disabled")
     elif item["status"] not in allowed and not (
         kind == "disable_entity"
-        and (item.get("blocked_automation") or item.get("unused_automation"))
+        and (
+            item.get("blocked_automation")
+            or item.get("unused_automation")
+            or item.get("broken_automation")
+        )
     ):
         reasons.append("entity_working")
     if any(use["confidence"] == "certain" for use in used_by):

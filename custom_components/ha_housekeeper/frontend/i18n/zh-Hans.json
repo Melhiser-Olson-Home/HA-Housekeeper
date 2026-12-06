@@ -7187,5 +7187,13 @@
 "fcPause": "暂停",
 "viewColsHead": "列",
 "ogOutside": "有 {n} 个后续项不属于此列表，仅在此处供参考。",
-"ogOutside1": "有 1 个后续项不属于此列表，仅在此处供参考。"
+"ogOutside1": "有 1 个后续项不属于此列表，仅在此处供参考。",
+"fcRecFixLoneAdvised": "该调用是它唯一的动作，Housekeeper 也没有发现任何东西在使用它。没有这个调用，它就什么也不做了。",
+"fcRecFixLoneUsed": "其他地方在使用这个自动化。与其删除，不如自己修改。",
+"fcRecFixNotLone": "Housekeeper 无法确定这个调用就是它的全部作用。请自己修改这一处。",
+"fcRecheckAsk": "已经自己处理了，比如在 Home Assistant 中？",
+"fcRecheckBtn": "检查",
+"fcRecheckOpen": "仍未解决：新扫描仍然发现该错误。",
+"fcRecheckAgain": "再次检查",
+"fcRecheckDone": "完成：新扫描中该发现项已消失。"
 }

@@ -6,6 +6,10 @@ Object.assign(TEXT.de, {
   fcRecLabel: "Empfehlung", fcRecTag: "Empfohlen",
   fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
+  fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
+  fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
+  fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
+  fcRecheckAsk: "Selbst erledigt, etwa in Home Assistant?", fcRecheckBtn: "Nachprüfen", fcRecheckOpen: "Noch offen: der Scan findet den Fehler weiterhin.", fcRecheckAgain: "Nochmal prüfen", fcRecheckDone: "Erledigt: der Scan findet den Befund nicht mehr.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
   fcRecFixLong: "Seit {span} aus, länger als Housekeeper abwartet.",
   fcRecFixFollows: "{n} Folgen hängen daran; eine Ursache löst sie alle.",
@@ -41,6 +45,10 @@ Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
   fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
+  fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
+  fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
+  fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
+  fcRecheckAsk: "Did it yourself, in Home Assistant for instance?", fcRecheckBtn: "Check", fcRecheckOpen: "Still open: the scan still finds the fault.", fcRecheckAgain: "Check again", fcRecheckDone: "Done: the scan no longer finds the finding.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
   fcRecFixLong: "Down for {span}, longer than Housekeeper waits.",
   fcRecFixFollows: "{n} findings hang on it; one cause solves them all.",
@@ -165,11 +173,34 @@ class FcRecommendMixin {
     return follows >= FC_CHAIN ? { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfFollows", { n: this.formatNumber(follows) }) } : rec;
   }
 
+  // Why a broken reference is to be fixed: for an automation whose call is gone, what it says depends on whether deleting is advised.
+  fcBrokenBody(f) {
+    if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
+    return f.delete_advised ? "fcRecFixLoneAdvised" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
+  }
+
+  // Under the answers of a broken reference: the person did it themselves (in Home Assistant), so Housekeeper scans again.
+  fcRecheckRow(f) {
+    if (f.topic !== "broken_references") return "";
+    const open = this.fcRecheckState?.key === f.key;
+    return `<div class="fcrecheck"><span>${this.t(open ? "fcRecheckOpen" : "fcRecheckAsk")}</span><button type="button" class="btn" data-fc-recheck="${this.esc(f.key)}"${this.busy ? " disabled" : ""}>${this.t(open ? "fcRecheckAgain" : "fcRecheckBtn")}</button></div>`;
+  }
+
+  async fcRecheck(key) {
+    if (this.busy) return;
+    this.fcRecheckState = null;
+    await this.load(true);
+    const still = (this.data?.findings || []).some(x => x.key === key && !x.ignored);
+    this.fcRecheckState = still ? { key } : null;
+    if (!still && this.data && !this.error) this.toast(this.t("fcRecheckDone"));
+    this.render();
+  }
+
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
-    if (!outage) return { act: "fix", head: t("fcRecFix"), body: t("fcRecFixBroken") };
+    if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
     // The last battery level was low: most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };
     // "Fix" is only recommended where Housekeeper has a way to fix it; an outage it cannot repair gets the mark instead.

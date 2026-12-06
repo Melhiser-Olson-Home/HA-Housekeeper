@@ -7190,5 +7190,13 @@
 "fcPause": "Pausa",
 "viewColsHead": "Colunas",
 "ogOutside": "{n} consequências não pertencem a esta lista e aparecem aqui só para te orientar.",
-"ogOutside1": "1 consequência não pertence a esta lista e aparece aqui só para te orientar."
+"ogOutside1": "1 consequência não pertence a esta lista e aparece aqui só para te orientar.",
+"fcRecFixLoneAdvised": "A chamada é a sua única ação e o Housekeeper não encontra nada que a use. Sem a chamada, já não faz nada.",
+"fcRecFixLoneUsed": "Outros elementos usam esta automação. É melhor ajustá-la tu mesmo do que eliminá-la.",
+"fcRecFixNotLone": "O Housekeeper não consegue garantir que esta chamada seja tudo o que ela faz. Corrige tu o local.",
+"fcRecheckAsk": "Já fizeste, por exemplo no Home Assistant?",
+"fcRecheckBtn": "Verificar",
+"fcRecheckOpen": "Ainda em aberto: a nova análise continua a encontrar o erro.",
+"fcRecheckAgain": "Verificar de novo",
+"fcRecheckDone": "Concluído: a análise já não encontra esta ocorrência."
 }

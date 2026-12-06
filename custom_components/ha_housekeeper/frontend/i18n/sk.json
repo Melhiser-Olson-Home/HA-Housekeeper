@@ -7852,5 +7852,13 @@
 "fcPause": "Pauza",
 "viewColsHead": "Stĺpce",
 "ogOutside": "Následné nálezy ({n}) nepatria do tohto zoznamu a sú tu len na orientáciu.",
-"ogOutside1": "1 následný nález nepatrí do tohto zoznamu a je tu len na orientáciu."
+"ogOutside1": "1 následný nález nepatrí do tohto zoznamu a je tu len na orientáciu.",
+"fcRecFixLoneAdvised": "Volanie je jej jediná akcia a Housekeeper nenašiel nič, čo by ju používalo. Bez tohto volania už nerobí nič.",
+"fcRecFixLoneUsed": "Túto automatizáciu používajú iné miesta. Radšej ju uprav sám, než ju vymazať.",
+"fcRecFixNotLone": "Housekeeper nevie s istotou povedať, že toto volanie je všetko, čo robí. Uprav to miesto sám.",
+"fcRecheckAsk": "Už si to urobil, napríklad v Home Assistant?",
+"fcRecheckBtn": "Skontrolovať",
+"fcRecheckOpen": "Stále otvorené: nová kontrola chybu stále nachádza.",
+"fcRecheckAgain": "Skontrolovať znova",
+"fcRecheckDone": "Hotovo: kontrola už tento nález nenachádza."
 }
