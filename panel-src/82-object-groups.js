@@ -70,11 +70,11 @@ class ObjectGroupsMixin {
   }
 
   // The line beneath the main number of a topic tile: what it counts, the findings, and the follow-ups that hang on them.
-  topicSub({ mine, follows, outages }, name) {
+  topicSub({ mine, follows, outages, objects }, name) {
     const n = this.formatNumber(mine.length), f = this.formatNumber(follows);
     const found = this.t(mine.length === 1 ? "tileFindings1" : "tileFindings", { n });
     const tail = !follows ? "" : outages && name === "down" ? this.t(outages === 1 ? "tileOutages1" : "tileOutages", { o: this.formatNumber(outages), n: f }) : this.t("findingsOfFollow", { n: f });
-    return [this.t("tileObjects"), found, tail].filter(Boolean).join(" · ");
+    return [objects === 1 ? "" : this.t("tileObjects"), found, tail].filter(Boolean).join(" · ");
   }
 
   // In the flat list a finding of an entity names the device it belongs to.

@@ -579,6 +579,9 @@ class HAHousekeeperPanel extends HTMLElement {
     let next = null;
     try { next = saved.at !== undefined ? this.shadowRoot.querySelectorAll(saved.selector)[saved.at] : this.shadowRoot.querySelector(saved.selector); } catch (_) { return; }
     if (!next || next.disabled) return;
+    // A control inside a menu that closed with the action cannot take the focus: the menu's own button does.
+    const closed = next.closest?.("details:not([open])");
+    if (closed && !next.matches("summary")) next = closed.querySelector(":scope > summary") || next;
     next.focus({ preventScroll: true });
     if (saved.start !== null && next.setSelectionRange) {
       try { next.setSelectionRange(saved.start, saved.end); } catch (_) { /* not a text field */ }

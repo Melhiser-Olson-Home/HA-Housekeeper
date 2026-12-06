@@ -144,11 +144,17 @@ class FirstCleanupMixin {
     this.render();
   }
 
+  // The number the offer and the welcome both name: the findings as the tabs of the list count them (a cause with its follow-ups once).
+  fcOpenShown() {
+    const shown = ["now", "soon", "whenever"].reduce((sum, l) => sum + this.levelCount(l), 0);
+    return shown || this.fc?.open || 0;
+  }
+
   // The offer above the findings: shown while the cleanup has not begun and many findings are open; "Not now" hides it.
   firstCleanupOffer() {
     this.ensureFirstCleanup();
     if (!this.fc?.offered) return "";
-    return `<div class="panel fcoffer"><ha-icon icon="mdi:broom"></ha-icon><span class="fctext">${this.t("fcOffer", { n: this.formatNumber(this.fc.open) })}</span><button type="button" class="btn primary" data-fc-open><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcButton")}</button><button type="button" class="btn quiet" data-fc-dismiss>${this.t("fcNotNow")}</button></div>`;
+    return `<div class="panel fcoffer"><ha-icon icon="mdi:broom"></ha-icon><span class="fctext">${this.t("fcOffer", { n: this.formatNumber(this.fcOpenShown()) })}</span><button type="button" class="btn primary" data-fc-open><ha-icon icon="mdi:broom"></ha-icon>${this.t("fcButton")}</button><button type="button" class="btn quiet" data-fc-dismiss>${this.t("fcNotNow")}</button></div>`;
   }
 
   // The cleanup as a wizard: one frame (steps, title, back and next) around the normal list, the card of suggestions, the
@@ -329,7 +335,7 @@ class FirstCleanupMixin {
     const important = this.fcOpenIn(1, 3), suggestions = (this.oftenSuggestions?.() || []).length, n = v => this.formatNumber(v);
     const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 2, 3, 4, 5]);
     // The numbers are those of the tabs of the list (a cause with its follow-ups once); the ways name their cards.
-    const levels = ["now", "soon", "whenever"].map(l => [l, this.levelCount(l)]), open = levels.reduce((sum, [, c]) => sum + c, 0);
+    const levels = ["now", "soon", "whenever"].map(l => [l, this.levelCount(l)]), open = this.fcOpenShown();
     const shortHint = this.t("fcShortWay", { now: this.t("level_now"), soon: this.t("level_soon"), cards: this.tCount("fcCards", cards) });
     const allHint = [this.t("fcAllWay", { cards: this.tCount("fcCards", all) }), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", this.t("fcPauseAny")].filter(Boolean).join(" ");
     const hint = { now: "fcWelNowHint", soon: "fcWelSoonHint", whenever: "fcWelLaterHint" };

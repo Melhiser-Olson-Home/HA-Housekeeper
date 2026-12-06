@@ -53,6 +53,7 @@ import json
 import logging
 import secrets
 import time
+from collections.abc import Set as AbstractSet
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -191,18 +192,19 @@ def backup_is_local_only(hass: HomeAssistant) -> bool:
         return False
 
 
-def _written_over(plan: dict[str, Any], action: dict[str, Any]) -> bool:
-    """Whether a later step that is still in place rewrote a source this one wrote."""
+def _step_sources(step: dict[str, Any]) -> set[str]:
+    """The sources a finished step wrote and that are still rewritten."""
+    result = step.get("result") or {}
+    if result.get("state") != "done":
+        return set()
+    return {s["source"] for s in result.get("sources") or [] if s.get("state") != "undone"}
 
-    def written(step: dict[str, Any]) -> set[str]:
-        result = step.get("result") or {}
-        if result.get("state") != "done":
-            return set()
-        return {s["source"] for s in result.get("sources") or [] if s.get("state") != "undone"}
 
+def _written_over(plan: dict[str, Any], action: dict[str, Any]) -> set[str]:
+    """The sources of this step that a later step, still in place, rewrote as well."""
     later = plan["actions"][plan["actions"].index(action) + 1 :]
-    mine = written(action)
-    return any(mine & written(step) for step in later)
+    mine = _step_sources(action)
+    return set().union(*(mine & _step_sources(step) for step in later)) if later else set()
 
 
 class CleanupError(Exception):
@@ -335,7 +337,7 @@ async def _calls_check(
     callers = done & set(snapshot.get("action_calls", {}).get(object_id, ()))
     by_hand = {s["source"] for s in action.get("sources") or [] if s.get("manual")}
     ok = not direct and not callers - by_hand
-    check = "calls_replaced_hand" if ok and callers else "calls_replaced"
+    check = "calls_replaced_hand" if ok and (callers or by_hand & done) else "calls_replaced"
     return {"check": check, "object_id": object_id, "ok": ok}
 
 
@@ -2591,10 +2593,13 @@ class CleanupRunner:
             try:
                 # A later step that stays has written over this one: taking this one back alone would
                 # look like a foreign change, or put half of the step back.
-                if _written_over(plan, action):
+                over = _written_over(plan, action)
+                if over and over >= _step_sources(action):
                     outcome = "conflict_later_step"
                 else:
-                    outcome = await self._undo_step(registry, action, result)
+                    # Sources a later step rewrote stay; the others of this step are put back.
+                    extra = (over,) if over else ()
+                    outcome = await self._undo_step(registry, action, result, *extra)
             except Exception:
                 # One step that raises must not stop the rest, nor lose the journal save below.
                 _LOGGER.warning("Undoing %s failed", action["object_id"], exc_info=True)
@@ -2623,9 +2628,16 @@ class CleanupRunner:
         return {"results": results, "status": plan["status"]}
 
     async def _undo_step(
-        self, registry: Any, action: dict[str, Any], result: dict[str, Any]
+        self,
+        registry: Any,
+        action: dict[str, Any],
+        result: dict[str, Any],
+        skip: AbstractSet[str] = frozenset(),
     ) -> str:
-        """Put one finished step back; the outcome is ``undone`` or the reason it was not."""
+        """Put one finished step back; the outcome is ``undone`` or the reason it was not.
+
+        ``skip`` holds sources a later step rewrote; they stay, so the step is only partly undone.
+        """
         kind = action["kind"]
         if kind == "remove_entity":
             outcome = self._restore(registry, action["object_id"], result["restore"])
@@ -2636,13 +2648,17 @@ class CleanupRunner:
         elif kind in RENAME_KINDS:
             outcome = await self._undo_rename(result)
         elif kind in REFERENCE_KINDS | REFACTOR_KINDS:
-            outcome = await self._undo_references(result)
+            outcome = await self._undo_references(result, skip)
+            if outcome == "undone" and skip:
+                return "conflict_partial"
             if outcome == "undone":
                 outcome = self._undo_disable_old(action["object_id"], result)
             if outcome == "undone":
                 outcome = await self._undo_delete_old(action["object_id"], result)
         elif kind in METER_KINDS:
-            outcome = await self._undo_meter(result)
+            outcome = await self._undo_meter(result, skip)
+            if outcome == "undone" and skip:
+                return "conflict_partial"
             if outcome == "undone":
                 outcome = self._undo_disable_old(action["object_id"], result)
             if outcome == "undone":
@@ -2674,12 +2690,14 @@ class CleanupRunner:
             outcome = self._reenable(registry, action["object_id"], result)
         return outcome
 
-    async def _undo_meter(self, result: dict[str, Any]) -> str:
+    async def _undo_meter(
+        self, result: dict[str, Any], skip: AbstractSet[str] = frozenset()
+    ) -> str:
         """Only the ID takeover or the references can be undone; statistics need the backup."""
         if result.get("mode") == METER_REFERENCE_MODE:
             if not result.get("sources"):
                 return "conflict_statistics"
-            outcome = await self._undo_references(result)
+            outcome = await self._undo_references(result, skip)
         elif not result.get("take_id"):
             return "conflict_statistics"
         else:
@@ -2733,11 +2751,13 @@ class CleanupRunner:
             return "conflict_taken"
         return "undone"
 
-    async def _undo_references(self, result: dict[str, Any]) -> str:
+    async def _undo_references(
+        self, result: dict[str, Any], skip: AbstractSet[str] = frozenset()
+    ) -> str:
         outcomes = [
             await self._revert_source(source)
             for source in reversed(result["sources"])
-            if source.get("state") != "undone"
+            if source.get("state") != "undone" and source["source"] not in skip
         ]
         failed = [o for o in outcomes if o != "undone"]
         if not failed:

@@ -387,3 +387,16 @@ async def test_only_an_automation_in_automations_yaml_can_be_deleted(hass: HomeA
     assert await deletable_ids(hass, {"1", "2"}) == {"1"}
     path.write_text("- id: '1'\n  alias: !secret x\n", encoding="utf-8")
     assert await deletable_ids(hass, {"1"}) == set()
+
+
+def test_a_later_step_only_holds_back_the_sources_it_rewrote() -> None:
+    from custom_components.ha_housekeeper.cleanup_exec import _step_sources, _written_over
+
+    def step(*sources: str) -> dict:
+        return {"result": {"state": "done", "sources": [{"source": s} for s in sources]}}
+
+    first, second = step("a", "b"), step("b", "c")
+    plan = {"actions": [first, second]}
+    assert _written_over(plan, first) == {"b"}
+    assert _step_sources(first) - _written_over(plan, first) == {"a"}
+    assert _written_over(plan, second) == set()
