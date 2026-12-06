@@ -257,7 +257,7 @@ class FindingsMixin {
     // The note names the row of the overview it came from: Outages (high) or Further outages (the others).
     if (this.findingOutages) notes.push(["outages", this.t(this.findingOutages === "high" ? "outagesFilterHigh" : this.findingOutages === "medium" ? "outagesFilterMedium" : "outagesFilter", { n: this.formatNumber(this.countedOutages(this.findingOutages === true ? "" : this.findingOutages).length) })]);
     if (st.q?.trim()) notes.push(["q", this.quote(st.q.trim())]);
-    for (const f of filters) if (st.f[f.name]) notes.push([`lf:${f.name}`, `${f.all}: ${(f.options.find(([v]) => v === st.f[f.name]) || [])[1] ?? st.f[f.name]}`]);
+    for (const f of filters) for (const x of this.lfList(st.f[f.name])) notes.push([`lf:${f.name}|${x}`, `${f.all}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`]);
     if (!notes.length) return "";
     const chips = notes.map(([key, label]) => `<button type="button" class="chip fchip" data-fclear="${this.esc(key)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`).join("");
     return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-finding-reset>${this.t("filterResetAll")}</button></div>`;
@@ -300,11 +300,11 @@ class FindingsMixin {
     const values = pick => [...new Set(all.flatMap(f => [].concat(pick(f))).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)));
     // Each filter asks its own question: what kind of object, where, from which integration, how much it matters.
     const filters = [
-      { name: "type", label: "sortType", all: this.t("allObjectTypes"), options: values(f => this.findingType(f)).map(x => [x, this.t(x)]) },
-      { name: "area", label: "sortArea", all: this.t("allAreas"), options: values(f => this.findingArea(f)).map(a => [a, a]) },
-      { name: "integration", label: "sortIntegration", all: this.t("allIntegrations"), options: values(f => this.findingIntegrations(f)).map(d => [d, d]) },
-      { name: "reason", label: "causeLabel", all: this.t("allCauseTexts"), options: values(f => this.findingObjectReason(f)).map(r => [r, this.t(r), all.filter(f => this.findingObjectReason(f) === r).length]) },
-      { name: "impact", label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
+      { name: "type", multi: true, label: "sortType", all: this.t("allObjectTypes"), options: values(f => this.findingType(f)).map(x => [x, this.t(x)]) },
+      { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: values(f => this.findingArea(f)).map(a => [a, a]) },
+      { name: "integration", multi: true, label: "sortIntegration", all: this.t("allIntegrations"), options: values(f => this.findingIntegrations(f)).map(d => [d, d]) },
+      { name: "reason", multi: true, label: "causeLabel", all: this.t("allCauseTexts"), options: values(f => this.findingObjectReason(f)).map(r => [r, this.t(r), all.filter(f => this.findingObjectReason(f) === r).length]) },
+      { name: "impact", multi: true, label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
       ...(["known", "hidden"].includes(this.findingStatus) ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
@@ -360,7 +360,7 @@ class FindingsMixin {
     const pg = this.paginate("findings", grouped ? units : items);
     const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
     const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
-    const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters, menu: this.listMenu(grouped, nodes.length > 0) });
+    const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters, hits: sorted.length, menu: this.listMenu(grouped, nodes.length > 0) });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}</div>
       ${this.statusNote()}${this.newsBand()}${this.leftoverNote()}${fixedView ? "" : this.findingNote(filters)}${fixedView ? "" : bar}${body}</div></div>`;

@@ -9375,7 +9375,24 @@ test("the findings list keeps its filters behind one button that counts them, an
   assert.ok(html.includes('data-col-open="findings:filter"') && html.includes('class="filterbadge">1') && !html.includes('data-lf="findings|type"'));
   el._colOpen = "findings:filter";
   html = el.findingsView();
-  assert.ok(html.includes('data-lf="findings|type"') && html.includes('data-lf="findings|impact"'));
+  assert.ok(html.includes('data-lf-chip="findings|type"') && html.includes('data-lf-chip="findings|impact"') && !html.includes("<select data-lf="));
+});
+
+test("a filter that takes several values keeps a list, matches any of them and shows one note for each", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1", ignored: false }] };
+  el.lv = {}; el._colOpen = ""; el.findingsView();
+  el.render = () => {};
+  el.lfToggle("findings", "impact", "now", true); el.lfToggle("findings", "impact", "soon", true);
+  assert.equal(JSON.stringify(el.lv.findings.f.impact), '["now","soon"]');
+  const rows = [{ l: "now" }, { l: "soon" }, { l: "watch" }];
+  const kept = el.refine("findings", rows, { text: () => "", filters: { impact: (r, v) => r.l === v }, sorts: [{ key: "impact", get: r => r.l }], tie: r => r.l });
+  assert.equal(JSON.stringify(kept.map(r => r.l).sort()), '["now","soon"]');
+  assert.equal((el.findingNote(el.lv.findings ? [{ name: "impact", all: "All", options: [["now", "Now"], ["soon", "Soon"]] }] : []).match(/data-fclear="lf:impact\|/g) || []).length, 2);
+  el.lfToggle("findings", "impact", "now", true);
+  assert.equal(JSON.stringify(el.lv.findings.f.impact), '["soon"]');
+  el.lfToggle("findings", "impact", "soon", true);
+  assert.equal(el.lv.findings.f.impact, undefined);
 });
 
 test("the rows of an opened statistic come a page at a time, with the columns the statistic has", () => {

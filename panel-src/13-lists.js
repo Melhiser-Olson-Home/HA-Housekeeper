@@ -18,7 +18,7 @@ class ListsMixin {
     const ok = kept && typeof kept.sort === "string" && (kept.dir === "asc" || kept.dir === "desc");
     const pending = this._lfPending?.[id];
     if (pending) delete this._lfPending[id];
-    return (this.lv[id] = { q: "", sort: ok ? kept.sort : sort, dir: ok ? kept.dir : dir, f: pending ? pending : ok && kept.f && typeof kept.f === "object" ? Object.fromEntries(Object.entries(kept.f).filter(([, v]) => typeof v === "string")) : {}, view: "", base: { sort, dir } });
+    return (this.lv[id] = { q: "", sort: ok ? kept.sort : sort, dir: ok ? kept.dir : dir, f: pending ? pending : ok && kept.f && typeof kept.f === "object" ? Object.fromEntries(Object.entries(kept.f).filter(([, v]) => typeof v === "string" || (Array.isArray(v) && v.length && v.every(x => typeof x === "string")))) : {}, view: "", base: { sort, dir } });
   }
 
   lvStored() {
@@ -37,10 +37,23 @@ class ListsMixin {
     this.persistLv(id);
   }
 
+  // The chosen values of one filter: a filter that takes several holds a list, the others one text; empty means off.
+  lfList(value) { return Array.isArray(value) ? value.filter(x => typeof x === "string" && x) : value ? [String(value)] : []; }
+
+  // A chip of the filter pop-up: a filter that takes several adds or removes the value, the others take it or drop it.
+  lfToggle(id, name, value, multi) {
+    const st = this.lv[id];
+    if (!st) return;
+    const now = this.lfList(st.f[name]);
+    const next = multi ? (now.includes(value) ? now.filter(x => x !== value) : [...now, value]) : now.length === 1 && now[0] === value ? [] : [value];
+    if (next.length) st.f[name] = multi ? next : next[0]; else delete st.f[name];
+    this.pages = {}; this.persistLv(id); this.render();
+  }
+
   persistLv(id) {
     const st = this.lv[id];
     if (!st) return;
-    this.lvStored()[id] = { sort: st.sort, dir: st.dir, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => v)) };
+    this.lvStored()[id] = { sort: st.sort, dir: st.dir, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => this.lfList(v).length)) };
     try { globalThis.localStorage?.setItem("ha_housekeeper.lv", JSON.stringify(this._lvStored)); } catch (_) { /* kept until the page closes */ }
   }
 
@@ -57,7 +70,7 @@ class ListsMixin {
     const empty = v => v === null || v === undefined || v === "";
     const { natural, ids } = this.collators();
     const rows = items.filter(it => (!q || text(it).toLowerCase().includes(q))
-      && Object.entries(st.f).every(([name, value]) => !value || !filters[name] || filters[name](it, value)))
+      && Object.entries(st.f).every(([name, value]) => { const vs = this.lfList(value); return !vs.length || !filters[name] || vs.some(v => filters[name](it, v)); }))
       .map(it => ({ it, key: get(it) })); // the sort key is read once per item, not per comparison
     rows.sort((a, b) => {
       const x = a.key, y = b.key;
@@ -176,21 +189,38 @@ class ListsMixin {
     requestAnimationFrame(() => this.shadowRoot?.querySelector(".filteron, .listbar")?.scrollIntoView?.({ block: top ? "start" : "nearest" }));
   }
 
-  listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {} }) {
+  listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {}, hits = null }) {
     const st = this.lv[id];
-    for (const f of filters) if (st.f[f.name] && !f.options.some(([v]) => v === st.f[f.name])) delete st.f[f.name]; // a kept value this list no longer offers
+    for (const f of filters) { // a kept value this list no longer offers
+      const kept = this.lfList(st.f[f.name]).filter(x => f.options.some(([v]) => v === x));
+      if (!kept.length) delete st.f[f.name]; else if (Array.isArray(st.f[f.name]) || kept.length !== 1 || kept[0] !== st.f[f.name]) st.f[f.name] = f.multi ? kept : kept[0];
+    }
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
     const selectsOf = (inMenu = false) => filters.map(f => (inMenu ? (html => `<label class="filterfield${st.f[f.name] ? " on" : ""}">${f.label ? `<span>${this.t(f.label)}</span>` : ""}${html}</label>`) : (html => html))(`<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`)).join("");
     // Three fields or more go behind one button that counts the filters that are on, and the notes below say which.
-    const folded = filters.length >= 3, active = filters.filter(f => st.f[f.name]).length, fkey = `${id}:filter`, fopen = this._colOpen === fkey;
+    const folded = filters.length >= 3, active = filters.reduce((n, f) => n + this.lfList(st.f[f.name]).length, 0), fkey = `${id}:filter`, fopen = this._colOpen === fkey;
     const selects = folded
-      ? `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="${fkey}" aria-expanded="${fopen}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>${fopen ? `<span class="colwrap filterpop" role="group" aria-label="${this.esc(this.t("filterMenu"))}">${selectsOf(true)}${active ? `<button type="button" class="btn quiet filterreset" data-lf-set="${id}||">${this.t("filterReset")}</button>` : ""}</span>` : ""}`
+      ? `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="${fkey}" aria-expanded="${fopen}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>${fopen ? (filters.some(f => f.multi) ? this.filterChips(id, filters, st, active, hits) : `<span class="colwrap filterpop" role="group" aria-label="${this.esc(this.t("filterMenu"))}">${selectsOf(true)}${active ? `<button type="button" class="btn quiet filterreset" data-lf-set="${id}||">${this.t("filterReset")}</button>` : ""}</span>`) : ""}`
       : selectsOf();
     const desc = st.dir === "desc";
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
-    const on = filters.filter(f => st.f[f.name]).map(f => `${f.all}: ${(f.options.find(([v]) => v === st.f[f.name]) || [])[1] ?? st.f[f.name]}`);
+    const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${f.all}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
     const noteHtml = note ? this.filterNote(on, `data-lf-set="${id}||"`) : ""; // a list with notes of its own leaves this out
     return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
+  }
+
+  // The pop-up of the filters: one group of chips for each filter, the chosen ones marked; a long group shows its first values and the chosen ones.
+  filterChips(id, filters, st, active, hits) {
+    const t = k => this.t(k), SHOWN = 12;
+    const groups = filters.map(f => {
+      const chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(`${id}|${f.name}`);
+      const shown = more ? f.options : f.options.filter(([v], i) => i < SHOWN || chosen.has(v)), hidden = f.options.length - shown.length;
+      const chips = shown.map(([v, label, count]) => `<button type="button" class="chip lfchip${chosen.has(v) ? " on" : ""}" data-lf-chip="${this.esc(id)}|${this.esc(f.name)}" data-v="${this.esc(v)}"${f.multi ? " data-multi" : ""} aria-pressed="${chosen.has(v)}">${this.esc(label)}${count === undefined ? "" : `<i>${this.formatNumber(count)}</i>`}</button>`).join("");
+      const rest = hidden > 0 ? `<button type="button" class="linkbtn lfmore" data-lf-more="${this.esc(id)}|${this.esc(f.name)}">${this.t("filterMore", { n: this.formatNumber(hidden) })}</button>` : "";
+      return `<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${chips}${rest}</div></div>`;
+    }).join("");
+    const foot = hits === null ? "" : `<div class="lffoot">${this.t("filterHits", { n: this.formatNumber(hits) })}</div>`;
+    return `<div class="filterchips" role="group" aria-label="${this.esc(t("filterMenu"))}"><div class="lfhead"><b>${t("filterMenu")}</b>${active ? `<button type="button" class="linkbtn" data-lf-set="${this.esc(id)}||">${t("filterReset")}</button>` : ""}</div>${groups}${foot}</div>`;
   }
 
   // One entry of a menu: a check mark when `on` is set (true or false), a blank place when it is false or unset.
@@ -458,7 +488,7 @@ class ListsMixin {
       for (const [id, list] of Object.entries(stored)) {
         if (!Array.isArray(list)) continue;
         clean[id] = list.filter(v => v && typeof v.name === "string" && v.name && typeof v.q === "string" && v.f && typeof v.f === "object" && typeof v.sort === "string" && (v.dir === "asc" || v.dir === "desc"))
-          .slice(0, VIEWS_LIMIT).map(v => ({ name: v.name.slice(0, 40), q: v.q, f: Object.fromEntries(Object.entries(v.f).filter(([, x]) => typeof x === "string")), sort: v.sort, dir: v.dir }));
+          .slice(0, VIEWS_LIMIT).map(v => ({ name: v.name.slice(0, 40), q: v.q, f: Object.fromEntries(Object.entries(v.f).filter(([, x]) => typeof x === "string" || (Array.isArray(x) && x.every(y => typeof y === "string")))), sort: v.sort, dir: v.dir }));
       }
     }
     return (this._views = clean);
@@ -471,7 +501,7 @@ class ListsMixin {
   viewsControl(id) {
     const st = this.lv[id], saved = this.viewsStore()[id] || [];
     // Worth saving when the search, a filter, the sort or its direction differs from the chosen view, or from the list's own default.
-    const shape = (q, f, sort, dir) => JSON.stringify([q.trim(), Object.entries(f).filter(([, v]) => v).sort(([a], [b]) => (a < b ? -1 : 1)), sort, dir]);
+    const shape = (q, f, sort, dir) => JSON.stringify([q.trim(), Object.entries(f).filter(([, v]) => this.lfList(v).length).sort(([a], [b]) => (a < b ? -1 : 1)), sort, dir]);
     const view = saved.find(v => v.name === st.view);
     const dirty = shape(st.q, st.f, st.sort, st.dir) !== (view ? shape(view.q, view.f, view.sort, view.dir) : shape("", {}, st.base?.sort ?? st.sort, st.base?.dir ?? st.dir));
     if (!saved.length && !dirty) return "";
@@ -490,7 +520,7 @@ class ListsMixin {
   applyView(id, name) {
     const st = this.lv[id], view = (this.viewsStore()[id] || []).find(v => v.name === name);
     st.view = view ? view.name : ""; this._viewOpen = "";
-    if (view) { st.q = view.q; st.f = { ...view.f }; st.sort = view.sort; st.dir = view.dir; }
+    if (view) { st.q = view.q; st.f = Object.fromEntries(Object.entries(view.f).map(([k, x]) => [k, Array.isArray(x) ? [...x] : x])); st.sort = view.sort; st.dir = view.dir; }
     this.pages = {}; this.render();
   }
 
@@ -511,7 +541,7 @@ class ListsMixin {
     const st = this.lv[id], name = String(text || "").trim().slice(0, 40);
     if (!name) return;
     const store = this.viewsStore(), list = (store[id] ||= []);
-    const view = { name, q: st.q, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => v)), sort: st.sort, dir: st.dir };
+    const view = { name, q: st.q, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => this.lfList(v).length)), sort: st.sort, dir: st.dir };
     const at = list.findIndex(v => v.name === name);
     // A full list never loses a saved view silently: the form stays open until one is deleted or a name is reused.
     if (at < 0 && list.length >= VIEWS_LIMIT) { this.toast(this.t("viewsFull", { n: VIEWS_LIMIT }), true); return; }

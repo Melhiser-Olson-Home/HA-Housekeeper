@@ -7207,5 +7207,7 @@
 "fcStaleSub": "如果传感器本来就很少上报，较长的限值更合适。",
 "fcStaleDone": "限值已保存：该发现已消失。",
 "fcLogLimit": "限值已修改",
-"fcNewTabHintCheck": "在新标签页中打开 Home Assistant。之后在这里选择“检查”。"
+"fcNewTabHintCheck": "在新标签页中打开 Home Assistant。之后在这里选择“检查”。",
+"filterMore": "另外 {n} 项",
+"filterHits": "{n} 个结果"
 }

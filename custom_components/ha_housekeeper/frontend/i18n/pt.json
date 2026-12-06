@@ -7210,5 +7210,7 @@
 "fcStaleSub": "Um limite mais longo serve se o sensor comunica pouco de propósito.",
 "fcStaleDone": "Limite guardado: o achado desapareceu.",
 "fcLogLimit": "Limite alterado",
-"fcNewTabHintCheck": "Abre o Home Assistant num novo separador. Depois escolhe aqui «Verificar»."
+"fcNewTabHintCheck": "Abre o Home Assistant num novo separador. Depois escolhe aqui «Verificar».",
+"filterMore": "+ {n} mais",
+"filterHits": "{n} resultados"
 }
