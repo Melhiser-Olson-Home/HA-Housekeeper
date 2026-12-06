@@ -185,7 +185,9 @@ class FcQueueMixin {
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
     const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
+    const stale = f.rule_id === "entity.stale" && obj ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null) } : null;
     const status = [
+      stale,
       f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
@@ -204,7 +206,7 @@ class FcQueueMixin {
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
     const broken = this.fixEditable(f);
-    const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
+    const wanted = [stale, broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
     const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
     const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry && !selfRec ? 1 : 2);
     let big = self ? [...(selfRec ? [] : [self]), ...beside] : [later, other].filter(e => e && e !== recEntry);

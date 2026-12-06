@@ -6930,8 +6930,8 @@
 "plain_entity_state_unavailable_may": "O aparelho por trás pode estar desligado, sem energia ou fora de alcance.",
 "plain_entity_state_unknown_is": "Algo não entrega nenhum valor.",
 "plain_entity_state_unknown_may": "Depois de um reinício ou em alguns estados é normal. Se devia haver um valor, não está a chegar.",
-"plain_entity_stale_is": "Um valor não muda há muito tempo.",
-"plain_entity_stale_may": "A pilha pode estar vazia ou a ligação perdida. Alguns valores simplesmente mudam pouco.",
+"plain_entity_stale_is": "Um sensor não comunica nada de novo há muito tempo.",
+"plain_entity_stale_may": "A pilha pode estar vazia ou a ligação perdida. Alguns sensores só comunicam raramente.",
 "plain_app_stopped_in_use_is": "Uma app não está a correr apesar de ser precisa.",
 "plain_app_stopped_in_use_may": "Foi parada, falhou ou não arranca após uma atualização.",
 "plain_entity_missing_member_is": "Um grupo ou auxiliar contém algo que já não existe.",
@@ -7201,5 +7201,13 @@
 "fcRecheckDone": "Concluído: a análise já não encontra esta ocorrência.",
 "fcRecFixDead": "Depende de entidades em baixo e por isso não faz nada.",
 "fcRecFixLoneFile": "A chamada é a sua única ação, mas ela não está no ficheiro automations.yaml, de onde o Housekeeper pode eliminar. Ajusta-a no editor.",
-"fcLogFixed": "Feito por ti"
+"fcLogFixed": "Feito por ti",
+"fcRecLimit": "Alterar o limite.",
+"fcRecStale": "Se o sensor comunica pouco de propósito, espera mais tempo. Uma falha real continua a ser detetada.",
+"fcRecLook": "Ver tu mesmo.",
+"fcRecStaleLong": "Nada de novo há {span}, muito mais do que explica um sensor que comunica pouco. Verifica a origem; num sensor SQL, a consulta e a base de dados.",
+"fcStaleHead": "Alterar o limite",
+"fcStaleSub": "Um limite mais longo serve se o sensor comunica pouco de propósito.",
+"fcStaleDone": "Limite guardado: o achado desapareceu.",
+"fcLogLimit": "Limite alterado"
 }

@@ -6853,8 +6853,8 @@
 "plain_entity_state_unavailable_may": "7fefd470",
 "plain_entity_state_unknown_is": "38b58bde",
 "plain_entity_state_unknown_may": "0772b7df",
-"plain_entity_stale_is": "3ae9db13",
-"plain_entity_stale_may": "6af77adc",
+"plain_entity_stale_is": "45631946",
+"plain_entity_stale_may": "b1c427c4",
 "plain_app_stopped_in_use_is": "66756ceb",
 "plain_app_stopped_in_use_may": "cc36b196",
 "plain_entity_missing_member_is": "9a64f9a0",
@@ -7210,7 +7210,15 @@
 "fcRecheckDone": "a7180f37",
 "fcRecFixDead": "36a28c27",
 "fcRecFixLoneFile": "1373493f",
-"fcLogFixed": "00fa9693"
+"fcLogFixed": "00fa9693",
+"fcLogLimit": "75da93b2",
+"fcRecLimit": "b675a392",
+"fcRecStale": "171e4fa7",
+"fcRecLook": "19ab460e",
+"fcRecStaleLong": "60d2860b",
+"fcStaleHead": "84b8fc66",
+"fcStaleSub": "0d2101d1",
+"fcStaleDone": "c5c350dc"
 },
 "setup": {
 "title": "644c2647",

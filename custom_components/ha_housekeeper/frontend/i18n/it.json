@@ -6930,8 +6930,8 @@
 "plain_entity_state_unavailable_may": "Il dispositivo dietro può essere spento, senza corrente o irraggiungibile.",
 "plain_entity_state_unknown_is": "Qualcosa non fornisce alcun valore.",
 "plain_entity_state_unknown_may": "Dopo un riavvio o in certi stati è normale. Se dovrebbe esserci un valore, non arriva.",
-"plain_entity_stale_is": "Un valore non cambia da molto tempo.",
-"plain_entity_stale_may": "La batteria può essere scarica o il collegamento perso. Alcuni valori cambiano semplicemente di rado.",
+"plain_entity_stale_is": "Un sensore non segnala nulla di nuovo da molto tempo.",
+"plain_entity_stale_may": "La batteria può essere scarica o la connessione assente. Alcuni sensori segnalano solo di rado.",
 "plain_app_stopped_in_use_is": "Un'app non è in funzione anche se serve.",
 "plain_app_stopped_in_use_may": "È stata fermata, è andata in errore o non parte dopo un aggiornamento.",
 "plain_entity_missing_member_is": "Un gruppo o un aiutante contiene qualcosa che non esiste più.",
@@ -7201,5 +7201,13 @@
 "fcRecheckDone": "Fatto: la scansione non trova più questo rilevamento.",
 "fcRecFixDead": "Dipende da entità non funzionanti e quindi non fa nulla.",
 "fcRecFixLoneFile": "La chiamata è la sua unica azione, ma non si trova nel file automations.yaml, da cui Housekeeper può eliminare. Modificala nell’editor.",
-"fcLogFixed": "Fatto da te"
+"fcLogFixed": "Fatto da te",
+"fcRecLimit": "Cambia il limite.",
+"fcRecStale": "Se il sensore segnala di rado di proposito, aspetta più a lungo. Un guasto vero viene comunque notato.",
+"fcRecLook": "Controlla tu stesso.",
+"fcRecStaleLong": "Niente di nuovo da {span}, molto più di quanto spieghi un sensore che segnala di rado. Controlla la fonte; per un sensore SQL, la query e il database.",
+"fcStaleHead": "Cambia il limite",
+"fcStaleSub": "Un limite più lungo va bene se il sensore segnala di rado di proposito.",
+"fcStaleDone": "Limite salvato: il rilievo è sparito.",
+"fcLogLimit": "Limite cambiato"
 }

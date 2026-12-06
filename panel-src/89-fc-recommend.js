@@ -5,6 +5,9 @@
 Object.assign(TEXT.de, {
   fcRecLabel: "Empfehlung", fcRecTag: "Empfohlen",
   fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
+  fcRecLimit: "Limit ändern.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
+  fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
+  fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
@@ -46,6 +49,9 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
   fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
+  fcRecLimit: "Change the limit.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
+  fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
+  fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
@@ -125,6 +131,7 @@ Object.assign(TEXT.en, {
 });
 
 const FC_CHAIN = 3;
+const FC_STALE_LONG = 3, FC_STALE_HOURS = 840;  // far beyond the limit from three times it; the proposal for a sensor that reports rarely is 35 days
 const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an outage is a large chain, as stage 1 counts it
 
 class FcRecommendMixin {
@@ -207,10 +214,39 @@ class FcRecommendMixin {
     this.render();
   }
 
+  // A sensor that reports nothing new: a longer limit fits one that reports rarely; far beyond the limit the source is looked at.
+  fcStaleRec(f) {
+    const ev = f.evidence?.[0] || {}, idle = ev.idle_hours || 0, limit = ev.limit_hours || 0;
+    return limit && idle >= FC_STALE_LONG * limit
+      ? { act: "look", head: this.t("fcRecLook"), body: this.t("fcRecStaleLong", { span: this.spanText(idle) }) }
+      : { act: "limit", head: this.t("fcRecLimit"), body: this.t("fcRecStale") };
+  }
+
+  // The answer "Change the limit": the hours of this sensor, set in the card; the scan runs at once and the card goes if the finding is gone.
+  fcStaleTile(f, rec, open) {
+    const ev = f.evidence?.[0] || {}, t = k => this.t(k), id = this.esc(f.object_id);
+    const hours = Math.min(8760, Math.max(FC_STALE_HOURS, (ev.idle_hours || 0) + 24));
+    return `<details class="fcself fcnote fcstale${rec ? " fcselfrec" : ""}" data-fc-self="stale:${this.esc(f.key)}"${open || rec || this.fcSelfOpen === `stale:${f.key}` ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:timer-cog-outline"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcStaleHead")}</b><small>${this.esc(rec ? rec.body : t("fcStaleSub"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><form class="polform" data-fc-stale="${id}" data-key="${this.esc(f.key)}"><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${t("staleSet")}</button></form></div></details>`;
+  }
+
+  async fcStaleSet(entityId, hours) {
+    if (this.busy || !(hours >= 1 && hours <= 8760)) return;
+    const f = this.data?.findings?.find(x => x.rule_id === "entity.stale" && x.object_id === entityId), stage = this.fcWiz?.step;
+    const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId;
+    await this.setStaleLimit(entityId, hours);
+    const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
+    if (!still && f && this.data && !this.error) {
+      this.toast(this.t("fcStaleDone"));
+      this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
+      this.render();
+    }
+  }
+
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
+    if (f.rule_id === "entity.stale") return this.fcStaleRec(f);
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
     // The last battery level was low: most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };

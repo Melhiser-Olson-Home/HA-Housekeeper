@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7d3eb75d09"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3816c55c3f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"24aa8edcba"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"486cc4e6d7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0c4bad3674"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ab63e96ca1"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"7cfbdd42ef"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"69f17e39aa"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"0b8918a498"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c90629f92d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a84484496f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f95eec7e5b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a7d075bd0c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"49a9b673bd"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8934c4b7d0"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b8207c1d92"}];
 
 const TEXT = {
   de: {
@@ -23959,7 +23959,7 @@ class FirstCleanupMixin {
     if (["keep", "later"].includes(e.action) && e.n === 0) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.tCount("fcLogFollows", e.keys?.length || 0)}`;
     if (["keep", "later"].includes(e.action) && e.keys?.length > (e.n ?? 1)) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.t("fcLogN", { n: this.formatNumber(e.keys.length) })}`;
     if (["keep", "later"].includes(e.action) && e.n > 1) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}`;
-    return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick", fixed: "fcLogFixed" }[e.action] || "fcLogSkip");
+    return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick", fixed: "fcLogFixed", limit: "fcLogLimit" }[e.action] || "fcLogSkip");
   }
 
   // The note under the card after an answer: what was done, with the way back for a few seconds. A decision on a
@@ -24094,7 +24094,7 @@ class FirstCleanupMixin {
   // Every decision of the tour, the newest first, each with its way back.
   fcHistoryPanel() {
     const log = [...this.fcLogGet()].reverse();
-    const rows = log.map(e => `<li><span class="fchstage">${this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${e.action === "fixed" ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
+    const rows = log.map(e => `<li><span class="fchstage">${this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${e.action === "fixed" || e.action === "limit" ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
     return `<section class="panel fcpanel"><div class="panelhead"><div><h2>${this.t("fcHistory")}</h2><p>${this.t("fcHistoryHint")}</p></div></div>${rows ? `<ul class="fchist">${rows}</ul>` : `<div class="emptymsg">${this.t("fcHistoryNone")}</div>`}${this.fc?.state?.log_dropped ? `<p class="factnote pad">${this.t("fcHistoryCut", { n: this.formatNumber(this.fc.state.log_dropped) })}</p>` : ""}<div class="pad mbtns"><button type="button" class="btn primary" data-fc-history="0">${this.t("fcHistoryBack")}</button></div></section>`;
   }
 
@@ -24677,6 +24677,7 @@ class FirstCleanupMixin {
     });
     root.querySelector("[data-fc-again]")?.addEventListener("click", () => { const stage = this.fcWiz.step, log = this.fcLogGet(); log.splice(0, log.length, ...log.filter(e => !(e.stage === stage && e.action === "skip"))); this.fcLogCall({ action: "log_unskip", stage }); this.render(); });
     root.querySelectorAll("[data-fc-recheck]").forEach(el => el.onclick = () => this.fcRecheck(el.dataset.fcRecheck));
+    root.querySelectorAll("[data-fc-stale]").forEach(form => form.onsubmit = ev => { ev.preventDefault(); this.fcStaleSet(form.dataset.fcStale, Math.round(Number(form.querySelector("[data-fc-stale-hours]").value))); });
     root.querySelector("[data-fc-newround]")?.addEventListener("click", () => this.fcNewRound());
     root.querySelector("[data-fc-prev]")?.addEventListener("click", () => this.fcPrev());
     root.querySelector("[data-fc-reset]")?.addEventListener("click", () => this.fcReset());
@@ -24725,7 +24726,7 @@ Object.assign(TEXT.de, {
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   
   fcKeep: "Ist so gewollt", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
-  fcLogFixed: "Selbst erledigt", fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Du wählst die Art. Gilt auch für künftige Ausfälle.", fcNoteTitle: "Auch künftig so gewollt", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  fcLogFixed: "Selbst erledigt", fcLogLimit: "Limit geändert", fcKeepReason: "Beim Aufräumen als gewollt bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Du wählst die Art. Gilt auch für künftige Ausfälle.", fcNoteTitle: "Auch künftig so gewollt", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen zurückgestellt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcNoThanks: "Ablehnen", fcTakeAll: "Alle {n} Vorschläge übernehmen", fcTakeAllText: "Setzt bei allen die Objekt-Notiz. Vorher fragt Housekeeper nach.",
@@ -24766,7 +24767,7 @@ Object.assign(TEXT.en, {
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   
   fcKeep: "Intended", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",
-  fcLogFixed: "Done by yourself", fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "You choose the kind. Covers future outages too.", fcNoteTitle: "Intended from now on", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  fcLogFixed: "Done by yourself", fcLogLimit: "Limit changed", fcKeepReason: "Confirmed as intended in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "You choose the kind. Covers future outages too.", fcNoteTitle: "Intended from now on", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Put off in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set object note", fcNoThanks: "Decline", fcTakeAll: "Take all {n} suggestions", fcTakeAllText: "Sets the object note on all of them. Housekeeper asks first.",
@@ -25221,8 +25222,8 @@ Object.assign(TEXT.de, {
   plain_entity_state_unavailable_may: "Das zugehörige Gerät kann aus, ohne Strom oder nicht erreichbar sein.",
   plain_entity_state_unknown_is: "Etwas liefert keinen Wert.",
   plain_entity_state_unknown_may: "Nach einem Neustart oder in manchen Zuständen ist das normal. Sollte dort ein Wert stehen, kommt er nicht an.",
-  plain_entity_stale_is: "Ein Wert hat sich lange nicht geändert.",
-  plain_entity_stale_may: "Die Batterie kann leer oder die Verbindung weg sein. Manche Werte ändern sich auch einfach selten.",
+  plain_entity_stale_is: "Ein Sensor hat lange nichts Neues gemeldet.",
+  plain_entity_stale_may: "Die Batterie kann leer oder die Verbindung weg sein. Manche Sensoren melden auch nur selten.",
   plain_app_stopped_in_use_is: "Eine App läuft nicht, obwohl sie gebraucht wird.",
   plain_app_stopped_in_use_may: "Sie wurde angehalten, ist abgestürzt oder startet nach einem Update nicht.",
   plain_entity_missing_member_is: "Eine Gruppe oder ein Helfer enthält etwas, das es nicht mehr gibt.",
@@ -25271,8 +25272,8 @@ Object.assign(TEXT.en, {
   plain_entity_state_unavailable_may: "The device behind it may be off, without power or out of reach.",
   plain_entity_state_unknown_is: "Something delivers no value.",
   plain_entity_state_unknown_may: "After a restart or in some states this is normal. If there should be a value, it does not arrive.",
-  plain_entity_stale_is: "A value has not changed for a long time.",
-  plain_entity_stale_may: "The battery may be empty or the connection gone. Some values simply change rarely.",
+  plain_entity_stale_is: "A sensor has not reported anything new for a long time.",
+  plain_entity_stale_may: "The battery may be empty or the connection gone. Some sensors only report rarely.",
   plain_app_stopped_in_use_is: "An app is not running although it is needed.",
   plain_app_stopped_in_use_may: "It was stopped, crashed or does not start after an update.",
   plain_entity_missing_member_is: "A group or helper contains something that no longer exists.",
@@ -25721,7 +25722,9 @@ class FcQueueMixin {
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
     const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
+    const stale = f.rule_id === "entity.stale" && obj ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null) } : null;
     const status = [
+      stale,
       f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
@@ -25740,7 +25743,7 @@ class FcQueueMixin {
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
     const broken = this.fixEditable(f);
-    const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
+    const wanted = [stale, broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
     const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
     const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry && !selfRec ? 1 : 2);
     let big = self ? [...(selfRec ? [] : [self]), ...beside] : [later, other].filter(e => e && e !== recEntry);
@@ -25804,6 +25807,9 @@ class FcQueueMixin {
 Object.assign(TEXT.de, {
   fcRecLabel: "Empfehlung", fcRecTag: "Empfohlen",
   fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
+  fcRecLimit: "Limit ändern.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
+  fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
+  fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
@@ -25845,6 +25851,9 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
   fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
+  fcRecLimit: "Change the limit.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
+  fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
+  fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
@@ -25924,6 +25933,7 @@ Object.assign(TEXT.en, {
 });
 
 const FC_CHAIN = 3;
+const FC_STALE_LONG = 3, FC_STALE_HOURS = 840;  // far beyond the limit from three times it; the proposal for a sensor that reports rarely is 35 days
 const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an outage is a large chain, as stage 1 counts it
 
 class FcRecommendMixin {
@@ -26006,10 +26016,39 @@ class FcRecommendMixin {
     this.render();
   }
 
+  // A sensor that reports nothing new: a longer limit fits one that reports rarely; far beyond the limit the source is looked at.
+  fcStaleRec(f) {
+    const ev = f.evidence?.[0] || {}, idle = ev.idle_hours || 0, limit = ev.limit_hours || 0;
+    return limit && idle >= FC_STALE_LONG * limit
+      ? { act: "look", head: this.t("fcRecLook"), body: this.t("fcRecStaleLong", { span: this.spanText(idle) }) }
+      : { act: "limit", head: this.t("fcRecLimit"), body: this.t("fcRecStale") };
+  }
+
+  // The answer "Change the limit": the hours of this sensor, set in the card; the scan runs at once and the card goes if the finding is gone.
+  fcStaleTile(f, rec, open) {
+    const ev = f.evidence?.[0] || {}, t = k => this.t(k), id = this.esc(f.object_id);
+    const hours = Math.min(8760, Math.max(FC_STALE_HOURS, (ev.idle_hours || 0) + 24));
+    return `<details class="fcself fcnote fcstale${rec ? " fcselfrec" : ""}" data-fc-self="stale:${this.esc(f.key)}"${open || rec || this.fcSelfOpen === `stale:${f.key}` ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:timer-cog-outline"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcStaleHead")}</b><small>${this.esc(rec ? rec.body : t("fcStaleSub"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><form class="polform" data-fc-stale="${id}" data-key="${this.esc(f.key)}"><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${t("staleSet")}</button></form></div></details>`;
+  }
+
+  async fcStaleSet(entityId, hours) {
+    if (this.busy || !(hours >= 1 && hours <= 8760)) return;
+    const f = this.data?.findings?.find(x => x.rule_id === "entity.stale" && x.object_id === entityId), stage = this.fcWiz?.step;
+    const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId;
+    await this.setStaleLimit(entityId, hours);
+    const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
+    if (!still && f && this.data && !this.error) {
+      this.toast(this.t("fcStaleDone"));
+      this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
+      this.render();
+    }
+  }
+
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
+    if (f.rule_id === "entity.stale") return this.fcStaleRec(f);
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
     // The last battery level was low: most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };

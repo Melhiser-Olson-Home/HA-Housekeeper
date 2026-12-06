@@ -7505,8 +7505,8 @@
 "plain_entity_state_unavailable_may": "Zariadenie za tým môže byť vypnuté, bez prúdu alebo nedostupné.",
 "plain_entity_state_unknown_is": "Niečo nedáva žiadnu hodnotu.",
 "plain_entity_state_unknown_may": "Po reštarte alebo v niektorých stavoch je to normálne. Ak by tam hodnota mala byť, neprichádza.",
-"plain_entity_stale_is": "Hodnota sa dlho nezmenila.",
-"plain_entity_stale_may": "Batéria môže byť prázdna alebo spojenie preč. Niektoré hodnoty sa menia len zriedka.",
+"plain_entity_stale_is": "Senzor dlho nehlásil nič nové.",
+"plain_entity_stale_may": "Batéria môže byť vybitá alebo spojenie preč. Niektoré senzory hlásia len zriedka.",
 "plain_app_stopped_in_use_is": "Aplikácia nebeží, hoci ju treba.",
 "plain_app_stopped_in_use_may": "Zastavili ju, spadla alebo sa po aktualizácii nespustí.",
 "plain_entity_missing_member_is": "Skupina alebo pomocník obsahuje niečo, čo už neexistuje.",
@@ -7863,5 +7863,13 @@
 "fcRecheckDone": "Hotovo: kontrola už tento nález nenachádza.",
 "fcRecFixDead": "Závisí od vypadnutých entít, a preto nerobí nič.",
 "fcRecFixLoneFile": "Volanie je jej jediná akcia, ale nenachádza sa v súbore automations.yaml, z ktorého Housekeeper vie mazať. Uprav ju v editore.",
-"fcLogFixed": "Urobené samotným"
+"fcLogFixed": "Urobené samotným",
+"fcRecLimit": "Zmeniť limit.",
+"fcRecStale": "Ak senzor hlási zriedka zámerne, počkaj dlhšie. Skutočný výpadok sa aj tak zachytí.",
+"fcRecLook": "Pozrieť sa sám.",
+"fcRecStaleLong": "Nič nové už {span}, oveľa viac, než vysvetlí senzor, ktorý hlási zriedka. Skontroluj zdroj; pri SQL senzore dotaz a databázu.",
+"fcStaleHead": "Zmeniť limit",
+"fcStaleSub": "Dlhší limit sa hodí, ak senzor hlási zriedka zámerne.",
+"fcStaleDone": "Limit uložený: nález zmizol.",
+"fcLogLimit": "Limit zmenený"
 }

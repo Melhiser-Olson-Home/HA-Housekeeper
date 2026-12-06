@@ -6930,8 +6930,8 @@
 "plain_entity_state_unavailable_may": "背后的设备可能已关闭、断电或无法访问。",
 "plain_entity_state_unknown_is": "某项内容没有数值。",
 "plain_entity_state_unknown_may": "重启后或在某些状态下这是正常的。如果本应有值，说明值没有传来。",
-"plain_entity_stale_is": "某个数值很久没有变化。",
-"plain_entity_stale_may": "可能电池没电或连接中断。有些数值本来就很少变化。",
+"plain_entity_stale_is": "传感器很久没有上报新数据。",
+"plain_entity_stale_may": "电池可能已耗尽，或连接已断开。有些传感器本来就很少上报。",
 "plain_app_stopped_in_use_is": "某个需要用到的应用没有运行。",
 "plain_app_stopped_in_use_may": "它被停止、崩溃，或更新后无法启动。",
 "plain_entity_missing_member_is": "某个组或辅助元素包含已不存在的内容。",
@@ -7198,5 +7198,13 @@
 "fcRecheckDone": "完成：新扫描中该发现项已消失。",
 "fcRecFixDead": "它依赖已停机的实体，因此什么也不做。",
 "fcRecFixLoneFile": "该调用是它唯一的动作，但它不在 Housekeeper 可以删除的 automations.yaml 文件中。请在编辑器中修改它。",
-"fcLogFixed": "已自行处理"
+"fcLogFixed": "已自行处理",
+"fcRecLimit": "修改限值。",
+"fcRecStale": "如果传感器本来就很少上报，就多等一会儿。真正的故障仍然会被发现。",
+"fcRecLook": "自己查看。",
+"fcRecStaleLong": "已有 {span} 没有新数据，远超过很少上报的传感器所能解释的时间。请检查数据来源；SQL 传感器请检查查询和数据库。",
+"fcStaleHead": "修改限值",
+"fcStaleSub": "如果传感器本来就很少上报，较长的限值更合适。",
+"fcStaleDone": "限值已保存：该发现已消失。",
+"fcLogLimit": "限值已修改"
 }

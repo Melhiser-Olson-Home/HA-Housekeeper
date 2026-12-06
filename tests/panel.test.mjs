@@ -10010,3 +10010,11 @@ test("what is dead because of an outage names its cause or the editor, and a mis
   const ways = [{ way: "replace_target", recommended: true, target: "rest_command.x", target_kind: "action" }, { way: "open_editor", recommended: false }];
   assert.deepEqual(el.fixWaysFit(ways).map(w => w.recommended), [false, true]);
 });
+
+test("a sensor that reports nothing new gets a longer limit as the answer, and the source is looked at far beyond it", () => {
+  const { el } = panel("de");
+  const stale = idle => ({ key: "k", object_id: "sensor.x", rule_id: "entity.stale", evidence: [{ idle_hours: idle, limit_hours: 48 }] });
+  assert.equal(el.fcRecByFacts(stale(72), "entity:sensor.x").act, "limit");
+  assert.equal(el.fcRecByFacts(stale(144), "entity:sensor.x").act, "look");
+  assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="840"/);
+});

@@ -6930,8 +6930,8 @@
 "plain_entity_state_unavailable_may": "L’appareil derrière peut être éteint, sans courant ou injoignable.",
 "plain_entity_state_unknown_is": "Quelque chose ne fournit aucune valeur.",
 "plain_entity_state_unknown_may": "Après un redémarrage ou dans certains états, c’est normal. S’il devrait y avoir une valeur, elle n’arrive pas.",
-"plain_entity_stale_is": "Une valeur n’a pas changé depuis longtemps.",
-"plain_entity_stale_may": "La pile peut être vide ou la connexion perdue. Certaines valeurs changent simplement rarement.",
+"plain_entity_stale_is": "Un capteur n’a rien rapporté de nouveau depuis longtemps.",
+"plain_entity_stale_may": "La pile peut être vide ou la connexion perdue. Certains capteurs ne rapportent que rarement.",
 "plain_app_stopped_in_use_is": "Une application ne tourne pas alors qu’elle est nécessaire.",
 "plain_app_stopped_in_use_may": "Elle a été arrêtée, a planté ou ne démarre pas après une mise à jour.",
 "plain_entity_missing_member_is": "Un groupe ou une entrée d’aide contient quelque chose qui n’existe plus.",
@@ -7201,5 +7201,13 @@
 "fcRecheckDone": "Terminé : l’analyse ne trouve plus ce constat.",
 "fcRecFixDead": "Il dépend d’entités hors service et ne fait donc rien.",
 "fcRecFixLoneFile": "L’appel est sa seule action, mais elle ne se trouve pas dans le fichier automations.yaml, dans lequel Housekeeper peut supprimer. Adapte-la dans l’éditeur.",
-"fcLogFixed": "Fait par toi"
+"fcLogFixed": "Fait par toi",
+"fcRecLimit": "Modifier la limite.",
+"fcRecStale": "Si le capteur rapporte rarement exprès, attends plus longtemps. Une vraie panne sera quand même repérée.",
+"fcRecLook": "Regarder toi-même.",
+"fcRecStaleLong": "Rien de nouveau depuis {span}, bien plus que ce qu’explique un capteur qui rapporte rarement. Vérifie la source ; pour un capteur SQL, la requête et la base de données.",
+"fcStaleHead": "Modifier la limite",
+"fcStaleSub": "Une limite plus longue convient si le capteur rapporte rarement exprès.",
+"fcStaleDone": "Limite enregistrée : le constat a disparu.",
+"fcLogLimit": "Limite modifiée"
 }
