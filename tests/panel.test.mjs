@@ -5727,7 +5727,7 @@ test("the idle helper hint needs no use and a change older than the chosen days"
   el.typeFilter = "helper";
   el.helperIdle = "180"; el._colOpen = "inventory:filter";
   assert.deepEqual(el.filtered().map(o => o.object_id), ["input_boolean.idle"]);
-  assert.ok(el.inventory().includes('data-lf="inventory|idle"') && el.inventory().includes("Housekeeper"), "the select and the hint show in helper mode");
+  assert.ok(el.inventory().includes('data-lf-chip="inventory|idle"') && el.inventory().includes("Housekeeper"), "the chips and the hint show in helper mode");
   el.helperIdle = "";
   assert.equal(el.filtered().length, 4);
 });
@@ -6801,15 +6801,35 @@ test("the inventory is the shared list: origin only for integrations, core and c
   ] };
   el.view = "inventory"; el._colOpen = "inventory:filter"; el.render();
   let html = shadow.innerHTML;
-  assert.ok(html.includes('data-lf="inventory|type"') && html.includes("All types") && !html.includes('data-lf="inventory|origin"'), "no origin filter without the integration type");
+  assert.ok(html.includes('data-lf-chip="inventory|type"') && !html.includes('data-lf-chip="inventory|origin"'), "no origin filter without the integration type");
   assert.ok(html.includes('data-inv-filter="config_entry||custom"') && html.includes("of which custom") && html.includes("data-inv-sel-page"), "sub rows under integration, selection always there");
   assert.ok(html.includes('data-dense="inventory"') && html.includes('data-lsort="inventory|reason|asc"'));
   el.typeFilter = "config_entry"; el.render();
   html = shadow.innerHTML;
-  assert.ok(html.includes('data-lf="inventory|origin"') && html.includes('data-lsort="inventory|version|asc"'));
+  assert.ok(html.includes('data-lf-chip="inventory|origin"') && html.includes('data-lsort="inventory|version|asc"'));
   el.typeFilter = "helper"; el.render();
   html = shadow.innerHTML;
-  assert.ok(html.includes('data-lf="inventory|idle"') && html.includes('data-lsort="inventory|usedByCol|desc"') && !html.includes('data-lf="inventory|origin"'));
+  assert.ok(html.includes('data-lf-chip="inventory|idle"') && html.includes('data-lsort="inventory|usedByCol|desc"') && !html.includes('data-lf-chip="inventory|origin"'));
+});
+
+test("the inventory takes several statuses, labels and helper gaps at once, and the type stays a single choice", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [], edges: [], objects: [
+    { object_type: "entity", object_id: "sensor.a", name: "A", platform: "x", status: "broken", labels: ["heat"] },
+    { object_type: "entity", object_id: "sensor.b", name: "B", platform: "x", status: "warning", labels: ["power"] },
+    { object_type: "entity", object_id: "sensor.c", name: "C", platform: "x", status: "active", labels: ["heat", "power"] },
+  ] };
+  el.render = () => {};
+  el.lv = {}; el.invState();
+  el.lfToggle("inventory", "status", "broken", true); el.lfToggle("inventory", "status", "warning", true);
+  assert.equal(JSON.stringify(el.filtered().map(o => o.object_id).sort()), '["sensor.a","sensor.b"]');
+  el.lfToggle("inventory", "label", "heat", true); el.lfToggle("inventory", "label", "power", true);
+  assert.equal(JSON.stringify(el.filtered().map(o => o.object_id).sort()), '["sensor.a","sensor.b"]', "any of the labels, and any of the statuses");
+  el.lfToggle("inventory", "status", "broken", true); el.lfToggle("inventory", "status", "warning", true);
+  assert.equal(el.filtered().length, 3);
+  assert.equal(el.statusFilter, "");
+  el.statusFilter = "broken";
+  assert.equal(el.statusFilter, "broken", "a jump sets one status, as before");
 });
 
 test("the mark form offers a time window and the mark line says when it applies", () => {

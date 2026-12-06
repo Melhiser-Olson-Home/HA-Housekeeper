@@ -2221,7 +2221,7 @@ class ListsMixin {
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
     const selectsOf = (inMenu = false) => filters.map(f => (inMenu ? (html => `<label class="filterfield${st.f[f.name] ? " on" : ""}">${f.label ? `<span>${this.t(f.label)}</span>` : ""}${html}</label>`) : (html => html))(`<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`)).join("");
     // Three fields or more go behind one button that counts the filters that are on, and the notes below say which.
-    const folded = filters.length >= 3, active = filters.reduce((n, f) => n + this.lfList(st.f[f.name]).length, 0), fkey = `${id}:filter`, fopen = this._colOpen === fkey;
+    const folded = filters.length >= 3 || filters.some(f => f.multi), active = filters.reduce((n, f) => n + this.lfList(st.f[f.name]).length, 0), fkey = `${id}:filter`, fopen = this._colOpen === fkey;
     const selects = folded
       ? `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="${fkey}" aria-expanded="${fopen}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>${fopen ? (filters.some(f => f.multi) ? this.filterChips(id, filters, st, active, hits) : `<span class="colwrap filterpop" role="group" aria-label="${this.esc(this.t("filterMenu"))}">${selectsOf(true)}${active ? `<button type="button" class="btn quiet filterreset" data-lf-set="${id}||">${this.t("filterReset")}</button>` : ""}</span>`) : ""}`
       : selectsOf();
@@ -5914,16 +5914,20 @@ class InventoryMixin {
   set query(v) { this.invState().q = v; }
   get typeFilter() { return this.invState().f.type || ""; }
   set typeFilter(v) { this.invSetFilter("type", v); if (v !== "config_entry") this.invSetFilter("origin", ""); if (v !== "helper") this.invSetFilter("idle", ""); }
-  get statusFilter() { return this.invState().f.status || ""; }
+  // Status, label and gap take several values: the lists are what filters, the plain getters say "on" (and name the one value when it is one).
+  get statusList() { return this.lfList(this.invState().f.status); }
+  get statusFilter() { return this.statusList.join(","); }
   set statusFilter(v) { this.invSetFilter("status", v); }
-  get labelFilter() { return this.invState().f.label || ""; }
+  get labelList() { return this.lfList(this.invState().f.label); }
+  get labelFilter() { return this.labelList.join(","); }
   set labelFilter(v) { this.invSetFilter("label", v); }
   // The origin only means something for integrations: it is dropped with any other type.
   get originFilter() { return this.typeFilter === "config_entry" ? this.invState().f.origin || "" : ""; }
   set originFilter(v) { this.invSetFilter("origin", v); }
   get helperIdle() { return this.typeFilter === "helper" ? this.invState().f.idle || "" : ""; }
   set helperIdle(v) { this.invSetFilter("idle", v); }
-  get helperGap() { return this.typeFilter === "helper" ? this.invState().f.gap || "" : ""; }
+  get helperGapList() { return this.typeFilter === "helper" ? this.lfList(this.invState().f.gap) : []; }
+  get helperGap() { return this.helperGapList.join(","); }
 
   // The objects the inventory lists: an automation, script or scene is one object, not also its registry entity.
   invObjects() {
@@ -5936,16 +5940,16 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusFilter, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGap, label = this.labelFilter;
-    return this.memo("inventory", [q, type, status, origin, idle, gap, label, sort, st.dir, this.lang], () => {
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList;
+    return this.memo("inventory", [q, type, status.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
-        && (!status || item.status === status)
-        && (!label || (item.labels || []).includes(label))
+        && (!status.length || status.includes(item.status))
+        && (!label.length || label.some(x => (item.labels || []).includes(x)))
         && (!(type === "helper" && idle) || this.isIdleHelper(item, Number(idle)))
-        && (!(type === "helper" && gap) || (this.isHelper(item) && (gap === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
+        && (!(type === "helper" && gap.length) || (this.isHelper(item) && gap.some(g => g === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
         && (!origin || (item.object_type === "config_entry" && !!item.custom === (origin === "custom")))).map(item => ({ item, key: pick(item) }));
       rows.sort((a, b) => {
         if (!a.key !== !b.key) return a.key ? -1 : 1; // missing values stay last in both directions
@@ -6054,13 +6058,13 @@ class InventoryMixin {
     if (!sorts.some(x => x.key === st.sort)) st.sort = "name";
     const filters = [
       { name: "type", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
-      { name: "status", all: this.t("allStatus"), options: statuses.map(x => [x, this.statusLabel(x)]) },
-      ...(labels.length ? [{ name: "label", all: this.t("allLabels"), options: labels }] : []),
+      { name: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
+      ...(labels.length ? [{ name: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
       ...(integ ? [{ name: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
-      ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
+      ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
       ...(helperMode ? [{ name: "idle", all: this.t("helperIdleAny"), options: ["30", "90", "180"].map(d => [d, this.t("helperIdleOpt", { days: d })]) }] : []),
     ];
-    const bar = this.listBar("inventory", { table: true, dense: true, sorts, filters, columns: ["type", "status", "reason", "since", ...integCols].map(k => ({ key: k, label: k === "reason" ? "reason" : k })) });
+    const bar = this.listBar("inventory", { table: true, dense: true, sorts, filters, hits: rows.length, columns: ["type", "status", "reason", "since", ...integCols].map(k => ({ key: k, label: k === "reason" ? "reason" : k })) });
     const idleHint = helperMode && this.helperIdle ? `<div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><p>${this.esc(this.t("helperIdleHint"))}</p></div></div>` : "";
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.invHeadBox(), cell: item => this.invSelBox(item) },
