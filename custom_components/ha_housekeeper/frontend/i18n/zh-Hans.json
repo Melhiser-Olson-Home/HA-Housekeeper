@@ -7210,5 +7210,8 @@
 "filterMore": "另外 {n} 项",
 "filterHits": "{n} 个结果",
 "filterFind": "在此组中搜索 …",
-"markSwitchOffHint": "该设备会定期开关。因此即使它重新上报，对象备注也会保留。如果你想在它运行过一次后再次看到它的故障，请勾选此框。"
+"markSwitchOffHint": "该设备会定期开关。因此即使它重新上报，对象备注也会保留。如果你想在它运行过一次后再次看到它的故障，请勾选此框。",
+"hiddenBy_pattern": "设备已关闭",
+"bandByPattern": "跟随设备",
+"hiddenPatternWhy": "设备不在网络中。该传感器在设备恢复时已 {n} 次重新有值。如果设备在网络中而它仍为空，则再次成为发现项。"
 }

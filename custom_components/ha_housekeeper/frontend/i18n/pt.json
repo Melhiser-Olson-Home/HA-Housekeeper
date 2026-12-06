@@ -7213,5 +7213,8 @@
 "filterMore": "+ {n} mais",
 "filterHits": "{n} resultados",
 "filterFind": "Procurar neste grupo …",
-"markSwitchOffHint": "Este dispositivo é ligado e desligado com regularidade. Por isso a nota do objeto mantém-se mesmo quando volta a comunicar. Marca a caixa se quiseres voltar a ver as falhas deste dispositivo assim que tiver funcionado uma vez."
+"markSwitchOffHint": "Este dispositivo é ligado e desligado com regularidade. Por isso a nota do objeto mantém-se mesmo quando volta a comunicar. Marca a caixa se quiseres voltar a ver as falhas deste dispositivo assim que tiver funcionado uma vez.",
+"hiddenBy_pattern": "Dispositivo desligado",
+"bandByPattern": "Segue o dispositivo",
+"hiddenPatternWhy": "O dispositivo está fora da rede. O sensor já voltou a ter valor {n} vezes quando ele regressou. Se ficar vazio com o dispositivo na rede, volta a ser uma ocorrência."
 }

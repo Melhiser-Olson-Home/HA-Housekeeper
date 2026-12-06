@@ -52,6 +52,16 @@ class ObservationStore:
                     and (previous.get("classification") == "active" or previous.get("had_value"))
                 ):
                     item["had_value"] = True
+                # How often it came back with a value after it had none: an entity that follows its device does.
+                returns = (previous or {}).get("returns", 0)
+                if (
+                    classification == "active"
+                    and previous is not None
+                    and previous.get("classification") in ("unknown", "unavailable")
+                ):
+                    returns += 1
+                if returns:
+                    item["returns"] = returns
                 self._items[object_id] = item
                 changed = True
 
@@ -160,6 +170,11 @@ class ObservationStore:
         """Whether the object had a value before it lost it; false for one never seen working."""
         item = self._items.get(object_id)
         return bool(item and item.get("had_value"))
+
+    def returns(self, object_id: str) -> int:
+        """How often the object came back with a value after it had none, since it is watched."""
+        item = self._items.get(object_id)
+        return int((item or {}).get("returns") or 0)
 
     def since(self, object_id: str, classification: str) -> str | None:
         """Return the start of the current continuously observed classification."""

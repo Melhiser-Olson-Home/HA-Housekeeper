@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Final, cast
 
 from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntryState
 from homeassistant.const import __version__ as HA_VERSION
@@ -676,6 +676,10 @@ def _reaches_info(item: dict[str, Any], now: datetime, levels: Levels | None) ->
     return age is not None and outage_level(age, levels) is not None
 
 
+# An entity that came back with a value this often after it had none, while its device was away, is normal without one.
+FOLLOW_RETURNS: Final = 2
+
+
 def _entity_findings(
     entities: list[dict[str, Any]],
     now: datetime | None = None,
@@ -688,6 +692,14 @@ def _entity_findings(
         e["device_id"]
         for e in entities
         if e.get("device_id") and e["status"] == "active" and counts(e)
+    }
+    # Devices that are away: a device tracker of the device says it is not at home.
+    away = {
+        e["device_id"]
+        for e in entities
+        if e.get("device_id")
+        and e["object_id"].startswith("device_tracker.")
+        and e.get("state") == "not_home"
     }
     findings = []
     for item in entities:
@@ -722,6 +734,14 @@ def _entity_findings(
             finding["value_at_times"] = True
             if finding.get("outage_level") in ("medium", "high"):
                 finding["outage_level"] = "low"
+        # Without a value while its device is away, and so every time before: it follows the device.
+        if (
+            item["status"] in ("unknown", "unavailable")
+            and item.get("device_id") in away
+            and item.get("had_value")
+            and item.get("returns", 0) >= FOLLOW_RETURNS
+        ):
+            finding["follows_device"] = {"returns": item["returns"]}
         findings.append(finding)
     return findings
 
@@ -1960,6 +1980,7 @@ class InventoryScanner:
                     item["status_since"], item.get("last_changed")
                 )
                 item["had_value"] = self.observations.had_value(f"{kind}:{item['object_id']}")
+                item["returns"] = self.observations.returns(f"{kind}:{item['object_id']}")
             if kind == "entity" and item["reason"] == "not_provided":
                 item["not_provided_settled"] = _not_provided_settled(
                     self.observations.since(
@@ -2364,6 +2385,8 @@ class InventoryScanner:
         finding["also"] = []
         if finding["ignored_by"] == "user" and self._label_hides(finding, registry):
             finding["also"].append({"by": "label"})
+        if finding["ignored_by"] is None and finding.get("follows_device"):
+            finding["ignored_by"] = "pattern"
         if finding["ignored_by"] is None:
             self._apply_exception(finding)
         elif (result := self._exception_result(finding)) and result["state"] != "due":

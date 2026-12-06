@@ -8258,6 +8258,14 @@ test("the note of a device people switch off stays when it reports again; the ot
   assert.equal(el.markForm.autoClear, true);
 });
 
+test("a finding hidden because the sensor follows its device says so and counts as known", () => {
+  const { el } = panel("en");
+  const f = { key: "k1", rule_id: "entity.state_unknown", object_id: "sensor.a", ignored: true, ignored_by: "pattern", follows_device: { returns: 3 } };
+  assert.equal(el.decidedState(f), "known");
+  const why = el.hiddenWhy(f);
+  assert.ok(why.includes("Device off") && why.includes("3 times"));
+});
+
 test("a row of the cleanup card with nothing to say is not shown, the recommendation always is", () => {
   const { el } = panel("en");
   const html = el.fcInfoHtml([{ id: "duration", label: "Duration", text: "for 1 min", empty: false }, { id: "state", label: "State", text: "No information", empty: true }, { rec: true, label: "Recommendation", head: "Later.", text: "It comes back." }], "entity:x");
