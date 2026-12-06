@@ -432,7 +432,7 @@
 "topicHint_unneeded": "不再起作用、可以删除的残留项",
 "sortName": "名称",
 "sortId": "对象 ID",
-"sortSince": "检测起始时间",
+"sortSince": "发现时间",
 "sortRule": "规则",
 "sortRuleGrouped": "发现项",
 "sortLevel": "级别",
