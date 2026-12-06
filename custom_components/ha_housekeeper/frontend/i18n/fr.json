@@ -7216,5 +7216,6 @@
 "fcNewTabHintCheck": "Ouvre Home Assistant dans un nouvel onglet. Ensuite, choisis ici « Vérifier ».",
 "filterMore": "+ {n} de plus",
 "filterHits": "{n} résultats",
-"filterFind": "Chercher dans ce groupe …"
+"filterFind": "Chercher dans ce groupe …",
+"markSwitchOffHint": "Cet appareil est allumé et éteint régulièrement. La note d’objet reste donc même quand il se signale à nouveau. Coche la case si tu veux revoir les pannes de cet appareil dès qu’il a fonctionné une fois."
 }

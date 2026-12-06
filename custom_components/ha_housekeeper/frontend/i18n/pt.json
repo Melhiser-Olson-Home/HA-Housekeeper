@@ -7216,5 +7216,6 @@
 "fcNewTabHintCheck": "Abre o Home Assistant num novo separador. Depois escolhe aqui «Verificar».",
 "filterMore": "+ {n} mais",
 "filterHits": "{n} resultados",
-"filterFind": "Procurar neste grupo …"
+"filterFind": "Procurar neste grupo …",
+"markSwitchOffHint": "Este dispositivo é ligado e desligado com regularidade. Por isso a nota do objeto mantém-se mesmo quando volta a comunicar. Marca a caixa se quiseres voltar a ver as falhas deste dispositivo assim que tiver funcionado uma vez."
 }

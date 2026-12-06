@@ -8247,6 +8247,17 @@ test("the page Fix recommends what the cleanup recommends for a rule, a long sil
   assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("disabled"), "no pause in the mode that changes nothing");
 });
 
+test("the note of a device people switch off stays when it reports again; the others are lifted as before", () => {
+  const { el } = panel("en");
+  el.render = () => {};
+  const f = { key: "k1", rule_id: "device.down", object_id: "d1", ignored: false, switch_off: true };
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d1", name: "TV" }, { object_type: "device", object_id: "d2", name: "Lamp" }], findings: [f, { ...f, key: "k2", object_id: "d2", switch_off: false }] };
+  el.openMark("device:d1");
+  assert.equal(el.markForm.autoClear, false);
+  el.openMark("device:d2");
+  assert.equal(el.markForm.autoClear, true);
+});
+
 test("a row of the cleanup card with nothing to say is not shown, the recommendation always is", () => {
   const { el } = panel("en");
   const html = el.fcInfoHtml([{ id: "duration", label: "Duration", text: "for 1 min", empty: false }, { id: "state", label: "State", text: "No information", empty: true }, { rec: true, label: "Recommendation", head: "Later.", text: "It comes back." }], "entity:x");

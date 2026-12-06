@@ -7216,5 +7216,6 @@
 "fcNewTabHintCheck": "Apre Home Assistant in una nuova scheda. Poi scegli qui «Verifica».",
 "filterMore": "+ altri {n}",
 "filterHits": "{n} risultati",
-"filterFind": "Cerca in questo gruppo …"
+"filterFind": "Cerca in questo gruppo …",
+"markSwitchOffHint": "Questo dispositivo viene acceso e spento regolarmente. La nota sull'oggetto resta quindi anche quando si fa risentire. Spunta la casella se vuoi rivedere i guasti di questo dispositivo una volta che ha funzionato."
 }

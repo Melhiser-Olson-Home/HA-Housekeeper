@@ -7216,5 +7216,6 @@
 "fcNewTabHintCheck": "Abre Home Assistant en una pestaña nueva. Después elige aquí «Comprobar».",
 "filterMore": "+ {n} más",
 "filterHits": "{n} resultados",
-"filterFind": "Buscar en este grupo …"
+"filterFind": "Buscar en este grupo …",
+"markSwitchOffHint": "Este dispositivo se enciende y se apaga con regularidad. Por eso la nota del objeto se mantiene aunque vuelva a informar. Marca la casilla si quieres volver a ver los fallos de este dispositivo en cuanto haya funcionado una vez."
 }
