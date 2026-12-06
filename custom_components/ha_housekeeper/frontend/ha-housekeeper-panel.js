@@ -6901,7 +6901,7 @@ class UnusedMixin {
       { key: "platform", label: "sortIntegration", dir: "asc", get: o => o.platform },
       { key: "changed", label: "sortChanged", dir: "desc", get: o => ts(o.last_changed) },
       { key: "reported", label: "sortReported", dir: "desc", get: o => ts(o.last_reported || o.last_updated) },
-      { key: "since", label: "sortSince", dir: "asc", get: o => ts(o.status_since) },
+      { key: "since", label: "utSince", dir: "asc", get: o => ts(o.status_since) },
       { key: "stats", label: "sortStats", dir: "desc", get: o => (o.has_statistics ? 1 : 0) },
     ];
     const domains = [...new Set(all.map(domainOf))].sort();
