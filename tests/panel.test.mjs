@@ -10119,3 +10119,15 @@ test("a long group of the filter pop-up has a search that keeps the chosen value
   html = el.filterChips("t", filters, st, 1, 7);
   assert.ok(html.includes('data-v="v13"') && html.includes('data-v="v15"') && !html.includes('data-v="v2"') && !html.includes("more"));
 });
+
+test("a chip of the filter pop-up counts the rows it would show, with the search and the other groups applied", () => {
+  const { el } = panel("en");
+  el.lv.t = { q: "", sort: "n", dir: "asc", f: { kind: ["x"] } };
+  const items = [{ n: "a", kind: "x", area: "bath" }, { n: "b", kind: "x", area: "hall" }, { n: "c", kind: "y", area: "bath" }];
+  el.refine("t", items, { text: i => i.n, filters: { kind: (i, v) => i.kind === v, area: (i, v) => i.area === v }, sorts: [{ key: "n", get: i => i.n }], tie: i => i.n });
+  assert.equal(el.lfCount("t", "area", "bath"), 1, "bath, among the rows of kind x");
+  assert.equal(el.lfCount("t", "kind", "y"), 1, "its own group does not narrow it");
+  assert.equal(el.lfCount("t", "other", "z"), undefined);
+  const html = el.filterChips("t", [{ name: "area", multi: true, label: "sortArea", all: "All", options: [["bath", "Bath"], ["hall", "Hall"]] }], el.lv.t, 1, 2);
+  assert.ok(html.includes("<i>1</i>") && html.includes("<strong>2 matches</strong>"));
+});

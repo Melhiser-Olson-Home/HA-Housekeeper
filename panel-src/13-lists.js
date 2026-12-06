@@ -69,6 +69,7 @@ class ListsMixin {
     const sign = st.dir === "desc" ? -1 : 1;
     const empty = v => v === null || v === undefined || v === "";
     const { natural, ids } = this.collators();
+    (this._lfRef ||= {})[id] = { items, text, filters }; // the pop-up of the filters counts from these
     const rows = items.filter(it => (!q || text(it).toLowerCase().includes(q))
       && Object.entries(st.f).every(([name, value]) => { const vs = this.lfList(value); return !vs.length || !filters[name] || vs.some(v => filters[name](it, v)); }))
       .map(it => ({ it, key: get(it) })); // the sort key is read once per item, not per comparison
@@ -228,6 +229,15 @@ class ListsMixin {
     return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
   }
 
+  // How many rows a value of a filter would show: the search and the other groups apply, the group itself does not (a count to pick by).
+  lfCount(id, name, v) {
+    const ref = this._lfRef?.[id], st = this.lv[id];
+    if (!ref?.filters[name]) return undefined;
+    const q = st.q.trim().toLowerCase();
+    return ref.items.filter(it => (!q || ref.text(it).toLowerCase().includes(q)) && ref.filters[name](it, v)
+      && Object.entries(st.f).every(([n, value]) => { if (n === name) return true; const vs = this.lfList(value); return !vs.length || !ref.filters[n] || vs.some(x => ref.filters[n](it, x)); })).length;
+  }
+
   // The pop-up of the filters: one group of chips for each filter, the chosen ones marked; a long group shows its first values and the chosen ones.
   filterChips(id, filters, st, active, hits) {
     const t = k => this.t(k), SHOWN = 12;
@@ -236,12 +246,12 @@ class ListsMixin {
       const find = (this.lfFind?.[gkey] || "").trim().toLowerCase(), searchable = f.options.length > SHOWN;
       // A search shows every value that matches (and the chosen ones); else the first values, or all after "more".
       const shown = find && searchable ? f.options.filter(([v, label]) => chosen.has(v) || String(label).toLowerCase().includes(find)) : more ? f.options : f.options.filter(([v], i) => i < SHOWN || chosen.has(v)), hidden = f.options.length - shown.length;
-      const chips = shown.map(([v, label, count]) => `<button type="button" class="chip lfchip${chosen.has(v) ? " on" : ""}" data-lf-chip="${this.esc(id)}|${this.esc(f.name)}" data-v="${this.esc(v)}"${f.multi ? " data-multi" : ""} aria-pressed="${chosen.has(v)}">${this.esc(label)}${count === undefined ? "" : `<i>${this.formatNumber(count)}</i>`}</button>`).join("");
+      const chips = shown.map(([v, label, given]) => { const count = this.lfCount(id, f.name, v) ?? given; return `<button type="button" class="chip lfchip${chosen.has(v) ? " on" : count === 0 ? " none" : ""}" data-lf-chip="${this.esc(id)}|${this.esc(f.name)}" data-v="${this.esc(v)}"${f.multi ? " data-multi" : ""} aria-pressed="${chosen.has(v)}">${this.esc(label)}${count === undefined ? "" : `<i>${this.formatNumber(count)}</i>`}</button>`; }).join("");
       const rest = hidden > 0 && !find ? `<button type="button" class="linkbtn lfmore" data-lf-more="${this.esc(id)}|${this.esc(f.name)}">${this.t("filterMore", { n: this.formatNumber(hidden) })}</button>` : "";
       return `<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${searchable ? `<input type="search" class="lffind" data-lf-find="${this.esc(gkey)}" value="${this.esc(this.lfFind?.[gkey] || "")}" placeholder="${this.esc(t("filterFind"))}" aria-label="${this.esc(`${f.label ? t(f.label) : f.all}: ${t("filterFind")}`)}">` : ""}${chips}${rest}</div></div>`;
     }).join("");
-    const foot = hits === null ? "" : `<div class="lffoot">${this.t("filterHits", { n: this.formatNumber(hits) })}</div>`;
-    return `<div class="filterchips" role="group" aria-label="${this.esc(t("filterMenu"))}"><div class="lfhead"><b>${t("filterMenu")}</b>${active ? `<button type="button" class="linkbtn" data-lf-set="${this.esc(id)}||">${t("filterReset")}</button>` : ""}</div>${groups}${foot}</div>`;
+    const foot = hits === null && !active ? "" : `<div class="lffoot">${hits === null ? "" : `<strong>${this.t("filterHits", { n: this.formatNumber(hits) })}</strong>`}${active ? `<button type="button" class="linkbtn" data-lf-set="${this.esc(id)}||">${t("filterReset")}</button>` : ""}</div>`;
+    return `<div class="filterchips" role="group" aria-label="${this.esc(t("filterMenu"))}">${groups}${foot}</div>`;
   }
 
   // One entry of a menu: a check mark when `on` is set (true or false), a blank place when it is false or unset.
