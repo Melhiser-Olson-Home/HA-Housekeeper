@@ -10016,7 +10016,7 @@ test("a sensor that reports nothing new gets a longer limit as the answer, and t
   const stale = idle => ({ key: "k", object_id: "sensor.x", rule_id: "entity.stale", evidence: [{ idle_hours: idle, limit_hours: 48 }] });
   assert.equal(el.fcRecByFacts(stale(72), "entity:sensor.x").act, "limit");
   assert.equal(el.fcRecByFacts(stale(144), "entity:sensor.x").act, "look");
-  assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="840"/);
+  assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="168"/);
 });
 
 test("the editor way of a broken reference points to the row Check, other findings keep the plain hint", () => {

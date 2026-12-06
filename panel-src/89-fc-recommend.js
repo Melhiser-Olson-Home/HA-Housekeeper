@@ -131,7 +131,7 @@ Object.assign(TEXT.en, {
 });
 
 const FC_CHAIN = 3;
-const FC_STALE_LONG = 3, FC_STALE_HOURS = 840;  // far beyond the limit from three times it; the proposal for a sensor that reports rarely is 35 days
+const FC_STALE_LONG = 3, FC_STALE_HOURS = 168;  // the proposed limit: a week; the person can change it in the field
 const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an outage is a large chain, as stage 1 counts it
 
 class FcRecommendMixin {
