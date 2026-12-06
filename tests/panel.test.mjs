@@ -8263,7 +8263,7 @@ test("a finding hidden because the sensor follows its device says so and counts 
   const f = { key: "k1", rule_id: "entity.state_unknown", object_id: "sensor.a", ignored: true, ignored_by: "pattern", follows_device: { returns: 3 } };
   assert.equal(el.decidedState(f), "known");
   const why = el.hiddenWhy(f);
-  assert.ok(why.includes("Device off") && why.includes("3 times"));
+  assert.ok(why.includes("Comes and goes") && why.includes("3 times"));
 });
 
 test("a row of the cleanup card with nothing to say is not shown, the recommendation always is", () => {

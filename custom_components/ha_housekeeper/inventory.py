@@ -676,7 +676,7 @@ def _reaches_info(item: dict[str, Any], now: datetime, levels: Levels | None) ->
     return age is not None and outage_level(age, levels) is not None
 
 
-# An entity that came back with a value this often after it had none, while its device was away, is normal without one.
+# An entity that came back with a value this often after it had none is one that comes and goes: normal without one.
 FOLLOW_RETURNS: Final = 2
 
 
@@ -734,12 +734,17 @@ def _entity_findings(
             finding["value_at_times"] = True
             if finding.get("outage_level") in ("medium", "high"):
                 finding["outage_level"] = "low"
-        # Without a value while its device is away, and so every time before: it follows the device.
+        # Without a value as it was every time before: "online since" and "last online" take turns, a sensor of a
+        # device that is away has none. Unknown is "nothing to say" and counts always; unavailable only while the
+        # device is away.
         if (
-            item["status"] in ("unknown", "unavailable")
-            and item.get("device_id") in away
+            item.get("device_id")
             and item.get("had_value")
             and item.get("returns", 0) >= FOLLOW_RETURNS
+            and (
+                item["status"] == "unknown"
+                or (item["status"] == "unavailable" and item["device_id"] in away)
+            )
         ):
             finding["follows_device"] = {"returns": item["returns"]}
         findings.append(finding)

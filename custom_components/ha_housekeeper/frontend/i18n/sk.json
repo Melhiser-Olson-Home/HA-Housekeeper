@@ -7876,7 +7876,7 @@
 "filterHits": "{n} výsledkov",
 "filterFind": "Hľadať v tejto skupine …",
 "markSwitchOffHint": "Toto zariadenie sa pravidelne zapína a vypína. Poznámka k objektu preto zostane, aj keď sa znova ohlási. Zaškrtni políčko, ak chceš pri tomto zariadení opäť vidieť výpadky, hneď ako raz fungovalo.",
-"hiddenBy_pattern": "Zariadenie vypnuté",
-"bandByPattern": "Sleduje zariadenie",
-"hiddenPatternWhy": "Zariadenie je mimo siete. Senzor mal po jeho návrate už {n}-krát znova hodnotu. Ak zostane prázdny, kým je zariadenie v sieti, je to opäť nález."
+"hiddenBy_pattern": "Prichádza a odchádza",
+"bandByPattern": "Mení sa sám",
+"hiddenPatternWhy": "Už {n}-krát znova dostal hodnotu po tom, čo žiadnu nemal, napríklad „Online od“ a „Naposledy online“, ktoré sa striedajú. Nie je to nález."
 }

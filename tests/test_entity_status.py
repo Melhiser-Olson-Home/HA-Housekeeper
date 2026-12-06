@@ -283,7 +283,7 @@ def test_unknown_on_a_working_device_does_not_grow_loud_by_age(overrides, expect
     assert finding["outage_level"] == expected
 
 
-def test_an_entity_that_comes_back_with_its_device_is_flagged_after_two_returns() -> None:
+def test_an_entity_that_comes_and_goes_is_flagged_after_two_returns() -> None:
     from datetime import UTC, datetime
 
     now = datetime(2026, 12, 6, 12, tzinfo=UTC)
@@ -304,13 +304,16 @@ def test_an_entity_that_comes_back_with_its_device_is_flagged_after_two_returns(
     }
     flagged = _entity_findings([base, tracker], now)
     assert flagged[0]["follows_device"] == {"returns": 2}
-    # Seen to come back once only, the device at home, or no value ever: stays an ordinary finding.
+    # "Last online" while the device is at home: it comes and goes, so it is flagged all the same.
+    assert _entity_findings([base, {**tracker, "state": "home"}], now)[0]["follows_device"]
+    # Seen to come back once only, never a value, or unavailable while the device is at home: an ordinary finding.
     for other in (
         [{**base, "returns": 1}, tracker],
-        [base, {**tracker, "state": "home"}],
-        [{**base, "had_value": False, "status": "unavailable"}, tracker],
+        [{**base, "had_value": False}, tracker],
+        [{**base, "status": "unavailable"}, {**tracker, "state": "home"}],
     ):
         assert not any(f.get("follows_device") for f in _entity_findings(other, now))
+    assert _entity_findings([{**base, "status": "unavailable"}, tracker], now)[0]["follows_device"]
 
 
 async def test_the_observation_counts_how_often_an_object_came_back(hass) -> None:

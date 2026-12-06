@@ -7214,7 +7214,7 @@
 "filterHits": "{n} risultati",
 "filterFind": "Cerca in questo gruppo …",
 "markSwitchOffHint": "Questo dispositivo viene acceso e spento regolarmente. La nota sull'oggetto resta quindi anche quando si fa risentire. Spunta la casella se vuoi rivedere i guasti di questo dispositivo una volta che ha funzionato.",
-"hiddenBy_pattern": "Dispositivo spento",
-"bandByPattern": "Segue il dispositivo",
-"hiddenPatternWhy": "Il dispositivo è fuori dalla rete. Il sensore ha già riavuto un valore {n} volte al suo ritorno. Se resta vuoto con il dispositivo in rete, torna a essere un rilievo."
+"hiddenBy_pattern": "Va e viene",
+"bandByPattern": "Cambia da sé",
+"hiddenPatternWhy": "Ha già riavuto un valore {n} volte dopo averlo perso, per esempio «Online da» e «Ultimo online», che si alternano. Non è un rilievo."
 }

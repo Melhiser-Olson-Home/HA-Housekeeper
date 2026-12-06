@@ -7214,7 +7214,7 @@
 "filterHits": "{n} résultats",
 "filterFind": "Chercher dans ce groupe …",
 "markSwitchOffHint": "Cet appareil est allumé et éteint régulièrement. La note d’objet reste donc même quand il se signale à nouveau. Coche la case si tu veux revoir les pannes de cet appareil dès qu’il a fonctionné une fois.",
-"hiddenBy_pattern": "Appareil éteint",
-"bandByPattern": "Suit l’appareil",
-"hiddenPatternWhy": "L’appareil est hors du réseau. Le capteur a déjà retrouvé une valeur {n} fois à son retour. S’il reste vide alors que l’appareil est sur le réseau, c’est de nouveau un constat."
+"hiddenBy_pattern": "Va et vient",
+"bandByPattern": "Change tout seul",
+"hiddenPatternWhy": "A déjà retrouvé une valeur {n} fois après en avoir été privé, par exemple « En ligne depuis » et « Dernière connexion » qui alternent. Ce n’est pas un constat."
 }

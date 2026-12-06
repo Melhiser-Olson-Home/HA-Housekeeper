@@ -7214,7 +7214,7 @@
 "filterHits": "{n} resultados",
 "filterFind": "Buscar en este grupo …",
 "markSwitchOffHint": "Este dispositivo se enciende y se apaga con regularidad. Por eso la nota del objeto se mantiene aunque vuelva a informar. Marca la casilla si quieres volver a ver los fallos de este dispositivo en cuanto haya funcionado una vez.",
-"hiddenBy_pattern": "Dispositivo apagado",
-"bandByPattern": "Sigue al dispositivo",
-"hiddenPatternWhy": "El dispositivo está fuera de la red. El sensor ya ha recuperado un valor {n} veces al volver. Si sigue vacío con el dispositivo en la red, vuelve a ser un hallazgo."
+"hiddenBy_pattern": "Va y viene",
+"bandByPattern": "Cambia por sí solo",
+"hiddenPatternWhy": "Ya ha vuelto a tener valor {n} veces tras no tenerlo, por ejemplo «En línea desde» y «Última vez en línea», que se alternan. No es un hallazgo."
 }
