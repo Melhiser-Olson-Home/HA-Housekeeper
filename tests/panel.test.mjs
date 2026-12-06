@@ -8880,6 +8880,22 @@ test("an integration that keeps failing to set up offers the auto-pause, and the
   assert.equal(rec.head, "Auto-pause.");
 });
 
+test("the page Fix has the auto-pause and the longer limit as rows, as the cleanup has", async () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
+  el.render = () => {};
+  const down = { key: "k1", rule_id: "config_entry.not_loaded", object_id: "e1", classification: "unavailable", topic: "down", impact: "medium", ignored: false, evidence: [{ kind: "setup_in_progress" }], first_detected_at: new Date(Date.now() - 47 * 3600000).toISOString() };
+  const stale = { key: "k2", rule_id: "entity.stale", object_id: "sensor.a", topic: "stale", impact: "low", ignored: false, evidence: [{ idle_hours: 100, limit_hours: 24 }] };
+  el.data = { ...DATA, objects: [{ object_type: "config_entry", object_id: "e1", name: "Landkreis" }, { object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [], findings: [down, stale] };
+  el.autoPause = { pausable: [{ entry_id: "e1" }], paused: [] };
+  el.openFix("k1");
+  await new Promise(r => setTimeout(r, 0));
+  assert.match(el.fixDecide(down), /data-ap-send="e1"/);
+  el.openFix("k2");
+  await new Promise(r => setTimeout(r, 0));
+  assert.ok(el.fixDecide(stale).includes("data-fc-stale="));
+});
+
 test("a start compares each integration with its usual time and links to the ones the scan knows", () => {
   const { el } = panel("en");
   const item = (seconds, extra = {}) => ({ domain: "alexa_devices", title: "rrm", seconds, state: "loaded", entries: 1, ...extra });

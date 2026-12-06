@@ -259,8 +259,10 @@ class FixMixin {
   // ``wayOff``: the finding has the way "disable the automation" itself, so the row of the object for the same plan is left out (it would stand there twice).
   fixObjectRows(object, key, rec, wayOff = false) {
     const items = this.fixItems(object, key).items, own = items.filter(it => it.plan && !(wayOff && it.plan.kind === "disable_entity"));
-    const more = items.length > items.filter(it => it.plan).length || !items.length;
-    const rows = own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }));
+    const more = items.length > items.filter(it => it.plan || it.ap).length || !items.length;
+    // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
+    const pauses = items.filter(it => it.ap).map(it => ({ rec: rec?.attr === it.attr, html: this.fcWayRow(it, key, rec?.attr === it.attr, { badge: false }) }));
+    const rows = [...pauses, ...own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }))];
     const rest = more ? { rec: false, html: `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:tools"></ha-icon></span><span class="fctxt"><strong>${this.t("fixOpenActions")}</strong><small>${this.t("fixMoreActionsHint")}</small></span><button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("actOpen")}</button></div>` } : null;
     return { rows, rest, own };
   }
@@ -277,15 +279,15 @@ class FixMixin {
       // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
       const roundLink = f.topic === "unneeded" && sorted0(shown).some(w => ["disable_automation", "delete_automation"].includes(w.way)) && sorted0(shown).some(w => w.way === "cleanup_round");
       const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
-      const group = object ? this.fixObjectRows(object, key, null) : null;
+      const group = object ? this.fixObjectRows(object, key, null) : null, items0 = object ? this.fixItems(object, key).items : [];
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
-      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later"].includes(rec?.act) ? rec.act : "fix";
+      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later", "limit"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
-      const whyOk = asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id);
-      const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) : false);
+      const whyOk = asked !== "limit" && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
+      const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
-      const objectRec = twin || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
+      const objectRec = twin || (rec?.way === "pause" ? items0.find(it => it.ap) : null) || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
       const objectRows = object ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
       const entries = [...objectRows.rows];
       for (const w of ways) {
@@ -293,6 +295,8 @@ class FixMixin {
         const way = { ...w, recommended: pick(w) && !twin };
         entries.push({ rec: way.recommended, html: this.fixNewTab(this.fcMarkOff(this.fixWayCard(way, f, true), FC_PLAN_WAYS.includes(w.way)), w, f) });
       }
+      // A sensor that reports rarely on purpose: a longer limit, the same tile as in the cleanup.
+      if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
@@ -419,7 +423,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-work-off]").forEach(el => el.onclick = () => this.fixWork(false));
-    root.querySelectorAll("[data-ha-path],[data-fix-replace],[data-fix-id-replace],[data-fix-remove],[data-fix-remove-all],[data-fix-catch],[data-fix-object],[data-fix-round],[data-fix-look],[data-fix-check],[data-fc-plan]").forEach(el => { if (this.view === "fix") el.addEventListener("click", () => this.fixWork(true)); });
+    root.querySelectorAll("[data-ha-path],[data-fix-replace],[data-fix-id-replace],[data-fix-remove],[data-fix-remove-all],[data-fix-catch],[data-fix-object],[data-fix-round],[data-fix-look],[data-fix-check],[data-fc-plan],[data-ap-send]").forEach(el => { if (this.view === "fix") el.addEventListener("click", () => this.fixWork(true)); });
     root.querySelectorAll("[data-fix-look]").forEach(el => el.onclick = () => this.startFixWatch());
     root.querySelectorAll("[data-fix-check]").forEach(el => el.onclick = () => { this.fixCheckedFrom = this.data?.meta?.scanned_at || ""; this.load(true); });
   }

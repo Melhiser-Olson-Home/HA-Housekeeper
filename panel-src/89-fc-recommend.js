@@ -241,7 +241,7 @@ class FcRecommendMixin {
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
       this.toast(this.t("fcStaleDone"));
-      this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
+      if (this.view !== "fix") this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
       this.render();
     }
   }
