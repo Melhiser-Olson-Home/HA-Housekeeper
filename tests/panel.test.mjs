@@ -10153,3 +10153,17 @@ test("the page Fix recommends what the cleanup recommends, says why, and looks a
   html = el.fixDecide(g);
   assert.ok(html.includes("data-fix-self-done") && html.includes("Check") && html.includes("Opens Home Assistant in a new tab"), "a broken reference offers the look again and says that it opens a tab");
 });
+
+test("the page Fix keeps one description on a button, puts its lines in every kind of row, and keeps the look-again row beside a failed load", () => {
+  const { el } = panel("en");
+  assert.equal((el.fixRow("mdi:x", "Hint", '<button type="button" class="btn" aria-describedby="own">Go</button>', false).match(/aria-describedby/g) || []).length, 1, "a button that has its own description keeps it");
+  assert.equal((el.fixRow("mdi:x", "Hint", '<button type="button" class="btn">Go</button>', false).match(/aria-describedby/g) || []).length, 1, "else the sentence describes it");
+  assert.ok(/id="(fxh\d+)"[\s\S]*aria-describedby="\1"/.test(el.fixRow("mdi:x", "Hint", '<button type="button" class="btn">Go</button>', false)));
+  assert.ok(el.fixLine('<div><span class="fctxt"><strong>T</strong><small>S</small></span></div>', "fixwhy", "Why: a").includes("</small><span class=\"fixwhy\">Why: a</span></span>"), "a row with a title and a small text takes the line under it");
+  assert.ok(el.fixWhy(el.fixRow("mdi:x", "Hint", "<button>Go</button>", true), "because").includes('<span class="fixwhy">Why: because</span>'));
+  const g = { key: "g", rule_id: "automation.missing_entity", object_id: "a1", topic: "broken_references", ignored: false };
+  el.data = { ...DATA, findings: [g], objects: [], causes: [] };
+  el.fixKey = "g"; el.fixWays = []; el.fixWaysFailed = true; el.findObject = () => null;
+  const html = el.fixDecide(g);
+  assert.ok(html.includes("data-fix-ways-retry") && html.includes("data-fix-self-done"), "the retry shows, and the look again stays beside it");
+});

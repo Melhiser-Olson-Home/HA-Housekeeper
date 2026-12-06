@@ -22506,22 +22506,30 @@ class FixMixin {
   // One way as a row of the list: icon, the sentence that says what it does (with the badge when it is the recommended one), the button.
   fixRow(icon, hint, button, recommended, badge = recommended) {
     const id = `fxh${(this._fxh = (this._fxh || 0) + 1)}`; // the button is described by its sentence, for a screen reader
-    return `<div class="fcway"><span class="fcii fcii-${recommended ? "blue" : "mute"}"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="fctxt"><span class="fcwayhint" id="${id}">${badge ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : ""}${this.esc(hint)}</span></span>${button.replace("<button ", `<button aria-describedby="${id}" `)}</div>`;
+    return `<div class="fcway"><span class="fcii fcii-${recommended ? "blue" : "mute"}"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="fctxt"><span class="fcwayhint" id="${id}">${badge ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : ""}${this.esc(hint)}</span></span>${button.includes("aria-describedby") ? button : button.replace("<button ", `<button aria-describedby="${id}" `)}</div>`;
   }
 
   // The reason of the recommendation, as one line under the sentence of the way; a row without a sentence stays as it is.
-  fixWhy(html, text) { return text ? html.replace("</span></span>", `</span><span class="fixwhy">${this.esc(this.t("fixWhy", { text }))}</span></span>`) : html; }
+  fixWhy(html, text) { return text ? this.fixLine(html, "fixwhy", this.t("fixWhy", { text })) : html; }
+
+  // One line under the sentence of a row: the row of a way with a button ends its sentence with two spans, the row of a title with a small text with a small one.
+  fixLine(html, cls, text) {
+    const span = html.indexOf("</span></span>"), small = html.indexOf("</small></span>");
+    if (small >= 0 && (span < 0 || small < span)) return `${html.slice(0, small)}</small><span class="${cls}">${this.esc(text)}</span></span>${html.slice(small + 15)}`;
+    return span < 0 ? html : `${html.slice(0, span)}</span><span class="${cls}">${this.esc(text)}</span></span>${html.slice(span + 14)}`;
+  }
 
   // A way that opens Home Assistant says so under its sentence, as in the cleanup.
   fixNewTab(html, w, f) {
     if (!["open_editor", "open_integration", "reauth", "start_app"].includes(w.way)) return html;
-    return this.fcAddLine(html, "fcleaves", w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint");
+    return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
   // The plans of the object itself (disable, remove, replace the twin) as rows, each with its preview here, and one row to the rest of the object's actions.
-  fixObjectRows(object, key, rec) {
-    const items = this.fixItems(object, key).items, own = items.filter(it => it.plan);
-    const more = items.length > own.length || !items.length;
+  // ``wayOff``: the finding has the way "disable the automation" itself, so the row of the object for the same plan is left out (it would stand there twice).
+  fixObjectRows(object, key, rec, wayOff = false) {
+    const items = this.fixItems(object, key).items, own = items.filter(it => it.plan && !(wayOff && it.plan.kind === "disable_entity"));
+    const more = items.length > items.filter(it => it.plan).length || !items.length;
     const rows = own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }));
     const rest = more ? { rec: false, html: `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:tools"></ha-icon></span><span class="fctxt"><strong>${this.t("fixOpenActions")}</strong><small>${this.t("fixMoreActionsHint")}</small></span><button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("actOpen")}</button></div>` } : null;
     return { rows, rest, own };
@@ -22533,7 +22541,7 @@ class FixMixin {
     const shown = ways && this.fixAll ? ways.filter(w => ["replace_target", "remove_reference"].includes(w.way)) : ways;
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
     const sorted0 = ws => [...ws].sort((a, b) => Number(b.recommended) - Number(a.recommended));
-    let list, recLine = "";
+    let list, recLine = "", recheck = "";
     if (shown === null) list = `<p class="factnote">${this.t("loading")}</p>`;
     else {
       // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
@@ -22541,12 +22549,14 @@ class FixMixin {
       const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
       const group = object ? this.fixObjectRows(object, key, null) : null;
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
-      const rec = object ? this.fcRecCard(f, key) : null, asked = rec && (rec.act === "editor" || OUTAGE_RULES.includes(f.rule_id)) ? rec.act : "fix";
+      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later"].includes(rec?.act) ? rec.act : "fix";
+      // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
+      const whyOk = asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id);
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
-      const twin = group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
+      const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
       const objectRec = twin || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
-      const objectRows = object ? this.fixObjectRows(object, key, objectRec) : { rows: [], rest: null };
+      const objectRows = object ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
       const entries = [...objectRows.rows];
       for (const w of ways) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
@@ -22557,15 +22567,16 @@ class FixMixin {
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
       const lead = entries.find(e => e.rec);
-      if (lead) lead.html = this.fixWhy(lead.html, rec?.body);
+      if (lead) lead.html = this.fixWhy(lead.html, whyOk ? rec?.body : "");
       else if (rec?.body && asked !== "fix") recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
-      // After a reference was repaired by hand, Housekeeper looks again.
-      if (!this.fixAll && f.topic === "broken_references") entries.push({ rec: false, html: this.fixRow("mdi:check", this.t("fcRecheckAsk"), `<button type="button" class="btn" data-fix-self-done>${this.t("fcRecheckBtn")}</button>`, false) });
+      // After a reference was repaired by hand, Housekeeper looks again: its own row below the list, which stays whatever the list does.
+      if (!this.fixAll && f.topic === "broken_references") recheck = `<div class="fixlist">${this.fixRow("mdi:check", this.t("fcRecheckAsk"), `<button type="button" class="btn" data-fix-self-done>${this.t("fcRecheckBtn")}</button>`, false)}</div>`;
       if (!entries.length) list = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
       else {
         // Up to six ways stay in view; the folding starts with seven.
         list = entries.length < FIX_FOLD_FROM ? `<div class="fixlist">${entries.map(e => e.html).join("")}</div>` : `<div class="fixlist">${entries[0].html}</div><details class="fixmore"><summary>${this.t("fixOtherWays", { n: entries.length - 1 })}</summary><div class="fixlist">${entries.slice(1).map(e => e.html).join("")}</div></details>`;
       }
+      list += recheck;
       if (roundLink && !this.fixAll) list += `<p class="fixroundlink">${this.t("fixRoundMore")} <button type="button" class="link" data-fix-round>${this.t("fixRoundLink")}</button></p>`;
     }
     // Why Housekeeper leaves a call of a dashboard to the person.
@@ -25879,9 +25890,9 @@ class FcQueueMixin {
     // The sentence of an answer (and its "recommended" mark) describes its button: a screen reader hears what the click does.
     let described = 0;
     const describe = html => {
-      if (!html.includes('<span class="fctxt">') || !html.includes('<button type="button"')) return html;
+      if (!html.includes('<span class="fctxt">') || !/<button\b/.test(html)) return html;
       const id = `fcdesc${++described}`, ids = html.includes('<em class="fctag">') ? `${id}tag ${id}` : id;
-      return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button type="button"[^>]*/, m => `${m} aria-describedby="${ids}"`);
+      return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button\b[^>]*/, m => `${m.replace(/ aria-describedby="[^"]*"/, "")} aria-describedby="${ids}"`);
     };
     const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
     const place = e => { if (!placed && e.id === (ruleOpen ? "unknown" : chosen)) { placed = true; return e.tiled ? e.html : describe(e.html) + form; } return describe(e.html); };

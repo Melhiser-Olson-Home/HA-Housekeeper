@@ -235,9 +235,9 @@ class FcQueueMixin {
     // The sentence of an answer (and its "recommended" mark) describes its button: a screen reader hears what the click does.
     let described = 0;
     const describe = html => {
-      if (!html.includes('<span class="fctxt">') || !html.includes('<button type="button"')) return html;
+      if (!html.includes('<span class="fctxt">') || !/<button\b/.test(html)) return html;
       const id = `fcdesc${++described}`, ids = html.includes('<em class="fctag">') ? `${id}tag ${id}` : id;
-      return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button type="button"[^>]*/, m => `${m} aria-describedby="${ids}"`);
+      return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button\b[^>]*/, m => `${m.replace(/ aria-describedby="[^"]*"/, "")} aria-describedby="${ids}"`);
     };
     const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
     const place = e => { if (!placed && e.id === (ruleOpen ? "unknown" : chosen)) { placed = true; return e.tiled ? e.html : describe(e.html) + form; } return describe(e.html); };
