@@ -192,7 +192,7 @@ class FcQueueMixin {
       this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
       row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
       outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
-      row("ignore", opt("ignore"), t("decideKind_ignore"), "mdi:flag-outline", many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
+      row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
     ].filter(Boolean);
     const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.

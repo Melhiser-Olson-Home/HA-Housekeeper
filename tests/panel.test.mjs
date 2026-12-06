@@ -8197,7 +8197,7 @@ test("an action has one name wherever it stands: menus, rows and buttons say the
     ["actReload", "fixWay_reload"],
     ["actReplaceThis", "actReplaceTwin", "actReplaceMany", "fixWay_replace_entity"],
     ["fcNoteTitle", "actMark", "markSet", "fcTake", "fixWay_mark"], ["excCreate", "actRule"], ["actExchange", "fixWay_exchange"],
-    ["fixWay_object_actions", "fixOpenActions"],
+    ["fixWay_object_actions", "fixOpenActions"], ["fcKeep", "decideKind_keep"],
   ];
   for (const lang of ["de", "en"]) {
     const { el } = panel(lang);
@@ -8211,6 +8211,40 @@ test("an action has one icon: the fix page takes it from the same list as the me
     assert.ok(src.includes(`${way}: ACTION_LOOK.${id}.icon`), way);
   }
   assert.ok(!src.includes('exit("ignore", "mdi:flag-outline")'), "the false-alarm icon is the one of the status form");
+});
+
+test("an action has one name in every language, too", () => {
+  const dir = new URL("../custom_components/ha_housekeeper/frontend/i18n/", import.meta.url);
+  const groups = [["fcNoteTitle", "actMark", "markSet", "fcTake", "fixWay_mark"], ["fcKeep", "decideKind_keep"], ["actReload", "fixWay_reload"], ["actExchange", "fixWay_exchange"], ["actDisableAuto", "fixWay_disable_automation"]];
+  for (const file of fs.readdirSync(dir).filter(n => n.endsWith(".json"))) {
+    const d = JSON.parse(fs.readFileSync(new URL(file, dir), "utf8"));
+    for (const keys of groups) {
+      const have = keys.filter(k => d[k] !== undefined);
+      assert.ok(have.length >= 2 && new Set(have.map(k => d[k])).size === 1, `${file}: ${keys.join(", ")}`);
+    }
+    assert.ok(d.fcRecTake.startsWith(d.fcNoteTitle), `${file}: the recommendation names the note as it is called`);
+  }
+});
+
+test("the page Fix recommends what the cleanup recommends for a rule, a long silence and the auto-pause, and shows nothing of the single object for several", async () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({ ways: [{ way: "mark", kind: "panel", recommended: true, enabled: true }] }) };
+  el.render = () => {};
+  const unk = { key: "k1", rule_id: "entity.state_unknown", object_id: "sensor.a", classification: "unknown", topic: "down", impact: "low", ignored: false, value_at_times: true, evidence: [], first_detected_at: new Date(Date.now() - 5 * 864e5).toISOString() };
+  const stale = { key: "k2", rule_id: "entity.stale", object_id: "sensor.b", topic: "stale", impact: "low", ignored: false, evidence: [{ idle_hours: 2000, limit_hours: 24 }] };
+  const down = { key: "k3", rule_id: "config_entry.not_loaded", object_id: "e1", classification: "unavailable", topic: "down", impact: "medium", ignored: false, evidence: [{ kind: "setup_in_progress" }], first_detected_at: new Date(Date.now() - 47 * 3600000).toISOString() };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d" }, { object_type: "entity", object_id: "sensor.b", name: "B" }, { object_type: "config_entry", object_id: "e1", name: "L" }], causes: [], findings: [unk, stale, down] };
+  el.autoPause = { pausable: [{ entry_id: "e1" }], paused: [] };
+  el.excTargetOf = () => ({});
+  el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
+  const seg = (html, attr) => html.split('<div class="fcway">').find(x => x.includes(attr)) || "";
+  assert.ok(seg(el.fixDecide(unk), "data-exc-unknown").includes("pill ok"), "the rule for unknown is the recommended row");
+  el.openFix("k2"); await new Promise(r => setTimeout(r, 0));
+  assert.ok(!/btn primary"[^>]*data-watch-mark/.test(el.fixDecide(stale)), "a long silence is looked at, not noted");
+  el.openFix("k3"); await new Promise(r => setTimeout(r, 0));
+  assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("pill ok"), "the recommended pause has its label");
+  el.data.meta = { ...(el.data.meta || {}), protection: "read_only" };
+  assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("disabled"), "no pause in the mode that changes nothing");
 });
 
 test("a row of the cleanup card with nothing to say is not shown, the recommendation always is", () => {

@@ -261,7 +261,7 @@ class FixMixin {
     const items = this.fixItems(object, key).items, own = items.filter(it => it.plan && !(wayOff && it.plan.kind === "disable_entity"));
     const more = items.length > items.filter(it => it.plan || it.ap).length || !items.length;
     // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
-    const pauses = items.filter(it => it.ap).map(it => ({ rec: rec?.attr === it.attr, html: this.fcWayRow(it, key, rec?.attr === it.attr, { badge: false }) }));
+    const pauses = items.filter(it => it.ap).map(it => ({ rec: rec?.attr === it.attr, html: this.fcWayRow(it, key, rec?.attr === it.attr, { gate: true }) }));
     const rows = [...pauses, ...own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }))];
     const rest = more ? { rec: false, html: `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:tools"></ha-icon></span><span class="fctxt"><strong>${this.t("fixOpenActions")}</strong><small>${this.t("fixMoreActionsHint")}</small></span><button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("actOpen")}</button></div>` } : null;
     return { rows, rest, own };
@@ -279,16 +279,16 @@ class FixMixin {
       // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
       const roundLink = f.topic === "unneeded" && sorted0(shown).some(w => ["disable_automation", "delete_automation"].includes(w.way)) && sorted0(shown).some(w => w.way === "cleanup_round");
       const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
-      const group = object ? this.fixObjectRows(object, key, null) : null, items0 = object ? this.fixItems(object, key).items : [];
+      const group = object && !this.fixAll ? this.fixObjectRows(object, key, null) : null, items0 = object ? this.fixItems(object, key).items : [];
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
-      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later", "limit", "check"].includes(rec?.act) ? rec.act : "fix";
+      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
       const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
       const objectRec = twin || (rec?.way === "pause" ? items0.find(it => it.ap) : null) || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
-      const objectRows = object ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
+      const objectRows = object && !this.fixAll ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
       const entries = [...objectRows.rows];
       // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same tile as in the cleanup holds the questions, the page of the integration and the look afterwards.
       const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && OUTAGE_RULES.includes(f.rule_id) && (!fixable || this.fcEntityOutage(f, key)));
@@ -300,7 +300,9 @@ class FixMixin {
       }
       // A sensor that reports rarely on purpose: a longer limit, the same tile as in the cleanup.
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
-      if (lookTile) entries.push({ rec: asked === "check", html: this.fcCheckTile(f, shown, object, asked === "check" ? rec : null) });
+      if (lookTile) entries.push({ rec: asked === "check", html: asked === "check" ? this.fcCheckTile(f, shown, object, rec).replace("<details ", "<details open ") : this.fcCheckTile(f, shown, object) });
+      // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
+      if (f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" data-exc-unknown="${this.esc(f.key)}">${this.t("excUnknownFor")}</button>`, asked === "unknown") });
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
@@ -341,7 +343,7 @@ class FixMixin {
     const rows = below.map(x => `<label class="row"><input type="checkbox" data-fix-pick="${this.esc(x.key)}" ${this.findSel.has(x.key) ? "checked" : ""}><span class="row-text"><strong ${this.objLinkAttrs(this.objLinkKey("", this.findingKey(x)))}>${this.esc(this.findObject(this.findingKey(x))?.name || x.object_id)}</strong><small>${this.esc(this.findingTitle(x))}</small></span></label>`).join("");
     const picked = below.filter(x => this.findSel.has(x.key)).length, off = picked ? "" : "disabled";
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("fixCollectTitle")}</h2><p>${picked ? this.t("fixPickCount", { picked, total: below.length }) : this.t("fixPickNone")}</p></div></div>${rows}
-      <div class="fixpickbar"><button type="button" class="btn quiet" data-fix-pick-all="${this.esc(JSON.stringify(below.map(x => x.key)))}">${this.t("fixPickAll")}</button><span class="fixpickact"><button type="button" class="btn" data-fsel-state="status" ${off}>${this.t("actDecide")}</button><button type="button" class="btn" data-fsel-state="mark" ${off}>${this.t("markSet")}</button></span></div>${this.bulkForm()}</section>`;
+      <div class="fixpickbar"><button type="button" class="btn quiet" data-fix-pick-all="${this.esc(JSON.stringify(below.map(x => x.key)))}">${this.t("fixPickAll")}</button><span class="fixpickact"><button type="button" class="btn" data-fsel-state="status" ${off}>${this.t("actDecide")}</button>${below.some(x => MARK_TYPES.includes(this.findObject(this.findingKey(x))?.object_type)) ? `<button type="button" class="btn" data-fsel-state="mark" ${off}>${this.t("markSet")}</button>` : ""}</span></div>${this.bulkForm()}</section>`;
   }
 
   // Step 4: a quick look at the object for 15 minutes, then the next regular scan decides; a whole new scan is the second button.
@@ -434,7 +436,7 @@ class FixMixin {
 }
 Object.assign(TEXT.de, {
   fixRefactorOnAsk: "Der Umbau von Automationen ist noch experimentell. Er ändert nur auf einen bestätigten Plan hin und lässt sich rückgängig machen, gilt aber für alle Automationen. Einschalten?", fixRefactorOnYes: "Einschalten",
-  fixNext: "Weiter", fixStepOf: "Schritt {n} von 3", fixMoreActionsHint: "Weitere Aktionen dieses Objekts, etwa austauschen oder Werte reparieren.", fixOtherWays: "Andere Wege ({n})", fixSelfDone: "Selbst erledigt: nachprüfen", fixRunNone: "Hier läuft noch nichts. Wähle bei „Entscheiden“ einen Weg: was Housekeeper selbst ausführen kann, zeigt sich zuerst als Vorschau, und erst dein Klick ändert etwas.", fixPickCount: "{picked} von {total} gewählt, dann ein Weg für alle.", fixPickNone: "Wähle mindestens eine Stelle, dann ein Weg für alle.",
+  fixNext: "Weiter", fixStepOf: "Schritt {n} von 3", fixMoreActionsHint: "Weitere Aktionen dieses Objekts, etwa austauschen oder Werte reparieren.", fixOtherWays: "Andere Wege ({n})", fixSelfDone: "Selbst erledigt: nachprüfen", fixRunNone: "Hier läuft noch nichts. Wähle bei „Was soll passieren?“ einen Weg: was Housekeeper selbst ausführen kann, zeigt sich zuerst als Vorschau, und erst dein Klick ändert etwas.", fixPickCount: "{picked} von {total} gewählt, dann ein Weg für alle.", fixPickNone: "Wähle mindestens eine Stelle, dann ein Weg für alle.",
   fixAllOpen: "Alle {n} beheben", fixAllPlaces: "{n} Stellen verweisen darauf", fixAllKind_automation: "{n} Automationen", fixAllKind_automation1: "1 Automation", fixAllKind_script: "{n} Skripte", fixAllKind_script1: "1 Skript", fixAllKind_dashboard: "{n} Dashboard-Stellen", fixAllKind_dashboard1: "1 Dashboard-Stelle", fixAllPlaces1: "1 Stelle verweist darauf", fixRemoveAll1: "Aus 1 Automation entfernen", fixRemoveAll: "Aus {n} Automationen entfernen",
   fix: "Beheben", fixTitle: "Beheben", fixSubtitle: "Verstehen und entscheiden, ausführen, nachprüfen.", fixBack: "Zurück", fixRowOpen: "Beheben", fixRowSub: "Zeigt die Wege, die zu diesem Befund passen", fixRowSubDelete: "Zeigt die Wege, z. B. Deaktivieren oder Löschen (erst Vorschau)",
   fixStepUnderstand: "Verstehen und entscheiden", fixStepDecide: "Was soll passieren?", fixStepRun: "Ausführen", fixStepCheck: "Nachprüfen",
@@ -465,7 +467,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fixRefactorOnAsk: "Rebuilding automations is still experimental. It changes something only after a confirmed plan and can be undone, but it applies to all automations. Switch it on?", fixRefactorOnYes: "Switch on",
-  fixNext: "Next", fixStepOf: "Step {n} of 3", fixMoreActionsHint: "More actions of this object, such as exchanging it or repairing values.", fixOtherWays: "Other ways ({n})", fixSelfDone: "Did it myself: check", fixRunNone: "Nothing runs here yet. Choose a way under “Decide”: what Housekeeper can run itself shows as a preview first, and only your click changes anything.", fixPickCount: "{picked} of {total} chosen, then one way for all.", fixPickNone: "Choose at least one place, then one way for all.",
+  fixNext: "Next", fixStepOf: "Step {n} of 3", fixMoreActionsHint: "More actions of this object, such as exchanging it or repairing values.", fixOtherWays: "Other ways ({n})", fixSelfDone: "Did it myself: check", fixRunNone: "Nothing runs here yet. Choose a way under “What should happen?”: what Housekeeper can run itself shows as a preview first, and only your click changes anything.", fixPickCount: "{picked} of {total} chosen, then one way for all.", fixPickNone: "Choose at least one place, then one way for all.",
   fixAllOpen: "Fix all {n}", fixAllPlaces: "{n} places refer to it", fixAllKind_automation: "{n} automations", fixAllKind_automation1: "1 automation", fixAllKind_script: "{n} scripts", fixAllKind_script1: "1 script", fixAllKind_dashboard: "{n} dashboard places", fixAllKind_dashboard1: "1 dashboard place", fixAllPlaces1: "1 place refers to it", fixRemoveAll1: "Remove from 1 automation", fixRemoveAll: "Remove from {n} automations",
   fix: "Fix", fixTitle: "Fix", fixSubtitle: "Understand and decide, carry out, check.", fixBack: "Back", fixRowOpen: "Fix", fixRowSub: "Shows the ways that fit this finding", fixRowSubDelete: "Shows the ways, e.g. disable or delete (preview first)",
   fixStepUnderstand: "Understand and decide", fixStepDecide: "What should happen?", fixStepRun: "Carry out", fixStepCheck: "Check",
