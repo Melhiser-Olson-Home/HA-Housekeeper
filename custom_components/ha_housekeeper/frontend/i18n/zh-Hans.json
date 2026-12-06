@@ -7197,5 +7197,6 @@
 "fcRecheckAgain": "再次检查",
 "fcRecheckDone": "完成：新扫描中该发现项已消失。",
 "fcRecFixDead": "它依赖已停机的实体，因此什么也不做。",
-"fcRecFixLoneFile": "该调用是它唯一的动作，但它不在 Housekeeper 可以删除的 automations.yaml 文件中。请在编辑器中修改它。"
+"fcRecFixLoneFile": "该调用是它唯一的动作，但它不在 Housekeeper 可以删除的 automations.yaml 文件中。请在编辑器中修改它。",
+"fcLogFixed": "已自行处理"
 }

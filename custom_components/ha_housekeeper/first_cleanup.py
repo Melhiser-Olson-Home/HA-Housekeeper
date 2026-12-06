@@ -30,7 +30,17 @@ BULK_LIMIT: Final = 1000  # findings put off in one step
 # something else (1, 2, 3, 5) are open again.
 CUT: Final = "urgency"
 RECUT_STAGES: Final = (1, 2, 3, 5)
-LOG_ACTIONS: Final = ("keep", "later", "hidden", "skip", "mark", "nothanks", "later_all", "pick")
+LOG_ACTIONS: Final = (
+    "keep",
+    "later",
+    "hidden",
+    "skip",
+    "mark",
+    "nothanks",
+    "later_all",
+    "pick",
+    "fixed",
+)
 LOG_LIMIT: Final = 300  # entries of the history kept
 LOG_KEYS_LIMIT: Final = (
     5000  # keys the entries of the history name in all; the oldest entries go first

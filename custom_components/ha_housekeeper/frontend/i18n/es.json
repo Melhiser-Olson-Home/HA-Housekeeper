@@ -7200,5 +7200,6 @@
 "fcRecheckAgain": "Comprobar de nuevo",
 "fcRecheckDone": "Hecho: el análisis ya no encuentra este hallazgo.",
 "fcRecFixDead": "Depende de entidades caídas y por eso no hace nada.",
-"fcRecFixLoneFile": "La llamada es su única acción, pero no está en el archivo automations.yaml, del que Housekeeper puede eliminar. Ajústala en el editor."
+"fcRecFixLoneFile": "La llamada es su única acción, pero no está en el archivo automations.yaml, del que Housekeeper puede eliminar. Ajústala en el editor.",
+"fcLogFixed": "Hecho por ti"
 }

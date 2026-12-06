@@ -103,9 +103,11 @@ async def test_the_history_of_the_tour_is_kept_for_the_house_and_cleared_with_it
     store.log_add(keep)
     store.log_add({"id": "bad", "stage": 9, "action": "keep"})
     store.log_add({"id": "s1", "stage": 3, "action": "skip", "key": "k3"})
-    assert [e["id"] for e in store.state()["log"]] == ["a1", "s1"], (
-        "a repeat and an unknown shape are dropped"
+    store.log_add({"id": "f1", "stage": 3, "action": "fixed", "key": "k4", "n": 1})
+    assert [e["id"] for e in store.state()["log"]] == ["a1", "s1", "f1"], (
+        "a repeat and an unknown shape are dropped; what the person did themselves is kept"
     )
+    store.log_remove("f1")
     store.log_unskip(3)
     assert [e["id"] for e in store.state()["log"]] == ["a1"], "the skips of a stage leave"
     other = FirstCleanupStore(hass)

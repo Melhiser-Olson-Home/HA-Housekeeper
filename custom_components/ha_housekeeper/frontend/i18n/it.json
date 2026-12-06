@@ -7200,5 +7200,6 @@
 "fcRecheckAgain": "Verifica di nuovo",
 "fcRecheckDone": "Fatto: la scansione non trova più questo rilevamento.",
 "fcRecFixDead": "Dipende da entità non funzionanti e quindi non fa nulla.",
-"fcRecFixLoneFile": "La chiamata è la sua unica azione, ma non si trova nel file automations.yaml, da cui Housekeeper può eliminare. Modificala nell’editor."
+"fcRecFixLoneFile": "La chiamata è la sua unica azione, ma non si trova nel file automations.yaml, da cui Housekeeper può eliminare. Modificala nell’editor.",
+"fcLogFixed": "Fatto da te"
 }
