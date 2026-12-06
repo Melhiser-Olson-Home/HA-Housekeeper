@@ -121,7 +121,7 @@ Eine nicht verfügbare Entität, ein Gerät, eine Integration oder eine App wird
 
 | Dauer | Stufe |
 | --- | --- |
-| ab 15 Minuten | Info (zählt nicht ab, damit ein Neustart keine Delle hinterlässt) |
+| ab 15 Minuten | beobachtet (zählt nur mit 0,5 je Objekt ab) |
 | ab 1 Stunde | niedrig |
 | ab 24 Stunden | mittel |
 | ab 7 Tagen, oder wenn Automationen betroffen sind | hoch |

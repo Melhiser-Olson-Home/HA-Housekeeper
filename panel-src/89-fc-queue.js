@@ -185,7 +185,7 @@ class FcQueueMixin {
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
     const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
-    const stale = f.rule_id === "entity.stale" && obj ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null) } : null;
+    const stale = f.rule_id === "entity.stale" && obj && !many && (f.evidence?.[0]?.idle_hours || 0) < 8760 ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null) } : null;
     const status = [
       stale,
       f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,

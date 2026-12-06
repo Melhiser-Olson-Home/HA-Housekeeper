@@ -192,6 +192,11 @@ class ListsMixin {
     return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-lf-set="${id}||">${this.t("filterResetAll")}</button></div>`;
   }
 
+  // After a value was taken off in the note its chip is gone: the focus goes to the button of the filters.
+  focusFilterButton(id) {
+    this.shadowRoot?.querySelector(`[data-col-open="${id}:filter"]`)?.focus({ preventScroll: true });
+  }
+
   // After a tile set a filter: bring the list below into view when it is off screen (it never moves a list that already shows).
   // `top` brings the whole list to the top of the view, for a button that asks to see it (not only its head at the edge).
   showList(top = false) {
@@ -200,10 +205,14 @@ class ListsMixin {
 
   listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {}, hits = null }) {
     const st = this.lv[id];
+    let pruned = false;
     for (const f of filters) { // a kept value this list no longer offers
       const kept = this.lfList(st.f[f.name]).filter(x => f.options.some(([v]) => v === x));
+      if (kept.length < this.lfList(st.f[f.name]).length) pruned = true;
       if (!kept.length) delete st.f[f.name]; else if (Array.isArray(st.f[f.name]) || kept.length !== 1 || kept[0] !== st.f[f.name]) st.f[f.name] = f.multi ? kept : kept[0];
     }
+    // The rows were filtered before the value went: show them once more with the filter as it is now.
+    if (pruned) this.scheduleRender();
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
     const selectsOf = (inMenu = false) => filters.map(f => (inMenu ? (html => `<label class="filterfield${st.f[f.name] ? " on" : ""}">${f.label ? `<span>${this.t(f.label)}</span>` : ""}${html}</label>`) : (html => html))(`<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`)).join("");
     // Three fields or more go behind one button that counts the filters that are on, and the notes below say which.
@@ -222,7 +231,7 @@ class ListsMixin {
   // The pop-up of the filters: one group of chips for each filter, the chosen ones marked; a long group shows its first values and the chosen ones.
   filterChips(id, filters, st, active, hits) {
     const t = k => this.t(k), SHOWN = 12;
-    const groups = filters.map(f => {
+    const groups = filters.filter(f => f.options.length).map(f => {
       const gkey = `${id}|${f.name}`, chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(gkey);
       const find = (this.lfFind?.[gkey] || "").trim().toLowerCase(), searchable = f.options.length > SHOWN;
       // A search shows every value that matches (and the chosen ones); else the first values, or all after "more".

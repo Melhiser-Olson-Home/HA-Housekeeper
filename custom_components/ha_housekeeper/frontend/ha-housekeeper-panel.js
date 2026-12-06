@@ -2206,6 +2206,11 @@ class ListsMixin {
     return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-lf-set="${id}||">${this.t("filterResetAll")}</button></div>`;
   }
 
+  // After a value was taken off in the note its chip is gone: the focus goes to the button of the filters.
+  focusFilterButton(id) {
+    this.shadowRoot?.querySelector(`[data-col-open="${id}:filter"]`)?.focus({ preventScroll: true });
+  }
+
   // After a tile set a filter: bring the list below into view when it is off screen (it never moves a list that already shows).
   // `top` brings the whole list to the top of the view, for a button that asks to see it (not only its head at the edge).
   showList(top = false) {
@@ -2214,10 +2219,14 @@ class ListsMixin {
 
   listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {}, hits = null }) {
     const st = this.lv[id];
+    let pruned = false;
     for (const f of filters) { // a kept value this list no longer offers
       const kept = this.lfList(st.f[f.name]).filter(x => f.options.some(([v]) => v === x));
+      if (kept.length < this.lfList(st.f[f.name]).length) pruned = true;
       if (!kept.length) delete st.f[f.name]; else if (Array.isArray(st.f[f.name]) || kept.length !== 1 || kept[0] !== st.f[f.name]) st.f[f.name] = f.multi ? kept : kept[0];
     }
+    // The rows were filtered before the value went: show them once more with the filter as it is now.
+    if (pruned) this.scheduleRender();
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
     const selectsOf = (inMenu = false) => filters.map(f => (inMenu ? (html => `<label class="filterfield${st.f[f.name] ? " on" : ""}">${f.label ? `<span>${this.t(f.label)}</span>` : ""}${html}</label>`) : (html => html))(`<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`)).join("");
     // Three fields or more go behind one button that counts the filters that are on, and the notes below say which.
@@ -2236,7 +2245,7 @@ class ListsMixin {
   // The pop-up of the filters: one group of chips for each filter, the chosen ones marked; a long group shows its first values and the chosen ones.
   filterChips(id, filters, st, active, hits) {
     const t = k => this.t(k), SHOWN = 12;
-    const groups = filters.map(f => {
+    const groups = filters.filter(f => f.options.length).map(f => {
       const gkey = `${id}|${f.name}`, chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(gkey);
       const find = (this.lfFind?.[gkey] || "").trim().toLowerCase(), searchable = f.options.length > SHOWN;
       // A search shows every value that matches (and the chosen ones); else the first values, or all after "more".
@@ -5756,9 +5765,9 @@ class CleanupMixin {
         { key: "total", label: "journalColActions", dir: "desc", get: p => p.summary?.total ?? 0 },
       ],
       filters: [
-        { name: "status", all: this.t("journalAllStatus"), multi: true, options: statuses.map(x => [x, this.t(`plan_status_${x}`)]) },
-        ...(follows.length ? [{ name: "follow", all: this.t("journalAllFollow"), multi: true, options: follows.map(x => [x, this.t(`fu_${x}`)]) }] : []),
-        ...(plans.some(p => p.via === "mcp") ? [{ name: "origin", all: this.t("journalAllOrigin"), multi: true, options: [["ai_open", this.t("journalOriginAiOpen")], ["ai", this.t("journalOriginAi")], ["panel", this.t("journalOriginPanel")]] }] : []),
+        { name: "status", label: "sortStatus", all: this.t("journalAllStatus"), multi: true, options: statuses.map(x => [x, this.t(`plan_status_${x}`)]) },
+        ...(follows.length ? [{ name: "follow", label: "journalColFollow", all: this.t("journalAllFollow"), multi: true, options: follows.map(x => [x, this.t(`fu_${x}`)]) }] : []),
+        ...(plans.some(p => p.via === "mcp") ? [{ name: "origin", label: "sortKind", all: this.t("journalAllOrigin"), multi: true, options: [["ai_open", this.t("journalOriginAiOpen")], ["ai", this.t("journalOriginAi")], ["panel", this.t("journalOriginPanel")]] }] : []),
       ],
       filterFns: { status: (p, v) => statusOf(p) === v, follow: (p, v) => fuState(p) === v, origin: (p, v) => (v === "panel" ? p.via !== "mcp" : v === "ai" ? p.via === "mcp" : this.aiProposal(p)) },
       text: p => `${this.formatDate(p.created_at)} ${this.t(`plan_status_${statusOf(p)}`)}`, tie: p => p.created_at,
@@ -6057,10 +6066,10 @@ class InventoryMixin {
     ];
     if (!sorts.some(x => x.key === st.sort)) st.sort = "name";
     const filters = [
-      { name: "type", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
-      { name: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
-      ...(labels.length ? [{ name: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
-      ...(integ ? [{ name: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
+      { name: "type", label: "sortType", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
+      { name: "status", label: "sortStatus", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
+      ...(labels.length ? [{ name: "label", label: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
+      ...(integ ? [{ name: "origin", label: "sortKind", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
       ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
       ...(helperMode ? [{ name: "idle", all: this.t("helperIdleAny"), options: ["30", "90", "180"].map(d => [d, this.t("helperIdleOpt", { days: d })]) }] : []),
     ];
@@ -6917,7 +6926,7 @@ class UnusedMixin {
       filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v }, sorts, tie: o => o.object_id,
     });
     const bar = this.listBar("unreferenced", { table: true, dense: true, columns: pickCols, sorts, filters: [
-      { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, `${d} (${all.filter(o => domainOf(o) === d).length})`]) },
+      { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d, all.filter(o => domainOf(o) === d).length]) },
       { name: "area", multi: true, label: "utArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("allIntegrations"), options: platforms.map(p => [p, p]) },
     ], hits: rows.length });
@@ -25788,7 +25797,7 @@ class FcQueueMixin {
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
     const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
-    const stale = f.rule_id === "entity.stale" && obj ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null) } : null;
+    const stale = f.rule_id === "entity.stale" && obj && !many && (f.evidence?.[0]?.idle_hours || 0) < 8760 ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null) } : null;
     const status = [
       stale,
       f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
@@ -26101,10 +26110,11 @@ class FcRecommendMixin {
   }
 
   async fcStaleSet(entityId, hours) {
-    if (this.busy || !(hours >= 1 && hours <= 8760)) return;
+    if (this.busy || this._staleBusy || !(hours >= 1 && hours <= 8760)) return;
     const f = this.data?.findings?.find(x => x.rule_id === "entity.stale" && x.object_id === entityId), stage = this.fcWiz?.step;
     const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId;
-    await this.setStaleLimit(entityId, hours);
+    this._staleBusy = true;
+    try { await this.setStaleLimit(entityId, hours); } finally { this._staleBusy = false; }
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
       this.toast(this.t("fcStaleDone"));
@@ -27480,9 +27490,9 @@ class HAHousekeeperPanel extends HTMLElement {
       root.addEventListener("click", ev => {
         const path = ev.composedPath?.() || [];
         if (this._listMenu && !path.some(node => node.dataset?.lmenu === this._listMenu)) this._listMenu = "";
-        root.querySelectorAll("details.rowmenu[open]").forEach(menu => { if (!path.includes(menu)) menu.open = false; });
+        root.querySelectorAll("details.rowmenu[open]").forEach(menu => { if (!path.includes(menu) && !(menu.dataset.lmenu && menu.dataset.lmenu === this._listMenu)) menu.open = false; });
         if (!this._colOpen && !this._expOpen && !this._viewOpen) return;
-        if (path.some(node => node.classList?.contains?.("colwrap") || node.classList?.contains?.("viewwrap"))) return;
+        if (path.some(node => node.classList?.contains?.("colwrap") || node.classList?.contains?.("viewwrap") || node.classList?.contains?.("filterchips"))) return;
         this._colOpen = ""; this._expOpen = ""; this._viewOpen = ""; this.render();
       });
       root.addEventListener("keydown", ev => {
@@ -27642,8 +27652,9 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-fclear]").forEach(el => el.onclick = () => {
       const key = el.dataset.fclear, st = this.lvState("findings", "impact", "desc");
       if (key === "class") this.findingFilter = ""; else if (key === "followers") this.findingFollowers = false; else if (key === "after") this.findingAfter = false; else if (key === "outages") this.findingOutages = false; else if (key === "held") this.findingHeld = false; else if (key === "stage") this.findingStage = 0; else if (key === "cause") this.findingCause = ""; else if (key === "corr") this.findingCorr = "";
-      else if (key === "q") st.q = ""; else if (key.startsWith("lf:")) { const [name, value] = key.slice(3).split("|"), rest = this.lfList(st.f[name]).filter(x => x !== value); if (value !== undefined && rest.length) st.f[name] = rest; else delete st.f[name]; this.persistLv("findings"); }
+      else if (key === "q") st.q = ""; else if (key.startsWith("lf:")) { const [name, ...tail] = key.slice(3).split("|"), value = tail.length ? tail.join("|") : undefined, rest = this.lfList(st.f[name]).filter(x => x !== value); if (value !== undefined && rest.length) st.f[name] = rest; else delete st.f[name]; this.persistLv("findings"); }
       this.pages = {}; this.render();
+      if (key.startsWith("lf:")) this.focusFilterButton("findings");
     });
     this.bindMarks(root);
     this.bindExceptions(root);
@@ -27706,14 +27717,15 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-fold-all]").forEach(el => el.onclick = () => this.foldAllFindings(el.dataset.foldAll === "open"));
     root.querySelectorAll("[data-finding-after]").forEach(el => el.onclick = () => { this.findingAfter = !this.findingAfter; this.pages = {}; this.render(); this.showList(); });
     root.querySelectorAll("[data-lf-set]").forEach(el => el.onclick = () => {
-      const [id, name, value] = el.dataset.lfSet.split("|"), st = this.lv[id];
+      const [id, name, ...tail] = el.dataset.lfSet.split("|"), value = tail.join("|"), st = this.lv[id];
       if (!st) return;
-      if (!name) st.f = {}; else if (this.lfList(st.f[name]).length === 1 && this.lfList(st.f[name])[0] === value) delete st.f[name]; else st.f[name] = value;
+      if (!name) { st.f = {}; this.lfFind = {}; this.lfMore?.clear?.(); } else if (this.lfList(st.f[name]).length === 1 && this.lfList(st.f[name])[0] === value) delete st.f[name]; else st.f[name] = value;
       this.pages = {}; this.persistLv(id); this.render(); this.showList();
     });
     root.querySelectorAll("[data-lf-drop]").forEach(el => el.onclick = () => {
       const [id, name, ...rest] = el.dataset.lfDrop.split("|");
       this.lfToggle(id, name, rest.join("|"), true);
+      this.focusFilterButton(id);
     });
     root.querySelectorAll("[data-changes-cat]").forEach(el => el.onclick = () => { const v = el.dataset.changesCat; this.changesCat = this.changesCat === v ? "" : v; this.render(); this.showList(); });
     root.querySelectorAll("[data-finding-reset]").forEach(el => el.onclick = () => { this.clearFindingFilters(); this.pages = {}; this.render(); });

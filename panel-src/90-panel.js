@@ -1023,9 +1023,9 @@ class HAHousekeeperPanel extends HTMLElement {
       root.addEventListener("click", ev => {
         const path = ev.composedPath?.() || [];
         if (this._listMenu && !path.some(node => node.dataset?.lmenu === this._listMenu)) this._listMenu = "";
-        root.querySelectorAll("details.rowmenu[open]").forEach(menu => { if (!path.includes(menu)) menu.open = false; });
+        root.querySelectorAll("details.rowmenu[open]").forEach(menu => { if (!path.includes(menu) && !(menu.dataset.lmenu && menu.dataset.lmenu === this._listMenu)) menu.open = false; });
         if (!this._colOpen && !this._expOpen && !this._viewOpen) return;
-        if (path.some(node => node.classList?.contains?.("colwrap") || node.classList?.contains?.("viewwrap"))) return;
+        if (path.some(node => node.classList?.contains?.("colwrap") || node.classList?.contains?.("viewwrap") || node.classList?.contains?.("filterchips"))) return;
         this._colOpen = ""; this._expOpen = ""; this._viewOpen = ""; this.render();
       });
       root.addEventListener("keydown", ev => {
@@ -1185,8 +1185,9 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-fclear]").forEach(el => el.onclick = () => {
       const key = el.dataset.fclear, st = this.lvState("findings", "impact", "desc");
       if (key === "class") this.findingFilter = ""; else if (key === "followers") this.findingFollowers = false; else if (key === "after") this.findingAfter = false; else if (key === "outages") this.findingOutages = false; else if (key === "held") this.findingHeld = false; else if (key === "stage") this.findingStage = 0; else if (key === "cause") this.findingCause = ""; else if (key === "corr") this.findingCorr = "";
-      else if (key === "q") st.q = ""; else if (key.startsWith("lf:")) { const [name, value] = key.slice(3).split("|"), rest = this.lfList(st.f[name]).filter(x => x !== value); if (value !== undefined && rest.length) st.f[name] = rest; else delete st.f[name]; this.persistLv("findings"); }
+      else if (key === "q") st.q = ""; else if (key.startsWith("lf:")) { const [name, ...tail] = key.slice(3).split("|"), value = tail.length ? tail.join("|") : undefined, rest = this.lfList(st.f[name]).filter(x => x !== value); if (value !== undefined && rest.length) st.f[name] = rest; else delete st.f[name]; this.persistLv("findings"); }
       this.pages = {}; this.render();
+      if (key.startsWith("lf:")) this.focusFilterButton("findings");
     });
     this.bindMarks(root);
     this.bindExceptions(root);
@@ -1249,14 +1250,15 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-fold-all]").forEach(el => el.onclick = () => this.foldAllFindings(el.dataset.foldAll === "open"));
     root.querySelectorAll("[data-finding-after]").forEach(el => el.onclick = () => { this.findingAfter = !this.findingAfter; this.pages = {}; this.render(); this.showList(); });
     root.querySelectorAll("[data-lf-set]").forEach(el => el.onclick = () => {
-      const [id, name, value] = el.dataset.lfSet.split("|"), st = this.lv[id];
+      const [id, name, ...tail] = el.dataset.lfSet.split("|"), value = tail.join("|"), st = this.lv[id];
       if (!st) return;
-      if (!name) st.f = {}; else if (this.lfList(st.f[name]).length === 1 && this.lfList(st.f[name])[0] === value) delete st.f[name]; else st.f[name] = value;
+      if (!name) { st.f = {}; this.lfFind = {}; this.lfMore?.clear?.(); } else if (this.lfList(st.f[name]).length === 1 && this.lfList(st.f[name])[0] === value) delete st.f[name]; else st.f[name] = value;
       this.pages = {}; this.persistLv(id); this.render(); this.showList();
     });
     root.querySelectorAll("[data-lf-drop]").forEach(el => el.onclick = () => {
       const [id, name, ...rest] = el.dataset.lfDrop.split("|");
       this.lfToggle(id, name, rest.join("|"), true);
+      this.focusFilterButton(id);
     });
     root.querySelectorAll("[data-changes-cat]").forEach(el => el.onclick = () => { const v = el.dataset.changesCat; this.changesCat = this.changesCat === v ? "" : v; this.render(); this.showList(); });
     root.querySelectorAll("[data-finding-reset]").forEach(el => el.onclick = () => { this.clearFindingFilters(); this.pages = {}; this.render(); });

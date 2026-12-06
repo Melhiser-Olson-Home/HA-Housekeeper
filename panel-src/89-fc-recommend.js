@@ -233,10 +233,11 @@ class FcRecommendMixin {
   }
 
   async fcStaleSet(entityId, hours) {
-    if (this.busy || !(hours >= 1 && hours <= 8760)) return;
+    if (this.busy || this._staleBusy || !(hours >= 1 && hours <= 8760)) return;
     const f = this.data?.findings?.find(x => x.rule_id === "entity.stale" && x.object_id === entityId), stage = this.fcWiz?.step;
     const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId;
-    await this.setStaleLimit(entityId, hours);
+    this._staleBusy = true;
+    try { await this.setStaleLimit(entityId, hours); } finally { this._staleBusy = false; }
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
       this.toast(this.t("fcStaleDone"));

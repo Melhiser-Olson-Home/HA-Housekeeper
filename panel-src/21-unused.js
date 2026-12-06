@@ -453,7 +453,7 @@ class UnusedMixin {
       filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v }, sorts, tie: o => o.object_id,
     });
     const bar = this.listBar("unreferenced", { table: true, dense: true, columns: pickCols, sorts, filters: [
-      { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, `${d} (${all.filter(o => domainOf(o) === d).length})`]) },
+      { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d, all.filter(o => domainOf(o) === d).length]) },
       { name: "area", multi: true, label: "utArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("allIntegrations"), options: platforms.map(p => [p, p]) },
     ], hits: rows.length });

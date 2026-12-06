@@ -120,7 +120,7 @@ An unavailable entity, device, integration or app becomes a finding after **15 m
 
 | Duration | Level |
 | --- | --- |
-| from 15 minutes | info (takes nothing off, so a restart leaves no dent) |
+| from 15 minutes | being watched (takes off only 0.5 per object) |
 | from 1 hour | low |
 | from 24 hours | medium |
 | from 7 days, or when automations are affected | high |
