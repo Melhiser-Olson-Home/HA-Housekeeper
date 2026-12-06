@@ -33,6 +33,7 @@
 - **Oberfläche:**
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
+  - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“.
 - **Befunde:**
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
   - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.

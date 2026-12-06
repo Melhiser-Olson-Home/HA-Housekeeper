@@ -33,6 +33,7 @@
 - **Interface:**
   - What was called “service” is called “action”, as in Home Assistant.
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
+  - Lists: compact rows, columns and export sit in one “View” menu.
 - **Findings:**
   - A calmer page: one button to the cleanup, display and export behind “View”.
   - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
