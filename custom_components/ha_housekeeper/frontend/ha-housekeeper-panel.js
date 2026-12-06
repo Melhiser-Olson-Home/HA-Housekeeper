@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"0b8918a498"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c90629f92d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a84484496f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f95eec7e5b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a7d075bd0c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"49a9b673bd"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8934c4b7d0"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b8207c1d92"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"956c7c6158"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"337402719a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"695dad0181"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7d19d002bf"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9ee9eb3499"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c30b7a9c85"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4e2cdf4568"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"34b4826224"}];
 
 const TEXT = {
   de: {
@@ -25842,7 +25842,7 @@ Object.assign(TEXT.de, {
   fcRecOffEditor: "Schutzmodus „{mode}“: Housekeeper führt gerade keine Pläne aus. Im Editor kannst du es selbst ändern.",
   fcRecOffLater: "Schutzmodus „{mode}“: Beheben geht gerade nicht, weil Housekeeper keine Pläne ausführt.",
   fcRecOffHead: "Gerade nicht ausführbar.", fcRecOffPickAll: "Schutzmodus „{mode}“: Vormerken geht, entfernt wird erst, wenn der Modus Pläne zulässt.",
-  fcLeaves: "Verlässt kurz den Rundgang, ein Band führt zurück.", fcNewTabHint: "Öffnet Home Assistant in einem neuen Tab.", fcMoreWays: "Weitere Möglichkeiten ({n})",
+  fcLeaves: "Verlässt kurz den Rundgang, ein Band führt zurück.", fcNewTabHint: "Öffnet Home Assistant in einem neuen Tab.", fcNewTabHintCheck: "Öffnet Home Assistant in einem neuen Tab. Danach hier „Nachprüfen“ wählen.", fcMoreWays: "Weitere Möglichkeiten ({n})",
   fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
   fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Ist so gewollt“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
@@ -25886,7 +25886,7 @@ Object.assign(TEXT.en, {
   fcRecOffEditor: "Protection mode “{mode}”: Housekeeper runs no plans right now. You can change it yourself in the editor.",
   fcRecOffLater: "Protection mode “{mode}”: fixing is not possible right now, because Housekeeper runs no plans.",
   fcRecOffHead: "Cannot run right now.", fcRecOffPickAll: "Protection mode “{mode}”: you can add to the plan, but nothing is removed until the mode allows plans.",
-  fcLeaves: "Leaves the cleanup for a moment; a band leads back.", fcNewTabHint: "Opens Home Assistant in a new tab.", fcMoreWays: "More options ({n})",
+  fcLeaves: "Leaves the cleanup for a moment; a band leads back.", fcNewTabHint: "Opens Home Assistant in a new tab.", fcNewTabHintCheck: "Opens Home Assistant in a new tab. Afterwards choose “Check” here.", fcMoreWays: "More options ({n})",
   fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
   fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Intended” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
@@ -26155,7 +26155,9 @@ class FcRecommendMixin {
   fcAddLine(html, cls, key) { return html.replace("</span></span>", `</span><span class="${cls}">${this.t(key)}</span></span>`); }
 
   // Says on the way itself that it leads out of the cleanup (a band leads back) or opens Home Assistant in a new tab.
-  fcMarkLeaves(html, way) {
+  fcMarkLeaves(html, way, finding = null) {
+    // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
+    if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
     if (["open_editor", "open_integration", "reauth", "start_app"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
@@ -26180,7 +26182,7 @@ class FcRecommendMixin {
     const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
     const entries = [
       ...items.map(it => { const words = this.fcWayWords(it), row = this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }); return { id: "way", rec: it === recItem, html: row, list: words ? this.fcWayList(it, key, words) : row, change: Boolean(words?.change), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" }; }),
-      ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w) })),
+      ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w, finding) })),
     ];
     return { entries, finding, list };
   }

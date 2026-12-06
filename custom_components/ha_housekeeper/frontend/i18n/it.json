@@ -7209,5 +7209,6 @@
 "fcStaleHead": "Cambia il limite",
 "fcStaleSub": "Un limite più lungo va bene se il sensore segnala di rado di proposito.",
 "fcStaleDone": "Limite salvato: il rilievo è sparito.",
-"fcLogLimit": "Limite cambiato"
+"fcLogLimit": "Limite cambiato",
+"fcNewTabHintCheck": "Apre Home Assistant in una nuova scheda. Poi scegli qui «Verifica»."
 }

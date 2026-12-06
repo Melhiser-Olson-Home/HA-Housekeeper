@@ -10018,3 +10018,10 @@ test("a sensor that reports nothing new gets a longer limit as the answer, and t
   assert.equal(el.fcRecByFacts(stale(144), "entity:sensor.x").act, "look");
   assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="840"/);
 });
+
+test("the editor way of a broken reference points to the row Check, other findings keep the plain hint", () => {
+  const { el } = panel("de");
+  const html = '<b><span class="fctxt">x</span></span>';
+  assert.match(el.fcMarkLeaves(html, { way: "open_editor" }, { topic: "broken_references" }), /Nachprüfen/);
+  assert.doesNotMatch(el.fcMarkLeaves(html, { way: "open_editor" }, { topic: "failing_automations" }), /Nachprüfen/);
+});

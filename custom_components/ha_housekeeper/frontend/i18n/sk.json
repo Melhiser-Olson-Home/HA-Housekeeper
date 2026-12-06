@@ -7871,5 +7871,6 @@
 "fcStaleHead": "Zmeniť limit",
 "fcStaleSub": "Dlhší limit sa hodí, ak senzor hlási zriedka zámerne.",
 "fcStaleDone": "Limit uložený: nález zmizol.",
-"fcLogLimit": "Limit zmenený"
+"fcLogLimit": "Limit zmenený",
+"fcNewTabHintCheck": "Otvorí Home Assistant na novej karte. Potom tu vyber „Skontrolovať“."
 }

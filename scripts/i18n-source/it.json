@@ -7218,7 +7218,8 @@
 "fcRecStaleLong": "60d2860b",
 "fcStaleHead": "84b8fc66",
 "fcStaleSub": "0d2101d1",
-"fcStaleDone": "c5c350dc"
+"fcStaleDone": "c5c350dc",
+"fcNewTabHintCheck": "81a534ba"
 },
 "setup": {
 "title": "644c2647",
