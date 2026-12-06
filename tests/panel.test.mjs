@@ -8896,6 +8896,19 @@ test("the page Fix has the auto-pause and the longer limit as rows, as the clean
   assert.ok(el.fixDecide(stale).includes("data-fc-stale="));
 });
 
+test("the page Fix has the check list for an outage Housekeeper cannot repair, with the page of the integration only there", async () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({ ways: [{ way: "open_integration", kind: "panel", path: "/config/integrations", enabled: true }] }) };
+  el.render = () => {};
+  const f = { key: "k1", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", topic: "down", impact: "medium", ignored: false, evidence: [], first_detected_at: new Date(Date.now() - 5 * 864e5).toISOString() };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [], findings: [f] };
+  el.openFix("k1");
+  await new Promise(r => setTimeout(r, 0));
+  const html = el.fixDecide(f);
+  assert.ok(html.includes("fcchecklist") && html.includes("data-fc-looknow"));
+  assert.equal((html.match(/data-ha-path="\/config\/integrations"/g) || []).length, 1);
+});
+
 test("a start compares each integration with its usual time and links to the ones the scan knows", () => {
   const { el } = panel("en");
   const item = (seconds, extra = {}) => ({ domain: "alexa_devices", title: "rrm", seconds, state: "loaded", entries: 1, ...extra });

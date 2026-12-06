@@ -281,22 +281,26 @@ class FixMixin {
       const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
       const group = object ? this.fixObjectRows(object, key, null) : null, items0 = object ? this.fixItems(object, key).items : [];
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
-      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later", "limit"].includes(rec?.act) ? rec.act : "fix";
+      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later", "limit", "check"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
-      const whyOk = asked !== "limit" && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
+      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
       const objectRec = twin || (rec?.way === "pause" ? items0.find(it => it.ap) : null) || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
       const objectRows = object ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
       const entries = [...objectRows.rows];
+      // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same tile as in the cleanup holds the questions, the page of the integration and the look afterwards.
+      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && OUTAGE_RULES.includes(f.rule_id) && (!fixable || this.fcEntityOutage(f, key)));
       for (const w of ways) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
+        if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;
         const way = { ...w, recommended: pick(w) && !twin };
         entries.push({ rec: way.recommended, html: this.fixNewTab(this.fcMarkOff(this.fixWayCard(way, f, true), FC_PLAN_WAYS.includes(w.way)), w, f) });
       }
       // A sensor that reports rarely on purpose: a longer limit, the same tile as in the cleanup.
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
+      if (lookTile) entries.push({ rec: asked === "check", html: this.fcCheckTile(f, shown, object, asked === "check" ? rec : null) });
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
