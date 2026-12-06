@@ -4602,7 +4602,7 @@ test("orphaned statistics can be filtered by whether they already count", () => 
   el.view = "unreferenced"; el.unrefTab = "statistics"; el._orphanLastRequested = true;
   el._colOpen = "orphanstats:filter"; // the filters sit behind a button; open it
   el.render();
-  assert.ok(shadow.innerHTML.includes("State: any") && shadow.innerHTML.includes("Still waiting"));
+  assert.ok(shadow.innerHTML.includes('data-lf-chip="orphanstats|ready"') && shadow.innerHTML.includes("Still waiting"));
   el.lv.orphanstats.f.ready = "waiting"; el.render();
   assert.ok(shadow.innerHTML.includes("sensor.young") && !shadow.innerHTML.includes("sensor.counted"));
   el.lv.orphanstats.f.ready = "counted"; el.render();

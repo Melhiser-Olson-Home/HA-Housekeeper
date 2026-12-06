@@ -264,17 +264,18 @@ class CheckLogMixin {
     const midnight = new Date().setHours(0, 0, 0, 0);
     const since = { hour: Date.now() - 36e5, today: midnight, start: lastStart };
     const sinceOptions = ["hour", "today", ...(lastStart ? ["start"] : [])];
-    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "area", all: this.t("clAllAreas"), options: areas.map(a => [a, this.clAreaName(a)]) },
-      { name: "level", all: this.t("clAllLevels"), options: levels.map(l => [l, l === "attention" ? this.t("clOnlyProblems") : this.t(`clLevel_${l}`)]) },
-      { name: "since", all: this.t("clAllTimes"), options: sinceOptions.map(k => [k, this.t(`clSince_${k}`)]) },
-    ] });
+
     const attention = e => e.kind === "change" && (e.to === "problem" || e.to === "note");
     const refined = this.refine(id, rows, {
       text: r => `${r.areaName} ${r.title} ${r.sub}`,
       filters: { area: (r, v) => r.area === v, level: (r, v) => (v === "attention" ? attention(r.e) : r.e.kind === "change" && r.e.to === v), since: (r, v) => since[v] != null && Date.parse(r.e.at) >= since[v] },
       sorts, tie: r => r.e.at + r.key,
     });
+    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
+      { name: "area", multi: true, label: "clColArea", all: this.t("clAllAreas"), options: areas.map(a => [a, this.clAreaName(a)]) },
+      { name: "level", multi: true, label: "clColChange", all: this.t("clAllLevels"), options: levels.map(l => [l, l === "attention" ? this.t("clOnlyProblems") : this.t(`clLevel_${l}`)]) },
+      { name: "since", label: "clColTime", all: this.t("clAllTimes"), options: sinceOptions.map(k => [k, this.t(`clSince_${k}`)]) },
+    ], hits: refined.length });
     const pg = this.paginate(id, refined);
     const menu = r => this.clMenu(r);
     const columns = [

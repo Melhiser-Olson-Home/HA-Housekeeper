@@ -213,16 +213,17 @@ class ReplaceWizardMixin {
     const domains = [...new Set(all.map(r => r.item.object_id.split(".")[0]))].sort();
     const platforms = [...new Set(all.map(r => r.item.platform).filter(Boolean))].sort();
     const filters = [
-      { name: "scope", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
-      { name: "platform", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
-      { name: "domain", all: this.t("rwFilterDomain"), options: domains.map(d => [d, d]) },
+      { name: "scope", label: "sortStatus", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
+      { name: "platform", multi: true, label: "utIntegration", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
+      { name: "domain", multi: true, label: "utDomain", all: this.t("rwFilterDomain"), options: domains.map(d => [d, d]) },
     ];
-    const bar = this.listBar("rwpick", { table: true, dense: true, sorts, filters });
+
     const list = this.refine("rwpick", all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform].join(" "),
       filters: { scope: (r, v) => (v === "used" ? r.tags.length > 0 : r.item.status !== "active"), platform: (r, v) => r.item.platform === v, domain: (r, v) => r.item.object_id.startsWith(`${v}.`) },
       sorts, tie: r => r.item.object_id,
     });
+    const bar = this.listBar("rwpick", { table: true, dense: true, sorts, filters, hits: list.length });
     const pg = this.paginate("rwpick", list);
     this._rwVisible = pg.rows.map(r => r.item.object_id);
     this._rwFiltered = list.map(r => r.item.object_id);

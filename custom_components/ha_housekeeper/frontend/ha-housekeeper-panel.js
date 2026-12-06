@@ -6662,17 +6662,18 @@ class UnusedMixin {
     const units = [...new Set(all.map(o => o.unit).filter(Boolean))].sort();
     const AGES = [30, 365, 730];
     this.setExporter("orphanstats", "orphaned-statistics", ["ID", this.t("utKind"), this.t("utUnit"), this.t("utFirst"), this.t("utLast"), this.t("utRows"), this.t("inEnergy")], () => rows.map(o => [o.statistic_id, this.t(kind(o)), o.unit || "", firstOf(o) ? new Date(firstOf(o) * 1000).toISOString() : "", lastOf(o) ? new Date(lastOf(o) * 1000).toISOString() : "", rowsOf(o) ?? "", o.in_energy ? "yes" : "no"]));
-    const bar = this.listBar("orphanstats", { table: true, dense: true, columns: [{ key: "kind", label: "utKind" }, { key: "unit", label: "utUnit" }, { key: "first", label: "utFirst" }, { key: "last", label: "utLast" }, { key: "rows", label: "utRows" }, { key: "energy", label: "utEnergy" }], sorts, filters: [
-      { name: "kind", all: this.t("allKinds"), options: kinds.map(k => [k, this.t(k)]) },
-      { name: "unit", all: this.t("allUnits"), options: units.map(u => [u, u]) },
-      { name: "age", all: this.t("allAges"), options: AGES.map(d => [String(d), this.t(`statAge${d}`)]) },
-      ...(all.some(o => o.settled === false) ? [{ name: "ready", all: this.t("allReadiness"), options: [["counted", this.t("statCounted")], ["waiting", this.t("statWaiting")]] }] : []),
-    ] });
+
     const refined = this.refine("orphanstats", all, { text: o => [o.statistic_id, o.unit].join(" "), filters: {
       kind: (o, v) => kind(o) === v, unit: (o, v) => o.unit === v,
       ready: (o, v) => (v === "waiting") === (o.settled === false),
       age: (o, v) => { const ts = lastOf(o); return typeof ts === "number" && Date.now() - ts * 1000 > Number(v) * 864e5; },
     }, sorts, tie: o => o.statistic_id });
+    const bar = this.listBar("orphanstats", { table: true, dense: true, columns: [{ key: "kind", label: "utKind" }, { key: "unit", label: "utUnit" }, { key: "first", label: "utFirst" }, { key: "last", label: "utLast" }, { key: "rows", label: "utRows" }, { key: "energy", label: "utEnergy" }], sorts, filters: [
+      { name: "kind", multi: true, label: "utKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.t(k)]) },
+      { name: "unit", multi: true, label: "utUnit", all: this.t("allUnits"), options: units.map(u => [u, u]) },
+      { name: "age", label: "utLast", all: this.t("allAges"), options: AGES.map(d => [String(d), this.t(`statAge${d}`)]) },
+      ...(all.some(o => o.settled === false) ? [{ name: "ready", label: "sortStatus", all: this.t("allReadiness"), options: [["counted", this.t("statCounted")], ["waiting", this.t("statWaiting")]] }] : []),
+    ], hits: refined.length });
     const rows = this.selOnlyOn("orphanstats", this.purgeSel.size) ? refined.filter(o => this.purgeSel.has(o.statistic_id)) : refined;
     const pg = this.paginate("orphanstats", rows);
     this._purgeTotal = rows.length;
@@ -6894,17 +6895,18 @@ class UnusedMixin {
     const platforms = [...new Set(all.map(o => o.platform).filter(Boolean))].sort();
     const pickCols = ["domain", "device", "area", "platform", "changed", "reported", "since", "stats"].map(k => ({ key: k, label: { domain: "utDomain", device: "utDevice", area: "utArea", platform: "utIntegration", changed: "utChanged", reported: "utReported", since: "utSince", stats: "utStats" }[k] }));
     this.setExporter("unreferenced", "unused-entities", [this.t("utName"), "ID", this.t("utDomain"), this.t("utDevice"), this.t("utArea"), this.t("utIntegration"), this.t("utChanged"), this.t("utReported"), this.t("utSince"), this.t("utStats")], () => rows.map(o => [o.name, o.object_id, domainOf(o), deviceName(o), this.areaName(o), o.platform || "", o.last_changed || "", o.last_reported || o.last_updated || "", o.status_since || "", this.data.meta.recorder_available ? (o.has_statistics ? "yes" : "no") : ""]));
-    const bar = this.listBar("unreferenced", { table: true, dense: true, columns: pickCols, sorts, filters: [
-      { name: "domain", all: this.t("allDomains"), options: domains.map(d => [d, `${d} (${all.filter(o => domainOf(o) === d).length})`]) },
-      { name: "area", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
-      { name: "platform", all: this.t("allIntegrations"), options: platforms.map(p => [p, p]) },
-    ] });
+
     const sel = (this.unrefSel ||= new Set());
     for (const id of [...sel]) if (!all.some(o => o.object_id === id)) sel.delete(id);
     const rows = this.refine("unreferenced", this.selOnlyOn("unreferenced", sel.size) ? all.filter(o => sel.has(o.object_id)) : all, {
       text: o => [o.name, o.object_id, this.areaName(o), deviceName(o), o.platform].join(" "),
       filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v }, sorts, tie: o => o.object_id,
     });
+    const bar = this.listBar("unreferenced", { table: true, dense: true, columns: pickCols, sorts, filters: [
+      { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, `${d} (${all.filter(o => domainOf(o) === d).length})`]) },
+      { name: "area", multi: true, label: "utArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
+      { name: "platform", multi: true, label: "utIntegration", all: this.t("allIntegrations"), options: platforms.map(p => [p, p]) },
+    ], hits: rows.length });
     const pg = this.paginate("unreferenced", rows);
     const everyUnref = rows.map(o => o.object_id);
     this._unrefAll = everyUnref;
@@ -8607,17 +8609,18 @@ class CheckLogMixin {
     const midnight = new Date().setHours(0, 0, 0, 0);
     const since = { hour: Date.now() - 36e5, today: midnight, start: lastStart };
     const sinceOptions = ["hour", "today", ...(lastStart ? ["start"] : [])];
-    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "area", all: this.t("clAllAreas"), options: areas.map(a => [a, this.clAreaName(a)]) },
-      { name: "level", all: this.t("clAllLevels"), options: levels.map(l => [l, l === "attention" ? this.t("clOnlyProblems") : this.t(`clLevel_${l}`)]) },
-      { name: "since", all: this.t("clAllTimes"), options: sinceOptions.map(k => [k, this.t(`clSince_${k}`)]) },
-    ] });
+
     const attention = e => e.kind === "change" && (e.to === "problem" || e.to === "note");
     const refined = this.refine(id, rows, {
       text: r => `${r.areaName} ${r.title} ${r.sub}`,
       filters: { area: (r, v) => r.area === v, level: (r, v) => (v === "attention" ? attention(r.e) : r.e.kind === "change" && r.e.to === v), since: (r, v) => since[v] != null && Date.parse(r.e.at) >= since[v] },
       sorts, tie: r => r.e.at + r.key,
     });
+    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
+      { name: "area", multi: true, label: "clColArea", all: this.t("clAllAreas"), options: areas.map(a => [a, this.clAreaName(a)]) },
+      { name: "level", multi: true, label: "clColChange", all: this.t("clAllLevels"), options: levels.map(l => [l, l === "attention" ? this.t("clOnlyProblems") : this.t(`clLevel_${l}`)]) },
+      { name: "since", label: "clColTime", all: this.t("clAllTimes"), options: sinceOptions.map(k => [k, this.t(`clSince_${k}`)]) },
+    ], hits: refined.length });
     const pg = this.paginate(id, refined);
     const menu = r => this.clMenu(r);
     const columns = [
@@ -22933,16 +22936,17 @@ class ReplaceWizardMixin {
     const domains = [...new Set(all.map(r => r.item.object_id.split(".")[0]))].sort();
     const platforms = [...new Set(all.map(r => r.item.platform).filter(Boolean))].sort();
     const filters = [
-      { name: "scope", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
-      { name: "platform", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
-      { name: "domain", all: this.t("rwFilterDomain"), options: domains.map(d => [d, d]) },
+      { name: "scope", label: "sortStatus", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
+      { name: "platform", multi: true, label: "utIntegration", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
+      { name: "domain", multi: true, label: "utDomain", all: this.t("rwFilterDomain"), options: domains.map(d => [d, d]) },
     ];
-    const bar = this.listBar("rwpick", { table: true, dense: true, sorts, filters });
+
     const list = this.refine("rwpick", all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform].join(" "),
       filters: { scope: (r, v) => (v === "used" ? r.tags.length > 0 : r.item.status !== "active"), platform: (r, v) => r.item.platform === v, domain: (r, v) => r.item.object_id.startsWith(`${v}.`) },
       sorts, tie: r => r.item.object_id,
     });
+    const bar = this.listBar("rwpick", { table: true, dense: true, sorts, filters, hits: list.length });
     const pg = this.paginate("rwpick", list);
     this._rwVisible = pg.rows.map(r => r.item.object_id);
     this._rwFiltered = list.map(r => r.item.object_id);
