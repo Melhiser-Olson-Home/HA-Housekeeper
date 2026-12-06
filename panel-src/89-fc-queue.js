@@ -4,7 +4,6 @@
 // (Later, Intended, False alarm, the object note) take effect at once, as before. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   fcQueueBtn: "{label} vormerken",
-  fcOthersHead: "Andere Möglichkeiten", fcOptionsHead: "Möglichkeiten",
   fcQueueNote: "Vorgemerktes läuft erst am Ende der Etappe, mit Vorschau und Backup.",
   fcQueueTitle1: "{n} Aktion vorgemerkt", fcQueueTitle: "{n} Aktionen vorgemerkt",
   fcQueueDrop: "Entfernen", fcQueueRun: "Prüfen und ausführen", fcQueueRunHead: "Vorgemerkte Aktionen",
@@ -18,7 +17,6 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcQueueBtn: "Add to plan: {label}",
-  fcOthersHead: "Other options", fcOptionsHead: "Options",
   fcQueueNote: "What is added to the plan runs at the end of the stage, with a preview and a backup.",
   fcQueueTitle1: "{n} action in the plan", fcQueueTitle: "{n} actions in the plan",
   fcQueueDrop: "Remove", fcQueueRun: "Review and run", fcQueueRunHead: "Actions in the plan",
