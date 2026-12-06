@@ -540,17 +540,17 @@ class UnusedMixin {
     const areas = [...new Set(all.map(r => this.areaName(r.item)).filter(Boolean))].sort();
     const types = [...new Set(all.map(r => r.type).filter(Boolean))].sort();
     const need = this.data.meta.low_battery_percent ?? 20;
-    const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
-      { name: "soon", all: this.t("batteryAll"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
-      { name: "type", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
-      { name: "area", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
-    ] });
     const gone = all.filter(r => r.unavailable);
     const list = this.refine("batteries", this.batteryFilter === "low" ? low : this.batteryFilter === "unavailable" ? gone : all, {
       text: r => [this.batteryName(r.item).title, r.item.name, r.item.object_id, this.areaName(r.item), r.type].join(" "),
       filters: { area: (r, v) => this.areaName(r.item) === v, type: (r, v) => r.type === v, soon: (r, v) => (v === "soon" ? r.low || (r.days !== null && r.days <= 30) : !r.type) },
       sorts: this.batteryTableSorts(), tie: r => r.item.object_id,
     });
+    const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
+      { name: "soon", multi: true, label: "sortStatus", all: this.t("batteryAll"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
+      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
+      { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
+    ], hits: list.length });
     const lowest = all.filter(r => !r.volt && r.level !== null && r.level !== undefined).sort((x, y) => x.level - y.level)[0];
     const chips = this.sumTiles([
       // "All" clears the filter; it is not marked itself, only a filter that is on is (as on the findings page).

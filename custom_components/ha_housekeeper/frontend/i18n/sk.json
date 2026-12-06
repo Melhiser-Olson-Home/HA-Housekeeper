@@ -7874,5 +7874,6 @@
 "fcLogLimit": "Limit zmenený",
 "fcNewTabHintCheck": "Otvorí Home Assistant na novej karte. Potom tu vyber „Skontrolovať“.",
 "filterMore": "+ {n} ďalších",
-"filterHits": "{n} výsledkov"
+"filterHits": "{n} výsledkov",
+"filterFind": "Hľadať v tejto skupine …"
 }

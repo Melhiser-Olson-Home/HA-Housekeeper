@@ -7209,5 +7209,6 @@
 "fcLogLimit": "限值已修改",
 "fcNewTabHintCheck": "在新标签页中打开 Home Assistant。之后在这里选择“检查”。",
 "filterMore": "另外 {n} 项",
-"filterHits": "{n} 个结果"
+"filterHits": "{n} 个结果",
+"filterFind": "在此组中搜索 …"
 }

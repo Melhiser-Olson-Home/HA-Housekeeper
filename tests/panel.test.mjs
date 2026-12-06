@@ -10046,3 +10046,15 @@ test("the editor way of a broken reference points to the row Check, other findin
   assert.match(el.fcMarkLeaves(html, { way: "open_editor" }, { topic: "broken_references" }), /Nachprüfen/);
   assert.doesNotMatch(el.fcMarkLeaves(html, { way: "open_editor" }, { topic: "failing_automations" }), /Nachprüfen/);
 });
+
+test("a long group of the filter pop-up has a search that keeps the chosen values", () => {
+  const { el } = panel("en");
+  const options = Array.from({ length: 20 }, (_, i) => [`v${i}`, `Value ${i}`]);
+  const filters = [{ name: "a", multi: true, label: "sortArea", all: "All", options }];
+  const st = { f: { a: ["v15"] } };
+  let html = el.filterChips("t", filters, st, 1, 7);
+  assert.ok(html.includes('data-lf-find="t|a"') && html.includes("+ 7 more") && html.includes("7 matches") && html.includes('data-v="v15"') && !html.includes('data-v="v13"'));
+  el.lfFind = { "t|a": "value 1" };
+  html = el.filterChips("t", filters, st, 1, 7);
+  assert.ok(html.includes('data-v="v13"') && html.includes('data-v="v15"') && !html.includes('data-v="v2"') && !html.includes("more"));
+});

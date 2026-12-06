@@ -1551,6 +1551,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-lview-delete]").forEach(el => el.onclick = () => { const id = el.dataset.lviewDelete, name = el.dataset.name; this.confirmAsk(this.t("confirmView", { name }), () => this.deleteView(id, name)); });
     root.querySelectorAll("[data-lf]").forEach(el => el.onchange = () => { const [id, name] = el.dataset.lf.split("|"); this.lv[id].f[name] = el.value; this.persistLv(id); this.pages = {}; this.render(); });
     root.querySelectorAll("[data-lf-chip]").forEach(el => el.onclick = () => { const [id, name] = el.dataset.lfChip.split("|"); this.lfToggle(id, name, el.dataset.v, el.hasAttribute("data-multi")); });
+    root.querySelectorAll("[data-lf-find]").forEach(el => el.oninput = () => { (this.lfFind ||= {})[el.dataset.lfFind] = el.value; this.scheduleRender(); });
     root.querySelectorAll("[data-lf-more]").forEach(el => el.onclick = () => { (this.lfMore ||= new Set()).add(el.dataset.lfMore); this.render(); });
     root.querySelectorAll("[data-ls]").forEach(el => el.onchange = () => { const st = this.lv[el.dataset.ls]; st.sort = el.value; st.dir = this.lvDirs[el.dataset.ls][el.value] || "asc"; this.persistLv(el.dataset.ls); this.pages = {}; this.render(); });
     root.querySelectorAll("[data-lsort]").forEach(el => el.onclick = () => {

@@ -7212,5 +7212,6 @@
 "fcLogLimit": "Limite modifiée",
 "fcNewTabHintCheck": "Ouvre Home Assistant dans un nouvel onglet. Ensuite, choisis ici « Vérifier ».",
 "filterMore": "+ {n} de plus",
-"filterHits": "{n} résultats"
+"filterHits": "{n} résultats",
+"filterFind": "Chercher dans ce groupe …"
 }

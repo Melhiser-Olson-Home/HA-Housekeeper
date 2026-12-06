@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"25da9dc1c6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7a24e0e557"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"844e0d1e83"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a95336f9af"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7dfd9fbe93"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6a3c907cab"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"375c954091"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5563e6e1ce"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"44245caddc"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"54792cf60d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e4635e856e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"63ede89f6b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"01e0f40926"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"83b6ed9cf2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"17fa3b5e99"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b9a997bd13"}];
 
 const TEXT = {
   de: {
@@ -1955,6 +1955,7 @@ class StylesMixin {
 .lfname{padding-top:7px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .lfchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lfchip{border-radius:99px}.lfchip.on{background:var(--hk-soft);border-color:var(--hk-blue);color:var(--hk-blue);font-weight:600}
+.lffind{flex:1 1 100%;min-width:0;padding:7px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}
 .lfchip i{font-style:normal;color:var(--hk-muted);margin-left:6px;font-size:calc(12px*var(--hk-fs,1))}
 .lffoot{padding:10px 16px;color:var(--hk-muted)}
 @media(max-width:600px){.lfgroup{grid-template-columns:1fr;gap:6px}.lfname{padding-top:0}}
@@ -2226,11 +2227,13 @@ class ListsMixin {
   filterChips(id, filters, st, active, hits) {
     const t = k => this.t(k), SHOWN = 12;
     const groups = filters.map(f => {
-      const chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(`${id}|${f.name}`);
-      const shown = more ? f.options : f.options.filter(([v], i) => i < SHOWN || chosen.has(v)), hidden = f.options.length - shown.length;
+      const gkey = `${id}|${f.name}`, chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(gkey);
+      const find = (this.lfFind?.[gkey] || "").trim().toLowerCase(), searchable = f.options.length > SHOWN;
+      // A search shows every value that matches (and the chosen ones); else the first values, or all after "more".
+      const shown = find && searchable ? f.options.filter(([v, label]) => chosen.has(v) || String(label).toLowerCase().includes(find)) : more ? f.options : f.options.filter(([v], i) => i < SHOWN || chosen.has(v)), hidden = f.options.length - shown.length;
       const chips = shown.map(([v, label, count]) => `<button type="button" class="chip lfchip${chosen.has(v) ? " on" : ""}" data-lf-chip="${this.esc(id)}|${this.esc(f.name)}" data-v="${this.esc(v)}"${f.multi ? " data-multi" : ""} aria-pressed="${chosen.has(v)}">${this.esc(label)}${count === undefined ? "" : `<i>${this.formatNumber(count)}</i>`}</button>`).join("");
-      const rest = hidden > 0 ? `<button type="button" class="linkbtn lfmore" data-lf-more="${this.esc(id)}|${this.esc(f.name)}">${this.t("filterMore", { n: this.formatNumber(hidden) })}</button>` : "";
-      return `<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${chips}${rest}</div></div>`;
+      const rest = hidden > 0 && !find ? `<button type="button" class="linkbtn lfmore" data-lf-more="${this.esc(id)}|${this.esc(f.name)}">${this.t("filterMore", { n: this.formatNumber(hidden) })}</button>` : "";
+      return `<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${searchable ? `<input type="search" class="lffind" data-lf-find="${this.esc(gkey)}" value="${this.esc(this.lfFind?.[gkey] || "")}" placeholder="${this.esc(t("filterFind"))}" aria-label="${this.esc(`${f.label ? t(f.label) : f.all}: ${t("filterFind")}`)}">` : ""}${chips}${rest}</div></div>`;
     }).join("");
     const foot = hits === null ? "" : `<div class="lffoot">${this.t("filterHits", { n: this.formatNumber(hits) })}</div>`;
     return `<div class="filterchips" role="group" aria-label="${this.esc(t("filterMenu"))}"><div class="lfhead"><b>${t("filterMenu")}</b>${active ? `<button type="button" class="linkbtn" data-lf-set="${this.esc(id)}||">${t("filterReset")}</button>` : ""}</div>${groups}${foot}</div>`;
@@ -6987,17 +6990,17 @@ class UnusedMixin {
     const areas = [...new Set(all.map(r => this.areaName(r.item)).filter(Boolean))].sort();
     const types = [...new Set(all.map(r => r.type).filter(Boolean))].sort();
     const need = this.data.meta.low_battery_percent ?? 20;
-    const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
-      { name: "soon", all: this.t("batteryAll"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
-      { name: "type", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
-      { name: "area", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
-    ] });
     const gone = all.filter(r => r.unavailable);
     const list = this.refine("batteries", this.batteryFilter === "low" ? low : this.batteryFilter === "unavailable" ? gone : all, {
       text: r => [this.batteryName(r.item).title, r.item.name, r.item.object_id, this.areaName(r.item), r.type].join(" "),
       filters: { area: (r, v) => this.areaName(r.item) === v, type: (r, v) => r.type === v, soon: (r, v) => (v === "soon" ? r.low || (r.days !== null && r.days <= 30) : !r.type) },
       sorts: this.batteryTableSorts(), tie: r => r.item.object_id,
     });
+    const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
+      { name: "soon", multi: true, label: "sortStatus", all: this.t("batteryAll"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
+      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
+      { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
+    ], hits: list.length });
     const lowest = all.filter(r => !r.volt && r.level !== null && r.level !== undefined).sort((x, y) => x.level - y.level)[0];
     const chips = this.sumTiles([
       // "All" clears the filter; it is not marked itself, only a filter that is on is (as on the findings page).
@@ -13346,7 +13349,7 @@ Object.assign(TEXT.en, {
 
 // Texts for the statistics and dashboard policy rules; merged into TEXT.
 Object.assign(TEXT.de, {
-  filterOn: "Filter aktiv", filterMore: "+ {n} weitere", filterHits: "{n} Treffer", invMore: "Alle {n} Typen anzeigen", invFewer: "Nur die größten {n}", invOthers: "Weitere ({n} Typen)", invColCount: "Anzahl", invColShare: "Anteil", invOfAll: "{n} von {total}", filterReset: "Zurücksetzen",
+  filterOn: "Filter aktiv", filterMore: "+ {n} weitere", filterFind: "In der Gruppe suchen …", filterHits: "{n} Treffer", invMore: "Alle {n} Typen anzeigen", invFewer: "Nur die größten {n}", invOthers: "Weitere ({n} Typen)", invColCount: "Anzahl", invColShare: "Anteil", invOfAll: "{n} von {total}", filterReset: "Zurücksetzen",
   sysTabAppsHint: "CPU, RAM und Daten je App",
   polRule_statistics_unit: "Statistik: Einheit passt nicht mehr", polDesc_statistics_unit: "Die Einheit der Entität weicht von der Einheit der Langzeitstatistik ab, und der Recorder kann sie nicht umrechnen. Neue Werte passen dann nicht zu den alten. Nur Metadaten werden gelesen.", polAlso_statistics_unit: "Statistik → Entität: {ids}",
   polRule_statistics_class: "Statistik: Zustandsklasse passt nicht mehr", polDesc_statistics_class: "Die Zustandsklasse der Entität (Messwert oder Zähler) passt nicht zu den gespeicherten Statistikdaten. Verläufe lassen sich dann nicht zusammen auswerten. Nur Metadaten werden gelesen; Sprünge und Rücksetzer in den Werten prüft Housekeeper nicht.", polAlso_statistics_class: "Statistik → Entität: {ids}",
@@ -13366,7 +13369,7 @@ Object.assign(TEXT.de, {
   polRule_hacs_blocked: "HACS-Update braucht neuere Home-Assistant-Version", polDesc_hacs_blocked: "Für eine über HACS installierte Integration wartet ein Update, das HACS nicht installiert, weil es eine neuere Home-Assistant-Version verlangt als die laufende. Nur ein Hinweis; erst Home Assistant aktualisieren.", polAlso_hacs_blocked: "{ids}",
 });
 Object.assign(TEXT.en, {
-  filterOn: "Filter on", filterMore: "+ {n} more", filterHits: "{n} matches", invMore: "Show all {n} types", invFewer: "Only the largest {n}", invOthers: "Others ({n} types)", invColCount: "Count", invColShare: "Share", invOfAll: "{n} of {total}", filterReset: "Reset",
+  filterOn: "Filter on", filterMore: "+ {n} more", filterFind: "Search this group …", filterHits: "{n} matches", invMore: "Show all {n} types", invFewer: "Only the largest {n}", invOthers: "Others ({n} types)", invColCount: "Count", invColShare: "Share", invOfAll: "{n} of {total}", filterReset: "Reset",
   sysTabAppsHint: "CPU, RAM and data per app",
   polRule_statistics_unit: "Statistics: unit no longer fits", polDesc_statistics_unit: "The unit of the entity differs from the unit of its long-term statistics and the recorder cannot convert it. New values then do not fit the old ones. Only metadata is read.", polAlso_statistics_unit: "Statistics → entity: {ids}",
   polRule_statistics_class: "Statistics: state class no longer fits", polDesc_statistics_class: "The state class of the entity (measurement or total) does not match the stored statistics. Histories cannot be read together. Only metadata is read; jumps and resets in the values are not checked.", polAlso_statistics_class: "Statistics → entity: {ids}",
@@ -27981,6 +27984,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-lview-delete]").forEach(el => el.onclick = () => { const id = el.dataset.lviewDelete, name = el.dataset.name; this.confirmAsk(this.t("confirmView", { name }), () => this.deleteView(id, name)); });
     root.querySelectorAll("[data-lf]").forEach(el => el.onchange = () => { const [id, name] = el.dataset.lf.split("|"); this.lv[id].f[name] = el.value; this.persistLv(id); this.pages = {}; this.render(); });
     root.querySelectorAll("[data-lf-chip]").forEach(el => el.onclick = () => { const [id, name] = el.dataset.lfChip.split("|"); this.lfToggle(id, name, el.dataset.v, el.hasAttribute("data-multi")); });
+    root.querySelectorAll("[data-lf-find]").forEach(el => el.oninput = () => { (this.lfFind ||= {})[el.dataset.lfFind] = el.value; this.scheduleRender(); });
     root.querySelectorAll("[data-lf-more]").forEach(el => el.onclick = () => { (this.lfMore ||= new Set()).add(el.dataset.lfMore); this.render(); });
     root.querySelectorAll("[data-ls]").forEach(el => el.onchange = () => { const st = this.lv[el.dataset.ls]; st.sort = el.value; st.dir = this.lvDirs[el.dataset.ls][el.value] || "asc"; this.persistLv(el.dataset.ls); this.pages = {}; this.render(); });
     root.querySelectorAll("[data-lsort]").forEach(el => el.onclick = () => {

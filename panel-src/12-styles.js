@@ -343,6 +343,7 @@ class StylesMixin {
 .lfname{padding-top:7px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .lfchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lfchip{border-radius:99px}.lfchip.on{background:var(--hk-soft);border-color:var(--hk-blue);color:var(--hk-blue);font-weight:600}
+.lffind{flex:1 1 100%;min-width:0;padding:7px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}
 .lfchip i{font-style:normal;color:var(--hk-muted);margin-left:6px;font-size:calc(12px*var(--hk-fs,1))}
 .lffoot{padding:10px 16px;color:var(--hk-muted)}
 @media(max-width:600px){.lfgroup{grid-template-columns:1fr;gap:6px}.lfname{padding-top:0}}

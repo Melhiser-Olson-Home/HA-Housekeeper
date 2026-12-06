@@ -7212,5 +7212,6 @@
 "fcLogLimit": "Límite cambiado",
 "fcNewTabHintCheck": "Abre Home Assistant en una pestaña nueva. Después elige aquí «Comprobar».",
 "filterMore": "+ {n} más",
-"filterHits": "{n} resultados"
+"filterHits": "{n} resultados",
+"filterFind": "Buscar en este grupo …"
 }
