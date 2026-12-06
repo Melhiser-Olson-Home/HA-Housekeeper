@@ -1165,7 +1165,7 @@ test("unused entities are a table with columns that sort and filters for domain,
   el.view = "unreferenced"; el.unrefTab = "entities";
   el.render();
   let html = shadow.innerHTML;
-  for (const head of ["Name", "Domain", "Device", "Area", "Integration", "Last change", "Last report", "Observed since", "Statistics"]) assert.ok(html.includes(`>${head}`), head);
+  for (const head of ["Name", "Domain", "Device", "Area", "Integration", "Last change", "Last report", "Observed", "Statistics"]) assert.ok(html.includes(`>${head}`), head);
   assert.ok(html.includes('class="sortgroup table-sort"') && html.includes('data-lsort="unreferenced|id|asc"'), "the mobile sort control keeps ID sorting available in the desktop table header");
   assert.ok(html.includes("data-lsort=\"unreferenced|changed|desc\"") && html.includes('aria-sort="ascending"'));
   assert.ok(html.includes("3 days ago") && html.includes("30 days ago") && html.includes("Kitchen"));
