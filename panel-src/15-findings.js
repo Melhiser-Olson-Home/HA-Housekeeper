@@ -75,7 +75,7 @@ class FindingsMixin {
     const load = Math.round(lines.reduce((sum, l) => sum + l.points, 0) * 10) / 10;
     // Rounded down, so that a house with a finding never reads 100.
     const percent = base > 0 ? Math.max(0, Math.floor(Math.round(1000 * (1 - load / base) * 1e6) / 1e6) / 10) : 100;
-    const affected = levels.filter(l => l !== "watch").length;
+    const affected = levels.filter(l => HEALTH_WEIGHTS[l] > 0).length;
     const pending = open.some(i => i.area !== "care") || levels.includes("now") || levels.includes("soon");
     const tone = red ? "red" : pending ? "warn" : "ok";
     const label = tone === "ok" ? "healthGood" : tone === "warn" ? "healthCheck" : "healthBad";

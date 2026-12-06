@@ -5244,7 +5244,7 @@ test("the status is a state in points: each object once by its worst level, weig
   let h = el.health();
   assert.equal(h.load, 8.5, "the chain counts once at its cause, an object with two findings once, the watched finding a half, the hidden one not at all");
   assert.equal(h.percent, 57.5);
-  assert.equal(h.affected, 3, "the objects with a finding are the rows of the calculation, without info");
+  assert.equal(h.affected, 4, "the objects with a finding are the rows of the calculation, the watched one included");
   assert.equal(h.tone, "warn", "an object with high impact is yellow while no urgent topic is open");
   assert.equal(el.statusHeadline(), "All good", "maintenance alone is nothing to name in the headline");
   assert.ok(el.statusSubline(h).includes("1 in maintenance"));
