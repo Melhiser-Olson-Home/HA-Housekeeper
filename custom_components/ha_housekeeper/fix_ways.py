@@ -61,17 +61,20 @@ def mark_quiet_outages(snapshot: dict[str, Any]) -> None:
 
 
 def mark_deletions(snapshot: dict[str, Any]) -> None:
-    """Flag the automations whose lost call is all they do (``lone_call``), and where deleting is advised.
+    """Flag the automations whose lost call is all they do (``lone_call``), where deleting is advised, and why not.
 
     The card of the first cleanup reads both flags before the ways of the finding have come in.
     """
     for finding in snapshot.get("findings", []):
         finding.pop("lone_call", None)
         finding.pop("delete_advised", None)
+        finding.pop("delete_held", None)
         if lone_call(finding):
             finding["lone_call"] = True
             if deletion_advised(finding, snapshot):
                 finding["delete_advised"] = True
+            else:  # why not: something uses it, or a plan cannot delete it from where it is
+                finding["delete_held"] = "used" if _used(finding, snapshot) else "file"
 
 
 def _way(way: str, kind: str, recommended: bool = False, **fields: Any) -> dict[str, Any]:
@@ -94,14 +97,23 @@ def lone_call(finding: dict[str, Any]) -> bool:
     )
 
 
-def deletion_advised(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
-    """Deleting is the best way: the call that is gone is all the automation does, and nothing uses it."""
-    if not lone_call(finding):
-        return False
+def _used(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
     key = f"entity:{finding['object_id']}"
-    return not any(
+    return any(
         edge["target"] == key and edge["relation"] in USAGE_RELATIONS
         for edge in snapshot.get("edges", [])
+    )
+
+
+def deletion_advised(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
+    """Deleting is the best way: the call that is gone is all the automation does, nothing uses it, and a plan can delete it.
+
+    A plan deletes only from ``automations.yaml`` (``in_yaml``, said by the scan).
+    """
+    return (
+        lone_call(finding)
+        and bool((finding.get("evidence") or [{}])[0].get("in_yaml"))
+        and not _used(finding, snapshot)
     )
 
 

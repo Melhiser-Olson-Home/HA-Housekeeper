@@ -39,6 +39,7 @@ from .automation_analysis import (
     summarize_script_config,
 )
 from .automation_blocked import blocked_automation_findings, dead_effect_findings
+from .automation_delete import deletable_ids
 from .backup_auto import BackupAutoStore
 from .backup_health import AttestStore, backup_health
 from .battery_care import BatteryStore
@@ -1756,6 +1757,25 @@ class InventoryScanner:
         )
         return {} if known else None
 
+    async def _mark_yaml_homes(
+        self, findings: list[dict[str, Any]], automations: list[dict[str, Any]]
+    ) -> None:
+        """Say on each finding of a lone missing call whether its automation sits where a plan can delete it."""
+        lone = [
+            f
+            for f in findings
+            if f.get("rule_id") == "automation.missing_service"
+            and (f.get("evidence") or [{}])[0].get("only_step")
+        ]
+        if not lone:
+            return
+        refs = {
+            a["object_id"]: str(a["automation_id"]) for a in automations if a.get("automation_id")
+        }
+        found = await deletable_ids(self.hass, set(refs.values()))
+        for finding in lone:
+            finding["evidence"][0]["in_yaml"] = refs.get(finding["object_id"]) in found
+
     async def _async_build_snapshot(self, preliminary: bool = False) -> dict[str, Any]:
         # Seconds per phase, in the snapshot and the debug log: the scan runs in the event loop,
         # so a slow phase on a large installation shows here first.
@@ -2099,6 +2119,7 @@ class InventoryScanner:
                 self.activity.record("mark", "auto_cleared", datetime.now(UTC), key=key)
             self._apply_marks(objects, findings)
         step("marks_settle")
+        await self._mark_yaml_homes(findings, automations)
         blocked = blocked_automation_findings(automations, findings)
         blocked += dead_effect_findings(automations, findings)
         step("blocked_dead_effect")

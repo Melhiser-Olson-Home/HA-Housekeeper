@@ -7861,5 +7861,6 @@
 "fcRecheckOpen": "Stále otvorené: nová kontrola chybu stále nachádza.",
 "fcRecheckAgain": "Skontrolovať znova",
 "fcRecheckDone": "Hotovo: kontrola už tento nález nenachádza.",
-"fcRecFixDead": "Závisí od vypadnutých entít, a preto nerobí nič."
+"fcRecFixDead": "Závisí od vypadnutých entít, a preto nerobí nič.",
+"fcRecFixLoneFile": "Volanie je jej jediná akcia, ale nenachádza sa v súbore automations.yaml, z ktorého Housekeeper vie mazať. Uprav ju v editore."
 }

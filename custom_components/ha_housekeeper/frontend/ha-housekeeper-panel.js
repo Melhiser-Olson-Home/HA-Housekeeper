@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8eaa6fe0b3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2ee120e2d5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"22cdece2cb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4dda449f06"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7025bd0e58"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fcde7c4672"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"97f4780f1e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a887f37154"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"31f6aab5ba"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"bcf0aafa8d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"65037de193"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e7480e1a4e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2bd004ebcc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a4b2fa8e70"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9aec969cb1"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"16d336df8f"}];
 
 const TEXT = {
   de: {
@@ -25808,6 +25808,7 @@ Object.assign(TEXT.de, {
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
   fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
+  fcRecFixLoneFile: "Der Aufruf ist ihre einzige Aktion, aber sie steht nicht in der Datei automations.yaml, aus der Housekeeper löschen kann. Passe sie im Editor an.",
   fcRecFixDead: "Es hängt an ausgefallenen Entitäten und tut deshalb nichts.",
   fcRecheckAsk: "Selbst erledigt, etwa in Home Assistant?", fcRecheckBtn: "Nachprüfen", fcRecheckOpen: "Noch offen: der Scan findet den Fehler weiterhin.", fcRecheckAgain: "Nochmal prüfen", fcRecheckDone: "Erledigt: der Scan findet den Befund nicht mehr.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
@@ -25848,6 +25849,7 @@ Object.assign(TEXT.en, {
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
   fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
+  fcRecFixLoneFile: "The call is its only action, but it is not in the file automations.yaml that Housekeeper can delete from. Adjust it in the editor.",
   fcRecFixDead: "It depends on entities that are down and therefore does nothing.",
   fcRecheckAsk: "Did it yourself, in Home Assistant for instance?", fcRecheckBtn: "Check", fcRecheckOpen: "Still open: the scan still finds the fault.", fcRecheckAgain: "Check again", fcRecheckDone: "Done: the scan no longer finds the finding.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
@@ -25978,7 +25980,7 @@ class FcRecommendMixin {
   fcBrokenBody(f) {
     if (this.fixDead(f)) return "fcRecFixDead";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
-    return f.delete_advised ? "fcRecFixLoneAdvised" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
+    return f.delete_advised ? "fcRecFixLoneAdvised" : f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
 
   // Under the answers of a broken reference: the person did it themselves (in Home Assistant), so Housekeeper scans again.

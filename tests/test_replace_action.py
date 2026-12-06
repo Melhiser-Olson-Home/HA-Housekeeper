@@ -377,3 +377,13 @@ async def test_two_actions_in_one_automation_run_in_one_plan_and_only_undo_in_or
         outcome = await scanner.cleanup.undo(plan["plan_id"], None)
         assert [r["outcome"] for r in outcome["results"]] == ["undone", "undone"]
         assert Path(path).read_text(encoding="utf-8") == original
+
+
+async def test_only_an_automation_in_automations_yaml_can_be_deleted(hass: HomeAssistant) -> None:
+    from custom_components.ha_housekeeper.automation_delete import deletable_ids
+
+    path = Path(hass.config.path("automations.yaml"))
+    path.write_text("- id: '1'\n  alias: a\n", encoding="utf-8")
+    assert await deletable_ids(hass, {"1", "2"}) == {"1"}
+    path.write_text("- id: '1'\n  alias: !secret x\n", encoding="utf-8")
+    assert await deletable_ids(hass, {"1"}) == set()

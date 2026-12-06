@@ -265,9 +265,14 @@ def test_the_ways_to_fix_a_broken_reference_replace_an_entity_or_open_the_editor
     ]
     assert action_ways[0]["target_kind"] == "action" and action_ways[0]["recommended"]
     # The call is all the automation does: deleting is advised, unless something uses the automation.
-    lone = {**service, "evidence": [{"only_step": True}]}
+    lone = {**service, "evidence": [{"only_step": True, "in_yaml": True}]}
     advised = ways_for(lone, {"edges": []})
     assert [w["way"] for w in advised if w["recommended"]] == ["delete_automation"]
+    # Not where a plan can delete it: the editor stays the recommendation.
+    elsewhere = {**service, "evidence": [{"only_step": True, "in_yaml": False}]}
+    assert [w["way"] for w in ways_for(elsewhere, {"edges": []}) if w["recommended"]] == [
+        "replace_target"
+    ]
     used = {"edges": [{"target": "entity:a", "source": "script:s", "relation": "REFERENCES"}]}
     assert [w["way"] for w in ways_for(lone, used) if w["recommended"]] == ["replace_target"]
     scene = {**entity, "rule_id": "scene.missing_entity"}
