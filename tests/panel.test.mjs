@@ -9395,6 +9395,23 @@ test("a filter that takes several values keeps a list, matches any of them and s
   assert.equal(el.lv.findings.f.impact, undefined);
 });
 
+test("the note of a chip list has a chip for each chosen value, and its x takes off just that value", () => {
+  const { el } = panel("en");
+  el.render = () => {};
+  el.lv = {}; el._colOpen = "";
+  el.lvState("chiplist", "", "asc");
+  const filters = [{ name: "area", all: "Area", multi: true, options: [["a", "Kitchen"], ["b", "Bath"]] }, { name: "kind", all: "Kind", options: [["s", "Sensor"], ["t", "Switch"]] }];
+  el.lfToggle("chiplist", "area", "a", true); el.lfToggle("chiplist", "area", "b", true); el.lfToggle("chiplist", "kind", "s", false);
+  const html = el.listBar("chiplist", { sorts: [], filters });
+  assert.equal((html.match(/data-lf-drop="chiplist\|/g) || []).length, 3);
+  assert.ok(html.includes('data-lf-set="chiplist||"'));
+  el.lfToggle("chiplist", "area", "a", true);
+  assert.equal(JSON.stringify(el.lv.chiplist.f.area), '["b"]');
+  assert.equal(el.lv.chiplist.f.kind, "s");
+  el.lv.chiplist.f = { kind: "s" };
+  assert.ok(!el.listBar("chiplist", { sorts: [], filters: [filters[1]] }).includes("data-lf-drop"), "a list without a multi filter keeps the plain note");
+});
+
 test("the rows of an opened statistic come a page at a time, with the columns the statistic has", () => {
   const { el } = panel("en");
   el.loadStatRows = () => {};

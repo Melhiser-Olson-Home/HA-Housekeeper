@@ -1251,6 +1251,10 @@ class HAHousekeeperPanel extends HTMLElement {
       if (!name) st.f = {}; else if (this.lfList(st.f[name]).length === 1 && this.lfList(st.f[name])[0] === value) delete st.f[name]; else st.f[name] = value;
       this.pages = {}; this.persistLv(id); this.render(); this.showList();
     });
+    root.querySelectorAll("[data-lf-drop]").forEach(el => el.onclick = () => {
+      const [id, name, ...rest] = el.dataset.lfDrop.split("|");
+      this.lfToggle(id, name, rest.join("|"), true);
+    });
     root.querySelectorAll("[data-changes-cat]").forEach(el => el.onclick = () => { const v = el.dataset.changesCat; this.changesCat = this.changesCat === v ? "" : v; this.render(); this.showList(); });
     root.querySelectorAll("[data-finding-reset]").forEach(el => el.onclick = () => { this.clearFindingFilters(); this.pages = {}; this.render(); });
     // A tile starts from the plain list of its status, so a click on it always shows the number it says.

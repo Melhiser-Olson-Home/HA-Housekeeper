@@ -183,6 +183,15 @@ class ListsMixin {
     return `<div class="filteron" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon><span>${this.t("filterOn")}: ${labels.map(l => `<b>${this.esc(l)}</b>`).join(" · ")}</span><button class="btn quiet" ${resetAttr}>${this.t("filterReset")}</button></div>`;
   }
 
+  // The note of a list with chips: one chip for each chosen value, its ✕ takes off just that value.
+  filterChipNote(id, filters, st) {
+    const chips = filters.flatMap(f => this.lfList(st.f[f.name]).map(x => {
+      const label = `${f.all}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`;
+      return `<button type="button" class="chip fchip" data-lf-drop="${this.esc(`${id}|${f.name}|${x}`)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`;
+    })).join("");
+    return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-lf-set="${id}||">${this.t("filterResetAll")}</button></div>`;
+  }
+
   // After a tile set a filter: bring the list below into view when it is off screen (it never moves a list that already shows).
   // `top` brings the whole list to the top of the view, for a button that asks to see it (not only its head at the edge).
   showList(top = false) {
@@ -205,7 +214,8 @@ class ListsMixin {
     const desc = st.dir === "desc";
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
     const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${f.all}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
-    const noteHtml = note ? this.filterNote(on, `data-lf-set="${id}||"`) : ""; // a list with notes of its own leaves this out
+    const chipNote = filters.some(f => f.multi) && on.length;
+    const noteHtml = !note ? "" : chipNote ? this.filterChipNote(id, filters, st) : this.filterNote(on, `data-lf-set="${id}||"`); // a list with notes of its own leaves this out
     return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
   }
 
