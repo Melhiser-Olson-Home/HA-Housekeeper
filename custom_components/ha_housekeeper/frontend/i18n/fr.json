@@ -6163,7 +6163,7 @@
 "fixFailureHintText": "Le texte d’erreur nomme {entity}, qui est hors service. Ce n’est pas une attribution sûre.",
 "fixToFinding": "Aller au constat",
 "fixWay_fix_cause": "Corriger d’abord la cause",
-"fixWayHint_fix_cause": "L’automatisation échoue parce que quelque chose en dessous est hors service. Une fois la cause corrigée, elle refonctionne d’elle-même.",
+"fixWayHint_fix_cause": "Il échoue parce que quelque chose en dessous est hors service. Une fois la cause corrigée, il refonctionne de lui-même.",
 "fixWay_catch_error": "Intercepter l’erreur",
 "fixWayHint_catch_error": "Active « continuer en cas d’erreur » uniquement sur l’action qui a échoué en dernier, jamais pour toute l’automatisation. Ensuite, l’erreur n’apparaît plus dans les exécutions et le reste continue. Avec aperçu, vérification, sauvegarde et annulation.",
 "fixCatchNoStep": "Cela nécessite un dernier échec dans la mémoire de traces de Home Assistant ; il n’y en a aucun pour l’instant.",
@@ -7198,5 +7198,6 @@
 "fcRecheckBtn": "Vérifier",
 "fcRecheckOpen": "Encore ouvert : la nouvelle analyse trouve toujours l’erreur.",
 "fcRecheckAgain": "Revérifier",
-"fcRecheckDone": "Terminé : l’analyse ne trouve plus ce constat."
+"fcRecheckDone": "Terminé : l’analyse ne trouve plus ce constat.",
+"fcRecFixDead": "Il dépend d’entités hors service et ne fait donc rien."
 }

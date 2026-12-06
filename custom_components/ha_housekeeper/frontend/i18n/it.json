@@ -6310,7 +6310,7 @@
 "fixFailureHintText": "Il testo dell'errore nomina {entity}, che non è raggiungibile. Non è un'attribuzione sicura.",
 "fixToFinding": "Vai al rilevamento",
 "fixWay_fix_cause": "Prima correggi la causa",
-"fixWayHint_fix_cause": "L'automazione fallisce perché qualcosa sotto di essa non funziona. Una volta corretta la causa, riparte da sola.",
+"fixWayHint_fix_cause": "Fallisce perché qualcosa sotto non funziona. Una volta corretta la causa, riparte da solo.",
 "fixWay_catch_error": "Intercetta l'errore",
 "fixWayHint_catch_error": "Imposta “continua in caso di errore” solo sull'unica azione fallita per ultima, mai sull'intera automazione. Poi l'errore non compare più nelle esecuzioni e il resto continua. Con anteprima, verifica, backup e annullamento.",
 "fixCatchNoStep": "Serve un ultimo errore nel buffer di traccia di Home Assistant; al momento non ce n'è nessuno.",
@@ -7198,5 +7198,6 @@
 "fcRecheckBtn": "Verifica",
 "fcRecheckOpen": "Ancora aperto: la nuova scansione trova ancora l’errore.",
 "fcRecheckAgain": "Verifica di nuovo",
-"fcRecheckDone": "Fatto: la scansione non trova più questo rilevamento."
+"fcRecheckDone": "Fatto: la scansione non trova più questo rilevamento.",
+"fcRecFixDead": "Dipende da entità non funzionanti e quindi non fa nulla."
 }

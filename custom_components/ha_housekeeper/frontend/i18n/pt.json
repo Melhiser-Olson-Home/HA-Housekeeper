@@ -6163,7 +6163,7 @@
 "fixFailureHintText": "O texto do erro nomeia {entity}, e essa está em baixo. Não é uma atribuição segura.",
 "fixToFinding": "Ir para a ocorrência",
 "fixWay_fix_cause": "Corrigir primeiro a causa",
-"fixWayHint_fix_cause": "A automatização falha porque algo abaixo dela está em baixo. Depois de corrigida a causa, volta a funcionar por si.",
+"fixWayHint_fix_cause": "Falha porque algo abaixo está em baixo. Depois de corrigida a causa, volta a funcionar por si.",
 "fixWay_catch_error": "Capturar o erro",
 "fixWayHint_catch_error": "Define “continuar em caso de erro” apenas na ação que falhou por último, nunca para toda a automatização. Depois, o erro deixa de aparecer nas execuções e o resto continua a funcionar. Com pré-visualização, verificação, cópia de segurança e anulação.",
 "fixCatchNoStep": "Isto requer uma última falha no buffer de traços do Home Assistant; neste momento não há nenhuma.",
@@ -7198,5 +7198,6 @@
 "fcRecheckBtn": "Verificar",
 "fcRecheckOpen": "Ainda em aberto: a nova análise continua a encontrar o erro.",
 "fcRecheckAgain": "Verificar de novo",
-"fcRecheckDone": "Concluído: a análise já não encontra esta ocorrência."
+"fcRecheckDone": "Concluído: a análise já não encontra esta ocorrência.",
+"fcRecFixDead": "Depende de entidades em baixo e por isso não faz nada."
 }

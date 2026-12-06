@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1670d7b408"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f1f865ee5b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e2076eb1c6"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"682d233ee4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b78d936761"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"61b987af14"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0e40e698be"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d6f9833e76"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8eaa6fe0b3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2ee120e2d5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"22cdece2cb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4dda449f06"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7025bd0e58"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fcde7c4672"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"97f4780f1e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a887f37154"}];
 
 const TEXT = {
   de: {
@@ -593,6 +593,8 @@ const STATUS_TONE = {
 
 // Finding classes that call for action when they are new.
 // The findings that belong to a cause itself (an integration, a device, an app); the others are its follow-up findings.
+// What is dead because of dead entities with one common cause: it goes with the outage (fix_ways.py: DEAD_FOLLOW_RULES).
+const FIX_DEAD_RULES = ["automation.blocked", "automation.dead_condition", "automation.dead_actions", "script.dead_condition", "script.dead_actions"];
 const CAUSE_OWN_RULES = ["config_entry.not_loaded", "config_entry.reauth", "device.down", "app.stopped_in_use"];
 // The findings of an outage are quiet (info, low) at first and loud from medium on; quiet ones stay on the findings page only.
 const OUTAGE_RULES = ["entity.state_unavailable", "entity.state_unknown", "device.down", "config_entry.not_loaded", "app.stopped_in_use"];
@@ -12014,6 +12016,7 @@ class CausesMixin {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
       return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";
     }
+    if (this.fixDead(f)) return this.fixDeadWay(f);
     if (f.topic === "failing_automations") return f.cause_id ? "fix_cause" : "open_editor";
     if (f.rule_id === "config_entry.reauth") return "reauth";
     if (f.rule_id === "app.stopped_in_use") return "start_app";
@@ -14677,7 +14680,7 @@ class DetailActionsMixin {
       if (steps.now) out.unshift({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: "mdi:delete-outline", label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
       else if (steps.disable) out.push({ attr: `data-act-disable="${this.esc(item.object_id)}"`, icon: "mdi:cancel", label: this.t("actDisable"), hint: "actHintDisable", finding: down.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     }
-    const blocked = item.object_type === "automation" ? open.find(f => f.rule_id === "automation.blocked") : null;
+    const blocked = item.object_type === "automation" ? open.find(f => ["automation.blocked", "automation.dead_condition", "automation.dead_actions"].includes(f.rule_id)) : null;
     if (blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: "mdi:cancel", label: this.t("actDisableAuto"), hint: "actHintDisableAuto", finding: blocked.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     const stale = item.object_type === "automation" && item.status !== "disabled" ? open.find(f => this.staleAutomation(f)) : null;
     if (stale && !blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: "mdi:cancel", label: this.t("actDisableAuto"), hint: "fixWayHint_disable_automation", finding: stale.key, plan: { kind: "disable_entity", object_id: item.object_id } });
@@ -22349,6 +22352,18 @@ class FixMixin {
     return sorted.map((other, i) => ({ object_id: `${domain}.${other}`, similar: clear && i === 0, name: clear && i === 0 ? this.t("fixActionSimilar", { name: `${domain}.${other}` }) : `${domain}.${other}` }));
   }
 
+  // An automation or script that is dead because of an outage below it, as the card and the page Fix treat it.
+  fixDead(f) { return Boolean(f.cause_id) && FIX_DEAD_RULES.includes(f.rule_id); }
+
+  // A finding whose answer is in the editor or in a way of the object itself, not in an outage of its own.
+  fixEditable(f) { return f.classification === "broken_reference" || f.topic === "failing_automations" || this.fixDead(f); }
+
+  // For a dead one the cause comes first, where it has a finding to go to that is not off on purpose, quiet, watched or hidden; else the editor (the same rule as fix_ways.py).
+  fixDeadWay(f) {
+    const head = (this.data?.findings || []).find(x => x.key === this.causeById(f.cause_id)?.finding_key);
+    return head && !["switch_off", "quiet_outage", "long_off", "watching", "ignored"].some(k => head[k]) ? "fix_cause" : "open_editor";
+  }
+
   // What a "replace the target" way can switch to: the registered actions of the domain, or the other objects of the kind.
   fixReplaceOptions(w) {
     return w.target_kind === "action" ? this.fixActionOptions(w.target) : (this.data?.objects || []).filter(o => o.object_type === w.target_kind && o.object_id !== w.target);
@@ -22595,7 +22610,7 @@ Object.assign(TEXT.de, {
   fixWay_remove_reference: "Verweis entfernen", fixWayHint_remove_reference: "Nimmt das fehlende Ziel nur aus Ziellisten der Aktionen heraus, in denen weitere Ziele stehen bleiben. Trigger, Bedingungen und Ziele, die allein stehen, fasst Housekeeper nie an; dort bleibt der Editor. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixRefactorOn: "Verbessern einschalten (experimentell)",
   fixWorkSince: "angefangen am {date}", fixWorkOff: "Nicht mehr bearbeiten",
   fixLastFailure: "Letzter Fehler", fixFailureStep: "bei {step}", fixFailureHint: "Hinweis", fixFailureHintText: "Der Fehlertext nennt {entity}, und die ist ausgefallen. Eine sichere Zuordnung ist das nicht.", fixToFinding: "Zum Befund",
-  fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Die Automation scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft sie von selbst wieder.",
+  fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Das Objekt scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft es von selbst wieder.",
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixWay_start_app: "App starten", fixWayHint_start_app: "Die App ist gestoppt, ihre Integration hängt vermutlich daran. In Home Assistant unter Einstellungen → Apps starten.",
 });
@@ -22626,7 +22641,7 @@ Object.assign(TEXT.en, {
   fixWay_remove_reference: "Remove the reference", fixWayHint_remove_reference: "Takes the missing target only out of target lists of the actions in which other targets stay. Housekeeper never touches triggers, conditions or a target that stands alone; the editor is for those. With preview, check, backup and undo.", fixRefactorOn: "Turn on Improve (experimental)",
   fixWorkSince: "started on {date}", fixWorkOff: "Stop working on it",
   fixLastFailure: "Last failure", fixFailureStep: "at {step}", fixFailureHint: "Hint", fixFailureHintText: "The error text names {entity}, and that is down. It is no safe attribution.", fixToFinding: "Go to the finding",
-  fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "The automation fails because something below it is down. Once the cause is fixed, it runs again by itself.",
+  fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "It fails because something below it is down. Once the cause is fixed, it runs again by itself.",
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixWay_start_app: "Start the app", fixWayHint_start_app: "The app is stopped, its integration probably hangs on it. Start it in Home Assistant under Settings → Apps.",
 });
@@ -25724,7 +25739,7 @@ class FcQueueMixin {
     const recEntry = selfRec ? self : all.find(e => e.rec) || null;
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
-    const broken = f.classification === "broken_reference" || f.topic === "failing_automations";
+    const broken = this.fixEditable(f);
     const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
     const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
     const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry && !selfRec ? 1 : 2);
@@ -25793,6 +25808,7 @@ Object.assign(TEXT.de, {
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
   fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
+  fcRecFixDead: "Es hängt an ausgefallenen Entitäten und tut deshalb nichts.",
   fcRecheckAsk: "Selbst erledigt, etwa in Home Assistant?", fcRecheckBtn: "Nachprüfen", fcRecheckOpen: "Noch offen: der Scan findet den Fehler weiterhin.", fcRecheckAgain: "Nochmal prüfen", fcRecheckDone: "Erledigt: der Scan findet den Befund nicht mehr.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
   fcRecFixLong: "Seit {span} aus, länger als Housekeeper abwartet.",
@@ -25832,6 +25848,7 @@ Object.assign(TEXT.en, {
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
   fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
+  fcRecFixDead: "It depends on entities that are down and therefore does nothing.",
   fcRecheckAsk: "Did it yourself, in Home Assistant for instance?", fcRecheckBtn: "Check", fcRecheckOpen: "Still open: the scan still finds the fault.", fcRecheckAgain: "Check again", fcRecheckDone: "Done: the scan no longer finds the finding.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
   fcRecFixLong: "Down for {span}, longer than Housekeeper waits.",
@@ -25917,7 +25934,7 @@ class FcRecommendMixin {
     if (rec.act !== "fix" || !this.fcReadOnly() || ["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return rec;
     const mode = this.modeName(), obj = this.findObject(key);
     const noEditor = this.fixKey === f.key && this.fixWays && !this.fixWays.some(w => w.way === "open_editor");
-    if ((f.classification === "broken_reference" || f.topic === "failing_automations") && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
+    if (this.fixEditable(f) && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
     return { act: "later", head: this.t("fcRecLater"), body: this.t("fcRecOffLater", { mode }) };
   }
 
@@ -25931,7 +25948,7 @@ class FcRecommendMixin {
     const g = this.fcSilent(unit, key, obj), t = (k, p) => this.t(k, p);
     if (!g) {
       const editable = ["automation", "script", "dashboard"].includes(obj?.object_type) && this.haPath(obj);
-      return editable && unit.every(f => f.classification === "broken_reference" || f.topic === "failing_automations") ? { act: "editor", head: `${t("fixWay_open_editor")}.`, body: t("fcRecManyEditor", { n: this.formatNumber(unit.length) }) } : null;
+      return editable && unit.every(f => this.fixEditable(f)) ? { act: "editor", head: `${t("fixWay_open_editor")}.`, body: t("fcRecManyEditor", { n: this.formatNumber(unit.length) }) } : null;
     }
     // Short is what Housekeeper still watches; a snapshot from before the urgency falls back to the day.
     const medium = (this.outageSteps().find(([id]) => id === "medium") || [0, 24])[1];
@@ -25959,6 +25976,7 @@ class FcRecommendMixin {
 
   // Why a broken reference is to be fixed: for an automation whose call is gone, what it says depends on whether deleting is advised.
   fcBrokenBody(f) {
+    if (this.fixDead(f)) return "fcRecFixDead";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     return f.delete_advised ? "fcRecFixLoneAdvised" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
@@ -26023,7 +26041,7 @@ class FcRecommendMixin {
   fcFixable(f, key) {
     const obj = this.findObject(key);
     if (!obj) return false;
-    if (f.classification === "broken_reference" || f.topic === "failing_automations") return true;
+    if (this.fixEditable(f)) return true;
     if (["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return true;
     return this.fixItems(obj, key).items.some(it => it.plan || it.ap);
   }

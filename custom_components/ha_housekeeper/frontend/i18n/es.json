@@ -6163,7 +6163,7 @@
 "fixFailureHintText": "El texto del error nombra {entity}, y esa está caída. No es una atribución segura.",
 "fixToFinding": "Ir al hallazgo",
 "fixWay_fix_cause": "Corregir primero la causa",
-"fixWayHint_fix_cause": "La automatización falla porque algo de lo que depende está caído. Cuando se corrija la causa, volverá a funcionar sola.",
+"fixWayHint_fix_cause": "Falla porque algo de lo que depende está caído. Cuando se corrija la causa, volverá a funcionar solo.",
 "fixWay_catch_error": "Capturar el error",
 "fixWayHint_catch_error": "Activa «continuar en caso de error» solo en la acción que falló por última vez, nunca en toda la automatización. Después el error ya no aparece en las ejecuciones y el resto sigue funcionando. Con vista previa, comprobación, copia de seguridad y deshacer.",
 "fixCatchNoStep": "Esto requiere un último fallo en el búfer de trazas de Home Assistant; ahora mismo no hay ninguno.",
@@ -7198,5 +7198,6 @@
 "fcRecheckBtn": "Comprobar",
 "fcRecheckOpen": "Sigue abierto: el nuevo análisis aún encuentra el fallo.",
 "fcRecheckAgain": "Comprobar de nuevo",
-"fcRecheckDone": "Hecho: el análisis ya no encuentra este hallazgo."
+"fcRecheckDone": "Hecho: el análisis ya no encuentra este hallazgo.",
+"fcRecFixDead": "Depende de entidades caídas y por eso no hace nada."
 }

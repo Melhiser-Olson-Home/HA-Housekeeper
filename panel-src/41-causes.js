@@ -465,6 +465,7 @@ class CausesMixin {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
       return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";
     }
+    if (this.fixDead(f)) return this.fixDeadWay(f);
     if (f.topic === "failing_automations") return f.cause_id ? "fix_cause" : "open_editor";
     if (f.rule_id === "config_entry.reauth") return "reauth";
     if (f.rule_id === "app.stopped_in_use") return "start_app";

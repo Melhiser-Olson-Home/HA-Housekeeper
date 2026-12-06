@@ -203,7 +203,7 @@ class FcQueueMixin {
     const recEntry = selfRec ? self : all.find(e => e.rec) || null;
     // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
     const later = status.find(e => e.id === "snooze");
-    const broken = f.classification === "broken_reference" || f.topic === "failing_automations";
+    const broken = this.fixEditable(f);
     const wanted = [broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
     const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
     const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry && !selfRec ? 1 : 2);

@@ -6156,7 +6156,7 @@
 "fixFailureHintText": "d527c935",
 "fixToFinding": "bc06e4e3",
 "fixWay_fix_cause": "c108e17e",
-"fixWayHint_fix_cause": "6005a598",
+"fixWayHint_fix_cause": "e229fd89",
 "fixWay_catch_error": "8d9a8344",
 "fixWayHint_catch_error": "14687c50",
 "fixCatchNoStep": "a45674d1",
@@ -7196,7 +7196,8 @@
 "fcRecheckBtn": "9d60841e",
 "fcRecheckOpen": "bc6cabe9",
 "fcRecheckAgain": "fb7099ad",
-"fcRecheckDone": "a7180f37"
+"fcRecheckDone": "a7180f37",
+"fcRecFixDead": "36a28c27"
 },
 "setup": {
 "title": "644c2647",

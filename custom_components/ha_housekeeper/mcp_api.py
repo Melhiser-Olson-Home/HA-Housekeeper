@@ -711,6 +711,12 @@ async def finding_fix_plan(
         "automation",
     ):
         raise McpError("way_not_plannable")
+    elif rule.startswith("automation.") and data["way"] == "disable_automation":
+        requests = [{"kind": "disable_entity", "object_id": object_id}]
+    elif rule.startswith("automation.") and data["way"] != "delete_automation":
+        raise McpError(
+            "way_not_plannable"
+        )  # the editor, the cause, the actions: nothing a plan does
     else:
         kind = "remove_entity" if rule.startswith("entity.") else "delete_automation"
         requests = [{"kind": kind, "object_id": object_id}]

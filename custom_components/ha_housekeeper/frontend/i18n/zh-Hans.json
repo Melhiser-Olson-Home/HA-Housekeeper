@@ -6163,7 +6163,7 @@
 "fixFailureHintText": "错误文本提到了 {entity}，而它已停机。这不是可靠的归因。",
 "fixToFinding": "转到发现项",
 "fixWay_fix_cause": "先修复原因",
-"fixWayHint_fix_cause": "自动化失败是因为其下方的某个对象已停机。原因修复后，它会自行恢复运行。",
+"fixWayHint_fix_cause": "它失败是因为其下方的某个对象已停机。原因修复后，它会自行恢复运行。",
 "fixWay_catch_error": "捕获错误",
 "fixWayHint_catch_error": "仅对最近一次失败的那个操作设置“出错时继续”，绝不对整个自动化设置。之后运行记录中不再显示该错误，其余部分继续运行。带预览、检查、备份和撤销。",
 "fixCatchNoStep": "这需要 Home Assistant 的追踪缓冲区中有最近一次失败；目前没有。",
@@ -7195,5 +7195,6 @@
 "fcRecheckBtn": "检查",
 "fcRecheckOpen": "仍未解决：新扫描仍然发现该错误。",
 "fcRecheckAgain": "再次检查",
-"fcRecheckDone": "完成：新扫描中该发现项已消失。"
+"fcRecheckDone": "完成：新扫描中该发现项已消失。",
+"fcRecFixDead": "它依赖已停机的实体，因此什么也不做。"
 }

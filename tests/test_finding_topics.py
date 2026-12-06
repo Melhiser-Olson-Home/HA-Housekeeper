@@ -325,13 +325,13 @@ def test_the_ways_to_fix_a_failing_automation_start_with_its_cause() -> None:
     from custom_components.ha_housekeeper.fix_ways import ways_for
 
     caused = {
-        "rule_id": "automation.blocked",
+        "rule_id": "automation.run_failing",
         "object_id": "automation.a",
         "topic": "failing_automations",
         "cause_id": "c1",
     }
     ways = ways_for(caused, {})
-    assert [w["way"] for w in ways] == ["fix_cause", "open_editor", "object_actions"]
+    assert [w["way"] for w in ways] == ["fix_cause", "open_editor", "catch_error"]
     assert ways[0]["recommended"] and not ways[1]["recommended"]
     own = {
         "rule_id": "automation.run_failing",
@@ -513,3 +513,30 @@ def test_the_curves_leave_out_what_the_tiles_leave_out():
     snapshot = {"meta": {"scanned_at": "x"}, "objects": [], "findings": findings, "causes": []}
     point = make_checkpoint(snapshot)
     assert (point["affected"], point["lead_object_topics"]) == (2, {"down": 2})
+
+
+def test_what_is_dead_because_of_an_outage_gets_the_ways_of_an_automation() -> None:
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+
+    dead = {
+        "rule_id": "automation.dead_actions",
+        "object_id": "automation.a",
+        "topic": "down",
+        "cause_id": "device_down:d",
+    }
+    head = {"key": "k|d", "rule_id": "device.down"}
+    snapshot = {
+        "causes": [{"id": "device_down:d", "finding_key": "k|d"}],
+        "findings": [head],
+    }
+    ways = ways_for(dead, snapshot)
+    assert [(w["way"], w["recommended"]) for w in ways] == [
+        ("fix_cause", True),
+        ("open_editor", False),
+    ]
+    # A cause that is off on purpose, or without a finding of its own, sends no one there: the editor is the way.
+    head["switch_off"] = True
+    assert [w["way"] for w in ways_for(dead, snapshot) if w["recommended"]] == ["open_editor"]
+    assert [w["way"] for w in ways_for(dead, {"causes": [], "findings": []})] == ["open_editor"]
+    blocked = {**dead, "rule_id": "automation.blocked"}
+    assert ways_for(blocked, snapshot)[-1]["way"] == "object_actions"

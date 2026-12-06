@@ -214,10 +214,52 @@ def _unneeded_ways(finding: dict[str, Any]) -> list[dict[str, Any]]:
     return ways
 
 
+# What is dead because of dead entities with one common cause (see ``causes.py``): it goes with the outage, so its
+# ways are those of an automation or script, not of an entity.
+DEAD_FOLLOW_RULES = frozenset(
+    {
+        "automation.blocked",
+        "automation.dead_condition",
+        "automation.dead_actions",
+        "script.dead_condition",
+        "script.dead_actions",
+    }
+)
+# A cause that is off on purpose, quiet, only watched or hidden is no one to send the person to.
+NOT_A_START = ("switch_off", "quiet_outage", "long_off", "watching", "ignored")
+
+
+def _dead_ways(finding: dict[str, Any], snapshot: dict[str, Any]) -> list[dict[str, Any]]:
+    """The ways for an automation or script that is dead because of an outage: the cause first, or the editor.
+
+    The cause comes first where it has a finding to go to that is not off on purpose, quiet, watched or hidden;
+    otherwise the editor is the way. Only an automation that is blocked has the actions of its object.
+    """
+    cause: dict[str, Any] = next(
+        (c for c in snapshot.get("causes", []) if c.get("id") == finding.get("cause_id")), {}
+    )
+    head = next(
+        (
+            f
+            for f in snapshot.get("findings", [])
+            if cause.get("finding_key") and f.get("key") == cause["finding_key"]
+        ),
+        None,
+    )
+    cause_first = head is not None and not any(head.get(flag) for flag in NOT_A_START)
+    ways = [_way("fix_cause", "panel", True)] if cause_first else []
+    ways.append(_way("open_editor", "panel", not cause_first))
+    if finding["rule_id"] == "automation.blocked":
+        ways.append(_way("object_actions", "panel"))
+    return ways
+
+
 def ways_for(
     finding: dict[str, Any], snapshot: dict[str, Any], *, refactor_enabled: bool = False
 ) -> list[dict[str, Any]]:
     """The ways for one finding of the topics "down" and "broken references"; others have none yet."""
+    if finding.get("cause_id") and finding["rule_id"] in DEAD_FOLLOW_RULES:
+        return _dead_ways(finding, snapshot)
     if finding.get("topic") == BROKEN_REFERENCES:
         return _broken_ways(finding, refactor_enabled, snapshot)
     if finding.get("topic") == FAILING_AUTOMATIONS:

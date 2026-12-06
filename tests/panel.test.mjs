@@ -9997,3 +9997,16 @@ test("fix all takes a place that can be rewritten, no phone is preselected by co
   const plan = { plan_id: "p", status: "verified", actions: [{ kind: "replace_references", object_id: "notify.a", target: "notify.b", target_kind: "action", result: { state: "done" } }] };
   assert.equal(el.logSuggestion(plan).target, "");
 });
+
+test("what is dead because of an outage names its cause or the editor, and a missing target with nothing to pick is not recommended", () => {
+  const { el } = panel("de");
+  const dead = { rule_id: "automation.dead_actions", cause_id: "c1" };
+  el.data = { ...DATA, causes: [{ id: "c1", finding_key: "k" }], findings: [{ key: "k", rule_id: "device.down" }] };
+  assert.equal(el.fixDeadWay(dead), "fix_cause");
+  el.data.findings[0].switch_off = true; // off on purpose: no one to send the person to
+  assert.equal(el.fixDeadWay(dead), "open_editor");
+  assert.equal(el.fcBrokenBody(dead), "fcRecFixDead");
+  el._hass = { language: "de", services: {} };
+  const ways = [{ way: "replace_target", recommended: true, target: "rest_command.x", target_kind: "action" }, { way: "open_editor", recommended: false }];
+  assert.deepEqual(el.fixWaysFit(ways).map(w => w.recommended), [false, true]);
+});

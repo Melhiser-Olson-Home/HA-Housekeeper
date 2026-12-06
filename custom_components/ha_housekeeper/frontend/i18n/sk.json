@@ -6638,7 +6638,7 @@
 "fixFailureHintText": "Text chyby uvádza {entity} a tá nefunguje. Nie je to bezpečné priradenie.",
 "fixToFinding": "Prejsť na nález",
 "fixWay_fix_cause": "Najprv opraviť príčinu",
-"fixWayHint_fix_cause": "Automatizácia zlyháva, lebo niečo pod ňou nefunguje. Keď sa príčina opraví, opäť beží sama.",
+"fixWayHint_fix_cause": "Zlyháva, lebo niečo pod ním nefunguje. Keď sa príčina opraví, opäť beží samo.",
 "fixWay_catch_error": "Zachytiť chybu",
 "fixWayHint_catch_error": "Nastaví „pokračovať pri chybe“ iba na jednej akcii, ktorá zlyhala naposledy, nikdy pre celú automatizáciu. Potom sa chyba v behoch už nezobrazuje a zvyšok beží ďalej. S náhľadom, kontrolou, zálohou a vrátením.",
 "fixCatchNoStep": "Na to je potrebné posledné zlyhanie vo vyrovnávacej pamäti stôp Home Assistanta; teraz žiadne nie je.",
@@ -7860,5 +7860,6 @@
 "fcRecheckBtn": "Skontrolovať",
 "fcRecheckOpen": "Stále otvorené: nová kontrola chybu stále nachádza.",
 "fcRecheckAgain": "Skontrolovať znova",
-"fcRecheckDone": "Hotovo: kontrola už tento nález nenachádza."
+"fcRecheckDone": "Hotovo: kontrola už tento nález nenachádza.",
+"fcRecFixDead": "Závisí od vypadnutých entít, a preto nerobí nič."
 }

@@ -2110,11 +2110,13 @@ class InventoryScanner:
         # A preliminary scan misses findings: it says nothing about what is away.
         if not preliminary:
             self.ignored.note_seen({f["key"] for f in findings}, datetime.now(UTC))
-        # A blocked automation may be switched off by a plan, though its entity is "working".
+        # A blocked or dead automation may be switched off by a plan, though its entity is "working".
         stuck = {
             f["object_id"]
             for f in blocked
-            if f["rule_id"] == "automation.blocked" and not f.get("ignored")
+            if f["rule_id"]
+            in ("automation.blocked", "automation.dead_condition", "automation.dead_actions")
+            and not f.get("ignored")
         }
         # An automation nothing has triggered for long can be switched off by a plan too: the careful step before deleting it.
         unused = {

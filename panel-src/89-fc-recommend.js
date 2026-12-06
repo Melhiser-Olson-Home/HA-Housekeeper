@@ -9,6 +9,7 @@ Object.assign(TEXT.de, {
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
   fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
+  fcRecFixDead: "Es hängt an ausgefallenen Entitäten und tut deshalb nichts.",
   fcRecheckAsk: "Selbst erledigt, etwa in Home Assistant?", fcRecheckBtn: "Nachprüfen", fcRecheckOpen: "Noch offen: der Scan findet den Fehler weiterhin.", fcRecheckAgain: "Nochmal prüfen", fcRecheckDone: "Erledigt: der Scan findet den Befund nicht mehr.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
   fcRecFixLong: "Seit {span} aus, länger als Housekeeper abwartet.",
@@ -48,6 +49,7 @@ Object.assign(TEXT.en, {
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
   fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
+  fcRecFixDead: "It depends on entities that are down and therefore does nothing.",
   fcRecheckAsk: "Did it yourself, in Home Assistant for instance?", fcRecheckBtn: "Check", fcRecheckOpen: "Still open: the scan still finds the fault.", fcRecheckAgain: "Check again", fcRecheckDone: "Done: the scan no longer finds the finding.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
   fcRecFixLong: "Down for {span}, longer than Housekeeper waits.",
@@ -133,7 +135,7 @@ class FcRecommendMixin {
     if (rec.act !== "fix" || !this.fcReadOnly() || ["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return rec;
     const mode = this.modeName(), obj = this.findObject(key);
     const noEditor = this.fixKey === f.key && this.fixWays && !this.fixWays.some(w => w.way === "open_editor");
-    if ((f.classification === "broken_reference" || f.topic === "failing_automations") && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
+    if (this.fixEditable(f) && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
     return { act: "later", head: this.t("fcRecLater"), body: this.t("fcRecOffLater", { mode }) };
   }
 
@@ -147,7 +149,7 @@ class FcRecommendMixin {
     const g = this.fcSilent(unit, key, obj), t = (k, p) => this.t(k, p);
     if (!g) {
       const editable = ["automation", "script", "dashboard"].includes(obj?.object_type) && this.haPath(obj);
-      return editable && unit.every(f => f.classification === "broken_reference" || f.topic === "failing_automations") ? { act: "editor", head: `${t("fixWay_open_editor")}.`, body: t("fcRecManyEditor", { n: this.formatNumber(unit.length) }) } : null;
+      return editable && unit.every(f => this.fixEditable(f)) ? { act: "editor", head: `${t("fixWay_open_editor")}.`, body: t("fcRecManyEditor", { n: this.formatNumber(unit.length) }) } : null;
     }
     // Short is what Housekeeper still watches; a snapshot from before the urgency falls back to the day.
     const medium = (this.outageSteps().find(([id]) => id === "medium") || [0, 24])[1];
@@ -175,6 +177,7 @@ class FcRecommendMixin {
 
   // Why a broken reference is to be fixed: for an automation whose call is gone, what it says depends on whether deleting is advised.
   fcBrokenBody(f) {
+    if (this.fixDead(f)) return "fcRecFixDead";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     return f.delete_advised ? "fcRecFixLoneAdvised" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
@@ -239,7 +242,7 @@ class FcRecommendMixin {
   fcFixable(f, key) {
     const obj = this.findObject(key);
     if (!obj) return false;
-    if (f.classification === "broken_reference" || f.topic === "failing_automations") return true;
+    if (this.fixEditable(f)) return true;
     if (["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return true;
     return this.fixItems(obj, key).items.some(it => it.plan || it.ap);
   }
