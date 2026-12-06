@@ -67,3 +67,6 @@ Object.assign(TEXT.en, {
   viewShows: "Shows", viewHidden: "Hidden", viewReach: "Everything hidden stays reachable: through the search, \"Fix\" and the notes of the overview.",
   viewFoot: "A new installation starts in \"Simple\" and asks after the first scan whether it should be more. An open page stays in the bar even if Simple would hide it; the search finds every page.",
 });
+
+Object.assign(TEXT.de, { viewColsHead: "Spalten" });
+Object.assign(TEXT.en, { viewColsHead: "Columns" });

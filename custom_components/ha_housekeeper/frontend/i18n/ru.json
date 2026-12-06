@@ -8594,5 +8594,6 @@
 "fcShortWay": "{now} и {soon}: {cards}.",
 "fcAllWay": "{cards}.",
 "fcStageSeen": "«{name}» просмотрено.",
-"fcPause": "Пауза"
+"fcPause": "Пауза",
+"viewColsHead": "Столбцы"
 }

@@ -190,14 +190,21 @@ class ListsMixin {
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
     const on = filters.filter(f => st.f[f.name]).map(f => `${f.all}: ${(f.options.find(([v]) => v === st.f[f.name]) || [])[1] ?? st.f[f.name]}`);
     const noteHtml = note ? this.filterNote(on, `data-lf-set="${id}||"`) : ""; // a list with notes of its own leaves this out
-    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${dense ? this.denseButton(id) : ""}${tools ? this.listTools(id, columns) : ""}</span></div>`;
+    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools })}</span></div>`;
   }
 
-  // Column picker and export menu of a list; both are optional. `columns` are the switchable columns: { key, label }.
-  listTools(id, columns = []) {
-    const open = this._colOpen === id;
-    const picker = columns.length ? `<span class="colwrap"><button type="button" class="dirbtn ${open ? "on" : ""}" data-col-open="${id}" aria-expanded="${open}" title="${this.esc(this.t("colsLabel"))}" aria-label="${this.esc(this.t("colsLabel"))}"><ha-icon icon="mdi:table-column"></ha-icon></button>${open ? `<span class="colpop" role="group" aria-label="${this.esc(this.t("colsLabel"))}">${columns.map(c => `<label><span>${this.t(c.label)}</span><input type="checkbox" data-col="${id}|${c.key}" ${this.colHidden(id, c.key) ? "" : "checked"}></label>`).join("")}</span>` : ""}</span>` : "";
-    return picker + this.exportMenu(id);
+  // "View" of a list, one button behind the search and filters: compact rows, the switchable columns (`columns`: { key, label })
+  // and the export. Each part is optional; with none the button is left out. Picking a column keeps the menu open.
+  viewMenu(id, { dense = false, columns = [], files = true } = {}) {
+    const item = (attr, label, on, cls = "") => `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+    const ex = files ? this._exporters?.[id] : null;
+    const groups = [
+      dense ? [item(`data-dense="${this.esc(id)}"`, this.t("denseOn"), this.isDenseList(id))] : [],
+      columns.length ? [`<div class="menuhead">${this.t("viewColsHead")}</div>`, ...columns.map(c => item(`data-col="${id}|${c.key}"`, this.t(c.label), !this.colHidden(id, c.key)))] : [],
+      ex ? [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="${id}|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : "")).concat(GUIDED_EXPORT_LISTS.includes(id) ? [item("data-exp-guided", this.t("xpGuided"))] : []) : [],
+    ].filter(g => g.length);
+    if (!groups.length) return "";
+    return `<details class="rowmenu listmenu" data-lmenu="${this.esc(id)}"${this._listMenu === id ? " open" : ""}><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.join("")).join('<hr class="menusep">')}</div></details>`;
   }
 
   // Hidden columns per list, kept in this browser only.
@@ -213,6 +220,7 @@ class ListsMixin {
   colHidden(id, key) { return (this.colState()[id] || []).includes(key); }
 
   toggleCol(id, key) {
+    this._listMenu = id;
     const state = this.colState(), list = state[id] || [];
     state[id] = list.includes(key) ? list.filter(k => k !== key) : [...list, key];
     try { globalThis.localStorage?.setItem("ha_housekeeper.cols", JSON.stringify(state)); } catch (_) { /* kept until the page closes */ }
@@ -290,11 +298,6 @@ class ListsMixin {
     if (lists[id]) delete lists[id]; else if (Object.keys(lists).length < DENSE_LISTS_MAX) lists[id] = true;
     try { globalThis.localStorage?.setItem(DENSE_LISTS_KEY, JSON.stringify(lists)); } catch (_) { /* kept until the page closes */ }
     this.render();
-  }
-
-  denseButton(id) {
-    const on = this.isDenseList(id), label = this.t(on ? "denseOff" : "denseOn");
-    return `<button type="button" class="dirbtn" data-dense="${this.esc(id)}" aria-pressed="${on}" title="${label}" aria-label="${label}"><ha-icon icon="${on ? "mdi:format-line-spacing" : "mdi:view-agenda-outline"}"></ha-icon></button>`;
   }
 
   // A sortable table for a list built with lvState/refine: header buttons set sort and direction, the phone shows cards.

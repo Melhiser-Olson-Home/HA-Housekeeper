@@ -7187,5 +7187,6 @@
 "fcShortWay": "{now} et {soon} : {cards}.",
 "fcAllWay": "{cards}.",
 "fcStageSeen": "« {name} » a été passé en revue.",
-"fcPause": "Pause"
+"fcPause": "Pause",
+"viewColsHead": "Colonnes"
 }

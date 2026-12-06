@@ -7849,5 +7849,6 @@
 "fcShortWay": "{now} a {soon}: {cards}.",
 "fcAllWay": "{cards}.",
 "fcStageSeen": "„{name}“ je prezreté.",
-"fcPause": "Pauza"
+"fcPause": "Pauza",
+"viewColsHead": "Stĺpce"
 }

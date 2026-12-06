@@ -1019,6 +1019,7 @@ class HAHousekeeperPanel extends HTMLElement {
       // innermost one and nothing else (a handler later on leaves the event alone when it is marked as taken).
       root.addEventListener("click", ev => {
         const path = ev.composedPath?.() || [];
+        if (this._listMenu && !path.some(node => node.dataset?.lmenu === this._listMenu)) this._listMenu = "";
         root.querySelectorAll("details.rowmenu[open]").forEach(menu => { if (!path.includes(menu)) menu.open = false; });
         if (!this._colOpen && !this._expOpen && !this._viewOpen) return;
         if (path.some(node => node.classList?.contains?.("colwrap") || node.classList?.contains?.("viewwrap"))) return;
@@ -1027,7 +1028,7 @@ class HAHousekeeperPanel extends HTMLElement {
       root.addEventListener("keydown", ev => {
         if (ev.key !== "Escape") return;
         const menu = root.querySelector("details.rowmenu[open]");
-        if (menu) { menu.open = false; menu.querySelector("summary")?.focus?.(); ev._hkEsc = true; return; }
+        if (menu) { this._listMenu = ""; menu.open = false; menu.querySelector("summary")?.focus?.(); ev._hkEsc = true; return; }
         if (!this._colOpen && !this._expOpen && !this._viewOpen) return;
         const id = this._colOpen ? `[data-col-open="${this._colOpen}"]` : this._expOpen ? `[data-exp-menu="${this._expOpen}"]` : `[data-lview-open="${this._viewOpen}"]`;
         this._colOpen = ""; this._expOpen = ""; this._viewOpen = ""; this.render();
@@ -1151,7 +1152,7 @@ class HAHousekeeperPanel extends HTMLElement {
       el.addEventListener?.("click", ev => { if (Date.now() - (this._tipShownAt || 0) < 800) { ev.stopImmediatePropagation(); ev.preventDefault(); } });
     });
     root.querySelectorAll("[data-col-open]").forEach(el => el.onclick = () => { this._colOpen = this._colOpen === el.dataset.colOpen ? "" : el.dataset.colOpen; this.render(); });
-    root.querySelectorAll("[data-col]").forEach(el => el.onchange = () => { const [id, key] = el.dataset.col.split("|"); this.toggleCol(id, key); });
+    root.querySelectorAll("[data-col]").forEach(el => el.onclick = () => { const [id, key] = el.dataset.col.split("|"); this.toggleCol(id, key); });
     root.querySelectorAll("[data-exp-menu]").forEach(el => el.onclick = () => { this._expOpen = this._expOpen === el.dataset.expMenu ? "" : el.dataset.expMenu; this._colOpen = ""; this.render(); });
     root.querySelectorAll("[data-exp-fmt]").forEach(el => el.onclick = () => { const [id, fmt] = el.dataset.expFmt.split("|"); this._expOpen = ""; this.exportList(id, fmt); this.render(); });
     root.querySelectorAll("[data-exp-guided]").forEach(el => el.onclick = () => { this._expOpen = ""; this.xpOpen(); });

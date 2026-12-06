@@ -7184,5 +7184,6 @@
 "fcShortWay": "{now}和{soon}：{cards}。",
 "fcAllWay": "{cards}。",
 "fcStageSeen": "“{name}”已查看完毕。",
-"fcPause": "暂停"
+"fcPause": "暂停",
+"viewColsHead": "列"
 }

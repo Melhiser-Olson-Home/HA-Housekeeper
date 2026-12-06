@@ -3570,21 +3570,18 @@ test("a page exports all its sections as one file in Markdown or JSON, and as CS
 test("a list can hide columns and offers its rows as CSV", () => {
   const { el, shadow } = panel("en");
   el.data = DATA; el.view = "inventory"; el.render();
-  assert.ok(shadow.innerHTML.includes('data-exp-menu="inventory"') && shadow.innerHTML.includes('data-col-open="inventory"'), "the inventory has one export menu in the list bar");
+  assert.ok(shadow.innerHTML.includes('data-exp-fmt="inventory|csv"') && shadow.innerHTML.includes('data-exp-fmt="inventory|json"') && shadow.innerHTML.includes("data-exp-guided"), "the View menu of the list bar offers the formats and the guided export");
+  assert.ok(!shadow.innerHTML.includes('data-exp-menu="inventory"') && !shadow.innerHTML.includes('data-col-open="inventory"') && shadow.innerHTML.includes('data-dense="inventory"'), "compact rows, columns and export are one button");
   assert.ok(!shadow.innerHTML.includes('data-export-list="inventory"') && !shadow.innerHTML.includes("data-xp-open"), "no separate download button and no extra row");
-  assert.ok(!shadow.innerHTML.includes('data-exp-fmt'), "the menu is closed at first");
-  el._expOpen = "inventory"; el.render();
-  assert.ok(shadow.innerHTML.includes('data-exp-fmt="inventory|csv"') && shadow.innerHTML.includes('data-exp-fmt="inventory|json"') && shadow.innerHTML.includes("data-exp-guided"), "the open menu offers the formats and the guided export");
-  el._expOpen = "";
   assert.ok(shadow.innerHTML.includes(">Type<"));
   el.toggleCol("inventory", "type");
   assert.ok(!shadow.innerHTML.includes('data-lsort="inventory|type|asc"'), "a hidden column has no header");
   assert.ok(el.colHidden("inventory", "type") && !el.colHidden("inventory", "status"));
   const ex = el._exporters.inventory;
   assert.equal(ex.rows().length, el.filtered().length);
-  el._colOpen = "inventory"; el.render();
-  const pop = shadow.innerHTML.match(/class="colpop"[\s\S]*?<\/span><\/span>/)[0];
-  assert.ok((pop.match(/<label><span>[^<]*<\/span><input type="checkbox" data-col="inventory\|/g) || []).length >= 3, "every column has a row with the name left and the checkbox right");
+  el.render();
+  assert.ok(/data-col="inventory\|status" aria-pressed="true"/.test(shadow.innerHTML) && shadow.innerHTML.includes('data-col="inventory|type" aria-pressed="false"'), "every column has a row that says whether it shows");
+  assert.ok(/data-lmenu="inventory" open/.test(shadow.innerHTML), "picking a column leaves the menu open");
 });
 
 test("the flow tab shows triggers, conditions and nested actions and marks missing objects", () => {
@@ -6749,7 +6746,7 @@ test("object lists share one table: device entities, integration entries, remind
   assert.ok(el.bhAgent("hassio.local").local && !el.bhAgent("hassio.Backup").local);
   assert.ok(rem.includes('data-rem-row="r1"') && rem.includes('tabindex="0"'), "the row opens the history");
   assert.ok(rem.includes('data-lf-set="reminders|state|soon"') && rem.includes('data-lf-set="reminders||"'), "the key figures set the state filter");
-  assert.ok(rem.includes('data-exp-menu="reminders"') && !rem.includes("data-export-list") && el._exporters.reminders.rows()[0][0] === "Filter", "the list exports to CSV");
+  assert.ok(rem.includes('data-exp-fmt="reminders|csv"') && !rem.includes("data-export-list") && el._exporters.reminders.rows()[0][0] === "Filter", "the list exports to CSV");
 });
 
 test("an object table can carry a row menu, put the problems on top and mark them at the edge", () => {
@@ -6761,7 +6758,7 @@ test("an object table can carry a row menu, put the problems on top and mark the
   const html = el.objectTable("t-menu", rows, { min: 1, sort: "status", stripe: true, statusFirst: true, menu: r => [["mdi:open-in-new", "polOpenObject", `data-object="${r.key}"`]] });
   assert.ok(html.indexOf("Zeta") < html.indexOf("Alpha"), "the problem row comes first");
   assert.ok(html.includes('data-rowtone="red"') && (html.match(/class="rowmenu"/g) || []).length === 2, "a stripe on the red row, a menu on each");
-  assert.ok(!el.objectTable("t-nomenu", rows, { min: 1 }).includes("rowmenu"), "without the option the table stays as it was");
+  assert.ok(!el.objectTable("t-nomenu", rows, { min: 1 }).includes('class="rowmenu"'), "without the option the table stays as it was");
   assert.equal(el.objectRowMenu({ key: "entity:light.nowhere" }).length, 0, "a row of an object that is not known has no menu");
   const menu = el.rowMenuHtml([["mdi:text-box-outline", "updNotes", 'href="https://example.org/n"'], null, ["mdi:delete-outline", "deletePlan", 'data-plan-delete="p1"']]);
   assert.ok(menu.includes('<a class="menuitem" href="https://example.org/n" target="_blank" rel="noopener noreferrer">') && menu.includes("menusep") && menu.includes('data-plan-delete="p1"'), "a link entry, a line, a button entry");
@@ -7147,7 +7144,7 @@ test("the AI access tab shows the two switches and the log with an undo for a ch
   assert.ok(html.includes("data-mcp-enabled") && /data-mcp-write[^>]*>/.test(html));
   assert.ok(html.includes('data-mcp-undo="2026-10-18T10:00:00+00:00"') && html.includes("3 calls until"));
   assert.ok(html.includes("data-set-tab=\"mcp\""));
-  assert.ok(html.includes("data-mcp-row") && html.includes("×3") && html.includes("mcplog") && html.includes('data-exp-menu="mcplog"'));
+  assert.ok(html.includes("data-mcp-row") && html.includes("×3") && html.includes("mcplog") && html.includes('data-exp-fmt="mcplog|csv"'));
   assert.ok(html.includes("data-mcp-undoall") && html.includes("data-mcp-undoall-hours"));
   el.journal = [{ plan_id: "r", status: "verified", finished_at: "2026-10-08T10:00:00+00:00", undoable: false, followup: "regression" }];
   const keys = el.safetyItems().map(i => i[0]);
