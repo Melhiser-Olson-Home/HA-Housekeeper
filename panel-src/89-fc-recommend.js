@@ -131,7 +131,7 @@ Object.assign(TEXT.en, {
 });
 
 const FC_CHAIN = 3;
-const FC_STALE_LONG = 3, FC_STALE_HOURS = 168;  // the proposed limit: a week; the person can change it in the field
+const FC_STALE_DEFAULT_LONG = 840, FC_STALE_LONG = 3, FC_STALE_HOURS = 168;  // the proposed limit: a week; the person can change it in the field
 const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an outage is a large chain, as stage 1 counts it
 
 class FcRecommendMixin {
@@ -215,9 +215,12 @@ class FcRecommendMixin {
   }
 
   // A sensor that reports nothing new: a longer limit fits one that reports rarely; far beyond the limit the source is looked at.
-  fcStaleRec(f) {
+  // With the default limit "far beyond" is at least 35 days, so a sensor that reports monthly is not sent to look after a week;
+  // a limit the person set themselves is taken as what they expect, and three times it is far beyond.
+  fcStaleRec(f, key) {
     const ev = f.evidence?.[0] || {}, idle = ev.idle_hours || 0, limit = ev.limit_hours || 0;
-    return limit && idle >= FC_STALE_LONG * limit
+    const own = this.findObject(key)?.stale_override != null;
+    return limit && idle >= (own ? FC_STALE_LONG * limit : Math.max(FC_STALE_LONG * limit, FC_STALE_DEFAULT_LONG))
       ? { act: "look", head: this.t("fcRecLook"), body: this.t("fcRecStaleLong", { span: this.spanText(idle) }) }
       : { act: "limit", head: this.t("fcRecLimit"), body: this.t("fcRecStale") };
   }
@@ -246,7 +249,7 @@ class FcRecommendMixin {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
-    if (f.rule_id === "entity.stale") return this.fcStaleRec(f);
+    if (f.rule_id === "entity.stale") return this.fcStaleRec(f, key);
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
     // The last battery level was low: most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };

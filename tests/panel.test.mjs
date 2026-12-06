@@ -10014,7 +10014,11 @@ test("what is dead because of an outage names its cause or the editor, and a mis
 test("a sensor that reports nothing new gets a longer limit as the answer, and the source is looked at far beyond it", () => {
   const { el } = panel("de");
   const stale = idle => ({ key: "k", object_id: "sensor.x", rule_id: "entity.stale", evidence: [{ idle_hours: idle, limit_hours: 48 }] });
+  el.findObject = () => ({ stale_override: null });
   assert.equal(el.fcRecByFacts(stale(72), "entity:sensor.x").act, "limit");
+  assert.equal(el.fcRecByFacts(stale(144), "entity:sensor.x").act, "limit"); // default limit: a monthly sensor is not far beyond it yet
+  assert.equal(el.fcRecByFacts(stale(840), "entity:sensor.x").act, "look");
+  el.findObject = () => ({ stale_override: 48 }); // own limit: three times it
   assert.equal(el.fcRecByFacts(stale(144), "entity:sensor.x").act, "look");
   assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="168"/);
 });
