@@ -29,6 +29,7 @@
 
 ### Changed
 
+- **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.
 - **Interface:**
   - What was called “service” is called “action”, as in Home Assistant.
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.

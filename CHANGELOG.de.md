@@ -29,6 +29,7 @@
 
 ### Geändert
 
+- **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
 - **Oberfläche:**
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
