@@ -27,6 +27,7 @@
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
 - **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click.
 
+- **Greek:** community translation by arkas80, informal singular address, for the panel, the setup, the cards and the messages.
 ### Changed
 
 - **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.

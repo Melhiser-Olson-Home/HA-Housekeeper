@@ -27,6 +27,7 @@
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
 - **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
 
+- **Griechisch:** Übersetzung aus der Community von arkas80, vertraute Anrede, für Panel, Einrichtung, Karten und Meldungen.
 ### Geändert
 
 - **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
