@@ -145,6 +145,14 @@ const HK_LABELS = ["housekeeper_keep", "housekeeper_ignore", "housekeeper_critic
 // One icon per action, the same in the selection bar and in the menu of a row.
 const FSEL_ICONS = { status: "mdi:checkbox-marked-circle-outline", mark: "mdi:bookmark-plus-outline", exc: "mdi:filter-remove-outline", label: "mdi:label-outline" };
 // Icon and tone of the three statuses, the same in the first clean-up and in the status form.
+// One look per action wherever it stands (menu, cleanup round, fix page): its icon and the text key of its one name.
+// The test "an action has one name" holds every text key of an action to the same words.
+const ACTION_LOOK = {
+  mark: { icon: FSEL_ICONS.mark, name: "fcNoteTitle" }, exc: { icon: FSEL_ICONS.exc, name: "actRule" }, label: { icon: FSEL_ICONS.label, name: "fselLabel" },
+  reload: { icon: "mdi:reload", name: "actReload" }, replace: { icon: "mdi:swap-horizontal", name: "actReplaceThis" }, replaceMany: { icon: "mdi:swap-horizontal-variant", name: "actReplaceMany" },
+  exchange: { icon: "mdi:devices", name: "actExchange" }, disable: { icon: "mdi:cancel", name: "actDisable" }, remove: { icon: "mdi:delete-outline", name: "actRemove" },
+  disableAuto: { icon: "mdi:cancel", name: "actDisableAuto" }, deleteAuto: { icon: "mdi:delete-outline", name: "autoDelete" },
+};
 const STATUS_TONES = { keep: { tone: "green", icon: "mdi:check-circle-outline" }, snooze: { tone: "amber", icon: "mdi:clock-outline" }, ignore: { tone: "", icon: "mdi:eye-off-outline" } };
 
 const NAV = [

@@ -4,7 +4,7 @@
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
 const FIX_FOLD_FROM = 7; // the ways of a finding fold from this many on
-const FIX_WAY_ICONS = { replace_target: "mdi:swap-horizontal", remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: "mdi:cancel", delete_automation: "mdi:delete-outline", object_actions: "mdi:tools" };
+const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
@@ -225,7 +225,7 @@ class FixMixin {
     // On the page Fix every way is one row: icon, what it does, and the button; only the recommended button is filled.
     if (list) {
       if (!action) return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:information-outline"></ha-icon></span><span class="fctxt"><strong>${this.esc(name)}${badge ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${slug}`))}</small></span></div>`;
-      const icon = w.way === "mark" ? FSEL_ICONS.mark : FIX_WAY_ICONS[w.way] || "mdi:wrench-outline";
+      const icon = FIX_WAY_ICONS[w.way] || "mdi:wrench-outline";
       return this.fixRow(icon, this.t(`fixWayHint_${slug}`), action.replace('class="btn', w.recommended ? 'class="btn primary' : 'class="btn'), w.recommended, badge);
     }
     const pill = w.recommended ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : "";
@@ -320,7 +320,7 @@ class FixMixin {
     list = recLine + list;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
     const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button>` : "";
-    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", "mdi:flag-outline")}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}`;
+    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", STATUS_TONES.ignore.icon)}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}`;
   }
 
   // For a cause with several findings below it: pick which to include, then one way for all.
@@ -440,7 +440,7 @@ Object.assign(TEXT.de, {
   fixWay_restart_or_update: "Home Assistant neu starten oder aktualisieren", fixWayHint_restart_or_update: "Eine Migration oder das Entladen ist hängen geblieben; meist hilft ein Neustart oder ein Update der Integration.",
   fixWay_open_integration: "Integration ansehen", fixWayHint_open_integration: "Die Integrationsseite zeigt den Fehler und bietet dort „Neu laden“ an.",
   fixWay_reauth: "Neu anmelden", fixWayHint_reauth: "Die Zugangsdaten gelten nicht mehr. Die Integrationsseite führt durch die Anmeldung.",
-  fixWay_mark: "Auch künftig so gewollt", fixWayHint_mark: "Housekeeper meldet es dann nicht mehr als ausgefallen und fragt später noch einmal nach. Die Notiz gilt für das Gerät und seine Entitäten.", fixKeepMoved: "„{name}“ deckt bei einem Ausfall das Gerät und seine Entitäten ab.", fixWhy: "Warum: {text}", fixDownQuestion: "{name} ist seit {span} aus. Ist das so gewollt?",
+  fixWay_mark: "Auch künftig so gewollt", fixWayHint_mark: "Housekeeper meldet es dann nicht mehr und fragt später noch einmal nach. Die Notiz gilt für das Objekt, bei einem Gerät auch für seine Entitäten.", fixKeepMoved: "„{name}“ deckt bei einem Ausfall das Gerät und seine Entitäten ab.", fixWhy: "Warum: {text}", fixDownQuestion: "{name} ist seit {span} aus. Ist das so gewollt?",
   fixWay_exchange: "Gerät austauschen", fixWayHint_exchange: "Für ein ersetztes Gerät: Automationen und Szenen auf das neue Gerät umstellen.",
   fixWay_replace_entity: "Entität ersetzen", fixWayHint_replace_entity: "Alle Stellen, die diese Entität nutzen, auf eine andere umstellen.",
   fixWay_disable_automation: "Automation deaktivieren", fixWayHint_disable_automation: "Schaltet die Automation aus; sie bleibt erhalten und lässt sich wieder einschalten. Mit Vorschau, Bestätigung und Rückgängig.",
@@ -471,7 +471,7 @@ Object.assign(TEXT.en, {
   fixWay_restart_or_update: "Restart or update Home Assistant", fixWayHint_restart_or_update: "A migration or an unload got stuck; a restart or an update of the integration usually helps.",
   fixWay_open_integration: "Look at the integration", fixWayHint_open_integration: "The integration page shows the error and offers “Reload” there.",
   fixWay_reauth: "Log in again", fixWayHint_reauth: "The credentials no longer work. The integration page leads through the login.",
-  fixWay_mark: "Intended from now on", fixWayHint_mark: "Housekeeper then stops reporting it as down and asks again later. The note covers the device and its entities.", fixKeepMoved: "“{name}” covers the device and its entities for an outage.", fixWhy: "Why: {text}", fixDownQuestion: "{name} has been down for {span}. Is that intended?",
+  fixWay_mark: "Intended from now on", fixWayHint_mark: "Housekeeper then stops reporting it and asks again later. The note covers the object, for a device its entities too.", fixKeepMoved: "“{name}” covers the device and its entities for an outage.", fixWhy: "Why: {text}", fixDownQuestion: "{name} has been down for {span}. Is that intended?",
   fixWay_exchange: "Exchange the device", fixWayHint_exchange: "For a replaced device: move automations and scenes to the new device.",
   fixWay_replace_entity: "Replace the entity", fixWayHint_replace_entity: "Move every place that uses this entity to another one.",
   fixWay_disable_automation: "Disable the automation", fixWayHint_disable_automation: "Switches the automation off; it is kept and can be switched on again. With preview, confirmation and undo.",

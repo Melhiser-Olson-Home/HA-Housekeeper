@@ -11,23 +11,23 @@ class DetailActionsMixin {
   // first one becomes the next step). Such a button stands in that finding's row, not on its own.
   fixItems(item, key) {
     const open = this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key);
-    const out = this.missingEntities(key).map(id => ({ attr: `data-act-replace="${this.esc(id)}"`, icon: "mdi:swap-horizontal", label: `${this.t("actReplace")} ${this.esc(id)}`, shortLabel: this.t("actReplace").replace(/\s*[:：]\s*$/, ""), hint: "actHintReplace", finding: open.find(f => f.affected_object === id && f.classification === "broken_reference")?.key || true }));
+    const out = this.missingEntities(key).map(id => ({ attr: `data-act-replace="${this.esc(id)}"`, icon: ACTION_LOOK.replace.icon, label: `${this.t("actReplace")} ${this.esc(id)}`, shortLabel: this.t("actReplace").replace(/\s*[:：]\s*$/, ""), hint: "actHintReplace", finding: open.find(f => f.affected_object === id && f.classification === "broken_reference")?.key || true }));
     const broken = open.some(f => f.classification === "broken_reference");
     const dup = item.object_type === "entity" ? open.find(f => f.rule_id === "entity.possible_duplicate" && f.affected_object) : null;
     const down = item.object_type === "entity" ? open.find(f => this.downEntityFinding(f)) : null;
     const steps = down ? this.findingSteps(down, item) : {};
     // With a working twin, replacing it is the answer to the duplicate, filled in; offered once, there.
-    if (dup) out.push({ attr: `data-act-replace="${this.esc(item.object_id)}"`, icon: "mdi:swap-horizontal", label: this.t("actReplaceTwin"), hint: "actHintReplaceTwin", finding: dup.key, ...(item.duplicate_of ? { plan: { kind: "replace_references", object_id: item.object_id, target: item.duplicate_of } } : {}) });
+    if (dup) out.push({ attr: `data-act-replace="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.replace.icon, label: this.t("actReplaceTwin"), hint: "actHintReplaceTwin", finding: dup.key, ...(item.duplicate_of ? { plan: { kind: "replace_references", object_id: item.object_id, target: item.duplicate_of } } : {}) });
     if (down) {
-      if (!dup && steps.replace) out.push({ attr: `data-act-replace="${this.esc(item.object_id)}"`, icon: "mdi:swap-horizontal", label: this.t("actReplaceThis"), hint: "actHintReplace", finding: down.key });
+      if (!dup && steps.replace) out.push({ attr: `data-act-replace="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.replace.icon, label: this.t("actReplaceThis"), hint: "actHintReplace", finding: down.key });
       // Disabling an entity its integration no longer provides changes nothing; it is removed straight away (within its first day the plan asks to confirm).
-      if (steps.now) out.unshift({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: "mdi:delete-outline", label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
-      else if (steps.disable) out.push({ attr: `data-act-disable="${this.esc(item.object_id)}"`, icon: "mdi:cancel", label: this.t("actDisable"), hint: "actHintDisable", finding: down.key, plan: { kind: "disable_entity", object_id: item.object_id } });
+      if (steps.now) out.unshift({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.remove.icon, label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
+      else if (steps.disable) out.push({ attr: `data-act-disable="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disable.icon, label: this.t("actDisable"), hint: "actHintDisable", finding: down.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     }
     const blocked = item.object_type === "automation" ? open.find(f => ["automation.blocked", "automation.dead_condition", "automation.dead_actions"].includes(f.rule_id)) : null;
-    if (blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: "mdi:cancel", label: this.t("actDisableAuto"), hint: "actHintDisableAuto", finding: blocked.key, plan: { kind: "disable_entity", object_id: item.object_id } });
+    if (blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disableAuto.icon, label: this.t("actDisableAuto"), hint: "actHintDisableAuto", finding: blocked.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     const stale = item.object_type === "automation" && item.status !== "disabled" ? open.find(f => this.staleAutomation(f)) : null;
-    if (stale && !blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: "mdi:cancel", label: this.t("actDisableAuto"), hint: "fixWayHint_disable_automation", finding: stale.key, plan: { kind: "disable_entity", object_id: item.object_id } });
+    if (stale && !blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disableAuto.icon, label: this.t("actDisableAuto"), hint: "fixWayHint_disable_automation", finding: stale.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     // A sensor with long-term statistics can have wrong values repaired or be swapped for a new meter.
     if (item.object_type === "entity" && item.has_statistics && item.object_id.startsWith("sensor.")) {
       out.push({ attr: `data-act-repair="${this.esc(item.object_id)}"`, icon: "mdi:chart-line", label: this.t("actRepairValues"), hint: "actHintRepair" });
@@ -36,11 +36,11 @@ class DetailActionsMixin {
     // An integration that did not load, or a device that is down and belongs to one integration: loading it anew is a plan of its own.
     const reload = item.object_type === "config_entry" ? (open.find(f => f.rule_id === "config_entry.not_loaded" && !["setup_retry", "setup_in_progress", "migration_error", "failed_unload"].includes(f.evidence?.[0]?.kind)) ? item.object_id : "")
       : item.object_type === "device" && open.some(f => f.rule_id === "device.down") && item.config_entry_ids?.length === 1 ? item.config_entry_ids[0] : "";
-    if (reload) out.push({ attr: `data-act-reload="${this.esc(reload)}"`, icon: "mdi:reload", label: this.t("actReload"), hint: "actHintReload", finding: open.find(f => f.rule_id === "config_entry.not_loaded" || f.rule_id === "device.down")?.key, plan: { kind: "reload_integration", object_id: reload } });
+    if (reload) out.push({ attr: `data-act-reload="${this.esc(reload)}"`, icon: ACTION_LOOK.reload.icon, label: this.t("actReload"), hint: "actHintReload", finding: open.find(f => f.rule_id === "config_entry.not_loaded" || f.rule_id === "device.down")?.key, plan: { kind: "reload_integration", object_id: reload } });
     // An integration that keeps failing to set up can be sent into the auto-pause, which tries it again later on its own.
     const failing = item.object_type === "config_entry" ? open.find(f => f.rule_id === "config_entry.not_loaded") : null;
     if (failing && (this.autoPause?.pausable || []).some(p => p.entry_id === item.object_id)) out.push({ attr: `data-ap-send="${this.esc(item.object_id)}"`, icon: "mdi:pause-circle-outline", label: this.t("apSend"), hint: "apSendHint", btn: "apDo", finding: failing.key, ap: true });
-    if (item.object_type === "entity") out.push({ attr: `data-act-replace-many="${this.esc(item.object_id)}"`, icon: "mdi:swap-horizontal-variant", label: this.t("actReplaceMany"), hint: "actHintReplaceMany" });
+    if (item.object_type === "entity") out.push({ attr: `data-act-replace-many="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.replaceMany.icon, label: this.t("actReplaceMany"), hint: "actHintReplaceMany" });
     // An entity a helper builds cannot be removed on its own: the helper makes it anew. Says so and points to the helper.
     const owner = item.object_type === "entity" && item.config_entry_id && this.helperDomain(item.platform) ? this.findObject(`config_entry:${item.config_entry_id}`) : null;
     if (owner) out.push({ attr: `data-object="${this.esc(owner.object_type)}:${this.esc(owner.object_id)}"`, icon: "mdi:function-variant", label: this.t("actHelperOwner", { name: this.esc(owner.name) }), hint: "actHintHelperOwner" });
@@ -51,13 +51,13 @@ class DetailActionsMixin {
     // Any entity can be switched off or hidden by a plan; a step that already answers a finding (disable, remove) is not offered twice.
     if (item.object_type === "entity") {
       const state = (target, icon) => out.push({ attr: `data-act-state="${this.esc(item.object_id)}|${target}"`, icon, label: this.t(`actState_${target}`), hint: `actStateHint_${target}` });
-      if (!item.disabled_by && !out.some(o => /data-act-(disable|remove)=/.test(o.attr))) state("disable", "mdi:cancel");
+      if (!item.disabled_by && !out.some(o => /data-act-(disable|remove)=/.test(o.attr))) state("disable", ACTION_LOOK.disable.icon);
       else if (item.disabled_by === "user") state("enable", "mdi:check-circle-outline");
       if (!item.disabled_by) state(item.hidden_by ? "unhide" : "hide", item.hidden_by ? "mdi:eye-outline" : "mdi:eye-off-outline");
     }
     // A device disabled by the person is in quarantine; removing it asks the integration, or is forced when it offers no removal.
     if (item.object_type === "device" && item.disabled_by === "user") out.push({ attr: `data-act-remove-device="${this.esc(item.object_id)}|${item.removal_supported ? "remove_device" : "forget_device"}"`, icon: "mdi:delete-outline", label: this.t(item.removal_supported ? "actRemoveDevice" : "actForgetDevice"), hint: item.removal_supported ? "actHintRemoveDevice" : "actHintForgetDevice" });
-    if (item.object_type === "device") out.push({ attr: `data-act-exchange="${this.esc(item.object_id)}"`, icon: "mdi:devices", label: this.t("actExchange"), hint: "actHintExchange" });
+    if (item.object_type === "device") out.push({ attr: `data-act-exchange="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.exchange.icon, label: this.t("actExchange"), hint: "actHintExchange" });
     return { items: out, broken };
   }
 

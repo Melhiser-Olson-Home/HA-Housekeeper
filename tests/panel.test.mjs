@@ -7926,7 +7926,7 @@ test("hiding one finding asks for what, and a rule for the object hands over to 
   el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "light.a", name: "Hall lamp", status: "unavailable" }], edges: [], findings: [finding] };
   el.exc = { rules: [], areas: [], labels: [], integrations: [], domains: [], devices: [], entities: [] };
   const menu = el.rowMenu(finding);
-  assert.ok(menu.includes("Hide …") && !menu.includes("data-exc-for="), "one entry for deciding and the rule");
+  assert.ok(menu.includes("Decide …") && !menu.includes("data-exc-for="), "one entry for deciding and the rule");
   el.openDecide(finding.key);
   assert.ok(el.decideForm(finding).includes("data-decide-scope"), "the dialog asks for what");
   await el.openExceptionFor(["entity:light.a"]);
@@ -7952,8 +7952,8 @@ test("a decided finding has the same row menu as an open one; only its top block
   const f = { key: "device.down|d1|", rule_id: "device.down", object_id: "d1", classification: "problem", confidence: 0.9, ignored: false };
   el.findingKey = () => "device:d1";
   const open = el.rowMenu(f), known = el.rowMenu({ ...f, ignored: true, ignored_by: "user", ignore_info: { kind: "keep" } });
-  assert.ok(open.includes("Hide …") && !open.includes("Show again"));
-  assert.ok(known.includes("Show again") && known.includes("Change status …") && !known.includes("Hide …"));
+  assert.ok(open.includes("Decide …") && !open.includes("Show again"));
+  assert.ok(known.includes("Show again") && known.includes("Change status …") && !known.includes("Decide …"));
   for (const part of ["data-watch-mark", "data-finding-note"]) assert.ok(open.includes(part) && known.includes(part), part);
 });
 
@@ -8196,13 +8196,21 @@ test("an action has one name wherever it stands: menus, rows and buttons say the
     ["actDisableAuto", "fixWay_disable_automation"], ["autoDelete", "fixWay_delete_automation"],
     ["actReload", "fixWay_reload"],
     ["actReplaceThis", "actReplaceTwin", "actReplaceMany", "fixWay_replace_entity"],
-    ["actMark", "markSet"], ["fcNoteTitle", "fixWay_mark"], ["excCreate", "actRule"], ["actExchange", "fixWay_exchange"],
+    ["fcNoteTitle", "actMark", "markSet", "fcTake", "fixWay_mark"], ["excCreate", "actRule"], ["actExchange", "fixWay_exchange"],
     ["fixWay_object_actions", "fixOpenActions"],
   ];
   for (const lang of ["de", "en"]) {
     const { el } = panel(lang);
     for (const keys of groups) assert.equal(new Set(keys.map(k => el.t(k))).size, 1, `${lang}: ${keys.join(", ")}`);
   }
+});
+
+test("an action has one icon: the fix page takes it from the same list as the menus", () => {
+  const src = fs.readFileSync(SOURCE, "utf8");
+  for (const [way, id] of [["reload", "reload"], ["exchange", "exchange"], ["replace_entity", "replace"], ["disable_automation", "disableAuto"], ["delete_automation", "deleteAuto"], ["mark", "mark"]]) {
+    assert.ok(src.includes(`${way}: ACTION_LOOK.${id}.icon`), way);
+  }
+  assert.ok(!src.includes('exit("ignore", "mdi:flag-outline")'), "the false-alarm icon is the one of the status form");
 });
 
 test("a row of the cleanup card with nothing to say is not shown, the recommendation always is", () => {
@@ -8222,7 +8230,7 @@ test("the cleanup round and the suggestions of stage 2 use the same tiles, each 
   assert.ok(end.includes("fcrecbox fcanswers") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
   const collect = el.fcRoundCollect([row("a"), row("b")], [row("a")], "", "");
   assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes("fcrecbox fcanswers") && collect.includes('<span class="fctxt"'));
-  assert.equal(el.t("fcTake"), "Set object note");
+  assert.equal(el.t("fcTake"), "Intended from now on");
 });
 
 test("the head of an outage and of a failing automation is the object and chips; the last failure stays a row", async () => {
