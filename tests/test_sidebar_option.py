@@ -67,3 +67,18 @@ async def test_the_panel_command_sets_the_options_for_small_devices(
     assert entry.options["refresh_recorder_views"] is False
     await client.send_json_auto_id({"type": f"{DOMAIN}/set_options", "outage_scan_mode": "x"})
     assert not (await client.receive_json())["success"]
+
+
+async def test_the_panel_command_sets_whether_a_sensor_that_comes_and_goes_is_hidden(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/set_options", "hide_comes_and_goes": False})
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.options["hide_comes_and_goes"] is False
+    assert entry.runtime_data.hide_comes_and_goes is False

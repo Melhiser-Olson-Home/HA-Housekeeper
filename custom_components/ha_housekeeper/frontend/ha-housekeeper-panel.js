@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ffcfefaf5c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e69f9aef70"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"aca8c78293"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6787c2710a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"edd4666399"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7ec30389fa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"63984c1907"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"721087dc97"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1e9b274411"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d7e4fa20e2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"91b79e85e3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f9d3baf638"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"289114fe29"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e6b44164ec"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cbefc3cdec"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a19655c7cd"}];
 
 const TEXT = {
   de: {
@@ -1199,6 +1199,7 @@ Object.assign(TEXT.de, {
   outageScan_auto: "Automatisch",
   outageScan_interval: "Höchstens einmal je Scan-Intervall",
   outageScan_off: "Aus",
+  comesGoesGroup: "Sensoren, die kommen und gehen", comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesShort: "Etwa „Online seit“ und „Zuletzt online“, die sich abwechseln.", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet.",
   refreshViewsTitle: "Langsame Ansichten im Hintergrund erneuern",
   refreshViewsHint: "Hält Zuverlässigkeit, Störungen, Datenbank-Gesundheit und Kosten aktuell, indem die Datenbank im Hintergrund abgefragt wird (alle 30 Minuten bis einmal am Tag), sobald die Ansicht einmal geöffnet wurde. Aus: Sie werden beim Öffnen erneuert, was auf einem kleinen Gerät einige Sekunden dauern kann.",
 });
@@ -1210,6 +1211,7 @@ Object.assign(TEXT.en, {
   outageScan_auto: "Automatic",
   outageScan_interval: "At most once per scan interval",
   outageScan_off: "Off",
+  comesGoesGroup: "Sensors that come and go", comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesShort: "Such as “online since” and “last online” that take turns.", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value.",
   refreshViewsTitle: "Refresh slow views in the background",
   refreshViewsHint: "Keeps reliability, storms, database health and costs current by querying the database in the background (every 30 minutes to once a day), once the view has been opened. Off: they refresh when you open them, which can take a few seconds on a small device.",
 });
@@ -4375,6 +4377,26 @@ class SettingsMixin {
       ${dirty ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-load-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
   }
 
+  // Sensors that come and go ("online since" / "last online") are known, not findings: on by default, saved with its own button.
+  comesGoesCard() {
+    if (!this.data) return "";
+    const saved = this.data.meta?.hide_comes_and_goes !== false, on = this.comesGoesDraft ?? saved;
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("comesGoesGroup")}</h2></div>
+      <div class="row"><span class="tile ${on ? "mute" : "ok"}"><ha-icon icon="mdi:swap-horizontal"></ha-icon></span><span class="row-text"><strong>${this.t("comesGoesTitle")}</strong><small>${this.t("comesGoesShort")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("comesGoesTitle"))}" data-comes-switch ${on ? "checked" : ""}></div>
+      <p class="factnote">${this.t("comesGoesHint")}</p>
+      ${on !== saved ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-comes-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
+  }
+
+  async saveComesGoes() {
+    try {
+      await this._hass.callWS({ type: "ha_housekeeper/set_options", hide_comes_and_goes: this.comesGoesDraft });
+      this.comesGoesDraft = undefined; this.optionsMessage = this.t("optionsSaved");
+      this.data = null; // the integration reloads; fetch again once it is back
+      this.render();
+      setTimeout(() => this.reloadAfterOptions(), 4000);
+    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : this.errText(err); this.render(); }
+  }
+
   async saveLoad() {
     const changes = {};
     if (this.outageModeDraft !== undefined) changes.outage_scan_mode = this.outageModeDraft;
@@ -4635,7 +4657,7 @@ class SettingsMixin {
     const tabs = this.settingsTabs();
     const tab = tabs.some(([id]) => id === this.settingsTab) ? this.settingsTab : "protection";
     const tiles = tabs.map(([id, icon, label, hint, pill, tone]) => `<button class="taskcard t-${[].concat(pill || []).length ? tone || "mute" : "ac"}${id === tab ? " on" : ""}" id="hk-set-${id}" aria-pressed="${id === tab}" aria-controls="hk-setpanel" data-set-tab="${id}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}</strong><span class="setpill">${[].concat(pill || []).map(p => `<span class="pill ${p.tone || tone || "mute"}">${this.esc(p.text ?? p)}</span>`).join("")}</span><small>${this.t(hint)}</small></button>`).join("");
-    const body = { look: () => `<div class="grid2">${this.lookCard()}<div class="stack">${this.readabilityCard()}${this.behaviorCard()}${this.sidebarCard()}</div></div>`, protection: () => this.protectionCard(), view: () => this.viewCard(), exceptions: () => "", scan: () => `${this.scanCard()}${this.loadCard()}${this.notifyCard()}${this.eventsCard()}`, mcp: () => this.mcpCard(), info: () => this.infoCard() }[tab]();
+    const body = { look: () => `<div class="grid2">${this.lookCard()}<div class="stack">${this.readabilityCard()}${this.behaviorCard()}${this.sidebarCard()}</div></div>`, protection: () => this.protectionCard(), view: () => this.viewCard(), exceptions: () => "", scan: () => `${this.scanCard()}${this.loadCard()}${this.comesGoesCard()}${this.notifyCard()}${this.eventsCard()}`, mcp: () => this.mcpCard(), info: () => this.infoCard() }[tab]();
     return `${this.settingsBand()}<div class="taskgrid compactgrid setgrid setgrid3" role="group" aria-label="${this.esc(this.t("settings"))}">${tiles}</div><div id="hk-setpanel">${body}</div>`;
   }
 
@@ -28037,6 +28059,8 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-outage-scan]")?.addEventListener("change", ev => { this.outageModeDraft = ev.target.value; this.optionsMessage = ""; this.render(); });
     root.querySelector("[data-refresh-views]")?.addEventListener("change", ev => { this.refreshViewsDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
     root.querySelector("[data-load-save]")?.addEventListener("click", () => this.saveLoad());
+    root.querySelector("[data-comes-switch]")?.addEventListener("change", ev => { this.comesGoesDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
+    root.querySelector("[data-comes-save]")?.addEventListener("click", () => this.saveComesGoes());
     root.querySelectorAll("[data-opt-reset]").forEach(el => el.onclick = () => {
       const input = root.querySelector(`[data-opt="${el.dataset.optReset}"]`), field = OPTION_FIELDS.find(f => f[0] === el.dataset.optReset);
       if (input && field) { input.value = field[4]; input.dispatchEvent(new Event("input")); }

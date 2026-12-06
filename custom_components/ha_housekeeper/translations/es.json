@@ -30,6 +30,7 @@
           "orphan_stat_days": "Estadísticas huérfanas tras (días, 0 = al instante)",
           "watch_hours": "Vigilar tras las actualizaciones (horas, 0 = desactivado)",
           "refresh_recorder_views": "Actualizar las vistas lentas en segundo plano",
+          "hide_comes_and_goes": "No avisar de los sensores que van y vienen",
           "outage_scan_mode": "Análisis tras fallos"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "orphan_stat_days": "Una estadística sin entidad cuenta como huérfana tras este número de días. Aparece en la lista desde el principio, marcada «Aún en espera».",
           "watch_hours": "Cuánto tiempo se hacen análisis adicionales tras una actualización, para mostrar qué ha dejado de funcionar con ella.",
           "refresh_recorder_views": "Mantiene al día las vistas de fiabilidad, tormentas, estado de la base de datos y costes consultando la base de datos en segundo plano (cada 30 minutos hasta una vez al día), una vez que se han abierto. Desactivado: se actualizan al abrirlas, lo que en un dispositivo pequeño puede tardar unos segundos.",
+          "hide_comes_and_goes": "Un sensor sin valor que ya ha vuelto a tener uno varias veces (por ejemplo «En línea desde» y «Última vez en línea», que se alternan) no es un hallazgo y figura en «Conocido». Desactivado: se avisa como cualquier otro sensor sin valor.",
           "outage_scan_mode": "Con qué frecuencia un fallo puede iniciar un análisis adicional. Automático: poco después de alcanzar el primer nivel, con más separación si un análisis es lento. Como máximo una vez por intervalo de análisis: para dispositivos lentos; los fallos aparecen como hallazgos con el siguiente análisis. Desactivado: los fallos no inician ningún análisis propio."
         }
       }

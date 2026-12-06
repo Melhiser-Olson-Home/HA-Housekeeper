@@ -73,6 +73,7 @@ from .cleanup_exec import (
 )
 from .cleanup_round import ROUND_LIMIT, duplicate_rows, needs_first_step, removal_requests, sort_row
 from .const import (
+    CONF_COMES_GOES,
     CONF_OUTAGE_SCANS,
     CONF_REFRESH_VIEWS,
     CONF_SHOW_IN_SIDEBAR,
@@ -939,6 +940,7 @@ def websocket_ignore(
         vol.Optional(CONF_SHOW_IN_SIDEBAR): bool,
         vol.Optional(CONF_OUTAGE_SCANS): vol.In(OUTAGE_SCAN_MODES),
         vol.Optional(CONF_REFRESH_VIEWS): bool,
+        vol.Optional(CONF_COMES_GOES): bool,
     }
 )
 @callback
@@ -956,7 +958,13 @@ def websocket_set_options(
     entries = hass.config_entries.async_entries(DOMAIN)
     changes = {
         key: msg[key]
-        for key in (*OPTION_LIMITS, CONF_SHOW_IN_SIDEBAR, CONF_OUTAGE_SCANS, CONF_REFRESH_VIEWS)
+        for key in (
+            *OPTION_LIMITS,
+            CONF_SHOW_IN_SIDEBAR,
+            CONF_OUTAGE_SCANS,
+            CONF_REFRESH_VIEWS,
+            CONF_COMES_GOES,
+        )
         if key in msg
     }
     if not entries or not changes:

@@ -7878,5 +7878,9 @@
 "markSwitchOffHint": "Toto zariadenie sa pravidelne zapína a vypína. Poznámka k objektu preto zostane, aj keď sa znova ohlási. Zaškrtni políčko, ak chceš pri tomto zariadení opäť vidieť výpadky, hneď ako raz fungovalo.",
 "hiddenBy_pattern": "Prichádza a odchádza",
 "bandByPattern": "Mení sa sám",
-"hiddenPatternWhy": "Už {n}-krát znova dostal hodnotu po tom, čo žiadnu nemal, napríklad „Online od“ a „Naposledy online“, ktoré sa striedajú. Nie je to nález."
+"hiddenPatternWhy": "Už {n}-krát znova dostal hodnotu po tom, čo žiadnu nemal, napríklad „Online od“ a „Naposledy online“, ktoré sa striedajú. Nie je to nález.",
+"comesGoesGroup": "Senzory, ktoré prichádzajú a odchádzajú",
+"comesGoesTitle": "Nehlásiť senzor, ktorý sám prichádza a odchádza",
+"comesGoesShort": "Napríklad „Online od“ a „Naposledy online“, ktoré sa striedajú.",
+"comesGoesHint": "Senzor bez hodnoty, ktorý už viackrát znova dostal hodnotu, nie je nález a je uvedený v časti „Známe“. Vypnuté: hlási sa ako každý iný senzor bez hodnoty."
 }

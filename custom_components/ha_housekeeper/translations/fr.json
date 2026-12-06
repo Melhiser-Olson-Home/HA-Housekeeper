@@ -30,6 +30,7 @@
           "orphan_stat_days": "Statistiques orphelines après (jours, 0 = tout de suite)",
           "watch_hours": "Surveiller après une mise à jour (heures, 0 = désactivé)",
           "refresh_recorder_views": "Actualiser les vues lentes en arrière-plan",
+          "hide_comes_and_goes": "Ne pas signaler les capteurs qui vont et viennent",
           "outage_scan_mode": "Scan après les pannes"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "orphan_stat_days": "Une statistique sans entité compte comme orpheline après ce nombre de jours. Elle figure dans la liste dès le début, marquée « Encore en attente ».",
           "watch_hours": "Durée des scans supplémentaires après une mise à jour, pour montrer ce qui a cessé de fonctionner.",
           "refresh_recorder_views": "Maintient à jour les vues de fiabilité, de tempêtes, de santé de la base de données et de coûts en interrogeant la base en arrière-plan (toutes les 30 minutes jusqu'à une fois par jour), une fois qu'elles ont été ouvertes. Désactivé : elles s'actualisent à l'ouverture, ce qui peut prendre quelques secondes sur un petit appareil.",
+          "hide_comes_and_goes": "Un capteur sans valeur qui en a déjà retrouvé une plusieurs fois (par exemple « En ligne depuis » et « Dernière connexion », qui alternent) n’est pas un constat, il figure sous « Connu ». Désactivé : il est signalé comme n’importe quel autre capteur sans valeur.",
           "outage_scan_mode": "À quelle fréquence une panne peut déclencher un scan supplémentaire. Automatique : peu après l'atteinte du premier niveau, avec un écart plus grand si un scan est lent. Au plus une fois par intervalle de scan : pour les appareils lents ; les pannes apparaissent comme constats au scan suivant. Désactivé : les pannes ne déclenchent aucun scan."
         }
       }

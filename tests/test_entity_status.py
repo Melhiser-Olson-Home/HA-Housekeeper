@@ -338,6 +338,7 @@ async def test_the_history_adds_the_returns_once_a_day_and_only_for_known_candid
     scanner = InventoryScanner.__new__(InventoryScanner)
     scanner.hass = hass
     scanner._history_returns = {}
+    scanner.hide_comes_and_goes = True
     base = {"status": "unknown", "device_id": "d1", "had_value": True, "returns": 0}
     entities = [
         {**base, "object_id": "sensor.a"},
@@ -356,3 +357,28 @@ async def test_the_history_adds_the_returns_once_a_day_and_only_for_known_candid
     assert entities[0]["returns"] == 3
     assert entities[1]["returns"] == 0 and entities[2]["returns"] == 0
     assert calls == [["sensor.a"]], "read once, the second scan takes the answer of the day"
+
+
+async def test_without_the_option_the_history_is_not_read(hass) -> None:
+    from unittest.mock import patch
+
+    from custom_components.ha_housekeeper.inventory import InventoryScanner
+
+    scanner = InventoryScanner.__new__(InventoryScanner)
+    scanner.hass = hass
+    scanner._history_returns = {}
+    scanner.hide_comes_and_goes = False
+    entities = [
+        {
+            "status": "unknown",
+            "device_id": "d",
+            "had_value": True,
+            "returns": 0,
+            "object_id": "sensor.a",
+        }
+    ]
+    with patch(
+        "custom_components.ha_housekeeper.inventory.read_returns", side_effect=AssertionError
+    ):
+        await scanner._add_history_returns(entities)
+    assert entities[0]["returns"] == 0

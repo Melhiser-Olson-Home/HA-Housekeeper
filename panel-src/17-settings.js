@@ -201,6 +201,26 @@ class SettingsMixin {
       ${dirty ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-load-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
   }
 
+  // Sensors that come and go ("online since" / "last online") are known, not findings: on by default, saved with its own button.
+  comesGoesCard() {
+    if (!this.data) return "";
+    const saved = this.data.meta?.hide_comes_and_goes !== false, on = this.comesGoesDraft ?? saved;
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("comesGoesGroup")}</h2></div>
+      <div class="row"><span class="tile ${on ? "mute" : "ok"}"><ha-icon icon="mdi:swap-horizontal"></ha-icon></span><span class="row-text"><strong>${this.t("comesGoesTitle")}</strong><small>${this.t("comesGoesShort")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("comesGoesTitle"))}" data-comes-switch ${on ? "checked" : ""}></div>
+      <p class="factnote">${this.t("comesGoesHint")}</p>
+      ${on !== saved ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-comes-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
+  }
+
+  async saveComesGoes() {
+    try {
+      await this._hass.callWS({ type: "ha_housekeeper/set_options", hide_comes_and_goes: this.comesGoesDraft });
+      this.comesGoesDraft = undefined; this.optionsMessage = this.t("optionsSaved");
+      this.data = null; // the integration reloads; fetch again once it is back
+      this.render();
+      setTimeout(() => this.reloadAfterOptions(), 4000);
+    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : this.errText(err); this.render(); }
+  }
+
   async saveLoad() {
     const changes = {};
     if (this.outageModeDraft !== undefined) changes.outage_scan_mode = this.outageModeDraft;
@@ -461,7 +481,7 @@ class SettingsMixin {
     const tabs = this.settingsTabs();
     const tab = tabs.some(([id]) => id === this.settingsTab) ? this.settingsTab : "protection";
     const tiles = tabs.map(([id, icon, label, hint, pill, tone]) => `<button class="taskcard t-${[].concat(pill || []).length ? tone || "mute" : "ac"}${id === tab ? " on" : ""}" id="hk-set-${id}" aria-pressed="${id === tab}" aria-controls="hk-setpanel" data-set-tab="${id}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}</strong><span class="setpill">${[].concat(pill || []).map(p => `<span class="pill ${p.tone || tone || "mute"}">${this.esc(p.text ?? p)}</span>`).join("")}</span><small>${this.t(hint)}</small></button>`).join("");
-    const body = { look: () => `<div class="grid2">${this.lookCard()}<div class="stack">${this.readabilityCard()}${this.behaviorCard()}${this.sidebarCard()}</div></div>`, protection: () => this.protectionCard(), view: () => this.viewCard(), exceptions: () => "", scan: () => `${this.scanCard()}${this.loadCard()}${this.notifyCard()}${this.eventsCard()}`, mcp: () => this.mcpCard(), info: () => this.infoCard() }[tab]();
+    const body = { look: () => `<div class="grid2">${this.lookCard()}<div class="stack">${this.readabilityCard()}${this.behaviorCard()}${this.sidebarCard()}</div></div>`, protection: () => this.protectionCard(), view: () => this.viewCard(), exceptions: () => "", scan: () => `${this.scanCard()}${this.loadCard()}${this.comesGoesCard()}${this.notifyCard()}${this.eventsCard()}`, mcp: () => this.mcpCard(), info: () => this.infoCard() }[tab]();
     return `${this.settingsBand()}<div class="taskgrid compactgrid setgrid setgrid3" role="group" aria-label="${this.esc(this.t("settings"))}">${tiles}</div><div id="hk-setpanel">${body}</div>`;
   }
 

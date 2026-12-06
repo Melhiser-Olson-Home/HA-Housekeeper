@@ -8266,6 +8266,20 @@ test("a finding hidden because the sensor follows its device says so and counts 
   assert.ok(why.includes("Comes and goes") && why.includes("3 times"));
 });
 
+test("the settings have a switch for sensors that come and go; saving sends the option", async () => {
+  const { el } = panel("en");
+  el.render = () => {};
+  el.data = { ...DATA, meta: { ...(DATA.meta || {}), hide_comes_and_goes: true } };
+  assert.match(el.comesGoesCard(), /data-comes-switch checked/);
+  el.data = { ...DATA, meta: { ...(DATA.meta || {}), hide_comes_and_goes: false } };
+  el.comesGoesDraft = true;
+  assert.ok(el.comesGoesCard().includes("data-comes-save"), "a changed switch can be saved");
+  const sent = [];
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return {}; } };
+  await el.saveComesGoes();
+  assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/set_options", hide_comes_and_goes: true }));
+});
+
 test("a row of the cleanup card with nothing to say is not shown, the recommendation always is", () => {
   const { el } = panel("en");
   const html = el.fcInfoHtml([{ id: "duration", label: "Duration", text: "for 1 min", empty: false }, { id: "state", label: "State", text: "No information", empty: true }, { rec: true, label: "Recommendation", head: "Later.", text: "It comes back." }], "entity:x");

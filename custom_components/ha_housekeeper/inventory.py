@@ -61,6 +61,7 @@ from .cleanup_exec import CleanupRunner
 from .config_changes import ChangeStore, fingerprint
 from .conflicts import KEY_PREFIX as CONFLICT_KEY_PREFIX
 from .const import (
+    DEFAULT_COMES_GOES,
     DEFAULT_LOW_BATTERY_PERCENT,
     DEFAULT_OUTAGE_HIGH_HOURS,
     DEFAULT_OUTAGE_INFO_MINUTES,
@@ -1151,6 +1152,7 @@ class InventoryScanner:
         self.show_in_sidebar = True
         self.outage_scan_mode = DEFAULT_OUTAGE_SCANS  # auto, interval or off: scans after outages
         self.refresh_recorder_views = DEFAULT_REFRESH_VIEWS
+        self.hide_comes_and_goes = DEFAULT_COMES_GOES  # a sensor that comes and goes is no finding
         self.version: str | None = None
         self.load_failures: list[str] = []  # stores whose saved data could not be read
         self.status: dict[str, Any] = {
@@ -2340,6 +2342,7 @@ class InventoryScanner:
                 "show_in_sidebar": self.show_in_sidebar,
                 "outage_scan_mode": self.outage_scan_mode,
                 "refresh_recorder_views": self.refresh_recorder_views,
+                "hide_comes_and_goes": self.hide_comes_and_goes,
                 "watch": self.watch_summary(),
                 **self._low_batteries(entities),
                 "object_count": len(listed_objects(objects)),
@@ -2387,6 +2390,8 @@ class InventoryScanner:
         Only an unknown entity that is a finding already (it had a value) is looked at, and a day-old answer is
         kept, so the history is read once a day per entity at most. The counts only add to what Housekeeper saw itself.
         """
+        if not self.hide_comes_and_goes:
+            return
         now = datetime.now(UTC)
         wanted = [
             e
@@ -2428,7 +2433,11 @@ class InventoryScanner:
         finding["also"] = []
         if finding["ignored_by"] == "user" and self._label_hides(finding, registry):
             finding["also"].append({"by": "label"})
-        if finding["ignored_by"] is None and finding.get("follows_device"):
+        if (
+            finding["ignored_by"] is None
+            and finding.get("follows_device")
+            and self.hide_comes_and_goes
+        ):
             finding["ignored_by"] = "pattern"
         if finding["ignored_by"] is None:
             self._apply_exception(finding)

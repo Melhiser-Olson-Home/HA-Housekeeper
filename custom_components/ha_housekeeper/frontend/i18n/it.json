@@ -7216,5 +7216,9 @@
 "markSwitchOffHint": "Questo dispositivo viene acceso e spento regolarmente. La nota sull'oggetto resta quindi anche quando si fa risentire. Spunta la casella se vuoi rivedere i guasti di questo dispositivo una volta che ha funzionato.",
 "hiddenBy_pattern": "Va e viene",
 "bandByPattern": "Cambia da sé",
-"hiddenPatternWhy": "Ha già riavuto un valore {n} volte dopo averlo perso, per esempio «Online da» e «Ultimo online», che si alternano. Non è un rilievo."
+"hiddenPatternWhy": "Ha già riavuto un valore {n} volte dopo averlo perso, per esempio «Online da» e «Ultimo online», che si alternano. Non è un rilievo.",
+"comesGoesGroup": "Sensori che vanno e vengono",
+"comesGoesTitle": "Non segnalare un sensore che va e viene da solo",
+"comesGoesShort": "Per esempio «Online da» e «Ultimo online», che si alternano.",
+"comesGoesHint": "Un sensore senza valore che ne ha già riavuto uno più volte non è un rilievo e compare in «Noto». Disattivato: viene segnalato come qualsiasi altro sensore senza valore."
 }
