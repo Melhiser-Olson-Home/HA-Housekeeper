@@ -63,6 +63,10 @@
 
 ### Fixed
 
+- **Actions and cleanup round:**
+  - On the page of an object “Disable” and “Remove” lead straight to the preview, as in the row menu; an unused automation can also be deleted there.
+  - “Next step” says the same as the recommendation under “Fix”.
+  - An entry that changed or went away since the preview is left out and no longer stops the whole round.
 - **Deciding about findings:**
   - After “Later”, “Intended” or “False alarm” a message says what happened, with “Undo”; the “Fix” page shows the decision.
   - On the page of an object a decision can also be changed; “Show again” no longer appears where it did nothing.

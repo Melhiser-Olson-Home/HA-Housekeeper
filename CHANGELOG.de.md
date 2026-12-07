@@ -63,6 +63,10 @@
 
 ### Behoben
 
+- **Aktionen und Aufräum-Runde:**
+  - Auf der Seite eines Objekts führen „Deaktivieren“ und „Entfernen“ wie im Zeilenmenü direkt zur Vorschau; eine unbenutzte Automation lässt sich dort auch löschen.
+  - „Nächster Schritt“ sagt dasselbe wie die Empfehlung unter „Beheben“.
+  - Ein inzwischen geänderter oder verschwundener Eintrag wird ausgelassen und bricht nicht mehr die ganze Runde ab.
 - **Befunde entscheiden:**
   - Nach „Später“, „Ist so gewollt“ oder „Fehlalarm“ sagt eine Meldung, was passiert ist, mit „Rückgängig“; die Seite „Beheben“ zeigt die Entscheidung.
   - Auf der Seite eines Objekts lässt sich eine Entscheidung auch ändern; „Wieder einblenden“ steht nicht mehr da, wo es nichts bewirkt.
