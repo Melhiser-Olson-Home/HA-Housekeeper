@@ -16,7 +16,7 @@ again for the grace period without a gap, it is taken away.
 from __future__ import annotations
 
 import builtins
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -44,6 +44,9 @@ WINDOW_MODES = ("time", "sun")
 GRACE_DEFAULT = 30  # minutes a window keeps hiding after it ended: a device needs time to come back
 GRACE_MAX = 120
 ITEM_LIMIT = 2000
+# A device noted "only on at times" that was not there for this long gets a quiet finding: broken or put away?
+NOT_SEEN_DAYS = 90
+NOT_SEEN_RULE = "device.not_seen"
 TARGET_LIMIT = 255
 
 
@@ -154,7 +157,52 @@ def _clean(value: Any) -> dict[str, Any] | None:
         "auto_clear": value.get("auto_clear") is True,
         "armed": value.get("armed") is True,
         "back_since": _text(value, "back_since"),
+        "seen": _text(value, "seen"),
     }
+
+
+def watched(key: str, mark: dict[str, Any], now: datetime) -> bool:
+    """Whether the day the device was last there is kept: "only on at times" on a device, always and not due.
+
+    A note with a time window says when the device is expected, so it needs no such watch.
+    """
+    return (
+        key.startswith("device:")
+        and mark["kind"] == "expected_offline"
+        and not mark.get("window")
+        and not due(mark, now)
+    )
+
+
+def not_seen_findings(
+    devices: list[dict[str, Any]], marks: dict[str, dict[str, Any]], now: datetime
+) -> list[dict[str, Any]]:
+    """One quiet finding per watched device that was not there for ``NOT_SEEN_DAYS``."""
+    today = dt_util.as_local(now).date()
+    findings = []
+    for device in devices:
+        key = mark_key("device", device["object_id"])
+        mark = marks.get(key)
+        if mark is None or not watched(key, mark, now):
+            continue
+        try:
+            seen = date.fromisoformat(mark.get("seen") or "")
+        except ValueError:
+            continue  # not looked at yet
+        if (today - seen).days < NOT_SEEN_DAYS:
+            continue
+        since = datetime.combine(seen + timedelta(days=NOT_SEEN_DAYS), time(), now.tzinfo)
+        findings.append(
+            {
+                "rule_id": NOT_SEEN_RULE,
+                "object_id": device["object_id"],
+                "classification": "stale",
+                "confidence": 0.5,
+                "first_detected_at": since.isoformat(),
+                "evidence": [{"kind": "not_seen", "source": "object_note", "since": mark["seen"]}],
+            }
+        )
+    return findings
 
 
 def _moment(value: str | None) -> datetime | None:
@@ -218,9 +266,27 @@ class MarkStore:
             "auto_clear": auto_clear,
             "armed": bool(keep_wait and old.get("armed")),
             "back_since": old.get("back_since") if keep_wait else None,
+            "seen": dt_util.as_local(now).date().isoformat(),  # the wait starts with the note
         }
         self._save()
         return True
+
+    def see(self, present: builtins.set[str], now: datetime) -> bool:
+        """Keep the day each watched device was last there; True when a day changed.
+
+        ``present`` holds the keys of the devices that are there now. A note from before this was kept starts its
+        wait today. Only a new day is written.
+        """
+        today = dt_util.as_local(now).date().isoformat()
+        changed = False
+        for key, mark in self.items.items():
+            if not watched(key, mark, now) or mark.get("seen") == today:
+                continue
+            if key in present or not mark.get("seen"):
+                mark["seen"], changed = today, True
+        if changed:
+            self._save()
+        return changed
 
     def restore(self, key: str, entry: dict[str, Any] | None) -> None:
         """Put a mark back exactly as it was, or take it away when there was none."""
@@ -351,6 +417,8 @@ def apply_marks(
         )
 
     for finding in findings:
+        if finding.get("rule_id") == NOT_SEEN_RULE:
+            continue  # the note is why it is there: it does not hide it
         finding.pop("mark", None)
         finding.pop("mark_outside_window", None)
         finding["also"] = [x for x in finding.get("also", []) if x["by"] != "mark"]

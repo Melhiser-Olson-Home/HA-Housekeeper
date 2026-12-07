@@ -1,4 +1,9 @@
 {
+"markWaitMore": "Esperar 90 días más",
+"plain_device_not_seen_may": "Puede que esté averiado o guardado. Si sigue formando parte, espera otros 90 días.",
+"plain_device_not_seen_is": "Un dispositivo con la nota «Solo encendido a ratos» no ha aparecido en más de 90 días.",
+"not_seen": "No visto",
+"device.not_seen": "Sin verse desde hace tiempo",
 "oftenBundle": "Agrupar dispositivos del router",
 "oftenSingle": "Mostrar uno por uno",
 "oftenRouterCount": "{n} dispositivos, agrupados",

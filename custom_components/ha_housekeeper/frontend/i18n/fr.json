@@ -1,4 +1,9 @@
 {
+"markWaitMore": "Attendre 90 jours de plus",
+"plain_device_not_seen_may": "Il est peut-être en panne ou rangé. S’il fait toujours partie de l’installation, attends encore 90 jours.",
+"plain_device_not_seen_is": "Un appareil avec la note « Allumé par moments » n’a pas été là depuis plus de 90 jours.",
+"not_seen": "Pas vu",
+"device.not_seen": "Pas vu depuis longtemps",
 "oftenBundle": "Regrouper les appareils du routeur",
 "oftenSingle": "Afficher un par un",
 "oftenRouterCount": "{n} appareils, regroupés",

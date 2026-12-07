@@ -1,4 +1,9 @@
 {
+"markWaitMore": "再等 90 天",
+"plain_device_not_seen_may": "它可能坏了或被收起来了。如果它仍在使用范围内，请再等 90 天。",
+"plain_device_not_seen_is": "带有“仅偶尔开启”备注的设备已超过 90 天没有出现。",
+"not_seen": "未出现",
+"device.not_seen": "很久未见",
 "oftenBundle": "合并路由器设备",
 "oftenSingle": "逐个显示",
 "oftenRouterCount": "{n} 台设备，已合并",

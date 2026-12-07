@@ -328,3 +328,20 @@ def test_a_device_with_such_a_mark_is_never_proposed_for_removal(kind, on) -> No
     for action in ("remove_device", "disable_device", "forget_device"):
         verdict = judge_action(action, "d1", entities, [], devices=devices)
         assert verdict["verdict"] == "blocked" and "marked_keep" in verdict["reasons"], action
+
+
+async def test_a_noted_device_gets_a_quiet_finding_when_it_is_not_seen_for_long(hass) -> None:
+    from custom_components.ha_housekeeper.marks import MarkStore, not_seen_findings
+
+    store = MarkStore(hass)
+    start = datetime(2026, 1, 1, 12, tzinfo=UTC)
+    store.set("device:d1", "expected_offline", start)
+    store.set("device:d2", "spare", start)  # only "only on at times" is watched
+    devices = [{"object_id": "d1"}, {"object_id": "d2"}]
+    assert not not_seen_findings(devices, store.items, start + timedelta(days=89))
+    [finding] = not_seen_findings(devices, store.items, start + timedelta(days=90))
+    assert finding["rule_id"] == "device.not_seen" and finding["object_id"] == "d1"
+    # It is back once: the day is written, the wait starts again.
+    assert store.see({"device:d1"}, start + timedelta(days=95))
+    assert not store.see({"device:d1"}, start + timedelta(days=95, minutes=5))
+    assert not not_seen_findings(devices, store.items, start + timedelta(days=96))

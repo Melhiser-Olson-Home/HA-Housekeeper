@@ -339,6 +339,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: HousekeeperConfigEntry) 
     # A request for a new login is a finding as soon as it opens, not at the next scheduled scan.
     entry.async_on_unload(async_track_time_interval(hass, _check_reauth, timedelta(minutes=1)))
 
+    async def _noted_devices(_: Any) -> None:
+        scanner.check_noted_devices()
+
+    # Whether a device noted "only on at times" is there: only current states are read.
+    entry.async_on_unload(async_track_time_interval(hass, _noted_devices, timedelta(minutes=5)))
+
     async def _mark_windows(_: Any) -> None:
         if scanner.refresh_marks_on_window_change():
             try:  # an outage counts from the end of the window: the scan grades it anew

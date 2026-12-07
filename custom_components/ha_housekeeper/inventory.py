@@ -141,11 +141,14 @@ from .marks import (
     HIDING_KINDS,
     KINDS,
     KINDS_OF,
+    NOT_SEEN_RULE,
     MarkStore,
     apply_marks,
     clean_window,
     counts_from,
     mark_key,
+    not_seen_findings,
+    watched,
     window_active,
 )
 from .mcp_access import McpStore
@@ -2116,6 +2119,8 @@ class InventoryScanner:
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
+        self._note_present_devices()
+        findings += not_seen_findings(devices, self.marks.items, observed_at)
         step("findings")
 
         quarantine = quarantine_entries(self.journal.plans, [*entities, *devices])
@@ -3154,6 +3159,48 @@ class InventoryScanner:
         )
         return covered
 
+    def _device_present(self, device_id: str) -> bool:
+        """Whether a device is there now: the router sees it, or without a router tracker, an entity of it answers.
+
+        A button or the like shows a value whether the device is there or not; diagnostic entities count only when
+        there is nothing else (a router keeps "last online" of a device that is off).
+        """
+        states = [
+            (entry, state)
+            for entry in er.async_entries_for_device(er.async_get(self.hass), device_id)
+            if (state := self.hass.states.get(entry.entity_id)) is not None
+        ]
+        trackers = [
+            state
+            for entry, state in states
+            if entry.domain == "device_tracker" and state.attributes.get("source_type") == "router"
+        ]
+        if trackers:
+            return any(state.state == "home" for state in trackers)
+        telling = [(e, s) for e, s in states if e.domain not in NO_VALUE_DOMAINS]
+        main = [(e, s) for e, s in telling if e.entity_category is None] or telling
+        return any(state.state not in ("unavailable", "unknown") for _, state in main)
+
+    def _note_present_devices(self) -> bool:
+        """Write down which devices with a note "only on at times" are there; True when a day changed."""
+        if not self.hass.is_running or self.warming_up:
+            return False  # restored states say nothing yet
+        now = datetime.now(UTC)
+        present = {
+            key
+            for key, mark in self.marks.items.items()
+            if watched(key, mark, now) and self._device_present(key.partition(":")[2])
+        }
+        return self.marks.see(present, now)
+
+    @callback
+    def check_noted_devices(self) -> None:
+        """The five-minute look: a device that is back loses its "not seen" finding at once."""
+        if self._note_present_devices() and any(
+            f["rule_id"] == NOT_SEEN_RULE for f in (self._snapshot or {}).get("findings", [])
+        ):
+            self._refresh_marks()
+
     @callback
     def refresh_marks_on_window_change(self) -> bool:
         """Bring the findings up to date when a mark window opened or closed; no scan is needed.
@@ -3213,6 +3260,20 @@ class InventoryScanner:
         if not snapshot:
             return
         registry = er.async_get(self.hass)
+        # A note that was changed or removed, or a device that is back, takes its "not seen" finding along.
+        still = {
+            f["object_id"]
+            for f in not_seen_findings(
+                [o for o in snapshot["objects"] if o["object_type"] == "device"],
+                self.marks.items,
+                datetime.now(UTC),
+            )
+        }
+        snapshot["findings"] = [
+            f
+            for f in snapshot["findings"]
+            if f["rule_id"] != NOT_SEEN_RULE or f["object_id"] in still
+        ]
         for finding in snapshot["findings"]:
             self._mark_ignored(finding, registry)
         self._apply_marks(snapshot["objects"], snapshot["findings"])

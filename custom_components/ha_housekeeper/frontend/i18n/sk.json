@@ -1,4 +1,9 @@
 {
+"markWaitMore": "Počkať ďalších 90 dní",
+"plain_device_not_seen_may": "Možno je pokazené alebo odložené. Ak sem stále patrí, počkaj ďalších 90 dní.",
+"plain_device_not_seen_is": "Zariadenie s poznámkou „Zapnuté len občas“ sa neobjavilo viac ako 90 dní.",
+"not_seen": "Nevidené",
+"device.not_seen": "Dlho nevidené",
 "oftenBundle": "Zoskupiť zariadenia z routera",
 "oftenSingle": "Zobraziť po jednom",
 "oftenRouterCount": "Zariadenia: {n}, zoskupené",
