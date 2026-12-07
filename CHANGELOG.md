@@ -63,6 +63,12 @@
 
 ### Fixed
 
+- **Undo and protection:**
+  - “Undo” after removing an entity or a device leaves alone what has been created again since; before, a renamed entity could be deleted by it.
+  - An object note keeps protecting from cleanup after its review date.
+  - A replacement no longer disables a protected old entity on the side.
+  - Taking back AI changes does not overwrite what you changed yourself afterwards.
+  - A deleted automation can be brought back even when the file was saved since.
 - **Findings:** a `notify` action is no longer reported as missing while its integration (the companion app, say) is not loaded.
 - **Fix:** “Replace the target” for a missing area, floor or label did nothing when clicked.
 - **Fix:** a missing action with nothing to replace it by is no longer recommended as “Replace the target”; the editor is.

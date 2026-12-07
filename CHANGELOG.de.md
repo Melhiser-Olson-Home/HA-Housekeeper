@@ -63,6 +63,12 @@
 
 ### Behoben
 
+- **Rückgängig und Schutz:**
+  - „Rückgängig“ nach dem Entfernen einer Entität oder eines Geräts lässt in Ruhe, was inzwischen wieder angelegt wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
+  - Eine Objekt-Notiz schützt auch nach ihrem Prüfdatum vor dem Aufräumen.
+  - Beim Ersetzen wird eine geschützte alte Entität nicht mehr nebenbei deaktiviert.
+  - Das Zurücknehmen von KI-Änderungen überschreibt nicht, was du danach selbst geändert hast.
+  - Eine gelöschte Automation lässt sich auch dann zurückholen, wenn die Datei seither gespeichert wurde.
 - **Befunde:** eine `notify`-Aktion wird nicht mehr als fehlend gemeldet, solange ihre Integration (etwa die Companion App) nicht geladen ist.
 - **Beheben:** „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
 - **Beheben:** Eine fehlende Aktion, für die es nichts zum Ersetzen gibt, wird nicht mehr als „Ziel ersetzen“ empfohlen, sondern der Editor.
