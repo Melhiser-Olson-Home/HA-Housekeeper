@@ -133,6 +133,9 @@ class CausesMixin {
   }
 
   // The impact as a chip of its own at the right of a row: how much the entry matters, or how long an outage has lasted.
+  // The colour of a row's symbol: that of its level, so a "When you get to it" row is not red; without a level its kind.
+  levelTone(level, fallback = "") { return { now: "red", soon: "warn", whenever: "mute", watch: "blue" }[level] ?? fallback; }
+
   impactChip(level, full = false) {
     if (!level || level === "none") return "";
     const tone = { now: "red", soon: "warn", whenever: "mute", watch: "blue" }[level];

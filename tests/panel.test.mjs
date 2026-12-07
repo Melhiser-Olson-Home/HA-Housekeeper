@@ -9189,7 +9189,10 @@ test("the technical details follow the view, stay changeable, and are marked so 
   assert.equal(el.sanitizePrefs({ view: "simple", details: true }).details, true);
   const finding = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", impact: "high", confidence: 0.9, first_detected_at: "2026-10-01T00:00:00+00:00" };
   const row = el.findingTableRow(finding);
-  assert.ok(row.includes('class="id tech"') && row.includes('class="tech" data-label') && row.includes("finding-rule tech"));
+  assert.ok(row.includes('class="id tech"') && row.includes('class="tech" data-label') && row.includes('title="entity.state_unavailable"'));
+  const below = el.findingTableRow(finding, 1, false, false, { topic: el.findingTopic(finding), level: el.levelOf(finding), conf: 0.9, since: el.ageCell(finding.first_detected_at) });
+  assert.equal(below.match(/samecell/g)?.length, 4, "what the head says already is dimmed below it");
+  assert.ok(below.includes(`tile ${el.levelTone(el.levelOf(finding), "x")}`), "the symbol has the colour of the level");
   el.prefs = { ...el.prefs, details: false };
   assert.equal(el.showTech(), false);
   assert.ok(el.detailTabs({ object_type: "entity", object_id: "sensor.a" }, "entity:sensor.a").every(([id]) => !["relations", "technical", "diagnosis"].includes(id)));
