@@ -62,7 +62,7 @@
   "issues": {
     "orphaned_entities": {
       "title": "Osirotené entity: {count}",
-      "description": "Housekeeper našiel osirotené entity (počet: {count}), ktorým chýba pôvodné zariadenie, konfigurácia integrácie alebo aktuálny stav. [Zobraziť v Housekeeperi]({link}). Nič sa nemení automaticky."
+      "description": "Housekeeper našiel osirotené entity (počet: {count}), ktorým chýba pôvodné zariadenie, konfigurácia integrácie alebo aktuálny stav. Patria sem aj entity, ktoré ich integrácia už neposkytuje. [Zobraziť v Housekeeperi]({link}). Nič sa nemení automaticky."
     },
     "unavailable_entities": {
       "title": "Nedostupné entity: {count}",

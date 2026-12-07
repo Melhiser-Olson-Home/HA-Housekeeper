@@ -1,4 +1,10 @@
 {
+"monitorReason_script.run_failing": "Le script échoue souvent",
+"monitorReason_script.never_ok": "Le script ne se termine jamais correctement",
+"monitorReason_script.dead_condition": "Une condition du script ne peut jamais être vraie",
+"monitorReason_script.dead_actions": "Le script ne change rien : toutes ses cibles sont hors service",
+"monitorReason_automation.run_failing": "L’automatisation échoue souvent",
+"monitorReason_automation.never_ok": "L’automatisation ne se termine jamais correctement",
 "actPlanSubOff": "Aperçu seulement : en mode de protection « {mode} », Housekeeper n’exécute rien",
 "hiddenLabelHow": "Retire le label « housekeeper_ignore » dans Home Assistant et le constat est de nouveau affiché.",
 "fixPickFirst": "Choisis d’abord par quoi remplacer.",

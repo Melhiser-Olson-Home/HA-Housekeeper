@@ -398,3 +398,12 @@ def test_last_problem_is_the_end_of_the_latest_impaired_stretch():
     store.history["w"].append({"at": (now - timedelta(hours=1)).isoformat(), "kind": "problem"})
     assert store.last_problem_at("w", now) == now.isoformat()
     assert store.last_problem_at("none", now) is None
+
+
+def test_a_script_that_never_ends_well_is_a_fault_and_one_that_fails_now_and_then_is_not() -> None:
+    script = definition(("script:script.arrival", True))
+    item = {"object_type": "script", "object_id": "script.arrival", "status": "active"}
+    found = {"rule_id": "script.never_ok", "object_id": "script.arrival", "run_level": "red"}
+    assert evaluate(script, snapshot([item], [found]), health(), NOW)["reason"] == "script.never_ok"
+    now_and_then = {**found, "rule_id": "script.run_failing", "run_level": "warn"}
+    assert evaluate(script, snapshot([item], [now_and_then]), health(), NOW)["state"] == "ok"

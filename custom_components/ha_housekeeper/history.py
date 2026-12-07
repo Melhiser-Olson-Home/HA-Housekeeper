@@ -144,7 +144,7 @@ def _owner(finding: dict[str, Any], devices: set[str], entity_device: dict[str, 
     return f"device:{device}" if device and device in devices else f"{kind}:{object_id}"
 
 
-def _aside(finding: dict[str, Any]) -> bool:
+def is_aside(finding: dict[str, Any]) -> bool:
     """Whether an open finding stands outside "Open" (``isAside`` in the panel): watched, or left over."""
     if finding.get("resurfaced") or finding.get("in_work"):
         return False
@@ -243,7 +243,7 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
     # provides stands in a place of its own and is not in them.
     affected, lead_object_topics = object_counts(
         snapshot,
-        [f for f in open_findings if not _aside(f)],
+        [f for f in open_findings if not is_aside(f)],
         [c for c in snapshot.get("causes", []) if not _quiet_cause(c)],
     )
     health_base, health_load = _health(snapshot)

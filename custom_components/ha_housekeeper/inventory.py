@@ -941,6 +941,7 @@ def _missing_findings(
                     "kind": "missing_reference",
                     "source": f"{domain}_runtime_config",
                     "location": reference["location"],
+                    **({"probable": True} if reference.get("confidence") == "probable" else {}),
                 }
             ],
         }

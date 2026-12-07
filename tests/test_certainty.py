@@ -100,3 +100,13 @@ def test_a_recurring_outage_is_less_certain_and_a_long_lasting_state_is_not_more
     assert idle["confidence"] == 0.6
     apply_certainty([repeating], [], now=now, patterns=None)
     assert repeating["confidence"] == 0.75, "without a pattern there is no adjustment B"
+
+
+def test_a_name_found_only_in_a_template_is_guessed() -> None:
+    finding = {
+        "rule_id": "dashboard.missing_entity",
+        "object_id": "lovelace",
+        "evidence": [{"location": "views/0/cards/0/content", "probable": True}],
+    }
+    apply_certainty([finding], [])
+    assert (finding["confidence_level"], finding["confidence"]) == ("guessed", 0.6)

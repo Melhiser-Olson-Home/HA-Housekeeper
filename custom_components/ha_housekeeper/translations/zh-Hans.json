@@ -62,7 +62,7 @@
   "issues": {
     "orphaned_entities": {
       "title": "{count} 个孤立实体",
-      "description": "Housekeeper 发现 {count} 个实体的设备、集成或状态已不存在。[在 Housekeeper 中查看]({link})。不会自动更改任何内容。"
+      "description": "Housekeeper 发现 {count} 个实体的设备、集成或状态已不存在。其中也包括其集成不再提供的实体。[在 Housekeeper 中查看]({link})。不会自动更改任何内容。"
     },
     "unavailable_entities": {
       "title": "{count} 个实体长期不可用",

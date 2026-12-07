@@ -11,6 +11,7 @@ from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN, PANEL_URL
 from .hints import enabled_hints, hint_minimum
+from .history import is_aside
 
 ISSUE_FILTERS = {
     "orphaned_entities": "orphaned",
@@ -40,11 +41,11 @@ def async_sync_issues(hass: HomeAssistant, findings: list[dict[str, Any]]) -> No
         # Only these three kinds are repairs; every other kind (duplicates, unused, stale,
         # failed config entries, ...) stays a finding in the panel, so no hint links to an empty filter.
         category = CATEGORIES.get(finding["classification"])
-        # What is still watched (a young outage) is no hint yet.
+        # What the panel does not count as open (a young outage, a leftover of little weight) is no hint.
         if (
             category
             and not finding.get("ignored")
-            and not finding.get("watching")
+            and not is_aside(finding)
             and not finding.get("runtime_created")
         ):
             counts[category] += 1

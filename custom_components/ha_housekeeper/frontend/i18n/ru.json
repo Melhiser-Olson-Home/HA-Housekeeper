@@ -1,4 +1,10 @@
 {
+"monitorReason_script.run_failing": "Скрипт часто завершается ошибкой",
+"monitorReason_script.never_ok": "Скрипт никогда не завершается успешно",
+"monitorReason_script.dead_condition": "Условие скрипта никогда не может выполниться",
+"monitorReason_script.dead_actions": "Скрипт ничего не меняет: все его цели недоступны",
+"monitorReason_automation.run_failing": "Автоматизация часто завершается ошибкой",
+"monitorReason_automation.never_ok": "Автоматизация никогда не завершается успешно",
 "actPlanSubOff": "Только предпросмотр: в режиме защиты «{mode}» Housekeeper ничего не выполняет",
 "hiddenLabelHow": "Убери в Home Assistant метку «housekeeper_ignore», и находка снова будет показана.",
 "fixPickFirst": "Сначала выбери, чем заменить.",

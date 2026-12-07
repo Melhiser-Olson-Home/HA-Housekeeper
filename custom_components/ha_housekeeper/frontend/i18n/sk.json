@@ -1,4 +1,10 @@
 {
+"monitorReason_script.run_failing": "Skript často zlyháva",
+"monitorReason_script.never_ok": "Skript sa nikdy neskončí úspešne",
+"monitorReason_script.dead_condition": "Podmienka skriptu nemôže byť nikdy splnená",
+"monitorReason_script.dead_actions": "Skript nič nemení: všetky jeho ciele sú mimo prevádzky",
+"monitorReason_automation.run_failing": "Automatizácia často zlyháva",
+"monitorReason_automation.never_ok": "Automatizácia sa nikdy neskončí úspešne",
 "actPlanSubOff": "Len náhľad: v ochrannom režime „{mode}“ Housekeeper nič nespúšťa",
 "hiddenLabelHow": "Odstráň v Home Assistante štítok „housekeeper_ignore“ a nález sa znova zobrazí.",
 "fixPickFirst": "Najprv vyber, čím nahradiť.",

@@ -1,4 +1,10 @@
 {
+"monitorReason_script.run_failing": "脚本经常失败",
+"monitorReason_script.never_ok": "脚本从未成功结束",
+"monitorReason_script.dead_condition": "脚本中的某个条件永远无法成立",
+"monitorReason_script.dead_actions": "脚本不会改变任何内容：所有目标均已失效",
+"monitorReason_automation.run_failing": "自动化经常失败",
+"monitorReason_automation.never_ok": "自动化从未成功结束",
 "actPlanSubOff": "仅预览：在保护模式“{mode}”下 Housekeeper 不执行任何操作",
 "hiddenLabelHow": "在 Home Assistant 中移除标签“housekeeper_ignore”，该发现项就会重新显示。",
 "fixPickFirst": "请先选择用什么来替换。",

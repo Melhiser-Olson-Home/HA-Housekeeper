@@ -62,7 +62,7 @@
   "issues": {
     "orphaned_entities": {
       "title": "{count} entités orphelines",
-      "description": "Housekeeper a trouvé {count} entités dont l'appareil, l'intégration ou l'état n'existe plus. [Afficher dans Housekeeper]({link}). Rien n'est modifié automatiquement."
+      "description": "Housekeeper a trouvé {count} entités dont l'appareil, l'intégration ou l'état n'existe plus. Cela comprend les entités que leur intégration ne fournit plus. [Afficher dans Housekeeper]({link}). Rien n'est modifié automatiquement."
     },
     "unavailable_entities": {
       "title": "{count} entités indisponibles depuis longtemps",

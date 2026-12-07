@@ -1,4 +1,10 @@
 {
+"monitorReason_script.run_failing": "Το script αποτυγχάνει συχνά",
+"monitorReason_script.never_ok": "Το script δεν τελειώνει ποτέ επιτυχώς",
+"monitorReason_script.dead_condition": "Μια συνθήκη του script δεν μπορεί ποτέ να ισχύσει",
+"monitorReason_script.dead_actions": "Το script δεν αλλάζει τίποτα: όλοι οι στόχοι του είναι εκτός",
+"monitorReason_automation.run_failing": "Ο αυτοματισμός αποτυγχάνει συχνά",
+"monitorReason_automation.never_ok": "Ο αυτοματισμός δεν τελειώνει ποτέ επιτυχώς",
 "actReplaceMany": "Αντικατάσταση πολλών οντοτήτων…",
 "actPlanSubOff": "Μόνο προεπισκόπηση: στη λειτουργία προστασίας «{mode}» το Housekeeper δεν εκτελεί τίποτα",
 "hiddenLabelHow": "Αφαίρεσε την ετικέτα «housekeeper_ignore» στο Home Assistant και το εύρημα θα εμφανίζεται ξανά.",

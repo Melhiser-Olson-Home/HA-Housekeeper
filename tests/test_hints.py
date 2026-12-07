@@ -84,3 +84,13 @@ async def test_a_hint_appears_only_above_its_minimum(hass: HomeAssistant) -> Non
     assert ir.async_get(hass).async_get_issue(DOMAIN, "orphaned_entities") is not None
     store.set_minimum("scan_health", 5)  # only counted groups have one
     assert store.minimum == {"orphaned_entities": 1}
+
+
+async def test_a_leftover_of_little_weight_raises_no_repair_hint(hass: HomeAssistant) -> None:
+    left = {"classification": "orphaned", "rule_id": "entity.not_provided", "impact": "low"}
+    store = hass.data.setdefault(DOMAIN, {})["hints"] = HintStore(hass)
+    store.set("orphaned_entities", True)
+    async_sync_issues(hass, [dict(left) for _ in range(20)])
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "orphaned_entities") is None
+    async_sync_issues(hass, [{**left, "impact": "medium"} for _ in range(20)])
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "orphaned_entities") is not None

@@ -62,7 +62,7 @@
   "issues": {
     "orphaned_entities": {
       "title": "{count} entidades órfãs",
-      "description": "O Housekeeper encontrou {count} entidades cujo dispositivo, integração ou estado já não existe. [Mostrar no Housekeeper]({link}). Nada é alterado automaticamente."
+      "description": "O Housekeeper encontrou {count} entidades cujo dispositivo, integração ou estado já não existe. Inclui as entidades que a respetiva integração já não fornece. [Mostrar no Housekeeper]({link}). Nada é alterado automaticamente."
     },
     "unavailable_entities": {
       "title": "{count} entidades indisponíveis há muito tempo",

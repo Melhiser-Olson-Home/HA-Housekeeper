@@ -64,8 +64,11 @@ def level_of(finding: dict[str, Any]) -> str:
     rule = finding["rule_id"]
     if finding.get("runtime_created"):  # an automation creates the scene while it runs
         return GUESSED
+    evidence = (finding.get("evidence") or [{}])[0]
+    # A name only found in the text of a template. What Home Assistant itself extracts is adjusted, not guessed.
+    if evidence.get("probable") and evidence.get("location") != "runtime_extraction":
+        return GUESSED
     if rule == "config_entry.not_loaded":
-        evidence = (finding.get("evidence") or [{}])[0]
         return REPORTED if evidence.get("kind") == "setup_error" else DERIVED
     if rule in _RULES:
         return _RULES[rule]
