@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"0928d3d31e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9368e3929d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8448de278b"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3e7ac71354"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"85b0d6068a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d5cd0d7e6a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"29c2ef700d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"05ddfa9c7e"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"dd8ef50f58"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"8044f3bdef"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f4d880be2a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"eaa0d7a158"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f63f9421a1"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"4f76d2536c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"bb558c18ae"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"02fc732e86"}];
 
 const TEXT = {
   de: {
@@ -1984,9 +1984,9 @@ Object.assign(TEXT.en, {
 
 // Texts for the policies view; merged into TEXT.
 Object.assign(TEXT.de, {
-  polAllRules: "Alle Regeln", polColRule: "Regel", polColNote: "Hinweis", polSelHidden: "Ausgeblendet; erst wieder einblenden", polSelOnlyArea: "Gemeinsam bearbeiten lassen sich nur Entitäten und Geräte (Bereich zuweisen)", polNoViolations: "Keine Verstöße.", polSumRules: "Regeln an", polSumViolations: "Verstöße", polSumHidden: "Ausgeblendet", polTabViolations: "Verstöße", polTabRules: "Regeln",
+  polAllRules: "Alle Regeln", polColRule: "Regel", polColNote: "Hinweis", polSelHidden: "Ausgenommen; erst wieder prüfen lassen", polNoViolations: "Keine Verstöße.", polSumRules: "Regeln an", polSumViolations: "Verstöße", polSumHidden: "Ausgeblendet", polTabViolations: "Verstöße", polTabRules: "Regeln",
   policies: "Regeln & Ziele", policiesSubtitle: "Eigene Regeln für Ordnung in Home Assistant und eigene Grenzen für „in Ordnung“. Hinweise, keine Defekte; liest nur.", polOverviewViolations: "Richtlinienverstöße", polOverviewRules: "{n} Regeln aktiv", polOverviewRuleOne: "1 Regel aktiv",
-  polObjTitle: "Richtlinien · {n} Verstöße", polObjTitleOne: "Richtlinien · 1 Verstoß", polObjHint: "Regeln, gegen die dieses Objekt verstößt. Ausgeblendete Verstöße stehen nicht hier.", polObjAll: "Alle Richtlinien",
+  polObjTitle: "Richtlinien · {n} Verstöße", polObjTitleOne: "Richtlinien · 1 Verstoß", polObjHint: "Regeln, gegen die dieses Objekt verstößt. Ausgenommene Verstöße stehen nicht hier.", polObjAll: "Alle Richtlinien",
   polHint: "Schalte ein, was in deiner Installation gelten soll, und setze eigene Grenzen. Alle Regeln sind zunächst aus.", polLoading: "Richtlinien werden geprüft",
   polOff: "aus", polCount: "{n} Verstöße", polCountOne: "1 Verstoß", polNone: "Keine Verstöße", polNoneOn: "Schalte oben eine Regel ein, um Verstöße zu sehen.",
   polRule_entity_area: "Entität ohne Bereich", polDesc_entity_area: "Entitäten von physischen Geräten brauchen einen Bereich, eigenen oder den des Geräts. Diagnose-, Konfigurations- und deaktivierte Entitäten und Dienst-Geräte zählen nicht.",
@@ -1996,16 +1996,15 @@ Object.assign(TEXT.de, {
   polRule_duplicate_name: "Doppelter Anzeigename", polDesc_duplicate_name: "Aktive Entitäten derselben Domain sollen nicht gleich heißen (Groß-/Kleinschreibung und Leerzeichen zählen nicht). Über Domains hinweg ist derselbe Name in Ordnung.",
   polRule_automation_label: "Automation ohne Label", polDesc_automation_label: "Automationen sollen mindestens ein Label tragen. Geprüft werden nur Automationen mit Eintrag in der Entitäts-Registry; nur sie können ein Label haben.",
   polRule_naming_scheme: "Namensschema", polDesc_naming_scheme: "Die Entitäts-ID einer Domain beginnt mit einem Präfix, das du unten festlegst, zum Beispiel wz_ für sensor. Ohne Präfix wird nichts geprüft.",
-  polAlso: "Gleicher Name wie: {ids}", polExpected: "Erwartet das Präfix {prefix}", polPrefixIs: "Präfix: {prefix}", polPrefixRemove: "Entfernen", polPrefixAdd: "Hinzufügen", polPrefixDomain: "Domain (z. B. sensor)", polPrefixValue: "Präfix (z. B. wz_)", polPrefixNone: "Noch kein Präfix festgelegt. Erlaubt sind Kleinbuchstaben, Ziffern und Unterstrich; höchstens 10 Domains.",
-  polHide: "Ausblenden", polShow: "Einblenden", polHiddenLabel: "ausgeblendet", polByLabel: "per Label ausgenommen",
-  polHiddenN: "{n} ausgeblendet", polShowHidden: "Ausgeblendete zeigen", polHideHidden: "Ausgeblendete verbergen", polMore: "und {n} weitere",
-  polFootnote: "Richtlinien sind Hinweise zur Ordnung und keine Defekte: Sie zählen nicht in Gesundheit, Befunde, Reparaturhinweise oder Sensoren. Housekeeper vergleicht nur die vorhandenen Daten des letzten Scans. Mit dem Label housekeeper_ignore an einer Entität, einem Gerät oder einer Automation oder über Ausblenden nimmst du ein Objekt aus. Die Schalter liegen nur in Housekeeper.",
+  polAlso: "Gleicher Name wie: {ids}", polExpected: "Erwartet das Präfix {prefix}", polPrefixIs: "Präfix: {prefix}", polPrefixRemove: "Entfernen", polPrefixAdd: "Hinzufügen", polPrefixDomain: "Domain (z. B. sensor)", polPrefixValue: "Präfix (z. B. wz_)", polPrefixNone: "Noch kein Präfix festgelegt. Erlaubt sind Kleinbuchstaben, Ziffern und Unterstrich; höchstens 10 Domains.", polShow: "Wieder prüfen", polHiddenLabel: "ausgenommen", polByLabel: "per Label ausgenommen",
+  polHiddenN: "{n} ausgenommen", polShowHidden: "Ausgenommene zeigen", polHideHidden: "Ausgenommene verbergen", polMore: "und {n} weitere",
+  polFootnote: "Richtlinien sind Hinweise zur Ordnung und keine Defekte: Sie zählen nicht in Gesundheit, Befunde, Reparaturhinweise oder Sensoren. Housekeeper vergleicht nur die vorhandenen Daten des letzten Scans. Mit dem Label housekeeper_ignore an einer Entität, einem Gerät oder einer Automation oder über „Ausnehmen“ nimmst du ein Objekt aus. Die Schalter liegen nur in Housekeeper.",
   polRule_state_rate: "Zustandsänderungen pro Tag", polDesc_state_rate: "Entitäten, die in den zuletzt berechneten Last-Zahlen mindestens so oft am Tag ihren Zustand geändert haben, wie die Grenze sagt. Die Regel startet keine Recorder-Abfrage.", polLimit: "Grenze (Änderungen pro Entität und Tag)", polLimitSave: "Speichern", polPending: "Noch nicht berechnet: Öffne Recorder → Last einmal, dann prüft die Regel diese Zahlen.", polRate: "{n} Änderungen pro Tag",
 });
 Object.assign(TEXT.en, {
-  polAllRules: "All rules", polColRule: "Rule", polColNote: "Note", polSelHidden: "Hidden; show it again first", polSelOnlyArea: "Only entities and devices can be handled together (assign an area)", polNoViolations: "No violations.", polSumRules: "Rules on", polSumViolations: "Violations", polSumHidden: "Hidden", polTabViolations: "Violations", polTabRules: "Rules",
+  polAllRules: "All rules", polColRule: "Rule", polColNote: "Note", polSelHidden: "Left out; check it again first", polNoViolations: "No violations.", polSumRules: "Rules on", polSumViolations: "Violations", polSumHidden: "Hidden", polTabViolations: "Violations", polTabRules: "Rules",
   policies: "Rules & goals", policiesSubtitle: "Your own rules for tidiness in Home Assistant and your own limits for what in order means. Hints, not defects; only reads.", polOverviewViolations: "Policy violations", polOverviewRules: "{n} active rules", polOverviewRuleOne: "1 active rule",
-  polObjTitle: "Policies · {n} violations", polObjTitleOne: "Policies · 1 violation", polObjHint: "Rules this object breaks. Hidden violations are not shown here.", polObjAll: "All policies",
+  polObjTitle: "Policies · {n} violations", polObjTitleOne: "Policies · 1 violation", polObjHint: "Rules this object breaks. Violations you left out are not shown here.", polObjAll: "All policies",
   polHint: "Switch on what should apply to your installation and set your own limits. All rules start off.", polLoading: "Checking policies",
   polOff: "off", polCount: "{n} violations", polCountOne: "1 violation", polNone: "No violations", polNoneOn: "Switch on a rule above to see violations.",
   polRule_entity_area: "Entity without an area", polDesc_entity_area: "Entities of physical devices need an area, their own or the device's. Diagnostic, configuration and disabled entities and service devices do not count.",
@@ -2015,11 +2014,24 @@ Object.assign(TEXT.en, {
   polRule_duplicate_name: "Duplicate display name", polDesc_duplicate_name: "Active entities of the same domain should not share a name (case and spaces do not count). The same name across domains is fine.",
   polRule_automation_label: "Automation without a label", polDesc_automation_label: "Automations should carry at least one label. Only automations with an entity registry entry are checked; only they can have a label.",
   polRule_naming_scheme: "Naming scheme", polDesc_naming_scheme: "The entity id of a domain starts with a prefix you set below, for example wz_ for sensor. Without a prefix nothing is checked.",
-  polAlso: "Same name as: {ids}", polExpected: "Expects the prefix {prefix}", polPrefixIs: "Prefix: {prefix}", polPrefixRemove: "Remove", polPrefixAdd: "Add", polPrefixDomain: "Domain (e.g. sensor)", polPrefixValue: "Prefix (e.g. wz_)", polPrefixNone: "No prefix set yet. Lowercase letters, digits and underscore are allowed; at most 10 domains.",
-  polHide: "Hide", polShow: "Show", polHiddenLabel: "hidden", polByLabel: "left out by label",
-  polHiddenN: "{n} hidden", polShowHidden: "Show hidden", polHideHidden: "Hide hidden", polMore: "and {n} more",
-  polFootnote: "Policies are hints about tidiness and not defects: they do not count in health, findings, repair hints or sensors. Housekeeper only compares the data of the last scan. The label housekeeper_ignore on an entity, device or automation, or Hide, takes an object out. The switches live only in Housekeeper.",
+  polAlso: "Same name as: {ids}", polExpected: "Expects the prefix {prefix}", polPrefixIs: "Prefix: {prefix}", polPrefixRemove: "Remove", polPrefixAdd: "Add", polPrefixDomain: "Domain (e.g. sensor)", polPrefixValue: "Prefix (e.g. wz_)", polPrefixNone: "No prefix set yet. Lowercase letters, digits and underscore are allowed; at most 10 domains.", polShow: "Check again", polHiddenLabel: "left out", polByLabel: "left out by label",
+  polHiddenN: "{n} left out", polShowHidden: "Show left out", polHideHidden: "Hide left out", polMore: "and {n} more",
+  polFootnote: "Policies are hints about tidiness and not defects: they do not count in health, findings, repair hints or sensors. Housekeeper only compares the data of the last scan. The label housekeeper_ignore on an entity, device or automation, or “Leave out”, takes an object out. The switches live only in Housekeeper.",
   polRule_state_rate: "State changes per day", polDesc_state_rate: "Entities that changed state at least as often per day as the limit says, in the last calculated load numbers. The rule never starts a recorder query.", polLimit: "Limit (changes per entity and day)", polLimitSave: "Save", polPending: "Not calculated yet: open Recorder → Load once, then the rule checks those numbers.", polRate: "{n} changes per day",
+});
+Object.assign(TEXT.de, {
+  polExempt: "Ausnehmen …", polExemptGo: "Ausnehmen", polExemptTitle: "Diese Regel hier nicht mehr prüfen", polExemptTitleN: "{n} Verstöße nicht mehr prüfen", polExemptFor: "Dauer", polExemptForever: "Dauerhaft",
+  polExemptN: "Ausnehmen ({n})", polAreaN: "Bereich zuweisen ({n})", polNoteHint: "Eine Objekt-Notiz wirkt nicht auf Regeln. Verstöße dieses Objekts: {n}", polNoteGo: "Verstöße ansehen",
+  polLimit_automation_triggers: "Melden bei mehr als so vielen Auslösern", polLimit_dashboard_size: "Melden bei mehr als so vielen Karten", polLimit_recorder_unused: "Melden ab so vielen Änderungen pro Tag",
+  polLimit_recorder_retention: "Melden bei mehr als so vielen Tagen Aufbewahrung", polLimit_recorder_retention_gb: "und einer Datenbank über so vielen GB", polLimit_user_inactive: "Melden ab so vielen Tagen ohne Anmeldung",
+  polLimit_user_old_tokens: "Melden ab diesem Token-Alter in Tagen", polLimit_companion_silent: "Melden ab so vielen Tagen ohne Meldung",
+});
+Object.assign(TEXT.en, {
+  polExempt: "Leave out …", polExemptGo: "Leave out", polExemptTitle: "Stop checking this rule here", polExemptTitleN: "Stop checking {n} violations", polExemptFor: "For how long", polExemptForever: "For good",
+  polExemptN: "Leave out ({n})", polAreaN: "Assign area ({n})", polNoteHint: "An object note has no effect on rules. Violations of this object: {n}", polNoteGo: "Show violations",
+  polLimit_automation_triggers: "Report above this many triggers", polLimit_dashboard_size: "Report above this many cards", polLimit_recorder_unused: "Report from this many changes per day",
+  polLimit_recorder_retention: "Report above this many days kept", polLimit_recorder_retention_gb: "and a database above this many GB", polLimit_user_inactive: "Report from this many days without a login",
+  polLimit_user_old_tokens: "Report from this token age in days", polLimit_companion_silent: "Report from this many days without a report",
 });
 
 // ListsMixin: methods of the panel element, mixed into the class in 99-register.js.
@@ -3881,7 +3893,6 @@ class FindingsMixin {
         if (Number(d.days)) msg.days = Number(d.days);
         const reply = await this._hass.callWS(msg);
         if (reply?.undo) undo.push(reply.undo);
-        if (key.startsWith("policy.")) { this.decide = null; await this.loadPolicies(); return; }  // a policy violation is no finding
         const finding = this.data.findings.find(f => f.key === key);
         if (finding) {
           const until = msg.days ? new Date(Date.now() + msg.days * 864e5).toISOString() : null;
@@ -5914,7 +5925,7 @@ Object.assign(TEXT.de, {
   polRule_area_empty: "Leerer Bereich", polDesc_area_empty: "Bereiche ohne Entität und ohne Gerät.",
   polRule_label_unused: "Label ohne Zuordnung", polDesc_label_unused: "Labels, die an keiner Entität, keinem Gerät und keinem Bereich hängen. Das Label housekeeper_ignore zählt nicht.",
   polRule_automation_error_handling: "Automation ohne Fehlerbehandlung (Hinweis)", polDesc_automation_error_handling: "Mindestens zwei Aktionen, keine Bedingung und weder continue_on_error noch Verzweigung. Eine Heuristik: Sie meldet nur, wo ein fehlschlagender Schritt die übrigen mitreißt.",
-  polRule_automation_triggers: "Automation mit sehr vielen Auslösern", polDesc_automation_triggers: "Mehr als 10 Auslöser sind schwer zu pflegen. Oft helfen mehrere kleine Automationen.",
+  polRule_automation_triggers: "Automation mit sehr vielen Auslösern", polDesc_automation_triggers: "Mehr als {n} Auslöser sind schwer zu pflegen. Oft helfen mehrere kleine Automationen.",
   polRule_input_select_options: "Auswahl-Helfer: Option gibt es nicht (Hinweis)", polDesc_input_select_options: "Eine Automation vergleicht einen input_select mit einer Option, die er nicht hat, oder wählt sie aus. Der Vergleich trifft nie zu; der Fehler bleibt still.", polAlso_input_select_options: "Fehlt: {ids}",
   polRule_statistic_helper_source: "Zähler-Helfer mit unpassender Quelle (Hinweis)", polDesc_statistic_helper_source: "Ein Verbrauchszähler, dessen Quelle weder total noch total_increasing als Zustandsklasse hat, oder ein Integral oder eine Ableitung über eine Quelle ohne Einheit.", polAlso_statistic_helper_source: "Betrifft: {ids}",
   polRule_helper_duplicate: "Helfer doppelt (Hinweis)", polDesc_helper_duplicate: "Zwei Helfer der gleichen Art mit genau denselben Einstellungen, nur der Name unterscheidet sich. Einer von beiden reicht meist; „Verweise ersetzen“ stellt die Verweise um.", polAlso_helper_duplicate: "Gleicht: {ids}",
@@ -5930,13 +5941,12 @@ Object.assign(TEXT.de, {
   polRule_automation_literal_ids: "Feste Entitäts-IDs in Templates (Hinweis)", polDesc_automation_literal_ids: "Templates, die eine Entität als Text nennen (zum Beispiel states('sensor.x')). Bei einer Umbenennung bricht das ohne Warnung. Eine Heuristik: Die Regel sieht nur Treffer in Anführungszeichen.",
   polRule_automation_self_trigger: "Automation löst sich selbst aus (Hinweis)", polDesc_automation_self_trigger: "Ein Zustandsauslöser auf eine Entität, die dieselbe Automation ändert. Das kann eine Schleife sein, ist aber manchmal gewollt.",
   polRule_turn_on_only: "Wird nur eingeschaltet (Hinweis)", polDesc_turn_on_only: "Schalter, Lichter, Ventilatoren und Helfer, die Automationen oder Skripte einschalten, ohne dass eine Konfiguration sie ausschaltet oder umschaltet. Ausschalten per Hand, Dashboard oder Sprache sieht die Regel nicht.",
-  polRule_exposure_unused: "Freigabe ohne Verwendung", polDesc_exposure_unused: "Für Assistenten oder Bridges freigegebene Entitäten, auf die keine Automation, kein Skript, keine Szene und kein Dashboard verweist.",
   polRule_exposure_sensitive: "Sensible Entität freigegeben", polDesc_exposure_sensitive: "Schloss, Alarmanlage, Person, Standort-Tracker und Garagen-/Tor-Abdeckung für einen Assistenten oder eine Bridge freigegeben.",
   polRule_battery_no_automation: "Batterie niedrig ohne Automation", polDesc_battery_no_automation: "Batterien unter der eingestellten Schwelle, auf die keine Automation verweist. Niemand wird benachrichtigt.",
-  polRule_recorder_unused: "Schreibt viel in den Recorder, wird nicht verwendet", polDesc_recorder_unused: "Entitäten mit mindestens 200 Änderungen pro Tag in den letzten Last-Zahlen, auf die nichts verweist. Kandidaten für den Recorder-Ausschluss. Die Regel startet keine Recorder-Abfrage.",
-  polRule_recorder_retention: "Lange Aufbewahrung bei großer Datenbank", polDesc_recorder_retention: "Der Recorder behält mehr als 30 Tage und die Datenbank ist größer als 2 GB. Die Regel liest die zuletzt berechneten Datenbank-Zahlen.",
+  polRule_recorder_unused: "Schreibt viel in den Recorder, wird nicht verwendet", polDesc_recorder_unused: "Entitäten mit mindestens {n} Änderungen pro Tag in den letzten Last-Zahlen, auf die nichts verweist. Kandidaten für den Recorder-Ausschluss. Die Regel startet keine Recorder-Abfrage.",
+  polRule_recorder_retention: "Lange Aufbewahrung bei großer Datenbank", polDesc_recorder_retention: "Der Recorder behält mehr als {n} Tage und die Datenbank ist größer als {gb} GB. Die Regel liest die zuletzt berechneten Datenbank-Zahlen.",
   polPendingLoad: "Noch nicht berechnet: Öffne Recorder → Last einmal, dann prüft die Regel diese Zahlen.", polPendingDb: "Noch nicht berechnet: Öffne Recorder → Datenbank einmal, dann prüft die Regel diese Zahlen.",
-  polAlso_template_attribute: "Fehlt: {ids}", polAlso_automation_literal_ids: "Feste IDs: {ids}", polAlso_automation_self_trigger: "Ändert den eigenen Auslöser: {ids}", polAlso_exposure_unused: "Freigegeben für: {ids}", polAlso_exposure_sensitive: "Freigegeben für: {ids}",
+  polAlso_template_attribute: "Fehlt: {ids}", polAlso_automation_literal_ids: "Feste IDs: {ids}", polAlso_automation_self_trigger: "Ändert den eigenen Auslöser: {ids}", polAlso_exposure_sensitive: "Freigegeben für: {ids}",
   polRetention: "Behält {days} Tage, Datenbank {size}", polTriggers: "{n} Auslöser",
 });
 Object.assign(TEXT.en, {
@@ -5949,7 +5959,7 @@ Object.assign(TEXT.en, {
   polRule_area_empty: "Empty area", polDesc_area_empty: "Areas with no entity and no device.",
   polRule_label_unused: "Label without use", polDesc_label_unused: "Labels that no entity, device or area carries. The label housekeeper_ignore does not count.",
   polRule_automation_error_handling: "Automation without error handling (hint)", polDesc_automation_error_handling: "At least two actions, no condition, and neither continue_on_error nor a branch. A heuristic: it only shows where one failing step takes the others down.",
-  polRule_automation_triggers: "Automation with very many triggers", polDesc_automation_triggers: "More than 10 triggers are hard to maintain. Several small automations often help.",
+  polRule_automation_triggers: "Automation with very many triggers", polDesc_automation_triggers: "More than {n} triggers are hard to maintain. Several small automations often help.",
   polRule_input_select_options: "Select helper: option does not exist (hint)", polDesc_input_select_options: "An automation compares an input_select with an option it does not have, or selects it. The comparison never matches; the error stays silent.", polAlso_input_select_options: "Missing: {ids}",
   polRule_statistic_helper_source: "Meter helper with a source that does not fit (hint)", polDesc_statistic_helper_source: "A utility meter whose source has neither total nor total_increasing as its state class, or an integral or derivative over a source without a unit.", polAlso_statistic_helper_source: "Concerns: {ids}",
   polRule_helper_duplicate: "Helper twice (hint)", polDesc_helper_duplicate: "Two helpers of the same type with exactly the same settings, only the name differs. One of them is usually enough; \"Replace references\" switches the references.", polAlso_helper_duplicate: "Same as: {ids}",
@@ -5965,13 +5975,12 @@ Object.assign(TEXT.en, {
   polRule_automation_literal_ids: "Literal entity ids in templates (hint)", polDesc_automation_literal_ids: "Templates that name an entity as text (for example states('sensor.x')). A rename breaks them without a warning. A heuristic: the rule only sees hits in quotation marks.",
   polRule_automation_self_trigger: "Automation triggers itself (hint)", polDesc_automation_self_trigger: "A state trigger on an entity the same automation changes. That can be a loop, but sometimes it is intended.",
   polRule_turn_on_only: "Only ever turned on (hint)", polDesc_turn_on_only: "Switches, lights, fans and helpers that automations or scripts turn on while no configuration turns them off or toggles them. Turning off by hand, dashboard or voice is not seen.",
-  polRule_exposure_unused: "Exposure without use", polDesc_exposure_unused: "Entities exposed to assistants or bridges that no automation, script, scene or dashboard refers to.",
   polRule_exposure_sensitive: "Sensitive entity exposed", polDesc_exposure_sensitive: "Lock, alarm panel, person, location tracker and garage/gate cover exposed to an assistant or a bridge.",
   polRule_battery_no_automation: "Low battery without an automation", polDesc_battery_no_automation: "Batteries below the set threshold that no automation refers to. Nobody gets notified.",
-  polRule_recorder_unused: "Writes a lot to the recorder, unused", polDesc_recorder_unused: "Entities with at least 200 changes per day in the last load numbers that nothing refers to. Candidates for a recorder exclusion. The rule never starts a recorder query.",
-  polRule_recorder_retention: "Long retention with a big database", polDesc_recorder_retention: "The recorder keeps more than 30 days and the database is bigger than 2 GB. The rule reads the last calculated database numbers.",
+  polRule_recorder_unused: "Writes a lot to the recorder, unused", polDesc_recorder_unused: "Entities with at least {n} changes per day in the last load numbers that nothing refers to. Candidates for a recorder exclusion. The rule never starts a recorder query.",
+  polRule_recorder_retention: "Long retention with a big database", polDesc_recorder_retention: "The recorder keeps more than {n} days and the database is bigger than {gb} GB. The rule reads the last calculated database numbers.",
   polPendingLoad: "Not calculated yet: open Recorder → Load once, then the rule checks those numbers.", polPendingDb: "Not calculated yet: open Recorder → Database once, then the rule checks those numbers.",
-  polAlso_template_attribute: "Missing: {ids}", polAlso_automation_literal_ids: "Literal ids: {ids}", polAlso_automation_self_trigger: "Changes its own trigger: {ids}", polAlso_exposure_unused: "Exposed to: {ids}", polAlso_exposure_sensitive: "Exposed to: {ids}",
+  polAlso_template_attribute: "Missing: {ids}", polAlso_automation_literal_ids: "Literal ids: {ids}", polAlso_automation_self_trigger: "Changes its own trigger: {ids}", polAlso_exposure_sensitive: "Exposed to: {ids}",
   polRetention: "Keeps {days} days, database {size}", polTriggers: "{n} triggers",
 });
 
@@ -10290,6 +10299,10 @@ class SearchMixin {
 }
 
 // PoliciesMixin: quality rules you switch on and the objects that break them; mixed into the panel in 99-register.js.
+// Which limits a rule lets the person set; most have one under the rule's own name.
+const POL_LIMITS = Object.fromEntries(["state_rate", "automation_triggers", "dashboard_size", "recorder_unused", "user_inactive", "user_old_tokens", "companion_silent"].map(id => [id, [id]]));
+POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
+
 class PoliciesMixin {
   async loadPolicies() {
     this.policiesLoading = true; this.policiesError = ""; this.render();
@@ -10339,27 +10352,108 @@ class PoliciesMixin {
     return `${rows}${form}${entries.length ? "" : `<p class="factnote">${this.t("polPrefixNone")}</p>`}`;
   }
 
-  // The daily limit of the state-changes rule and, while the load numbers are missing, why the rule shows nothing.
+  // The limits of a rule and, while the load numbers are missing, why the state-changes rule shows nothing.
   polLimitEditor(rule) {
-    const note = rule.pending ? `<p class="factnote">${this.t("polPending")}</p>` : "";
-    return `<div class="row politem polform"><label for="polLimit">${this.t("polLimit")}</label><input id="polLimit" type="number" min="100" max="100000" step="100" value="${this.esc(String(this.policies?.limit ?? 5000))}"><button class="btn" data-policy-limit-save>${this.t("polLimitSave")}</button></div>${note}`;
+    const rows = (POL_LIMITS[rule.id] || []).map(key => {
+      const l = this.policies?.limits?.[key];
+      if (!l) return "";
+      const id = `polLimit-${key}`;
+      return `<div class="row politem polform"><label for="${id}">${this.t(key === "state_rate" ? "polLimit" : `polLimit_${key}`)}</label><input id="${id}" type="number" min="${l.min}" max="${l.max}" value="${l.value}"><button class="btn" data-policy-limit-save="${key}">${this.t("polLimitSave")}</button></div>`;
+    }).join("");
+    const note = rule.id === "state_rate" && rule.pending ? `<p class="factnote">${this.t("polPending")}</p>` : "";
+    return `${rows}${note}`;
   }
 
-  setPolicyLimit(value) {
+  setPolicyLimit(value, rule) {
     const limit = Number.parseInt(value, 10);
     if (!Number.isFinite(limit)) return Promise.resolve();
-    return this.changePolicy({ type: "ha_housekeeper/set_policy_limit", limit });
+    return this.changePolicy({ type: "ha_housekeeper/set_policy_limit", limit, rule });
+  }
+
+  // What a rule checks, with the limits that are set right now.
+  polDesc(rule) {
+    const limits = this.policies?.limits || {};
+    return this.t(`polDesc_${rule}`, { n: this.formatNumber(limits[rule]?.value ?? 0), gb: this.formatNumber(limits.recorder_retention_gb?.value ?? 0) });
+  }
+
+  // What was decided about a violation. "Left out" is the plain case; older choices keep their name.
+  polDecision(item) {
+    const info = item.ignore_info;
+    if (info && info.kind !== "ignore") return this.decisionLabel(item);
+    const until = info?.until ? this.t("decideUntil", { date: this.formatDate(info.until) }) : "";
+    return [this.t("polHiddenLabel"), until, info?.reason || ""].filter(Boolean).join(" · ");
+  }
+
+  // The short form to leave violations out: a reason if wanted and how long. `bulk` is the one under the selection bar.
+  polExemptForm() {
+    const x = this.polEx, n = x.keys.length;
+    const title = n === 1 && !x.bulk ? this.t("polExemptTitle") : this.t("polExemptTitleN", { n: this.formatNumber(n) });
+    const days = [0, 30, 90, 365].map(d => `<option value="${d}" ${x.days === d ? "selected" : ""}>${d ? this.t("decideDays", { n: d }) : this.t("polExemptForever")}</option>`).join("");
+    const fields = `<div class="statusrow"><input data-polex-reason maxlength="200" autocomplete="off" value="${this.esc(x.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(this.t("decideReason"))}"><select data-polex-days aria-label="${this.esc(this.t("polExemptFor"))}">${days}</select></div>${x.error ? this.notice("err", x.error) : ""}`;
+    const go = `<button type="submit" class="btn primary" ${x.busy ? 'disabled aria-busy="true"' : ""}>${this.t("polExemptGo")}</button>`;
+    return x.bulk ? `<form class="actionarea" data-polex-form>${this.actionHead(title, "data-polex-cancel")}${fields}${this.actionFoot("data-polex-cancel", go)}</form>`
+      : `<form class="polform statusform" data-polex-form><strong>${title}</strong>${fields}<div class="mbtns"><button type="button" class="btn quiet" data-polex-cancel>${this.t("cancelRun")}</button>${go}</div></form>`;
+  }
+
+  openExempt(keys, bulk = false) {
+    if (!keys.length) return;
+    this.polEx = { keys, bulk, reason: "", days: 0, error: "", busy: false };
+    this.bulk = null;
+    this.render();
+    this.shadowRoot?.querySelector?.("[data-polex-reason]")?.focus?.();
+  }
+
+  closeExempt() {
+    const x = this.polEx;
+    this.polEx = null; this.render();
+    if (!x || x.bulk) return;
+    const opener = this.shadowRoot?.querySelector?.(`[data-polex-open="${String(x.keys[0]).replace(/["\\]/g, "\\$&")}"]`);
+    opener?.closest?.("details.rowmenu")?.querySelector("summary")?.focus?.();
+  }
+
+  async commitExempt() {
+    const x = this.polEx;
+    if (!x || x.busy) return;
+    x.busy = true; x.error = ""; this.render();
+    try {
+      // One by one; what went through leaves the list, so another try only sends the rest.
+      for (const key of [...x.keys]) {
+        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "ignore", reason: x.reason.trim(), ...(x.days ? { days: x.days } : {}) });
+        x.keys = x.keys.filter(k => k !== key);
+        this.polSel?.delete(key);
+      }
+      this.polEx = null;
+    } catch (err) { x.busy = false; x.error = this.errText(err); }
+    await this.loadPolicies();
+  }
+
+  bindPolExempt(root) {
+    root.querySelectorAll("[data-polex-open]").forEach(el => el.onclick = () => this.openExempt([el.dataset.polexOpen]));
+    root.querySelectorAll("[data-polex-form]").forEach(form => {
+      form.onsubmit = ev => { ev.preventDefault(); this.commitExempt(); };
+      form.querySelector("[data-polex-reason]").oninput = ev => { this.polEx.reason = ev.target.value; };
+      form.querySelector("[data-polex-days]").onchange = ev => { this.polEx.days = Number(ev.target.value); };
+      form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.closeExempt(); } };
+    });
+    root.querySelectorAll("[data-polex-cancel]").forEach(el => el.onclick = () => this.closeExempt());
+    root.querySelectorAll("[data-polex-object]").forEach(el => el.onclick = async () => {
+      const object = this.findObject(el.dataset.polexObject);
+      if (!object) return;
+      this.markForm = null; this._pendingTab = null;
+      await this.openObject(object);
+      this.detailTab = "overview"; this.render();  // also when its page is open already
+    });
   }
 
   // The pieces of a violation that the compact row (the object's own page) and the table of the policies page share.
   polItemParts(item) {
     const pill = item.ignored ? `<span class="pill mute">${this.t(item.by === "label" ? "polByLabel" : item.by === "rule" ? "hidByRule" : "polHiddenLabel")}</span>` : "";
     const due = item.resurfaced ? `<span class="pill warn">${this.t("dueLabel")}</span>` : "";
-    const decision = item.ignored && item.by === "user" ? `<small>${this.esc(this.decisionLabel(item))}</small>` : "";
-    const form = this.decide?.key === item.key ? this.decideForm(item) : "";
+    const decision = item.ignored && item.by === "user" ? `<small>${this.esc(this.polDecision(item))}</small>` : "";
+    const form = !this.polEx?.bulk && this.polEx?.keys[0] === item.key ? this.polExemptForm() : "";
     const open = this.polIsOpen(item), main = this.polMainAction(item);
     // The menu of a row: the fix that folds it open (not once it is open), hide or show, and open the object.
-    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polHide", `data-decide-open="${this.esc(item.key)}"`];
+    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
     const act = this.rowMenuHtml([!open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null, hide, ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
     return { pill, due, decision, form, open, act };
   }
@@ -10389,9 +10483,9 @@ class PoliciesMixin {
     const state = !rule.enabled ? this.t("polOff") : rule.count === 1 ? this.t("polCountOne") : rule.count ? this.tCount("polCount", rule.count) : this.t("polNone");
     const tone = !rule.enabled ? "mute" : rule.count ? "warn" : "ok";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.t(`polDesc_${rule.id}`)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
+    const head = `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
     const wait = rule.pending && rule.id !== "state_rate" ? `<p class="factnote">${this.t(rule.id === "recorder_retention" ? "polPendingDb" : "polPendingLoad")}</p>` : "";
-    const extra = (rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled && rule.id === "state_rate" ? this.polLimitEditor(rule) : "") + wait;
+    const extra = (rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled ? this.polLimitEditor(rule) : "") + wait;
     return head + extra;
   }
 
@@ -10420,8 +10514,8 @@ class PoliciesMixin {
     const refined = this.refine(id, items, { text: item => [item.name, item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
-    this._polPage = pg.rows.filter(i => !i.ignored && ["entity", "device"].includes(i.object_type)).map(i => i.key);
-    this._polAll = refined.filter(i => !i.ignored && ["entity", "device"].includes(i.object_type)).map(i => i.key);
+    this._polPage = pg.rows.filter(i => !i.ignored).map(i => i.key);
+    this._polAll = refined.filter(i => !i.ignored).map(i => i.key);
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },
       { key: "name", label: "sortName", dir: "asc", cell: item => {
@@ -11213,7 +11307,10 @@ class MarksMixin {
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
     const when = this.markWhen(f, "mark");
     const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select></div>`;
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type)}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
+    this.ensurePolicies();
+    const broken = (this.policies?.rules || []).filter(rule => rule.enabled).flatMap(rule => rule.items).filter(i => !i.ignored && `${i.object_type}:${i.object_id}` === key).length;
+    const rules = broken ? this.notice("warn", this.t("polNoteHint", { n: this.formatNumber(broken) }), { cls: "decided", extra: `<button type="button" class="btn" data-polex-object="${this.esc(key)}">${this.t("polNoteGo")}</button>` }) : "";
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type)}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
         ${when.hints}
         ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
@@ -13627,15 +13724,15 @@ Object.assign(TEXT.de, {
   polRule_dashboard_navigation: "Dashboard: Navigation führt ins Leere", polDesc_dashboard_navigation: "Eine Karte öffnet eine Ansicht, die es im gelesenen Dashboard nicht gibt. Links zu anderen Bereichen von Home Assistant werden nicht beurteilt.", polAlso_dashboard_navigation: "Ziele: {ids}",
   polRule_dashboard_disabled_entities: "Dashboard zeigt deaktivierte Entitäten", polDesc_dashboard_disabled_entities: "Das Dashboard enthält Karten für Entitäten, die deaktiviert sind.", polAlso_dashboard_disabled_entities: "Deaktiviert: {ids}",
   polRule_dashboard_duplicate_cards: "Dashboard: doppelte Karten", polDesc_dashboard_duplicate_cards: "Dieselbe Karte mit gleicher Einstellung steht mehrmals in derselben Liste.", polAlso_dashboard_duplicate_cards: "Doppelte Karten: {ids}",
-  polRule_dashboard_size: "Sehr großes Dashboard", polDesc_dashboard_size: "Mehr als 200 Karten laden langsam und sind schwer zu pflegen.", polAlso_dashboard_size: "{ids} Karten",
+  polRule_dashboard_size: "Sehr großes Dashboard", polDesc_dashboard_size: "Mehr als {n} Karten laden langsam und sind schwer zu pflegen.", polAlso_dashboard_size: "{ids} Karten",
   polRule_dashboard_custom_cards: "Dashboard: Custom-Karten ohne Ressource", polDesc_dashboard_custom_cards: "Das Dashboard nutzt Custom-Karten, aber es ist keine Dashboard-Ressource eingetragen. Ob eine einzelne Karte geladen ist, lässt sich von hier nicht sagen; nur dieser sichere Fall zählt.", polAlso_dashboard_custom_cards: "Karten: {ids}",
   polRule_http_trusted_networks: "Anmeldung ohne Passwort für ein öffentliches Netz", polDesc_http_trusted_networks: "Der Anmeldeweg „trusted_networks“ vertraut einem Netz, das öffentliche Adressen umfasst (ganz oder größer als ein privater Bereich), oder lässt die Anmeldung ganz aus (allow_bypass_login). Gewöhnliche private Netze wie 192.168.x.x werden nicht gemeldet. Nur ein Hinweis.", polAlso_http_trusted_networks: "{ids}",
   polRule_http_external_url: "Externe URL ohne Verschlüsselung", polDesc_http_external_url: "Die externe URL beginnt mit http:// und nennt einen Host außerhalb des Heimnetzes. Zugangsdaten und Sitzungen laufen dann unverschlüsselt. Nur ein Hinweis.", polAlso_http_external_url: "Host: {ids}",
   polRule_http_proxies: "Vertrauenswürdige Proxys: öffentliches Netz", polDesc_http_proxies: "trusted_proxies enthält ein Netz mit öffentlichen Adressen. Jeder Absender dort könnte die Adresse des Clients (X-Forwarded-For) beliebig angeben. Nur ein Hinweis.", polAlso_http_proxies: "{ids}",
-  polRule_user_inactive: "Benutzer lange nicht angemeldet", polDesc_user_inactive: "Ein aktiver Benutzer hat sich seit mindestens 90 Tagen nicht angemeldet oder noch nie. Konten, die nur Langzeit-Tokens halten (Dienstkonten), zählen nicht. Nur ein Hinweis; ob das Konto noch gebraucht wird, weißt nur du.", polDays: "Zuletzt angemeldet vor {n} Tagen",
-  polRule_user_old_tokens: "Alte Langzeit-Tokens", polDesc_user_old_tokens: "Ein aktives Konto hat Langzeit-Tokens, die mindestens 90 Tage alt sind. Home Assistant merkt sich nicht, wann ein Langzeit-Token benutzt wird; die Regel kann deshalb nur das Alter nennen, nicht, ob es noch gebraucht wird. Nie ein Token-Wert.", polAlso_user_old_tokens: "Alter in Tagen: {ids}",
+  polRule_user_inactive: "Benutzer lange nicht angemeldet", polDesc_user_inactive: "Ein aktiver Benutzer hat sich seit mindestens {n} Tagen nicht angemeldet oder noch nie. Konten, die nur Langzeit-Tokens halten (Dienstkonten), zählen nicht. Nur ein Hinweis; ob das Konto noch gebraucht wird, weißt nur du.", polDays: "Zuletzt angemeldet vor {n} Tagen",
+  polRule_user_old_tokens: "Alte Langzeit-Tokens", polDesc_user_old_tokens: "Ein aktives Konto hat Langzeit-Tokens, die mindestens {n} Tage alt sind. Home Assistant merkt sich nicht, wann ein Langzeit-Token benutzt wird; die Regel kann deshalb nur das Alter nennen, nicht, ob es noch gebraucht wird. Nie ein Token-Wert.", polAlso_user_old_tokens: "Alter in Tagen: {ids}",
   polRule_user_dead_tokens: "Langzeit-Tokens abgeschalteter Konten", polDesc_user_dead_tokens: "Ein abgeschaltetes Konto hält noch Langzeit-Tokens. Sie funktionieren nicht mehr und können mit dem Konto gelöscht werden.", polAlso_user_dead_tokens: "Tokens: {ids}",
-  polRule_companion_silent: "Companion-App-Gerät meldet sich nicht mehr", polDesc_companion_silent: "Kein beobachteter Sensor eines Companion-App-Geräts hat seit mindestens 30 Tagen etwas gemeldet. Oft ist es ein altes Handy, dessen Eintrag stehen geblieben ist. Die Zeit zählt ab dem Beginn der Beobachtung, \"mindestens\" also. Ein Handy im Energiesparmodus kann ebenfalls still sein. Nur ein Hinweis; entfernt wird in den Einstellungen von Home Assistant.", polIdle: "Seit mindestens {n} Tagen keine Meldung", polAlso_companion_silent: "{ids}",
+  polRule_companion_silent: "Companion-App-Gerät meldet sich nicht mehr", polDesc_companion_silent: "Kein beobachteter Sensor eines Companion-App-Geräts hat seit mindestens {n} Tagen etwas gemeldet. Oft ist es ein altes Handy, dessen Eintrag stehen geblieben ist. Die Zeit zählt ab dem Beginn der Beobachtung, \"mindestens\" also. Ein Handy im Energiesparmodus kann ebenfalls still sein. Nur ein Hinweis; entfernt wird in den Einstellungen von Home Assistant.", polIdle: "Seit mindestens {n} Tagen keine Meldung", polAlso_companion_silent: "{ids}",
   polRule_hacs_archived: "HACS-Integration ist archiviert", polDesc_hacs_archived: "Das GitHub-Repository einer über HACS installierten Integration ist archiviert: Es wird nicht mehr gepflegt und bekommt keine Updates mehr. Stand aus dem Speicher von HACS. Nur ein Hinweis; ob ein Ersatz nötig ist, entscheidest du.", polAlso_hacs_archived: "{ids}",
   polRule_hacs_blocked: "HACS-Update braucht neuere Home-Assistant-Version", polDesc_hacs_blocked: "Für eine über HACS installierte Integration wartet ein Update, das HACS nicht installiert, weil es eine neuere Home-Assistant-Version verlangt als die laufende. Nur ein Hinweis; erst Home Assistant aktualisieren.", polAlso_hacs_blocked: "{ids}",
 });
@@ -13647,15 +13744,15 @@ Object.assign(TEXT.en, {
   polRule_dashboard_navigation: "Dashboard: navigation leads nowhere", polDesc_dashboard_navigation: "A card opens a view that the dashboard that was read does not have. Links to other parts of Home Assistant are not judged.", polAlso_dashboard_navigation: "Targets: {ids}",
   polRule_dashboard_disabled_entities: "Dashboard shows disabled entities", polDesc_dashboard_disabled_entities: "The dashboard holds cards for entities that are disabled.", polAlso_dashboard_disabled_entities: "Disabled: {ids}",
   polRule_dashboard_duplicate_cards: "Dashboard: doubled cards", polDesc_dashboard_duplicate_cards: "The same card with the same settings appears more than once in the same list.", polAlso_dashboard_duplicate_cards: "Doubled cards: {ids}",
-  polRule_dashboard_size: "Very large dashboard", polDesc_dashboard_size: "More than 200 cards load slowly and are hard to keep.", polAlso_dashboard_size: "{ids} cards",
+  polRule_dashboard_size: "Very large dashboard", polDesc_dashboard_size: "More than {n} cards load slowly and are hard to keep.", polAlso_dashboard_size: "{ids} cards",
   polRule_dashboard_custom_cards: "Dashboard: custom cards without a resource", polDesc_dashboard_custom_cards: "The dashboard uses custom cards but no dashboard resource is registered. Whether a single card is loaded cannot be told from here; only this sure case counts.", polAlso_dashboard_custom_cards: "Cards: {ids}",
   polRule_http_trusted_networks: "Login without password for a public network", polDesc_http_trusted_networks: "The \"trusted_networks\" login trusts a network that includes public addresses (all of them, or bigger than a private range), or skips the login altogether (allow_bypass_login). Ordinary private networks such as 192.168.x.x are not reported. A hint only.", polAlso_http_trusted_networks: "{ids}",
   polRule_http_external_url: "External URL without encryption", polDesc_http_external_url: "The external URL starts with http:// and names a host outside the home network. Credentials and sessions then travel unencrypted. A hint only.", polAlso_http_external_url: "Host: {ids}",
   polRule_http_proxies: "Trusted proxies: public network", polDesc_http_proxies: "trusted_proxies contains a network with public addresses. Any sender there could name any client address (X-Forwarded-For). A hint only.", polAlso_http_proxies: "{ids}",
-  polRule_user_inactive: "User not logged in for a long time", polDesc_user_inactive: "An active user has not logged in for at least 90 days, or never has. Accounts that only hold long-lived tokens (service accounts) do not count. A hint only; whether the account is still needed is for you to say.", polDays: "Last login {n} days ago",
-  polRule_user_old_tokens: "Old long-lived tokens", polDesc_user_old_tokens: "An active account has long-lived tokens that are at least 90 days old. Home Assistant does not record when a long-lived token is used, so the rule can only name the age, not whether it is still needed. Never a token value.", polAlso_user_old_tokens: "Age in days: {ids}",
+  polRule_user_inactive: "User not logged in for a long time", polDesc_user_inactive: "An active user has not logged in for at least {n} days, or never has. Accounts that only hold long-lived tokens (service accounts) do not count. A hint only; whether the account is still needed is for you to say.", polDays: "Last login {n} days ago",
+  polRule_user_old_tokens: "Old long-lived tokens", polDesc_user_old_tokens: "An active account has long-lived tokens that are at least {n} days old. Home Assistant does not record when a long-lived token is used, so the rule can only name the age, not whether it is still needed. Never a token value.", polAlso_user_old_tokens: "Age in days: {ids}",
   polRule_user_dead_tokens: "Long-lived tokens of switched-off accounts", polDesc_user_dead_tokens: "A switched-off account still holds long-lived tokens. They no longer work and can go with the account.", polAlso_user_dead_tokens: "Tokens: {ids}",
-  polRule_companion_silent: "Companion app device no longer reports", polDesc_companion_silent: "No watched sensor of a companion app device has reported anything for at least 30 days. Often it is an old phone whose entry was left behind. The time counts from when watching began, so it is \"at least\". A phone in power saving mode can be quiet too. A hint only; removal is done in the Home Assistant settings.", polIdle: "No report for at least {n} days", polAlso_companion_silent: "{ids}",
+  polRule_companion_silent: "Companion app device no longer reports", polDesc_companion_silent: "No watched sensor of a companion app device has reported anything for at least {n} days. Often it is an old phone whose entry was left behind. The time counts from when watching began, so it is \"at least\". A phone in power saving mode can be quiet too. A hint only; removal is done in the Home Assistant settings.", polIdle: "No report for at least {n} days", polAlso_companion_silent: "{ids}",
   polRule_hacs_archived: "HACS integration is archived", polDesc_hacs_archived: "The GitHub repository of an integration installed through HACS is archived: it is no longer maintained and gets no more updates. Taken from the memory of HACS. A hint only; whether a replacement is needed is up to you.", polAlso_hacs_archived: "{ids}",
   polRule_hacs_blocked: "HACS update needs a newer Home Assistant", polDesc_hacs_blocked: "An update waits for an integration installed through HACS, but HACS will not install it because it needs a newer Home Assistant than the one running. A hint only; update Home Assistant first.", polAlso_hacs_blocked: "{ids}",
 });
@@ -15467,7 +15564,7 @@ Object.assign(TEXT.de, {
   healthScore: "Zustand {percent} Punkte", healthTasks: "{count} Aufgaben offen", healthNoTasks: "keine offenen Aufgaben", healthTip: "Zustand in Punkten von 100: Jedes Objekt mit Befund zieht je nach Stufe 5, 2, 1 oder 0,5 ab. Die Farbe zeigt, ob etwas zu tun ist. {affected} von {base} Objekten haben einen Befund. Mehr per Klick auf den Ring.",
   repair: "Reparieren", repairSubtitle: "Bestehende Daten und Verweise korrigieren oder auf etwas Neues umstellen. Housekeeper zeigt erst eine Vorschau; geschrieben wird erst nach deiner Bestätigung.", repairDryRun: "Nichts wird geändert, bis du die Vorschau bestätigst.",
   journalSubtitle: "Alle Pläne aus Bereinigen und Reparieren: was geändert und geprüft wurde und was sich rückgängig machen lässt.",
- relTileIntHint: "Verfügbarkeit {avail} in {window}", relTilePill: "{n} auffällig", relTileUnstableHint: "Entitäten, die oft zwischen Zuständen wechseln", recTileLoadRows: "{n} Einträge pro Tag ({window})", recTileLoadHint: "Wie oft etwas geschrieben wird", recTileCostsTop: "Größter Posten: {name} ({share} %)", recTileCostsHint: "Wie viel Platz jede Entität belegt", recTileDbHint: "Größe, Wachstum und Aufbewahrung", polTileRulesHint: "{on} eingeschaltet", polTileViolationsHint: "Verstöße gegen eingeschaltete Regeln", polTileHidden: "{n} ausgeblendet", expoTileFindingsHint: "Was du prüfen oder wissen solltest", expoTileSourceHint: "{n} Entitäten freigegeben", runsTileRunsHint: "Gezählte Läufe von Automationen und Skripten", runsTileQualityHint: "Alle Automationen auf einen Blick",
+ relTileIntHint: "Verfügbarkeit {avail} in {window}", relTilePill: "{n} auffällig", relTileUnstableHint: "Entitäten, die oft zwischen Zuständen wechseln", recTileLoadRows: "{n} Einträge pro Tag ({window})", recTileLoadHint: "Wie oft etwas geschrieben wird", recTileCostsTop: "Größter Posten: {name} ({share} %)", recTileCostsHint: "Wie viel Platz jede Entität belegt", recTileDbHint: "Größe, Wachstum und Aufbewahrung", polTileRulesHint: "{on} eingeschaltet", polTileViolationsHint: "Verstöße gegen eingeschaltete Regeln", polTileHidden: "{n} ausgenommen", expoTileFindingsHint: "Was du prüfen oder wissen solltest", expoTileSourceHint: "{n} Entitäten freigegeben", runsTileRunsHint: "Gezählte Läufe von Automationen und Skripten", runsTileQualityHint: "Alle Automationen auf einen Blick",
   cleanupTabProvided: "Nicht mehr geliefert", cleanupTileProvidedHint: "Entitäten, die ihre laufende Integration nicht mehr liefert.", cuProvided: "{n} Entitäten", cuProvided1: "1 Entität", providedHint: "Die Integration läuft, liefert diese Entitäten aber nicht mehr. Du kannst sie entfernen (nach einem Tag Fehlen) oder über ⋮ als „Ist so gewollt“ behalten.", providedNote: "{n} nicht mehr gelieferte Entitäten stehen nicht hier, sondern unter Bereinigen.", providedNote1: "1 nicht mehr gelieferte Entität steht nicht hier, sondern unter Bereinigen.", providedNoteLink: "Anzeigen", overviewProvided: "{n} nicht mehr geliefert",
   cleanupTabEntities: "Entitäten deaktivieren", cleanupTabDevices: "Geräte deaktivieren", cleanupTabQuarantine: "Quarantäne und Entfernen", cleanupNothing: "Nichts zu tun", cuEntities: "{n} Entitäten", cuEntities1: "1 Entität", cuDevices: "{n} Geräte", cuDevices1: "1 Gerät", cuStats: "{n} Statistiken", cuStats1: "1 Statistik", cuUnused: "{n} Objekte", cuUnused1: "1 Objekt", cuHeld: "{n} gehalten", cuHeld1: "1 gehalten", cuHeldReady: "{n} gehalten · {ready} bereit", unrefFactStats: "{n} mit Statistik", cleanupTileEntitiesHint: "Verwaist oder lange nicht verfügbar", cleanupTileDevicesHint: "Geräte ohne funktionierende Entität", cleanupTileQuarantineHint: "Frühestens nach {days} Tagen entfernbar", cleanupTileUnusedHint: "Ohne bekannte Verwendung, nur ein Hinweis", cleanupTileStatsHint: "Reste in der Datenbank löschen", cleanupTilePurgesHint: "Was schon gelöscht wurde", qTypeEntities: "Entitäten ({count})", qTypeDevices: "Geräte ({count})",
   repairTitle: "Was möchtest du reparieren?", repairHint: "Wähle eine Aufgabe. Jede führt in Schritten durch, mit Vorschau und Bestätigung.", repairBack: "Alle Aufgaben", repairFound: "{count} Funde", repairNotChecked: "nicht geprüft", repairNoneFound: "keine Funde",
@@ -15523,7 +15620,7 @@ Object.assign(TEXT.en, {
   healthScore: "State {percent} points", healthTasks: "{count} tasks open", healthNoTasks: "no open tasks", healthTip: "State in points out of 100: every object with a finding takes off 5, 2, 1 or 0.5, by its level. The colour shows whether something needs doing. {affected} of {base} objects have a finding. More with a click on the ring.",
   repair: "Repair", repairSubtitle: "Correct existing data and references, or switch them over to something new. Housekeeper shows a preview first; nothing is written until you confirm.", repairDryRun: "Nothing is changed until you confirm the preview.",
   journalSubtitle: "Every plan from Clean up and Repair: what changed, what was checked and what can be undone.",
- relTileIntHint: "Availability {avail} over {window}", relTilePill: "{n} need a look", relTileUnstableHint: "Entities that often change between states", recTileLoadRows: "{n} rows a day ({window})", recTileLoadHint: "How often things are written", recTileCostsTop: "Biggest item: {name} ({share} %)", recTileCostsHint: "How much space each entity takes", recTileDbHint: "Size, growth and retention", polTileRulesHint: "{on} switched on", polTileViolationsHint: "Violations of the rules that are on", polTileHidden: "{n} hidden", expoTileFindingsHint: "What you should check or know", expoTileSourceHint: "{n} entities exposed", runsTileRunsHint: "Counted runs of automations and scripts", runsTileQualityHint: "All automations at a glance",
+ relTileIntHint: "Availability {avail} over {window}", relTilePill: "{n} need a look", relTileUnstableHint: "Entities that often change between states", recTileLoadRows: "{n} rows a day ({window})", recTileLoadHint: "How often things are written", recTileCostsTop: "Biggest item: {name} ({share} %)", recTileCostsHint: "How much space each entity takes", recTileDbHint: "Size, growth and retention", polTileRulesHint: "{on} switched on", polTileViolationsHint: "Violations of the rules that are on", polTileHidden: "{n} left out", expoTileFindingsHint: "What you should check or know", expoTileSourceHint: "{n} entities exposed", runsTileRunsHint: "Counted runs of automations and scripts", runsTileQualityHint: "All automations at a glance",
   cleanupTabProvided: "No longer provided", cleanupTileProvidedHint: "Entities their running integration no longer provides.", cuProvided: "{n} entities", cuProvided1: "1 entity", providedHint: "The integration is running but no longer provides these entities. You can remove them (after a day of absence) or keep them as “Intended” through ⋮.", providedNote: "{n} entities that are no longer provided are not listed here, but under “Clean up”.", providedNote1: "1 entity that is no longer provided is not listed here, but under “Clean up”.", providedNoteLink: "Show", overviewProvided: "{n} no longer provided",
   cleanupTabEntities: "Disable entities", cleanupTabDevices: "Disable devices", cleanupTabQuarantine: "Quarantine and removal", cleanupNothing: "Nothing to do", cuEntities: "{n} entities", cuEntities1: "1 entity", cuDevices: "{n} devices", cuDevices1: "1 device", cuStats: "{n} statistics", cuStats1: "1 statistic", cuUnused: "{n} objects", cuUnused1: "1 object", cuHeld: "{n} held", cuHeld1: "1 held", cuHeldReady: "{n} held · {ready} ready", unrefFactStats: "{n} with statistics", cleanupTileEntitiesHint: "Orphaned or unavailable for a long time", cleanupTileDevicesHint: "Devices without a working entity", cleanupTileQuarantineHint: "Removable after {days} days at the earliest", cleanupTileUnusedHint: "No known use, a hint only", cleanupTileStatsHint: "Delete leftovers in the database", cleanupTilePurgesHint: "What has been deleted already", qTypeEntities: "Entities ({count})", qTypeDevices: "Devices ({count})",
   repairTitle: "What would you like to repair?", repairHint: "Pick a task. Each one leads through the steps, with a preview and a confirmation.", repairBack: "All tasks", repairFound: "{count} found", repairNotChecked: "not checked", repairNoneFound: "none found",
@@ -19030,15 +19127,19 @@ class AreaAssignMixin {
   }
 
   // The bar over the policy list: how many are ticked and what can be done with them, both from the first tick on.
+  // An area goes to entities and devices only; leaving out works for every violation.
   polSelBar(total = 0) {
     const n = this.polSel?.size || 0;
-    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("areaassign", n, "data-pol-sel-clear", { attr: "data-pol-sel-all", label: this.t("selAllOfList", { count: this.formatNumber((this._polAll || []).length) }), disabled: !(this._polAll || []).length })}<span class="toolgap"></span>${n ? `<div class="fbtns"><button class="btn" data-pol-bulk="area">${this.t("fselArea")}</button></div>` : ""}${this.viewCount(total)}</div>${this.bulk && this.bulk.kind === "area" ? this.bulkForm() : ""}`;
+    const areas = n ? this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).length : 0;
+    const buttons = n ? `<div class="fbtns">${areas ? `<button class="btn" data-pol-bulk="area">${this.t("polAreaN", { n: this.formatNumber(areas) })}</button>` : ""}<button class="btn" data-pol-exempt>${this.t("polExemptN", { n: this.formatNumber(n) })}</button></div>` : "";
+    const form = this.polEx?.bulk ? this.polExemptForm() : this.bulk && this.bulk.kind === "area" ? this.bulkForm() : "";
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("areaassign", n, "data-pol-sel-clear", { attr: "data-pol-sel-all", label: this.t("selAllOfList", { count: this.formatNumber((this._polAll || []).length) }), disabled: !(this._polAll || []).length })}<span class="toolgap"></span>${buttons}${this.viewCount(total)}</div>${form}`;
   }
 
-  // Only entities and devices can be ticked: the action for several at once assigns an area. A greyed box says why.
+  // Only what is not left out already can be ticked. A greyed box says why.
   polSelBox(item) {
-    if (item.ignored || !["entity", "device"].includes(item.object_type)) {
-      const why = this.t(item.ignored ? "polSelHidden" : "polSelOnlyArea");
+    if (item.ignored) {
+      const why = this.t("polSelHidden");
       return `<input type="checkbox" class="selbox" disabled title="${this.esc(why)}" aria-label="${this.esc(`${item.name}: ${why}`)}">`;
     }
     return `<input type="checkbox" class="selbox" data-pol-sel="${this.esc(item.key)}" ${this.polSel?.has(item.key) ? "checked" : ""} aria-label="${this.esc(item.name)}">`;
@@ -19049,8 +19150,9 @@ class AreaAssignMixin {
     root.querySelector("[data-pol-page]")?.addEventListener("change", ev => { this.polSel = new Set(this.polSel || []); (this._polPage || []).forEach(id => (ev.target.checked ? this.polSel.add(id) : this.polSel.delete(id))); this.render(); });
     const pageBox = root.querySelector("[data-pol-page]"); if (pageBox) pageBox.indeterminate = pageBox.hasAttribute("data-partial");
     root.querySelector("[data-pol-sel-all]")?.addEventListener("click", () => { this.polSel = new Set([...(this.polSel || []), ...(this._polAll || [])]); this.render(); });
-    root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
+    root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.polEx = null; this.render(); });
+    root.querySelector("[data-pol-exempt]")?.addEventListener("click", () => this.openExempt([...(this.polSel || [])], true));
+    root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.polEx = null; this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
   }
 
   areaForm() {
@@ -20629,7 +20731,7 @@ class PolicyRowMixin {
 
   // The folded-open part of a row: why, then the fix that belongs to the rule. Open and hide sit in the row's menu.
   polDetail(item) {
-    const why = `<p class="polwhy">${this.t(`polDesc_${item.rule}`)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>`;
+    const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>`;
     const fix = item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
       : ["entity", "device"].includes(item.object_type) && POL_AREA_RULES.includes(item.rule) ? this.polAreaBlock(item) : "";
     return `<div class="poldetail">${why}${fix}</div>`;
@@ -28029,6 +28131,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindBackupCleanup(root);
     this.bindDetailEdit(root);
     this.bindPolSel(root);
+    this.bindPolExempt(root);
     this.bindInvSel(root);
     this.bindPolicyRow(root);
     this.bindCounter(root);
@@ -28210,7 +28313,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-policy-refresh]")?.addEventListener("click", () => this.loadPolicies());
     root.querySelector("[data-policy-hidden]")?.addEventListener("click", () => { this.policyShowHidden = !this.policyShowHidden; this.render(); });
     root.querySelectorAll("[data-policy-toggle]").forEach(el => el.onchange = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.policyToggle, enabled: el.checked }));
-    root.querySelector("[data-policy-limit-save]")?.addEventListener("click", () => this.setPolicyLimit(root.querySelector("#polLimit")?.value));
+    root.querySelectorAll("[data-policy-limit-save]").forEach(el => el.onclick = () => this.setPolicyLimit(root.querySelector(`#polLimit-${el.dataset.policyLimitSave}`)?.value, el.dataset.policyLimitSave));
     root.querySelector("[data-policy-prefix-add]")?.addEventListener("click", () => this.addPolicyPrefix(root.querySelector("#polDomain")?.value, root.querySelector("#polPrefix")?.value));
     root.querySelectorAll("[data-policy-prefix-remove]").forEach(el => el.onclick = () => this.removePolicyPrefix(el.dataset.policyPrefixRemove));
     root.querySelectorAll("[data-policy-ignore]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/ignore", finding_key: el.dataset.policyIgnore, ignored: el.dataset.policyValue === "1" }));

@@ -1252,18 +1252,18 @@ test("policies: rules switch, violations list with hide buttons, hidden ones are
   await el.loadPolicies();
   let html = shadow.innerHTML;
   assert.ok(html.includes("Entity without an area") && html.includes("light.a") && html.includes("light.b") && !html.includes("light.c"), "hidden ones are folded away");
-  assert.ok(html.includes("2 hidden") && html.includes("Show hidden"));
+  assert.ok(html.includes("2 left out") && html.includes("Show left out"));
   el.viewTab = { policies: "rules" }; el.render(); html = shadow.innerHTML;
   assert.ok(html.includes("2 violations") && html.includes("Device without an area") && html.includes(">off<"));
   assert.equal((html.match(/data-policy-toggle=/g) || []).length, 2);
   assert.ok(/data-policy-toggle="entity_area"[^>]*checked/.test(html) && !/data-policy-toggle="device_area"[^>]*checked/.test(html));
   el.viewTab = {}; el.policyShowHidden = true; el.render(); html = shadow.innerHTML;
-  assert.ok(html.includes("light.c") && html.includes("left out by label") && html.includes(">Show<"));
+  assert.ok(html.includes("light.c") && html.includes("left out by label") && html.includes(">Check again<"));
   assert.equal((html.match(/data-policy-ignore=/g) || []).length, 1, "only the user's own decision can be undone");
-  assert.equal((html.match(/data-decide-open=/g) || []).length, 2, "a row offers its fix and hiding in its menu");
+  assert.equal((html.match(/data-polex-open=/g) || []).length, 2, "a row offers its fix and leaving out in its menu");
   assert.ok(html.includes("</ha-icon>Assign area<"));
   el.polOpen = ["policy.entity_area|light.a|", "policy.entity_area|light.b|"]; el.render(); html = shadow.innerHTML;
-  assert.equal((html.match(/data-decide-open=/g) || []).length, 2, "folded open: the others ask what to do; the label hides one");
+  assert.equal((html.match(/data-polex-open=/g) || []).length, 2, "folded open: the others ask what to do; the label hides one");
   await el.changePolicy({ type: "ha_housekeeper/set_policy", rule: "device_area", enabled: true });
   assert.equal(JSON.stringify(calls.map(c => c.type)), JSON.stringify(["ha_housekeeper/policies", "ha_housekeeper/set_policy", "ha_housekeeper/policies"]));
   el.policies = { available: true, enabled: 0, violations: 0, rules: [{ id: "entity_area", enabled: false, count: 0, ignored: 0, items: [] }] };
@@ -3995,23 +3995,28 @@ test("an object shows the rules it breaks on its overview, and nothing when ther
   assert.equal(el.polObjectCard({ object_type: "entity", object_id: "light.c" }), "");
 });
 
-test("a policy violation takes the same decisions as a finding and reloads the rules", async () => {
+test("a violation is left out with a reason alone, several at once from the selection", async () => {
   const calls = [];
   const { el, shadow } = panel("en", { setTimeout: () => 0 });
-  const key = "policy.entity_area|light.a|";
+  const [key, other] = ["policy.entity_area|light.a|", "policy.automation_triggers|automation.b|"];
   const rules = items => ({ available: true, enabled: 1, violations: 1, rules: [{ id: "entity_area", enabled: true, count: 1, ignored: 0, items }] });
   const open = { object_type: "entity", object_id: "light.a", name: "light.a", key, ignored: false, by: null, resurfaced: true };
-  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return rules([{ ...open, ignored: true, by: "user", resurfaced: false, ignore_info: { kind: "keep", reason: "Reserve", until: null } }]); } };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return rules([{ ...open, ignored: true, by: "user", resurfaced: false, ignore_info: { kind: "ignore", reason: "Reserve", until: null } }]); } };
   el.policies = rules([open]);
   el.view = "policies";
-  el.openDecide(key);
-  assert.ok(shadow.innerHTML.includes("data-decide-form") && shadow.innerHTML.includes("Due again"));
-  el.decide.kind = "keep"; el.decide.reason = "Reserve";
-  await el.commitDecide();
-  assert.equal(calls[0].kind, "keep");
-  assert.equal(calls[1].type, "ha_housekeeper/policies");
+  el.openExempt([key]);
+  assert.ok(shadow.innerHTML.includes("data-polex-form") && !shadow.innerHTML.includes("data-decide-kind"), "no questions about findings");
+  el.polEx.reason = "Reserve";
+  await el.commitExempt();
+  assert.deepEqual([calls[0].kind, calls[0].reason, "days" in calls[0], calls[1].type], ["ignore", "Reserve", false, "ha_housekeeper/policies"]);
   el.policyShowHidden = true; el.render();
-  assert.ok(shadow.innerHTML.includes("Reserve") && el.decide === null);
+  assert.ok(shadow.innerHTML.includes("left out · Reserve") && el.polEx === null);
+  calls.length = 0;
+  el.polSel = new Set([key, other]);
+  el.openExempt([...el.polSel], true);
+  el.polEx.days = 30;
+  await el.commitExempt();
+  assert.deepEqual([calls.filter(c => c.type.endsWith("/ignore")).map(c => c.days).join(), el.polSel.size], ["30,30", 0]);
 });
 
 test("a goal leads to the list it counts, with the filter set", () => {
@@ -5472,7 +5477,7 @@ test("a violation row folds open to a rename that checks the name and plans one 
   const html = el.polDetail(item);
   assert.ok(html.includes("data-pol-id") && html.includes("data-pol-rename-go") && html.includes("disabled"), "taken: the plan button stays off");
   const { act } = el.polItemParts(item);
-  assert.ok(act.includes("data-object=") && act.includes("data-decide-open") && !act.includes("data-pol-open"), "open object and hide sit in the row menu, the fix is not offered twice");
+  assert.ok(act.includes("data-object=") && act.includes("data-polex-open") && !act.includes("data-pol-open"), "open object and hide sit in the row menu, the fix is not offered twice");
   el.polDraft(item).value = "hall_wall";
   await el.makeDetailPlan({ kind: "rename_entity", object_id: item.object_id, target: `light.${el.polDraft(item).value}` });
   assert.equal(calls[0].actions[0].target, "light.hall_wall");
@@ -7844,8 +7849,8 @@ test("the policies list shows its note and status columns only while a row has s
 
 test("a policy row that cannot be ticked has a greyed box that says why", () => {
   const { el } = panel("en");
-  const box = el.polSelBox({ object_type: "automation", object_id: "automation.a", name: "A", key: "k", ignored: false });
-  assert.ok(box.includes("disabled") && box.includes("Only entities and devices"));
+  const box = el.polSelBox({ object_type: "automation", object_id: "automation.a", name: "A", key: "k", ignored: true });
+  assert.ok(box.includes("disabled") && box.includes("check it again first"));
 });
 
 test("a run finding keeps its figure and its hint apart", () => {

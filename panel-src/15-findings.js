@@ -662,7 +662,6 @@ class FindingsMixin {
         if (Number(d.days)) msg.days = Number(d.days);
         const reply = await this._hass.callWS(msg);
         if (reply?.undo) undo.push(reply.undo);
-        if (key.startsWith("policy.")) { this.decide = null; await this.loadPolicies(); return; }  // a policy violation is no finding
         const finding = this.data.findings.find(f => f.key === key);
         if (finding) {
           const until = msg.days ? new Date(Date.now() + msg.days * 864e5).toISOString() : null;

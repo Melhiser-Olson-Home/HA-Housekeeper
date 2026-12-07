@@ -1,4 +1,8 @@
 // PoliciesMixin: quality rules you switch on and the objects that break them; mixed into the panel in 99-register.js.
+// Which limits a rule lets the person set; most have one under the rule's own name.
+const POL_LIMITS = Object.fromEntries(["state_rate", "automation_triggers", "dashboard_size", "recorder_unused", "user_inactive", "user_old_tokens", "companion_silent"].map(id => [id, [id]]));
+POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
+
 class PoliciesMixin {
   async loadPolicies() {
     this.policiesLoading = true; this.policiesError = ""; this.render();
@@ -48,27 +52,108 @@ class PoliciesMixin {
     return `${rows}${form}${entries.length ? "" : `<p class="factnote">${this.t("polPrefixNone")}</p>`}`;
   }
 
-  // The daily limit of the state-changes rule and, while the load numbers are missing, why the rule shows nothing.
+  // The limits of a rule and, while the load numbers are missing, why the state-changes rule shows nothing.
   polLimitEditor(rule) {
-    const note = rule.pending ? `<p class="factnote">${this.t("polPending")}</p>` : "";
-    return `<div class="row politem polform"><label for="polLimit">${this.t("polLimit")}</label><input id="polLimit" type="number" min="100" max="100000" step="100" value="${this.esc(String(this.policies?.limit ?? 5000))}"><button class="btn" data-policy-limit-save>${this.t("polLimitSave")}</button></div>${note}`;
+    const rows = (POL_LIMITS[rule.id] || []).map(key => {
+      const l = this.policies?.limits?.[key];
+      if (!l) return "";
+      const id = `polLimit-${key}`;
+      return `<div class="row politem polform"><label for="${id}">${this.t(key === "state_rate" ? "polLimit" : `polLimit_${key}`)}</label><input id="${id}" type="number" min="${l.min}" max="${l.max}" value="${l.value}"><button class="btn" data-policy-limit-save="${key}">${this.t("polLimitSave")}</button></div>`;
+    }).join("");
+    const note = rule.id === "state_rate" && rule.pending ? `<p class="factnote">${this.t("polPending")}</p>` : "";
+    return `${rows}${note}`;
   }
 
-  setPolicyLimit(value) {
+  setPolicyLimit(value, rule) {
     const limit = Number.parseInt(value, 10);
     if (!Number.isFinite(limit)) return Promise.resolve();
-    return this.changePolicy({ type: "ha_housekeeper/set_policy_limit", limit });
+    return this.changePolicy({ type: "ha_housekeeper/set_policy_limit", limit, rule });
+  }
+
+  // What a rule checks, with the limits that are set right now.
+  polDesc(rule) {
+    const limits = this.policies?.limits || {};
+    return this.t(`polDesc_${rule}`, { n: this.formatNumber(limits[rule]?.value ?? 0), gb: this.formatNumber(limits.recorder_retention_gb?.value ?? 0) });
+  }
+
+  // What was decided about a violation. "Left out" is the plain case; older choices keep their name.
+  polDecision(item) {
+    const info = item.ignore_info;
+    if (info && info.kind !== "ignore") return this.decisionLabel(item);
+    const until = info?.until ? this.t("decideUntil", { date: this.formatDate(info.until) }) : "";
+    return [this.t("polHiddenLabel"), until, info?.reason || ""].filter(Boolean).join(" · ");
+  }
+
+  // The short form to leave violations out: a reason if wanted and how long. `bulk` is the one under the selection bar.
+  polExemptForm() {
+    const x = this.polEx, n = x.keys.length;
+    const title = n === 1 && !x.bulk ? this.t("polExemptTitle") : this.t("polExemptTitleN", { n: this.formatNumber(n) });
+    const days = [0, 30, 90, 365].map(d => `<option value="${d}" ${x.days === d ? "selected" : ""}>${d ? this.t("decideDays", { n: d }) : this.t("polExemptForever")}</option>`).join("");
+    const fields = `<div class="statusrow"><input data-polex-reason maxlength="200" autocomplete="off" value="${this.esc(x.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(this.t("decideReason"))}"><select data-polex-days aria-label="${this.esc(this.t("polExemptFor"))}">${days}</select></div>${x.error ? this.notice("err", x.error) : ""}`;
+    const go = `<button type="submit" class="btn primary" ${x.busy ? 'disabled aria-busy="true"' : ""}>${this.t("polExemptGo")}</button>`;
+    return x.bulk ? `<form class="actionarea" data-polex-form>${this.actionHead(title, "data-polex-cancel")}${fields}${this.actionFoot("data-polex-cancel", go)}</form>`
+      : `<form class="polform statusform" data-polex-form><strong>${title}</strong>${fields}<div class="mbtns"><button type="button" class="btn quiet" data-polex-cancel>${this.t("cancelRun")}</button>${go}</div></form>`;
+  }
+
+  openExempt(keys, bulk = false) {
+    if (!keys.length) return;
+    this.polEx = { keys, bulk, reason: "", days: 0, error: "", busy: false };
+    this.bulk = null;
+    this.render();
+    this.shadowRoot?.querySelector?.("[data-polex-reason]")?.focus?.();
+  }
+
+  closeExempt() {
+    const x = this.polEx;
+    this.polEx = null; this.render();
+    if (!x || x.bulk) return;
+    const opener = this.shadowRoot?.querySelector?.(`[data-polex-open="${String(x.keys[0]).replace(/["\\]/g, "\\$&")}"]`);
+    opener?.closest?.("details.rowmenu")?.querySelector("summary")?.focus?.();
+  }
+
+  async commitExempt() {
+    const x = this.polEx;
+    if (!x || x.busy) return;
+    x.busy = true; x.error = ""; this.render();
+    try {
+      // One by one; what went through leaves the list, so another try only sends the rest.
+      for (const key of [...x.keys]) {
+        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "ignore", reason: x.reason.trim(), ...(x.days ? { days: x.days } : {}) });
+        x.keys = x.keys.filter(k => k !== key);
+        this.polSel?.delete(key);
+      }
+      this.polEx = null;
+    } catch (err) { x.busy = false; x.error = this.errText(err); }
+    await this.loadPolicies();
+  }
+
+  bindPolExempt(root) {
+    root.querySelectorAll("[data-polex-open]").forEach(el => el.onclick = () => this.openExempt([el.dataset.polexOpen]));
+    root.querySelectorAll("[data-polex-form]").forEach(form => {
+      form.onsubmit = ev => { ev.preventDefault(); this.commitExempt(); };
+      form.querySelector("[data-polex-reason]").oninput = ev => { this.polEx.reason = ev.target.value; };
+      form.querySelector("[data-polex-days]").onchange = ev => { this.polEx.days = Number(ev.target.value); };
+      form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.closeExempt(); } };
+    });
+    root.querySelectorAll("[data-polex-cancel]").forEach(el => el.onclick = () => this.closeExempt());
+    root.querySelectorAll("[data-polex-object]").forEach(el => el.onclick = async () => {
+      const object = this.findObject(el.dataset.polexObject);
+      if (!object) return;
+      this.markForm = null; this._pendingTab = null;
+      await this.openObject(object);
+      this.detailTab = "overview"; this.render();  // also when its page is open already
+    });
   }
 
   // The pieces of a violation that the compact row (the object's own page) and the table of the policies page share.
   polItemParts(item) {
     const pill = item.ignored ? `<span class="pill mute">${this.t(item.by === "label" ? "polByLabel" : item.by === "rule" ? "hidByRule" : "polHiddenLabel")}</span>` : "";
     const due = item.resurfaced ? `<span class="pill warn">${this.t("dueLabel")}</span>` : "";
-    const decision = item.ignored && item.by === "user" ? `<small>${this.esc(this.decisionLabel(item))}</small>` : "";
-    const form = this.decide?.key === item.key ? this.decideForm(item) : "";
+    const decision = item.ignored && item.by === "user" ? `<small>${this.esc(this.polDecision(item))}</small>` : "";
+    const form = !this.polEx?.bulk && this.polEx?.keys[0] === item.key ? this.polExemptForm() : "";
     const open = this.polIsOpen(item), main = this.polMainAction(item);
     // The menu of a row: the fix that folds it open (not once it is open), hide or show, and open the object.
-    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polHide", `data-decide-open="${this.esc(item.key)}"`];
+    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
     const act = this.rowMenuHtml([!open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null, hide, ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
     return { pill, due, decision, form, open, act };
   }
@@ -98,9 +183,9 @@ class PoliciesMixin {
     const state = !rule.enabled ? this.t("polOff") : rule.count === 1 ? this.t("polCountOne") : rule.count ? this.tCount("polCount", rule.count) : this.t("polNone");
     const tone = !rule.enabled ? "mute" : rule.count ? "warn" : "ok";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.t(`polDesc_${rule.id}`)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
+    const head = `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
     const wait = rule.pending && rule.id !== "state_rate" ? `<p class="factnote">${this.t(rule.id === "recorder_retention" ? "polPendingDb" : "polPendingLoad")}</p>` : "";
-    const extra = (rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled && rule.id === "state_rate" ? this.polLimitEditor(rule) : "") + wait;
+    const extra = (rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled ? this.polLimitEditor(rule) : "") + wait;
     return head + extra;
   }
 
@@ -129,8 +214,8 @@ class PoliciesMixin {
     const refined = this.refine(id, items, { text: item => [item.name, item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
-    this._polPage = pg.rows.filter(i => !i.ignored && ["entity", "device"].includes(i.object_type)).map(i => i.key);
-    this._polAll = refined.filter(i => !i.ignored && ["entity", "device"].includes(i.object_type)).map(i => i.key);
+    this._polPage = pg.rows.filter(i => !i.ignored).map(i => i.key);
+    this._polAll = refined.filter(i => !i.ignored).map(i => i.key);
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },
       { key: "name", label: "sortName", dir: "asc", cell: item => {

@@ -149,7 +149,11 @@ def websocket_set_policy(
 
 @websocket_api.require_admin
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/set_policy_limit", vol.Required("limit"): int}
+    {
+        vol.Required("type"): f"{DOMAIN}/set_policy_limit",
+        vol.Required("limit"): int,
+        vol.Optional("rule", default="state_rate"): str,
+    }
 )
 @callback
 @with_scanner
@@ -159,13 +163,13 @@ def websocket_set_policy_limit(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Set the daily limit of the state-changes rule. Only Housekeeper's own setting changes."""
+    """Set the limit of a rule. Only Housekeeper's own setting changes."""
     try:
-        scanner.policies.set_limit(msg["limit"])
+        scanner.policies.set_limit(msg["limit"], msg["rule"])
     except ValueError as err:
         connection.send_error(msg["id"], "invalid_format", f"Not accepted: {err}")
         return
-    connection.send_result(msg["id"], {"limit": scanner.policies.limit})
+    connection.send_result(msg["id"], {"limit": scanner.policies.limits[msg["rule"]]})
 
 
 @websocket_api.require_admin

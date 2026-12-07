@@ -7,6 +7,7 @@ import pytest
 pytest.importorskip("homeassistant")
 pytest.importorskip("pytest_homeassistant_custom_component")
 
+from custom_components.ha_housekeeper.automation_analysis import extract_references
 from custom_components.ha_housekeeper.policies import evaluate  # noqa: E402
 
 
@@ -143,12 +144,14 @@ def test_exposure_and_battery_rules() -> None:
     lock = obj("entity", "lock.door")
     lamp = obj("entity", "light.a")
     exposed = {"lock.door": ["conversation"], "light.a": ["conversation"]}
-    edges = [{"source": "automation:automation.x", "target": "entity:light.a"}]
     assert ids(run([lock, lamp], "exposure_sensitive", exposed=exposed)) == ["lock.door"]
-    assert ids(run([lock, lamp], "exposure_unused", edges=edges, exposed=exposed)) == ["lock.door"]
     battery = obj("entity", "sensor.b", device_class="battery", state="5")
     assert ids(run([battery], "battery_no_automation", battery_percent=20)) == ["sensor.b"]
-    assert ids(run([battery], "battery_no_automation", edges=[{"target": "entity:sensor.b"}])) == []
+    # Belonging to a device is no reaction, an automation that reads it is.
+    owned = {"source": "device:d", "target": "entity:sensor.b", "relation": "PROVIDES"}
+    read = {"source": "automation:automation.x", "target": "entity:sensor.b"}
+    assert ids(run([battery], "battery_no_automation", edges=[owned])) == ["sensor.b"]
+    assert ids(run([battery], "battery_no_automation", edges=[owned, read])) == []
     volts = obj("entity", "sensor.v", device_class="battery", unit="V", state="2.1")
     assert ids(run([volts], "battery_no_automation")) == []
     assert ids(run([volts], "battery_no_automation", battery_low_volts=["sensor.v"])) == [
@@ -450,7 +453,9 @@ def test_helper_cycle() -> None:
         "target": f"entity:sensor.{dst}",
         "relation": "REFERENCES",
     }
-    edges = [edge("a", "b"), edge("b", "a"), edge("c", "a")]
+    # As in a real scan: every entry also provides its own entity, which is no reading.
+    own = [{**edge(k, k), "relation": "PROVIDES"} for k in ("a", "b", "c")]
+    edges = [*own, edge("a", "b"), edge("b", "a"), edge("c", "a")]
     assert ids(run([*helpers, *items], "helper_cycle", edges=edges)) == ["a", "b"]
 
 
@@ -546,3 +551,29 @@ def test_custom_types_are_found_wherever_a_dashboard_names_them() -> None:
         "grid-layout",
         "mushroom-badge",
     ]
+
+
+def test_blueprint_automations_are_not_judged_by_how_they_are_built_and_limits_apply() -> None:
+    triggers = [{"trigger": "state", "entity_id": "light.a"}] * 12
+    own = obj("automation", "automation.own", source="config", triggers=triggers, trigger_count=12)
+    made = {**own, "object_id": "automation.made", "blueprint": "x/sensor_light.yaml"}
+    assert ids(run([own, made], "automation_triggers")) == ["automation.own"]
+    assert ids(run([own], "automation_triggers", limits={"automation_triggers": 12})) == []
+
+
+def test_a_wait_and_off_again_is_no_loop_and_a_condition_only_reads() -> None:
+    off = {"action": "light.turn_off", "target": {"entity_id": "light.a"}}
+    trigger = {"trigger": "state", "entity_id": "light.a", "to": "on"}
+    fine = obj("automation", "automation.off", source="config", triggers=[trigger], actions=[off])
+    loop = obj(
+        "automation",
+        "automation.loop",
+        source="config",
+        triggers=[{"trigger": "state", "entity_id": "light.a"}],
+        actions=[off],
+    )
+    assert ids(run([fine, loop], "automation_self_trigger")) == ["automation.loop"]
+    check = {"condition": "state", "entity_id": "input_boolean.x", "state": "on"}
+    config = {"actions": [{"choose": [{"conditions": [check], "sequence": []}]}, check]}
+    relations = {ref["relation"] for ref in extract_references(config)}
+    assert relations == {"USES_AS_CONDITION"}

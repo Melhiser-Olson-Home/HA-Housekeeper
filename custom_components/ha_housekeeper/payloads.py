@@ -238,6 +238,7 @@ class PoliciesResult(TypedDict):
     enabled: int
     prefixes: dict[str, str]  # naming scheme: domain -> prefix
     limit: int  # state_rate: changes per entity and day from which it counts
+    limits: dict[str, dict[str, int]]  # rule -> value, min, max
 
 
 class BlueprintsResult(TypedDict):

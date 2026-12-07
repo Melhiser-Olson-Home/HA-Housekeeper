@@ -22,15 +22,19 @@ class AreaAssignMixin {
   }
 
   // The bar over the policy list: how many are ticked and what can be done with them, both from the first tick on.
+  // An area goes to entities and devices only; leaving out works for every violation.
   polSelBar(total = 0) {
     const n = this.polSel?.size || 0;
-    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("areaassign", n, "data-pol-sel-clear", { attr: "data-pol-sel-all", label: this.t("selAllOfList", { count: this.formatNumber((this._polAll || []).length) }), disabled: !(this._polAll || []).length })}<span class="toolgap"></span>${n ? `<div class="fbtns"><button class="btn" data-pol-bulk="area">${this.t("fselArea")}</button></div>` : ""}${this.viewCount(total)}</div>${this.bulk && this.bulk.kind === "area" ? this.bulkForm() : ""}`;
+    const areas = n ? this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).length : 0;
+    const buttons = n ? `<div class="fbtns">${areas ? `<button class="btn" data-pol-bulk="area">${this.t("polAreaN", { n: this.formatNumber(areas) })}</button>` : ""}<button class="btn" data-pol-exempt>${this.t("polExemptN", { n: this.formatNumber(n) })}</button></div>` : "";
+    const form = this.polEx?.bulk ? this.polExemptForm() : this.bulk && this.bulk.kind === "area" ? this.bulkForm() : "";
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("areaassign", n, "data-pol-sel-clear", { attr: "data-pol-sel-all", label: this.t("selAllOfList", { count: this.formatNumber((this._polAll || []).length) }), disabled: !(this._polAll || []).length })}<span class="toolgap"></span>${buttons}${this.viewCount(total)}</div>${form}`;
   }
 
-  // Only entities and devices can be ticked: the action for several at once assigns an area. A greyed box says why.
+  // Only what is not left out already can be ticked. A greyed box says why.
   polSelBox(item) {
-    if (item.ignored || !["entity", "device"].includes(item.object_type)) {
-      const why = this.t(item.ignored ? "polSelHidden" : "polSelOnlyArea");
+    if (item.ignored) {
+      const why = this.t("polSelHidden");
       return `<input type="checkbox" class="selbox" disabled title="${this.esc(why)}" aria-label="${this.esc(`${item.name}: ${why}`)}">`;
     }
     return `<input type="checkbox" class="selbox" data-pol-sel="${this.esc(item.key)}" ${this.polSel?.has(item.key) ? "checked" : ""} aria-label="${this.esc(item.name)}">`;
@@ -41,8 +45,9 @@ class AreaAssignMixin {
     root.querySelector("[data-pol-page]")?.addEventListener("change", ev => { this.polSel = new Set(this.polSel || []); (this._polPage || []).forEach(id => (ev.target.checked ? this.polSel.add(id) : this.polSel.delete(id))); this.render(); });
     const pageBox = root.querySelector("[data-pol-page]"); if (pageBox) pageBox.indeterminate = pageBox.hasAttribute("data-partial");
     root.querySelector("[data-pol-sel-all]")?.addEventListener("click", () => { this.polSel = new Set([...(this.polSel || []), ...(this._polAll || [])]); this.render(); });
-    root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
+    root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.polEx = null; this.render(); });
+    root.querySelector("[data-pol-exempt]")?.addEventListener("click", () => this.openExempt([...(this.polSel || [])], true));
+    root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.polEx = null; this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
   }
 
   areaForm() {
