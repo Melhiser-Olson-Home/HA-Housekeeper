@@ -67,6 +67,11 @@
 
 ### Behoben
 
+- **Absicherung:**
+  - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei; eigene Skripte mit langlebigem Token werden abgewiesen.
+  - Nach teilweisem Rückgängig werden die übrigen Schritte eines Plans weiter beobachtet.
+  - Während alte Backups automatisch gelöscht werden, startet kein Plan.
+  - Das Handbuch sagt richtig, dass sich auch bei Plänen an der Recorder-Datenbank das Backup abwählen lässt.
 - **Aktionen und Aufräum-Runde:**
   - Auf der Seite eines Objekts führen „Deaktivieren“ und „Entfernen“ wie im Zeilenmenü direkt zur Vorschau; eine unbenutzte Automation lässt sich dort auch löschen.
   - „Nächster Schritt“ sagt dasselbe wie die Empfehlung unter „Beheben“.

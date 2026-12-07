@@ -67,6 +67,11 @@
 
 ### Fixed
 
+- **Safeguards:**
+  - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches; your own scripts with a long-lived token are refused.
+  - After a partial undo the remaining steps of a plan are watched on.
+  - No plan starts while old backups are deleted automatically.
+  - The guide now says correctly that the backup can also be switched off for plans that write into the recorder database.
 - **Actions and cleanup round:**
   - On the page of an object “Disable” and “Remove” lead straight to the preview, as in the row menu; an unused automation can also be deleted there.
   - “Next step” says the same as the recommendation under “Fix”.
