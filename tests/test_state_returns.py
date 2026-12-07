@@ -19,7 +19,7 @@ from custom_components.ha_housekeeper.state_returns import read_returns  # noqa:
 
 
 async def test_without_a_recorder_there_is_no_answer(hass: HomeAssistant) -> None:
-    assert await read_returns(hass, ["sensor.a"], 0.0) is None
+    assert await read_returns(hass, ["sensor.a"], 0.0, 900) is None
 
 
 async def test_the_history_counts_a_value_after_a_state_without_one(
@@ -30,18 +30,24 @@ async def test_the_history_counts_a_value_after_a_state_without_one(
     for hours, state in zip(range(60, 0, -10), steps, strict=True):
         freezer.move_to(now - timedelta(hours=hours))
         hass.states.async_set("sensor.alternates", state)
-        # one that never had a value, and one that was only unavailable and then had none again
+        # one that never had a value, and one with a restart between its values
         hass.states.async_set("sensor.never", "unknown")
-        hass.states.async_set("sensor.broken", "unavailable" if hours % 20 else "unknown")
+        hass.states.async_set("sensor.broken", "unavailable" if hours % 20 else "on")
+        # a short "unknown", as a start leaves it, does not count either
+        hass.states.async_set("sensor.blip", "unknown")
+        freezer.tick(timedelta(minutes=1))
+        hass.states.async_set("sensor.blip", "on")
     freezer.move_to(now)
     await async_wait_recording_done(hass)
 
     found = await read_returns(
         hass,
-        ["sensor.alternates", "sensor.never", "sensor.broken", "sensor.absent"],
+        ["sensor.alternates", "sensor.never", "sensor.broken", "sensor.blip", "sensor.absent"],
         (now - timedelta(days=3)).timestamp(),
+        900,
     )
     assert found is not None
     assert found["sensor.alternates"] == 2
     assert found["sensor.never"] == 0 and found["sensor.broken"] == 0
+    assert found["sensor.blip"] == 0
     assert "sensor.absent" not in found

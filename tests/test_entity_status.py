@@ -310,6 +310,7 @@ def test_an_entity_that_comes_and_goes_is_flagged_after_two_returns() -> None:
     for other in (
         [{**base, "returns": 1}, tracker],
         [{**base, "had_value": False}, tracker],
+        [{**base, "state_class": "measurement"}, tracker],
         [{**base, "status": "unavailable"}, {**tracker, "state": "home"}],
     ):
         assert not any(f.get("follows_device") for f in _entity_findings(other, now))
@@ -339,6 +340,7 @@ async def test_the_history_adds_the_returns_once_a_day_and_only_for_known_candid
     scanner.hass = hass
     scanner._history_returns = {}
     scanner.hide_comes_and_goes = True
+    scanner.outage_info_minutes = 15
     base = {"status": "unknown", "device_id": "d1", "had_value": True, "returns": 0}
     entities = [
         {**base, "object_id": "sensor.a"},
@@ -347,7 +349,7 @@ async def test_the_history_adds_the_returns_once_a_day_and_only_for_known_candid
     ]
     calls: list[list[str]] = []
 
-    async def fake(_hass, ids, _start):
+    async def fake(_hass, ids, _start, _min_seconds):
         calls.append(list(ids))
         return {"sensor.a": 3}
 

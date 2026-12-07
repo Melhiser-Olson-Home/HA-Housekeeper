@@ -740,9 +740,10 @@ def _entity_findings(
                 finding["outage_level"] = "low"
         # Without a value as it was every time before: "online since" and "last online" take turns, a sensor of a
         # device that is away has none. Unknown is "nothing to say" and counts always; unavailable only while the
-        # device is away.
+        # device is away. A measurement is expected to have a value, so it is never taken for one of these.
         if (
             item.get("device_id")
+            and not item.get("state_class")
             and item.get("had_value")
             and item.get("returns", 0) >= FOLLOW_RETURNS
             and (
@@ -2409,7 +2410,12 @@ class InventoryScanner:
             or now - cached[0] >= HISTORY_RETURNS_TTL
         ]
         if stale:
-            found = await read_returns(self.hass, stale, (now - HISTORY_RETURNS_WINDOW).timestamp())
+            found = await read_returns(
+                self.hass,
+                stale,
+                (now - HISTORY_RETURNS_WINDOW).timestamp(),
+                self.outage_info_minutes * 60,
+            )
             if found is not None:
                 for entity_id in stale:
                     self._history_returns[entity_id] = (now, found.get(entity_id, 0))
