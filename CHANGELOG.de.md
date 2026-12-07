@@ -37,6 +37,11 @@
 
 ### Geändert
 
+- **Regeln:**
+  - Verstöße werden mit einem kurzen Formular ausgenommen (Begründung und Dauer), einzeln oder mehrere auf einmal.
+  - Die Grenzen der Regeln sind einstellbar (Auslöser, Karten, Änderungen pro Tag, Aufbewahrung, Tage bei Konten und Handys).
+  - Die Objekt-Notiz sagt, dass sie auf Regeln nicht wirkt.
+  - Die Regel „Freigabe ohne Verwendung“ entfällt: Die Sprachsteuerung ist die Verwendung.
 - **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
 - **Einheitliche Namen** für Entscheidungen und Aktionen:
   - „Später“ und „Fehlalarm“ heißen überall so.
@@ -74,6 +79,12 @@
 
 ### Behoben
 
+- **Regeln melden weniger falsch und dort wieder, wo sie stumm waren:**
+  - „Helfer liest sich selbst“ listet nicht mehr fast jeden Helfer.
+  - Blueprint-Automationen werden nicht mehr danach beurteilt, wie das Blueprint gebaut ist.
+  - Ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten werden wieder gefunden; es können neue Verstöße erscheinen.
+  - Weniger Fehlalarme bei doppelten Namen, nur geschriebenen Helfern, Selbstauslösen, nur Einschalten und Gruppenmitgliedern.
+  - Ausnehmen wirkt auch bei Template-Entitäten ohne `unique_id`.
 - Ein Integrationseintrag mit leerem Titel heißt nach seiner Integration: in Listen, auf seiner Seite, auf der Dashboard-Karte und in Meldungen.
 - Die Notiz „Nur zeitweise an“ bleibt: Sie hob sich bei manchen Geräten selbst auf, sobald das Gerät wieder lief.
 - Ein fehlender Name, der nur im Text eines Templates steht, gilt als vermutet statt als belegt.

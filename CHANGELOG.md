@@ -37,6 +37,11 @@
 
 ### Changed
 
+- **Rules:**
+  - Violations are left out with a short form (reason and duration), one by one or several at once.
+  - The limits of rules can be set (triggers, cards, changes per day, retention, days of accounts and phones).
+  - An object note says that it has no effect on rules.
+  - The rule “Exposure without use” is gone: voice control is the use.
 - **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.
 - **One name each** for decisions and actions:
   - “Later” and “False alarm” are called that everywhere.
@@ -74,6 +79,12 @@
 
 ### Fixed
 
+- **Rules report less by mistake and more where they were silent:**
+  - “Helper reads itself” no longer lists nearly every helper.
+  - Blueprint automations are no longer judged by how the blueprint is built.
+  - Unused templates, batteries without an automation and unused recorder entities are found again, so new violations can appear.
+  - Fewer false alarms for duplicate names, write-only helpers, self-triggering, turn-on-only and group members.
+  - Leaving out also works for template entities without a `unique_id`.
 - An integration entry with an empty title is called by its integration, in lists, on its page, on the dashboard card and in messages.
 - The note “Only on at times” stays: on some devices it ended by itself as soon as the device ran again.
 - A missing name that only stands in the text of a template counts as guessed instead of proven.
