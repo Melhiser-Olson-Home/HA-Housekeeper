@@ -61,6 +61,7 @@
   - One menu for findings: the row, the head of an object and the selection have the same groups (solve · decide · record · open); “Set an object note” and ““Unknown” is normal here” are now there for a selection too, and the subtitles say what “Decide …” really covers.
   - One dialog to decide: it first asks “What does it apply to?” (Only these findings · These objects · All of this kind) and keeps the reason when switching; the object note and ““Unknown” is normal here” are fields in it instead of menu entries of their own.
   - Object notes fit the object: an entity gets “Do not delete” and “Being replaced”, while “Only on at times”, “Seasonal” and “Spare device” stand next to them on the device; for “unknown” the form says what the note hides.
+  - On the “Fix” page “Set an object note” and ““Unknown” is normal here” open the same dialog below the finding (before, the rule stayed out of sight there or the note jumped to the object page); the cleanup offers the same note kinds for an entity.
 - **Findings:**
   - An automation that calls a missing action can be switched off or deleted right at its finding; deleting is recommended when that call is all it does and nothing uses it. A row “Did it yourself?” scans again.
   - A calmer page: one button to the cleanup, display and export behind “View”.
