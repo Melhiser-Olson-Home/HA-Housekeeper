@@ -60,6 +60,7 @@
   - Befundliste ruhiger: Was die Kopfzeile schon sagt (Thema, Stufe, Gewissheit, Erkannt), ist in den Zeilen darunter abgeschwächt; das Symbol hat die Farbe der Stufe; die Regel-ID steht als Tooltip am Befund statt als eigene Zeile.
   - Ein Menü für Befunde: Zeile, Kopfzeile eines Objekts und Auswahl haben dieselben Gruppen (Lösen · Entscheiden · Festhalten · Öffnen); „Objekt-Notiz setzen“ und „„Unbekannt“ ist hier normal“ gibt es jetzt auch für eine Auswahl, die Untertitel sagen, was „Entscheiden …“ wirklich umfasst.
   - Ein Dialog zum Entscheiden: Er fragt zuerst „Wofür gilt es?“ (Nur diese Befunde · Diese Objekte · Alle dieser Art) und behält beim Wechsel die Begründung; Objekt-Notiz und „„Unbekannt“ ist hier normal“ sind darin Felder statt eigener Menüpunkte.
+  - Objekt-Notizen passen zum Objekt: Eine Entität bekommt „Nicht löschen“ und „Wird ersetzt“, „Nur zeitweise an“, „Saisonal“ und „Reservegerät“ stehen daneben am Gerät; bei „unbekannt“ nennt das Formular, was die Notiz ausblendet.
 - **Befunde:**
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
