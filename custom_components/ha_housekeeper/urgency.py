@@ -69,14 +69,20 @@ SWITCH_OFF_INTEGRATIONS: Final = frozenset(
         "vizio",
         "webostv",
         "xbox",
-        # computers and printers
+        # computers and printers, 3D printers included
+        "bambu_lab",
         "brother",
+        "moonraker",
+        "octoprint",
+        "prusalink",
         "hass_agent",
         "ipp",
         "lnxlink",
         "system_bridge",
         # household appliances
         "home_connect",
+        "home_connect_alt",
+        "homeconnect",
         "homeconnect_ws",
         "lg_thinq",
         "miele",

@@ -114,7 +114,7 @@ class KnownMixin {
   }
 
   knownMarkLine(item) {
-    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.t(`mark_${item.mark.kind}`))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
+    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.markName(item.mark))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
   }
 
   // `runRow` adds the findings of the counted runs (overlap, failing, ...), which are not scan findings.

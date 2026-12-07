@@ -821,7 +821,7 @@ class FirstCleanupMixin {
   fcMarkBody(m) {
     if (this.fcMarkCtx.more) return this.markFormHtml(m, m.key);
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed" };
-    const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.t(`mark_${k}`), this.esc(this.t(`markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
+    const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, m.key.split(":")[0]), this.esc(this.t(k === "expected_offline" && m.key.startsWith("device:") ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
     return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t("fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
   }
 

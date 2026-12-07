@@ -301,6 +301,7 @@ def test_an_entity_that_comes_and_goes_is_flagged_after_two_returns() -> None:
         "device_id": "d1",
         "status": "active",
         "state": "not_home",
+        "attributes": {"source_type": "router"},
     }
     flagged = _entity_findings([base, tracker], now)
     assert flagged[0]["follows_device"] == {"returns": 2}
@@ -312,6 +313,8 @@ def test_an_entity_that_comes_and_goes_is_flagged_after_two_returns() -> None:
         [{**base, "had_value": False}, tracker],
         [{**base, "state_class": "measurement"}, tracker],
         [{**base, "status": "unavailable"}, {**tracker, "state": "home"}],
+        # A GPS tracker away from home (a car) does not mean the device is off.
+        [{**base, "status": "unavailable"}, {**tracker, "attributes": {"source_type": "gps"}}],
     ):
         assert not any(f.get("follows_device") for f in _entity_findings(other, now))
     assert _entity_findings([{**base, "status": "unavailable"}, tracker], now)[0]["follows_device"]

@@ -10271,3 +10271,18 @@ test("the page Fix keeps one description on a button, puts its lines in every ki
   const html = el.fixDecide(g);
   assert.ok(html.includes("data-fix-ways-retry") && html.includes("data-fix-self-done"), "the retry shows, and the look again stays beside it");
 });
+
+test("a device people switch off is suggested for a note without a date; many router devices stand in one row", async () => {
+  const sent = [], { el } = panel("en");
+  const ids = ["a", "b", "c"];
+  const finding = id => ({ rule_id: "entity.state_unknown", classification: "unknown", key: `u|${id}`, object_id: `sensor.${id}`, switch_off: true, ignored: false });
+  el.data = { ...DATA, edges: [], findings: ids.map(finding), objects: [{ object_type: "config_entry", object_id: "r", domain: "fritz", name: "Router" },
+    ...ids.flatMap(id => [{ object_type: "device", object_id: id, name: id, config_entry_ids: ["r"] }, { object_type: "entity", object_id: `sensor.${id}`, device_id: id }])] };
+  assert.equal(el.oftenShown(el.oftenSuggestions()).map(s => s.key).join(), "router:");
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return {}; } };
+  el.refreshData = async () => {}; el.render = () => {};
+  await el.takeOften(["router:"]);
+  const marks = sent.filter(m => m.type === "ha_housekeeper/mark_set");
+  assert.equal(marks.map(m => m.object_id).join(), "a,b,c");
+  assert.ok(marks.every(m => m.kind === "expected_offline" && !("days" in m)));
+});

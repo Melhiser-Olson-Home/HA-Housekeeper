@@ -5,26 +5,29 @@ Object.assign(TEXT.de, {
   oftenTitle: "Absichtlich?", oftenText: "{lines} Wenn das gewollt ist, hält eine Objekt-Notiz es fest, und Housekeeper meldet den Ausfall dann nicht mehr.",
   oftenSet: "Objekt-Notiz mit Zeitfenster setzen", oftenSetPlain: "Objekt-Notiz setzen", oftenSkip: "Nicht mehr fragen",
   oftenDevice: "Mehrere Entitäten dieses Geräts fallen zur selben Zeit aus.", oftenGroup: "{device}: {n} Entitäten", oftenRest: "die übrigen {n} Entitäten bleiben überwacht", oftenRest1: "die übrige Entität bleibt überwacht",
-  oftenCardTitle: "Vorschläge für Objekt-Notizen", oftenCardHint: "Fallen regelmäßig aus oder haben keinen Wert, etwa im Standby. Eine Objekt-Notiz „Soll offline sein“ blendet ihre Befunde 90 Tage aus.",
+  oftenCardTitle: "Vorschläge für Objekt-Notizen", oftenCardHint: "Fallen regelmäßig aus, haben im Standby keinen Wert oder sind Geräte, die man ausschaltet. Eine Objekt-Notiz blendet ihre Befunde aus.",
   oftenCount: "{n} Vorschläge", oftenFindings1: "1 Befund", oftenFindings: "{n} Befunde", oftenTake: "Notieren", oftenTakeN: "Notieren ({n})", oftenColObject: "Objekt", oftenColPattern: "Muster", oftenColFindings: "Befunde", oftenNone: "Nichts ausgewählt.",
-  oftenAllTitle: "Ausgewählte Vorschläge übernehmen?", oftenAllText: "{n} Objekt-Notizen „Soll offline sein“ werden gesetzt, mit erkanntem Zeitfenster, wo es eines gibt. Sie blenden {hides} Befunde aus und lassen sich einzeln wieder entfernen.",
-  oftenReason: "Vorschlag: fällt regelmäßig aus",
+  oftenAllTitle: "Ausgewählte Vorschläge übernehmen?", oftenAllText: "{n} Objekt-Notizen werden gesetzt, mit erkanntem Zeitfenster, wo es eines gibt. Sie blenden {hides} Befunde aus und lassen sich einzeln wieder entfernen.",
+  oftenReason: "Vorschlag: fällt regelmäßig aus", oftenReasonOff: "Vorschlag: wird ausgeschaltet", oftenOff: "Wird oft ausgeschaltet", oftenOffAway: "Nur im Router sichtbar", oftenRouter: "Geräte, die nur der Router sieht", oftenRouterCount: "{n} Geräte, gebündelt", oftenSingle: "Einzeln zeigen", oftenBundle: "Router-Geräte bündeln",
 });
 Object.assign(TEXT.en, {
   oftenChip: "Fails regularly", oftenChipAt: "Usually fails between {from} and {to}",
   oftenTitle: "On purpose?", oftenText: "{lines} If that is intended, an object note records it and Housekeeper stops reporting the outage.",
   oftenSet: "Set an object note with a time window", oftenSetPlain: "Set an object note", oftenSkip: "Do not ask again",
   oftenDevice: "Several entities of this device fail at the same time.", oftenGroup: "{device}: {n} entities", oftenRest: "the other {n} entities stay watched", oftenRest1: "the other entity stays watched",
-  oftenCardTitle: "Suggested object notes", oftenCardHint: "They fail or lose their value regularly, in standby for instance. An object note “Should be offline” hides their findings for 90 days.",
+  oftenCardTitle: "Suggested object notes", oftenCardHint: "They fail regularly, lose their value in standby, or are devices people switch off. An object note hides their findings.",
   oftenCount: "{n} suggestions", oftenFindings1: "1 finding", oftenFindings: "{n} findings", oftenTake: "Note", oftenTakeN: "Note ({n})", oftenColObject: "Object", oftenColPattern: "Pattern", oftenColFindings: "Findings", oftenNone: "Nothing picked.",
-  oftenAllTitle: "Note the picked suggestions?", oftenAllText: "{n} object notes “Should be offline” are set, with the detected time window where there is one. They hide {hides} findings and can be removed one by one.",
-  oftenReason: "Suggested: fails regularly",
+  oftenAllTitle: "Note the picked suggestions?", oftenAllText: "{n} object notes are set, with the detected time window where there is one. They hide {hides} findings and can be removed one by one.",
+  oftenReason: "Suggested: fails regularly", oftenReasonOff: "Suggested: gets switched off", oftenOff: "Often switched off", oftenOffAway: "Only seen by the router", oftenRouter: "Devices only the router sees", oftenRouterCount: "{n} devices, bundled", oftenSingle: "Show one by one", oftenBundle: "Bundle router devices",
 });
 
 const OFTEN_RULES = ["entity.state_unavailable", "entity.state_unknown", "device.down"];
 const OFTEN_QUIET_DAYS = 180;
 const OFTEN_MARK_DAYS = 90;
 const OFTEN_DEVICE_MIN = 3;
+const OFTEN_ROUTER_MIN = 3;  // from this many on, devices only a router sees stand in one row
+const OFTEN_ROUTER_KEY = "router:";
+const OFTEN_ROUTERS = ["fritz", "fritzbox_network"];
 
 class OftenMixin {
   // The "no thanks" answers (key -> time in ms) are kept on the server; the browser's own list of earlier versions is brought over once.
@@ -99,6 +102,25 @@ class OftenMixin {
     return ` · <span class="nw">${this.esc(w ? this.t("oftenChipAt", w) : this.t("oftenChip"))}</span>`;
   }
 
+  // Devices people switch off (the scan says which) with an open outage and no note: one suggestion per device.
+  oftenSwitchedOff() {
+    const out = new Map(), dismissed = this.oftenDismissed();
+    for (const f of this.data?.findings || []) {
+      if (!f.switch_off || f.ignored || f.watching || !OFTEN_RULES.includes(f.rule_id)) continue;
+      const id = f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id;
+      const device = id && this.findObject(`device:${id}`), key = `device:${id}`;
+      if (!device || device.mark || out.has(key) || (dismissed[key] && Date.now() - dismissed[key] < OFTEN_QUIET_DAYS * 86400000)) continue;
+      const domains = (device.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain);
+      out.set(key, { key, off: true, router: domains.length > 0 && domains.every(d => OFTEN_ROUTERS.includes(d)), hides: this.oftenHidden(key) });
+    }
+    return out;
+  }
+
+  // The bundle of router devices stands for its members; every other key for itself.
+  oftenExpand(keys) {
+    return keys.flatMap(key => (key === OFTEN_ROUTER_KEY ? [...this.oftenSwitchedOff().values()].filter(s => s.router).map(s => s.key) : [key]));
+  }
+
   // The entities a suggestion "group:<device>" stands for: those that fail together and carry no mark yet.
   oftenMembers(key) {
     const id = key.slice("group:".length);
@@ -118,8 +140,9 @@ class OftenMixin {
   // The suggestions gathered, most findings first: a device only when it is down completely, the entities of a device that
   // fail together as one group (the mark goes on each of them, the others stay watched), else one per entity.
   oftenSuggestions() {
-    const out = new Map();
+    const out = this.oftenSwitchedOff(), off = new Set([...out.keys()].map(k => k.slice("device:".length)));
     for (const f of this.data?.findings || []) {
+      if (off.has(f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)) continue;
       let often = this.oftenFor(f);
       if (!often) continue;
       let key = f.rule_id === "device.down" ? `device:${f.object_id}` : `entity:${f.object_id}`;
@@ -132,8 +155,20 @@ class OftenMixin {
     return [...out.values()].sort((a, b) => b.hides - a.hides || a.key.localeCompare(b.key));
   }
 
+  // The rows of the card: the router devices in one bundle while there are many and it is closed.
+  oftenShown(items) {
+    const routers = items.filter(s => s.router);
+    if (routers.length < OFTEN_ROUTER_MIN || this.oftenRoutersOpen) return items;
+    return [...items.filter(s => !s.router), { key: OFTEN_ROUTER_KEY, router: true, count: routers.length, hides: routers.reduce((n, s) => n + s.hides, 0) }];
+  }
+
   // One suggestion as a row: the object or group, the pattern in words, how many findings it hides.
-  oftenRowOf({ key, often, hides }) {
+  oftenRowOf({ key, often, hides, off, router, count }) {
+      if (key === OFTEN_ROUTER_KEY) return { key, link: "", type: "device", title: this.t("oftenRouter"), id: this.t("oftenRouterCount", { n: this.formatNumber(count) }), note: "", pattern: this.t("oftenOffAway"), hides };
+      if (off) {
+        const item = this.findObject(key), entry = this.findObject(`config_entry:${item?.config_entry_ids?.[0]}`);
+        return { key, link: key, type: "device", title: item?.name || key, id: entry?.name || entry?.domain || "", note: "", pattern: this.t(router ? "oftenOffAway" : "oftenOff"), hides };
+      }
       const group = key.startsWith("group:"), link = group ? `device:${key.slice(6)}` : key, item = this.findObject(link), w = this.oftenWindow(often.info);
       const members = group ? this.oftenMembers(key) : [];
       const names = members.slice(0, 3).map(e => this.findObject(`entity:${e}`)?.name || e).join(", ") + (members.length > 3 ? " …" : "");
@@ -148,7 +183,7 @@ class OftenMixin {
   // rows are marked or left out from the selection bar; one row alone through its menu. A click on a row opens the object.
   // The picked suggestions: what to do with them, in the bar of the list beside the search.
   oftenTools(n) {
-    return `${this.selTools("often", n, "data-often-clear")}${n ? `<button type="button" class="btn quiet" data-often-skip-picked>${this.t("oftenSkip")}</button><button type="button" class="btn primary" data-often-picked>${this.t("oftenTakeN", { n: this.formatNumber(n) })}</button>` : ""}`;
+    return `${this.selTools("often", n, "data-often-clear")}${this.oftenRoutersOpen ? `<button type="button" class="btn quiet" data-often-bundle>${this.t("oftenBundle")}</button>` : ""}${n ? `<button type="button" class="btn quiet" data-often-skip-picked>${this.t("oftenSkip")}</button><button type="button" class="btn primary" data-often-picked>${this.t("oftenTakeN", { n: this.formatNumber(n) })}</button>` : ""}`;
   }
 
   oftenCard() {
@@ -156,14 +191,15 @@ class OftenMixin {
     const items = this.oftenSuggestions();
     if (!items.length) return "";
     const open = this.foldOpen("often", false), sel = (this.oftenSel ||= new Set());
-    for (const key of [...sel]) if (!items.some(s => s.key === key)) sel.delete(key);
-    const rows = items.map(s => this.oftenRowOf(s));
-    const menu = r => `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop"><button type="button" class="menuitem" data-often-take="${this.esc(r.key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("oftenTake")}</button><button type="button" class="menuitem" data-often-skip="${this.esc(r.key)}"><ha-icon icon="mdi:close"></ha-icon>${this.t("oftenSkip")}</button></div></details>`;
+    const entries = this.oftenShown(items);
+    for (const key of [...sel]) if (!entries.some(s => s.key === key)) sel.delete(key);
+    const rows = entries.map(s => this.oftenRowOf(s));
+    const menu = r => `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${r.key === OFTEN_ROUTER_KEY ? `<button type="button" class="menuitem" data-often-open><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("oftenSingle")}</button>` : ""}<button type="button" class="menuitem" data-often-take="${this.esc(r.key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("oftenTake")}</button><button type="button" class="menuitem" data-often-skip="${this.esc(r.key)}"><ha-icon icon="mdi:close"></ha-icon>${this.t("oftenSkip")}</button></div></details>`;
     const shown = this.selOnlyOn("often", sel.size) ? rows.filter(r => sel.has(r.key)) : rows;
     const list = this.sysList("often", shown, {
       lead: this.oftenTools(sel.size), sort: "hides", dir: "desc", tie: r => r.key, empty: "oftenNone", text: r => `${r.title} ${r.id} ${r.pattern}`,
       sorts: [{ key: "name", label: "sortName", dir: "asc", get: r => r.title }, { key: "pattern", label: "oftenColPattern", dir: "asc", get: r => r.pattern }, { key: "hides", label: "oftenColFindings", dir: "desc", get: r => r.hides }],
-      rowAttrs: r => `data-object="${this.esc(r.link)}" tabindex="0" role="button" aria-label="${this.esc(r.title)}"`,
+      rowAttrs: r => `${r.link ? `data-object="${this.esc(r.link)}"` : "data-often-open"} tabindex="0" role="button" aria-label="${this.esc(r.title)}"`,
       columns: [
         { key: "sel", label: "selectPage", narrow: true, sortable: false,
           allBox: page => { const ids = (this._oftenVisible = page.map(r => r.key)), n = ids.filter(k => sel.has(k)).length; return `<input type="checkbox" class="selbox" data-often-page ${n && n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selectPage"))}">`; },
@@ -174,24 +210,26 @@ class OftenMixin {
         { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: menu },
       ],
     });
-    const top = `<button class="row foldhead" data-fold="often" aria-expanded="${open}"><span class="tile warn"><ha-icon icon="mdi:${open ? "chevron-down" : "chevron-right"}"></ha-icon></span><span class="row-text"><strong>${this.t("oftenCardTitle")}</strong><small>${this.esc(this.t("oftenCardHint"))}</small></span><span class="pill warn">${this.esc(this.tCount("oftenCount", items.length))}</span></button>`;
+    const top = `<button class="row foldhead" data-fold="often" aria-expanded="${open}"><span class="tile warn"><ha-icon icon="mdi:${open ? "chevron-down" : "chevron-right"}"></ha-icon></span><span class="row-text"><strong>${this.t("oftenCardTitle")}</strong><small>${this.esc(this.t("oftenCardHint"))}</small></span><span class="pill warn">${this.esc(this.tCount("oftenCount", entries.length))}</span></button>`;
     return `<div class="panel"><div class="fold${open ? " open" : ""}">${top}${open ? `<div class="foldbody">${list}</div>` : ""}</div></div>`;
   }
 
   oftenFindings(n) { return n === 1 ? this.t("oftenFindings1") : this.t("oftenFindings", { n: this.formatNumber(n) }); }
 
-  // Set the suggested mark: offline on purpose, with the window when one was found, asked again after 90 days.
+  // Set the suggested mark: offline on purpose. A regular failure gets its window and is asked again after 90 days; a
+  // device people switch off keeps its note without a date.
   async takeOften(keys) {
     const items = new Map(this.oftenSuggestions().map(s => [s.key, s]));
     let failed = 0, last = null;
-    for (const key of keys) {
+    for (const key of this.oftenExpand(keys)) {
       const s = items.get(key);
       if (!s) continue;
-      const w = this.oftenWindow(s.often.info);
+      const w = s.off ? null : this.oftenWindow(s.often.info);
       // A group is marked entity by entity: the entities of the device that keep working stay watched.
       for (const target of key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]) {
         const [object_type, ...rest] = target.split(":");
-        const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t("oftenReason"), days: OFTEN_MARK_DAYS, source: "cleanup" };
+        const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t(s.off ? "oftenReasonOff" : "oftenReason"), source: "cleanup" };
+        if (!s.off) msg.days = OFTEN_MARK_DAYS;
         if (w) msg.window = { mode: "time", from: w.from, to: w.to };
         try { await this._hass.callWS(msg); } catch (err) { failed += 1; last = err; }
       }
@@ -199,6 +237,16 @@ class OftenMixin {
     if (failed) this.failed(last);
     try { await this.refreshData(); } catch (err) { this.failed(err); }
     this.render();
+  }
+
+  // One note is set at once, several after a question that names the notes and findings.
+  askOften(keys, done = () => {}) {
+    const all = this.oftenExpand(keys), items = this.oftenSuggestions().filter(s => all.includes(s.key));
+    if (!items.length) return;
+    const take = () => { done(); this.takeOften(items.map(s => s.key)); };
+    const hides = items.reduce((n, s) => n + s.hides, 0), marks = items.reduce((n, s) => n + (s.key.startsWith("group:") ? this.oftenMembers(s.key).length : 1), 0);
+    if (items.length === 1) return take();
+    this.confirmAsk(this.t("oftenAllText", { n: this.formatNumber(marks), hides: this.formatNumber(hides) }), take, { title: this.t("oftenAllTitle"), yes: this.t("oftenTake"), danger: false });
   }
 
   // The card of the tab "Actions": what the numbers say, and the mark prepared for it.
@@ -227,7 +275,7 @@ class OftenMixin {
 
   // Several at once: one answer to the server and one drawing, not one of each per key.
   skipOftenMany(picked, source = "list") {
-    const keys = picked.flatMap(key => (key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+    const keys = this.oftenExpand(picked).flatMap(key => (key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
     for (const k of keys) (this._oftenSkip ||= {})[k] = Date.now();
     this.oftenSend(true, keys, source);
     this.render();
@@ -236,7 +284,9 @@ class OftenMixin {
   bindOften(root) {
     root.querySelectorAll("[data-often-set]").forEach(el => el.onclick = () => this.openOftenMark(el.dataset.oftenSet));
     root.querySelectorAll("[data-often-skip]").forEach(el => el.onclick = () => this.skipOften(el.dataset.oftenSkip));
-    root.querySelectorAll("[data-often-take]").forEach(el => el.onclick = () => this.takeOften([el.dataset.oftenTake]));
+    root.querySelectorAll("[data-often-take]").forEach(el => el.onclick = () => this.askOften([el.dataset.oftenTake]));
+    root.querySelectorAll("[data-often-open]").forEach(el => el.onclick = () => { this.oftenRoutersOpen = true; this.render(); });
+    root.querySelector("[data-often-bundle]")?.addEventListener("click", () => { this.oftenRoutersOpen = false; this.render(); });
     // The picked suggestions: one is marked at once, several after a question that names the marks and findings.
     const sel = () => (this.oftenSel ||= new Set());
     root.querySelectorAll("[data-often-sel]").forEach(el => el.onchange = () => { this.pickRows("often", el.dataset.oftenSel, el.checked, sel(), this._oftenVisible); this.render(); });
@@ -244,13 +294,6 @@ class OftenMixin {
     if (pageBox) { pageBox.indeterminate = pageBox.hasAttribute("data-partial"); pageBox.onchange = ev => { (this._oftenVisible || []).forEach(k => (ev.target.checked ? sel().add(k) : sel().delete(k))); this.render(); }; }
     root.querySelector("[data-often-clear]")?.addEventListener("click", () => { sel().clear(); this.render(); });
     root.querySelector("[data-often-skip-picked]")?.addEventListener("click", () => { const keys = [...sel()]; sel().clear(); this.skipOftenMany(keys); });
-    root.querySelector("[data-often-picked]")?.addEventListener("click", () => {
-      const items = this.oftenSuggestions().filter(s => sel().has(s.key)), keys = items.map(s => s.key);
-      if (!keys.length) return;
-      const take = () => { sel().clear(); this.takeOften(keys); };
-      if (keys.length === 1) return take();
-      const hides = items.reduce((n, s) => n + s.hides, 0), marks = items.reduce((n, s) => n + (s.key.startsWith("group:") ? this.oftenMembers(s.key).length : 1), 0);
-      this.confirmAsk(this.t("oftenAllText", { n: this.formatNumber(marks), hides: this.formatNumber(hides) }), take, { title: this.t("oftenAllTitle"), yes: this.t("oftenTake"), danger: false });
-    });
+    root.querySelector("[data-often-picked]")?.addEventListener("click", () => this.askOften([...sel()], () => sel().clear()));
   }
 }

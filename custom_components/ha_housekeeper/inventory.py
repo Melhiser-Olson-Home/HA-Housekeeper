@@ -697,12 +697,14 @@ def _entity_findings(
         for e in entities
         if e.get("device_id") and e["status"] == "active" and counts(e)
     }
-    # Devices that are away: a device tracker of the device says it is not at home.
+    # Devices that are away: the router tracker of the device does not see it. A GPS tracker says where something
+    # is, not that it is off: a car on the road keeps reporting.
     away = {
         e["device_id"]
         for e in entities
         if e.get("device_id")
         and e["object_id"].startswith("device_tracker.")
+        and (e.get("attributes") or {}).get("source_type") == "router"
         and e.get("state") == "not_home"
     }
     findings = []

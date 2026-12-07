@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1e9b274411"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d7e4fa20e2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"91b79e85e3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f9d3baf638"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"289114fe29"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e6b44164ec"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cbefc3cdec"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a19655c7cd"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ea027e1825"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4ffb3acad2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"113361a865"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"398198e0e5"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"953fd41edc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7011e4df15"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9922f1146f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ce33633512"}];
 
 const TEXT = {
   de: {
@@ -4492,10 +4492,10 @@ class SettingsMixin {
     // A mark on an object that has run without a gap for a long time asks whether it is still needed.
     const quiet = o => (!o.mark_due && !hides.get(keyOf(o)) ? this.markQuietDays(o) : null), isQuiet = o => quiet(o) !== null;
     const effect = o => (o.mark_due ? this.t("markEffDue") : o.mark.kind === "keep" ? this.t("markEffKeep") : hides.get(keyOf(o)) ? this.tCount("markEffHides", hides.get(keyOf(o))) : isQuiet(o) ? this.t("markEffQuiet", { n: this.formatNumber(quiet(o)) }) : this.t("markEffNone"));
-    const sorts = [{ key: "name", label: "hidColObject", dir: "asc", get: o => o.name || o.object_id }, { key: "kind", label: "markKind", dir: "asc", get: o => this.t(`mark_${o.mark.kind}`) }, { key: "review", label: "markReview", dir: "asc", get: o => o.mark.until || "9999" }];
+    const sorts = [{ key: "name", label: "hidColObject", dir: "asc", get: o => o.name || o.object_id }, { key: "kind", label: "markKind", dir: "asc", get: o => this.markName(o.mark) }, { key: "review", label: "markReview", dir: "asc", get: o => o.mark.until || "9999" }];
     const filters = [{ name: "kind", all: this.t("decAllMarks"), options: [["due", this.t("decReviewDueShort")], ...(list.some(isQuiet) ? [["quiet", this.t("markQuietFilter")]] : []), ...["expected_offline", "seasonal", "spare", "keep", "replaced"].filter(k => list.some(o => o.mark.kind === k)).map(k => [k, this.t(`mark_${k}`)])] }];
     const st = this.lvState("marks", "name", "asc");
-    this.setExporter("marks", "marks", [this.t("hidColObject"), "ID", this.t("type"), this.t("markKind"), this.t("markReason"), this.t("markReview"), this.t("decColEffect")], () => refined.map(o => [o.name || o.object_id, o.object_id, this.t(o.object_type), this.t(`mark_${o.mark.kind}`), o.mark.reason || "", o.mark.until ? this.formatDate(o.mark.until) : "", effect(o)]));
+    this.setExporter("marks", "marks", [this.t("hidColObject"), "ID", this.t("type"), this.t("markKind"), this.t("markReason"), this.t("markReview"), this.t("decColEffect")], () => refined.map(o => [o.name || o.object_id, o.object_id, this.t(o.object_type), this.markName(o.mark), o.mark.reason || "", o.mark.until ? this.formatDate(o.mark.until) : "", effect(o)]));
     const bar = list.length >= 6 || st.q || Object.values(st.f).some(Boolean) ? this.listBar("marks", { sorts, filters }) : "";
     const sorted = this.refine("marks", this.selOnlyOn("marks", (this.markSel ||= new Set()).size) ? list.filter(o => (this.markSel ||= new Set()).has(keyOf(o))) : list, { text: o => [o.name, o.object_id, o.mark.reason, this.t(`mark_${o.mark.kind}`)].join(" "), filters: { kind: (o, v) => (v === "due" ? Boolean(o.mark_due) : v === "quiet" ? isQuiet(o) : o.mark.kind === v) }, sorts, tie: o => keyOf(o) });
     const refined = [...sorted.filter(o => o.mark_due), ...sorted.filter(o => !o.mark_due && isQuiet(o)), ...sorted.filter(o => !o.mark_due && !isQuiet(o))];
@@ -4513,7 +4513,7 @@ class SettingsMixin {
         allBox: () => { const n = visible.filter(k => sel.has(k)).length; return `<input type="checkbox" class="selbox" data-mark-page ${n && n === visible.length ? "checked" : ""} ${n && n < visible.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selectPage"))}">`; },
         cell: o => `<input type="checkbox" class="selbox" data-mark-sel="${this.esc(keyOf(o))}" ${sel.has(keyOf(o)) ? "checked" : ""} aria-label="${this.esc(o.name || o.object_id)}">` },
       { key: "name", label: "hidColObject", cell: o => `<div class="statcell">${this.tile(o.object_type, o.mark_due ? "warn" : "mute")}<div><button type="button" class="link strong" data-object="${this.esc(keyOf(o))}">${this.esc(o.name || o.object_id)}</button><small class="muted u-block">${this.esc(this.t(o.object_type))}</small></div></div>` },
-      { key: "kind", label: "markColKind", cell: o => `<strong>${this.esc(this.t(`mark_${o.mark.kind}`))}</strong>${o.mark.window || o.mark.target || o.mark.auto_clear ? `<small class="muted u-block">${this.esc([o.mark.window ? this.windowLine(o.mark) : "", o.mark.auto_clear ? this.t("markAutoClearLine") : "", o.mark.target ? `→ ${o.mark.target}` : ""].filter(Boolean).join(" · "))}</small>` : ""}` },
+      { key: "kind", label: "markColKind", cell: o => `<strong>${this.esc(this.markName(o.mark))}</strong>${o.mark.window || o.mark.target || o.mark.auto_clear ? `<small class="muted u-block">${this.esc([o.mark.window ? this.windowLine(o.mark) : "", o.mark.auto_clear ? this.t("markAutoClearLine") : "", o.mark.target ? `→ ${o.mark.target}` : ""].filter(Boolean).join(" · "))}</small>` : ""}` },
       { key: "reason", label: "markColReason", sortable: false, cell: o => (o.mark.reason ? this.esc(o.mark.reason) : "–") },
       { key: "review", label: "markColReview", cell: o => (o.mark.until ? this.esc(this.formatDay(o.mark.until)) : this.t("markNever")) },
       { key: "effect", label: "decColEffect", sortable: false, cell: o => (!o.mark_due && hides.get(keyOf(o)) ? `<button type="button" class="pill mute linkpill" data-mark-hidden="${this.esc(keyOf(o))}" title="${this.esc(this.t("markShowHidden"))}">${this.esc(effect(o))}</button>` : `<span class="pill ${o.mark_due || isQuiet(o) ? "warn" : "mute"}">${this.esc(effect(o))}</span>`) },
@@ -10919,7 +10919,7 @@ class WatchMixin {
     const state = r => {
       if (past) return r.finding ? `<span class="pill warn">${this.t("watchAgain")}</span>` : "–";
       const mark = r.item?.mark;
-      return [r.item?.status ? `<span class="pill ${tone}">${this.esc(this.t(r.item.status))}</span>` : "", mark ? `<span class="pill mute">${this.esc(this.t(`mark_${mark.kind}`))}</span>` : ""].join("") || "–";
+      return [r.item?.status ? `<span class="pill ${tone}">${this.esc(this.t(r.item.status))}</span>` : "", mark ? `<span class="pill mute">${this.esc(this.markName(mark))}</span>` : ""].join("") || "–";
     };
     const menu = r => (past ? "" : r.finding ? this.rowMenu(r.finding) : r.item ? this.objectMenu(r.key, !r.item.mark) : "");
     const columns = [
@@ -11099,7 +11099,7 @@ Object.assign(TEXT.de, {
   decideTabStatus: "Status", decideTabMark: "Objekt-Notiz",
   markTitle: "Objekt-Notiz", markHint: "Halte fest, warum das Objekt so ist, wie es ist, zum Beispiel absichtlich offline. Housekeeper meldet es dann nicht mehr als „nicht verfügbar“, eine kaputte Referenz bleibt sichtbar. Nur in Housekeeper, Home Assistant bleibt unverändert.",
   markNone: "Keine Objekt-Notiz.", markSet: "Auch künftig so gewollt", markChange: "Ändern", markClear: "Objekt-Notiz entfernen", markKind: "Art der Objekt-Notiz", markReason: "Begründung (optional)", markReview: "Erinnern in", markNever: "Nie", marksSetN: "Auch künftig so gewollt ({n})", marksSetTitle: "Objekt-Notiz für {n} Entitäten", markShowHidden: "Die ausgeblendeten Befunde zeigen", markColKind: "Art", markColReason: "Begründung", markColReview: "Prüfen am", marksSet: "Objekt-Notiz setzen …", marksReviewN: "Prüfdatum ändern ({n})", marksKindN: "Art ändern ({n})", marksRemoveN: "Objekt-Notiz entfernen ({n})", marksReviewTitle: "Neues Prüfdatum für {n} Objekt-Notizen", marksKindTitle: "Neue Art für {n} Objekt-Notizen", markTarget: "Ersetzt durch (Objekt-ID)", markDue: "Prüfdatum erreicht: die Befunde sind wieder sichtbar.", markReviewOn: "erinnern {date}", markFailed: "Die Objekt-Notiz konnte nicht gespeichert werden: {reason}",
-  mark_expected_offline: "Soll offline sein", mark_seasonal: "Saisonal", mark_spare: "Reservegerät", markBulkTitle: "Auch künftig so gewollt · {n} Objekte", markKindSub_expected_offline: "Das Objekt ist oft oder lange aus, und das ist normal.", markKindSub_seasonal: "Nur in einer Jahreszeit oder zu festen Zeiten in Betrieb.", markKindSub_spare: "Liegt bereit, wird nicht ständig gebraucht.", markKindSub_keep: "Blendet nichts aus, schützt nur vor dem Aufräumen.", markKindSub_replaced: "Ein neues Objekt übernimmt; dann folgt das Ziel.", mark_keep: "Nicht löschen", mark_replaced: "Wird ersetzt",
+  mark_expected_offline_device: "Nur zeitweise an", markKindSub_expected_offline_device: "Meist aus und läuft nur ab und zu; das ist normal.", markEntryToo: "Auch an der Integration „{name}“ notieren: Sie startet gerade nicht, das deckt die Notiz am Gerät allein nicht ab.", mark_expected_offline: "Soll offline sein", mark_seasonal: "Saisonal", mark_spare: "Reservegerät", markBulkTitle: "Auch künftig so gewollt · {n} Objekte", markKindSub_expected_offline: "Das Objekt ist oft oder lange aus, und das ist normal.", markKindSub_seasonal: "Nur in einer Jahreszeit oder zu festen Zeiten in Betrieb.", markKindSub_spare: "Liegt bereit, wird nicht ständig gebraucht.", markKindSub_keep: "Blendet nichts aus, schützt nur vor dem Aufräumen.", markKindSub_replaced: "Ein neues Objekt übernimmt; dann folgt das Ziel.", mark_keep: "Nicht löschen", mark_replaced: "Wird ersetzt",
   markWindowKind: "Wann gilt die Objekt-Notiz", markWindowAlways: "Immer", markWindowTime: "Zu festen Zeiten", markWindowSun: "Bei Dunkelheit (Sonnenstand)", markFrom: "Von", markTo: "Bis", markGrace: "Anlaufzeit nach dem Ende", markGraceMin: "{n} Min.", markWindowTimeLine: "{from}–{to} Uhr", markWindowSunLine: "bei Dunkelheit", markGraceLine: "danach {n} Min. Anlaufzeit", markWindowSame: "Von und Bis dürfen nicht gleich sein.",
   markNoSun: "In Home Assistant gibt es keine Entität sun.sun: ohne sie gilt „Bei Dunkelheit“ nie, der Befund bleibt sichtbar.",
   markOutside: "Objekt-Notiz gilt gerade nicht: wird überwacht", markWindowHint: "Außerhalb des Zeitfensters meldet Housekeeper den Befund wieder, und ein Ausfall zählt erst ab dem Ende des Fensters plus Anlaufzeit.", markScopeHint: "Gilt für das Objekt und künftige Ausfälle. Für einen einzelnen Befund: Ist so gewollt.", reason_marked_keep: "Trägt eine Objekt-Notiz, die das Aufräumen ausschließt, oder das Label housekeeper_keep.",
@@ -11110,7 +11110,7 @@ Object.assign(TEXT.en, {
   decideTabStatus: "Status", decideTabMark: "Object note",
   markTitle: "Object note", markHint: "Note why the object is the way it is, for example offline on purpose. Housekeeper then stops reporting it as “not available”; a broken reference stays visible. Only in Housekeeper, Home Assistant stays unchanged.",
   markNone: "No object note.", markSet: "Intended from now on", markChange: "Change", markClear: "Remove object note", markKind: "Kind of object note", markReason: "Reason (optional)", markReview: "Remind in", markNever: "Never", marksSetN: "Intended from now on ({n})", marksSetTitle: "Object note for {n} entities", markShowHidden: "Show the hidden findings", markColKind: "Kind", markColReason: "Reason", markColReview: "Review on", marksSet: "Set an object note …", marksReviewN: "Change review date ({n})", marksKindN: "Change kind ({n})", marksRemoveN: "Remove object note ({n})", marksReviewTitle: "New review date for {n} object notes", marksKindTitle: "New kind for {n} object notes", markTarget: "Replaced by (object ID)", markDue: "Review date reached: the findings are visible again.", markReviewOn: "remind {date}", markFailed: "The object note could not be saved: {reason}",
-  mark_expected_offline: "Should be offline", mark_seasonal: "Seasonal", mark_spare: "Spare device", markBulkTitle: "Intended from now on · {n} objects", markKindSub_expected_offline: "The object is often or long off, and that is normal.", markKindSub_seasonal: "Only runs in a season or at fixed times.", markKindSub_spare: "Stands by, not needed all the time.", markKindSub_keep: "Hides nothing, only protects from the cleanup.", markKindSub_replaced: "A new object takes over; the target follows.", mark_keep: "Do not delete", mark_replaced: "Being replaced",
+  mark_expected_offline_device: "Only on at times", markKindSub_expected_offline_device: "Mostly off and only runs now and then; that is normal.", markEntryToo: "Note it on the integration “{name}” as well: it does not start right now, which a note on the device alone does not cover.", mark_expected_offline: "Should be offline", mark_seasonal: "Seasonal", mark_spare: "Spare device", markBulkTitle: "Intended from now on · {n} objects", markKindSub_expected_offline: "The object is often or long off, and that is normal.", markKindSub_seasonal: "Only runs in a season or at fixed times.", markKindSub_spare: "Stands by, not needed all the time.", markKindSub_keep: "Hides nothing, only protects from the cleanup.", markKindSub_replaced: "A new object takes over; the target follows.", mark_keep: "Do not delete", mark_replaced: "Being replaced",
   markWindowKind: "When the object note applies", markWindowAlways: "Always", markWindowTime: "At fixed times", markWindowSun: "In the dark (position of the sun)", markFrom: "From", markTo: "To", markGrace: "Grace period after the end", markGraceMin: "{n} min", markWindowTimeLine: "{from}–{to}", markWindowSunLine: "in the dark", markGraceLine: "then {n} min grace", markWindowSame: "From and to must not be the same.",
   markNoSun: "Home Assistant has no entity sun.sun: without it “In the dark” never applies and the finding stays visible.",
   markOutside: "Object note does not apply right now: watched", markWindowHint: "Outside the window Housekeeper reports the finding again, and an outage counts only from the end of the window plus the grace period.", markScopeHint: "Applies to the object and future outages. For a single finding: Intended.", reason_marked_keep: "Carries an object note that rules out cleanup, or the label housekeeper_keep.",
@@ -11126,11 +11126,18 @@ class MarksMixin {
     return mark.grace ? `${what}, ${this.t("markGraceLine", { n: mark.grace })}` : what;
   }
 
+  // On a device "should be offline" reads "only on at times"; an integration, an app or an entity keeps the general words.
+  // ``type`` is given where a form knows it; for a stored note the device that carries it is looked up.
+  markName(mark, type) {
+    const onDevice = type ? type === "device" : (this.data?.objects || []).some(o => o.object_type === "device" && o.mark && o.mark.at === mark.at);
+    return this.t(mark.kind === "expected_offline" && onDevice ? "mark_expected_offline_device" : `mark_${mark.kind}`);
+  }
+
   markLine(mark) {
     const until = mark.until ? ` · ${this.t("markReviewOn", { date: this.formatDay(mark.until) })}` : "";
     const window = mark.window ? ` · ${this.windowLine(mark)}` : "";
     const auto = mark.auto_clear ? ` · ${this.t("markAutoClearLine")}` : "";
-    return `${this.t(`mark_${mark.kind}`)}${window}${auto}${until}${mark.reason ? ` · ${mark.reason}` : ""}${mark.target ? ` → ${mark.target}` : ""}${mark.via === "mcp" ? ` · ${this.t("viaMcp")}` : ""}`;
+    return `${this.markName(mark)}${window}${auto}${until}${mark.reason ? ` · ${mark.reason}` : ""}${mark.target ? ` → ${mark.target}` : ""}${mark.via === "mcp" ? ` · ${this.t("viaMcp")}` : ""}`;
   }
 
   // The fields "when does the note apply" and "end by itself", shared by the form of one object and the one of a selection;
@@ -11151,9 +11158,9 @@ class MarksMixin {
   }
 
   // The kinds of a mark as tiles with what each one does; one radio per kind carries the attribute that the handlers look for.
-  markKindTiles(kinds, current, attr, name) {
+  markKindTiles(kinds, current, attr, name, type = "") {
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:snowflake", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline", replaced: "mdi:swap-horizontal" };
-    const tile = k => `<label class="statusopt green${current === k ? " on" : ""}"><input type="radio" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><i class="stico"><ha-icon icon="${icons[k]}"></ha-icon></i><span><b>${this.t(`mark_${k}`)}</b><small>${this.t(`markKindSub_${k}`)}</small></span></label>`;
+    const tile = k => `<label class="statusopt green${current === k ? " on" : ""}"><input type="radio" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><i class="stico"><ha-icon icon="${icons[k]}"></ha-icon></i><span><b>${this.markName({ kind: k }, type || "other")}</b><small>${this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)}</small></span></label>`;
     return `<div class="mfield"><span>${this.t("markKind")}</span><div class="statusopts markkinds" role="radiogroup">${kinds.map(tile).join("")}</div></div>`;
   }
 
@@ -11164,8 +11171,9 @@ class MarksMixin {
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
     const when = this.markWhen(f, "mark");
     const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select></div>`;
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind")}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type)}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}
         ${when.hints}
+        ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}<small class="factnote">${this.t("markScopeHint")}</small>
         ${this.markEffectLine(f, false)}
         ${f.error ? `${this.notice("err", f.error)}` : ""}
@@ -11178,7 +11186,7 @@ class MarksMixin {
     const head = `<div class="panelhead"><div><h2>${this.t("markTitle")}</h2><p>${this.t("markHint")}</p></div></div>`;
     if (f && f.key === key) return `<section class="panel">${head}${this.markFormHtml(f, key)}</section>`;
     const body = mark
-      ? `<div class="row"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.t(`mark_${mark.kind}`))}</strong><small>${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span><button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}</div>`
+      ? `<div class="row"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.markName(mark))}</strong><small>${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span><button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}</div>`
       : `<div class="pad"><p class="factnote">${this.t("markNone")}</p><button class="btn" data-mark-open="${this.esc(key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("markSet")}</button></div>`;
     return `<section class="panel">${head}${body}</section>`;
   }
@@ -11189,7 +11197,7 @@ class MarksMixin {
     const f = this.markForm, key = this.objectKey(item), mark = item.mark;
     if (f && f.key === key) return [this.actRow(this.t("markTitle"), this.t("markHint"), ""), `<div class="actblock">${this.markFormHtml(f, key)}</div>`];
     if (!mark) return [...this.oftenRows(item), this.actRow(this.t("markTitle"), `${this.t("markNone")} ${this.t("markHint")}`, `<button class="btn" data-mark-open="${this.esc(key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("markSet")}</button>`)];
-    return [this.actRow(`${this.esc(this.t("markTitle"))}: ${this.esc(this.t(`mark_${mark.kind}`))}`, `${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}`, `<button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}`)];
+    return [this.actRow(`${this.esc(this.t("markTitle"))}: ${this.esc(this.markName(mark))}`, `${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}`, `<button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}`)];
   }
 
   // The form opens where the button is (under the row of the finding); only where no row can hold it, the page of the object does.
@@ -11207,9 +11215,21 @@ class MarksMixin {
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
-    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: mark ? 0 : MARK_DAYS, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: mark ? Boolean(mark.auto_clear) : !switchOff };
+    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: mark || switchOff ? 0 : MARK_DAYS, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: mark ? Boolean(mark.auto_clear) : !switchOff };
+    this.markForm.entry = mark ? null : this.markEntryOf(item);
     this.render();
     this.shadowRoot?.querySelector?.("[data-mark-kind]")?.focus?.();
+  }
+
+  // The integration of a device that does not start while the device is off: a note on the device alone leaves that
+  // finding standing. Offered only for an integration that serves this one device.
+  markEntryOf(item) {
+    if (item?.object_type !== "device") return null;
+    const devices = (this.data?.objects || []).filter(o => o.object_type === "device");
+    const id = (item.config_entry_ids || []).find(e => (this.data?.findings || []).some(f => f.rule_id === "config_entry.not_loaded" && f.object_id === e && !f.ignored)
+      && devices.filter(d => (d.config_entry_ids || []).includes(e)).length === 1);
+    const entry = id && this.findObject(`config_entry:${id}`);
+    return entry && !entry.mark ? { id, name: entry.name || id, on: true } : null;
   }
 
   // The backend refreshes its cached snapshot; the panel fetches that copy, so no new scan is needed.
@@ -11258,6 +11278,7 @@ class MarksMixin {
     }
     try {
       await this._hass.callWS(msg);
+      if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id });
       this.markForm = null;
       const ctx = this.fcMarkCtx;
       this.fcMarkCtx = null;
@@ -11339,6 +11360,8 @@ class MarksMixin {
       form.querySelector("[data-mark-days]").onchange = ev => { this.markForm.days = Number(ev.target.value); this.render(); };
       form.querySelectorAll("[data-mark-wmode]").forEach(el => el.onchange = () => { this.markForm.wmode = el.value; if (el.value) this.markForm.autoClear = false; this.render(); });
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-mark-${name}]`); if (el) el.oninput = ev => { this.markForm[field] = ev.target.value; }; });
+      const entryBox = form.querySelector("[data-mark-entry]");
+      if (entryBox) entryBox.onchange = ev => { this.markForm.entry.on = ev.target.checked; };
       const auto = form.querySelector("[data-mark-auto]");
       if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.render(); };
       const grace = form.querySelector("[data-mark-grace]");
@@ -11357,26 +11380,29 @@ Object.assign(TEXT.de, {
   oftenTitle: "Absichtlich?", oftenText: "{lines} Wenn das gewollt ist, hält eine Objekt-Notiz es fest, und Housekeeper meldet den Ausfall dann nicht mehr.",
   oftenSet: "Objekt-Notiz mit Zeitfenster setzen", oftenSetPlain: "Objekt-Notiz setzen", oftenSkip: "Nicht mehr fragen",
   oftenDevice: "Mehrere Entitäten dieses Geräts fallen zur selben Zeit aus.", oftenGroup: "{device}: {n} Entitäten", oftenRest: "die übrigen {n} Entitäten bleiben überwacht", oftenRest1: "die übrige Entität bleibt überwacht",
-  oftenCardTitle: "Vorschläge für Objekt-Notizen", oftenCardHint: "Fallen regelmäßig aus oder haben keinen Wert, etwa im Standby. Eine Objekt-Notiz „Soll offline sein“ blendet ihre Befunde 90 Tage aus.",
+  oftenCardTitle: "Vorschläge für Objekt-Notizen", oftenCardHint: "Fallen regelmäßig aus, haben im Standby keinen Wert oder sind Geräte, die man ausschaltet. Eine Objekt-Notiz blendet ihre Befunde aus.",
   oftenCount: "{n} Vorschläge", oftenFindings1: "1 Befund", oftenFindings: "{n} Befunde", oftenTake: "Notieren", oftenTakeN: "Notieren ({n})", oftenColObject: "Objekt", oftenColPattern: "Muster", oftenColFindings: "Befunde", oftenNone: "Nichts ausgewählt.",
-  oftenAllTitle: "Ausgewählte Vorschläge übernehmen?", oftenAllText: "{n} Objekt-Notizen „Soll offline sein“ werden gesetzt, mit erkanntem Zeitfenster, wo es eines gibt. Sie blenden {hides} Befunde aus und lassen sich einzeln wieder entfernen.",
-  oftenReason: "Vorschlag: fällt regelmäßig aus",
+  oftenAllTitle: "Ausgewählte Vorschläge übernehmen?", oftenAllText: "{n} Objekt-Notizen werden gesetzt, mit erkanntem Zeitfenster, wo es eines gibt. Sie blenden {hides} Befunde aus und lassen sich einzeln wieder entfernen.",
+  oftenReason: "Vorschlag: fällt regelmäßig aus", oftenReasonOff: "Vorschlag: wird ausgeschaltet", oftenOff: "Wird oft ausgeschaltet", oftenOffAway: "Nur im Router sichtbar", oftenRouter: "Geräte, die nur der Router sieht", oftenRouterCount: "{n} Geräte, gebündelt", oftenSingle: "Einzeln zeigen", oftenBundle: "Router-Geräte bündeln",
 });
 Object.assign(TEXT.en, {
   oftenChip: "Fails regularly", oftenChipAt: "Usually fails between {from} and {to}",
   oftenTitle: "On purpose?", oftenText: "{lines} If that is intended, an object note records it and Housekeeper stops reporting the outage.",
   oftenSet: "Set an object note with a time window", oftenSetPlain: "Set an object note", oftenSkip: "Do not ask again",
   oftenDevice: "Several entities of this device fail at the same time.", oftenGroup: "{device}: {n} entities", oftenRest: "the other {n} entities stay watched", oftenRest1: "the other entity stays watched",
-  oftenCardTitle: "Suggested object notes", oftenCardHint: "They fail or lose their value regularly, in standby for instance. An object note “Should be offline” hides their findings for 90 days.",
+  oftenCardTitle: "Suggested object notes", oftenCardHint: "They fail regularly, lose their value in standby, or are devices people switch off. An object note hides their findings.",
   oftenCount: "{n} suggestions", oftenFindings1: "1 finding", oftenFindings: "{n} findings", oftenTake: "Note", oftenTakeN: "Note ({n})", oftenColObject: "Object", oftenColPattern: "Pattern", oftenColFindings: "Findings", oftenNone: "Nothing picked.",
-  oftenAllTitle: "Note the picked suggestions?", oftenAllText: "{n} object notes “Should be offline” are set, with the detected time window where there is one. They hide {hides} findings and can be removed one by one.",
-  oftenReason: "Suggested: fails regularly",
+  oftenAllTitle: "Note the picked suggestions?", oftenAllText: "{n} object notes are set, with the detected time window where there is one. They hide {hides} findings and can be removed one by one.",
+  oftenReason: "Suggested: fails regularly", oftenReasonOff: "Suggested: gets switched off", oftenOff: "Often switched off", oftenOffAway: "Only seen by the router", oftenRouter: "Devices only the router sees", oftenRouterCount: "{n} devices, bundled", oftenSingle: "Show one by one", oftenBundle: "Bundle router devices",
 });
 
 const OFTEN_RULES = ["entity.state_unavailable", "entity.state_unknown", "device.down"];
 const OFTEN_QUIET_DAYS = 180;
 const OFTEN_MARK_DAYS = 90;
 const OFTEN_DEVICE_MIN = 3;
+const OFTEN_ROUTER_MIN = 3;  // from this many on, devices only a router sees stand in one row
+const OFTEN_ROUTER_KEY = "router:";
+const OFTEN_ROUTERS = ["fritz", "fritzbox_network"];
 
 class OftenMixin {
   // The "no thanks" answers (key -> time in ms) are kept on the server; the browser's own list of earlier versions is brought over once.
@@ -11451,6 +11477,25 @@ class OftenMixin {
     return ` · <span class="nw">${this.esc(w ? this.t("oftenChipAt", w) : this.t("oftenChip"))}</span>`;
   }
 
+  // Devices people switch off (the scan says which) with an open outage and no note: one suggestion per device.
+  oftenSwitchedOff() {
+    const out = new Map(), dismissed = this.oftenDismissed();
+    for (const f of this.data?.findings || []) {
+      if (!f.switch_off || f.ignored || f.watching || !OFTEN_RULES.includes(f.rule_id)) continue;
+      const id = f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id;
+      const device = id && this.findObject(`device:${id}`), key = `device:${id}`;
+      if (!device || device.mark || out.has(key) || (dismissed[key] && Date.now() - dismissed[key] < OFTEN_QUIET_DAYS * 86400000)) continue;
+      const domains = (device.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain);
+      out.set(key, { key, off: true, router: domains.length > 0 && domains.every(d => OFTEN_ROUTERS.includes(d)), hides: this.oftenHidden(key) });
+    }
+    return out;
+  }
+
+  // The bundle of router devices stands for its members; every other key for itself.
+  oftenExpand(keys) {
+    return keys.flatMap(key => (key === OFTEN_ROUTER_KEY ? [...this.oftenSwitchedOff().values()].filter(s => s.router).map(s => s.key) : [key]));
+  }
+
   // The entities a suggestion "group:<device>" stands for: those that fail together and carry no mark yet.
   oftenMembers(key) {
     const id = key.slice("group:".length);
@@ -11470,8 +11515,9 @@ class OftenMixin {
   // The suggestions gathered, most findings first: a device only when it is down completely, the entities of a device that
   // fail together as one group (the mark goes on each of them, the others stay watched), else one per entity.
   oftenSuggestions() {
-    const out = new Map();
+    const out = this.oftenSwitchedOff(), off = new Set([...out.keys()].map(k => k.slice("device:".length)));
     for (const f of this.data?.findings || []) {
+      if (off.has(f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)) continue;
       let often = this.oftenFor(f);
       if (!often) continue;
       let key = f.rule_id === "device.down" ? `device:${f.object_id}` : `entity:${f.object_id}`;
@@ -11484,8 +11530,20 @@ class OftenMixin {
     return [...out.values()].sort((a, b) => b.hides - a.hides || a.key.localeCompare(b.key));
   }
 
+  // The rows of the card: the router devices in one bundle while there are many and it is closed.
+  oftenShown(items) {
+    const routers = items.filter(s => s.router);
+    if (routers.length < OFTEN_ROUTER_MIN || this.oftenRoutersOpen) return items;
+    return [...items.filter(s => !s.router), { key: OFTEN_ROUTER_KEY, router: true, count: routers.length, hides: routers.reduce((n, s) => n + s.hides, 0) }];
+  }
+
   // One suggestion as a row: the object or group, the pattern in words, how many findings it hides.
-  oftenRowOf({ key, often, hides }) {
+  oftenRowOf({ key, often, hides, off, router, count }) {
+      if (key === OFTEN_ROUTER_KEY) return { key, link: "", type: "device", title: this.t("oftenRouter"), id: this.t("oftenRouterCount", { n: this.formatNumber(count) }), note: "", pattern: this.t("oftenOffAway"), hides };
+      if (off) {
+        const item = this.findObject(key), entry = this.findObject(`config_entry:${item?.config_entry_ids?.[0]}`);
+        return { key, link: key, type: "device", title: item?.name || key, id: entry?.name || entry?.domain || "", note: "", pattern: this.t(router ? "oftenOffAway" : "oftenOff"), hides };
+      }
       const group = key.startsWith("group:"), link = group ? `device:${key.slice(6)}` : key, item = this.findObject(link), w = this.oftenWindow(often.info);
       const members = group ? this.oftenMembers(key) : [];
       const names = members.slice(0, 3).map(e => this.findObject(`entity:${e}`)?.name || e).join(", ") + (members.length > 3 ? " …" : "");
@@ -11500,7 +11558,7 @@ class OftenMixin {
   // rows are marked or left out from the selection bar; one row alone through its menu. A click on a row opens the object.
   // The picked suggestions: what to do with them, in the bar of the list beside the search.
   oftenTools(n) {
-    return `${this.selTools("often", n, "data-often-clear")}${n ? `<button type="button" class="btn quiet" data-often-skip-picked>${this.t("oftenSkip")}</button><button type="button" class="btn primary" data-often-picked>${this.t("oftenTakeN", { n: this.formatNumber(n) })}</button>` : ""}`;
+    return `${this.selTools("often", n, "data-often-clear")}${this.oftenRoutersOpen ? `<button type="button" class="btn quiet" data-often-bundle>${this.t("oftenBundle")}</button>` : ""}${n ? `<button type="button" class="btn quiet" data-often-skip-picked>${this.t("oftenSkip")}</button><button type="button" class="btn primary" data-often-picked>${this.t("oftenTakeN", { n: this.formatNumber(n) })}</button>` : ""}`;
   }
 
   oftenCard() {
@@ -11508,14 +11566,15 @@ class OftenMixin {
     const items = this.oftenSuggestions();
     if (!items.length) return "";
     const open = this.foldOpen("often", false), sel = (this.oftenSel ||= new Set());
-    for (const key of [...sel]) if (!items.some(s => s.key === key)) sel.delete(key);
-    const rows = items.map(s => this.oftenRowOf(s));
-    const menu = r => `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop"><button type="button" class="menuitem" data-often-take="${this.esc(r.key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("oftenTake")}</button><button type="button" class="menuitem" data-often-skip="${this.esc(r.key)}"><ha-icon icon="mdi:close"></ha-icon>${this.t("oftenSkip")}</button></div></details>`;
+    const entries = this.oftenShown(items);
+    for (const key of [...sel]) if (!entries.some(s => s.key === key)) sel.delete(key);
+    const rows = entries.map(s => this.oftenRowOf(s));
+    const menu = r => `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${r.key === OFTEN_ROUTER_KEY ? `<button type="button" class="menuitem" data-often-open><ha-icon icon="mdi:unfold-more-horizontal"></ha-icon>${this.t("oftenSingle")}</button>` : ""}<button type="button" class="menuitem" data-often-take="${this.esc(r.key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("oftenTake")}</button><button type="button" class="menuitem" data-often-skip="${this.esc(r.key)}"><ha-icon icon="mdi:close"></ha-icon>${this.t("oftenSkip")}</button></div></details>`;
     const shown = this.selOnlyOn("often", sel.size) ? rows.filter(r => sel.has(r.key)) : rows;
     const list = this.sysList("often", shown, {
       lead: this.oftenTools(sel.size), sort: "hides", dir: "desc", tie: r => r.key, empty: "oftenNone", text: r => `${r.title} ${r.id} ${r.pattern}`,
       sorts: [{ key: "name", label: "sortName", dir: "asc", get: r => r.title }, { key: "pattern", label: "oftenColPattern", dir: "asc", get: r => r.pattern }, { key: "hides", label: "oftenColFindings", dir: "desc", get: r => r.hides }],
-      rowAttrs: r => `data-object="${this.esc(r.link)}" tabindex="0" role="button" aria-label="${this.esc(r.title)}"`,
+      rowAttrs: r => `${r.link ? `data-object="${this.esc(r.link)}"` : "data-often-open"} tabindex="0" role="button" aria-label="${this.esc(r.title)}"`,
       columns: [
         { key: "sel", label: "selectPage", narrow: true, sortable: false,
           allBox: page => { const ids = (this._oftenVisible = page.map(r => r.key)), n = ids.filter(k => sel.has(k)).length; return `<input type="checkbox" class="selbox" data-often-page ${n && n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selectPage"))}">`; },
@@ -11526,24 +11585,26 @@ class OftenMixin {
         { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: menu },
       ],
     });
-    const top = `<button class="row foldhead" data-fold="often" aria-expanded="${open}"><span class="tile warn"><ha-icon icon="mdi:${open ? "chevron-down" : "chevron-right"}"></ha-icon></span><span class="row-text"><strong>${this.t("oftenCardTitle")}</strong><small>${this.esc(this.t("oftenCardHint"))}</small></span><span class="pill warn">${this.esc(this.tCount("oftenCount", items.length))}</span></button>`;
+    const top = `<button class="row foldhead" data-fold="often" aria-expanded="${open}"><span class="tile warn"><ha-icon icon="mdi:${open ? "chevron-down" : "chevron-right"}"></ha-icon></span><span class="row-text"><strong>${this.t("oftenCardTitle")}</strong><small>${this.esc(this.t("oftenCardHint"))}</small></span><span class="pill warn">${this.esc(this.tCount("oftenCount", entries.length))}</span></button>`;
     return `<div class="panel"><div class="fold${open ? " open" : ""}">${top}${open ? `<div class="foldbody">${list}</div>` : ""}</div></div>`;
   }
 
   oftenFindings(n) { return n === 1 ? this.t("oftenFindings1") : this.t("oftenFindings", { n: this.formatNumber(n) }); }
 
-  // Set the suggested mark: offline on purpose, with the window when one was found, asked again after 90 days.
+  // Set the suggested mark: offline on purpose. A regular failure gets its window and is asked again after 90 days; a
+  // device people switch off keeps its note without a date.
   async takeOften(keys) {
     const items = new Map(this.oftenSuggestions().map(s => [s.key, s]));
     let failed = 0, last = null;
-    for (const key of keys) {
+    for (const key of this.oftenExpand(keys)) {
       const s = items.get(key);
       if (!s) continue;
-      const w = this.oftenWindow(s.often.info);
+      const w = s.off ? null : this.oftenWindow(s.often.info);
       // A group is marked entity by entity: the entities of the device that keep working stay watched.
       for (const target of key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]) {
         const [object_type, ...rest] = target.split(":");
-        const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t("oftenReason"), days: OFTEN_MARK_DAYS, source: "cleanup" };
+        const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t(s.off ? "oftenReasonOff" : "oftenReason"), source: "cleanup" };
+        if (!s.off) msg.days = OFTEN_MARK_DAYS;
         if (w) msg.window = { mode: "time", from: w.from, to: w.to };
         try { await this._hass.callWS(msg); } catch (err) { failed += 1; last = err; }
       }
@@ -11551,6 +11612,16 @@ class OftenMixin {
     if (failed) this.failed(last);
     try { await this.refreshData(); } catch (err) { this.failed(err); }
     this.render();
+  }
+
+  // One note is set at once, several after a question that names the notes and findings.
+  askOften(keys, done = () => {}) {
+    const all = this.oftenExpand(keys), items = this.oftenSuggestions().filter(s => all.includes(s.key));
+    if (!items.length) return;
+    const take = () => { done(); this.takeOften(items.map(s => s.key)); };
+    const hides = items.reduce((n, s) => n + s.hides, 0), marks = items.reduce((n, s) => n + (s.key.startsWith("group:") ? this.oftenMembers(s.key).length : 1), 0);
+    if (items.length === 1) return take();
+    this.confirmAsk(this.t("oftenAllText", { n: this.formatNumber(marks), hides: this.formatNumber(hides) }), take, { title: this.t("oftenAllTitle"), yes: this.t("oftenTake"), danger: false });
   }
 
   // The card of the tab "Actions": what the numbers say, and the mark prepared for it.
@@ -11579,7 +11650,7 @@ class OftenMixin {
 
   // Several at once: one answer to the server and one drawing, not one of each per key.
   skipOftenMany(picked, source = "list") {
-    const keys = picked.flatMap(key => (key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+    const keys = this.oftenExpand(picked).flatMap(key => (key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
     for (const k of keys) (this._oftenSkip ||= {})[k] = Date.now();
     this.oftenSend(true, keys, source);
     this.render();
@@ -11588,7 +11659,9 @@ class OftenMixin {
   bindOften(root) {
     root.querySelectorAll("[data-often-set]").forEach(el => el.onclick = () => this.openOftenMark(el.dataset.oftenSet));
     root.querySelectorAll("[data-often-skip]").forEach(el => el.onclick = () => this.skipOften(el.dataset.oftenSkip));
-    root.querySelectorAll("[data-often-take]").forEach(el => el.onclick = () => this.takeOften([el.dataset.oftenTake]));
+    root.querySelectorAll("[data-often-take]").forEach(el => el.onclick = () => this.askOften([el.dataset.oftenTake]));
+    root.querySelectorAll("[data-often-open]").forEach(el => el.onclick = () => { this.oftenRoutersOpen = true; this.render(); });
+    root.querySelector("[data-often-bundle]")?.addEventListener("click", () => { this.oftenRoutersOpen = false; this.render(); });
     // The picked suggestions: one is marked at once, several after a question that names the marks and findings.
     const sel = () => (this.oftenSel ||= new Set());
     root.querySelectorAll("[data-often-sel]").forEach(el => el.onchange = () => { this.pickRows("often", el.dataset.oftenSel, el.checked, sel(), this._oftenVisible); this.render(); });
@@ -11596,14 +11669,7 @@ class OftenMixin {
     if (pageBox) { pageBox.indeterminate = pageBox.hasAttribute("data-partial"); pageBox.onchange = ev => { (this._oftenVisible || []).forEach(k => (ev.target.checked ? sel().add(k) : sel().delete(k))); this.render(); }; }
     root.querySelector("[data-often-clear]")?.addEventListener("click", () => { sel().clear(); this.render(); });
     root.querySelector("[data-often-skip-picked]")?.addEventListener("click", () => { const keys = [...sel()]; sel().clear(); this.skipOftenMany(keys); });
-    root.querySelector("[data-often-picked]")?.addEventListener("click", () => {
-      const items = this.oftenSuggestions().filter(s => sel().has(s.key)), keys = items.map(s => s.key);
-      if (!keys.length) return;
-      const take = () => { sel().clear(); this.takeOften(keys); };
-      if (keys.length === 1) return take();
-      const hides = items.reduce((n, s) => n + s.hides, 0), marks = items.reduce((n, s) => n + (s.key.startsWith("group:") ? this.oftenMembers(s.key).length : 1), 0);
-      this.confirmAsk(this.t("oftenAllText", { n: this.formatNumber(marks), hides: this.formatNumber(hides) }), take, { title: this.t("oftenAllTitle"), yes: this.t("oftenTake"), danger: false });
-    });
+    root.querySelector("[data-often-picked]")?.addEventListener("click", () => this.askOften([...sel()], () => sel().clear()));
   }
 }
 
@@ -14141,7 +14207,7 @@ class FindingStatusMixin {
     });
     if (item.mark) {
       const clear = MARK_TYPES.includes(item.object_type) ? ["mdi:bookmark-remove-outline", "bandRemoveMark", `data-mark-clear="${this.esc(key)}"`] : null;
-      rows.push(`<div class="row" data-status-band="mark"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.t("bandMark", { kind: this.t(`mark_${item.mark.kind}`) }))}</strong><small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span>${this.rowMenuHtml([change, clear])}</div>`);
+      rows.push(`<div class="row" data-status-band="mark"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.t("bandMark", { kind: this.markName(item.mark) }))}</strong><small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span>${this.rowMenuHtml([change, clear])}</div>`);
     }
     return rows.length ? `<div class="panel u-mb14">${rows.join("")}</div>` : "";
   }
@@ -17646,7 +17712,7 @@ class KnownMixin {
   }
 
   knownMarkLine(item) {
-    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.t(`mark_${item.mark.kind}`))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
+    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.markName(item.mark))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
   }
 
   // `runRow` adds the findings of the counted runs (overlap, failing, ...), which are not scan findings.
@@ -24543,7 +24609,7 @@ class FirstCleanupMixin {
   fcMarkBody(m) {
     if (this.fcMarkCtx.more) return this.markFormHtml(m, m.key);
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed" };
-    const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.t(`mark_${k}`), this.esc(this.t(`markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
+    const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, m.key.split(":")[0]), this.esc(this.t(k === "expected_offline" && m.key.startsWith("device:") ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
     return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t("fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
   }
 

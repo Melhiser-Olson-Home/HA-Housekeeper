@@ -44,7 +44,7 @@ class WatchMixin {
     const state = r => {
       if (past) return r.finding ? `<span class="pill warn">${this.t("watchAgain")}</span>` : "–";
       const mark = r.item?.mark;
-      return [r.item?.status ? `<span class="pill ${tone}">${this.esc(this.t(r.item.status))}</span>` : "", mark ? `<span class="pill mute">${this.esc(this.t(`mark_${mark.kind}`))}</span>` : ""].join("") || "–";
+      return [r.item?.status ? `<span class="pill ${tone}">${this.esc(this.t(r.item.status))}</span>` : "", mark ? `<span class="pill mute">${this.esc(this.markName(mark))}</span>` : ""].join("") || "–";
     };
     const menu = r => (past ? "" : r.finding ? this.rowMenu(r.finding) : r.item ? this.objectMenu(r.key, !r.item.mark) : "");
     const columns = [

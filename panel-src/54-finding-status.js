@@ -96,7 +96,7 @@ class FindingStatusMixin {
     });
     if (item.mark) {
       const clear = MARK_TYPES.includes(item.object_type) ? ["mdi:bookmark-remove-outline", "bandRemoveMark", `data-mark-clear="${this.esc(key)}"`] : null;
-      rows.push(`<div class="row" data-status-band="mark"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.t("bandMark", { kind: this.t(`mark_${item.mark.kind}`) }))}</strong><small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span>${this.rowMenuHtml([change, clear])}</div>`);
+      rows.push(`<div class="row" data-status-band="mark"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.t("bandMark", { kind: this.markName(item.mark) }))}</strong><small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span>${this.rowMenuHtml([change, clear])}</div>`);
     }
     return rows.length ? `<div class="panel u-mb14">${rows.join("")}</div>` : "";
   }
