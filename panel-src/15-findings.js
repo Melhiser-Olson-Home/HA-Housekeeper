@@ -444,7 +444,10 @@ class FindingsMixin {
         deletable.length ? item("mdi:delete-outline", "autoDelete", "data-fsel-delete-auto", sub(some(deletable.length), plan)) : "",
       ],
       [
-        decidable || marks || excs ? item("status", decidable && !facts.open.length ? "fselStatusChange" : "actDecide", decidable ? 'data-fsel-state="status"' : marks ? 'data-fsel-state="mark"' : "data-fsel-exc", decidable ? many("actDecideSub", decidable) : marks ? many("actMarkSub", marks) : many("actRuleSub", excs)) : "",
+        decidable ? item("status", facts.open.length ? "actDecide" : "fselStatusChange", 'data-fsel-state="status"', many("actDecideSub", decidable)) : "",
+        marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
+        this.unknownRuleItem(picked, (icon, label, attr, s) => item(icon, label, attr, s)),
+        !decidable && !marks && excs ? item("exc", "excCreate", "data-fsel-exc", many("actRuleSub", excs)) : "",
         facts.user.length ? item("mdi:eye-outline", "findUnhide", "data-fsel-unhide", some(facts.user.length)) : "",
         facts.mark.length ? item("mdi:bookmark-remove-outline", "fselMarkClear", "data-fsel-markclear", some(facts.mark.length)) : "",
       ],

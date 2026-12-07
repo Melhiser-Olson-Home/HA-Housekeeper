@@ -3953,6 +3953,17 @@ test("the selection bar can mark a device that is down once instead of each of i
   assert.equal(el.findSel.size, 0);
 });
 
+test("the selection bar offers \"unknown is normal\" like the row menu, only when every pick is unknown", () => {
+  const { el } = panel("en");
+  const obj = id => ({ object_type: "entity", object_id: id, name: id, status: "unknown" });
+  const f = (rule, id) => ({ rule_id: rule, object_id: id, classification: rule === "entity.state_unknown" ? "unknown" : "unavailable", confidence: 0.75, key: `${rule}|${id}`, ignored: false, evidence: [] });
+  el.data = { ...DATA, objects: [obj("sensor.a"), obj("sensor.b")], findings: [f("entity.state_unknown", "sensor.a"), f("entity.state_unknown", "sensor.b"), f("entity.state_unavailable", "sensor.b")], causes: [] };
+  el.findSel = new Set(["entity.state_unknown|sensor.a", "entity.state_unknown|sensor.b"]);
+  assert.ok(el.findSelBar([]).includes("data-exc-unknown") && el.rowMenu(el.data.findings[0]).includes("data-exc-unknown"));
+  el.findSel.add("entity.state_unavailable|sensor.b");
+  assert.ok(!el.findSelBar([]).includes("data-exc-unknown"));
+});
+
 test("the selection bar sets a mark on every picked object that can carry one", async () => {
   const { el } = panel("en");
   const calls = [];
@@ -3961,7 +3972,7 @@ test("the selection bar sets a mark on every picked object that can carry one", 
   el.data = { ...DATA, objects: [obj("entity", "sensor.a"), obj("automation", "automation.x"), obj("config_entry", "e1")], findings: [f("entity.state_unavailable", "sensor.a"), f("automation.stale", "automation.x"), f("config_entry.not_loaded", "e1")], causes: [] };
   el.findSel = new Set(["entity.state_unavailable|sensor.a", "automation.stale|automation.x"]);
   assert.equal([...el.markTargets().values()].join(), "entity:sensor.a", "an automation cannot be marked");
-  assert.ok(!el.findSelBar([]).includes('data-fsel-state="mark"'), "one entry hides; the note is a tab of its dialog");
+  assert.ok(el.findSelBar([]).includes('data-fsel-state="mark"'), "the note is an entry of its own, as in the menu of a row");
   el.bulk = { kind: "status", state: "keep", reason: "", days: 30, error: "" };
   assert.ok(el.bulkForm().includes('data-bulk-tab="mark"'));
   el.findSel.add("config_entry.not_loaded|e1");

@@ -221,8 +221,8 @@ class CausesMixin {
     return list.length ? `<div class="fbtns">${list.map(a => `<button type="button" class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`).join("")}</div>` : "";
   }
 
-  // The groups of the actions on a finding, in one fixed order for the row menu, the selection bar and the page of the object:
-  // solve (a plan), decide, the object (note, rule), Home Assistant (label), write down, go to. Each entry is {icon, label, attr, sub};
+  // The groups of the actions on a finding, in one fixed order for the row menu, the head of an object and the selection bar:
+  // solve (a plan), decide (status, note, rule), record (label, logbook), go to. Each entry is {icon, label, attr, sub};
   // a group without an entry is left out, and the groups are told apart by a separator.
   findingActionGroups(f) {
     const key = this.esc(f.key);
@@ -245,7 +245,7 @@ class CausesMixin {
       object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
     ];
     if (!f.ignored && f.rule_id === "device.not_seen" && object?.mark) about.push(e("mdi:clock-plus-outline", "markWaitMore", `data-mark-wait="${this.esc(objectKey)}"`), e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(objectKey)}"`));
-    if (!f.ignored && f.rule_id === "entity.state_unknown" && object && this.excTargetOf(object)) about.push(e(FSEL_ICONS.exc, "excUnknownFor", `data-exc-unknown="${key}"`, this.t("excUnknownSub")));
+    if (!f.ignored) about.push(this.unknownRuleItem([f]));
     const ha = LABEL_TYPES.includes(object?.object_type) && f.classification !== "broken_reference" ? [e(FSEL_ICONS.label, "fselLabel", `data-row-label="${key}"`, this.t("changesHa"))] : [];
     const note = [e("mdi:notebook-edit-outline", "findingNote", `data-finding-note="${key}"`, this.t("findingNoteSub"))];
     // The row itself is one button, so the twin of a duplicate is opened from here.
@@ -253,7 +253,16 @@ class CausesMixin {
       f.rule_id.startsWith("entity.") && this.canMoreInfo(f.object_id) ? e("mdi:information-outline", "openEntity", `data-more-info="${this.esc(f.object_id)}"`) : null,
       f.rule_id === "entity.possible_duplicate" && f.affected_object && this.findObject(`entity:${f.affected_object}`) ? e("mdi:open-in-new", "openTwin", `data-object="entity:${this.esc(f.affected_object)}"`) : null,
     ];
-    return [solve, [...due, ...status], about, ha, note, go].map(g => g.filter(Boolean)).filter(g => g.length);
+    return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
+  }
+
+  // "Unknown is normal here": a rule narrowed to unknown, offered when every open finding given is an unknown entity
+  // whose object takes a rule. With `item` it is a menu line, without it an entry of findingActionGroups.
+  unknownRuleItem(list, item = null) {
+    const open = list.filter(f => !f.ignored);
+    if (!open.length || !open.every(f => { const o = this.findObject(this.findingKey(f)); return f.rule_id === "entity.state_unknown" && Boolean(o && this.excTargetOf(o)); })) return item ? "" : null;
+    const attr = `data-exc-unknown="${this.esc(open[0].key)}"${open.length > 1 ? ` data-keys="${this.esc(JSON.stringify(open.map(f => f.key)))}"` : ""}`;
+    return item ? item(FSEL_ICONS.exc, "excUnknownFor", attr, this.t("excUnknownSub")) : { icon: FSEL_ICONS.exc, label: "excUnknownFor", attr, sub: this.t("excUnknownSub") };
   }
 
   // One entry of such a group as a line of a menu.
@@ -301,11 +310,16 @@ class CausesMixin {
     const item = (icon, label, attr, sub = "") => this.actionMenuItem({ icon, label, attr, sub });
     const labels = list.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const pick = kind => `data-group-state="${kind}" data-group-id="${this.esc(group?.id || "")}"`;
+    // The rule is reached from "Decide" (all future findings); an object without findings has only this way to it.
+    const unknown = this.unknownRuleItem(list, item);
     const groups = [
-      list.length ? [item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) }))] : [],
-      [canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "", object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : ""],
-      labels ? [item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa"))] : [],
-      [item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`)],
+      [
+        list.length ? item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
+        canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
+        unknown,
+        !list.length && object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : "",
+      ],
+      [labels ? item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa")) : "", item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`, this.t("findingNoteSub"))],
       open && object ? [item("mdi:open-in-new", "hiddenObjectOpen", `data-object="${k}"`)] : [],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
     return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${groups}</div></details>`;

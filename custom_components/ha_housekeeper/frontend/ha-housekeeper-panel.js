@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b761431725"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"69cb418f6f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"080506bf80"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bcf96e72dc"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"38ebfb05b2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"3982e9811b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"890595c8db"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"593eb0495c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"fdc6481ecb"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b8cd4ed1f9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"14e0d903d3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"750a3d578a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f7126b851f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"011ccd5f5e"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"66289365cd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2f32c2d0f1"}];
 
 const TEXT = {
   de: {
@@ -3675,7 +3675,10 @@ class FindingsMixin {
         deletable.length ? item("mdi:delete-outline", "autoDelete", "data-fsel-delete-auto", sub(some(deletable.length), plan)) : "",
       ],
       [
-        decidable || marks || excs ? item("status", decidable && !facts.open.length ? "fselStatusChange" : "actDecide", decidable ? 'data-fsel-state="status"' : marks ? 'data-fsel-state="mark"' : "data-fsel-exc", decidable ? many("actDecideSub", decidable) : marks ? many("actMarkSub", marks) : many("actRuleSub", excs)) : "",
+        decidable ? item("status", facts.open.length ? "actDecide" : "fselStatusChange", 'data-fsel-state="status"', many("actDecideSub", decidable)) : "",
+        marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
+        this.unknownRuleItem(picked, (icon, label, attr, s) => item(icon, label, attr, s)),
+        !decidable && !marks && excs ? item("exc", "excCreate", "data-fsel-exc", many("actRuleSub", excs)) : "",
         facts.user.length ? item("mdi:eye-outline", "findUnhide", "data-fsel-unhide", some(facts.user.length)) : "",
         facts.mark.length ? item("mdi:bookmark-remove-outline", "fselMarkClear", "data-fsel-markclear", some(facts.mark.length)) : "",
       ],
@@ -12162,8 +12165,8 @@ class CausesMixin {
     return list.length ? `<div class="fbtns">${list.map(a => `<button type="button" class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`).join("")}</div>` : "";
   }
 
-  // The groups of the actions on a finding, in one fixed order for the row menu, the selection bar and the page of the object:
-  // solve (a plan), decide, the object (note, rule), Home Assistant (label), write down, go to. Each entry is {icon, label, attr, sub};
+  // The groups of the actions on a finding, in one fixed order for the row menu, the head of an object and the selection bar:
+  // solve (a plan), decide (status, note, rule), record (label, logbook), go to. Each entry is {icon, label, attr, sub};
   // a group without an entry is left out, and the groups are told apart by a separator.
   findingActionGroups(f) {
     const key = this.esc(f.key);
@@ -12186,7 +12189,7 @@ class CausesMixin {
       object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
     ];
     if (!f.ignored && f.rule_id === "device.not_seen" && object?.mark) about.push(e("mdi:clock-plus-outline", "markWaitMore", `data-mark-wait="${this.esc(objectKey)}"`), e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(objectKey)}"`));
-    if (!f.ignored && f.rule_id === "entity.state_unknown" && object && this.excTargetOf(object)) about.push(e(FSEL_ICONS.exc, "excUnknownFor", `data-exc-unknown="${key}"`, this.t("excUnknownSub")));
+    if (!f.ignored) about.push(this.unknownRuleItem([f]));
     const ha = LABEL_TYPES.includes(object?.object_type) && f.classification !== "broken_reference" ? [e(FSEL_ICONS.label, "fselLabel", `data-row-label="${key}"`, this.t("changesHa"))] : [];
     const note = [e("mdi:notebook-edit-outline", "findingNote", `data-finding-note="${key}"`, this.t("findingNoteSub"))];
     // The row itself is one button, so the twin of a duplicate is opened from here.
@@ -12194,7 +12197,16 @@ class CausesMixin {
       f.rule_id.startsWith("entity.") && this.canMoreInfo(f.object_id) ? e("mdi:information-outline", "openEntity", `data-more-info="${this.esc(f.object_id)}"`) : null,
       f.rule_id === "entity.possible_duplicate" && f.affected_object && this.findObject(`entity:${f.affected_object}`) ? e("mdi:open-in-new", "openTwin", `data-object="entity:${this.esc(f.affected_object)}"`) : null,
     ];
-    return [solve, [...due, ...status], about, ha, note, go].map(g => g.filter(Boolean)).filter(g => g.length);
+    return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
+  }
+
+  // "Unknown is normal here": a rule narrowed to unknown, offered when every open finding given is an unknown entity
+  // whose object takes a rule. With `item` it is a menu line, without it an entry of findingActionGroups.
+  unknownRuleItem(list, item = null) {
+    const open = list.filter(f => !f.ignored);
+    if (!open.length || !open.every(f => { const o = this.findObject(this.findingKey(f)); return f.rule_id === "entity.state_unknown" && Boolean(o && this.excTargetOf(o)); })) return item ? "" : null;
+    const attr = `data-exc-unknown="${this.esc(open[0].key)}"${open.length > 1 ? ` data-keys="${this.esc(JSON.stringify(open.map(f => f.key)))}"` : ""}`;
+    return item ? item(FSEL_ICONS.exc, "excUnknownFor", attr, this.t("excUnknownSub")) : { icon: FSEL_ICONS.exc, label: "excUnknownFor", attr, sub: this.t("excUnknownSub") };
   }
 
   // One entry of such a group as a line of a menu.
@@ -12242,11 +12254,16 @@ class CausesMixin {
     const item = (icon, label, attr, sub = "") => this.actionMenuItem({ icon, label, attr, sub });
     const labels = list.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const pick = kind => `data-group-state="${kind}" data-group-id="${this.esc(group?.id || "")}"`;
+    // The rule is reached from "Decide" (all future findings); an object without findings has only this way to it.
+    const unknown = this.unknownRuleItem(list, item);
     const groups = [
-      list.length ? [item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) }))] : [],
-      [canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "", object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : ""],
-      labels ? [item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa"))] : [],
-      [item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`)],
+      [
+        list.length ? item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
+        canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
+        unknown,
+        !list.length && object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : "",
+      ],
+      [labels ? item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa")) : "", item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`, this.t("findingNoteSub"))],
       open && object ? [item("mdi:open-in-new", "hiddenObjectOpen", `data-object="${k}"`)] : [],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
     return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${groups}</div></details>`;
@@ -15078,12 +15095,12 @@ class FindingStatusMixin {
   }
 }
 Object.assign(TEXT.de, {
-  actHide: "Entscheiden …", actHideSub: "Löscht nichts, blendet nur aus", decideScope: "Für was?",
+  actHide: "Entscheiden …", actHideSub: "Für diesen Befund, das Objekt oder alle dieser Art", decideScope: "Für was?",
   decideScope_finding: "Nur dieser Befund", decideScopeHint_finding: "Kommt nach der Frist wieder; ein neuer Befund am Objekt meldet sich trotzdem.",
   bulkScope_finding: "Nur diese Befunde", bulkScope_object: "Alle künftigen Befunde dieser Objekte", decideScope_object: "Alle künftigen Befunde dieses Objekts", decideScopeHint_object: "Eine dauerhafte Regel; du stellst sie im nächsten Schritt ein.",
 });
 Object.assign(TEXT.en, {
-  actHide: "Decide …", actHideSub: "Deletes nothing, only hides", decideScope: "For what?",
+  actHide: "Decide …", actHideSub: "For this finding, the object or all of this kind", decideScope: "For what?",
   decideScope_finding: "Only this finding", decideScopeHint_finding: "Comes back after the time is up; a new finding on the object is still reported.",
   bulkScope_finding: "Only these findings", bulkScope_object: "All future findings of these objects", decideScope_object: "All future findings of this object", decideScopeHint_object: "A lasting rule; you set it in the next step.",
 });
@@ -15100,7 +15117,7 @@ Object.assign(TEXT.de, {
   coverBy_user: "deine Entscheidung ({n})", coverBy_label: "das Label „Ignorieren“ ({n})", coverBy_rule: "eine Regel ({n})", coverMark: "Schon ausgeblendet durch {by}. Die Objekt-Notiz gilt daneben und schützt das Objekt vor dem Aufräumen.", coverRule: "Schon ausgeblendet durch {by}. Die Regel gilt daneben.",
   also_label: "das Label „Ignorieren“", also_rule: "eine Regel", alsoMark: "die Objekt-Notiz „{kind}“", alsoLine: "Würde auch greifen: {by}", alsoUndo: "Würde auch greifen: {by}. Ohne deine Entscheidung bliebe er trotzdem ausgeblendet",
   pickedFindings: "{n} Befunde betroffen", pickedOfObjects: "von {n} Objekten", pickedObjects: "{n} Objekte betroffen", pickedDevEnt: "{n} Geräte und Entitäten betroffen", kind_device: "Gerät", kind_entity: "Entität", pickedDrop: "{name} aus der Auswahl nehmen", pickedMore: "… und {n} weitere",
-  statusKeepHint: "Das Objekt kann beim Aufräumen trotzdem vorgeschlagen werden. Soll es nicht gelöscht werden, setze eine Objekt-Notiz „{kind}“.", actMenu: "Aktionen", actDecide: "Entscheiden …", actDecideSub: "Löscht nichts, blendet nur diese {n} Befunde aus", actDecideSub1: "Löscht nichts, blendet nur diesen Befund aus", actMark: "Objekt-Notiz setzen", actMarkSub: "{n} Objekte · mit Begründung", actMarkSub1: "Dieses Objekt · mit Begründung", markEffectQuiet: "Hält Ausfälle still", markEffectKeep: "Schützt vor dem Aufräumen", actRule: "Ausnahmeregel anlegen …", actRuleSub: "{n} Objekte · dauerhafte Regel", actRuleSub1: "Dauerhafte Regel für alle künftigen Befunde", actPlanSub: "Zuerst eine Vorschau, nichts passiert sofort",
+  statusKeepHint: "Das Objekt kann beim Aufräumen trotzdem vorgeschlagen werden. Soll es nicht gelöscht werden, setze eine Objekt-Notiz „{kind}“.", actMenu: "Aktionen", actDecide: "Entscheiden …", actDecideSub: "Für diese {n} Befunde, ihre Objekte oder alle dieser Art", actDecideSub1: "Für diesen Befund, das Objekt oder alle dieser Art", actMark: "Objekt-Notiz setzen", actMarkSub: "{n} Objekte · mit Begründung", actMarkSub1: "Dieses Objekt · mit Begründung", markEffectQuiet: "Hält Ausfälle still", markEffectKeep: "Schützt vor dem Aufräumen", actRule: "Ausnahmeregel anlegen …", actRuleSub: "{n} Objekte · dauerhafte Regel", actRuleSub1: "Dauerhafte Regel für alle künftigen Befunde", actPlanSub: "Zuerst eine Vorschau, nichts passiert sofort",
   fselMarkClear: "Objekt-Notiz entfernen", fselMarksCleared: "{n} Objekt-Notizen entfernt", fselNothing: "Für diese Auswahl gibt es keine Sammelaktion.", hiddenMarkOpen: "Objekt-Notiz ansehen", hiddenRuleOpen: "Ausnahmeregel öffnen", hiddenObjectOpen: "Objekt öffnen", markOnDevice: "bei ganz ausgefallenen Geräten am Gerät statt an jeder Entität", fselLabel: "Label ergänzen", state_label: "Label ergänzen", labelChoose: "Label", labelNone: "Es gibt noch kein Label. Lege in Home Assistant eines an (Einstellungen → Bereiche, Labels & Zonen → Labels).", labelNoEntities: "Unter der Auswahl sind keine Entitäten, Automationen, Skripte oder Szenen.", confirmedSummaryLabel: "{count} Entitäten bekommen ein Label (nur in Home Assistant, Rückgängig entfernt es wieder).", reason_label_missing: "Das Label gibt es nicht mehr.", reason_already_labelled: "Hat dieses Label schon.", result_labeled: "Label ergänzt", undo_unlabelled: "Label wieder entfernt",
   notDuplicate: "Ist kein Duplikat", notDuplicateReason: "Kein Duplikat (bestätigt)", openTwin: "Funktionierende Entität öffnen",
 });
@@ -15117,7 +15134,7 @@ Object.assign(TEXT.en, {
   coverBy_user: "your decision ({n})", coverBy_label: "the label “Ignore” ({n})", coverBy_rule: "a rule ({n})", coverMark: "Already hidden by {by}. The object note applies besides and keeps the object from the cleanup.", coverRule: "Already hidden by {by}. The rule applies besides.",
   also_label: "the label “Ignore”", also_rule: "a rule", alsoMark: "the object note “{kind}”", alsoLine: "Would also apply: {by}", alsoUndo: "Would also apply: {by}. Without your decision it would stay hidden anyway",
   pickedFindings: "{n} findings affected", pickedOfObjects: "of {n} objects", pickedObjects: "{n} objects affected", pickedDevEnt: "{n} devices and entities affected", kind_device: "Device", kind_entity: "Entity", pickedDrop: "Take {name} out of the selection", pickedMore: "… and {n} more",
-  statusKeepHint: "The object can still be suggested in the cleanup. To keep it from being deleted, set the object note “{kind}”.", actMenu: "Actions", actDecide: "Decide …", actDecideSub: "Deletes nothing, hides only these {n} findings", actDecideSub1: "Deletes nothing, hides only this finding", actMark: "Set an object note", actMarkSub: "{n} objects · with a reason", actMarkSub1: "This object · with a reason", markEffectQuiet: "Keeps outages quiet", markEffectKeep: "Protects from cleanup", actRule: "Create an exception rule …", actRuleSub: "{n} objects · a lasting rule", actRuleSub1: "A lasting rule for all future findings", actPlanSub: "A preview first, nothing happens right away",
+  statusKeepHint: "The object can still be suggested in the cleanup. To keep it from being deleted, set the object note “{kind}”.", actMenu: "Actions", actDecide: "Decide …", actDecideSub: "For these {n} findings, their objects or all of this kind", actDecideSub1: "For this finding, the object or all of this kind", actMark: "Set an object note", actMarkSub: "{n} objects · with a reason", actMarkSub1: "This object · with a reason", markEffectQuiet: "Keeps outages quiet", markEffectKeep: "Protects from cleanup", actRule: "Create an exception rule …", actRuleSub: "{n} objects · a lasting rule", actRuleSub1: "A lasting rule for all future findings", actPlanSub: "A preview first, nothing happens right away",
   fselMarkClear: "Remove object note", fselMarksCleared: "{n} object notes removed", fselNothing: "No bulk action fits this selection.", hiddenMarkOpen: "View object note", hiddenRuleOpen: "Open exception rule", hiddenObjectOpen: "Open object", markOnDevice: "on devices that are down completely, on the device instead of each entity", fselLabel: "Add label", state_label: "Add label", labelChoose: "Label", labelNone: "There is no label yet. Create one in Home Assistant (Settings → Areas, labels & zones → Labels).", labelNoEntities: "The selection holds no entities, automations, scripts or scenes.", confirmedSummaryLabel: "{count} entities get a label (in Home Assistant only, undo takes it off again).", reason_label_missing: "The label no longer exists.", reason_already_labelled: "Already has this label.", result_labeled: "Label added", undo_unlabelled: "label taken off again",
   notDuplicate: "Not a duplicate", notDuplicateReason: "Not a duplicate (confirmed)", openTwin: "Open the working entity",
 });
@@ -18145,7 +18162,7 @@ Object.assign(TEXT.de, {
   noteNeedTitle: "Gib dem Eintrag einen Titel.", noteBadTime: "Die Zeit ist ungültig oder liegt zu weit in der Zukunft.", noteFailed: "Der Eintrag konnte nicht gespeichert werden: {reason}",
   noteConcerns: "Betrifft: {name}", noteHint: "Nur für dich. Housekeeper ändert nichts in Home Assistant.", noteConcernsNow: "Betrifft", noteChange: "ändern",
   noteDetailTitle: "Logbuch", noteDetailEmpty: "Noch kein Eintrag.", noteDetailHint: "Halte fest, was du hieran geändert hast, damit es nachvollziehbar bleibt.", noteDetailNone: "Halte fest, was du hieran geändert hast, damit es später als möglicher Zusammenhang auftaucht.", noteAddHere: "Eintrag",
-  noteDialogNew: "Neuer Eintrag", noteDialogEdit: "Eintrag bearbeiten", noteChips: "Schnell eintragen", findingNoteSub: "Nur eine Notiz, ändert nichts", findingNote: "Logbuch-Eintrag hinzufügen",
+  noteDialogNew: "Neuer Eintrag", noteDialogEdit: "Eintrag bearbeiten", noteChips: "Schnell eintragen", findingNoteSub: "Nur ein Eintrag, ändert nichts", findingNote: "Logbuch-Eintrag hinzufügen",
   noteChipStick: "Stick getauscht", noteChipFirmware: "Firmware aktualisiert", noteChipPaired: "Neu angelernt", noteChipMoved: "Umgezogen",
   noteSeeAll: "Im Logbuch ansehen", logbook: "Logbuch", tabScans: "Scan-Vergleich", logbookHint: "Alle Einträge, neueste zuerst", logbookEmpty: "Das Logbuch ist leer. Trage ein, was du außerhalb von Housekeeper änderst, zum Beispiel einen getauschten Stick.",
   logColWhen: "Wann", logColTitle: "Titel", logColTarget: "Betrifft", logColSource: "Quelle", logAllSources: "Alle Quellen", logAllObjects: "Alle Objekte",
@@ -18161,7 +18178,7 @@ Object.assign(TEXT.en, {
   noteNeedTitle: "Give the entry a title.", noteBadTime: "The time is invalid or too far in the future.", noteFailed: "The entry could not be saved: {reason}",
   noteConcerns: "Concerns: {name}", noteHint: "Only for you. Housekeeper changes nothing in Home Assistant.", noteConcernsNow: "Concerns", noteChange: "change",
   noteDetailTitle: "Logbook", noteDetailEmpty: "No entry yet.", noteDetailHint: "Note what you changed here, so it stays traceable.", noteDetailNone: "Note what you changed here, so it shows up later as a possible connection.", noteAddHere: "Entry",
-  noteDialogNew: "New entry", noteDialogEdit: "Edit entry", noteChips: "Quick entry", findingNoteSub: "Just a note, changes nothing", findingNote: "Add a logbook entry",
+  noteDialogNew: "New entry", noteDialogEdit: "Edit entry", noteChips: "Quick entry", findingNoteSub: "Just an entry, changes nothing", findingNote: "Add a logbook entry",
   noteChipStick: "Stick replaced", noteChipFirmware: "Firmware updated", noteChipPaired: "Paired again", noteChipMoved: "Moved",
   noteSeeAll: "See in the logbook", logbook: "Logbook", tabScans: "Scan comparison", logbookHint: "All entries, newest first", logbookEmpty: "The logbook is empty. Note what you change outside Housekeeper, for example a replaced stick.",
   logColWhen: "When", logColTitle: "Title", logColTarget: "Concerns", logColSource: "Source", logAllSources: "All sources", logAllObjects: "All objects",
