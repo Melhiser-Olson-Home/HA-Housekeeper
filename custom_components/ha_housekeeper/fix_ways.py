@@ -327,6 +327,16 @@ def ways_for(
                 _way("object_actions", "panel"),
             ]
         )
+    elif rule == "device.not_seen":
+        # The note is there already: wait longer, or take it away; a device that is gone for good is swapped or tidied.
+        ways.extend(
+            [
+                _way("wait_more", "panel", True),
+                _way("mark_clear", "panel"),
+                _way("exchange", "panel"),
+                _way("object_actions", "panel"),
+            ]
+        )
     elif rule == "app.stopped_in_use":
         # The page of the app in Home Assistant, where it is started: a way with a button, not only a sentence.
         page = f"/hassio/addon/{quote(finding['object_id'], safe='')}/info"

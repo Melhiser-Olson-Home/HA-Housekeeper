@@ -7232,7 +7232,12 @@
 "markRemoveLinked": "9400cc21",
 "markRemoveLinked1": "73757645",
 "markRemoveAll": "a441f0be",
-"markRemoveThis": "cc72f27c"
+"markRemoveThis": "cc72f27c",
+"fixWay_wait_more": "f1eaf9f0",
+"fixWayHint_wait_more": "71571e61",
+"fixWay_mark_clear": "62ad777f",
+"fixWayHint_mark_clear": "568954bc",
+"fcRecNotSeen": "02f41492"
 },
 "setup": {
 "title": "644c2647",

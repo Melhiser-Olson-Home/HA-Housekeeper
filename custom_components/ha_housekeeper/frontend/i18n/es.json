@@ -1,4 +1,9 @@
 {
+"fcRecNotSeen": "Lleva más de 90 días sin aparecer. Si el dispositivo sigue existiendo, espera otros 90 días; si no, quita la nota.",
+"fixWayHint_mark_clear": "El dispositivo deja de contar como «solo encendido a ratos»; los fallos se vuelven a avisar.",
+"fixWay_mark_clear": "Quitar la nota de objeto",
+"fixWayHint_wait_more": "El dispositivo sigue existiendo: la espera empieza de nuevo y la nota se queda.",
+"fixWay_wait_more": "Esperar otros 90 días",
 "markRemoveThis": "Solo esta",
 "markRemoveAll": "Quitar las {n}",
 "markRemoveLinked1": "Otra entrada del mismo hardware lleva la misma nota.",

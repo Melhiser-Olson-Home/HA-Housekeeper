@@ -370,3 +370,11 @@ async def test_linked_devices_share_the_wait_and_a_router_twin_goes_by_the_other
     assert store.items["device:d1"]["seen"] == first
     store.set("device:d1", "expected_offline", start + timedelta(days=30), restart=True)
     assert store.items["device:d1"]["seen"] != first
+
+
+def test_a_device_not_seen_for_long_offers_to_wait_or_to_drop_the_note() -> None:
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+
+    finding = {"rule_id": "device.not_seen", "topic": "down", "object_id": "d1"}
+    ways = [w["way"] for w in ways_for(finding, {})]
+    assert ways == ["wait_more", "mark_clear", "exchange", "object_actions"]

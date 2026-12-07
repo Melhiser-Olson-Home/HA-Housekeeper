@@ -141,7 +141,7 @@ class FcRecommendMixin {
   // The recommendation where "Fix" would need a plan the mode refuses: the editor for a broken reference or a failing
   // automation, else "Later". Signing in again and starting an app happen in Home Assistant and stay as they are.
   fcRecAllowed(rec, f, key) {
-    if (rec.act !== "fix" || !this.fcReadOnly() || ["config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id)) return rec;
+    if (rec.act !== "fix" || !this.fcReadOnly() || ["config_entry.reauth", "app.stopped_in_use", "device.not_seen"].includes(f.rule_id)) return rec; // waiting longer is no plan
     const mode = this.modeName(), obj = this.findObject(key);
     const noEditor = this.fixKey === f.key && this.fixWays && !this.fixWays.some(w => w.way === "open_editor");
     if (this.fixEditable(f) && obj && this.haPath(obj) && !noEditor) return { act: "editor", head: `${this.t("fixWay_open_editor")}.`, body: this.t("fcRecOffEditor", { mode }) };
@@ -251,6 +251,7 @@ class FcRecommendMixin {
     const cause = this.causeList().find(c => c.finding_key === f.key);
     const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
     if (f.rule_id === "entity.stale") return this.fcStaleRec(f, key);
+    if (f.rule_id === "device.not_seen") return { act: "fix", head: t("fcRecLook"), body: t("fcRecNotSeen") };
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
     // The last battery level was low: most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };

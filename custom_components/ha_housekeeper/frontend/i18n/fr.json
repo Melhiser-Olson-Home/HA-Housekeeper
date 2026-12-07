@@ -1,4 +1,9 @@
 {
+"fcRecNotSeen": "Absent depuis plus de 90 jours. Si l’appareil existe encore, attends 90 jours de plus ; sinon supprime la note.",
+"fixWayHint_mark_clear": "L’appareil n’est plus considéré comme « allumé par moments » ; les pannes sont de nouveau signalées.",
+"fixWay_mark_clear": "Supprimer la note d’objet",
+"fixWayHint_wait_more": "L’appareil existe toujours : l’attente recommence, la note reste.",
+"fixWay_wait_more": "Attendre encore 90 jours",
 "markRemoveThis": "Seulement celle-ci",
 "markRemoveAll": "Supprimer les {n}",
 "markRemoveLinked1": "Une autre entrée du même matériel porte la même note.",

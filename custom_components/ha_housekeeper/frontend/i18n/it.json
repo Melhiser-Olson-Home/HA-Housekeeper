@@ -1,4 +1,9 @@
 {
+"fcRecNotSeen": "Non si vede da più di 90 giorni. Se il dispositivo esiste ancora, aspetta altri 90 giorni; altrimenti rimuovi la nota.",
+"fixWayHint_mark_clear": "Il dispositivo non vale più come «acceso solo a tratti»; i guasti vengono di nuovo segnalati.",
+"fixWay_mark_clear": "Rimuovi la nota sull’oggetto",
+"fixWayHint_wait_more": "Il dispositivo esiste ancora: l’attesa riparte e la nota resta.",
+"fixWay_wait_more": "Aspetta altri 90 giorni",
 "markRemoveThis": "Solo questa",
 "markRemoveAll": "Rimuovi tutte e {n}",
 "markRemoveLinked1": "Un’altra voce dello stesso hardware ha la stessa nota.",

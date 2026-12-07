@@ -1,4 +1,9 @@
 {
+"fcRecNotSeen": "已超过 90 天未出现。如果设备还在，再等 90 天；否则删除备注。",
+"fixWayHint_mark_clear": "该设备不再视为“仅偶尔开启”；故障会重新报告。",
+"fixWay_mark_clear": "删除对象备注",
+"fixWayHint_wait_more": "设备仍然存在：重新开始等待，备注保留。",
+"fixWay_wait_more": "再等 90 天",
 "markRemoveThis": "仅此一条",
 "markRemoveAll": "全部删除（{n} 条）",
 "markRemoveLinked1": "同一硬件的另一个条目带有相同的备注。",
