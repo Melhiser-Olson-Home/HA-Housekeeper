@@ -49,14 +49,14 @@ class RoundMixin {
 
   roundView() {
     const round = this.round || { rows: null, picked: new Set(), error: "" };
-    const back = this.fcWizOn() ? "" : `<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div>`;
+    const back = this.fcWizOn() ? "" : `<div class="panel fcfoot"><button type="button" class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button></div>`;
     if (round.rows === null) return `<div class="stack"><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section>${back}</div>`;
     const rows = round.rows, by = group => rows.filter(r => r.group === group);
     const chosen = rows.filter(r => round.picked.has(r.finding_key) && r.kind !== "merge" && r.group !== "blocked");
     const error = (round.error ? this.notice("warn", round.error) : "") + (round.limited ? this.notice("info", this.t("roundLimited", { total: this.formatNumber(round.total), n: this.formatNumber(rows.length) })) : "");
     const empty = rows.length ? "" : `<section class="panel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("roundEmpty")}</div></section>`;
-    const bar = chosen.length ? `<div class="mbtns"><button type="button" class="btn primary" data-round-plan ${this.planBusy ? "disabled" : ""}><ha-icon icon="mdi:clipboard-list-outline"></ha-icon>${this.t("roundPlan", { n: chosen.length })}</button></div><p class="factnote">${this.t("roundPlanHint")}</p>` : "";
-    return `<div class="stack">${error}${empty}${this.roundGroup("roundSafe", "roundSafeHint", by("safe"), round.picked, true)}${this.roundGroup("roundLook", "roundLookHint", by("look"), round.picked, false)}${this.roundGroup("roundBlocked", "roundBlockedHint", by("blocked"), round.picked, false)}${bar ? `<section class="panel">${bar}</section>` : ""}${back}</div>`;
+    const bar = chosen.length ? `<p class="factnote">${this.t("roundPlanHint")}</p><div class="mbtns"><button type="button" class="btn primary" data-round-plan ${this.planBusy ? "disabled" : ""}><ha-icon icon="mdi:clipboard-list-outline"></ha-icon>${this.t("roundPlan", { n: chosen.length })}</button></div>` : "";
+    return `<div class="stack">${error}${empty}${this.roundGroup("roundSafe", "roundSafeHint", by("safe"), round.picked, true)}${this.roundGroup("roundLook", "roundLookHint", by("look"), round.picked, false)}${this.roundGroup("roundBlocked", "roundBlockedHint", by("blocked"), round.picked, false)}${bar ? `<section class="panel"><div class="pad roundbar">${bar}</div></section>` : ""}${back}</div>`;
   }
 
   // "Keep": the decision "intended" with the usual 90 days, and for an entity or device that has no note yet also the
