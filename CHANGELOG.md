@@ -24,7 +24,7 @@
   - Devices people switch off (TVs, computers, printers, washing machines, what the router sees only at times) are waited out for a day, never call for “Look now”, and if nothing uses them, the cleanup asks in stage 2 whether that is normal for you.
   - When the battery of a device that went silent was low last, the row says so and suggests changing it.
   - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and names the way. What is new since your last visit is a band above the list. “Simple · Technical” shows topic, certainty, rule and IDs.
-  - Shelves: “Intended” (also by an object note, a rule or a label), behind “More” “Put off”, “Was wrong” and “Done”; “Not shown” is gone.
+  - Shelves: “Intended” (also by an object note, a rule or a label), behind “More” “Later”, “False alarm” and “Done”; “Not shown” is gone.
   - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
   - Entities their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
@@ -34,6 +34,10 @@
 ### Changed
 
 - **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.
+- **One name each** for decisions and actions:
+  - “Later” and “False alarm” are called that everywhere.
+  - “Intended from now on” is now “Set an object note”, “Hide future findings …” is now “Create an exception rule …”.
+  - For outages and for what is unneeded the button on a finding reads “What to do?” instead of “Fix”.
 - **Interface:**
   - What was called “service” is called “action”, as in Home Assistant.
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.

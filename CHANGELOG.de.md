@@ -24,7 +24,7 @@
   - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine, was der Router nur zeitweise sieht), wartet Housekeeper einen Tag ab, sie rufen nie „Jetzt ansehen“, und wenn nichts sie verwendet, fragt der Rundgang in Etappe 2, ob das bei dir normal ist.
   - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach, sagt die Zeile das und rät, sie zu tauschen.
   - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und nennt den Weg. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
-  - Ablagen: „Ist so gewollt“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Zurückgestellt“, „Lag falsch“ und „Erledigt“; „Nicht gezeigt“ entfällt.
+  - Ablagen: „Ist so gewollt“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Später“, „Fehlalarm“ und „Erledigt“; „Nicht gezeigt“ entfällt.
   - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
   - Entitäten, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
@@ -34,6 +34,10 @@
 ### Geändert
 
 - **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
+- **Einheitliche Namen** für Entscheidungen und Aktionen:
+  - „Später“ und „Fehlalarm“ heißen überall so.
+  - „Auch künftig so gewollt“ heißt „Objekt-Notiz setzen“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“.
+  - Bei Ausfällen und Überflüssigem heißt der Knopf am Befund „Was tun?“ statt „Beheben“.
 - **Oberfläche:**
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
