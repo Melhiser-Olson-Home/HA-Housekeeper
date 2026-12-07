@@ -42,6 +42,7 @@
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
   - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“.
+  - Befunde und Aktionen bedienen sich gleichmäßiger: Ein Plan sagt, wenn er nur die ersten 250 nimmt; eine getippte Begründung bleibt beim Reiterwechsel; Hinweise zum Label `housekeeper_ignore` und zum Schutzmodus „Beobachten“; das ⋮-Menü steht in allen Reitern unter „Bereinigen“, deren Zeilen einen Befund haben.
 - **Befunde:**
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
