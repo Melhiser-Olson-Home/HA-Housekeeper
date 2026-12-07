@@ -8019,6 +8019,9 @@ test("the cleanup round sorts what the backend judged and keeps with the decisio
   ];
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/cleanup_round") ? { rows } : {}; } };
   el.data = { ...DATA, findings: [{ key: "k1", rule_id: "entity.not_provided", object_id: "sensor.a", classification: "orphaned" }] };
+  el.data.findings[0].watching = true;
+  assert.equal(el.notProvidedRows().length, 0, "a watched entity is not offered for removal");
+  delete el.data.findings[0].watching;
   el.openRound();
   await new Promise(r => setTimeout(r, 0));
   assert.ok(el.round.picked.has("k1") && !el.round.picked.has("k2"), "only the safe ones start picked");

@@ -104,6 +104,20 @@ def test_an_entity_not_provided_waits_like_an_outage_before_it_is_a_finding() ->
     )
 
 
+def test_returns_after_restarts_reach_the_finding_from_the_second_on() -> None:
+    item = {
+        "object_id": "sensor.x",
+        "status": "unavailable",
+        "reason": "state_unavailable",
+        "status_since": None,
+        "down_since_start": True,
+        "start_back": [60],
+    }
+    assert "after_start" not in _entity_findings([item])[0]
+    [finding] = _entity_findings([{**item, "start_back": [90, 60]}])
+    assert finding["after_start"] == {"returns": 2, "longest": 90, "last": 60}
+
+
 def test_an_entity_not_provided_keeps_the_observation_period_of_its_outage() -> None:
     from custom_components.ha_housekeeper.inventory import _observed_as
 

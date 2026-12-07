@@ -211,3 +211,19 @@ def test_a_device_people_switch_off_waits_a_day_and_is_asked_about_in_stage_2() 
     objects.append(_entity("update.tv", device_id="tv", config_entry_id="e1"))
     (repeater,) = _run(objects, [], [_down("tv", 30, rule="device.down")])
     assert seen["switch_off"] and "switch_off" not in repeater, "a repeater is meant to run"
+
+
+def test_what_came_back_after_restarts_is_watched_longer_but_never_what_is_safety() -> None:
+    learned = {"returns": 2, "longest": 40 * 3600, "last": 3600}
+    gone, back, lock = _run(
+        [_entity("sensor.gone"), _entity("sensor.back"), _entity("lock.door")],
+        [],
+        [
+            _down("sensor.gone", 30, rule="entity.not_provided"),
+            _down("sensor.back", 30, rule="entity.not_provided", after_start=learned),
+            _down("lock.door", 1, rule="entity.not_provided", after_start=learned),
+        ],
+    )
+    assert not gone["watching"], "not provided is watched a day"
+    assert back["watching"] and back["waits_longer"] and back["watch_until"] == _ago(-50)
+    assert not lock["watching"]

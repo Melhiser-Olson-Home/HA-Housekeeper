@@ -1,4 +1,6 @@
 {
+"watchAfterStart": "Po posledných {n} reštartoch sa vrátila sama, najneskôr po {span}. Preto Housekeeper čaká dlhšie.",
+"reason_not_provided_returns": "Po predchádzajúcich reštartoch sa už vrátila sama. Over, či entita naozaj zmizla.",
 "markUnseenNever": "nikdy sa nepýtať",
 "markUnseenAsk": "Opýtať sa, ak nebolo videné",
 "fcMarkQuickDevice": "„Zapnuté len občas“ zostane, kým poznámku neodstrániš, ostatné druhy sa skontrolujú o rok. Dovtedy zariadenie neodstráni ani upratovanie.",

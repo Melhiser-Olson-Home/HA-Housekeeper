@@ -701,6 +701,20 @@ def _reaches_info(item: dict[str, Any], now: datetime, levels: Levels | None) ->
     return age is not None and outage_level(age, levels) is not None
 
 
+# An entity that came back by itself after this many restarts is given more time after the next one.
+START_RETURNS: Final = 2
+
+
+def _down_at_start(entities: list[dict[str, Any]], loaded: set[str]) -> frozenset[str]:
+    """The entities without a value although their integration runs; one still retrying is left out."""
+    return frozenset(
+        f"entity:{item['object_id']}"
+        for item in entities
+        if _observed_as(item) in ("unavailable", "unknown")
+        and (not item.get("config_entry_id") or item["config_entry_id"] in loaded)
+    )
+
+
 # An entity that came back with a value this often after it had none is one that comes and goes: normal without one.
 FOLLOW_RETURNS: Final = 2
 HISTORY_RETURNS_WINDOW: Final = timedelta(days=14)
@@ -777,6 +791,9 @@ def _entity_findings(
             )
         ):
             finding["follows_device"] = {"returns": item["returns"]}
+        back = item.get("start_back") or []
+        if item.get("down_since_start") and len(back) >= START_RETURNS:
+            finding["after_start"] = {"returns": len(back), "longest": max(back), "last": back[-1]}
         findings.append(finding)
     return findings
 
@@ -1136,6 +1153,7 @@ class InventoryScanner:
         self.paused = False
         self.retry_runs = 0  # Rescans after a gap in a row; set by the scheduler in __init__.py
         self._booting = False
+        self._after_boot = False  # until the first full scan after Home Assistant started
         self.boot_anchor: float | None = (
             None  # epoch seconds the start counts from; set in __init__.py
         )
@@ -1244,6 +1262,7 @@ class InventoryScanner:
     def begin_boot(self) -> None:
         """Home Assistant is still booting: scans are preliminary until the warm-up is over."""
         self._booting = True
+        self._after_boot = True
 
     def begin_warmup(self, seconds: float) -> None:
         """Home Assistant just started: scans stay preliminary for the next ``seconds``."""
@@ -1994,6 +2013,16 @@ class InventoryScanner:
             + [("config_entry", item) for item in integrations]
         )
         if not preliminary:
+            at_start: frozenset[str] = frozenset()
+            if self._after_boot:
+                at_start = _down_at_start(
+                    entities,
+                    {
+                        entry.entry_id
+                        for entry in self.hass.config_entries.async_entries()
+                        if entry.state is ConfigEntryState.LOADED
+                    },
+                )
             # An extra period per entity not provided: it survives restarts, which renew the
             # placeholder, and ends as soon as the integration provides the entity again.
             await self.observations.async_update(
@@ -2004,7 +2033,9 @@ class InventoryScanner:
                     if item["reason"] == "not_provided"
                 },
                 observed_at,
+                at_start,
             )
+            self._after_boot = False
         step("observations_update")
         for kind, item in tracked:
             item["status_since"] = self.observations.since(
@@ -2020,6 +2051,10 @@ class InventoryScanner:
                 )
                 item["had_value"] = self.observations.had_value(f"{kind}:{item['object_id']}")
                 item["returns"] = self.observations.returns(f"{kind}:{item['object_id']}")
+            if kind == "entity" and _observed_as(item) in ("unavailable", "unknown"):
+                key = f"{kind}:{item['object_id']}"
+                item["down_since_start"] = self.observations.began_at_start(key)
+                item["start_back"] = self.observations.start_back(key)
             if kind == "entity" and item["reason"] == "not_provided":
                 item["not_provided_settled"] = _not_provided_settled(
                     self.observations.since(

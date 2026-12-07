@@ -510,7 +510,10 @@ class CausesMixin {
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
   waitLine(f, hours) {
-    if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
+    if (f.watching && f.watch_until) {
+      const until = this.t("watchUntil", { time: this.watchTime(f.watch_until) }), learned = f.waits_longer && f.after_start;
+      return learned ? `${until} ${this.t("watchAfterStart", { n: learned.returns, span: this.spanText(learned.longest / 3600) })}` : until;
+    }
     if (f.long_off && hours !== null) return this.t("longOff", { span: this.spanText(hours) });
     return "";
   }

@@ -16,7 +16,10 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
 - ``watching``: an outage that can come back by itself (an integration Home Assistant retries, an
   app its watchdog restarts) is watched for a while first, 4 hours (the second threshold) when
   something active hangs on it, a day (the third) otherwise; safety, a setup error and an
-  integration paused on purpose are never watched.
+  integration paused on purpose are never watched. An entity not provided is watched a day: some
+  integrations add their entities only with the first event after a start. One that came back by itself
+  after earlier restarts (``after_start``) is watched twice as long as the longest of those, at most the
+  fourth threshold, and then carries ``waits_longer``.
 - ``switch_off``: the device is of a kind people switch off (a TV, a computer, a printer, a washing machine, a
   device the router only sees while it is on: it has a device tracker and no firmware update, so the router and
   its repeaters do not count). Its outage is watched a day even when something active uses it,
@@ -49,6 +52,7 @@ IDLE_RULES: Final = frozenset({"automation.never_triggered", "automation.stale"}
 FLOOR_RULES: Final = frozenset({OUTAGE_RULE, REAUTH_RULE, APP_RULE})
 # Outages that often come back by themselves: watched before they count.
 HEALING_RULES: Final = frozenset({*ENTITY_OUTAGE_RULES, DEVICE_RULE, OUTAGE_RULE, APP_RULE})
+NOT_PROVIDED_RULE: Final = "entity.not_provided"
 HINT_RULES: Final = frozenset({"config_entry.missing_attribute", "device.not_seen"})
 # Integrations whose devices are switched off as a rule; kept short and named, a domain alone (media_player) says too
 # little: a speaker is meant to run.
@@ -276,7 +280,14 @@ def apply_urgency(
         if item["object_type"] == "entity" and item.get("device_id"):
             parts.setdefault(item["device_id"], set()).add(item["object_id"].partition(".")[0])
     for finding in findings:
-        for key in ("reach_lifted", "watch_until", "long_off", "switch_off", "urgency_from"):
+        for key in (
+            "reach_lifted",
+            "watch_until",
+            "long_off",
+            "switch_off",
+            "urgency_from",
+            "waits_longer",
+        ):
             finding.pop(key, None)
         if _switch_off(finding, by_key, parts):
             finding["switch_off"] = True
@@ -287,19 +298,29 @@ def apply_urgency(
         finding["urgency"] = _urgency(finding)
         finding["watching"] = False
         since_text = finding.get("first_detected_at")
-        if not _heals(finding) or not isinstance(since_text, str):
+        heals = _heals(finding)
+        if not (heals or finding["rule_id"] == NOT_PROVIDED_RULE) or not isinstance(
+            since_text, str
+        ):
             continue
         try:
             since = datetime.fromisoformat(since_text)
         except ValueError:
             continue
         age = now - since
-        if age >= timedelta(hours=long_hours):
+        if heals and age >= timedelta(hours=long_hours):
             finding["long_off"] = True
         if finding["reach"] == "safety":
             continue
-        short = finding["reach"] == "active" and not finding.get("switch_off")
+        short = heals and finding["reach"] == "active" and not finding.get("switch_off")
         grace = timedelta(hours=active_hours if short else other_hours)
+        # What came back by itself after earlier restarts is given the time it took then.
+        learned = finding.get("after_start")
+        if learned and learned["last"] < long_hours * 3600:
+            longer = min(timedelta(seconds=2 * learned["longest"]), timedelta(hours=long_hours))
+            if longer > grace:
+                grace = longer
+                finding["waits_longer"] = age < grace
         if age < grace:
             finding["watching"] = True
             finding["watch_until"] = (since + grace).isoformat()

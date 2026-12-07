@@ -1482,6 +1482,8 @@ def judge_entity_action(
             action["skips_quarantine"] = True
             if not item.get("not_provided_settled"):
                 reasons.append("not_provided_recent")
+            if len(item.get("start_back") or []) >= 2:
+                reasons.append("not_provided_returns")
         else:
             _quarantine_reasons(action, reasons, (quarantine or {}).get(object_id), now)
         action["restorable"] = restorable

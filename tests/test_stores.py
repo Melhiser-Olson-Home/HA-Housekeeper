@@ -185,6 +185,23 @@ async def test_observations_survive_a_reload_and_forget_what_is_gone(
     assert third.since("sensor.b", "unused") is None
 
 
+async def test_observations_keep_how_long_the_return_after_a_restart_took(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = ObservationStore(hass)
+    now = datetime.now(UTC)
+    hour = timedelta(hours=1)
+    key = frozenset({"entity:event.person"})
+    await store.async_update({"entity:event.person": "active"}, now)
+    await store.async_update({"entity:event.person": "unavailable"}, now + hour, key)
+    await store.async_update({"entity:event.person": "unknown"}, now + 2 * hour)
+    assert store.began_at_start("entity:event.person")
+    await store.async_update({"entity:event.person": "active"}, now + 4 * hour)
+    await store.async_update({"entity:event.person": "unavailable"}, now + 5 * hour)
+    assert not store.began_at_start("entity:event.person"), "an outage in between counts not"
+    assert store.start_back("entity:event.person") == [3 * 3600]
+
+
 async def test_the_attestation_survives_a_reload(hass: HomeAssistant, hass_storage) -> None:
     store = AttestStore(hass)
     await store.async_load()

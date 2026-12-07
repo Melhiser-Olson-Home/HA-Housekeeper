@@ -17,6 +17,7 @@ GROUP_PREFIXES = ("orphan_stat:", "attrs:", "battery:")
 BATTERY_KEY = (
     "battery:"  # per battery sensor: its last level in percent, kept while the sensor is gone
 )
+START_BACK_KEPT = 3  # how many returns after a restart are remembered per object
 ATTRS_KEY = (
     "attrs:"  # per entity a template helper reads an attribute of: the names it has shown so far
 )
@@ -35,8 +36,17 @@ class ObservationStore:
         if isinstance(data, dict) and isinstance(data.get("items"), dict):
             self._items = data["items"]
 
-    async def async_update(self, classifications: dict[str, str], observed_at: datetime) -> None:
-        """Update classification periods and persist changed data."""
+    async def async_update(
+        self,
+        classifications: dict[str, str],
+        observed_at: datetime,
+        at_start: frozenset[str] = frozenset(),
+    ) -> None:
+        """Update classification periods and persist changed data.
+
+        ``at_start`` holds what is down at the first full scan after Home Assistant started. One that
+        had a value before then went down with the restart; how long it takes to come back is kept.
+        """
         timestamp = observed_at.isoformat()
         changed = False
         active_ids = set(classifications)
@@ -62,6 +72,24 @@ class ObservationStore:
                     returns += 1
                 if returns:
                     item["returns"] = returns
+                back = list((previous or {}).get("start_back") or [])
+                start = (previous or {}).get("start")
+                if classification in ("unknown", "unavailable"):
+                    # "unknown" and "unavailable" in turns are one outage: its start stays.
+                    if (
+                        not start
+                        and object_id in at_start
+                        and previous is not None
+                        and previous.get("classification") == "active"
+                    ):
+                        start = timestamp
+                    if start:
+                        item["start"] = start
+                elif classification == "active" and start:
+                    seconds = (observed_at - datetime.fromisoformat(start)).total_seconds()
+                    back = [*back, round(seconds)][-START_BACK_KEPT:]
+                if back:
+                    item["start_back"] = back
                 self._items[object_id] = item
                 changed = True
 
@@ -175,6 +203,14 @@ class ObservationStore:
         """How often the object came back with a value after it had none, since it is watched."""
         item = self._items.get(object_id)
         return int((item or {}).get("returns") or 0)
+
+    def began_at_start(self, object_id: str) -> bool:
+        """Whether the object is down since a start of Home Assistant."""
+        return bool((self._items.get(object_id) or {}).get("start"))
+
+    def start_back(self, object_id: str) -> list[int]:
+        """Seconds the object took to come back after its last restarts, the latest last."""
+        return list((self._items.get(object_id) or {}).get("start_back") or [])
 
     def since(self, object_id: str, classification: str) -> str | None:
         """Return the start of the current continuously observed classification."""

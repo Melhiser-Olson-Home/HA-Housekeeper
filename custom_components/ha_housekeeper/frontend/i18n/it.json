@@ -1,4 +1,6 @@
 {
+"watchAfterStart": "È tornata da sola dopo gli ultimi {n} riavvii, al più tardi dopo {span}. Per questo Housekeeper aspetta più a lungo.",
+"reason_not_provided_returns": "È già tornata da sola dopo riavvii precedenti. Conferma che l'entità sia davvero sparita.",
 "markUnseenNever": "non chiedere mai",
 "markUnseenAsk": "Chiedi se non si vede da",
 "fcMarkQuickDevice": "«Acceso solo a tratti» resta finché non rimuovi la nota, gli altri tipi vengono ricontrollati tra un anno. Nel frattempo anche la pulizia non rimuove il dispositivo.",

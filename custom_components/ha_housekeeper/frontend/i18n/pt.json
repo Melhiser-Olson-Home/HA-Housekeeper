@@ -1,4 +1,6 @@
 {
+"watchAfterStart": "Voltou sozinha após os últimos {n} reinícios, no máximo ao fim de {span}. Por isso o Housekeeper espera mais tempo.",
+"reason_not_provided_returns": "Já voltou sozinha após reinícios anteriores. Confirma que a entidade desapareceu mesmo.",
 "markUnseenNever": "nunca perguntar",
 "markUnseenAsk": "Perguntar quando não for visto há",
 "fcMarkQuickDevice": "«Só ligado às vezes» mantém-se até removeres a nota; os outros tipos são revistos dentro de um ano. Até lá, a limpeza também não remove o dispositivo.",

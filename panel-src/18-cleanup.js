@@ -68,7 +68,7 @@ class CleanupMixin {
   // with the quarantined ones and not among those to disable.
   notProvidedRows() {
     const held = new Set((this.data.quarantine || []).map(q => q.object_id));
-    return this.data.findings.filter(f => !f.ignored && f.rule_id === "entity.not_provided" && !held.has(f.object_id))
+    return this.data.findings.filter(f => !f.ignored && !f.watching && f.rule_id === "entity.not_provided" && !held.has(f.object_id))
       .map(f => ({ item: this.findObject(`entity:${f.object_id}`), finding: f })).filter(r => r.item?.reason === "not_provided");
   }
 
