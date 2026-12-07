@@ -811,6 +811,7 @@ class FirstCleanupMixin {
     const m = this.markForm;
     if (!m) return;
     m.kind = kind;
+    m.entry = null; m.linked = [];
     if (kind === "seasonal") m.autoClear = false;
     return this.onlyOnce("fcMarkQuick", () => this.commitMark());
   }

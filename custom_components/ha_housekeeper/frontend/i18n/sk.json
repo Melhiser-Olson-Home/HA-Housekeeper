@@ -1,4 +1,9 @@
 {
+"markRemoveThis": "Len túto",
+"markRemoveAll": "Odstrániť všetky ({n})",
+"markRemoveLinked1": "Rovnakú poznámku má ešte jeden záznam toho istého hardvéru.",
+"markRemoveLinked": "Rovnakú poznámku majú ďalšie záznamy toho istého hardvéru ({n}).",
+"markLinked": "Ten istý hardvér, poznačiť tiež",
 "markWaitMore": "Počkať ďalších 90 dní",
 "plain_device_not_seen_may": "Možno je pokazené alebo odložené. Ak sem stále patrí, počkaj ďalších 90 dní.",
 "plain_device_not_seen_is": "Zariadenie s poznámkou „Zapnuté len občas“ sa neobjavilo viac ako 90 dní.",

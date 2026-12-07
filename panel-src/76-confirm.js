@@ -15,7 +15,7 @@ class ConfirmMixin {
     return `<div class="hkmodal" data-confirm-modal><div class="hkdialog" role="alertdialog" aria-modal="true" aria-labelledby="hk-confirm-head" aria-describedby="hk-confirm-text">
       <div class="dhead"><h2 id="hk-confirm-head">${this.esc(c.title || this.t("confirmTitle"))}</h2></div>
       <div class="dbody"><p id="hk-confirm-text" class="u-m0">${this.esc(c.text)}</p>${c.warn ? `<div class="outcome warn" role="status"><ha-icon icon="mdi:alert-outline"></ha-icon><span><strong>${this.esc(c.warn.title)}</strong><small>${this.esc(c.warn.hint)}</small></span></div>` : ""}</div>
-      <div class="dfoot"><span></span><span class="dbtns"><button type="button" class="btn" data-confirm-no>${this.t("confirmCancel")}</button><button type="button" class="btn ${c.danger === false ? "primary" : "danger"}" data-confirm-yes>${this.esc(c.yes || this.t("confirmDelete"))}</button></span></div></div></div>`;
+      <div class="dfoot"><span></span><span class="dbtns"><button type="button" class="btn" data-confirm-no>${this.t("confirmCancel")}</button>${c.alt ? `<button type="button" class="btn" data-confirm-alt>${this.esc(c.alt.label)}</button>` : ""}<button type="button" class="btn ${c.danger === false ? "primary" : "danger"}" data-confirm-yes>${this.esc(c.yes || this.t("confirmDelete"))}</button></span></div></div></div>`;
   }
 
   bindConfirm(root) {
@@ -23,6 +23,8 @@ class ConfirmMixin {
     if (!modal) return;
     modal.querySelector("[data-confirm-no]").onclick = () => this.confirmClose();
     modal.querySelector("[data-confirm-yes]").onclick = () => { const run = this.confirmState?.run; this.confirmState = null; this.render(); run?.(); };
+    const alt = modal.querySelector("[data-confirm-alt]");
+    if (alt) alt.onclick = () => { const run = this.confirmState?.alt?.run; this.confirmState = null; this.render(); run?.(); };
     modal.addEventListener("mousedown", ev => { if (ev.target === modal) this.confirmClose(); });
     modal.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); this.confirmClose(); } });
     if (this._confirmFocus) { this._confirmFocus = false; modal.querySelector("[data-confirm-no]")?.focus(); }

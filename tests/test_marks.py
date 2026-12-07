@@ -345,3 +345,28 @@ async def test_a_noted_device_gets_a_quiet_finding_when_it_is_not_seen_for_long(
     assert store.see({"device:d1"}, start + timedelta(days=95))
     assert not store.see({"device:d1"}, start + timedelta(days=95, minutes=5))
     assert not not_seen_findings(devices, store.items, start + timedelta(days=96))
+
+
+async def test_linked_devices_share_the_wait_and_a_router_twin_goes_by_the_other_one(hass) -> None:
+    from custom_components.ha_housekeeper.marks import MarkStore
+    from custom_components.ha_housekeeper.urgency import _switch_off_device, linked_devices
+
+    devices = [
+        {"object_id": "sensor", "config_entry_ids": ["e"], "connections": ["mac:aa"]},
+        {"object_id": "twin", "config_entry_ids": ["f"], "connections": ["mac:aa"]},
+    ]
+    assert linked_devices(devices) == {"sensor": ["twin"], "twin": ["sensor"]}
+    devices[1]["linked"] = ["sensor"]
+    by_key = {f"device:{d['object_id']}": d for d in devices}
+    by_key |= {"config_entry:e": {"domain": "esphome"}, "config_entry:f": {"domain": "fritz"}}
+    parts = {"twin": [{"object_id": "device_tracker.x"}]}
+    assert not _switch_off_device("twin", by_key, parts)
+
+    store = MarkStore(hass)
+    start = datetime(2026, 1, 1, 12, tzinfo=UTC)
+    store.set("device:d1", "expected_offline", start)
+    first = store.items["device:d1"]["seen"]
+    store.set("device:d1", "expected_offline", start + timedelta(days=30), reason="x")
+    assert store.items["device:d1"]["seen"] == first
+    store.set("device:d1", "expected_offline", start + timedelta(days=30), restart=True)
+    assert store.items["device:d1"]["seen"] != first

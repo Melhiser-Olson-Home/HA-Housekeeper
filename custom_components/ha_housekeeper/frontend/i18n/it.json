@@ -1,4 +1,9 @@
 {
+"markRemoveThis": "Solo questa",
+"markRemoveAll": "Rimuovi tutte e {n}",
+"markRemoveLinked1": "Un’altra voce dello stesso hardware ha la stessa nota.",
+"markRemoveLinked": "Altre {n} voci dello stesso hardware hanno la stessa nota.",
+"markLinked": "Stesso hardware, annota anche",
 "markWaitMore": "Aspetta altri 90 giorni",
 "plain_device_not_seen_may": "Forse è guasto o riposto. Se fa ancora parte dell’impianto, aspetta altri 90 giorni.",
 "plain_device_not_seen_is": "Un dispositivo con la nota «Acceso solo a tratti» non si vede da più di 90 giorni.",

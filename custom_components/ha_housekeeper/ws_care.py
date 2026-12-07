@@ -672,6 +672,7 @@ async def websocket_lifecycle(
             int, vol.Range(min=0, max=GRACE_MAX)
         ),
         vol.Optional("auto_clear", default=False): bool,
+        vol.Optional("restart_wait", default=False): bool,
     }
 )
 @callback
@@ -695,6 +696,7 @@ def websocket_mark_set(
         grace=msg["grace_minutes"],
         source=msg.get("source"),
         auto_clear=msg["auto_clear"],
+        restart=msg["restart_wait"],
     )
     if error:
         connection.send_error(msg["id"], error, f"Mark not set: {error}")

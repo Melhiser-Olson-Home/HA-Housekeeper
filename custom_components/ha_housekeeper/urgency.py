@@ -127,6 +127,37 @@ def _heals(finding: dict[str, Any]) -> bool:
     return True
 
 
+def linked_devices(devices: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Per device the other devices of the same hardware: those that share a network address, over several steps.
+
+    Home Assistant keeps one device per integration and only links them. Names say nothing here, Bluetooth is left
+    out, and a disabled device takes no part. A device without such a twin has no entry.
+    """
+    groups: dict[str, set[str]] = {}
+    by_mac: dict[str, str] = {}
+    for device in devices:
+        if device.get("disabled_by"):
+            continue
+        device_id = device["object_id"]
+        for address in device.get("connections") or []:
+            if not address.startswith("mac:"):
+                continue
+            other = by_mac.setdefault(address, device_id)
+            if other == device_id:
+                continue
+            group = groups.get(other, {other}) | groups.get(device_id, {device_id})
+            for member in group:
+                groups[member] = group
+    return {device_id: sorted(group - {device_id}) for device_id, group in groups.items()}
+
+
+def _domains(device: dict[str, Any], by_key: dict[str, dict[str, Any]]) -> set[Any]:
+    return {
+        (by_key.get(f"config_entry:{entry}") or {}).get("domain")
+        for entry in device.get("config_entry_ids") or []
+    }
+
+
 def _switch_off_device(
     device_id: str | None, by_key: dict[str, dict[str, Any]], parts: dict[str, set[str]]
 ) -> bool:
@@ -134,13 +165,20 @@ def _switch_off_device(
     ``SWITCH_OFF_INTEGRATIONS``. A router integration also adds its entry to devices it merely sees (a smart plug of
     another integration with the same network address); such a device does not count."""
     device = by_key.get(f"device:{device_id}") or {}
-    domains = {
-        (by_key.get(f"config_entry:{entry}") or {}).get("domain")
-        for entry in device.get("config_entry_ids") or []
-    }
+    domains = _domains(device, by_key)
     if not domains or not domains <= SWITCH_OFF_INTEGRATIONS:
         return False
     if domains <= ROUTER_INTEGRATIONS:
+        # What the router sees of a device another integration brings goes by that one: the twin of a smart sensor
+        # or a server is no thing to switch off.
+        twins = [
+            found
+            for twin in device.get("linked") or []
+            if (found := _domains(by_key.get(f"device:{twin}") or {}, by_key))
+            and not found <= ROUTER_INTEGRATIONS
+        ]
+        if twins:
+            return any(found <= SWITCH_OFF_INTEGRATIONS for found in twins)
         # Only seen by the router: tracked, without a firmware of its own the router looks after, and not a part
         # of the network by its name.
         names = " ".join(

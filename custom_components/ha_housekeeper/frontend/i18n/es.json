@@ -1,4 +1,9 @@
 {
+"markRemoveThis": "Solo esta",
+"markRemoveAll": "Quitar las {n}",
+"markRemoveLinked1": "Otra entrada del mismo hardware lleva la misma nota.",
+"markRemoveLinked": "{n} entradas más del mismo hardware llevan la misma nota.",
+"markLinked": "Mismo hardware, anotar también",
 "markWaitMore": "Esperar 90 días más",
 "plain_device_not_seen_may": "Puede que esté averiado o guardado. Si sigue formando parte, espera otros 90 días.",
 "plain_device_not_seen_is": "Un dispositivo con la nota «Solo encendido a ratos» no ha aparecido en más de 90 días.",

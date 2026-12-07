@@ -245,6 +245,7 @@ class MarkStore:
         grace: int = GRACE_DEFAULT,
         auto_clear: bool = False,
         via: str | None = None,
+        restart: bool = False,
     ) -> bool:
         """Record a mark; False when the kind is unknown, the window is invalid or the store is full."""
         if window is not None and clean_window(window) is None:
@@ -253,6 +254,8 @@ class MarkStore:
             return False
         old = self.items.get(key) or {}
         keep_wait = auto_clear and old.get("auto_clear")  # an edit does not undo "armed"
+        # An edit keeps the day the device was last there, unless the wait is to start again.
+        kept = old.get("seen") if old and not restart and watched(key, old, now) else None
         self.items[key] = {
             "kind": kind,
             "at": now.isoformat(),
@@ -266,7 +269,7 @@ class MarkStore:
             "auto_clear": auto_clear,
             "armed": bool(keep_wait and old.get("armed")),
             "back_since": old.get("back_since") if keep_wait else None,
-            "seen": dt_util.as_local(now).date().isoformat(),  # the wait starts with the note
+            "seen": kept or dt_util.as_local(now).date().isoformat(),  # a new note starts the wait
         }
         self._save()
         return True

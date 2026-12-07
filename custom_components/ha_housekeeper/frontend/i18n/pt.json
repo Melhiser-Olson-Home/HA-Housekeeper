@@ -1,4 +1,9 @@
 {
+"markRemoveThis": "Só esta",
+"markRemoveAll": "Remover as {n}",
+"markRemoveLinked1": "Mais uma entrada do mesmo hardware tem a mesma nota.",
+"markRemoveLinked": "Mais {n} entradas do mesmo hardware têm a mesma nota.",
+"markLinked": "Mesmo hardware, anotar também",
 "markWaitMore": "Esperar mais 90 dias",
 "plain_device_not_seen_may": "Pode estar avariado ou arrumado. Se ainda faz parte, espera mais 90 dias.",
 "plain_device_not_seen_is": "Um dispositivo com a nota «Só ligado às vezes» não aparece há mais de 90 dias.",

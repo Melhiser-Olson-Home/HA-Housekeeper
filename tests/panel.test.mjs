@@ -10286,3 +10286,13 @@ test("a device people switch off is suggested for a note without a date; many ro
   assert.equal(marks.map(m => m.object_id).join(), "a,b,c");
   assert.ok(marks.every(m => m.kind === "expected_offline" && !("days" in m)));
 });
+
+test("linked devices are one suggestion and each gets its own note", () => {
+  const { el } = panel("en");
+  const dev = (id, entry, extra) => ({ key: `device:${id}`, object_type: "device", object_id: id, name: id, config_entry_ids: [entry], linked: [id === "tv" ? "box" : "tv"], ...extra });
+  el.data = { ...DATA, objects: [dev("tv", "a"), dev("box", "b"), { key: "config_entry:a", object_type: "config_entry", object_id: "a", domain: "dlna_dmr" }, { key: "config_entry:b", object_type: "config_entry", object_id: "b", domain: "fritz" }], findings: [{ key: "k", rule_id: "device.down", object_type: "device", object_id: "box", switch_off: true }] };
+  const [row, ...more] = [...el.oftenSwitchedOff().values()];
+  assert.equal(more.length, 0);
+  assert.equal(row.key, "device:tv");
+  assert.equal([...row.members].sort().join(), "box,tv");
+});

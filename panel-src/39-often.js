@@ -102,16 +102,26 @@ class OftenMixin {
     return ` · <span class="nw">${this.esc(w ? this.t("oftenChipAt", w) : this.t("oftenChip"))}</span>`;
   }
 
-  // Devices people switch off (the scan says which) with an open outage and no note: one suggestion per device.
+  // Devices people switch off (the scan says which) with an open outage and no note: one suggestion per hardware,
+  // for all its linked devices that have no note yet.
   oftenSwitchedOff() {
-    const out = new Map(), dismissed = this.oftenDismissed();
+    const out = new Map(), seen = new Set();
+    let dismissed;
+    const router = d => { const domains = (d.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain); return domains.length > 0 && domains.every(x => OFTEN_ROUTERS.includes(x)); };
+    const quiet = id => { const at = (dismissed ||= this.oftenDismissed())[`device:${id}`]; return at && Date.now() - at < OFTEN_QUIET_DAYS * 86400000; };
     for (const f of this.data?.findings || []) {
       if (!f.switch_off || f.ignored || f.watching || !OFTEN_RULES.includes(f.rule_id)) continue;
       const id = f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id;
-      const device = id && this.findObject(`device:${id}`), key = `device:${id}`;
-      if (!device || device.mark || out.has(key) || (dismissed[key] && Date.now() - dismissed[key] < OFTEN_QUIET_DAYS * 86400000)) continue;
-      const domains = (device.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain);
-      out.set(key, { key, off: true, router: domains.length > 0 && domains.every(d => OFTEN_ROUTERS.includes(d)), hides: this.oftenHidden(key) });
+      const device = id && this.findObject(`device:${id}`);
+      if (!device || seen.has(id)) continue;
+      const group = [device, ...(device.linked || []).map(x => this.findObject(`device:${x}`)).filter(Boolean)];
+      group.forEach(d => seen.add(d.object_id));
+      const open = group.filter(d => !d.mark);
+      if (!open.length || group.some(d => quiet(d.object_id))) continue;
+      // The row is named after a device an integration brings, not after what the router saw of it.
+      const main = open.find(d => !router(d)) || open.find(d => d.object_id === id) || open[0];
+      const members = open.map(d => d.object_id);
+      out.set(`device:${main.object_id}`, { key: `device:${main.object_id}`, off: true, members, router: group.every(router), hides: members.reduce((n, x) => n + this.oftenHidden(`device:${x}`), 0) });
     }
     return out;
   }
@@ -140,7 +150,7 @@ class OftenMixin {
   // The suggestions gathered, most findings first: a device only when it is down completely, the entities of a device that
   // fail together as one group (the mark goes on each of them, the others stay watched), else one per entity.
   oftenSuggestions() {
-    const out = this.oftenSwitchedOff(), off = new Set([...out.keys()].map(k => k.slice("device:".length)));
+    const out = this.oftenSwitchedOff(), off = new Set([...out.values()].flatMap(s => s.members));
     for (const f of this.data?.findings || []) {
       if (off.has(f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)) continue;
       let often = this.oftenFor(f);
@@ -163,11 +173,12 @@ class OftenMixin {
   }
 
   // One suggestion as a row: the object or group, the pattern in words, how many findings it hides.
-  oftenRowOf({ key, often, hides, off, router, count }) {
+  oftenRowOf({ key, often, hides, off, router, count, members: hardware }) {
       if (key === OFTEN_ROUTER_KEY) return { key, link: "", type: "device", title: this.t("oftenRouter"), id: this.t("oftenRouterCount", { n: this.formatNumber(count) }), note: "", pattern: this.t("oftenOffAway"), hides };
       if (off) {
-        const item = this.findObject(key), entry = this.findObject(`config_entry:${item?.config_entry_ids?.[0]}`);
-        return { key, link: key, type: "device", title: item?.name || key, id: entry?.name || entry?.domain || "", note: "", pattern: this.t(router ? "oftenOffAway" : "oftenOff"), hides };
+        const item = this.findObject(key);
+        const from = hardware.map(id => { const entry = this.findObject(`config_entry:${this.findObject(`device:${id}`)?.config_entry_ids?.[0]}`); return entry?.name || entry?.domain || ""; });
+        return { key, link: key, type: "device", title: item?.name || key, id: [...new Set(from.filter(Boolean))].join(" · "), note: "", pattern: this.t(router ? "oftenOffAway" : "oftenOff"), hides };
       }
       const group = key.startsWith("group:"), link = group ? `device:${key.slice(6)}` : key, item = this.findObject(link), w = this.oftenWindow(often.info);
       const members = group ? this.oftenMembers(key) : [];
@@ -226,7 +237,7 @@ class OftenMixin {
       if (!s) continue;
       const w = s.off ? null : this.oftenWindow(s.often.info);
       // A group is marked entity by entity: the entities of the device that keep working stay watched.
-      for (const target of key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]) {
+      for (const target of s.off ? s.members.map(id => `device:${id}`) : key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]) {
         const [object_type, ...rest] = target.split(":");
         const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t(s.off ? "oftenReasonOff" : "oftenReason"), source: "cleanup" };
         if (!s.off) msg.days = OFTEN_MARK_DAYS;
@@ -244,7 +255,7 @@ class OftenMixin {
     const all = this.oftenExpand(keys), items = this.oftenSuggestions().filter(s => all.includes(s.key));
     if (!items.length) return;
     const take = () => { done(); this.takeOften(items.map(s => s.key)); };
-    const hides = items.reduce((n, s) => n + s.hides, 0), marks = items.reduce((n, s) => n + (s.key.startsWith("group:") ? this.oftenMembers(s.key).length : 1), 0);
+    const hides = items.reduce((n, s) => n + s.hides, 0), marks = items.reduce((n, s) => n + (s.off ? s.members.length : s.key.startsWith("group:") ? this.oftenMembers(s.key).length : 1), 0);
     if (items.length === 1) return take();
     this.confirmAsk(this.t("oftenAllText", { n: this.formatNumber(marks), hides: this.formatNumber(hides) }), take, { title: this.t("oftenAllTitle"), yes: this.t("oftenTake"), danger: false });
   }
@@ -275,7 +286,8 @@ class OftenMixin {
 
   // Several at once: one answer to the server and one drawing, not one of each per key.
   skipOftenMany(picked, source = "list") {
-    const keys = this.oftenExpand(picked).flatMap(key => (key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+    const off = this.oftenSwitchedOff();
+    const keys = this.oftenExpand(picked).flatMap(key => (off.has(key) ? off.get(key).members.map(id => `device:${id}`) : key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
     for (const k of keys) (this._oftenSkip ||= {})[k] = Date.now();
     this.oftenSend(true, keys, source);
     this.render();

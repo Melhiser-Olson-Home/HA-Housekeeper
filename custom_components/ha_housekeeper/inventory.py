@@ -188,7 +188,7 @@ from .start_times import StartStore
 from .state_returns import read_returns
 from .system_checks import goal_checks, service_checks
 from .system_usage import has_supervisor, supervisor_get
-from .urgency import apply_urgency, chain_keys
+from .urgency import apply_urgency, chain_keys, linked_devices
 from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
@@ -1159,6 +1159,7 @@ class InventoryScanner:
         self.outage_scan_mode = DEFAULT_OUTAGE_SCANS  # auto, interval or off: scans after outages
         self.refresh_recorder_views = DEFAULT_REFRESH_VIEWS
         self.hide_comes_and_goes = DEFAULT_COMES_GOES  # a sensor that comes and goes is no finding
+        self._links: dict[str, list[str]] = {}  # per device the others of the same hardware
         self.version: str | None = None
         self.load_failures: list[str] = []  # stores whose saved data could not be read
         self.status: dict[str, Any] = {
@@ -2119,6 +2120,9 @@ class InventoryScanner:
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
+        self._links = linked_devices(devices)
+        for device in devices:
+            device["linked"] = self._links.get(device["object_id"], [])
         self._note_present_devices()
         findings += not_seen_findings(devices, self.marks.items, observed_at)
         step("findings")
@@ -3005,6 +3009,7 @@ class InventoryScanner:
         auto_clear: bool = False,
         via: str | None = None,
         source: str | None = None,
+        restart: bool = False,
     ) -> str | None:
         """Mark an entity, device, integration or app; the reason it failed, or None."""
         if kind not in KINDS_OF.get(object_type, KINDS):
@@ -3034,6 +3039,7 @@ class InventoryScanner:
             grace=grace,
             auto_clear=auto_clear,
             via=via,
+            restart=restart,
         ):
             return "too_many"
         self.activity.record(
@@ -3159,24 +3165,36 @@ class InventoryScanner:
         )
         return covered
 
-    def _device_present(self, device_id: str) -> bool:
-        """Whether a device is there now: the router sees it, or without a router tracker, an entity of it answers.
-
-        A button or the like shows a value whether the device is there or not; diagnostic entities count only when
-        there is nothing else (a router keeps "last online" of a device that is off).
-        """
-        states = [
+    def _states_of(self, device_id: str) -> list[tuple[Any, Any]]:
+        return [
             (entry, state)
             for entry in er.async_entries_for_device(er.async_get(self.hass), device_id)
             if (state := self.hass.states.get(entry.entity_id)) is not None
         ]
-        trackers = [
-            state
-            for entry, state in states
-            if entry.domain == "device_tracker" and state.attributes.get("source_type") == "router"
-        ]
-        if trackers:
-            return any(state.state == "home" for state in trackers)
+
+    def _device_present(self, device_id: str) -> bool:
+        """Whether a device is there now: the router sees it or a linked device of it, else an entity of it answers.
+
+        A device with a router tracker of its own that sees nothing is gone: its other entities keep what the router
+        remembers. A button or the like shows a value whether the device is there or not; diagnostic entities count
+        only when there is nothing else.
+        """
+        states = self._states_of(device_id)
+
+        def trackers(found: list[tuple[Any, Any]]) -> list[Any]:
+            return [
+                state
+                for entry, state in found
+                if entry.domain == "device_tracker"
+                and state.attributes.get("source_type") == "router"
+            ]
+
+        own = trackers(states)
+        linked = [s for twin in self._links.get(device_id, []) for s in self._states_of(twin)]
+        if any(state.state == "home" for state in [*own, *trackers(linked)]):
+            return True
+        if own:
+            return False
         telling = [(e, s) for e, s in states if e.domain not in NO_VALUE_DOMAINS]
         main = [(e, s) for e, s in telling if e.entity_category is None] or telling
         return any(state.state not in ("unavailable", "unknown") for _, state in main)

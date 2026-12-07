@@ -1,4 +1,9 @@
 {
+"markRemoveThis": "Seulement celle-ci",
+"markRemoveAll": "Supprimer les {n}",
+"markRemoveLinked1": "Une autre entrée du même matériel porte la même note.",
+"markRemoveLinked": "{n} autres entrées du même matériel portent la même note.",
+"markLinked": "Même matériel, à noter aussi",
 "markWaitMore": "Attendre 90 jours de plus",
 "plain_device_not_seen_may": "Il est peut-être en panne ou rangé. S’il fait toujours partie de l’installation, attends encore 90 jours.",
 "plain_device_not_seen_is": "Un appareil avec la note « Allumé par moments » n’a pas été là depuis plus de 90 jours.",

@@ -1,4 +1,9 @@
 {
+"markRemoveThis": "仅此一条",
+"markRemoveAll": "全部删除（{n} 条）",
+"markRemoveLinked1": "同一硬件的另一个条目带有相同的备注。",
+"markRemoveLinked": "同一硬件的另外 {n} 个条目带有相同的备注。",
+"markLinked": "同一硬件，一并记录",
 "markWaitMore": "再等 90 天",
 "plain_device_not_seen_may": "它可能坏了或被收起来了。如果它仍在使用范围内，请再等 90 天。",
 "plain_device_not_seen_is": "带有“仅偶尔开启”备注的设备已超过 90 天没有出现。",
