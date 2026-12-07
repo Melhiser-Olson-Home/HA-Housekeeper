@@ -7422,9 +7422,9 @@ test("new since the last visit: new findings and findings that got worse, a foll
   assert.equal([...sets.fresh].sort().join(), `${down.key},${follower.key}`, "new from \"when you get to it\" up; a follow-up of a cause that is not shown does not count");
   assert.equal([...sets.worse].join(), worse.key);
   assert.equal(el.defaultFindingStatus(), "", "the page opens at the open findings; the news is a band above the list");
-  assert.ok(el.findingsView().includes("newsband") && el.findingsView().includes("2 new · 1 got worse") && el.findingsView().includes('data-fstatus="new"'));
+  assert.ok(el.findingsView().includes("newsband") && el.findingsView().includes("2 new on the list, 1 got worse") && el.findingsView().includes('data-fstatus="new"'));
   el.findingStatus = "new";
-  assert.ok(el.findingsView().includes("2 new · 1 got worse"));
+  assert.ok(el.findingsView().includes("2 new on the list, 1 got worse"));
   el.visit = { at: "2026-10-30T00:00:00+00:00", state: {} }; el._visitKeys = null;
   assert.ok(el.findingsView().includes("Nothing new since"));
 });

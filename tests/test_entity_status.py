@@ -334,6 +334,26 @@ def test_an_entity_that_comes_and_goes_is_flagged_after_two_returns() -> None:
     assert _entity_findings([{**base, "status": "unavailable"}, tracker], now)[0]["follows_device"]
 
 
+def test_unavailable_while_the_device_delivers_comes_and_goes_after_three_returns() -> None:
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 6, 12, tzinfo=UTC)
+    program = {
+        "object_id": "sensor.washer_program_end",
+        "device_id": "d1",
+        "status": "unavailable",
+        "reason": "state_unavailable",
+        "status_since": "2026-12-03T11:11:00+00:00",
+        "had_value": True,
+        "returns": 3,
+    }
+    door = {"object_id": "binary_sensor.washer_door", "device_id": "d1", "status": "active"}
+    assert _entity_findings([program, door], now)[0]["follows_device"] == {"returns": 3}
+    # Two returns may be restarts; without a working entity the device itself is down.
+    for other in ([{**program, "returns": 2}, door], [program]):
+        assert not any(f.get("follows_device") for f in _entity_findings(other, now))
+
+
 async def test_the_observation_counts_how_often_an_object_came_back(hass) -> None:
     from datetime import UTC, datetime, timedelta
 

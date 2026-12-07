@@ -17,14 +17,21 @@ CHUNK = 200  # entities per query
 
 
 def count_returns(
-    hass: HomeAssistant, entity_ids: list[str], start: float, min_seconds: float
+    hass: HomeAssistant,
+    entity_ids: list[str],
+    start: float,
+    min_seconds: float,
+    unavailable: bool = False,
 ) -> dict[str, int]:
     """Blocking: per entity, how often it had a value again after being ``unknown``, since ``start``.
 
     Only a stretch of ``unknown`` that lasted ``min_seconds`` counts. ``unavailable`` does not: every restart
     leaves it behind, as it can a short ``unknown``, and a sensor that broke after two restarts would pass for
     one that comes and goes. Rows without a state are skipped. An entity the history does not know gets no entry.
+    With ``unavailable`` a stretch of ``unavailable`` (or of both in turns) counts too; the caller asks for more
+    returns then.
     """
+    gap = ("unknown", "unavailable") if unavailable else ("unknown",)
     from homeassistant.components.recorder.db_schema import States, StatesMeta
     from homeassistant.components.recorder.util import session_scope
     from sqlalchemy import select
@@ -44,7 +51,7 @@ def count_returns(
                 if state is None:
                     continue
                 found.setdefault(entity_id, 0)
-                if state == "unknown":
+                if state in gap:
                     unknown_since.setdefault(entity_id, at)
                     continue
                 since = unknown_since.pop(entity_id, None)
@@ -54,7 +61,11 @@ def count_returns(
 
 
 async def read_returns(
-    hass: HomeAssistant, entity_ids: list[str], start: float, min_seconds: float
+    hass: HomeAssistant,
+    entity_ids: list[str],
+    start: float,
+    min_seconds: float,
+    unavailable: bool = False,
 ) -> dict[str, int] | None:
     """The counts of ``count_returns``, or None when the recorder is not running or the read fails."""
     if not entity_ids or not recorder_ready(hass):
@@ -63,7 +74,7 @@ async def read_returns(
         from homeassistant.components.recorder import get_instance
 
         result: dict[str, Any] = await get_instance(hass).async_add_executor_job(
-            count_returns, hass, entity_ids, start, min_seconds
+            count_returns, hass, entity_ids, start, min_seconds, unavailable
         )
     except Exception:  # the history is an extra: a scan never fails because of it
         return None

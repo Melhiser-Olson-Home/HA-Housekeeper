@@ -717,6 +717,9 @@ def _down_at_start(entities: list[dict[str, Any]], loaded: set[str]) -> frozense
 
 # An entity that came back with a value this often after it had none is one that comes and goes: normal without one.
 FOLLOW_RETURNS: Final = 2
+# Unavailable while the rest of its device delivers: a restart leaves that state behind too, so it takes more returns
+# (the program sensors of a washing machine, unavailable between two programs).
+FOLLOW_RETURNS_UNAVAILABLE: Final = 3
 HISTORY_RETURNS_WINDOW: Final = timedelta(days=14)
 HISTORY_RETURNS_TTL: Final = timedelta(hours=24)
 
@@ -778,16 +781,24 @@ def _entity_findings(
             if finding.get("outage_level") in ("medium", "high"):
                 finding["outage_level"] = "low"
         # Without a value as it was every time before: "online since" and "last online" take turns, a sensor of a
-        # device that is away has none. Unknown is "nothing to say" and counts always; unavailable only while the
-        # device is away. A measurement is expected to have a value, so it is never taken for one of these.
+        # device that is away has none. Unknown is "nothing to say" and counts always; unavailable while the
+        # device is away, or while the rest of the device delivers and it came back often enough. A measurement is
+        # expected to have a value, so it is never taken for one of these.
+        returns = item.get("returns", 0)
         if (
             item.get("device_id")
             and not item.get("state_class")
             and item.get("had_value")
-            and item.get("returns", 0) >= FOLLOW_RETURNS
+            and returns >= FOLLOW_RETURNS
             and (
                 item["status"] == "unknown"
-                or (item["status"] == "unavailable" and item["device_id"] in away)
+                or (
+                    item["status"] == "unavailable"
+                    and (
+                        item["device_id"] in away
+                        or (item["device_id"] in alive and returns >= FOLLOW_RETURNS_UNAVAILABLE)
+                    )
+                )
             )
         ):
             finding["follows_device"] = {"returns": item["returns"]}
@@ -2486,41 +2497,53 @@ class InventoryScanner:
     async def _add_history_returns(self, entities: list[dict[str, Any]]) -> None:
         """Count from the recorder how often a sensor without a value had one again, so the answer is there at once.
 
-        Only an unknown entity that is a finding already (it had a value) is looked at, and a day-old answer is
-        kept, so the history is read once a day per entity at most. The counts only add to what Housekeeper saw itself.
+        Only an unknown or unavailable entity that is a finding already (it had a value) is looked at, and a day-old
+        answer is kept, so the history is read once a day per entity at most. The counts only add to what
+        Housekeeper saw itself. For an unavailable one a stretch of unavailable counts as well.
         """
         if not self.hide_comes_and_goes:
             return
         now = datetime.now(UTC)
-        wanted = [
-            e
-            for e in entities
-            if e["status"] == "unknown"
-            and e.get("device_id")
-            and e.get("had_value")
-            and e.get("returns", 0) < FOLLOW_RETURNS
-            and not e.get("state_class")
-        ]
-        stale = [
-            e["object_id"]
-            for e in wanted
-            if (cached := self._history_returns.get(e["object_id"])) is None
-            or now - cached[0] >= HISTORY_RETURNS_TTL
-        ]
-        if stale:
-            found = await read_returns(
-                self.hass,
-                stale,
-                (now - HISTORY_RETURNS_WINDOW).timestamp(),
-                self.outage_info_minutes * 60,
-            )
-            if found is not None:
-                for entity_id in stale:
-                    self._history_returns[entity_id] = (now, found.get(entity_id, 0))
-        for e in wanted:
-            cached = self._history_returns.get(e["object_id"])
-            if cached:
-                e["returns"] = max(e.get("returns", 0), cached[1])
+        for status, enough in (
+            ("unknown", FOLLOW_RETURNS),
+            ("unavailable", FOLLOW_RETURNS_UNAVAILABLE),
+        ):
+            wanted = [
+                e
+                for e in entities
+                if e["status"] == status
+                and e.get("device_id")
+                and e.get("had_value")
+                and e.get("returns", 0) < enough
+                and not e.get("state_class")
+            ]
+            # The two answers count different things, so each keeps its own.
+            key = (lambda oid: oid) if status == "unknown" else (lambda oid: f"unavailable:{oid}")
+            stale = [
+                e["object_id"]
+                for e in wanted
+                if (cached := self._history_returns.get(key(e["object_id"]))) is None
+                or now - cached[0] >= HISTORY_RETURNS_TTL
+            ]
+            if stale:
+                args = (
+                    self.hass,
+                    stale,
+                    (now - HISTORY_RETURNS_WINDOW).timestamp(),
+                    self.outage_info_minutes * 60,
+                )
+                found = await (
+                    read_returns(*args)
+                    if status == "unknown"
+                    else read_returns(*args, unavailable=True)
+                )
+                if found is not None:
+                    for entity_id in stale:
+                        self._history_returns[key(entity_id)] = (now, found.get(entity_id, 0))
+            for e in wanted:
+                cached = self._history_returns.get(key(e["object_id"]))
+                if cached:
+                    e["returns"] = max(e.get("returns", 0), cached[1])
 
     def _ignored_by(self, finding: dict[str, Any], registry: Any) -> str | None:
         """Return why a finding is hidden: by the user, or by the ignore label."""

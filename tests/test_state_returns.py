@@ -51,3 +51,8 @@ async def test_the_history_counts_a_value_after_a_state_without_one(
     assert found["sensor.never"] == 0 and found["sensor.broken"] == 0
     assert found["sensor.blip"] == 0
     assert "sensor.absent" not in found
+    # Asked for unavailable as well, the stretches of unavailable count.
+    found = await read_returns(
+        hass, ["sensor.broken"], (now - timedelta(days=3)).timestamp(), 900, unavailable=True
+    )
+    assert found == {"sensor.broken": 2}
