@@ -905,7 +905,12 @@ def finding_decide(
     return {
         "schema": API_SCHEMA,
         "changed": 1,
-        "_undo": {"what": "finding", "key": key, "previous": previous},
+        "_undo": {
+            "what": "finding",
+            "key": key,
+            "previous": previous,
+            "after": (scanner.ignored.entry(key) or {}).get("at"),
+        },
     }
 
 
@@ -941,7 +946,13 @@ def mark(scanner: InventoryScanner, data: dict[str, Any], user: str | None) -> d
     return {
         "schema": API_SCHEMA,
         "changed": 1,
-        "_undo": {"what": "mark", "type": kind, "id": ident, "previous": previous},
+        "_undo": {
+            "what": "mark",
+            "type": kind,
+            "id": ident,
+            "previous": previous,
+            "after": (scanner.marks.items.get(mark_key(kind, ident)) or {}).get("at"),
+        },
     }
 
 
@@ -983,7 +994,12 @@ def note_set(scanner: InventoryScanner, data: dict[str, Any], user: str | None) 
         "schema": API_SCHEMA,
         "changed": 1,
         "note_id": note_id,
-        "_undo": {"what": "note", "id": note_id, "previous": previous},
+        "_undo": {
+            "what": "note",
+            "id": note_id,
+            "previous": previous,
+            "after": deepcopy(next((i for i in scanner.notes.items if i["id"] == note_id), None)),
+        },
     }
 
 
@@ -992,8 +1008,24 @@ def undo(scanner: InventoryScanner, data: dict[str, Any], user: str | None) -> d
     entry = next((e for e in scanner.mcp.entries if e["at"] == data["at"] and e.get("undo")), None)
     if entry is None or entry.get("undone"):
         raise McpError("not_found")
+    if not _stands_as_left(scanner, entry["undo"]):
+        raise McpError("changed_since")
     _take_back(scanner, entry)
     return {"schema": API_SCHEMA, "changed": 1}
+
+
+def _stands_as_left(scanner: InventoryScanner, step: dict[str, Any]) -> bool:
+    """Whether nobody changed it since: a later decision of a person is not overwritten."""
+    if "after" not in step:  # logged by an earlier version
+        return True
+    if step["what"] == "note":
+        found = next((i for i in scanner.notes.items if i["id"] == step["id"]), None)
+        return bool(found == step["after"])
+    if step["what"] == "finding":
+        current = scanner.ignored.entry(step["key"])
+    else:
+        current = scanner.marks.items.get(mark_key(step["type"], step["id"]))
+    return (current or {}).get("at") == step["after"]
 
 
 def _take_back(scanner: InventoryScanner, entry: dict[str, Any]) -> None:
@@ -1007,10 +1039,16 @@ def _take_back(scanner: InventoryScanner, entry: dict[str, Any]) -> None:
     scanner.mcp.mark_undone(entry)
 
 
-def undo_all(scanner: InventoryScanner, hours: int | None, now: datetime | None = None) -> int:
+def undo_all(
+    scanner: InventoryScanner,
+    hours: int | None,
+    now: datetime | None = None,
+    skipped: list[dict[str, Any]] | None = None,
+) -> int:
     """Take back every change still standing, newest first so a chain of changes unwinds in order.
 
-    ``hours`` limits it to the last hours; ``None`` takes back all the log holds.
+    ``hours`` limits it to the last hours; ``None`` takes back all the log holds. What was changed
+    since is left as it is and added to ``skipped``.
     """
     start = (now or datetime.now(UTC)) - timedelta(hours=hours) if hours else None
     count = 0
@@ -1019,6 +1057,10 @@ def undo_all(scanner: InventoryScanner, hours: int | None, now: datetime | None 
             continue
         if start is not None and datetime.fromisoformat(entry["at"]) < start:
             break
+        if not _stands_as_left(scanner, entry["undo"]):
+            if skipped is not None:
+                skipped.append(entry)
+            continue
         _take_back(scanner, entry)
         count += 1
     return count

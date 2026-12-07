@@ -1,4 +1,7 @@
 {
+"mcpUndoSkipped": "{n} medzitým zmenených zostalo tak.",
+"err_changed_since": "Medzitým sa zmenilo, preto zostáva tak.",
+"mcpResult_changed_since": "medzitým zmenené",
 "fcRecNotSeen": "Neobjavilo sa viac ako 90 dní. Ak zariadenie ešte existuje, počkaj ďalších 90 dní; inak odstráň poznámku.",
 "fixWayHint_mark_clear": "Zariadenie už neplatí za „zapnuté len občas“; výpadky sa znova hlásia.",
 "fixWay_mark_clear": "Odstrániť poznámku k objektu",
@@ -777,7 +780,7 @@
 "abort_no_backup_agent": "Nie je nastavené umiestnenie záloh (Nastavenia → Systém → Zálohy) – nič sa nezmenilo.",
 "result_removed": "Odstránené",
 "undo_restored": "obnovené (znova v karanténe)",
-"undo_conflict_taken": "neobnovené: ID entity je už obsadené",
+"undo_conflict_taken": "neobnovené: už je späť alebo je ID obsadené",
 "undo_conflict_unrestorable": "neobnovené: integrácia už neexistuje",
 "check_removed": "Entita je odstránená",
 "plan_status_backup": "Prebieha zálohovanie",

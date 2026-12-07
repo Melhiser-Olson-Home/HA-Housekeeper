@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +18,7 @@ from scanner_entry import attach_scanner  # noqa: E402
 from custom_components.ha_housekeeper.cleanup import build_plan, registry_fingerprint  # noqa: E402
 from custom_components.ha_housekeeper.cleanup_exec import (  # noqa: E402
     CleanupError,
+    CleanupRunner,
     entity_restorable,
 )
 from custom_components.ha_housekeeper.const import DOMAIN  # noqa: E402
@@ -622,6 +625,26 @@ async def test_restore_reports_conflicts_instead_of_overwriting(hass: HomeAssist
     result = await scanner.cleanup.undo(plan["plan_id"], None)
     assert result["results"][0]["outcome"] == "conflict_unrestorable"
     assert registry.async_get(entry.entity_id) is None
+
+    # provided again and renamed since: the live entry must not be taken for a stray one
+    data = plan["actions"][0]["result"]["restore"]
+    data["config_entry_id"] = None
+    live = registry.async_get_or_create(
+        "sensor", data["platform"], data["unique_id"], suggested_object_id="renamed"
+    )
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert result["results"][0]["outcome"] == "conflict_taken"
+    assert registry.async_get(live.entity_id) is not None
+
+
+async def test_a_deleted_automation_comes_back_into_a_file_saved_since(hass: HomeAssistant) -> None:
+    path = Path(hass.config.path("automations.yaml"))
+    path.write_text("- id: other\n  alias: Saved since\n", encoding="utf-8")
+    runner = CleanupRunner(hass, SimpleNamespace())
+    source = {"deleted": True, "type": "automation", "before": "id: gone\nalias: Gone\n"}
+    assert await runner._revert_source(source) == "undone"
+    assert "id: gone" in path.read_text(encoding="utf-8") and source["restored_as"] == "item"
+    assert await runner._revert_source(source) == "conflict_changed"  # its ID is taken now
 
 
 async def test_removal_over_the_websocket_reports_backup_progress(

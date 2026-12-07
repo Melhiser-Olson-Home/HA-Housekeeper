@@ -6,7 +6,7 @@ Stored by Housekeeper only; Home Assistant stays untouched. A mark of an object 
 entities), never a broken reference.
 "Keep", "offline on purpose", "seasonal" and "spare" also block every cleanup step on the object; the label ``housekeeper_keep`` does the same.
 (Only "keep" lets an outage be reported; the others hide it.) A mark with a review date that has passed no
-longer hides anything; the finding comes back as due.
+longer hides anything; the finding comes back as due. It still blocks cleanup steps.
 A mark can carry a time window (fixed hours, or while the sun is below the horizon): it hides only
 inside that window, plus a grace period after it, so a device that is on by day is watched by day.
 A mark can end by itself (``auto_clear``): once it has covered an outage and the object has reported
@@ -389,13 +389,12 @@ def apply_marks(
         if mark is None:
             continue
         item["mark"] = mark
+        if mark["kind"] in PROTECTING_KINDS:  # also when due: that asks for a look, not for removal
+            item["marked_keep"] = True
         if due(mark, now):
             item["mark_due"] = True
-        else:
-            if mark["kind"] in PROTECTING_KINDS:
-                item["marked_keep"] = True
-            if mark["kind"] in HIDING_KINDS and window_active(mark, local_now, sun):
-                item["mark_hides"] = True  # an outage cause needs no finding to be hidden
+        elif mark["kind"] in HIDING_KINDS and window_active(mark, local_now, sun):
+            item["mark_hides"] = True  # an outage cause needs no finding to be hidden
     for item in objects:  # an entity of a device that is to be kept is kept as well
         device = devices.get(item.get("device_id") or "")
         if item["object_type"] == "entity" and device and device.get("marked_keep"):

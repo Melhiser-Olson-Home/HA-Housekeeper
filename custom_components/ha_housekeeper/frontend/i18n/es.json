@@ -1,4 +1,7 @@
 {
+"mcpUndoSkipped": "{n} cambiados desde entonces y se dejan como están.",
+"err_changed_since": "Se ha cambiado desde entonces, así que se deja como está.",
+"mcpResult_changed_since": "cambiado desde entonces",
 "fcRecNotSeen": "Lleva más de 90 días sin aparecer. Si el dispositivo sigue existiendo, espera otros 90 días; si no, quita la nota.",
 "fixWayHint_mark_clear": "El dispositivo deja de contar como «solo encendido a ratos»; los fallos se vuelven a avisar.",
 "fixWay_mark_clear": "Quitar la nota de objeto",
@@ -693,7 +696,7 @@
 "abort_no_backup_agent": "No hay ubicación de copia de seguridad configurada (Ajustes → Sistema → Copias de seguridad) – no se cambió nada.",
 "result_removed": "Eliminada",
 "undo_restored": "restaurada (de vuelta en cuarentena)",
-"undo_conflict_taken": "no restaurada: el ID de la entidad está ocupado ahora",
+"undo_conflict_taken": "no restaurado: ya ha vuelto o el ID está ocupado",
 "undo_conflict_unrestorable": "no restaurada: la integración ya no existe",
 "check_removed": "La entidad está eliminada",
 "plan_status_backup": "Copia de seguridad en curso",

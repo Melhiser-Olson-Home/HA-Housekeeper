@@ -1,4 +1,7 @@
 {
+"mcpUndoSkipped": "{n} 项之后已更改，保持原样。",
+"err_changed_since": "之后已被更改，因此保持原样。",
+"mcpResult_changed_since": "之后已更改",
 "fcRecNotSeen": "已超过 90 天未出现。如果设备还在，再等 90 天；否则删除备注。",
 "fixWayHint_mark_clear": "该设备不再视为“仅偶尔开启”；故障会重新报告。",
 "fixWay_mark_clear": "删除对象备注",
@@ -693,7 +696,7 @@
 "abort_no_backup_agent": "未设置备份位置（设置 → 系统 → 备份），未做任何更改。",
 "result_removed": "已移除",
 "undo_restored": "已恢复（重新回到隔离区）",
-"undo_conflict_taken": "未恢复：实体 ID 现已被占用",
+"undo_conflict_taken": "未恢复：它已重新出现，或 ID 已被占用",
 "undo_conflict_unrestorable": "未恢复：该集成已不存在",
 "check_removed": "实体已移除",
 "plan_status_backup": "备份运行中",

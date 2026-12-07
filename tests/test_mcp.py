@@ -228,6 +228,14 @@ async def test_changes_need_their_own_switch_and_can_be_taken_back(hass: HomeAss
     assert [n["title"] for n in scanner.notes.items] == ["old"]
     assert mcp_api.undo_all(scanner, None) == 1 and scanner.notes.items == []
     assert mcp_api.undo_all(scanner, None) == 0
+    # what a person changed after the agent is left as they made it
+    await mcp_api.run(
+        hass, scanner, "finding_decide", {"key": key, "action": "decide", "reason": "ai"}, None
+    )
+    scanner.set_finding_ignored(key, True, kind="keep", reason="mine", via=None)
+    skipped: list = []
+    assert mcp_api.undo_all(scanner, None, skipped=skipped) == 0 and len(skipped) == 1
+    assert scanner.ignored.entry(key)["reason"] == "mine"
 
 
 async def test_changes_are_limited_and_a_refusal_is_logged_as_denied(hass: HomeAssistant) -> None:

@@ -18,7 +18,7 @@ Object.assign(TEXT.de, {
   mcpExObject: "Objekt", mcpExUser: "Benutzer", mcpExResult: "Ergebnis", mcpExCalls: "Aufrufe",
   mcpAllKinds: "Alle Arten", mcpColTime: "Zeit", mcpColKind: "Art", mcpColFn: "Aktion", mcpColWhat: "Objekt und Ergebnis", mcpColUndo: "Rückgängig", mcpFilterAll: "Alle", mcpFilterRead: "Lesen", mcpFilterWrite: "Ändern", mcpFilterDenied: "Abgewiesen", mcpFilterFailed: "Fehler",
   mcpKind_read: "Lesen", mcpKind_write: "Ändern", mcpKind_denied: "Abgewiesen", mcpBadgeError: "Fehler",
-  mcpResult_ok: "ok", mcpResult_disabled: "KI-Zugriff war aus", mcpResult_write_disabled: "Ändern war aus", mcpResult_fix_disabled: "Befunde beheben war aus", mcpResult_not_admin: "kein Administrator", mcpResult_invalid_format: "Angaben unvollständig oder falsch", mcpResult_rate_limited: "zu viele Änderungen", mcpResult_too_many_calls: "zu viele Aufrufe", mcpResult_reason_required: "Grund fehlt", mcpResult_error: "Fehler",
+  mcpResult_ok: "ok", mcpResult_disabled: "KI-Zugriff war aus", mcpResult_write_disabled: "Ändern war aus", mcpResult_fix_disabled: "Befunde beheben war aus", mcpResult_not_admin: "kein Administrator", mcpResult_invalid_format: "Angaben unvollständig oder falsch", mcpResult_rate_limited: "zu viele Änderungen", mcpResult_too_many_calls: "zu viele Aufrufe", mcpResult_reason_required: "Grund fehlt", mcpResult_changed_since: "inzwischen geändert", err_changed_since: "Inzwischen geändert, deshalb so gelassen.", mcpUndoSkipped: "{n} inzwischen geändert und so gelassen.", mcpResult_error: "Fehler",
   mcpUndoAll: "Rückgängig", mcpUndoAllHint: "Änderungen durch KI-Zugriff", mcpUndoHour: "der letzten Stunde", mcpUndoDay: "der letzten 24 Stunden", mcpUndoEverything: "alle", mcpUndoneCount: "{n} Änderungen rückgängig gemacht", mcpFn_undo_all: "Alles rückgängig machen",
   mcpWriteLimit: "Änderungen pro 5 Minuten", mcpWriteLimitDetail: "Mehr Änderungen werden abgewiesen. Schützt vor einem Agenten, der in Schleife läuft.", mcpReadLimit: "Lesezugriffe pro Minute", mcpReadLimitDetail: "Mehr Abfragen werden abgewiesen.", mcpAutoOff: "Automatisch ausschalten", mcpAutoOffDetail: "Schaltet KI-Zugriff und „Merkliste ändern“ nach dieser Zeit selbst aus, damit sie nicht aus Versehen an bleiben.", mcpAutoNever: "nie", mcpAutoHours: "nach {n} Stunden", mcpAutoHour: "nach 1 Stunde", mcpOffAt: "Schaltet sich aus: {date}", mcpFn_auto_off: "Automatisch ausgeschaltet",
   mcpBarRead: "nur lesend", mcpBarWrite: "mit Ändern der Merkliste",
@@ -47,7 +47,7 @@ Object.assign(TEXT.en, {
   mcpExObject: "Object", mcpExUser: "User", mcpExResult: "Result", mcpExCalls: "Calls",
   mcpAllKinds: "All kinds", mcpColTime: "Time", mcpColKind: "Kind", mcpColFn: "Action", mcpColWhat: "Object and result", mcpColUndo: "Undo", mcpFilterAll: "All", mcpFilterRead: "Reads", mcpFilterWrite: "Changes", mcpFilterDenied: "Refused", mcpFilterFailed: "Errors",
   mcpKind_read: "Read", mcpKind_write: "Change", mcpKind_denied: "Refused", mcpBadgeError: "Error",
-  mcpResult_ok: "ok", mcpResult_disabled: "AI access was off", mcpResult_write_disabled: "changing was off", mcpResult_fix_disabled: "fixing findings was off", mcpResult_not_admin: "not an administrator", mcpResult_invalid_format: "invalid parameters", mcpResult_rate_limited: "too many changes", mcpResult_too_many_calls: "too many calls", mcpResult_reason_required: "reason missing", mcpResult_error: "error",
+  mcpResult_ok: "ok", mcpResult_disabled: "AI access was off", mcpResult_write_disabled: "changing was off", mcpResult_fix_disabled: "fixing findings was off", mcpResult_not_admin: "not an administrator", mcpResult_invalid_format: "invalid parameters", mcpResult_rate_limited: "too many changes", mcpResult_too_many_calls: "too many calls", mcpResult_reason_required: "reason missing", mcpResult_changed_since: "changed since", err_changed_since: "Changed since, so it was left as it is.", mcpUndoSkipped: "{n} changed since and left as they are.", mcpResult_error: "error",
   mcpUndoAll: "Undo", mcpUndoAllHint: "Changes through AI access", mcpUndoHour: "of the last hour", mcpUndoDay: "of the last 24 hours", mcpUndoEverything: "all", mcpUndoneCount: "{n} changes undone", mcpFn_undo_all: "Undo all",
   mcpWriteLimit: "Changes per 5 minutes", mcpWriteLimitDetail: "More changes are refused. Protects against an agent stuck in a loop.", mcpReadLimit: "Reads per minute", mcpReadLimitDetail: "More requests are refused.", mcpAutoOff: "Switch off automatically", mcpAutoOffDetail: "Switches AI access and “Change the list” off by itself after this time, so they do not stay on by mistake.", mcpAutoNever: "never", mcpAutoHours: "after {n} hours", mcpAutoHour: "after 1 hour", mcpOffAt: "Switches off: {date}", mcpFn_auto_off: "Switched off automatically",
   mcpBarRead: "read-only", mcpBarWrite: "with changes to the list",
@@ -178,7 +178,7 @@ class McpMixin {
     try {
       const res = await this._hass.callWS({ type: "ha_housekeeper/mcp_undo_all", ...(hours ? { hours } : {}) });
       this.mcp = null; this.data = await this._hass.callWS({ type: "ha_housekeeper/inventory" });
-      this.toast(this.t("mcpUndoneCount", { n: res.undone }));
+      this.toast(`${this.t("mcpUndoneCount", { n: res.undone })}${res.skipped ? ` ${this.t("mcpUndoSkipped", { n: res.skipped })}` : ""}`);
     } catch (err) { this.failed(err); }
     this.render();
   }

@@ -1,4 +1,7 @@
 {
+"mcpUndoSkipped": "{n} modificate nel frattempo e lasciate così.",
+"err_changed_since": "Modificato nel frattempo, quindi lasciato così.",
+"mcpResult_changed_since": "modificato nel frattempo",
 "fcRecNotSeen": "Non si vede da più di 90 giorni. Se il dispositivo esiste ancora, aspetta altri 90 giorni; altrimenti rimuovi la nota.",
 "fixWayHint_mark_clear": "Il dispositivo non vale più come «acceso solo a tratti»; i guasti vengono di nuovo segnalati.",
 "fixWay_mark_clear": "Rimuovi la nota sull’oggetto",
@@ -693,7 +696,7 @@
 "abort_no_backup_agent": "Nessuna destinazione di backup configurata (Impostazioni → Sistema → Backup) – nulla è stato modificato.",
 "result_removed": "Rimossa",
 "undo_restored": "ripristinata (di nuovo in quarantena)",
-"undo_conflict_taken": "non ripristinata: l'ID dell'entità è ora occupato",
+"undo_conflict_taken": "non ripristinato: è già tornato o l'ID è occupato",
 "undo_conflict_unrestorable": "non ripristinata: l'integrazione non esiste più",
 "check_removed": "L'entità è rimossa",
 "plan_status_backup": "Backup in corso",

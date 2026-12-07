@@ -542,6 +542,16 @@ def _delete_yaml_item(
     }
 
 
+def _append_yaml_item(path: str, ref: str, text: str) -> bool:
+    """Blocking: add a deleted automation back to the file as it is now; False if its ID is taken."""
+    data, _ = load_file(path)
+    if not isinstance(data, list) or find_yaml_item("automation", data, ref) is not None:
+        return False
+    data.append(parse_yaml(text))
+    write_utf8_file_atomic(path, dump(data))
+    return True
+
+
 def _restore_yaml_file(path: str, text_before: str, expected_hash: str) -> bool:
     """Blocking: put the old file back byte for byte if it is still as Housekeeper wrote it."""
     if _bytes_hash(Path(path).read_bytes()) != expected_hash:
@@ -1556,13 +1566,18 @@ class CleanupRunner:
             config_entry_id = legacy[0]
         if self.hass.config_entries.async_get_entry(config_entry_id) is None:
             return "conflict_unrestorable"
-        if registry.async_get(data["id"]) is not None:
+        identifiers = {(str(i[0]), str(i[1])) for i in data["identifiers"]}
+        connections = {(str(c[0]), str(c[1])) for c in data["connections"]}
+        if registry.async_get(data["id"]) is not None or registry.async_get_devices(
+            identifiers=identifiers, connections=connections, config_entry_id=config_entry_id
+        ):
+            # Its integration created it again: "get or create" would write onto that live device.
             return "conflict_taken"
         try:
             device = registry.async_get_or_create(
                 config_entry_id=config_entry_id,
-                identifiers={tuple(i) for i in data["identifiers"]},
-                connections={tuple(c) for c in data["connections"]},
+                identifiers=identifiers,
+                connections=connections,
                 **(
                     {"config_subentry_id": data["config_subentry_id"]}
                     if data.get("config_subentry_id")
@@ -1586,10 +1601,13 @@ class CleanupRunner:
         except Exception:
             return "conflict_unrestorable"
         entity_registry = er.async_get(self.hass)
-        for entity in data["entities"]:
-            if entity_registry.async_get(entity["entity_id"]) is None:
-                self._restore(entity_registry, entity["entity_id"], entity)
-        return "undone"
+        outcomes = [
+            # The device may have got a new ID; its entities belong to that one.
+            self._restore(entity_registry, entity["entity_id"], {**entity, "device_id": device.id})
+            for entity in data["entities"]
+            if entity_registry.async_get(entity["entity_id"]) is None
+        ]
+        return "undone" if all(o == "undone" for o in outcomes) else "conflict_partial"
 
     # -- meters ----------------------------------------------------------------------------
 
@@ -1993,15 +2011,24 @@ class CleanupRunner:
         if source.get("deleted"):
             path = self.hass.config.path(YAML_FILES[source["type"]])
             try:
-                restored = await self.hass.async_add_executor_job(
+                restored_as = "file"
+                restored = source.get(
+                    "file_before"
+                ) is not None and await self.hass.async_add_executor_job(
                     _restore_yaml_file, path, source["file_before"], source["file_after_hash"]
                 )
+                if not restored:  # saved since, or the copy was dropped: only this one comes back
+                    restored_as = "item"
+                    item = cast("dict[str, Any]", parse_yaml(source["before"]))
+                    restored = await self.hass.async_add_executor_job(
+                        _append_yaml_item, path, str(item.get("id") or ""), source["before"]
+                    )
             except Exception:
                 return "conflict_unrestorable"
             if not restored:
                 return "conflict_changed"
             source["state"] = "undone"
-            source["restored_as"] = "file"
+            source["restored_as"] = restored_as
             with contextlib.suppress(Exception):
                 await self.hass.services.async_call(source["type"], "reload", blocking=True)
             return "undone"
@@ -2046,6 +2073,13 @@ class CleanupRunner:
         kind, object_id, snapshot = action["kind"], action["object_id"], context["snapshot"]
         verdict_args: dict[str, Any] = {}
         restorable = None
+        if action.get("delete_old") or action.get("disable_old"):
+            # The note may be newer than the preview: the old entity is switched off or deleted.
+            old = context["entities"].get(object_id) or {}
+            if old.get("marked_keep"):
+                return "now_blocked"
+            if old.get("critical") and object_id not in context["acknowledged"]:
+                return "needs_acknowledgement"
         if kind in REFACTOR_KINDS:
             found = await refactor_module.preview(
                 self.hass, snapshot, object_id, action["fix"], action["values"]
@@ -3005,6 +3039,9 @@ class CleanupRunner:
             if config_entry is None:
                 return "conflict_unrestorable"
         domain, _, name = data["entity_id"].partition(".")
+        if registry.async_get_entity_id(domain, data["platform"], data["unique_id"]) is not None:
+            # Provided again under another ID: "get or create" would hand out that live entry.
+            return "conflict_taken"
         try:
             created = registry.async_get_or_create(
                 domain,

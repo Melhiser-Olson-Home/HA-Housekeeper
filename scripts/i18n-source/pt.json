@@ -593,7 +593,7 @@
 "abort_no_backup_agent": "c14af7d9",
 "result_removed": "4118fb4f",
 "undo_restored": "c1b7aa74",
-"undo_conflict_taken": "22d67447",
+"undo_conflict_taken": "de7fab8a",
 "undo_conflict_unrestorable": "c4155be2",
 "check_removed": "23477190",
 "plan_status_backup": "6c33985d",
@@ -7248,7 +7248,10 @@
 "fixWayHint_wait_more": "71571e61",
 "fixWay_mark_clear": "62ad777f",
 "fixWayHint_mark_clear": "568954bc",
-"fcRecNotSeen": "02f41492"
+"fcRecNotSeen": "02f41492",
+"mcpResult_changed_since": "a12b9561",
+"err_changed_since": "b13c7cf8",
+"mcpUndoSkipped": "eba6beee"
 },
 "setup": {
 "title": "644c2647",

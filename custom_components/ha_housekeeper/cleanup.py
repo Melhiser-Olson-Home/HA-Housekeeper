@@ -1544,7 +1544,8 @@ def _judge_delete_old(
     only be disabled. What is no longer provided is removed from the registry; the entity of a
     helper goes with the helper. Either way the person confirms the warning (a ``review``).
     """
-    if not (request.get("delete_old") and possible):
+    delete = bool(request.get("delete_old"))
+    if not (possible and (delete or action.get("disable_old"))):
         return
     item = objects.get(action["object_id"]) or {}
     helper = bool(item.get("config_entry_id")) and item.get("platform") in HELPER_DOMAINS
@@ -1552,6 +1553,9 @@ def _judge_delete_old(
     for reason, field in (("marked_keep", "marked_keep"), ("critical_object", "critical")):
         if item.get(field) and reason not in action["reasons"]:
             action["reasons"].append(reason)
+    if not delete:
+        _verdict(action)
+        return
     if helper:
         action["delete_old"] = "helper"
         action["reasons"].append("delete_old_helper")

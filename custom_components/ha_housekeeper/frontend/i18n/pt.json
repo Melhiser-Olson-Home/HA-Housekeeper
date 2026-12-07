@@ -1,4 +1,7 @@
 {
+"mcpUndoSkipped": "{n} alteradas entretanto e deixadas como estão.",
+"err_changed_since": "Foi alterado entretanto, por isso fica como está.",
+"mcpResult_changed_since": "alterado entretanto",
 "fcRecNotSeen": "Não aparece há mais de 90 dias. Se o dispositivo ainda existe, espera mais 90 dias; senão remove a nota.",
 "fixWayHint_mark_clear": "O dispositivo deixa de contar como «só ligado às vezes»; as falhas voltam a ser comunicadas.",
 "fixWay_mark_clear": "Remover a nota de objeto",
@@ -693,7 +696,7 @@
 "abort_no_backup_agent": "Nenhum local de cópia de segurança configurado (Definições → Sistema → Cópias de segurança) – nada foi alterado.",
 "result_removed": "Removido",
 "undo_restored": "restaurado (de volta à quarentena)",
-"undo_conflict_taken": "não restaurado: o ID da entidade está agora ocupado",
+"undo_conflict_taken": "não restaurado: já voltou ou o ID está ocupado",
 "undo_conflict_unrestorable": "não restaurado: a integração já não existe",
 "check_removed": "A entidade foi removida",
 "plan_status_backup": "Cópia de segurança em curso",

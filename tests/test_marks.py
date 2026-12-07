@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("homeassistant")
 
-from custom_components.ha_housekeeper.cleanup import judge_action  # noqa: E402
+from custom_components.ha_housekeeper.cleanup import _judge_delete_old, judge_action  # noqa: E402
 from custom_components.ha_housekeeper.marks import _clean, apply_marks  # noqa: E402
 
 NOW = datetime(2026, 10, 9, tzinfo=UTC)
@@ -71,7 +71,11 @@ def test_a_mark_that_ran_out_brings_the_finding_back_as_due() -> None:
     objects, findings = _world()
     apply_marks(objects, findings, {"entity:sensor.a": _mark("expected_offline", -1)}, NOW)
     assert findings[0]["ignored"] is False and findings[0]["resurfaced"] is True
-    assert objects[1]["mark_due"] is True
+    assert objects[1]["mark_due"] is True and objects[1]["marked_keep"], "due, but still kept"
+    # nor is it switched off on the side of a replacement
+    action = {"object_id": "sensor.a", "reasons": [], "disable_old": True}
+    _judge_delete_old(action, {}, {"sensor.a": objects[1]}, True)
+    assert action["verdict"] == "blocked" and action["reasons"] == ["marked_keep"]
 
 
 def test_keep_hides_nothing_but_blocks_cleanup_of_the_object_and_its_entities() -> None:
