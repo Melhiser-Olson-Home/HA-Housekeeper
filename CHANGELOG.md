@@ -63,6 +63,11 @@
 
 ### Fixed
 
+- **Fewer false alarms:**
+  - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
+  - The time window of an object note counts an outage of devices and entities from the end of the window, too.
+  - Scenes an automation creates itself are no longer taken for certainly broken and send no notification.
+  - A chain of outages fires one `ha_housekeeper_critical_finding` event; AI access also reports the number the sensor shows and sums up by urgency.
 - **Automations and outages:**
   - An automation that does nothing because of an outage waits as long as the outage is still watched, and is no longer reported as unused on top.
   - Object notes and “report only after” rules also apply to entities their integration no longer provides.

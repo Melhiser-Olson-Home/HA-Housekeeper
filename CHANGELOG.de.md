@@ -63,6 +63,11 @@
 
 ### Behoben
 
+- **Weniger falscher Alarm:**
+  - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
+  - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.
+  - Szenen, die eine Automation selbst anlegt, gelten nicht mehr als sicher kaputt und benachrichtigen nicht.
+  - Eine Ausfallkette löst nur ein Ereignis `ha_housekeeper_critical_finding` aus; der KI-Zugriff nennt zusätzlich die Zahl, die auch der Sensor zeigt, und fasst nach Dringlichkeit zusammen.
 - **Automationen und Ausfälle:**
   - Eine Automation, die wegen eines Ausfalls nichts tut, wartet so lange mit, wie der Ausfall noch beobachtet wird, und wird nicht zusätzlich als unbenutzt gemeldet.
   - Objekt-Notizen und „erst melden nach“-Regeln gelten auch für Entitäten, die ihre Integration nicht mehr liefert.
