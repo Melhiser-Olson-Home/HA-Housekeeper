@@ -26,7 +26,7 @@
   - Devices people switch off (TVs, computers, printers, washing machines, what the router sees only at times) are waited out for a day, never call for “Look now”, and if nothing uses them, the cleanup asks in stage 2 whether that is normal for you.
   - When the battery of a device that went silent was low last, the row says so and suggests changing it.
   - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and names the way. What is new since your last visit is a band above the list. “Simple · Technical” shows topic, certainty, rule and IDs.
-  - Shelves: “Intended” (also by an object note, a rule or a label), behind “More” “Later”, “False alarm” and “Done”; “Not shown” is gone.
+  - Shelves: “Fine as is” (also by an object note, a rule or a label), behind “More” “Later”, “False alarm” and “Done”; “Not shown” is gone.
   - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
   - Entities their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
@@ -45,6 +45,7 @@
 - **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.
 - **One name each** for decisions and actions:
   - “Later” and “False alarm” are called that everywhere.
+  - “Intended” is now “Fine as is”; the object note reads “For the object, from now on” in the menu.
   - “Intended from now on” is now “Set an object note”, “Hide future findings …” is now “Create an exception rule …”.
   - For outages and for what is unneeded the button on a finding reads “What to do?” instead of “Fix”.
 - **Interface:**
@@ -73,7 +74,7 @@
   - Less around it: the start shows the three levels with the numbers of the list, the cards stand without the scan button, “Pause” and ⋮ beside the counter.
   - The stages follow the levels: “Look now” first, the rest that can wait last; what is being watched is left out, and the welcome names how much that is.
   - Each card says in everyday words what is the matter and what uses it, and offers at most three large answers.
-  - “Later”, “Intended”, “False alarm” and the object note take only a few clicks.
+  - “Later”, “Fine as is”, “False alarm” and the object note take only a few clicks.
   - What Housekeeper cannot repair can be looked at under “Check it yourself”.
   - Where entities of a device that still answers are down, this can be taken as normal, also for good.
   - The start page and the counter line count cards; several findings of an object stand on one card, which says first what is the matter.
@@ -108,9 +109,9 @@
   - “Next step” says the same as the recommendation under “Fix”.
   - An entry that changed or went away since the preview is left out and no longer stops the whole round.
 - **Deciding about findings:**
-  - After “Later”, “Intended” or “False alarm” a message says what happened, with “Undo”; the “Fix” page shows the decision.
+  - After “Later”, “Fine as is” or “False alarm” a message says what happened, with “Undo”; the “Fix” page shows the decision.
   - On the page of an object a decision can also be changed; “Show again” no longer appears where it did nothing.
-  - The hint of “Intended” mentions the review date.
+  - The hint of “Fine as is” mentions the review date.
 - **Fewer false alarms:**
   - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
   - The time window of an object note counts an outage of devices and entities from the end of the window, too.
@@ -133,7 +134,7 @@
 - **Fix:** an automation or script that does nothing because of an outage below it names the cause (or the editor) as its way instead of the ways of an entity; the automation can be switched off at its finding.
 - **Plans:** rewriting an automation keeps `service:` and no longer turns it into `action:`.
 - **Settings:** switching the notification about new broken references no longer shows an error.
-- **Outages:** in the panel, “Later” and “Intended” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the cleanup.
+- **Outages:** in the panel, “Later” and “Fine as is” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the cleanup.
 - **Step-by-step cleanup:**
   - Recommendations promise only what works, also in the protection mode “Observe”; “Auto-pause” has its button.
   - “What uses it” counts real use only, and the numbers agree with each other.

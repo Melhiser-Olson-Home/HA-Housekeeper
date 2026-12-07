@@ -26,7 +26,7 @@
   - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine, was der Router nur zeitweise sieht), wartet Housekeeper einen Tag ab, sie rufen nie „Jetzt ansehen“, und wenn nichts sie verwendet, fragt der Rundgang in Etappe 2, ob das bei dir normal ist.
   - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach, sagt die Zeile das und rät, sie zu tauschen.
   - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und nennt den Weg. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
-  - Ablagen: „Ist so gewollt“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Später“, „Fehlalarm“ und „Erledigt“; „Nicht gezeigt“ entfällt.
+  - Ablagen: „Passt so“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Später“, „Fehlalarm“ und „Erledigt“; „Nicht gezeigt“ entfällt.
   - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
   - Entitäten, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
@@ -45,6 +45,7 @@
 - **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
 - **Einheitliche Namen** für Entscheidungen und Aktionen:
   - „Später“ und „Fehlalarm“ heißen überall so.
+  - „Ist so gewollt“ heißt jetzt „Passt so“; die Objekt-Notiz steht im Menü mit „Für das Objekt, auch künftig“.
   - „Auch künftig so gewollt“ heißt „Objekt-Notiz setzen“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“.
   - Bei Ausfällen und Überflüssigem heißt der Knopf am Befund „Was tun?“ statt „Beheben“.
 - **Oberfläche:**
@@ -73,7 +74,7 @@
   - Weniger Beiwerk: der Start zeigt die drei Stufen mit den Zahlen der Liste, die Karten stehen ohne Scan-Knopf, „Pause“ und ⋮ neben der Zählzeile.
   - Die Etappen folgen den Stufen: zuerst „Jetzt ansehen“, zuletzt der Rest, der warten kann; was beobachtet wird, kommt nicht vor, und das Willkommen nennt die Zahl.
   - Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und bietet höchstens drei große Antworten.
-  - „Später“, „Ist so gewollt“, „Fehlalarm“ und die Objekt-Notiz brauchen nur noch wenige Klicks.
+  - „Später“, „Passt so“, „Fehlalarm“ und die Objekt-Notiz brauchen nur noch wenige Klicks.
   - Was Housekeeper nicht beheben kann, lässt sich unter „Selbst nachsehen“ prüfen.
   - Sind bei einem Gerät, das sich meldet, Entitäten ausgefallen, lässt sich das auch dauerhaft als normal übernehmen.
   - Startseite und Zählzeile zählen Karten, mehrere Befunde eines Objekts stehen auf einer Karte, die zuerst sagt, was los ist.
@@ -108,9 +109,9 @@
   - „Nächster Schritt“ sagt dasselbe wie die Empfehlung unter „Beheben“.
   - Ein inzwischen geänderter oder verschwundener Eintrag wird ausgelassen und bricht nicht mehr die ganze Runde ab.
 - **Befunde entscheiden:**
-  - Nach „Später“, „Ist so gewollt“ oder „Fehlalarm“ sagt eine Meldung, was passiert ist, mit „Rückgängig“; die Seite „Beheben“ zeigt die Entscheidung.
+  - Nach „Später“, „Passt so“ oder „Fehlalarm“ sagt eine Meldung, was passiert ist, mit „Rückgängig“; die Seite „Beheben“ zeigt die Entscheidung.
   - Auf der Seite eines Objekts lässt sich eine Entscheidung auch ändern; „Wieder einblenden“ steht nicht mehr da, wo es nichts bewirkt.
-  - Der Hinweis zu „Ist so gewollt“ nennt das Prüfdatum.
+  - Der Hinweis zu „Passt so“ nennt das Prüfdatum.
 - **Weniger falscher Alarm:**
   - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
   - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.
@@ -133,7 +134,7 @@
 - **Beheben:** Eine Automation oder ein Skript, die wegen eines Ausfalls darunter nichts mehr tun, nennen die Ursache (oder den Editor) als Weg statt der Wege einer Entität; die Automation lässt sich am Befund deaktivieren.
 - **Pläne:** Beim Umschreiben einer Automation bleibt `service:` erhalten und wird nicht mehr zu `action:`.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet beim Umschalten keinen Fehler mehr.
-- **Ausfälle:** „Später“ und „Ist so gewollt“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.
+- **Ausfälle:** „Später“ und „Passt so“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.
 - **Schritt für Schritt aufräumen:**
   - Empfehlungen versprechen nur, was geht, auch im Schutzmodus „Beobachten“; „Auto-Pause“ hat ihren Knopf.
   - „Wer verwendet das“ zählt nur echte Nutzung, und die Zahlen passen zueinander.
