@@ -693,8 +693,12 @@ class FindingsMixin {
     // The step that answers the finding stays a button of its own; what else can be done sits in one menu, from two actions on:
     // the same groups as the menu of the row. The label has its own control on this page, and a step shown as a button is not repeated.
     const groupsOf = f => {
-      const hasStep = fixes.some(it => it.finding === f.key);
-      const groups = this.findingActionGroups(f).map((g, i) => g.filter(a => a.label !== "fselLabel" && a.label !== "actMark" && !(hasStep && a.attr.match(/data-(find-remove|find-disable|act-replace|auto-delete)=/))));
+      // Only what a button of this finding already does is left out of the menu.
+      const shown = fixes.filter(it => it.finding === f.key).map(it => it.attr).join(" ");
+      const taken = [[/data-find-remove=/, /data-act-remove=/], [/data-find-disable=/, /data-act-disable(-auto)?=/]].filter(([, step]) => step.test(shown)).map(([entry]) => entry);
+      // Replacing is offered once on the page, also when two findings of the object lead there.
+      if (fixes.some(it => /data-act-replace=/.test(it.attr))) taken.push(/data-act-replace=/);
+      const groups = this.findingActionGroups(f).map(g => g.filter(a => a.label !== "fselLabel" && a.label !== "actMark" && !taken.some(entry => entry.test(a.attr))));
       const dup = f.rule_id === "entity.possible_duplicate" ? { icon: "mdi:check-circle-outline", label: "notDuplicate", attr: `data-notdup="${this.esc(f.key)}"`, sub: "" } : null;
       if (dup) { const at = groups.findIndex(g => g.some(a => a.label === "actHide")); if (at >= 0) groups[at].push(dup); else groups.unshift([dup]); }
       return groups.filter(g => g.length);

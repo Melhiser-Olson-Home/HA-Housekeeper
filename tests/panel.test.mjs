@@ -5088,7 +5088,8 @@ test("an entity has an Actions tab that holds what changes something; the overvi
   const key = "entity:sensor.ghost";
   assert.ok(el.detailTabs(ghost, key).some(([id, , n]) => id === "actions" && n >= 1), "the tab counts what is offered");
   const band = el.nextStepBand(ghost, key);
-  assert.ok(band.includes("Next step") && band.includes("data-act-replace") && band.includes('data-detail-tab="actions"'));
+  // here the recommendation is the note, not replacing: the band says the same as the page "Fix"
+  assert.ok(band.includes("Next step") && band.includes("Intended from now on") && band.includes('data-fix-open="k1"') && band.includes('data-detail-tab="actions"'));
   const overview = el.detailPanel("overview", ghost, key);
   assert.ok(overview.includes("Next step") && !overview.includes("data-de-rename") && !overview.includes("data-stale-form"), "no forms on the overview");
   const folded = el.detailPanel("actions", ghost, key);

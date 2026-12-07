@@ -171,6 +171,10 @@ LOGBOOK_KINDS = ("remove_device", "forget_device")  # written to the logbook whe
 # unless the cause is shared by all of them.
 INDEPENDENT_KINDS = PURGE_KINDS | TRIM_KINDS
 GLOBAL_STOPS = {"recorder_busy", "no_recorder"}
+# Removing or disabling one entity says nothing about the next: one that changed since the preview,
+# is gone or must stay is left out, and the round goes on.
+ENTITY_KINDS = ("remove_entity", "disable_entity")
+OUTDATED_REASONS = {"entity_changed", "entity_gone", "now_blocked", "needs_acknowledgement"}
 LOCAL_AGENT = "backup.local"
 BACKUP_TIMEOUT = 30 * 60  # seconds; large installations can take a while
 RELOAD_TIMEOUT = 120  # seconds an integration may take to load again
@@ -1026,7 +1030,9 @@ class CleanupRunner:
             carry_on = action["kind"] in INDEPENDENT_KINDS
             reason = await self._precheck(action, context)
             if reason:
-                if carry_on and reason not in GLOBAL_STOPS:
+                if (carry_on and reason not in GLOBAL_STOPS) or (
+                    action["kind"] in ENTITY_KINDS and reason in OUTDATED_REASONS
+                ):
                     skipped = self._skip(plan, action, reason) or skipped
                     continue
                 self._abort(plan, reason, object_ids[index:], object_id)

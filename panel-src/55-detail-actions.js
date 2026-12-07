@@ -28,6 +28,9 @@ class DetailActionsMixin {
     if (blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disableAuto.icon, label: this.t("actDisableAuto"), hint: "actHintDisableAuto", finding: blocked.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     const stale = item.object_type === "automation" && item.status !== "disabled" ? open.find(f => this.staleAutomation(f)) : null;
     if (stale && !blocked) out.push({ attr: `data-act-disable-auto="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disableAuto.icon, label: this.t("actDisableAuto"), hint: "fixWayHint_disable_automation", finding: stale.key, plan: { kind: "disable_entity", object_id: item.object_id } });
+    // The page of the object offers the deletion too, with its preview, beside switching it off.
+    const gone = item.object_type === "automation" ? open.find(f => this.deletableAutomation(f)) : null;
+    if (gone) out.push({ attr: `data-auto-delete="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.deleteAuto.icon, label: this.t("autoDelete"), hint: "fixWayHint_delete_automation", finding: gone.key });
     // A sensor with long-term statistics can have wrong values repaired or be swapped for a new meter.
     if (item.object_type === "entity" && item.has_statistics && item.object_id.startsWith("sensor.")) {
       out.push({ attr: `data-act-repair="${this.esc(item.object_id)}"`, icon: "mdi:chart-line", label: this.t("actRepairValues"), hint: "actHintRepair" });
@@ -67,6 +70,11 @@ class DetailActionsMixin {
   nextStepBand(item, key) {
     const first = this.fixItems(item, key).items.find(it => it.finding);
     if (!first) return "";
+    // Where the recommendation says something else (look, wait, note it), it is what stands here, as on the page "Fix".
+    const finding = this.data.findings.find(f => f.key === first.finding);
+    let rec = null;
+    try { rec = finding ? this.fcRecCard(finding, key) : null; } catch (err) { this.noteError("render", err); }
+    if (rec?.head && rec.act !== "fix") return `<section class="panel"><div class="nextstep"><span><strong>${this.t("nextStep")}:</strong> ${this.esc(rec.head.replace(/[.。]$/, ""))}<small>${this.esc(rec.body || "")}</small></span><span class="dbtns"><button class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button><button class="btn primary" data-fix-open="${this.esc(finding.key)}">${this.t("fixRowOpen")}</button></span></div></section>`;
     return `<section class="panel"><div class="nextstep"><span><strong>${this.t("nextStep")}:</strong> ${first.label}<small>${this.t(first.hint)}</small></span><span class="dbtns"><button class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button><button class="btn primary" ${first.attr}>${first.label}</button></span></div></section>`;
   }
 
@@ -260,7 +268,7 @@ class DetailActionsMixin {
     root.querySelectorAll("[data-act-exchange]").forEach(el => el.onclick = () => this.startCleanup("exchange_device", () => { const ex = this.exchangeState(); ex.oldDev = el.dataset.actExchange; ex.newDev = ""; ex.result = null; ex.choices = {}; }));
     root.querySelectorAll("[data-act-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.actReplace; this.replNew = el.dataset.replNew || this.findObject(`entity:${el.dataset.actReplace}`)?.duplicate_of || ""; }));
     root.querySelectorAll("[data-act-reload]").forEach(el => el.onclick = async () => { try { await this.newPlan(el.dataset.actReload.split(",").map(object_id => ({ kind: "reload_integration", object_id }))); } catch (err) { this.failed(err); } this.render(); });
-    root.querySelectorAll("[data-act-disable]").forEach(el => el.onclick = () => this.startCleanup("disable_entity", () => this.cleanupSel.add(el.dataset.actDisable)));
+    root.querySelectorAll("[data-act-disable]").forEach(el => el.onclick = () => this.planDisable(el.dataset.actDisable));
     root.querySelectorAll("[data-act-state]").forEach(el => el.onclick = async () => {
       const [object_id, target] = el.dataset.actState.split("|");
       try { if (!await this.newPlan([{ kind: "set_entity_state", object_id, target }])) return; this.selected = null; } catch (err) { this.failed(err); }

@@ -145,6 +145,16 @@ async def test_changes_after_the_preview_abort_the_run(hass: HomeAssistant) -> N
     }
 
 
+async def test_an_outdated_entry_is_left_out_and_the_round_goes_on(hass: HomeAssistant) -> None:
+    first, second = orphan(hass, "stale_first"), orphan(hass, "still_fine")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, first.entity_id, second.entity_id)
+    er.async_get(hass).async_update_entity(first.entity_id, name="Renamed by the user")
+    await run(scanner, plan)
+    assert er.async_get(hass).async_get(second.entity_id).disabled_by is not None
+    assert plan["status"] == "partial" and plan["actions"][0]["result"]["state"] == "not_run"
+
+
 async def test_nothing_runs_when_the_first_check_fails(hass: HomeAssistant) -> None:
     entry = orphan(hass, "moved")
     scanner = await make_scanner(hass)
