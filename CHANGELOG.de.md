@@ -57,6 +57,7 @@
   - Befunde: „Neu“ heißt jetzt „Neu auf der Liste“ (als Badge) und nennt den letzten Besuch; klarere Texte zu nicht verfügbaren Entitäten, zur Auswahl und zu nicht mehr gelieferten Entitäten.
   - Eine ausgefallene, noch aktive Entität bietet im ⋮-Menü kein „Entfernen“ mehr an, das ohnehin blockiert würde, sondern „Deaktivieren“ mit dem Hinweis auf die Quarantäne; ein so blockierter Plan bietet „Stattdessen deaktivieren“ an. Ist die Wartezeit eines beobachteten Ausfalls vorbei, heißt es „Wird gleich eingeordnet“.
   - Befundliste ruhiger: Was die Kopfzeile schon sagt (Thema, Stufe, Gewissheit, Erkannt), ist in den Zeilen darunter abgeschwächt; das Symbol hat die Farbe der Stufe; die Regel-ID steht als Tooltip am Befund statt als eigene Zeile.
+  - Ein Menü für Befunde: Zeile, Kopfzeile eines Objekts und Auswahl haben dieselben Gruppen (Lösen · Entscheiden · Festhalten · Öffnen); „Objekt-Notiz setzen“ und „„Unbekannt“ ist hier normal“ gibt es jetzt auch für eine Auswahl, die Untertitel sagen, was „Entscheiden …“ wirklich umfasst.
 - **Befunde:**
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
