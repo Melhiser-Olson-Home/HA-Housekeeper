@@ -592,7 +592,7 @@ class FindingsMixin {
     const cause = this.causeList().find(c => c.finding_key === f.key), n = cause ? cause.follower_count || 0 : 0;
     const key = this.findingKey(f), object = this.findObject(key);
     if (!n || !object || !MARK_TYPES.includes(object.object_type) || object.mark) return "";
-    const btn = `<button type="button" class="btn" data-watch-mark="${this.esc(key)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("outageMarkInstead")}</button>`;
+    const btn = `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "note")}><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("outageMarkInstead")}</button>`;
     return `<div class="notice warn outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t(n === 1 ? "outageStatusHint1" : "outageStatusHint", { n: this.formatNumber(n) }))}</p>${btn}</div></div>`;
   }
 
@@ -617,6 +617,11 @@ class FindingsMixin {
     return `<div class="dsegwrap"><div class="dtabs dseg" role="radiogroup" aria-label="${this.esc(this.t("dseg"))}">${fields.map(v => `<button type="button" role="radio" aria-checked="${v === on}" class="${v === on ? "on" : ""}" data-dseg="${v}" ${attr}>${this.t(label(v))}</button>`).join("")}</div><small class="factnote">${this.t(hint)}</small></div>`;
   }
 
+  // A button elsewhere (the page Fix, a hint in the form) that opens a field of the same dialog for these findings.
+  dsegAttrs(keys, field, kind = "", from = "row") {
+    return `data-dseg="${field}"${kind ? ` data-dseg-kind="${kind}"` : ""} data-dseg-keys="${this.esc(JSON.stringify(keys))}" data-dseg-from="${from}"`;
+  }
+
   // "Unknown is normal here" as a tile in front of the kinds of a note: the rule narrowed to unknown, offered as an object option.
   unknownTile(keys, on, from = "row") {
     if (!this.unknownRuleFits(keys.map(k => this.findingByKey(k)).filter(Boolean))) return "";
@@ -624,7 +629,7 @@ class FindingsMixin {
   }
 
   // From one field of the question to another: the form of that field opens for the same findings, with the reason typed so far.
-  // kind is the tile picked in the field "objects" (a kind of note, or "unknown").
+  // kind is the tile picked in the field "objects": a kind of note, "unknown", or "note" for a note of the usual kind.
   async switchDecision(field, keys, from = "row", kind = "") {
     const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
     if (!list.length) return;
@@ -635,14 +640,15 @@ class FindingsMixin {
       if (row) { this.openDecide(keys[0], "keep"); if (this.decide && reason) { this.decide.reason = reason; this.render(); } return; }
       this.findSel = new Set(keys); this.openBulkForm("status", reason); return;
     }
-    if (field === "object" && (kind === "unknown" || (!kind && this.unknownRuleFits(list)))) {
+    if (kind === "note") kind = "";
+    else if (field === "object" && (kind === "unknown" || (!kind && this.unknownRuleFits(list)))) {
       await this.openExceptionFor(objects, "unknown", keys, "object", from);
       if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
       return;
     }
     if (field === "object") {
       if (row && objects.length === 1) {
-        await this.openMarkHere(objects[0]);
+        if (this.view === "fix") this.openMark(objects[0]); else await this.openMarkHere(objects[0]);  // the page Fix holds it under its finding
         if (this.markForm) { this.markForm.keys = keys; if (kind) this.markForm.kind = kind; if (reason && this.markForm.fresh) this.markForm.reason = reason; this.markDefaults(this.markForm); this.render(); }
         return;
       }

@@ -682,7 +682,7 @@ class FindingStatusMixin {
     root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
     // The first question of a decision form: another field opens its form for the same findings.
     const dsegKeys = el => JSON.parse(el.dataset.dsegKeys || "[]");
-    root.querySelectorAll("[data-dseg]").forEach(el => el.onclick = () => { if (!el.classList.contains("on")) this.switchDecision(el.dataset.dseg, dsegKeys(el), el.dataset.dsegFrom); });
+    root.querySelectorAll("[data-dseg]").forEach(el => el.onclick = () => { if (!el.classList.contains("on")) this.switchDecision(el.dataset.dseg, dsegKeys(el), el.dataset.dsegFrom, el.dataset.dsegKind || ""); });
     root.querySelectorAll("[data-dseg-unknown]").forEach(el => el.onchange = () => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, "unknown"));
     root.querySelectorAll("[data-dseg-markkind]").forEach(el => el.onchange = ev => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, ev.target.value));
     const form = root.querySelector("[data-bulk-form]");

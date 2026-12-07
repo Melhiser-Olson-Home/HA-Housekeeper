@@ -822,9 +822,13 @@ class FirstCleanupMixin {
   // The kinds of the note as rows, one click each; "more settings" opens the whole form.
   fcMarkBody(m) {
     if (this.fcMarkCtx.more) return this.markFormHtml(m, m.key);
-    const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed" };
-    const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, m.key.split(":")[0]), this.esc(this.t(k === "expected_offline" && m.key.startsWith("device:") ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
-    return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t(m.switchOff ? "fcMarkQuickStays" : m.key.startsWith("device:") ? "fcMarkQuickDevice" : "fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
+    const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline" };
+    // The same kinds as the dialog (E4): an entity says what is off, seasonal or a spare at its device, and is otherwise only kept.
+    const home = m.at || m.key, dev = this.markDeviceOf(home), entity = home.startsWith("entity:");
+    const kinds = entity && !dev ? ["keep"] : [...MARK_DEVICE_KINDS], onDevice = entity && dev, type = onDevice ? "device" : m.key.split(":")[0];
+    const rows = kinds.map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, type), this.esc(this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"${onDevice ? ` data-fc-markdev="${this.esc(dev)}"` : ""}`, this.t("fcVerbApply"))).join("");
+    const where = onDevice ? `<p class="fcfacts">${this.esc(this.t("markForDevice", { name: this.findObject(dev)?.name || dev.slice(7) }))}</p>` : "";
+    return `${where}<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t(m.switchOff ? "fcMarkQuickStays" : type === "device" ? "fcMarkQuickDevice" : "fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
   }
 
   // "It is meant to be like this" as a large answer: it unfolds in its own tile, like the others.
@@ -839,7 +843,7 @@ class FirstCleanupMixin {
   fcMarkOpen(key, keys) {
     const obj = this.findObject(key);
     if (!obj) return;
-    if (this.fcMarkCtx && this.markForm?.key === key) { this.markForm = null; this.fcMarkCtx = null; this.render(); return; }
+    if (this.fcMarkCtx && (this.markForm?.at || this.markForm?.key) === key) { this.markForm = null; this.fcMarkCtx = null; this.render(); return; }
     const typed = this.decide && this.decide.reason !== this.fcReason(this.decide.kind) ? this.decide.reason : ""; this.decide = null;
     this.fcMarkCtx = { keys, stage: this.fcWiz?.step, name: obj.name || obj.object_id };
     this.openMark(key, typed);
@@ -849,7 +853,7 @@ class FirstCleanupMixin {
   fcOptBlock(f, keys, key, obj) {
     if (this.excForm?.here && this.exc && keys.includes(this.excForm.fcKey)) return `<div class="fcopt">${this.excFormHtml(this.excForm)}</div>`;
     const d = this.decide, m = this.markForm;
-    const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && m.key === key && this.fcMarkCtx);
+    const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && (m.at || m.key) === key && this.fcMarkCtx);
     if (!status && !mark) return "";
     if (mark) return this.fcMarkBlock(m);
     return `<div class="fcopt">${this.fcDecideForm(f.key, d, this.t("fcOptSave"))}</div>`;
@@ -1094,7 +1098,11 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-details]").forEach(el => el.addEventListener("toggle", () => { this.fcDetailsOpen = el.open ? el.dataset.fcDetails : this.fcDetailsOpen === el.dataset.fcDetails ? "" : this.fcDetailsOpen; }));
     root.querySelectorAll("[data-fc-moreways]").forEach(el => el.addEventListener("toggle", () => { this.fcMoreOpen = el.open ? el.dataset.fcMoreways : this.fcMoreOpen === el.dataset.fcMoreways ? "" : this.fcMoreOpen; }));
     root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));
-    root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => this.fcMarkQuick(el.dataset.fcMarkkind));
+    root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => {
+      const dev = el.dataset.fcMarkdev, m = this.markForm;
+      if (dev && m && m.key !== dev) this.markMove(dev, el.dataset.fcMarkkind, m.at || m.key);  // the note of an entity goes to its device
+      return this.fcMarkQuick(el.dataset.fcMarkkind);
+    });
     root.querySelector("[data-fc-markmore]")?.addEventListener("click", () => { this.fcMarkCtx.more = true; this.render(); });
     root.querySelectorAll("[data-fc-released]").forEach(el => el.onclick = () => this.onlyOnce("fcReleased", () => this.fcReleasedRun(el.dataset.fcReleased === "like", el.dataset.stage)));
     root.querySelectorAll("[data-fc-rows]").forEach(el => el.addEventListener("toggle", () => { this.fcRowsOpen = el.open ? el.dataset.fcRows : this.fcRowsOpen === el.dataset.fcRows ? "" : this.fcRowsOpen; }));

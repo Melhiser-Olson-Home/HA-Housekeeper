@@ -7984,9 +7984,9 @@ test("a status on an outage says that its entities then count one by one and off
   el.findingKey = () => "device:d1";
   el.decide = { key: own.key, kind: "keep", days: 0, reason: "", error: "" };
   const form = el.decideForm(own);
-  assert.ok(form.includes("5 entities behind it") && form.includes('data-watch-mark="device:d1"'));
+  assert.ok(form.includes("5 entities behind it") && form.includes('data-dseg="object" data-dseg-kind="note"'), "the note is the field objects of the same dialog");
   el.data.objects[0].mark = { kind: "expected_offline" };
-  assert.ok(!el.decideForm(own).includes("data-watch-mark"), "an object with a mark is not offered one again");
+  assert.ok(!el.decideForm(own).includes('data-dseg-kind="note"'), "an object with a mark is not offered one again");
 });
 
 test("a mark on an object that has run without a gap for a month asks whether it is still needed", () => {
@@ -8266,7 +8266,7 @@ test("the page Fix recommends what the cleanup recommends for a rule, a long sil
   el.excTargetOf = () => ({});
   el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
   const seg = (html, attr) => html.split('<div class="fcway">').find(x => x.includes(attr)) || "";
-  assert.ok(seg(el.fixDecide(unk), "data-exc-unknown").includes("pill ok"), "the rule for unknown is the recommended row");
+  assert.ok(seg(el.fixDecide(unk), 'data-dseg-kind="unknown"').includes("pill ok"), "the rule for unknown is the recommended row, a field of the same dialog");
   el.openFix("k2"); await new Promise(r => setTimeout(r, 0));
   assert.ok(!/btn primary"[^>]*data-watch-mark/.test(el.fixDecide(stale)), "a long silence is looked at, not noted");
   el.openFix("k3"); await new Promise(r => setTimeout(r, 0));
@@ -9836,10 +9836,14 @@ test("one click on an answer of a card saves it; its time and reason are changed
   assert.equal(el.fcLogGet().length, 1);
   el.fcMarkCtx = { keys: ["a"], stage: 3, name: "A" };
   el.openMark("entity:sensor.a");
-  assert.ok(el.fcMarkBlock(el.markForm).includes('data-fc-markkind="seasonal"'));
+  assert.ok(!el.fcMarkBlock(el.markForm).includes('data-fc-markkind="seasonal"') && el.fcMarkBlock(el.markForm).includes('data-fc-markkind="keep"'), "an entity without a device is only kept");
+  el.data = { ...el.data, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d" }, { object_type: "device", object_id: "d", name: "Hub" }] };
+  el.markForm = null; el.openMark("entity:sensor.a");
+  assert.ok(el.fcMarkBlock(el.markForm).includes('data-fc-markkind="seasonal" data-fc-markdev="device:d"'), "with a device, what is seasonal goes to the device");
+  el.markMove("device:d", "seasonal", "entity:sensor.a");
   await el.fcMarkQuick("seasonal");
   const mark = calls.find(c => c.type.endsWith("/mark_set"));
-  assert.ok(mark.kind === "seasonal" && mark.days === 365 && !mark.auto_clear);
+  assert.ok(mark.kind === "seasonal" && mark.object_type === "device" && mark.days === 365 && !mark.auto_clear);
 });
 
 test("the welcome of the cleanup counts in findings and offers only what matters; its end puts the rest off and claims no more", async () => {
@@ -10403,4 +10407,19 @@ test("an entity's note offers keep and replace, the kinds of what is off stand a
   assert.ok(el.markForm.key === "device:d1" && el.markForm.at === "entity:sensor.a" && el.markForm.kind === "seasonal" && el.markForm.reason === "bench", "the form moves to the device and keeps the reason");
   html = el.rowDecide(f);
   assert.ok(html.includes('data-mark-form="device:d1"') && html.includes("“unknown” and outages of this object"), "it stays under the finding and names what it quiets");
+});
+
+test("on the page Fix the note and the rule open as fields of the same dialog under the finding", async () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
+  el.render = () => {};
+  const f2 = { key: "k0", rule_id: "entity.state_unknown", object_id: "sensor.a", classification: "unknown", impact: "low", ignored: false };
+  const f = { key: "k1", rule_id: "entity.state_unknown", object_id: "sensor.a", classification: "unknown", impact: "low", ignored: false };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d", platform: "hue" }, { object_type: "device", object_id: "d", name: "Hub" }], causes: [], findings: [f2, f] };
+  el.exc = { rules: [], areas: [], labels: [], integrations: [{ id: "hue", name: "Hue" }], domains: [], devices: [], entities: [] };
+  el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
+  await el.switchDecision("object", ["k1"], "row", "note");
+  assert.ok(el.markForm?.key === "entity:sensor.a" && el.rowDecide(f).includes("data-mark-form") && el.rowDecide(f).includes('class="on" data-dseg="object"'), "the note stands under this finding, though another one of the object comes first");
+  await el.switchDecision("object", ["k1"], "row", "unknown");
+  assert.ok(el.fixRuleForm(f).includes("data-exc-form") && el.fixRuleForm(f).includes('data-dseg-unknown'), "the rule for unknown stands on the page too");
 });

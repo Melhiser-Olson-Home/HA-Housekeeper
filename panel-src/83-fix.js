@@ -221,7 +221,8 @@ class FixMixin {
     else if (w.way === "delete_automation" && object) action = `<button type="button" class="btn dangersoft" data-fc-plan="${this.esc(JSON.stringify({ kind: "delete_automation", object_id: object.object_id }))}" data-key="${this.esc(key)}" data-label="${this.esc(name)}"${this.planBusy ? " disabled" : ""}><ha-icon icon="mdi:delete-outline"></ha-icon>${planName}</button>`;
     else if (w.way === "wait_more" && object?.mark) action = `<button type="button" class="btn" data-mark-wait="${this.esc(key)}"><ha-icon icon="${FIX_WAY_ICONS.wait_more}"></ha-icon>${name}</button>`;
     else if (w.way === "mark_clear" && object?.mark) action = `<button type="button" class="btn" data-mark-clear="${this.esc(key)}"><ha-icon icon="${FIX_WAY_ICONS.mark_clear}"></ha-icon>${name}</button>`;
-    else if (w.way === "mark" && object && MARK_TYPES.includes(object.object_type)) action = `<button type="button" class="btn" data-watch-mark="${this.esc(key)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${name}</button>`;
+    // On the page Fix the note is the field "objects" of the dialog below the ways, as in the menu of a row.
+    else if (w.way === "mark" && object && MARK_TYPES.includes(object.object_type)) action = `<button type="button" class="btn" ${this.view === "fix" && f?.key ? this.dsegAttrs([f.key], "object", "note") : `data-watch-mark="${this.esc(key)}"`}><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${name}</button>`;
     else if (w.kind === "panel" && object) action = `<button type="button" class="btn" data-fix-object="${this.esc(key)}"><ha-icon icon="mdi:tools"></ha-icon>${name}</button>`;
     // A way with a button says what it does once, on the button; the explanation stands beside it. One without (wait, restart) keeps its name as the title.
     // On the page Fix every way is one row: icon, what it does, and the button; only the recommended button is filled.
@@ -304,7 +305,7 @@ class FixMixin {
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
       if (lookTile) entries.push({ rec: asked === "check", html: asked === "check" ? this.fcCheckTile(f, shown, object, rec).replace("<details ", "<details open ") : this.fcCheckTile(f, shown, object) });
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
-      if (f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" data-exc-unknown="${this.esc(f.key)}">${this.t("excUnknownFor")}</button>`, asked === "unknown") });
+      if (f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, asked === "unknown") });
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
@@ -331,10 +332,16 @@ class FixMixin {
     if (this.fixAll) return `${error}${list}`;
     list = recLine + list;
     // Decided already: say so and offer the way back, not the three decisions again.
-    if (f.ignored) return `${error}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}`;
+    if (f.ignored) return `${error}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
     const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button>` : "";
-    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", STATUS_TONES.ignore.icon)}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}`;
+    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", STATUS_TONES.ignore.icon)}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
+  }
+
+  // A rule opened from the dialog of this finding ("unknown is normal here", all of this kind) stands below the ways, like the status and the note.
+  fixRuleForm(f) {
+    const r = this.excForm;
+    return r?.here && this.exc && (r.keys || []).includes(f.key) ? `<div class="pad">${this.excFormHtml(r)}</div>` : "";
   }
 
   // For a cause with several findings below it: pick which to include, then one way for all.

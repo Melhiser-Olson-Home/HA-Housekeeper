@@ -3825,7 +3825,7 @@ class FindingsMixin {
     const cause = this.causeList().find(c => c.finding_key === f.key), n = cause ? cause.follower_count || 0 : 0;
     const key = this.findingKey(f), object = this.findObject(key);
     if (!n || !object || !MARK_TYPES.includes(object.object_type) || object.mark) return "";
-    const btn = `<button type="button" class="btn" data-watch-mark="${this.esc(key)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("outageMarkInstead")}</button>`;
+    const btn = `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "note")}><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("outageMarkInstead")}</button>`;
     return `<div class="notice warn outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t(n === 1 ? "outageStatusHint1" : "outageStatusHint", { n: this.formatNumber(n) }))}</p>${btn}</div></div>`;
   }
 
@@ -3850,6 +3850,11 @@ class FindingsMixin {
     return `<div class="dsegwrap"><div class="dtabs dseg" role="radiogroup" aria-label="${this.esc(this.t("dseg"))}">${fields.map(v => `<button type="button" role="radio" aria-checked="${v === on}" class="${v === on ? "on" : ""}" data-dseg="${v}" ${attr}>${this.t(label(v))}</button>`).join("")}</div><small class="factnote">${this.t(hint)}</small></div>`;
   }
 
+  // A button elsewhere (the page Fix, a hint in the form) that opens a field of the same dialog for these findings.
+  dsegAttrs(keys, field, kind = "", from = "row") {
+    return `data-dseg="${field}"${kind ? ` data-dseg-kind="${kind}"` : ""} data-dseg-keys="${this.esc(JSON.stringify(keys))}" data-dseg-from="${from}"`;
+  }
+
   // "Unknown is normal here" as a tile in front of the kinds of a note: the rule narrowed to unknown, offered as an object option.
   unknownTile(keys, on, from = "row") {
     if (!this.unknownRuleFits(keys.map(k => this.findingByKey(k)).filter(Boolean))) return "";
@@ -3857,7 +3862,7 @@ class FindingsMixin {
   }
 
   // From one field of the question to another: the form of that field opens for the same findings, with the reason typed so far.
-  // kind is the tile picked in the field "objects" (a kind of note, or "unknown").
+  // kind is the tile picked in the field "objects": a kind of note, "unknown", or "note" for a note of the usual kind.
   async switchDecision(field, keys, from = "row", kind = "") {
     const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
     if (!list.length) return;
@@ -3868,14 +3873,15 @@ class FindingsMixin {
       if (row) { this.openDecide(keys[0], "keep"); if (this.decide && reason) { this.decide.reason = reason; this.render(); } return; }
       this.findSel = new Set(keys); this.openBulkForm("status", reason); return;
     }
-    if (field === "object" && (kind === "unknown" || (!kind && this.unknownRuleFits(list)))) {
+    if (kind === "note") kind = "";
+    else if (field === "object" && (kind === "unknown" || (!kind && this.unknownRuleFits(list)))) {
       await this.openExceptionFor(objects, "unknown", keys, "object", from);
       if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
       return;
     }
     if (field === "object") {
       if (row && objects.length === 1) {
-        await this.openMarkHere(objects[0]);
+        if (this.view === "fix") this.openMark(objects[0]); else await this.openMarkHere(objects[0]);  // the page Fix holds it under its finding
         if (this.markForm) { this.markForm.keys = keys; if (kind) this.markForm.kind = kind; if (reason && this.markForm.fresh) this.markForm.reason = reason; this.markDefaults(this.markForm); this.render(); }
         return;
       }
@@ -12369,9 +12375,9 @@ class CausesMixin {
     if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
     // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;
-    const home = m?.at || m?.key;
+    const home = m?.at || m?.key, here = this.view === "fix" && this.fixKey === f.key;  // the page Fix shows it under its own finding
     if (!m || this.selected && this.objectKey(this.selected) === home || this.findingKey(f) !== home) return "";
-    if ((this.data.findings.find(x => this.findingKey(x) === home) || f).key !== f.key) return "";
+    if (!here && (this.data.findings.find(x => this.findingKey(x) === home) || f).key !== f.key) return "";
     const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === home && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
     return `<div class="pad">${this.decisionSegment(keys, "object")}</div>${this.markFormHtml(m, m.key, this.unknownTile(keys, false))}`;
   }
@@ -15155,7 +15161,7 @@ class FindingStatusMixin {
     root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
     // The first question of a decision form: another field opens its form for the same findings.
     const dsegKeys = el => JSON.parse(el.dataset.dsegKeys || "[]");
-    root.querySelectorAll("[data-dseg]").forEach(el => el.onclick = () => { if (!el.classList.contains("on")) this.switchDecision(el.dataset.dseg, dsegKeys(el), el.dataset.dsegFrom); });
+    root.querySelectorAll("[data-dseg]").forEach(el => el.onclick = () => { if (!el.classList.contains("on")) this.switchDecision(el.dataset.dseg, dsegKeys(el), el.dataset.dsegFrom, el.dataset.dsegKind || ""); });
     root.querySelectorAll("[data-dseg-unknown]").forEach(el => el.onchange = () => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, "unknown"));
     root.querySelectorAll("[data-dseg-markkind]").forEach(el => el.onchange = ev => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, ev.target.value));
     const form = root.querySelector("[data-bulk-form]");
@@ -23023,7 +23029,8 @@ class FixMixin {
     else if (w.way === "delete_automation" && object) action = `<button type="button" class="btn dangersoft" data-fc-plan="${this.esc(JSON.stringify({ kind: "delete_automation", object_id: object.object_id }))}" data-key="${this.esc(key)}" data-label="${this.esc(name)}"${this.planBusy ? " disabled" : ""}><ha-icon icon="mdi:delete-outline"></ha-icon>${planName}</button>`;
     else if (w.way === "wait_more" && object?.mark) action = `<button type="button" class="btn" data-mark-wait="${this.esc(key)}"><ha-icon icon="${FIX_WAY_ICONS.wait_more}"></ha-icon>${name}</button>`;
     else if (w.way === "mark_clear" && object?.mark) action = `<button type="button" class="btn" data-mark-clear="${this.esc(key)}"><ha-icon icon="${FIX_WAY_ICONS.mark_clear}"></ha-icon>${name}</button>`;
-    else if (w.way === "mark" && object && MARK_TYPES.includes(object.object_type)) action = `<button type="button" class="btn" data-watch-mark="${this.esc(key)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${name}</button>`;
+    // On the page Fix the note is the field "objects" of the dialog below the ways, as in the menu of a row.
+    else if (w.way === "mark" && object && MARK_TYPES.includes(object.object_type)) action = `<button type="button" class="btn" ${this.view === "fix" && f?.key ? this.dsegAttrs([f.key], "object", "note") : `data-watch-mark="${this.esc(key)}"`}><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${name}</button>`;
     else if (w.kind === "panel" && object) action = `<button type="button" class="btn" data-fix-object="${this.esc(key)}"><ha-icon icon="mdi:tools"></ha-icon>${name}</button>`;
     // A way with a button says what it does once, on the button; the explanation stands beside it. One without (wait, restart) keeps its name as the title.
     // On the page Fix every way is one row: icon, what it does, and the button; only the recommended button is filled.
@@ -23106,7 +23113,7 @@ class FixMixin {
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
       if (lookTile) entries.push({ rec: asked === "check", html: asked === "check" ? this.fcCheckTile(f, shown, object, rec).replace("<details ", "<details open ") : this.fcCheckTile(f, shown, object) });
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
-      if (f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" data-exc-unknown="${this.esc(f.key)}">${this.t("excUnknownFor")}</button>`, asked === "unknown") });
+      if (f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, asked === "unknown") });
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
@@ -23133,10 +23140,16 @@ class FixMixin {
     if (this.fixAll) return `${error}${list}`;
     list = recLine + list;
     // Decided already: say so and offer the way back, not the three decisions again.
-    if (f.ignored) return `${error}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}`;
+    if (f.ignored) return `${error}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
     const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button>` : "";
-    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", STATUS_TONES.ignore.icon)}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}`;
+    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", STATUS_TONES.ignore.icon)}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
+  }
+
+  // A rule opened from the dialog of this finding ("unknown is normal here", all of this kind) stands below the ways, like the status and the note.
+  fixRuleForm(f) {
+    const r = this.excForm;
+    return r?.here && this.exc && (r.keys || []).includes(f.key) ? `<div class="pad">${this.excFormHtml(r)}</div>` : "";
   }
 
   // For a cause with several findings below it: pick which to include, then one way for all.
@@ -25051,9 +25064,13 @@ class FirstCleanupMixin {
   // The kinds of the note as rows, one click each; "more settings" opens the whole form.
   fcMarkBody(m) {
     if (this.fcMarkCtx.more) return this.markFormHtml(m, m.key);
-    const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed" };
-    const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, m.key.split(":")[0]), this.esc(this.t(k === "expected_offline" && m.key.startsWith("device:") ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
-    return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t(m.switchOff ? "fcMarkQuickStays" : m.key.startsWith("device:") ? "fcMarkQuickDevice" : "fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
+    const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline" };
+    // The same kinds as the dialog (E4): an entity says what is off, seasonal or a spare at its device, and is otherwise only kept.
+    const home = m.at || m.key, dev = this.markDeviceOf(home), entity = home.startsWith("entity:");
+    const kinds = entity && !dev ? ["keep"] : [...MARK_DEVICE_KINDS], onDevice = entity && dev, type = onDevice ? "device" : m.key.split(":")[0];
+    const rows = kinds.map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, type), this.esc(this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"${onDevice ? ` data-fc-markdev="${this.esc(dev)}"` : ""}`, this.t("fcVerbApply"))).join("");
+    const where = onDevice ? `<p class="fcfacts">${this.esc(this.t("markForDevice", { name: this.findObject(dev)?.name || dev.slice(7) }))}</p>` : "";
+    return `${where}<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t(m.switchOff ? "fcMarkQuickStays" : type === "device" ? "fcMarkQuickDevice" : "fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
   }
 
   // "It is meant to be like this" as a large answer: it unfolds in its own tile, like the others.
@@ -25068,7 +25085,7 @@ class FirstCleanupMixin {
   fcMarkOpen(key, keys) {
     const obj = this.findObject(key);
     if (!obj) return;
-    if (this.fcMarkCtx && this.markForm?.key === key) { this.markForm = null; this.fcMarkCtx = null; this.render(); return; }
+    if (this.fcMarkCtx && (this.markForm?.at || this.markForm?.key) === key) { this.markForm = null; this.fcMarkCtx = null; this.render(); return; }
     const typed = this.decide && this.decide.reason !== this.fcReason(this.decide.kind) ? this.decide.reason : ""; this.decide = null;
     this.fcMarkCtx = { keys, stage: this.fcWiz?.step, name: obj.name || obj.object_id };
     this.openMark(key, typed);
@@ -25078,7 +25095,7 @@ class FirstCleanupMixin {
   fcOptBlock(f, keys, key, obj) {
     if (this.excForm?.here && this.exc && keys.includes(this.excForm.fcKey)) return `<div class="fcopt">${this.excFormHtml(this.excForm)}</div>`;
     const d = this.decide, m = this.markForm;
-    const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && m.key === key && this.fcMarkCtx);
+    const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && (m.at || m.key) === key && this.fcMarkCtx);
     if (!status && !mark) return "";
     if (mark) return this.fcMarkBlock(m);
     return `<div class="fcopt">${this.fcDecideForm(f.key, d, this.t("fcOptSave"))}</div>`;
@@ -25323,7 +25340,11 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-details]").forEach(el => el.addEventListener("toggle", () => { this.fcDetailsOpen = el.open ? el.dataset.fcDetails : this.fcDetailsOpen === el.dataset.fcDetails ? "" : this.fcDetailsOpen; }));
     root.querySelectorAll("[data-fc-moreways]").forEach(el => el.addEventListener("toggle", () => { this.fcMoreOpen = el.open ? el.dataset.fcMoreways : this.fcMoreOpen === el.dataset.fcMoreways ? "" : this.fcMoreOpen; }));
     root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));
-    root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => this.fcMarkQuick(el.dataset.fcMarkkind));
+    root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => {
+      const dev = el.dataset.fcMarkdev, m = this.markForm;
+      if (dev && m && m.key !== dev) this.markMove(dev, el.dataset.fcMarkkind, m.at || m.key);  // the note of an entity goes to its device
+      return this.fcMarkQuick(el.dataset.fcMarkkind);
+    });
     root.querySelector("[data-fc-markmore]")?.addEventListener("click", () => { this.fcMarkCtx.more = true; this.render(); });
     root.querySelectorAll("[data-fc-released]").forEach(el => el.onclick = () => this.onlyOnce("fcReleased", () => this.fcReleasedRun(el.dataset.fcReleased === "like", el.dataset.stage)));
     root.querySelectorAll("[data-fc-rows]").forEach(el => el.addEventListener("toggle", () => { this.fcRowsOpen = el.open ? el.dataset.fcRows : this.fcRowsOpen === el.dataset.fcRows ? "" : this.fcRowsOpen; }));
