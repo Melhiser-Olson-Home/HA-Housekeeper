@@ -72,6 +72,7 @@
 
 ### Behoben
 
+- Ein Integrationseintrag mit leerem Titel heißt nach seiner Integration: in Listen, auf seiner Seite, auf der Dashboard-Karte und in Meldungen.
 - Die Notiz „Nur zeitweise an“ bleibt: Sie hob sich bei manchen Geräten selbst auf, sobald das Gerät wieder lief.
 - Ein fehlender Name, der nur im Text eines Templates steht, gilt als vermutet statt als belegt.
 - Der Reparaturhinweis „verwaiste Entitäten“ zählt wie das Panel und nennt auch nicht mehr gelieferte Entitäten.
