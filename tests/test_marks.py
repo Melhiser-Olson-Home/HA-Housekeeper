@@ -9,6 +9,7 @@ import pytest
 pytest.importorskip("homeassistant")
 
 from custom_components.ha_housekeeper.cleanup import _judge_delete_old, judge_action  # noqa: E402
+from custom_components.ha_housekeeper.exceptions import is_outage  # noqa: E402
 from custom_components.ha_housekeeper.marks import _clean, apply_marks  # noqa: E402
 
 NOW = datetime(2026, 10, 9, tzinfo=UTC)
@@ -76,6 +77,14 @@ def test_a_mark_that_ran_out_brings_the_finding_back_as_due() -> None:
     action = {"object_id": "sensor.a", "reasons": [], "disable_old": True}
     _judge_delete_old(action, {}, {"sensor.a": objects[1]}, True)
     assert action["verdict"] == "blocked" and action["reasons"] == ["marked_keep"]
+
+
+def test_a_note_still_covers_an_entity_that_is_not_provided_after_a_restart() -> None:
+    objects, findings = _world()
+    findings[0].update(rule_id="entity.not_provided", classification="orphaned")
+    apply_marks(objects, findings, {"entity:sensor.a": _mark("seasonal")}, NOW)
+    assert findings[0]["ignored_by"] == "mark"
+    assert is_outage(findings[0]), "a delay rule waits for it too"
 
 
 def test_keep_hides_nothing_but_blocks_cleanup_of_the_object_and_its_entities() -> None:

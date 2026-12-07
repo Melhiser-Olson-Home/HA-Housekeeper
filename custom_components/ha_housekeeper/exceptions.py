@@ -254,6 +254,7 @@ def is_outage(finding: dict[str, Any]) -> bool:
     return finding.get("classification") in AVAILABILITY or finding.get("rule_id") in (
         "device.down",
         "config_entry.not_loaded",
+        "entity.not_provided",
     )
 
 

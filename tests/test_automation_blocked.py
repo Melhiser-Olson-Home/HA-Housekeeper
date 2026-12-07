@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 
 pytest.importorskip("homeassistant")
 
 from custom_components.ha_housekeeper.automation_blocked import (  # noqa: E402
     blocked_automation_findings,
+    stuck_by_outage,
 )
+from custom_components.ha_housekeeper.urgency import apply_urgency  # noqa: E402
 
 
 def _automation(object_id, triggers, status="active"):
@@ -52,6 +56,12 @@ def test_only_automations_without_a_working_trigger_are_blocked() -> None:
     found = blocked_automation_findings(automations, findings)
     assert [f["object_id"] for f in found] == ["automation.dead"]
     assert found[0]["evidence"][0]["entities"] == ["sensor.a", "sensor.b"]
+    # noted or not, the outage is why nothing triggers: not "unused"
+    assert stuck_by_outage(automations, findings) == {"automation.dead", "automation.known"}
+    # and while an outage below is still watched, the automation waits with it
+    watched = {**findings[0], "first_detected_at": datetime.now(UTC).isoformat()}
+    apply_urgency([], [watched, found[0]], datetime.now(UTC), (1, 4, 24, 168))
+    assert found[0]["watching"] and found[0]["watch_until"] == watched["watch_until"]
 
 
 def test_actions_on_dead_entities_and_conditions_that_cannot_hold() -> None:

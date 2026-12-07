@@ -38,7 +38,11 @@ from .automation_analysis import (
     summarize_automation_config,
     summarize_script_config,
 )
-from .automation_blocked import blocked_automation_findings, dead_effect_findings
+from .automation_blocked import (
+    blocked_automation_findings,
+    dead_effect_findings,
+    stuck_by_outage,
+)
 from .automation_delete import deletable_ids
 from .backup_auto import BackupAutoStore
 from .backup_health import AttestStore, backup_health
@@ -2168,6 +2172,13 @@ class InventoryScanner:
         await self._mark_yaml_homes(findings, automations)
         blocked = blocked_automation_findings(automations, findings)
         blocked += dead_effect_findings(automations, findings)
+        idle = stuck_by_outage(automations, findings)
+        findings[:] = [
+            f
+            for f in findings
+            if f["rule_id"] not in ("automation.never_triggered", "automation.stale")
+            or f["object_id"] not in idle
+        ]
         step("blocked_dead_effect")
         for finding in blocked:
             finding["key"] = finding_key(finding)

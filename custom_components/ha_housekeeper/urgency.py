@@ -302,8 +302,17 @@ def apply_urgency(
         if age < grace:
             finding["watching"] = True
             finding["watch_until"] = (since + grace).isoformat()
+    # An automation that does nothing because of an outage waits as long as the outage does.
+    waits = {
+        f["object_id"]: f["watch_until"]
+        for f in findings
+        if f.get("watching") and f["rule_id"].startswith("entity.")
+    }
     for finding in findings:
         finding.pop("reach_lifted", None)
+        until = [waits[e] for e in finding.get("needs", ()) if e in waits]
+        if until:
+            finding["watching"], finding["watch_until"] = True, max(until)
 
 
 def quiet(finding: dict[str, Any]) -> bool:
