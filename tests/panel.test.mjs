@@ -10329,3 +10329,17 @@ test("a typed reason moves with the tabs, and a cut at the limit of a plan is sa
   assert.equal(el.capIds(Array.from({ length: 260 }, (_, i) => i)).length, 250);
   assert.match(said, /250/);
 });
+
+test("'only on at times' on a device says after how long to ask, and sends it", async () => {
+  const { el } = panel("de");
+  el.render = () => {};
+  el.findObject = () => ({ object_type: "device", object_id: "d1" });
+  el.openMark("device:d1");
+  assert.match(el.markFormHtml(el.markForm, "device:d1"), /data-mark-unseen[\s\S]*value="90" selected/);
+  const sent = [];
+  el._hass = { language: "de", callWS: async msg => { sent.push(msg); return {}; } };
+  el.refreshData = async () => {};
+  el.markForm.unseen = 0;
+  await el.commitMark();
+  assert.equal(sent[0].unseen_days, 0);
+});

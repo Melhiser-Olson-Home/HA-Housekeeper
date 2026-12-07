@@ -36,7 +36,7 @@ from .inventory import InventoryScanner
 from .issues import async_sync_flapping_issue
 from .lifecycle import timeline
 from .maintenance import check_configuration, preflight_report
-from .marks import GRACE_DEFAULT, GRACE_MAX
+from .marks import GRACE_DEFAULT, GRACE_MAX, NOT_SEEN_MAX
 from .marks import KINDS as MARK_KINDS
 from .marks import OBJECT_TYPES as MARK_TYPES
 from .notes import NoteError
@@ -675,6 +675,7 @@ async def websocket_lifecycle(
         ),
         vol.Optional("auto_clear", default=False): bool,
         vol.Optional("restart_wait", default=False): bool,
+        vol.Optional("unseen_days"): vol.All(int, vol.Range(min=0, max=NOT_SEEN_MAX)),
     }
 )
 @callback
@@ -701,6 +702,7 @@ def websocket_mark_set(
         source=msg.get("source"),
         auto_clear=msg["auto_clear"],
         restart=msg["restart_wait"],
+        unseen_days=msg.get("unseen_days"),
     )
     if error:
         connection.send_error(msg["id"], error, f"Mark not set: {error}")

@@ -3061,6 +3061,7 @@ class InventoryScanner:
         via: str | None = None,
         source: str | None = None,
         restart: bool = False,
+        unseen_days: int | None = None,
     ) -> str | None:
         """Mark an entity, device, integration or app; the reason it failed, or None."""
         if kind not in KINDS_OF.get(object_type, KINDS):
@@ -3091,6 +3092,7 @@ class InventoryScanner:
             auto_clear=auto_clear,
             via=via,
             restart=restart,
+            unseen_days=unseen_days,
         ):
             return "too_many"
         self.activity.record(

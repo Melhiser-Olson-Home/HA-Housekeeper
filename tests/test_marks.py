@@ -391,3 +391,17 @@ def test_a_device_not_seen_for_long_offers_to_wait_or_to_drop_the_note() -> None
     finding = {"rule_id": "device.not_seen", "topic": "down", "object_id": "d1"}
     ways = [w["way"] for w in ways_for(finding, {})]
     assert ways == ["wait_more", "mark_clear", "exchange", "object_actions"]
+
+
+async def test_a_note_says_for_itself_how_long_to_wait(hass) -> None:
+    from custom_components.ha_housekeeper.marks import MarkStore, not_seen_findings
+
+    store, start = MarkStore(hass), datetime(2026, 1, 1, tzinfo=UTC)
+    devices = [{"object_id": "d1"}]
+    store.set("device:d1", "expected_offline", start, unseen_days=30)
+    assert not_seen_findings(devices, store.items, start + timedelta(days=30))
+    # An edit that does not name it keeps it; 0 never asks.
+    store.set("device:d1", "expected_offline", start, reason="Drucker")
+    assert store.items["device:d1"]["unseen_days"] == 30
+    store.set("device:d1", "expected_offline", start, unseen_days=0)
+    assert not not_seen_findings(devices, store.items, start + timedelta(days=900))

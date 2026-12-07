@@ -45,7 +45,9 @@ GRACE_DEFAULT = 30  # minutes a window keeps hiding after it ended: a device nee
 GRACE_MAX = 120
 ITEM_LIMIT = 2000
 # A device noted "only on at times" that was not there for this long gets a quiet finding: broken or put away?
+# Each note may set its own number of days (``unseen_days``), 0 never asks.
 NOT_SEEN_DAYS = 90
+NOT_SEEN_MAX = 3650
 NOT_SEEN_RULE = "device.not_seen"
 TARGET_LIMIT = 255
 
@@ -141,6 +143,12 @@ def counts_from(
     return max(ended) + grace if ended else None
 
 
+def _unseen_days(value: Any) -> int | None:
+    """The note's own number of days; None stands for the usual one."""
+    ok = isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= NOT_SEEN_MAX
+    return value if ok else None
+
+
 def _clean(value: Any) -> dict[str, Any] | None:
     if not isinstance(value, dict) or value.get("kind") not in KINDS:
         return None
@@ -158,6 +166,7 @@ def _clean(value: Any) -> dict[str, Any] | None:
         "armed": value.get("armed") is True,
         "back_since": _text(value, "back_since"),
         "seen": _text(value, "seen"),
+        "unseen_days": _unseen_days(value.get("unseen_days")),
     }
 
 
@@ -177,7 +186,7 @@ def watched(key: str, mark: dict[str, Any], now: datetime) -> bool:
 def not_seen_findings(
     devices: list[dict[str, Any]], marks: dict[str, dict[str, Any]], now: datetime
 ) -> list[dict[str, Any]]:
-    """One quiet finding per watched device that was not there for ``NOT_SEEN_DAYS``."""
+    """One quiet finding per watched device that was not there for the days its note allows."""
     today = dt_util.as_local(now).date()
     findings = []
     for device in devices:
@@ -189,9 +198,11 @@ def not_seen_findings(
             seen = date.fromisoformat(mark.get("seen") or "")
         except ValueError:
             continue  # not looked at yet
-        if (today - seen).days < NOT_SEEN_DAYS:
+        days = mark.get("unseen_days")
+        days = NOT_SEEN_DAYS if days is None else days
+        if not days or (today - seen).days < days:
             continue
-        since = datetime.combine(seen + timedelta(days=NOT_SEEN_DAYS), time(), now.tzinfo)
+        since = datetime.combine(seen + timedelta(days=days), time(), now.tzinfo)
         findings.append(
             {
                 "rule_id": NOT_SEEN_RULE,
@@ -246,6 +257,7 @@ class MarkStore:
         auto_clear: bool = False,
         via: str | None = None,
         restart: bool = False,
+        unseen_days: int | None = None,
     ) -> bool:
         """Record a mark; False when the kind is unknown, the window is invalid or the store is full."""
         if window is not None and clean_window(window) is None:
@@ -270,6 +282,10 @@ class MarkStore:
             "armed": bool(keep_wait and old.get("armed")),
             "back_since": old.get("back_since") if keep_wait else None,
             "seen": kept or dt_util.as_local(now).date().isoformat(),  # a new note starts the wait
+            # Left out, an edit keeps what the note had: not every way of saving knows of it.
+            "unseen_days": _unseen_days(
+                old.get("unseen_days") if unseen_days is None else unseen_days
+            ),
         }
         self._save()
         return True
