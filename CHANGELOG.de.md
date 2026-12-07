@@ -63,6 +63,9 @@
 
 ### Behoben
 
+- **Automationen und Ausfälle:**
+  - Eine Automation, die wegen eines Ausfalls nichts tut, wartet so lange mit, wie der Ausfall noch beobachtet wird, und wird nicht zusätzlich als unbenutzt gemeldet.
+  - Objekt-Notizen und „erst melden nach“-Regeln gelten auch für Entitäten, die ihre Integration nicht mehr liefert.
 - **Rückgängig und Schutz:**
   - „Rückgängig“ nach dem Entfernen einer Entität oder eines Geräts lässt in Ruhe, was inzwischen wieder angelegt wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
   - Eine Objekt-Notiz schützt auch nach ihrem Prüfdatum vor dem Aufräumen.

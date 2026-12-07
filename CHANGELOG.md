@@ -63,6 +63,9 @@
 
 ### Fixed
 
+- **Automations and outages:**
+  - An automation that does nothing because of an outage waits as long as the outage is still watched, and is no longer reported as unused on top.
+  - Object notes and “report only after” rules also apply to entities their integration no longer provides.
 - **Undo and protection:**
   - “Undo” after removing an entity or a device leaves alone what has been created again since; before, a renamed entity could be deleted by it.
   - An object note keeps protecting from cleanup after its review date.
