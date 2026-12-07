@@ -63,6 +63,10 @@
 
 ### Fixed
 
+- **Deciding about findings:**
+  - After “Later”, “Intended” or “False alarm” a message says what happened, with “Undo”; the “Fix” page shows the decision.
+  - On the page of an object a decision can also be changed; “Show again” no longer appears where it did nothing.
+  - The hint of “Intended” mentions the review date.
 - **Fewer false alarms:**
   - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
   - The time window of an object note counts an outage of devices and entities from the end of the window, too.

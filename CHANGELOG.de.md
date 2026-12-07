@@ -63,6 +63,10 @@
 
 ### Behoben
 
+- **Befunde entscheiden:**
+  - Nach „Später“, „Ist so gewollt“ oder „Fehlalarm“ sagt eine Meldung, was passiert ist, mit „Rückgängig“; die Seite „Beheben“ zeigt die Entscheidung.
+  - Auf der Seite eines Objekts lässt sich eine Entscheidung auch ändern; „Wieder einblenden“ steht nicht mehr da, wo es nichts bewirkt.
+  - Der Hinweis zu „Ist so gewollt“ nennt das Prüfdatum.
 - **Weniger falscher Alarm:**
   - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
   - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.
