@@ -67,6 +67,11 @@
 
 ### Behoben
 
+- **Einordnung der Befunde:**
+  - Ausnahmeregeln einer Integration greifen auch bei „Neu anmelden“ und beim Hinweis auf ein fehlendes Attribut.
+  - Beim Überbleibsel eines Duplikats wird auch am Ausfall das Zusammenführen empfohlen.
+  - Befunde zu fehlschlagenden Läufen und verfehlten Zielen werten nach einer Änderung nur die Läufe ab dem Tag danach.
+  - Eine Entscheidung bleibt bestehen, wenn aus „nicht verfügbar“ „nicht mehr geliefert“ wird.
 - **Absicherung:**
   - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei; eigene Skripte mit langlebigem Token werden abgewiesen.
   - Nach teilweisem Rückgängig werden die übrigen Schritte eines Plans weiter beobachtet.
