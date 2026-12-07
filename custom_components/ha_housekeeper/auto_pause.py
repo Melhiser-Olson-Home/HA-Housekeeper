@@ -523,6 +523,13 @@ class AutoPause:
             for domain, integration in integrations.items()
         }
 
+    async def _names(self, entries: list[ConfigEntry]) -> dict[str, str]:
+        """The name of each integration; the title of an entry may be empty."""
+        from homeassistant.loader import Integration, async_get_integrations
+
+        found = await async_get_integrations(self.hass, {e.domain for e in entries})
+        return {d: i.name for d, i in found.items() if isinstance(i, Integration)}
+
     def _blocked(self, entry: ConfigEntry, reauth: set[str]) -> str | None:
         """Why an entry may not be paused at all, by hand or automatically."""
         if entry.domain in NEVER:
@@ -540,6 +547,7 @@ class AutoPause:
         entries = self.hass.config_entries.async_entries()
         reauth = reauth_entry_ids(self.hass)
         iot = await self._iot_classes(entries)
+        names = await self._names(entries)
         registry = er.async_get(self.hass)
         house = self._house_entry_ids()
         offline = {
@@ -566,6 +574,7 @@ class AutoPause:
                     "entry_id": entry.entry_id,
                     "title": entry.title,
                     "domain": entry.domain,
+                    "name": names.get(entry.domain, entry.domain),
                     "state": entry.state.value,
                     "warn": warn,
                 }
@@ -583,6 +592,7 @@ class AutoPause:
                         "entry_id": entry.entry_id,
                         "title": entry.title,
                         "domain": entry.domain,
+                        "name": names.get(entry.domain, entry.domain),
                         "state": entry.state.value,
                         "attempts": summary.get("attempts") or 0,
                         "window": self.scanner.entry_states.attempts_since(
@@ -600,6 +610,7 @@ class AutoPause:
                 {
                     "entry_id": entry_id,
                     **rec,
+                    "name": names.get(rec["domain"], rec["domain"]),
                     "next": due.isoformat() if due else None,
                     "total": len(OFFSETS),
                 }
