@@ -14,7 +14,7 @@
   - Actions inside template helpers (under “press” of a button, say) are found, reported and replaced as well.
   - Several actions can be replaced in one plan.
 - **Findings:**
-  - A sensor that has no value at times and got one back again and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off.
+  - A sensor that has no value at times and got one back again and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off. This also holds for an unavailable sensor while the rest of its device delivers (such as the program sensors of a washing machine).
   - Devices that are only on at times: the suggested object notes offer them as “Only on at times”; 3D printers and more household appliances count among them. A device noted so that was not there for 90 days gets a quiet hint.
   - Linked devices (same hardware, several entries) are suggested and noted together; the router twin of a sensor or server is no longer taken for a device to switch off.
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
@@ -54,6 +54,7 @@
   - Auto-pause: the list of services is tidier, with the bars lined up and nothing said twice; an entry without a name carries the integration’s name and says so; a service that is running again no longer reads as a warning.
   - Buttons sit more neatly: with the note “Already decided”, in the check step of Fix, in the cleanup round and with the hint about urgency on a tablet.
   - Findings and actions work more evenly: a plan says when it takes only the first 250; a typed reason stays when you switch tabs; hints on the label `housekeeper_ignore` and the protection mode “Watch”; the ⋮ menu is on every tab under “Clean up” whose rows have a finding.
+  - Findings: “New” now reads “New on the list” (as a badge) and names the last visit; clearer texts on unavailable entities, on selecting and on entities that are no longer provided.
 - **Findings:**
   - An automation that calls a missing action can be switched off or deleted right at its finding; deleting is recommended when that call is all it does and nothing uses it. A row “Did it yourself?” scans again.
   - A calmer page: one button to the cleanup, display and export behind “View”.

@@ -14,7 +14,7 @@
   - Auch Aktionen in Template-Helfern (etwa unter „Drücken“ eines Tasters) werden gefunden, gemeldet und ersetzt.
   - Mehrere Aktionen lassen sich in einem Plan ersetzen.
 - **Befunde:**
-  - Ein Sensor, der zeitweise keinen Wert hat und immer wieder einen bekam (etwa „Zuletzt online“), steht unter „Bekannt“ statt als Befund; in den Einstellungen abschaltbar.
+  - Ein Sensor, der zeitweise keinen Wert hat und immer wieder einen bekam (etwa „Zuletzt online“), steht unter „Bekannt“ statt als Befund; in den Einstellungen abschaltbar. Das gilt auch für einen nicht verfügbaren Sensor, solange das Gerät sonst liefert (etwa die Programm-Sensoren einer Waschmaschine).
   - Geräte, die nur zeitweise an sind: Die Vorschläge für Objekt-Notizen bieten sie mit „Nur zeitweise an“ an; auch 3D-Drucker und weitere Haushaltsgeräte zählen dazu. War ein so notiertes Gerät 90 Tage nicht da, meldet sich ein leiser Hinweis.
   - Verknüpfte Geräte (gleiche Hardware, mehrere Einträge) werden zusammen vorgeschlagen und notiert; der Router-Zwilling eines Sensors oder Servers gilt nicht mehr als Gerät zum Ausschalten.
   - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
@@ -54,6 +54,7 @@
   - Auto-Pause: Die Liste der Dienste ist aufgeräumter, die Balken stehen untereinander und nichts steht mehr doppelt; ein Eintrag ohne Namen trägt den Namen der Integration und sagt das; ein wieder laufender Dienst steht nicht mehr als Warnung da.
   - Knöpfe sitzen ordentlicher: beim Hinweis „Schon entschieden“, beim Nachprüfen, in der Aufräum-Runde und beim Hinweis zur Dringlichkeit auf dem Tablet.
   - Befunde und Aktionen bedienen sich gleichmäßiger: Ein Plan sagt, wenn er nur die ersten 250 nimmt; eine getippte Begründung bleibt beim Reiterwechsel; Hinweise zum Label `housekeeper_ignore` und zum Schutzmodus „Beobachten“; das ⋮-Menü steht in allen Reitern unter „Bereinigen“, deren Zeilen einen Befund haben.
+  - Befunde: „Neu“ heißt jetzt „Neu auf der Liste“ (als Badge) und nennt den letzten Besuch; klarere Texte zu nicht verfügbaren Entitäten, zur Auswahl und zu nicht mehr gelieferten Entitäten.
 - **Befunde:**
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
