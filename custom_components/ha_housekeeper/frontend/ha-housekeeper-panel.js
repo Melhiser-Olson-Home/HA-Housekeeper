@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"44ae46b26c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"bede0cea12"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"06798a4c3e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"836a183a8a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"24e04d4e3a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e8c9b8ede0"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e9384e8a19"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b357f48a02"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bf268d9548"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"96d55645d9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ffa3d3fca6"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"68e80bfe23"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5b7f74a126"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a63a6f1a62"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a4e914ccad"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e863a2b71"}];
 
 const TEXT = {
   de: {
@@ -22766,7 +22766,7 @@ class FixMixin {
       const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
-      const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
+      const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && (f.rule_id === "entity.possible_duplicate" || rec?.way === "merge") ? group.own.find(it => it.plan?.kind === "replace_references") : null;
       const objectRec = twin || (rec?.way === "pause" ? items0.find(it => it.ap) : null) || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
       const objectRows = object && !this.fixAll ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
       const entries = [...objectRows.rows];
@@ -26070,7 +26070,7 @@ class FcQueueMixin {
       outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
     ].filter(Boolean);
-    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
+    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
     const extra = check && !fixable ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [];
     const all = [...(fixable ? ways.entries : []), ...status, ...extra];
@@ -26145,7 +26145,7 @@ class FcQueueMixin {
 // ("Ist so gewollt") is never recommended by itself. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   fcRecLabel: "Empfehlung", fcRecTag: "Empfohlen",
-  fcRecFix: "Beheben.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
+  fcRecFix: "Beheben.", fcRecFixRuns: "Gewertet werden die Läufe der letzten 7 Tage. Änderst du die Automation oder das Skript, zählen nur die Läufe ab dem Tag danach.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
   fcRecLimit: "Limit ändern.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
   fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
   fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
@@ -26189,7 +26189,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
-  fcRecFix: "Fix.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
+  fcRecFix: "Fix.", fcRecFixRuns: "Judged from the runs of the last 7 days. If you change the automation or script, only the runs from the day after count.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
   fcRecLimit: "Change the limit.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
   fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
   fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
@@ -26327,6 +26327,8 @@ class FcRecommendMixin {
 
   // Why a broken reference is to be fixed: for an automation whose call is gone, what it says depends on whether deleting is advised.
   fcBrokenBody(f) {
+    // Judged from the runs of the last days: it can end on its own, so it is not called permanent.
+    if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     return f.delete_advised ? "fcRecFixLoneAdvised" : f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
@@ -26394,6 +26396,9 @@ class FcRecommendMixin {
     if (f.rule_id === "entity.stale") return this.fcStaleRec(f, key);
     if (f.rule_id === "device.not_seen") return { act: "fix", head: t("fcRecLook"), body: t("fcRecNotSeen") };
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
+    // A leftover beside its working twin has two findings; both say the same: merge it.
+    const copy = this.fcEntityOutage(f, key) && this.data.findings.some(x => x.rule_id === "entity.possible_duplicate" && x.object_id === f.object_id && !x.ignored) && this.findObject(key).duplicate_of;
+    if (copy) return { act: "fix", way: "merge", head: t("fcRecMerge"), body: t("fcRecMergeText", { name: copy }) };
     // The last battery level was low: most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };
     // "Fix" is only recommended where Housekeeper has a way to fix it; an outage it cannot repair gets the mark instead.
@@ -26519,7 +26524,7 @@ class FcRecommendMixin {
     const finding = this.findingKey(f) === key || this.ownerKey(f) === key ? f : null;
     const list = finding && this.fixKey === f.key && this.fixWays ? this.fixWays.filter(w => !FIX_OBJECT_WAYS.includes(w.way) && w.way !== "mark") : [];
     // The same rule as on the page Fix: a possible duplicate with a working twin recommends replacing it; else the recommended way of the finding, else the first plan.
-    const twin = finding?.rule_id === "entity.possible_duplicate" ? items.find(it => it.plan?.kind === "replace_references") : null;
+    const twin = finding?.rule_id === "entity.possible_duplicate" || wantRec === "merge" ? items.find(it => it.plan?.kind === "replace_references") : null;
     const editor = wantRec === "editor", pause = wantRec === "pause" ? items.find(it => it.ap) || null : null;
     // A way that only says something (wait, restart) has no button and is never the recommended answer.
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;

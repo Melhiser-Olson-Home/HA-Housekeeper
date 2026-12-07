@@ -30,6 +30,11 @@ REASON_LIMIT = 200  # characters
 SEEN_STEP = timedelta(hours=1)  # "last seen" moves on at most once an hour, so a scan rarely writes
 VIAS = ("mcp",)  # how a decision was made when it was not the panel
 ITEM_LIMIT = 5000
+# One entity reads as one or the other, often just across a restart: a decision holds for both.
+SAME_DECISION = {
+    "entity.state_unavailable": "entity.not_provided",
+    "entity.not_provided": "entity.state_unavailable",
+}
 
 
 def _clean(value: Any) -> dict[str, Any] | None:
@@ -173,6 +178,20 @@ class IgnoreStore:
         }
         self._save()
         return True
+
+    def carry_over(self, key: str) -> None:
+        """Move the decision of the sibling rule to a finding that is there now and has none."""
+        rule, _, rest = key.partition("|")
+        if rule not in SAME_DECISION or key in self._items:
+            return
+        other = f"{SAME_DECISION[rule]}|{rest}"
+        if other not in self._items:
+            return
+        self._items[key] = self._items.pop(other)
+        for entry in self._items.values():
+            if entry.get("along") == other:
+                entry["along"] = key
+        self._save()
 
     def linked(self, key: str) -> list[str]:
         """The follow-ups that were given the decision of this finding."""

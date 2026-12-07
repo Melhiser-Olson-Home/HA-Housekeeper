@@ -192,7 +192,7 @@ class FcQueueMixin {
       outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
       row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
     ].filter(Boolean);
-    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" ? "pause" : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
+    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
     const extra = check && !fixable ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [];
     const all = [...(fixable ? ways.entries : []), ...status, ...extra];

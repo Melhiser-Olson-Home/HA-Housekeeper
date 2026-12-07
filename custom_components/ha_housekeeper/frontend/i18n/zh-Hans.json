@@ -1,4 +1,5 @@
 {
+"fcRecFixRuns": "按最近 7 天的运行情况评定。如果你修改了自动化或脚本，只计算从次日起的运行。",
 "markWanted": "今后也视为有意为之",
 "hiddenSettingOpen": "前往设置",
 "fixDecided": "已经处理过：{what}",

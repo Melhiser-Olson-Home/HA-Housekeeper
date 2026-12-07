@@ -1,4 +1,5 @@
 {
+"fcRecFixRuns": "Hodnotia sa spustenia za posledných 7 dní. Ak zmeníš automatizáciu alebo skript, počítajú sa len spustenia od nasledujúceho dňa.",
 "markWanted": "Zámer aj do budúcna",
 "hiddenSettingOpen": "Prejsť na nastavenie",
 "fixDecided": "Už rozhodnuté: {what}",

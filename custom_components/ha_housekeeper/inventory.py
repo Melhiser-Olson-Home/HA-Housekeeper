@@ -2110,10 +2110,21 @@ class InventoryScanner:
                 []
                 if preliminary
                 else self.criteria.findings(
-                    observed_at.date(), {a["object_id"] for a in automations}
+                    observed_at.date(),
+                    {a["object_id"] for a in automations},
+                    self.config_changes.changed_days(),
                 )
             )
-            + ([] if preliminary else run_findings(self.runs.items, automations, observed_at))
+            + (
+                []
+                if preliminary
+                else run_findings(
+                    self.runs.items,
+                    automations,
+                    observed_at,
+                    self.config_changes.changed_days(),
+                )
+            )
             + dashboard_findings
             + helper_findings
             + group_findings
@@ -2183,6 +2194,7 @@ class InventoryScanner:
         entity_registry_entries = er.async_get(self.hass)
         for finding in findings:
             finding["key"] = finding_key(finding)
+            self.ignored.carry_over(finding["key"])
             self._mark_ignored(finding, entity_registry_entries)
         step("mark_ignored")
         covered = self._apply_marks(objects, findings)
@@ -2573,7 +2585,7 @@ class InventoryScanner:
         """What the exception rules say about a finding, or None if none applies."""
         if not self.exceptions.rules:
             return None
-        if finding["rule_id"] == "config_entry.not_loaded":
+        if finding["rule_id"].startswith("config_entry."):
             found = entry_traits(self.hass, finding["object_id"])
         else:
             kind = "entity" if "." in finding["object_id"] else "device"

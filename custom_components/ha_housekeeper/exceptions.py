@@ -380,7 +380,7 @@ def preview(
         object_id = finding["object_id"]
         found = (
             entry_traits(hass, object_id)  # a config entry has only its integration
-            if finding["rule_id"] == "config_entry.not_loaded"
+            if finding["rule_id"].startswith("config_entry.")
             else traits(hass, "entity" if "." in object_id else "device", object_id)
         )
         result = verdict(drafts, found, finding, now, on) if found is not None else None

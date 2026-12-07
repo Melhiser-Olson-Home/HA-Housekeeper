@@ -288,7 +288,7 @@ class FixMixin {
       const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
-      const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && f.rule_id === "entity.possible_duplicate" ? group.own.find(it => it.plan?.kind === "replace_references") : null;
+      const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && (f.rule_id === "entity.possible_duplicate" || rec?.way === "merge") ? group.own.find(it => it.plan?.kind === "replace_references") : null;
       const objectRec = twin || (rec?.way === "pause" ? items0.find(it => it.ap) : null) || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
       const objectRows = object && !this.fixAll ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
       const entries = [...objectRows.rows];

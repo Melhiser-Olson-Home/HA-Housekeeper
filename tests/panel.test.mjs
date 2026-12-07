@@ -10297,3 +10297,13 @@ test("linked devices are one suggestion and each gets its own note", () => {
   assert.equal(row.key, "device:tv");
   assert.equal([...row.members].sort().join(), "box,tv");
 });
+
+test("a leftover beside its twin is told to merge, at the duplicate and at the outage alike", () => {
+  const { el } = panel("en");
+  const down = { key: "k1", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", topic: "down", ignored: false, evidence: [], first_detected_at: "2026-01-01T00:00:00Z" };
+  const dup = { key: "k2", rule_id: "entity.possible_duplicate", object_id: "sensor.a", affected_object: "sensor.a_2", topic: "unneeded", ignored: false, evidence: [] };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", duplicate_of: "sensor.a_2" }], causes: [], findings: [down, dup] };
+  const rec = el.fcRecCard(down, "entity:sensor.a");
+  assert.equal(rec.way, "merge");
+  assert.ok(rec.body.includes("sensor.a_2"));
+});

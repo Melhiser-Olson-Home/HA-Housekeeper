@@ -1,4 +1,5 @@
 {
+"fcRecFixRuns": "Si valutano le esecuzioni degli ultimi 7 giorni. Se modifichi l’automazione o lo script, contano solo le esecuzioni dal giorno successivo.",
 "markWanted": "Voluto anche in futuro",
 "hiddenSettingOpen": "Vai all’impostazione",
 "fixDecided": "Già deciso: {what}",

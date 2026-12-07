@@ -54,3 +54,33 @@ def test_a_runtime_scene_is_not_announced_and_a_chain_is_one_event() -> None:
         "causes": [{"id": "c", "finding_key": "device", "kind": "device_down"}],
     }
     assert list(situations(snapshot, [], None, NOW)) == ["critical:device"]
+
+
+def test_only_runs_after_a_change_are_judged() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from custom_components.ha_housekeeper.run_health import run_findings
+    from custom_components.ha_housekeeper.runs import ERROR, FIELDS, RUNS, run_key
+
+    now = datetime(2026, 12, 7, 12, tzinfo=UTC)
+    item = {"object_type": "automation", "object_id": "automation.a", "name": "A"}
+    counts = [0] * FIELDS
+    counts[RUNS] = counts[ERROR] = 5
+    yesterday = (now.date() - timedelta(days=1)).isoformat()
+    items = {run_key(item): {"days": {yesterday: {"c": counts}}}}
+    assert run_findings(items, [item], now)
+    assert run_findings(items, [item], now, {"automation.a": now.date().isoformat()}) == []
+
+
+async def test_a_decision_moves_to_the_sibling_rule_of_the_same_entity(hass) -> None:
+    from datetime import UTC, datetime
+
+    from custom_components.ha_housekeeper.ignored import IgnoreStore
+
+    store = IgnoreStore(hass)
+    store.decide("entity.state_unavailable|sensor.a|", "keep", datetime.now(UTC), reason="x")
+    store.carry_over("entity.state_unknown|sensor.a|")
+    assert not store.is_ignored("entity.state_unknown|sensor.a|"), "unknown is its own state"
+    store.carry_over("entity.not_provided|sensor.a|")
+    assert store.is_ignored("entity.not_provided|sensor.a|")
+    assert store.entry("entity.state_unavailable|sensor.a|") is None

@@ -402,14 +402,26 @@ RUN_CONFIDENCE = {"never_ok": 0.9, "failing": 0.75}  # reported by the run count
 
 
 def run_findings(
-    items: dict[str, dict[str, Any]], objects: list[dict[str, Any]], now: datetime
+    items: dict[str, dict[str, Any]],
+    objects: list[dict[str, Any]],
+    now: datetime,
+    changed: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """The two judgements of the run counts that are a finding: failing again and again, never ending well.
 
     Computed from the numbers the daily collection kept, without any query. The action trees of
     ``objects`` let a run that ended on a condition count as such, as in the runs view. ``run_level`` is the colour of
-    the judgement: red becomes a high impact, yellow a medium one.
+    the judgement: red becomes a high impact, yellow a medium one. ``changed`` names the day an
+    automation or script was last changed: only the runs after that day are judged, as the runs
+    before it, and those of the day itself, belong to the old version.
     """
+    if changed:
+        items = dict(items)
+        for obj in objects:
+            day = changed.get(obj["object_id"])
+            if day and (stored := items.get(run_key(obj))):
+                later = {d: v for d, v in (stored.get("days") or {}).items() if d > day}
+                items[run_key(obj)] = {**stored, "days": later}
     actions = {
         obj["object_id"]: obj.get("actions")
         for obj in objects
