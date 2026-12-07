@@ -7295,7 +7295,14 @@
 "dsegHint_object": "1aa2c0bd",
 "dsegHint_kind": "840bfb82",
 "unknownNormal": "9e87c784",
-"unknownNormalSub": "2b423edd"
+"unknownNormalSub": "2b423edd",
+"markHintUnknown": "8b01eb24",
+"markForEntity": "f7e40d0f",
+"markForDevice": "18b5ed12",
+"effMarkOneUnknown": "0d464edf",
+"effMarkManyUnknown": "2408d9df",
+"effMarkKeepUnknown": "9668bd12",
+"markNoCommonKind": "ff474b05"
 },
 "setup": {
 "title": "644c2647",

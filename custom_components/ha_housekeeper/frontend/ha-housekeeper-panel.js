@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8cf34e59f4"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4a1022ade5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a224b0fbd5"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"343b2aa688"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"36dafa1a83"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"3f6cd32f6a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1ca540ae71"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"36e234e9c5"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"153d69ea92"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"857af75993"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"34c8760fdf"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"da07c26b3b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0c62b937a5"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cb6694fe20"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4b36fe5a53"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4c4a81237b"}];
 
 const TEXT = {
   de: {
@@ -501,6 +501,8 @@ const SEARCH_DEBOUNCE_MS = 150;
 // Objects whose page keeps reading on the overview and puts everything that changes something under the tab "Actions".
 const PICKED_MAX = 200;
 const MARK_TYPES = ["entity", "device", "config_entry", "app"];
+// The kinds of a note that say something is off, seasonal or a spare: said of a device, an integration or an app, not of an entity.
+const MARK_DEVICE_KINDS = ["expected_offline", "seasonal", "spare"];
 // How long a decision or a note holds before it is looked at again, unless the person chooses otherwise: a year, and for a
 // critical object that was kept "as intended" without a date, three months.
 const KEEP_DAYS = 365, CRITICAL_KEEP_DAYS = 90, MARK_DAYS = 365, NOT_SEEN_DAYS = 90;
@@ -3901,10 +3903,10 @@ class FindingsMixin {
   }
 
   openDecide(key, kind = "ignore") {
-    const found = this.data.findings.find(f => f.key === key), note = this.markForm && this.findingKey(found || {}) === this.markForm.key ? this.markForm : null;
+    const found = this.data.findings.find(f => f.key === key), note = this.markForm && this.findingKey(found || {}) === (this.markForm.at || this.markForm.key) ? this.markForm : null;
     // What was just typed in the note of this object comes along; a reason that is saved there already stays there.
     const typed = note && note.reason !== (this.findObject(note.key)?.mark?.reason || "") ? note.reason : "";
-    if (note && !(this.selected && this.objectKey(this.selected) === note.key)) this.markForm = null;
+    if (note && !(this.selected && this.objectKey(this.selected) === (note.at || note.key))) this.markForm = null;
     this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(found), reason: typed, error: "" };
     this.render();
     this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.();
@@ -11278,7 +11280,7 @@ class BlueprintsMixin {
 Object.assign(TEXT.de, {
   confirmMarksRemove: "{count} Objekt-Notizen werden entfernt. Befunde, die sie ausblenden, erscheinen wieder.", confirmDecisionsRemove: "{count} Entscheidungen werden aufgehoben. Die Befunde sind danach wieder offen.",
     markTitle: "Objekt-Notiz", markHint: "Halte fest, warum das Objekt so ist, wie es ist, zum Beispiel absichtlich offline. Housekeeper meldet es dann nicht mehr als „nicht verfügbar“, eine kaputte Referenz bleibt sichtbar. Nur in Housekeeper, Home Assistant bleibt unverändert.",
-  markNone: "Keine Objekt-Notiz.", markSet: "Objekt-Notiz setzen", markChange: "Ändern", markClear: "Objekt-Notiz entfernen", markKind: "Art der Objekt-Notiz", markReason: "Begründung (optional)", markReview: "Erinnern in", markNever: "Nie", marksSetN: "Objekt-Notiz setzen ({n})", marksSetTitle: "Objekt-Notiz für {n} Entitäten", markShowHidden: "Die ausgeblendeten Befunde zeigen", markColKind: "Art", markColReason: "Begründung", markColReview: "Prüfen am", marksSet: "Objekt-Notiz setzen …", marksReviewN: "Prüfdatum ändern ({n})", marksKindN: "Art ändern ({n})", marksRemoveN: "Objekt-Notiz entfernen ({n})", marksReviewTitle: "Neues Prüfdatum für {n} Objekt-Notizen", marksKindTitle: "Neue Art für {n} Objekt-Notizen", markTarget: "Ersetzt durch (Objekt-ID)", markDue: "Prüfdatum erreicht: die Befunde sind wieder sichtbar.", markReviewOn: "erinnern {date}", markFailed: "Die Objekt-Notiz konnte nicht gespeichert werden: {reason}",
+  markHintUnknown: "Halte fest, warum das Objekt so ist, wie es ist, zum Beispiel ohne Wert, solange es nichts misst. Housekeeper meldet es dann nicht mehr als „unbekannt“ oder „nicht verfügbar“, eine kaputte Referenz bleibt sichtbar. Nur in Housekeeper, Home Assistant bleibt unverändert.", markForEntity: "Für die Entität", markForDevice: "Am Gerät „{name}“", markNone: "Keine Objekt-Notiz.", markSet: "Objekt-Notiz setzen", markChange: "Ändern", markClear: "Objekt-Notiz entfernen", markKind: "Art der Objekt-Notiz", markReason: "Begründung (optional)", markReview: "Erinnern in", markNever: "Nie", marksSetN: "Objekt-Notiz setzen ({n})", marksSetTitle: "Objekt-Notiz für {n} Entitäten", markShowHidden: "Die ausgeblendeten Befunde zeigen", markColKind: "Art", markColReason: "Begründung", markColReview: "Prüfen am", marksSet: "Objekt-Notiz setzen …", marksReviewN: "Prüfdatum ändern ({n})", marksKindN: "Art ändern ({n})", marksRemoveN: "Objekt-Notiz entfernen ({n})", marksReviewTitle: "Neues Prüfdatum für {n} Objekt-Notizen", marksKindTitle: "Neue Art für {n} Objekt-Notizen", markTarget: "Ersetzt durch (Objekt-ID)", markDue: "Prüfdatum erreicht: die Befunde sind wieder sichtbar.", markReviewOn: "erinnern {date}", markFailed: "Die Objekt-Notiz konnte nicht gespeichert werden: {reason}",
   "device.not_seen": "Lange nicht gesehen", not_seen: "Nicht gesehen", plain_device_not_seen_is: "Ein Gerät mit der Notiz „Nur zeitweise an“ war länger nicht da, als seine Notiz abwartet.", plain_device_not_seen_may: "Vielleicht ist es defekt oder weggeräumt. Gehört es noch dazu, warte weiter.", markLinked: "Gleiche Hardware, auch notieren", markRemoveLinked: "{n} weitere Einträge derselben Hardware tragen die gleiche Notiz.", markRemoveLinked1: "Ein weiterer Eintrag derselben Hardware trägt die gleiche Notiz.", markRemoveAll: "Alle {n} entfernen", markRemoveThis: "Nur diese", markWaitMore: "Weiter warten", fixWay_wait_more: "Weiter warten", fixWayHint_wait_more: "Das Gerät gibt es noch: Das Warten beginnt neu, die Notiz bleibt.", fixWay_mark_clear: "Objekt-Notiz entfernen", fixWayHint_mark_clear: "Das Gerät soll nicht mehr als „nur zeitweise an“ gelten; Ausfälle werden wieder gemeldet.", fcRecNotSeen: "Länger nicht da, als die Notiz abwartet. Gibt es das Gerät noch, warte weiter; sonst entferne die Notiz.", mark_expected_offline_device: "Nur zeitweise an", markKindSub_expected_offline_device: "Meist aus und läuft nur ab und zu; das ist normal.", markEntryToo: "Auch an der Integration „{name}“ notieren: Sie startet gerade nicht, das deckt die Notiz am Gerät allein nicht ab.", mark_expected_offline: "Soll offline sein", mark_seasonal: "Saisonal", mark_spare: "Reservegerät", markBulkTitle: "Objekt-Notiz setzen · {n} Objekte", markKindSub_expected_offline: "Das Objekt ist oft oder lange aus, und das ist normal.", markKindSub_seasonal: "Nur in einer Jahreszeit oder zu festen Zeiten in Betrieb.", markKindSub_spare: "Liegt bereit, wird nicht ständig gebraucht.", markKindSub_keep: "Blendet nichts aus, schützt nur vor dem Aufräumen.", markKindSub_replaced: "Ein neues Objekt übernimmt; dann folgt das Ziel.", mark_keep: "Nicht löschen", mark_replaced: "Wird ersetzt",
   markWindowKind: "Wann gilt die Objekt-Notiz", markWindowAlways: "Immer", markWindowTime: "Zu festen Zeiten", markWindowSun: "Bei Dunkelheit (Sonnenstand)", markFrom: "Von", markTo: "Bis", markGrace: "Anlaufzeit nach dem Ende", markGraceMin: "{n} Min.", markWindowTimeLine: "{from}–{to} Uhr", markWindowSunLine: "bei Dunkelheit", markGraceLine: "danach {n} Min. Anlaufzeit", markWindowSame: "Von und Bis dürfen nicht gleich sein.",
   markNoSun: "In Home Assistant gibt es keine Entität sun.sun: ohne sie gilt „Bei Dunkelheit“ nie, der Befund bleibt sichtbar.",
@@ -11288,7 +11290,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   confirmMarksRemove: "{count} object notes will be removed. Findings they hide appear again.", confirmDecisionsRemove: "{count} decisions will be removed. The findings are open again afterwards.",
     markTitle: "Object note", markHint: "Note why the object is the way it is, for example offline on purpose. Housekeeper then stops reporting it as “not available”; a broken reference stays visible. Only in Housekeeper, Home Assistant stays unchanged.",
-  markNone: "No object note.", markSet: "Set an object note", markChange: "Change", markClear: "Remove object note", markKind: "Kind of object note", markReason: "Reason (optional)", markReview: "Remind in", markNever: "Never", marksSetN: "Set an object note ({n})", marksSetTitle: "Object note for {n} entities", markShowHidden: "Show the hidden findings", markColKind: "Kind", markColReason: "Reason", markColReview: "Review on", marksSet: "Set an object note …", marksReviewN: "Change review date ({n})", marksKindN: "Change kind ({n})", marksRemoveN: "Remove object note ({n})", marksReviewTitle: "New review date for {n} object notes", marksKindTitle: "New kind for {n} object notes", markTarget: "Replaced by (object ID)", markDue: "Review date reached: the findings are visible again.", markReviewOn: "remind {date}", markFailed: "The object note could not be saved: {reason}",
+  markHintUnknown: "Note why the object is the way it is, for example without a value while it measures nothing. Housekeeper then stops reporting it as “unknown” or “not available”; a broken reference stays visible. Only in Housekeeper, Home Assistant stays unchanged.", markForEntity: "For the entity", markForDevice: "On the device “{name}”", markNone: "No object note.", markSet: "Set an object note", markChange: "Change", markClear: "Remove object note", markKind: "Kind of object note", markReason: "Reason (optional)", markReview: "Remind in", markNever: "Never", marksSetN: "Set an object note ({n})", marksSetTitle: "Object note for {n} entities", markShowHidden: "Show the hidden findings", markColKind: "Kind", markColReason: "Reason", markColReview: "Review on", marksSet: "Set an object note …", marksReviewN: "Change review date ({n})", marksKindN: "Change kind ({n})", marksRemoveN: "Remove object note ({n})", marksReviewTitle: "New review date for {n} object notes", marksKindTitle: "New kind for {n} object notes", markTarget: "Replaced by (object ID)", markDue: "Review date reached: the findings are visible again.", markReviewOn: "remind {date}", markFailed: "The object note could not be saved: {reason}",
   "device.not_seen": "Not seen for long", not_seen: "Not seen", plain_device_not_seen_is: "A device with the note “Only on at times” has not been there for longer than its note waits.", plain_device_not_seen_may: "It may be broken or put away. If it still belongs here, keep waiting.", markLinked: "Same hardware, note as well", markRemoveLinked: "{n} more entries of the same hardware carry the same note.", markRemoveLinked1: "One more entry of the same hardware carries the same note.", markRemoveAll: "Remove all {n}", markRemoveThis: "Only this one", markWaitMore: "Keep waiting", fixWay_wait_more: "Keep waiting", fixWayHint_wait_more: "The device still exists: the wait starts again, the note stays.", fixWay_mark_clear: "Remove object note", fixWayHint_mark_clear: "The device no longer counts as “only on at times”; outages are reported again.", fcRecNotSeen: "Not there for longer than the note waits. If the device still exists, keep waiting; otherwise remove the note.", mark_expected_offline_device: "Only on at times", markKindSub_expected_offline_device: "Mostly off and only runs now and then; that is normal.", markEntryToo: "Note it on the integration “{name}” as well: it does not start right now, which a note on the device alone does not cover.", mark_expected_offline: "Should be offline", mark_seasonal: "Seasonal", mark_spare: "Spare device", markBulkTitle: "Set an object note · {n} objects", markKindSub_expected_offline: "The object is often or long off, and that is normal.", markKindSub_seasonal: "Only runs in a season or at fixed times.", markKindSub_spare: "Stands by, not needed all the time.", markKindSub_keep: "Hides nothing, only protects from the cleanup.", markKindSub_replaced: "A new object takes over; the target follows.", mark_keep: "Do not delete", mark_replaced: "Being replaced",
   markWindowKind: "When the object note applies", markWindowAlways: "Always", markWindowTime: "At fixed times", markWindowSun: "In the dark (position of the sun)", markFrom: "From", markTo: "To", markGrace: "Grace period after the end", markGraceMin: "{n} min", markWindowTimeLine: "{from}–{to}", markWindowSunLine: "in the dark", markGraceLine: "then {n} min grace", markWindowSame: "From and to must not be the same.",
   markNoSun: "Home Assistant has no entity sun.sun: without it “In the dark” never applies and the finding stays visible.",
@@ -11339,10 +11341,10 @@ class MarksMixin {
   }
 
   // The kinds of a mark as tiles with what each one does; one radio per kind carries the attribute that the handlers look for.
-  markKindTiles(kinds, current, attr, name, type = "", lead = "") {
+  markKindTiles(kinds, current, attr, name, type = "", lead = "", label = this.t("markKind")) {
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:snowflake", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline", replaced: "mdi:swap-horizontal" };
     const tile = k => `<label class="statusopt green${current === k ? " on" : ""}"><input type="radio" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><i class="stico"><ha-icon icon="${icons[k]}"></ha-icon></i><span><b>${this.markName({ kind: k }, type || "other")}</b><small>${this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)}</small></span></label>`;
-    return `<div class="mfield"><span>${this.t("markKind")}</span><div class="statusopts markkinds" role="radiogroup">${lead}${kinds.map(tile).join("")}</div></div>`;
+    return `<div class="mfield"><span>${this.esc(label)}</span><div class="statusopts markkinds" role="radiogroup" aria-label="${this.esc(label)}">${lead}${kinds.map(tile).join("")}</div></div>`;
   }
 
   // After how long without the device Housekeeper asks about it: only where it watches for that (see markLasting).
@@ -11355,20 +11357,26 @@ class MarksMixin {
 
   // The form to set or change a mark: labelled fields in two rows (what and why, then when it applies and when to review).
   markFormHtml(f, key, lead = "") {
-    const type = key.split(":")[0];
-    const allowed = ["config_entry", "app"].includes(type) ? ["expected_offline", "seasonal", "spare"] : ["expected_offline", "seasonal", "spare", "keep", "replaced"];
+    const type = key.split(":")[0], home = f.at || key, dev = this.markDeviceOf(home);
+    // The kinds the object takes, and a kind it carries already or was opened with; for an entity the kinds of what is off stand at its device.
+    const allowed = this.markKindsOf(home);
+    if (!f.at && f.kind && !allowed.includes(f.kind)) allowed.push(f.kind);
+    const devName = dev ? this.findObject(dev)?.name || dev.slice(7) : "";
+    const kindTiles = dev
+      ? `${this.markKindTiles(allowed, f.at ? "" : f.kind, "data-mark-kind", "mark-kind", home.split(":")[0], lead, this.t("markForEntity"))}${this.markKindTiles(MARK_DEVICE_KINDS, f.at ? f.kind : "", `data-mark-devkind="${this.esc(dev)}"`, "mark-devkind", "device", "", this.t("markForDevice", { name: devName }))}`
+      : this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead);
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
     const when = this.markWhen(f, "mark");
     const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select></div>`;
     this.ensurePolicies();
     const broken = (this.policies?.rules || []).filter(rule => rule.enabled).flatMap(rule => rule.items).filter(i => !i.ignored && `${i.object_type}:${i.object_id}` === key).length;
     const rules = broken ? this.notice("warn", this.t("polNoteHint", { n: this.formatNumber(broken) }), { cls: "decided", extra: `<button type="button" class="btn" data-polex-object="${this.esc(key)}">${this.t("polNoteGo")}</button>` }) : "";
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead)}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
         ${when.hints}
         ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
         ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}
-        ${this.markEffectLine(f, false)}
+        ${this.markEffectLine(f, false, this.markState(f.at || key))}
         ${f.error ? `${this.notice("err", f.error)}` : ""}
         <div class="mbtns"><button type="button" class="btn quiet" data-mark-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div></form>`;
   }
@@ -11376,8 +11384,8 @@ class MarksMixin {
   markCard(item) {
     if (!MARK_TYPES.includes(item.object_type)) return "";
     const f = this.markForm, key = this.objectKey(item), mark = item.mark;
-    const head = `<div class="panelhead"><div><h2>${this.t("markTitle")}</h2><p>${this.t("markHint")}</p></div></div>`;
-    if (f && f.key === key) return `<section class="panel">${head}${this.markFormHtml(f, key)}</section>`;
+    const head = `<div class="panelhead"><div><h2>${this.t("markTitle")}</h2><p>${this.t(this.markState(key) === "unknown" ? "markHintUnknown" : "markHint")}</p></div></div>`;
+    if (f && (f.at || f.key) === key) return `<section class="panel">${head}${this.markFormHtml(f, key)}</section>`;
     const body = mark
       ? `<div class="row"><span class="tile ${item.mark_due ? "warn" : "mute"}"><ha-icon icon="mdi:bookmark-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.markName(mark))}</strong><small>${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small></span><button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}</div>`
       : `<div class="pad"><p class="factnote">${this.t("markNone")}</p><button class="btn" data-mark-open="${this.esc(key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("markSet")}</button></div>`;
@@ -11388,7 +11396,7 @@ class MarksMixin {
   markRows(item) {
     if (!MARK_TYPES.includes(item.object_type)) return [];
     const f = this.markForm, key = this.objectKey(item), mark = item.mark;
-    if (f && f.key === key) return [this.actRow(this.t("markTitle"), this.t("markHint"), ""), `<div class="actblock">${this.markFormHtml(f, key)}</div>`];
+    if (f && (f.at || f.key) === key) return [this.actRow(this.t("markTitle"), this.t(this.markState(key) === "unknown" ? "markHintUnknown" : "markHint"), ""), `<div class="actblock">${this.markFormHtml(f, key)}</div>`];
     if (!mark) return [...this.oftenRows(item), this.actRow(this.t("markTitle"), `${this.t("markNone")} ${this.t("markHint")}`, `<button class="btn" data-mark-open="${this.esc(key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("markSet")}</button>`)];
     return [this.actRow(`${this.esc(this.t("markTitle"))}: ${this.esc(this.markName(mark))}`, `${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}`, `<button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}`)];
   }
@@ -11416,11 +11424,49 @@ class MarksMixin {
     if (!f.setAuto) f.autoClear = !stays && !f.wmode;
   }
 
-  openMark(key, typed = "") {
+  // The kinds of a note an object takes (E4): an entity only "do not delete" and "being replaced", as what is off, seasonal or
+  // a spare is said of its device; an integration or an app no protection from the cleanup; a device all of them.
+  markKindsOf(key) {
+    const type = String(key).split(":")[0];
+    return ["config_entry", "app"].includes(type) ? [...MARK_DEVICE_KINDS] : type === "entity" ? ["keep", "replaced"] : [...MARK_DEVICE_KINDS, "keep", "replaced"];
+  }
+
+  // The device a note of an entity can go to instead: one that exists and carries no note yet.
+  markDeviceOf(key) {
+    if (!String(key).startsWith("entity:")) return "";
+    const id = this.findObject(key)?.device_id, device = id && this.findObject(`device:${id}`);
+    return device && !device.mark ? `device:${id}` : "";
+  }
+
+  // The kinds several objects all take (E3); "being replaced" needs a target of its own and is left to one object.
+  markKindsHere(targets) {
+    const lists = [...new Set(targets.values())].map(k => this.markKindsOf(k).filter(x => x !== "replaced"));
+    return lists.length ? lists.reduce((a, b) => a.filter(x => b.includes(x))) : [];
+  }
+
+  // What the open findings of an object say: "unknown" when all that a note would quiet is a missing value, else "unavailable".
+  markState(key) {
+    const quiet = (this.data?.findings || []).filter(f => !f.ignored && this.findingKey(f) === key && this.markQuiet(f));
+    return quiet.length && quiet.every(f => f.classification === "unknown") ? "unknown" : "unavailable";
+  }
+
+  // Another kind in the form that belongs to another object (an entity or its device): the form moves there and keeps what was typed.
+  // at is the object the form stands under; "" when it is the object itself.
+  markMove(key, kind, at = "") {
+    const old = this.markForm;
+    if (!old) return;
+    this.openMark(key, old.reason, at);
+    const f = this.markForm;
+    if (!f) return;
+    f.keys = old.keys; f.kind = kind; this.markDefaults(f);
+    this.render();
+  }
+
+  openMark(key, typed = "", at = "") {
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
-    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: 0, fresh: !mark, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: Boolean(mark?.auto_clear), unseen: mark?.unseen_days ?? NOT_SEEN_DAYS };
+    this.markForm = { switchOff, key, at, kind: mark?.kind || (key.startsWith("entity:") ? "keep" : "expected_offline"), reason: mark?.reason || "", days: 0, fresh: !mark, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: Boolean(mark?.auto_clear), unseen: mark?.unseen_days ?? NOT_SEEN_DAYS };
     this.markDefaults(this.markForm);
     if (!mark && typed) this.markForm.reason = typed;
     this.markForm.entry = mark ? null : this.markEntryOf(item);
@@ -11599,7 +11645,8 @@ class MarksMixin {
     root.querySelectorAll("[data-mark-cancel]").forEach(el => el.onclick = () => { this.markForm = null; this.fcMarkCtx = null; this.render(); });
     root.querySelectorAll("[data-mark-form]").forEach(form => {
       form.onsubmit = ev => { ev.preventDefault(); this.commitMark(); };
-      form.querySelectorAll("[data-mark-kind]").forEach(el => el.onchange = () => { this.markForm.kind = el.value; this.markDefaults(this.markForm); this.render(); });
+      form.querySelectorAll("[data-mark-kind]").forEach(el => el.onchange = () => { if (this.markForm.at) { this.markMove(this.markForm.at, el.value); return; } this.markForm.kind = el.value; this.markDefaults(this.markForm); this.render(); });
+      form.querySelectorAll("[data-mark-devkind]").forEach(el => el.onchange = () => { const f = this.markForm; if (f.at) { f.kind = el.value; this.markDefaults(f); this.render(); return; } this.markMove(el.dataset.markDevkind, el.value, f.key); });
       form.querySelector("[data-mark-reason]").oninput = ev => { this.markForm.reason = ev.target.value; };
       form.querySelector("[data-mark-days]").onchange = ev => { this.markForm.days = Number(ev.target.value); this.markForm.setDays = true; this.render(); };
       form.querySelectorAll("[data-mark-wmode]").forEach(el => el.onchange = () => { this.markForm.wmode = el.value; if (el.value) this.markForm.autoClear = false; this.render(); });
@@ -12322,9 +12369,10 @@ class CausesMixin {
     if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
     // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;
-    if (!m || this.selected && this.objectKey(this.selected) === m.key || this.findingKey(f) !== m.key) return "";
-    if ((this.data.findings.find(x => this.findingKey(x) === m.key) || f).key !== f.key) return "";
-    const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === m.key && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
+    const home = m?.at || m?.key;
+    if (!m || this.selected && this.objectKey(this.selected) === home || this.findingKey(f) !== home) return "";
+    if ((this.data.findings.find(x => this.findingKey(x) === home) || f).key !== f.key) return "";
+    const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === home && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
     return `<div class="pad">${this.decisionSegment(keys, "object")}</div>${this.markFormHtml(m, m.key, this.unknownTile(keys, false))}`;
   }
 
@@ -14434,7 +14482,7 @@ Object.assign(TEXT.de, {
   effWhat: "Blendet aus", effClean: "Aufräumen", effBack: "Kommt zurück", effLocked: "gesperrt", effFree: "nicht gesperrt", effLater: "später erlaubt",
   effNever: "nicht von selbst", effDays: "nach {n} Tagen", effDaysWorse: "nach {n} Tagen, früher wenn es schlimmer wird", effDaysCheck: "nach {n} Tagen zur erneuten Prüfung",
   effStatusOne: "diesen einen Befund", effStatusMany: "die gewählten Befunde",
-  effMarkOne: "Ausfälle dieses Objekts, auch künftige", effMarkMany: "Ausfälle dieser Objekte, auch künftige", effMarkKeep: "nichts, der Ausfall wird weiter gemeldet",
+  effMarkOne: "Ausfälle dieses Objekts, auch künftige", effMarkOneUnknown: "„Unbekannt“ und Ausfälle dieses Objekts, auch künftige", effMarkManyUnknown: "„Unbekannt“ und Ausfälle dieser Objekte, auch künftige", effMarkKeepUnknown: "nichts, „unbekannt“ wird weiter gemeldet", markNoCommonKind: "Für diese Objekte gibt es keine gemeinsame Art der Objekt-Notiz. Wähle weniger aus oder setze sie einzeln.", effMarkMany: "Ausfälle dieser Objekte, auch künftige", effMarkKeep: "nichts, der Ausfall wird weiter gemeldet",
   effMarkKeepDays: "Schutz endet nach {n} Tagen", effMarkKeepNever: "nie, der Schutz bleibt", effOutside: "außerhalb des Zeitfensters", effAutoEnd: "die Notiz endet, sobald das Objekt wieder meldet",
   effRuleHide: "alle Befundarten dieser Objekte", effRuleUnknown: "nur „unbekannt“ dieser Objekte", effRuleDelay: "nur Ausfälle (nicht verfügbar, unbekannt, veraltet)", effRuleVacation: "nur im Urlaubsmodus",
   effRuleNever: "erst, wenn du die Regel löschst", effRuleReview: "Aufgabe zur Prüfung nach {n} Tagen", effRuleVacationEnd: "nach dem Urlaubsmodus, mit Nachfrist", effRuleDelayBack: "nach {n} Tagen Ausfall",
@@ -14444,7 +14492,7 @@ Object.assign(TEXT.en, {
   effWhat: "Hides", effClean: "Cleanup", effBack: "Comes back", effLocked: "blocked", effFree: "not blocked", effLater: "allowed later",
   effNever: "not by itself", effDays: "after {n} days", effDaysWorse: "after {n} days, sooner if it gets worse", effDaysCheck: "after {n} days for a new look",
   effStatusOne: "this one finding", effStatusMany: "the chosen findings",
-  effMarkOne: "outages of this object, future ones too", effMarkMany: "outages of these objects, future ones too", effMarkKeep: "nothing, the outage is still reported",
+  effMarkOne: "outages of this object, future ones too", effMarkOneUnknown: "“unknown” and outages of this object, future ones too", effMarkManyUnknown: "“unknown” and outages of these objects, future ones too", effMarkKeepUnknown: "nothing, “unknown” is still reported", markNoCommonKind: "These objects share no kind of object note. Pick fewer or set them one by one.", effMarkMany: "outages of these objects, future ones too", effMarkKeep: "nothing, the outage is still reported",
   effMarkKeepDays: "protection ends after {n} days", effMarkKeepNever: "never, the protection stays", effOutside: "outside the time window", effAutoEnd: "the note ends once the object reports again",
   effRuleHide: "all kinds of findings of these objects", effRuleUnknown: "only “unknown” of these objects", effRuleDelay: "outages only (not available, unknown, stale)", effRuleVacation: "in vacation mode only",
   effRuleNever: "only when you delete the rule", effRuleReview: "a task to check it after {n} days", effRuleVacationEnd: "after vacation mode, with a grace period", effRuleDelayBack: "after {n} days of outage",
@@ -14487,9 +14535,10 @@ class FindingStatusMixin {
   }
 
   // The effect of an object note; f has kind, days, wmode and autoClear, as the forms hold them.
-  markEffectLine(f, many) {
-    const n = Number(f.days) || 0, keep = f.kind === "keep";
-    const what = this.t(keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne");
+  // state "unknown" when what the note quiets is a missing value: the line names it (see markState).
+  markEffectLine(f, many, state = "") {
+    const n = Number(f.days) || 0, keep = f.kind === "keep", unknown = state === "unknown" ? "Unknown" : "";
+    const what = this.t(`${keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne"}${unknown}`);
     const clean = this.effectClean(f.kind === "replaced" ? "later" : "locked");
     const back = keep ? this.t(n ? "effMarkKeepDays" : "effMarkKeepNever", { n })
       : [n ? this.t("effDays", { n }) : "", f.wmode ? this.t("effOutside") : "", !f.wmode && f.autoClear ? this.t("effAutoEnd") : ""].filter(Boolean).join(" · ") || this.t("effNever");
@@ -14820,7 +14869,8 @@ class FindingStatusMixin {
 
   async commitMarkBulk() {
     const b = this.bulk, targets = this.markTargets(b.onDevice);
-    const kind = b.markKind || this.markKindsFor(targets)[0];
+    const kinds = this.markKindsHere(targets), kind = kinds.includes(b.markKind) ? b.markKind : kinds[0];
+    if (!kind) { b.error = "markNoCommonKind"; this.render(); return; }
     if (kind !== "keep" && b.wmode === "time" && (b.from || "21:00") === (b.to || "06:00")) { b.error = "markWindowSame"; this.render(); return; }
     b.error = "";
     // One mark per object: several findings of the same device need it once.
@@ -14856,18 +14906,18 @@ class FindingStatusMixin {
     // The first question is the same as in the row: these findings, their objects, or all of this kind.
     const picked = [...this.findSel], seg = on => this.decisionSegment(picked, on, "bulk");
     if (b.kind === "mark") {
-      const targets = this.markTargets(b.onDevice), kinds = this.markKindsFor(targets), devices = this.markDeviceCount();
+      const targets = this.markTargets(b.onDevice), kinds = this.markKindsHere(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
-      const kind = b.markKind || kinds[0], all = [...new Set(targets.values())], shown = { ...b, kind, ...this.bulkValues(b, kind, all) };
+      const kind = kinds.includes(b.markKind) ? b.markKind : kinds[0] || "", all = [...new Set(targets.values())], shown = { ...b, kind, ...this.bulkValues(b, kind, all) };
       const mixed = all.some(k => this.markLasting(kind, k)) && !all.every(k => this.markLasting(kind, k));
       const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(shown.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
       const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
-      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind", "", this.unknownTile(picked, false, "bulk"))}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
+      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${kinds.length ? this.markKindTiles(kinds, kind, "data-bulk-markkind", "bulk-markkind", all.every(k => k.startsWith("device:")) ? "device" : "", this.unknownTile(picked, false, "bulk")) : `${this.unknownTile(picked, false, "bulk") ? `<div class="statusopts markkinds">${this.unknownTile(picked, false, "bulk")}</div>` : ""}${this.notice("info", this.t("markNoCommonKind"))}`}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
-        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine(shown, true)}`, save);
+        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${kind ? this.markEffectLine(shown, true, all.every(k => this.markState(k) === "unknown") ? "unknown" : "") : ""}`, save);
     }
     if (b.kind === "area") return this.areaForm();
     if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${this.statusFields(b, "bulk", b.state)}`, save);
@@ -17353,7 +17403,7 @@ class ExceptionsMixin {
     const targets = new Map(f.objectKeys.filter(k => MARK_TYPES.includes(k.split(":")[0]) && !this.findObject(k)?.mark).map(k => [k, k]));
     const lead = this.unknownTile(f.keys, true, f.from), type = targets.size === 1 ? [...targets.keys()][0].split(":")[0] : "";
     const keys = `data-dseg-keys="${this.esc(JSON.stringify(f.keys))}" data-dseg-from="${f.from}"`;
-    return `${seg}${targets.size ? this.markKindTiles(this.markKindsFor(targets), "unknown", `data-dseg-markkind ${keys}`, "dseg-markkind", type, lead) : `<div class="statusopts markkinds">${lead}</div>`}`;
+    return `${seg}${targets.size ? this.markKindTiles(targets.size === 1 ? this.markKindsOf([...targets.keys()][0]) : this.markKindsHere(targets), "unknown", `data-dseg-markkind ${keys}`, "dseg-markkind", type, lead) : `<div class="statusopts markkinds">${lead}</div>`}`;
   }
 
   // A pattern rule: what the pattern is held against, and the patterns, one per line.

@@ -124,6 +124,8 @@ const SEARCH_DEBOUNCE_MS = 150;
 // Objects whose page keeps reading on the overview and puts everything that changes something under the tab "Actions".
 const PICKED_MAX = 200;
 const MARK_TYPES = ["entity", "device", "config_entry", "app"];
+// The kinds of a note that say something is off, seasonal or a spare: said of a device, an integration or an app, not of an entity.
+const MARK_DEVICE_KINDS = ["expected_offline", "seasonal", "spare"];
 // How long a decision or a note holds before it is looked at again, unless the person chooses otherwise: a year, and for a
 // critical object that was kept "as intended" without a date, three months.
 const KEEP_DAYS = 365, CRITICAL_KEEP_DAYS = 90, MARK_DAYS = 365, NOT_SEEN_DAYS = 90;

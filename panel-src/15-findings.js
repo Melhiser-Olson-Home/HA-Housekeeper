@@ -670,10 +670,10 @@ class FindingsMixin {
   }
 
   openDecide(key, kind = "ignore") {
-    const found = this.data.findings.find(f => f.key === key), note = this.markForm && this.findingKey(found || {}) === this.markForm.key ? this.markForm : null;
+    const found = this.data.findings.find(f => f.key === key), note = this.markForm && this.findingKey(found || {}) === (this.markForm.at || this.markForm.key) ? this.markForm : null;
     // What was just typed in the note of this object comes along; a reason that is saved there already stays there.
     const typed = note && note.reason !== (this.findObject(note.key)?.mark?.reason || "") ? note.reason : "";
-    if (note && !(this.selected && this.objectKey(this.selected) === note.key)) this.markForm = null;
+    if (note && !(this.selected && this.objectKey(this.selected) === (note.at || note.key))) this.markForm = null;
     this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(found), reason: typed, error: "" };
     this.render();
     this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.();

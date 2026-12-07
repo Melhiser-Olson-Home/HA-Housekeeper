@@ -383,7 +383,7 @@ class ExceptionsMixin {
     const targets = new Map(f.objectKeys.filter(k => MARK_TYPES.includes(k.split(":")[0]) && !this.findObject(k)?.mark).map(k => [k, k]));
     const lead = this.unknownTile(f.keys, true, f.from), type = targets.size === 1 ? [...targets.keys()][0].split(":")[0] : "";
     const keys = `data-dseg-keys="${this.esc(JSON.stringify(f.keys))}" data-dseg-from="${f.from}"`;
-    return `${seg}${targets.size ? this.markKindTiles(this.markKindsFor(targets), "unknown", `data-dseg-markkind ${keys}`, "dseg-markkind", type, lead) : `<div class="statusopts markkinds">${lead}</div>`}`;
+    return `${seg}${targets.size ? this.markKindTiles(targets.size === 1 ? this.markKindsOf([...targets.keys()][0]) : this.markKindsHere(targets), "unknown", `data-dseg-markkind ${keys}`, "dseg-markkind", type, lead) : `<div class="statusopts markkinds">${lead}</div>`}`;
   }
 
   // A pattern rule: what the pattern is held against, and the patterns, one per line.

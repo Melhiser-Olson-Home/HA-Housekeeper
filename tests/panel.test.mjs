@@ -3970,9 +3970,10 @@ test("the selection bar sets a mark on every picked object that can carry one", 
   const calls = [];
   const obj = (type, id) => ({ object_type: type, object_id: id, name: id, status: "active" });
   const f = (rule, id) => ({ rule_id: rule, object_id: id, classification: "unavailable", confidence: 0.9, key: `${rule}|${id}`, ignored: false, evidence: [] });
-  el.data = { ...DATA, objects: [obj("entity", "sensor.a"), obj("automation", "automation.x"), obj("config_entry", "e1")], findings: [f("entity.state_unavailable", "sensor.a"), f("automation.stale", "automation.x"), f("config_entry.not_loaded", "e1")], causes: [] };
-  el.findSel = new Set(["entity.state_unavailable|sensor.a", "automation.stale|automation.x"]);
-  assert.equal([...el.markTargets().values()].join(), "entity:sensor.a", "an automation cannot be marked");
+  el.data = { ...DATA, objects: [obj("device", "dev.a"), obj("automation", "automation.x"), obj("config_entry", "e1")], findings: [f("device.down", "dev.a"), f("automation.stale", "automation.x"), f("config_entry.not_loaded", "e1")], causes: [] };
+  el.findSel = new Set(["device.down|dev.a", "automation.stale|automation.x"]);
+  assert.equal([...el.markTargets().values()].join(), "device:dev.a", "an automation cannot be marked");
+  assert.equal(el.markKindsHere(new Map([["x", "entity:sensor.a"]])).join(), "keep", "an entity is only kept; what is off or seasonal is said of its device");
   assert.ok(!el.findSelBar([]).includes('data-fsel-state="mark"') && el.findSelBar([]).includes('data-fsel-state="status"'), "the note is a field of the decision, as in the menu of a row");
   el.bulk = { kind: "status", state: "keep", reason: "", days: 30, error: "" };
   assert.ok(el.bulkForm().includes('data-dseg="object"'));
@@ -3982,11 +3983,11 @@ test("the selection bar sets a mark on every picked object that can carry one", 
   el.bulk = { kind: "mark", reason: "away", days: 30, markKind: "seasonal", error: "" };
   await el.commitBulk();
   assert.equal(calls.filter(c => c.includes("mark_set")).length, 2);
-  assert.ok(calls[0].includes('"object_type":"entity"') && calls[0].includes('"kind":"seasonal"') && calls[0].includes('"days":30'));
+  assert.ok(calls[0].includes('"object_type":"device"') && calls[0].includes('"kind":"seasonal"') && calls[0].includes('"days":30'));
   // a time window travels with the mark; the same start and end is refused
   calls.length = 0;
-  el.data = { ...DATA, objects: [obj("entity", "sensor.a")], findings: [f("entity.state_unavailable", "sensor.a")], causes: [] };
-  el.findSel = new Set(["entity.state_unavailable|sensor.a"]);
+  el.data = { ...DATA, objects: [obj("device", "dev.a")], findings: [f("device.down", "dev.a")], causes: [] };
+  el.findSel = new Set(["device.down|dev.a"]);
   el.bulk = { kind: "mark", reason: "", days: 0, markKind: "seasonal", error: "", wmode: "time", from: "21:00", to: "21:00", grace: 60 };
   assert.ok(el.bulkForm().includes("data-bulk-wmode") && el.bulkForm().includes("data-bulk-from"));
   await el.commitBulk();
@@ -10387,4 +10388,19 @@ test("the first question of a decision switches between status, note and rule an
   assert.ok(el.excForm === null && el.markForm?.kind === "keep" && el.markForm.reason === "test bench", "a kind of note opens the note");
   await el.switchDecision("kind", ["u1"]);
   assert.ok(el.excForm?.field === "kind" && !el.excForm.scopes.some(s => s.id === "objects") && el.excForm.note === "test bench", "all of this kind: the rule starts above the object, with the reason");
+});
+
+test("an entity's note offers keep and replace, the kinds of what is off stand at its device, and the form says what it quiets", () => {
+  const { el } = panel("en");
+  el.render = () => {};
+  const f = { rule_id: "entity.state_unknown", classification: "unknown", key: "u1", object_id: "sensor.a", confidence: 0.75, impact: "medium", ignored: false };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d1", status: "unknown" }, { object_type: "device", object_id: "d1", name: "Hub", config_entry_ids: [] }], edges: [], findings: [f] };
+  el.openMark("entity:sensor.a");
+  let html = el.markFormHtml(el.markForm, "entity:sensor.a");
+  assert.ok(el.markForm.kind === "keep" && html.includes("For the entity") && html.includes('value="replaced"') && !html.includes('name="mark-kind" value="seasonal"') && html.includes('On the device “Hub”') && html.includes('data-mark-devkind="device:d1"'));
+  el.markForm.reason = "bench";
+  el.markMove("device:d1", "seasonal", "entity:sensor.a");
+  assert.ok(el.markForm.key === "device:d1" && el.markForm.at === "entity:sensor.a" && el.markForm.kind === "seasonal" && el.markForm.reason === "bench", "the form moves to the device and keeps the reason");
+  html = el.rowDecide(f);
+  assert.ok(html.includes('data-mark-form="device:d1"') && html.includes("“unknown” and outages of this object"), "it stays under the finding and names what it quiets");
 });

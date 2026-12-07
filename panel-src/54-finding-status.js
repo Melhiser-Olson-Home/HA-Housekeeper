@@ -9,7 +9,7 @@ Object.assign(TEXT.de, {
   effWhat: "Blendet aus", effClean: "Aufräumen", effBack: "Kommt zurück", effLocked: "gesperrt", effFree: "nicht gesperrt", effLater: "später erlaubt",
   effNever: "nicht von selbst", effDays: "nach {n} Tagen", effDaysWorse: "nach {n} Tagen, früher wenn es schlimmer wird", effDaysCheck: "nach {n} Tagen zur erneuten Prüfung",
   effStatusOne: "diesen einen Befund", effStatusMany: "die gewählten Befunde",
-  effMarkOne: "Ausfälle dieses Objekts, auch künftige", effMarkMany: "Ausfälle dieser Objekte, auch künftige", effMarkKeep: "nichts, der Ausfall wird weiter gemeldet",
+  effMarkOne: "Ausfälle dieses Objekts, auch künftige", effMarkOneUnknown: "„Unbekannt“ und Ausfälle dieses Objekts, auch künftige", effMarkManyUnknown: "„Unbekannt“ und Ausfälle dieser Objekte, auch künftige", effMarkKeepUnknown: "nichts, „unbekannt“ wird weiter gemeldet", markNoCommonKind: "Für diese Objekte gibt es keine gemeinsame Art der Objekt-Notiz. Wähle weniger aus oder setze sie einzeln.", effMarkMany: "Ausfälle dieser Objekte, auch künftige", effMarkKeep: "nichts, der Ausfall wird weiter gemeldet",
   effMarkKeepDays: "Schutz endet nach {n} Tagen", effMarkKeepNever: "nie, der Schutz bleibt", effOutside: "außerhalb des Zeitfensters", effAutoEnd: "die Notiz endet, sobald das Objekt wieder meldet",
   effRuleHide: "alle Befundarten dieser Objekte", effRuleUnknown: "nur „unbekannt“ dieser Objekte", effRuleDelay: "nur Ausfälle (nicht verfügbar, unbekannt, veraltet)", effRuleVacation: "nur im Urlaubsmodus",
   effRuleNever: "erst, wenn du die Regel löschst", effRuleReview: "Aufgabe zur Prüfung nach {n} Tagen", effRuleVacationEnd: "nach dem Urlaubsmodus, mit Nachfrist", effRuleDelayBack: "nach {n} Tagen Ausfall",
@@ -19,7 +19,7 @@ Object.assign(TEXT.en, {
   effWhat: "Hides", effClean: "Cleanup", effBack: "Comes back", effLocked: "blocked", effFree: "not blocked", effLater: "allowed later",
   effNever: "not by itself", effDays: "after {n} days", effDaysWorse: "after {n} days, sooner if it gets worse", effDaysCheck: "after {n} days for a new look",
   effStatusOne: "this one finding", effStatusMany: "the chosen findings",
-  effMarkOne: "outages of this object, future ones too", effMarkMany: "outages of these objects, future ones too", effMarkKeep: "nothing, the outage is still reported",
+  effMarkOne: "outages of this object, future ones too", effMarkOneUnknown: "“unknown” and outages of this object, future ones too", effMarkManyUnknown: "“unknown” and outages of these objects, future ones too", effMarkKeepUnknown: "nothing, “unknown” is still reported", markNoCommonKind: "These objects share no kind of object note. Pick fewer or set them one by one.", effMarkMany: "outages of these objects, future ones too", effMarkKeep: "nothing, the outage is still reported",
   effMarkKeepDays: "protection ends after {n} days", effMarkKeepNever: "never, the protection stays", effOutside: "outside the time window", effAutoEnd: "the note ends once the object reports again",
   effRuleHide: "all kinds of findings of these objects", effRuleUnknown: "only “unknown” of these objects", effRuleDelay: "outages only (not available, unknown, stale)", effRuleVacation: "in vacation mode only",
   effRuleNever: "only when you delete the rule", effRuleReview: "a task to check it after {n} days", effRuleVacationEnd: "after vacation mode, with a grace period", effRuleDelayBack: "after {n} days of outage",
@@ -62,9 +62,10 @@ class FindingStatusMixin {
   }
 
   // The effect of an object note; f has kind, days, wmode and autoClear, as the forms hold them.
-  markEffectLine(f, many) {
-    const n = Number(f.days) || 0, keep = f.kind === "keep";
-    const what = this.t(keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne");
+  // state "unknown" when what the note quiets is a missing value: the line names it (see markState).
+  markEffectLine(f, many, state = "") {
+    const n = Number(f.days) || 0, keep = f.kind === "keep", unknown = state === "unknown" ? "Unknown" : "";
+    const what = this.t(`${keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne"}${unknown}`);
     const clean = this.effectClean(f.kind === "replaced" ? "later" : "locked");
     const back = keep ? this.t(n ? "effMarkKeepDays" : "effMarkKeepNever", { n })
       : [n ? this.t("effDays", { n }) : "", f.wmode ? this.t("effOutside") : "", !f.wmode && f.autoClear ? this.t("effAutoEnd") : ""].filter(Boolean).join(" · ") || this.t("effNever");
@@ -395,7 +396,8 @@ class FindingStatusMixin {
 
   async commitMarkBulk() {
     const b = this.bulk, targets = this.markTargets(b.onDevice);
-    const kind = b.markKind || this.markKindsFor(targets)[0];
+    const kinds = this.markKindsHere(targets), kind = kinds.includes(b.markKind) ? b.markKind : kinds[0];
+    if (!kind) { b.error = "markNoCommonKind"; this.render(); return; }
     if (kind !== "keep" && b.wmode === "time" && (b.from || "21:00") === (b.to || "06:00")) { b.error = "markWindowSame"; this.render(); return; }
     b.error = "";
     // One mark per object: several findings of the same device need it once.
@@ -431,18 +433,18 @@ class FindingStatusMixin {
     // The first question is the same as in the row: these findings, their objects, or all of this kind.
     const picked = [...this.findSel], seg = on => this.decisionSegment(picked, on, "bulk");
     if (b.kind === "mark") {
-      const targets = this.markTargets(b.onDevice), kinds = this.markKindsFor(targets), devices = this.markDeviceCount();
+      const targets = this.markTargets(b.onDevice), kinds = this.markKindsHere(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
-      const kind = b.markKind || kinds[0], all = [...new Set(targets.values())], shown = { ...b, kind, ...this.bulkValues(b, kind, all) };
+      const kind = kinds.includes(b.markKind) ? b.markKind : kinds[0] || "", all = [...new Set(targets.values())], shown = { ...b, kind, ...this.bulkValues(b, kind, all) };
       const mixed = all.some(k => this.markLasting(kind, k)) && !all.every(k => this.markLasting(kind, k));
       const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(shown.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
       const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
-      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind", "", this.unknownTile(picked, false, "bulk"))}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
+      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${kinds.length ? this.markKindTiles(kinds, kind, "data-bulk-markkind", "bulk-markkind", all.every(k => k.startsWith("device:")) ? "device" : "", this.unknownTile(picked, false, "bulk")) : `${this.unknownTile(picked, false, "bulk") ? `<div class="statusopts markkinds">${this.unknownTile(picked, false, "bulk")}</div>` : ""}${this.notice("info", this.t("markNoCommonKind"))}`}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
-        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine(shown, true)}`, save);
+        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${kind ? this.markEffectLine(shown, true, all.every(k => this.markState(k) === "unknown") ? "unknown" : "") : ""}`, save);
     }
     if (b.kind === "area") return this.areaForm();
     if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${this.statusFields(b, "bulk", b.state)}`, save);

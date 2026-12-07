@@ -334,9 +334,10 @@ class CausesMixin {
     if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
     // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;
-    if (!m || this.selected && this.objectKey(this.selected) === m.key || this.findingKey(f) !== m.key) return "";
-    if ((this.data.findings.find(x => this.findingKey(x) === m.key) || f).key !== f.key) return "";
-    const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === m.key && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
+    const home = m?.at || m?.key;
+    if (!m || this.selected && this.objectKey(this.selected) === home || this.findingKey(f) !== home) return "";
+    if ((this.data.findings.find(x => this.findingKey(x) === home) || f).key !== f.key) return "";
+    const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === home && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
     return `<div class="pad">${this.decisionSegment(keys, "object")}</div>${this.markFormHtml(m, m.key, this.unknownTile(keys, false))}`;
   }
 
