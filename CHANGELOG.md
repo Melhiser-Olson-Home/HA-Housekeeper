@@ -71,6 +71,7 @@
 
 ### Fixed
 
+- The note “Only on at times” stays: on some devices it ended by itself as soon as the device ran again.
 - A missing name that only stands in the text of a template counts as guessed instead of proven.
 - The repair hint “orphaned entities” counts like the panel and also names entities that are no longer provided.
 - **How findings are judged:**
