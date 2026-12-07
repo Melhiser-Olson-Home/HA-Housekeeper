@@ -31,6 +31,8 @@
 - **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click.
 
 - **Greek:** community translation by arkas80, informal singular address, for the panel, the setup, the cards and the messages.
+- Watched home functions also report automations and scripts that never end well or mostly fail, and scripts that no longer do anything; after the update this can bring notifications.
+
 ### Changed
 
 - **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.
@@ -68,6 +70,8 @@
 
 ### Fixed
 
+- A missing name that only stands in the text of a template counts as guessed instead of proven.
+- The repair hint “orphaned entities” counts like the panel and also names entities that are no longer provided.
 - **How findings are judged:**
   - Exception rules for an integration also apply to “sign in again” and to the hint about a missing attribute.
   - For the leftover of a duplicate, merging is advised at the outage, too.

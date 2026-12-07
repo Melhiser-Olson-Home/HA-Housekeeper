@@ -31,6 +31,8 @@
 - **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
 
 - **Griechisch:** Übersetzung aus der Community von arkas80, vertraute Anrede, für Panel, Einrichtung, Karten und Meldungen.
+- Überwachte Hausfunktionen melden auch Automationen und Skripte, die nie erfolgreich enden oder meist fehlschlagen, und Skripte, die nichts mehr bewirken; nach dem Update können dadurch Benachrichtigungen kommen.
+
 ### Geändert
 
 - **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
@@ -68,6 +70,8 @@
 
 ### Behoben
 
+- Ein fehlender Name, der nur im Text eines Templates steht, gilt als vermutet statt als belegt.
+- Der Reparaturhinweis „verwaiste Entitäten“ zählt wie das Panel und nennt auch nicht mehr gelieferte Entitäten.
 - **Einordnung der Befunde:**
   - Ausnahmeregeln einer Integration greifen auch bei „Neu anmelden“ und beim Hinweis auf ein fehlendes Attribut.
   - Beim Überbleibsel eines Duplikats wird auch am Ausfall das Zusammenführen empfohlen.
