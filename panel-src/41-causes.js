@@ -74,7 +74,7 @@ class CausesMixin {
     return `<div class="rating"><h3 class="ratinghead">${this.t("ratingTitle")}</h3>
       <div class="rrow"><b>${this.t("sortImpact")}</b><div>${this.impactChip(level)}<div class="factnote">${this.esc(this.reachLine(finding))}</div><div class="factnote">${reasons.map(x => this.esc(x)).join(" · ")}</div></div></div>
       <div class="rrow"><b>${this.t("sortCertainty")}</b><div>${Math.round((finding.confidence || 0) * 100)} %${kind ? ` <span class="factnote">${this.esc(kind)}</span>` : ""}<div class="factnote">${this.t("ratingCertMeaning")}</div>${finding.confidence_level ? `<div class="factnote">${this.esc(this.certaintyText(finding))}</div>` : ""}</div></div>
-      ${next ? `<div class="rnext">${next}</div>` : ""}${finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixRowOpen")}</button></div>` : ""}</div>`;
+      ${next ? `<div class="rnext">${next}</div>` : ""}${finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t(this.fixLabelKey(finding))}</button></div>` : ""}</div>`;
   }
 
   // The short line of a row: the counts and, for an integration, how long it has been down; reason and log are for the detail page.
@@ -186,6 +186,9 @@ class CausesMixin {
   // finding it only protects the object from the cleanup ("do not delete").
   markQuiet(f) { return ["config_entry.not_loaded", "config_entry.reauth", "device.down", "app.stopped_in_use"].includes(f.rule_id) || ["unavailable", "unknown", "stale"].includes(f.classification); }
 
+  // "Fix" only where there is something to repair; for an outage and for what is superfluous the button asks what to do.
+  fixLabelKey(f) { return ["down", "unneeded"].includes(this.findingTopic(f)) ? "fixRowOutage" : "fixRowOpen"; }
+
   markEffect(findings) { return this.t([].concat(findings).some(f => this.markQuiet(f)) ? "markEffectQuiet" : "markEffectKeep"); }
 
   // Where a decided finding stands: the person's own decision (the way back and a change), or hidden by a note,
@@ -217,7 +220,7 @@ class CausesMixin {
     const plan = this.t("actPlanSub");
     const steps = this.findingSteps(f, object);
     const solve = f.ignored ? [] : [
-      e("mdi:wrench-outline", "fixRowOpen", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
+      e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
       steps.remove ? e("mdi:delete-outline", "actRemove", `data-find-remove="${this.esc(f.object_id)}"`, plan) : null,
       this.brokenEntityFinding(f) ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.affected_object)}"${f.suggestions?.[0] ? ` data-repl-new="${this.esc(f.suggestions[0])}"` : ""}`, f.suggestions?.[0] ? `${f.affected_object} → ${f.suggestions[0]}` : f.affected_object) : null,
       steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, plan) : null,
@@ -227,7 +230,7 @@ class CausesMixin {
     const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`)] : [];
     const status = !f.ignored ? [e(FSEL_ICONS.status, "actHide", `data-decide-open="${key}" data-decide-preset="keep"`, this.t("actHideSub"))] : this.statusActions(f);
     const about = [
-      object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
+      object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
     ];
     if (!f.ignored && f.rule_id === "device.not_seen" && object?.mark) about.push(e("mdi:clock-plus-outline", "markWaitMore", `data-mark-wait="${this.esc(objectKey)}"`), e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(objectKey)}"`));
     if (!f.ignored && f.rule_id === "entity.state_unknown" && object && this.excTargetOf(object)) about.push(e(FSEL_ICONS.exc, "excUnknownFor", `data-exc-unknown="${key}"`, this.t("excUnknownSub")));
@@ -288,7 +291,7 @@ class CausesMixin {
     const pick = kind => `data-group-state="${kind}" data-group-id="${this.esc(group?.id || "")}"`;
     const groups = [
       list.length ? [item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) }))] : [],
-      [canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, list.length ? this.markEffect(list) : "") : "", object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : ""],
+      [canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "", object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : ""],
       labels ? [item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa"))] : [],
       [item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`)],
       open && object ? [item("mdi:open-in-new", "hiddenObjectOpen", `data-object="${k}"`)] : [],

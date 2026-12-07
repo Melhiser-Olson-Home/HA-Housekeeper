@@ -102,7 +102,7 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   modeBadge_full: "Alles", modeBadge_confirmed: "Ändern", modeBadge_read_only: "Beobachten",
   safeMode_full: "Schutzmodus: Alles", safeMode_confirmed: "Schutzmodus: Ändern", safeMode_read_only: "Schutzmodus: Beobachten",
-  modeTitle: "Schutzmodus", modeHint: "Legt auf dem Server fest, was Pläne ändern dürfen. Das gilt für Bestätigen, Starten und Rückgängig, nicht nur für Knöpfe im Panel. Pläne anlegen und alle Seiten ansehen bleibt immer erlaubt. Ausnahmen, Notizen und der KI-Zugriff haben eigene Schalter.", modeLabel: "Was Housekeeper ändern darf",
+  modeTitle: "Schutzmodus", modeHint: "Legt auf dem Server fest, was Pläne ändern dürfen. Das gilt für Bestätigen, Starten und Rückgängig, nicht nur für Knöpfe im Panel. Pläne anlegen und alle Seiten ansehen bleibt immer erlaubt. Ausnahmeregeln, Notizen und der KI-Zugriff haben eigene Schalter.", modeLabel: "Was Housekeeper ändern darf",
   mode_read_only: "Beobachten", mode_confirmed: "Ändern", mode_full: "Alles",
   modeText_read_only: "Housekeeper schaut nur. Für den Einstieg und für alle, die nichts ändern lassen wollen.", modeText_confirmed: "Ändern mit Einzelbestätigung und Backup. Der Alltag für die meisten.", modeText_full: "Auch Endgültiges. Nur wenn du weißt, was es kostet.",
   modeAllowed: "Erlaubt", modeBlockedLbl: "Gesperrt", modeNothing: "nichts", modeYes: "erlaubt", modeLocked: "gesperrt", modeTableTitle: "Was bei welcher Stufe geht",
@@ -122,7 +122,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   modeBadge_full: "Everything", modeBadge_confirmed: "Change", modeBadge_read_only: "Watch",
   safeMode_full: "Protection mode: Everything", safeMode_confirmed: "Protection mode: Change", safeMode_read_only: "Protection mode: Watch",
-  modeTitle: "Protection mode", modeHint: "Sets on the server what plans may change. It holds for confirming, starting and undoing, not only for buttons in the panel. Making plans and looking at every page stay allowed. Exceptions, notes and AI access have their own switches.", modeLabel: "What Housekeeper may change",
+  modeTitle: "Protection mode", modeHint: "Sets on the server what plans may change. It holds for confirming, starting and undoing, not only for buttons in the panel. Making plans and looking at every page stay allowed. Exception rules, notes and AI access have their own switches.", modeLabel: "What Housekeeper may change",
   mode_read_only: "Watch", mode_confirmed: "Change", mode_full: "Everything",
   modeText_read_only: "Housekeeper only looks. For getting started and for anyone who wants nothing changed.", modeText_confirmed: "Changes with one-by-one confirmation and a backup. Everyday use for most.", modeText_full: "Including what cannot be undone. Only if you know what it costs.",
   modeAllowed: "Allowed", modeBlockedLbl: "Blocked", modeNothing: "nothing", modeYes: "allowed", modeLocked: "blocked", modeTableTitle: "What each step can do",

@@ -715,7 +715,7 @@ test("hidden findings are excluded from counts, lists and export unless shown", 
   el.render();
   assert.ok(el.shadowRoot.innerHTML.includes("data-shelf-more") && !el.shadowRoot.innerHTML.includes("Was wrong (1)"), "a false alarm lies behind More");
   el.folds = { ...el.folds, shelf: true }; el.render();
-  assert.ok(el.shadowRoot.innerHTML.includes("Was wrong (1)"));
+  assert.ok(el.shadowRoot.innerHTML.includes("False alarm (1)"));
 });
 
 test("detail page offers to hide and show findings, but not label-hidden ones", () => {
@@ -5089,7 +5089,7 @@ test("an entity has an Actions tab that holds what changes something; the overvi
   assert.ok(el.detailTabs(ghost, key).some(([id, , n]) => id === "actions" && n >= 1), "the tab counts what is offered");
   const band = el.nextStepBand(ghost, key);
   // here the recommendation is the note, not replacing: the band says the same as the page "Fix"
-  assert.ok(band.includes("Next step") && band.includes("Intended from now on") && band.includes('data-fix-open="k1"') && band.includes('data-detail-tab="actions"'));
+  assert.ok(band.includes("Next step") && band.includes("Set an object note") && band.includes('data-fix-open="k1"') && band.includes('data-detail-tab="actions"'));
   const overview = el.detailPanel("overview", ghost, key);
   assert.ok(overview.includes("Next step") && !overview.includes("data-de-rename") && !overview.includes("data-stale-form"), "no forms on the overview");
   const folded = el.detailPanel("actions", ghost, key);
@@ -5115,7 +5115,7 @@ test("devices, automations and integrations share the layout: the overview reads
   assert.ok(tabs(device).includes("actions"), "a device offers the exchange and an area");
   assert.ok(tabs(auto).includes("actions"), "an automation can get a label");
   assert.ok(tabs(entry).includes("actions"), "a healthy integration can still get a mark (what to expect of it)");
-  assert.ok(el.detailPanel("actions", entry, "config_entry:c1").includes("Notes"));
+  assert.ok(el.detailPanel("actions", entry, "config_entry:c1").includes("Note and logbook"));
   assert.ok(el.detailPanel("actions", entry, "config_entry:c1").includes("Here you say what is normal"), "a tab with only the mark says what it is for");
   assert.ok(!el.detailPanel("actions", device, "device:d1").includes("Here you say what is normal"), "not when there is more");
   const overview = el.detailPanel("overview", device, "device:d1");
@@ -5125,7 +5125,7 @@ test("devices, automations and integrations share the layout: the overview reads
   assert.ok(actions.includes("data-act-exchange") && actions.includes("data-de-area") && actions.includes("Name and classify"));
   const at = text => actions.indexOf(`>${text}<`);
   assert.ok(!actions.includes(">Recommended<"), "the exchange is no answer to a finding, so nothing is recommended");
-  assert.ok(at("Notes") > 0 && at("Notes") < at("More actions") && at("More actions") < at("Name and classify"), "fixed order: notes, more actions, name");
+  assert.ok(at("Note and logbook") > 0 && at("Note and logbook") < at("More actions") && at("More actions") < at("Name and classify"), "fixed order: notes, more actions, name");
   assert.ok(el.detailPanel("actions", auto, "automation:a1").includes("data-act-label-plan"));
 });
 
@@ -6124,7 +6124,7 @@ test("an app is an object of its own: status, detail tabs with rights and load, 
   assert.equal(el.haPath(app), "/hassio/addon/core_ssh/info");
   assert.equal(JSON.stringify(el.detailTabs(app, "app:core_ssh").map(t => t[0])), JSON.stringify(["overview", "actions", "access", "storage", "technical"]));
   const appActions = el.detailPanel("actions", app, "app:core_ssh");
-  assert.ok(appActions.includes("Notizen") && appActions.includes("data-mark-open"), "the mark of an app is in the Actions tab");
+  assert.ok(appActions.includes("Notiz und Logbuch") && appActions.includes("data-mark-open"), "the mark of an app is in the Actions tab");
   assert.ok(!el.detailPanel("overview", app, "app:core_ssh").includes("data-mark-open"), "no longer a card on the overview");
   assert.equal(el.accessTone(app), "", "an integration helper is not used for apps");
   assert.equal(el.appAccessTone(app), "red");
@@ -7693,7 +7693,7 @@ test("another status than open puts a note above the list: the tiles count the o
   assert.ok(!el.findingsView().includes("statusnote"));
   el.findingStatus = "hidden";
   const html = el.findingsView();
-  assert.ok(html.includes("statusnote") && html.includes("“Was wrong”") && html.includes('data-fstatus="open"'));
+  assert.ok(html.includes("statusnote") && html.includes("“False alarm”") && html.includes('data-fstatus="open"'));
 });
 
 test("a missing reference reads as what the finding refers to", () => {
@@ -8298,7 +8298,7 @@ test("the cleanup round and the suggestions of stage 2 use the same tiles, each 
   assert.ok(end.includes("fcrecbox fcanswers") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
   const collect = el.fcRoundCollect([row("a"), row("b")], [row("a")], "", "");
   assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes("fcrecbox fcanswers") && collect.includes('<span class="fctxt"'));
-  assert.equal(el.t("fcTake"), "Intended from now on");
+  assert.equal(el.t("fcTake"), "Set an object note");
 });
 
 test("the head of an outage and of a failing automation is the object and chips; the last failure stays a row", async () => {
@@ -8794,7 +8794,7 @@ test("the cards of the cleanup open the answers with their reason and days, for 
   assert.equal(el.decide.days, 365);
   el.decideKindSet("snooze");
   assert.equal(el.decide.days, 60, "Later takes the days of the cleanup");
-  assert.equal(el.decide.reason, "Put off in the cleanup", "the standard reason follows the kind");
+  assert.equal(el.decide.reason, "Moved to later in the cleanup", "the standard reason follows the kind");
   el.decide.reason = "my reason"; el.decideKindSet("ignore");
   assert.equal(el.decide.reason, "my reason", "a written reason stays");
   el.decide.kind = "keep"; el.decide.days = 30;
@@ -10246,7 +10246,7 @@ test("the page Fix recommends what the cleanup recommends, says why, and looks a
   el.fcRecCard = () => ({ act: "mark", head: "Take it.", body: "Off most of the time." });
   let html = el.fixDecide(f);
   assert.ok(html.includes('<span class="fixwhy">Why: Off most of the time.</span>'), "the reason stands under the recommended way");
-  assert.ok(/class="btn primary" data-watch-mark="device:d1"><ha-icon[^>]*><\/ha-icon>Intended from now on/.test(html) && html.includes('aria-describedby="fxh'), "and the note is the filled button, described by its sentence");
+  assert.ok(/class="btn primary" data-watch-mark="device:d1"><ha-icon[^>]*><\/ha-icon>Set an object note/.test(html) && html.includes('aria-describedby="fxh'), "and the note is the filled button, described by its sentence");
   assert.ok(html.includes("Intended from now on") && !html.includes("Set object note"), "the note has the name of the cleanup");
   el.fcRecCard = () => ({ act: "later", head: "Later.", body: "It was down a short time." });
   html = el.fixDecide(f);
