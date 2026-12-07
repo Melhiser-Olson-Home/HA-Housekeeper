@@ -13,6 +13,7 @@
   - Actions inside template helpers (under “press” of a button, say) are found, reported and replaced as well.
   - Several actions can be replaced in one plan.
 - **Findings:**
+  - A sensor that has no value at times and got one back again and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off.
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
   - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.
   - Sensor “Look now”.

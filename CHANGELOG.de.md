@@ -13,6 +13,7 @@
   - Auch Aktionen in Template-Helfern (etwa unter „Drücken“ eines Tasters) werden gefunden, gemeldet und ersetzt.
   - Mehrere Aktionen lassen sich in einem Plan ersetzen.
 - **Befunde:**
+  - Ein Sensor, der zeitweise keinen Wert hat und immer wieder einen bekam (etwa „Zuletzt online“), steht unter „Bekannt“ statt als Befund; in den Einstellungen abschaltbar.
   - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
   - Ansicht „Wird beobachtet“ für frische Ausfälle, jeweils mit der Uhrzeit, bis zu der Housekeeper abwartet.
   - Sensor „Jetzt ansehen“.
