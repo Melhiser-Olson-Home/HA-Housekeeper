@@ -33,6 +33,7 @@ from .marks import GRACE_DEFAULT, GRACE_MAX, OBJECT_TYPES, mark_key
 from .marks import KINDS as MARK_KINDS
 from .mcp_access import short_params
 from .notes import NOTE_MAX, TARGET_MAX, TITLE_MAX, NoteError
+from .urgency import URGENCY_RANK, counts, follows_cause
 
 LEVELS = ("info", "low", "medium", "high")
 RANK = {"none": 0, "info": 1, "low": 2, "medium": 3, "high": 4}
@@ -308,10 +309,13 @@ def status(
         skip = withheld(scanner)
         kept_back = finding_filter(scanner, skip)
         active = [f for f in snapshot["findings"] if not f.get("ignored") and not kept_back(f)]
+        causes = {c["id"]: c for c in snapshot.get("causes", [])}
         result.update(
             scanned_at=snapshot["meta"]["scanned_at"],
             preliminary=bool(snapshot["meta"].get("preliminary")),
-            findings=len(active),
+            findings=len(active),  # everything shown
+            # What the sensor "findings" counts: asks for attention, a chain once.
+            attention=sum(1 for f in active if counts(f) and not follows_cause(f, causes)),
             hidden=sum(1 for f in snapshot["findings"] if f.get("ignored") and not kept_back(f)),
             by_level=dict(Counter(f.get("impact") or "none" for f in active)),
             by_urgency=dict(
@@ -334,23 +338,35 @@ def summary(
     skip = withheld(scanner)
     kept_back = finding_filter(scanner, skip)
     objects = {o["object_id"]: o for o in snapshot["objects"]}
+    causes = {c["id"]: c for c in snapshot.get("causes", [])}
     groups: dict[str, list[dict[str, Any]]] = {}
     for finding in snapshot["findings"]:
-        if finding.get("ignored") or kept_back(finding):
+        if finding.get("ignored") or finding.get("watching") or kept_back(finding):
+            continue
+        if follows_cause(finding, causes):
             continue
         groups.setdefault(finding["rule_id"], []).append(finding)
 
-    def weight(rows: list[dict[str, Any]]) -> int:
-        return max(RANK.get(f.get("impact") or "none", 0) for f in rows)
+    def rank(finding: dict[str, Any]) -> tuple[int, int]:
+        urgency = URGENCY_RANK.get(finding.get("urgency") or "none", 0)
+        return urgency, RANK.get(finding.get("impact") or "none", 0)
 
-    ranked = sorted(groups.items(), key=lambda g: (-weight(g[1]), -len(g[1]), g[0]))
+    def weight(rows: list[dict[str, Any]]) -> tuple[int, int]:
+        return max(rank(f) for f in rows)
+
+    def order(group: tuple[str, list[dict[str, Any]]]) -> tuple[int, int, int, str]:
+        urgency, impact = weight(group[1])
+        return -urgency, -impact, -len(group[1]), group[0]
+
+    ranked = sorted(groups.items(), key=order)
     top = []
     for rule, rows in ranked[:SUMMARY_GROUPS]:
-        rows = sorted(rows, key=lambda f: -RANK.get(f.get("impact") or "none", 0))
+        rows = sorted(rows, key=rank, reverse=True)
+        heaviest = max(RANK.get(f.get("impact") or "none", 0) for f in rows)
         top.append(
             {
                 "rule": rule,
-                "level": next(lv for lv, rank in RANK.items() if rank == weight(rows)),
+                "level": next(lv for lv, value in RANK.items() if value == heaviest),
                 "count": len(rows),
                 "examples": [
                     {

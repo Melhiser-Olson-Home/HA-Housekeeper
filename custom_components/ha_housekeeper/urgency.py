@@ -240,6 +240,7 @@ def _lift_reach(
 def _urgency(finding: dict[str, Any]) -> str:
     if (
         finding["rule_id"] in HINT_RULES
+        or finding.get("runtime_created")
         or finding.get("topic", topic_of(finding["rule_id"])) == UNNEEDED
     ):
         return "whenever"
@@ -318,7 +319,8 @@ def apply_urgency(
 def quiet(finding: dict[str, Any]) -> bool:
     """Whether a finding is no news yet: watched, still waiting before it counts, or only a hint."""
     return (
-        bool(finding.get("watching") or finding.get("waiting")) or finding["rule_id"] in HINT_RULES
+        bool(finding.get("watching") or finding.get("waiting") or finding.get("runtime_created"))
+        or finding["rule_id"] in HINT_RULES
     )
 
 

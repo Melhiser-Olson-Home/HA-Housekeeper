@@ -290,17 +290,20 @@ def ways_for(
     rule = finding["rule_id"]
     ways = []
     if rule == "config_entry.not_loaded":
-        state = ((finding.get("evidence") or [{}])[0]).get("kind")
+        evidence = (finding.get("evidence") or [{}])[0]
+        state = evidence.get("kind")
+        # Waiting is no advice once a retry has gone on for days, or auto-pause has given up.
+        over = bool(finding.get("long_off") or evidence.get("exhausted"))
         domain = _domain(snapshot, finding["object_id"])
         page = f"/config/integrations/integration/{domain}" if domain else "/config/integrations"
-        if state in WAIT_STATES:
+        if state in WAIT_STATES and not over:
             ways.append(_way("wait", "info", True))
         elif state in RESTART_STATES:
             ways.append(_way("restart_or_update", "info", True))
         reloadable = state not in (*WAIT_STATES, *RESTART_STATES)
         if reloadable:
             ways.append(_way("reload", "panel", True))
-        ways.append(_way("open_integration", "link", False, path=page))
+        ways.append(_way("open_integration", "link", state in WAIT_STATES and over, path=page))
         ways.append(_way("mark", "panel"))
     elif rule == "config_entry.reauth":
         domain = _domain(snapshot, finding["object_id"])

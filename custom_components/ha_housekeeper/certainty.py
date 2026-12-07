@@ -62,6 +62,8 @@ _RULES: Final[dict[str, str]] = {
 def level_of(finding: dict[str, Any]) -> str:
     """The level of a finding: from its rule, and for an integration that is not loaded from its state."""
     rule = finding["rule_id"]
+    if finding.get("runtime_created"):  # an automation creates the scene while it runs
+        return GUESSED
     if rule == "config_entry.not_loaded":
         evidence = (finding.get("evidence") or [{}])[0]
         return REPORTED if evidence.get("kind") == "setup_error" else DERIVED

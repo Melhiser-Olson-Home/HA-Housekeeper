@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import QUARANTINE_DAYS, SIGNALS_STORAGE_KEY, STORAGE_VERSION
-from .urgency import is_now
+from .urgency import follows_cause, is_now
 
 SAVE_DELAY = 10
 SEEN_LIMIT = 1000
@@ -45,8 +45,10 @@ def situations(
 ) -> dict[str, tuple[str, dict[str, Any]]]:
     """Everything that is the case now: key -> (event name, payload)."""
     found: dict[str, tuple[str, dict[str, Any]]] = {}
+    causes = {c["id"]: c for c in snapshot.get("causes", [])}
     for finding in snapshot["findings"]:
-        if is_now(finding):
+        # A chain is one event, at its cause, as the sensor counts it.
+        if is_now(finding) and not follows_cause(finding, causes):
             found[f"critical:{finding['key']}"] = (
                 "critical_finding",
                 {

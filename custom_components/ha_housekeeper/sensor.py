@@ -76,7 +76,7 @@ def compute_values(snapshot: dict[str, Any] | None) -> dict[str, Any]:
     # A chain counts once, at its cause, as the panel's tabs and menu number do.
     causes = {c["id"]: c for c in snapshot.get("causes", [])}
     active = [f for f in shown if asks_attention(f) and not follows_cause(f, causes)]
-    by_class = Counter(f["classification"] for f in shown)
+    by_class = Counter(f["classification"] for f in shown if not f.get("runtime_created"))
     scanned = datetime.fromisoformat(snapshot["meta"]["scanned_at"])
     fresh = [
         f

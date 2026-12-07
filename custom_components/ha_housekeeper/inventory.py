@@ -644,7 +644,7 @@ def _runtime_references(entity: Any, attr: str) -> Any:
 
 
 def _age(item: dict[str, Any], now: datetime) -> timedelta | None:
-    since = item.get("status_since")
+    since = item.get("counts_since") or item.get("status_since")
     return max(now - datetime.fromisoformat(since), timedelta(0)) if since else None
 
 
@@ -655,6 +655,21 @@ def _observed_as(item: dict[str, Any]) -> str:
     on, so "observed since" does not start again with the new classification.
     """
     return "unavailable" if item.get("reason") == "not_provided" else item["status"]
+
+
+def _count_from_windows(entities: list[dict[str, Any]], windows: dict[str, datetime]) -> None:
+    """An outage inside a mark window is expected: its age starts where the window ended."""
+    for item in entities:
+        item.pop("counts_since", None)
+        keys = (
+            f"entity:{item['object_id']}",
+            f"device:{item.get('device_id')}",
+            f"config_entry:{item.get('config_entry_id')}",
+        )
+        ends = [windows[key] for key in keys if key in windows]
+        since = item.get("status_since")
+        if ends and since and max(ends) > datetime.fromisoformat(since):
+            item["counts_since"] = max(ends).isoformat()
 
 
 def _not_provided_settled(since: str | None, now: datetime) -> bool:
@@ -730,7 +745,7 @@ def _entity_findings(
             "confidence": 0.98
             if item["reason"] in ("config_entry_missing", "not_provided")
             else 0.75,
-            "first_detected_at": item["status_since"],
+            "first_detected_at": item.get("counts_since") or item["status_since"],
             "evidence": [{"kind": item["reason"], "source": "entity_registry"}],
         }
         if levels is not None and item["status"] in ("unavailable", "unknown"):
@@ -2080,6 +2095,8 @@ class InventoryScanner:
             if preliminary
             else self._dashboard_action_findings(dashboards, dashboard_findings, unloaded_domains)
         )
+        windows = self._counts_from()
+        _count_from_windows(entities, windows)
         findings = (
             _entity_findings(entities, observed_at, self.outage_levels)
             + duplicate_findings(
@@ -2117,13 +2134,23 @@ class InventoryScanner:
                 integrations,
                 observed_at,
                 self.outage_levels,
-                self._counts_from(),
+                {
+                    key.split(":", 1)[1]: counted
+                    for key, counted in windows.items()
+                    if key.startswith("config_entry:")
+                },
                 self.auto_pause.outage_starts(),
             )
         )
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
+        for finding in findings:
+            evidence = (finding.get("evidence") or [{}])[0]
+            if evidence.get("kind") == "paused" and (
+                self.auto_pause.paused.get(finding["object_id"]) or {}
+            ).get("exhausted"):
+                evidence["exhausted"] = True
         self._links = linked_devices(devices)
         for device in devices:
             device["linked"] = self._links.get(device["object_id"], [])
@@ -3140,14 +3167,12 @@ class InventoryScanner:
         return state.state == "below_horizon", state.last_changed
 
     def _counts_from(self) -> dict[str, datetime]:
-        """Per integration with a mark window: when its outage starts to count (see ``counts_from``)."""
+        """Per mark with a time window: when an outage it covers starts to count (see ``counts_from``)."""
         sun, local = self._sun(), dt_util.now()
         result = {}
         for key, mark in self.marks.items.items():
-            if not key.startswith("config_entry:") or mark["kind"] not in HIDING_KINDS:
-                continue
-            if counted := counts_from(mark, local, sun):
-                result[key.split(":", 1)[1]] = counted
+            if mark["kind"] in HIDING_KINDS and (counted := counts_from(mark, local, sun)):
+                result[key] = counted
         return result
 
     def _window_states(self, sun: tuple[bool, datetime] | None) -> dict[str, bool]:

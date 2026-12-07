@@ -41,7 +41,12 @@ def async_sync_issues(hass: HomeAssistant, findings: list[dict[str, Any]]) -> No
         # failed config entries, ...) stays a finding in the panel, so no hint links to an empty filter.
         category = CATEGORIES.get(finding["classification"])
         # What is still watched (a young outage) is no hint yet.
-        if category and not finding.get("ignored") and not finding.get("watching"):
+        if (
+            category
+            and not finding.get("ignored")
+            and not finding.get("watching")
+            and not finding.get("runtime_created")
+        ):
             counts[category] += 1
 
     enabled = enabled_hints(hass)

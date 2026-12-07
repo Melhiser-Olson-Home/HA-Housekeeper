@@ -100,7 +100,7 @@ def device_down_findings(
             continue
         if not any(e["object_id"] in flagged for e in group):
             continue
-        since = [e["status_since"] for e in group if e.get("status_since")]
+        since = [e.get("counts_since") or e["status_since"] for e in group if e.get("status_since")]
         level = None
         if levels is not None and now is not None:
             if not since:
