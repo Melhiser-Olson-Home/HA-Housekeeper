@@ -445,8 +445,7 @@ class FindingsMixin {
       ],
       [
         decidable ? item("status", facts.open.length ? "actDecide" : "fselStatusChange", 'data-fsel-state="status"', many("actDecideSub", decidable)) : "",
-        marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
-        this.unknownRuleItem(picked, (icon, label, attr, s) => item(icon, label, attr, s)),
+        !decidable && marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
         !decidable && !marks && excs ? item("exc", "excCreate", "data-fsel-exc", many("actRuleSub", excs)) : "",
         facts.user.length ? item("mdi:eye-outline", "findUnhide", "data-fsel-unhide", some(facts.user.length)) : "",
         facts.mark.length ? item("mdi:bookmark-remove-outline", "fselMarkClear", "data-fsel-markclear", some(facts.mark.length)) : "",
@@ -576,7 +575,6 @@ class FindingsMixin {
       ${this.reasonChips(kind)}
       ${kind === "keep" ? this.keepHint(d, p === "bulk") : ""}
       ${kind === "keep" && d.critical ? `<small class="factnote">${this.t("statusCriticalHint")}</small>` : ""}
-      ${p !== "bulk" && this.statusFollows(d.key, kind) ? "" : `<small class="factnote">${this.t("statusScopeHint")}</small>`}
       ${this.statusEffect(d, kind, p === "bulk")}`;
   }
 
@@ -598,18 +596,66 @@ class FindingsMixin {
     return `<div class="notice warn outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t(n === 1 ? "outageStatusHint1" : "outageStatusHint", { n: this.formatNumber(n) }))}</p>${btn}</div></div>`;
   }
 
-  // "For what": only this finding, or every finding the object gets from now on (a rule, set in its own form). Only where a rule can be made.
-  decideScope(f) {
-    if (!f?.rule_id) return "";  // a policy violation is no finding and has no object of its own
-    const object = this.findObject(this.findingKey(f));
-    if (!object || !this.excTargetOf(object)) return "";
-    const opt = (value, icon) => `<label class="statusopt${value === "finding" ? " on" : ""}"><input type="radio" name="decide-scope" value="${value}" data-decide-scope ${value === "finding" ? "checked" : ""}><i class="stico"><ha-icon icon="${icon}"></ha-icon></i><span><b>${this.t(`decideScope_${value}`)}</b><small>${this.t(`decideScopeHint_${value}`)}</small></span></label>`;
-    return `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideScope"))}">${opt("finding", "mdi:bookmark-check-outline")}${opt("object", FSEL_ICONS.exc)}</div>`;
+  // What a decision can reach for these findings: their status, a note or the "unknown" rule on their objects, a rule for all of this kind.
+  decisionFields(keys) {
+    const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
+    const objects = [...new Set(list.map(f => this.findingKey(f)))].map(k => this.findObject(k)).filter(Boolean);
+    const note = objects.some(o => MARK_TYPES.includes(o.object_type) && !o.mark), unknown = this.unknownRuleFits(list);
+    return { list, objects, note, unknown, finding: list.some(f => !f.ignored || f.ignored_by === "user"), object: note || unknown, kind: objects.some(o => this.excTargetOf(o)) };
+  }
+
+  // The first question of every decision form: what it applies to. Only these findings, their objects (a note, or "unknown is
+  // normal here"), or all of this kind (a rule). A field nothing fits is left out; with one field left there is no question.
+  // from says where the form stands: "row" under a finding or on its page, "bulk" above the list.
+  decisionSegment(keys, on, from = "row") {
+    if (!keys?.length) return "";
+    const can = this.decisionFields(keys), fields = ["finding", "object", "kind"].filter(v => can[v] || v === on);
+    if (fields.length < 2) return "";
+    const label = v => v === "finding" ? (keys.length === 1 ? "decideScope_finding" : "bulkScope_finding") : v === "object" ? (can.objects.length === 1 ? "dseg_object1" : "dseg_object") : "dseg_kind";
+    const hint = { finding: "decideScopeHint_finding", object: "dsegHint_object", kind: "dsegHint_kind" }[on];
+    const attr = `data-dseg-keys="${this.esc(JSON.stringify(keys))}" data-dseg-from="${from}"`;
+    return `<div class="dsegwrap"><div class="dtabs dseg" role="radiogroup" aria-label="${this.esc(this.t("dseg"))}">${fields.map(v => `<button type="button" role="radio" aria-checked="${v === on}" class="${v === on ? "on" : ""}" data-dseg="${v}" ${attr}>${this.t(label(v))}</button>`).join("")}</div><small class="factnote">${this.t(hint)}</small></div>`;
+  }
+
+  // "Unknown is normal here" as a tile in front of the kinds of a note: the rule narrowed to unknown, offered as an object option.
+  unknownTile(keys, on, from = "row") {
+    if (!this.unknownRuleFits(keys.map(k => this.findingByKey(k)).filter(Boolean))) return "";
+    return `<label class="statusopt green${on ? " on" : ""}"><input type="radio" name="dseg-unknown" value="unknown" data-dseg-unknown data-dseg-keys="${this.esc(JSON.stringify(keys))}" data-dseg-from="${from}" ${on ? "checked" : ""}><i class="stico"><ha-icon icon="${FSEL_ICONS.exc}"></ha-icon></i><span><b>${this.t("unknownNormal")}</b><small>${this.t("unknownNormalSub")}</small></span></label>`;
+  }
+
+  // From one field of the question to another: the form of that field opens for the same findings, with the reason typed so far.
+  // kind is the tile picked in the field "objects" (a kind of note, or "unknown").
+  async switchDecision(field, keys, from = "row", kind = "") {
+    const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
+    if (!list.length) return;
+    const reason = this.decide?.reason || this.bulk?.reason || this.markForm?.reason || this.excForm?.note || "";
+    const objects = [...new Set(list.map(f => this.findingKey(f)))], at = this._formAt, row = from === "row" && keys.length === 1;
+    this.decide = null; this.bulk = null; this.markForm = null; this.excForm = null; this._formAt = at;
+    if (field === "finding") {
+      if (row) { this.openDecide(keys[0], "keep"); if (this.decide && reason) { this.decide.reason = reason; this.render(); } return; }
+      this.findSel = new Set(keys); this.openBulkForm("status", reason); return;
+    }
+    if (field === "object" && (kind === "unknown" || (!kind && this.unknownRuleFits(list)))) {
+      await this.openExceptionFor(objects, "unknown", keys, "object", from);
+      if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
+      return;
+    }
+    if (field === "object") {
+      if (row && objects.length === 1) {
+        await this.openMarkHere(objects[0]);
+        if (this.markForm) { this.markForm.keys = keys; if (kind) this.markForm.kind = kind; if (reason && this.markForm.fresh) this.markForm.reason = reason; this.markDefaults(this.markForm); this.render(); }
+        return;
+      }
+      this.findSel = new Set(keys); this.openBulkForm("mark", reason); if (kind && this.bulk) { this.bulk.markKind = kind; this.render(); }
+      return;
+    }
+    await this.openExceptionFor(objects, this.unknownRuleFits(list) ? "unknown" : "", keys, "kind", from);
+    if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
   }
 
   decideForm(f) {
     const d = this.decide;
-    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.decideScope(f)}${this.statusFields(d, "decide")}
+    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.statusFields(d, "decide")}
       <div class="mbtns"><button type="button" class="btn quiet" data-decide-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div>
       ${d.error ? `${this.notice("err", this.t(d.error))}` : ""}</form>`;
   }
@@ -727,10 +773,10 @@ class FindingsMixin {
       if (total === 1) return head + button(groups[0][0]);
       return `${head}<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
     };
-    const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decideTabs(f, "status")}${this.decideForm(f)}`
+    const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
       : `<div class="fbtns">${steps(f)}${more(f)}</div>`;
     // A decided finding offers what its row menu offers: back, change, or the way to what hides it.
-    const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decideTabs(f, "status")}${this.decideForm(f)}` : this.decidedButtons(f);
+    const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
     const rows = list.map(f => `<div class="finding"><div><strong>${this.textWithIdLink(this.findingTitle(f), f.affected_object)}</strong><small class="fmeta">${this.pill(f.classification)}${f.confidence === null || f.confidence === undefined ? "" : `<span class="nw">${this.t("certainty")}: ${Math.round(f.confidence * 100)} %</span>`}${f.ignored ? ` · ${this.esc(f.mark ? this.markLine(f.mark) : this.decisionLabel(f))}` : ""}${f.resurfaced ? ` · ${this.t("dueLabel")}` : ""}</small>${f.impact ? `<small>${this.esc(this.impactLine(f))}</small>` : ""}${f.evidence?.[0]?.location ? `<small class="fspot">${this.esc(this.sourceSpot(f.evidence[0].location))}</small>` : ""}${this.corrLine(f.key) ? `<small>${this.corrLine(f.key)}</small>` : ""}${f.ignored_by === "label" ? `<small>${this.t("ignoredByLabel")}</small>` : ""}${f.ignore_rule ? `<small>${this.esc(this.findingRuleLine(f))}</small>` : ""}</div>${f.ignored ? decidedPart(f) : hideButton(f)}</div>`).join("");
     return rows;
   }

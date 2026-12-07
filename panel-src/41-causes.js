@@ -241,11 +241,12 @@ class CausesMixin {
     // Due again: keep it so (for what was meant to be so) or push it out once more, before the usual status.
     const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`)] : [];
     const status = !f.ignored ? [e(FSEL_ICONS.status, "actHide", `data-decide-open="${key}" data-decide-preset="keep"`, this.t("actHideSub"))] : this.statusActions(f);
+    // The note is a field of "Decide …"; on its own only where the finding has no way to that form (hidden by a note, a rule or a label).
+    const decides = status.some(a => /data-decide-open=/.test(a.attr));
     const about = [
-      object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
+      !decides && object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
     ];
     if (!f.ignored && f.rule_id === "device.not_seen" && object?.mark) about.push(e("mdi:clock-plus-outline", "markWaitMore", `data-mark-wait="${this.esc(objectKey)}"`), e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(objectKey)}"`));
-    if (!f.ignored) about.push(this.unknownRuleItem([f]));
     const ha = LABEL_TYPES.includes(object?.object_type) && f.classification !== "broken_reference" ? [e(FSEL_ICONS.label, "fselLabel", `data-row-label="${key}"`, this.t("changesHa"))] : [];
     const note = [e("mdi:notebook-edit-outline", "findingNote", `data-finding-note="${key}"`, this.t("findingNoteSub"))];
     // The row itself is one button, so the twin of a duplicate is opened from here.
@@ -258,9 +259,14 @@ class CausesMixin {
 
   // "Unknown is normal here": a rule narrowed to unknown, offered when every open finding given is an unknown entity
   // whose object takes a rule. With `item` it is a menu line, without it an entry of findingActionGroups.
+  unknownRuleFits(list) {
+    const open = list.filter(f => !f.ignored);
+    return open.length > 0 && open.every(f => { const o = this.findObject(this.findingKey(f)); return f.rule_id === "entity.state_unknown" && Boolean(o && this.excTargetOf(o)); });
+  }
+
   unknownRuleItem(list, item = null) {
     const open = list.filter(f => !f.ignored);
-    if (!open.length || !open.every(f => { const o = this.findObject(this.findingKey(f)); return f.rule_id === "entity.state_unknown" && Boolean(o && this.excTargetOf(o)); })) return item ? "" : null;
+    if (!this.unknownRuleFits(list)) return item ? "" : null;
     const attr = `data-exc-unknown="${this.esc(open[0].key)}"${open.length > 1 ? ` data-keys="${this.esc(JSON.stringify(open.map(f => f.key)))}"` : ""}`;
     return item ? item(FSEL_ICONS.exc, "excUnknownFor", attr, this.t("excUnknownSub")) : { icon: FSEL_ICONS.exc, label: "excUnknownFor", attr, sub: this.t("excUnknownSub") };
   }
@@ -310,13 +316,11 @@ class CausesMixin {
     const item = (icon, label, attr, sub = "") => this.actionMenuItem({ icon, label, attr, sub });
     const labels = list.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const pick = kind => `data-group-state="${kind}" data-group-id="${this.esc(group?.id || "")}"`;
-    // The rule is reached from "Decide" (all future findings); an object without findings has only this way to it.
-    const unknown = this.unknownRuleItem(list, item);
+    // Note and rule are fields of "Decide …"; an object without findings has only these ways to them.
     const groups = [
       [
         list.length ? item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
-        canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
-        unknown,
+        canMark && !list.length ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
         !list.length && object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : "",
       ],
       [labels ? item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa")) : "", item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`, this.t("findingNoteSub"))],
@@ -327,18 +331,13 @@ class CausesMixin {
 
   rowDecide(f) {
     if (!f) return "";
-    if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decideTabs(f, "status")}${this.decideForm(f)}</div>`;
-    // The mark of the object opens under its first open finding, unless its own page shows the form.
+    if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
+    // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;
     if (!m || this.selected && this.objectKey(this.selected) === m.key || this.findingKey(f) !== m.key) return "";
-    return (this.data.findings.find(x => this.findingKey(x) === m.key) || f).key === f.key ? `<div class="pad">${this.decideTabs(f, "mark")}</div>${this.markFormHtml(m, m.key)}` : "";
-  }
-
-  // One block to decide about a finding: its status, or a mark on its object; the tab is the way from one to the other.
-  decideTabs(f, on) {
-    const object = this.findObject(this.findingKey(f));
-    if (f.ignored || !object || !MARK_TYPES.includes(object.object_type) || object.mark) return "";
-    return `<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "status"}" class="${on === "status" ? "on" : ""}" data-decide-open="${this.esc(f.key)}" data-decide-preset="${f.ignore_info?.kind || "keep"}">${this.t("decideTabStatus")}</button><button type="button" role="tab" aria-selected="${on === "mark"}" class="${on === "mark" ? "on" : ""}" data-watch-mark="${this.esc(this.findingKey(f))}">${this.t("decideTabMark")}</button></div>`;
+    if ((this.data.findings.find(x => this.findingKey(x) === m.key) || f).key !== f.key) return "";
+    const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === m.key && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
+    return `<div class="pad">${this.decisionSegment(keys, "object")}</div>${this.markFormHtml(m, m.key, this.unknownTile(keys, false))}`;
   }
 
   causeEntry(c) {

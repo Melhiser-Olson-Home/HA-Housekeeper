@@ -428,11 +428,8 @@ class FindingStatusMixin {
     const form = (title, body, submit) => `<form class="actionarea" data-bulk-form>${this.actionHead(title, cancel)}${body}${err}${this.actionFoot(cancel, submit)}</form>`;
     const save = `<button type="submit" class="btn primary">${this.t("saveOptions")}</button>`;
     // One way to hide: the tabs lead from the status of the findings to a note on their objects, the scope to a rule for the objects.
-    const sf = this.selectionFacts(), canStatus = sf.open.length + sf.user.length > 0, canMark = this.markTargets().size > 0;
-    const canRule = sf.picked.some(f => { const o = this.findObject(this.findingKey(f)); return o && this.excTargetOf(o); });
-    const tab = (on, kind, label) => `<button type="button" role="tab" aria-selected="${on === kind}" class="${on === kind ? "on" : ""}" data-bulk-tab="${kind}">${this.t(label)}</button>`;
-    const tabs = on => canStatus && canMark ? `<div class="dtabs" role="tablist">${tab(on, "status", "decideTabStatus")}${tab(on, "mark", "decideTabMark")}</div>` : "";
-    const scope = canRule ? `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideScope"))}">${["finding", "object"].map(v => `<label class="statusopt${v === "finding" ? " on" : ""}"><input type="radio" name="bulk-scope" value="${v}" data-bulk-scope ${v === "finding" ? "checked" : ""}><i class="stico"><ha-icon icon="${v === "finding" ? "mdi:bookmark-check-outline" : FSEL_ICONS.exc}"></ha-icon></i><span><b>${this.t(`bulkScope_${v}`)}</b><small>${this.t(`decideScopeHint_${v}`)}</small></span></label>`).join("")}</div>` : "";
+    // The first question is the same as in the row: these findings, their objects, or all of this kind.
+    const picked = [...this.findSel], seg = on => this.decisionSegment(picked, on, "bulk");
     if (b.kind === "mark") {
       const targets = this.markTargets(b.onDevice), kinds = this.markKindsFor(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
@@ -442,13 +439,13 @@ class FindingStatusMixin {
       const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
-      return form(this.tCount("markBulkTitle", objects), `${tabs("mark")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind")}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
+      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind", "", this.unknownTile(picked, false, "bulk"))}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
         </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine(shown, true)}`, save);
     }
     if (b.kind === "area") return this.areaForm();
-    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${tabs("status")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${scope}${this.statusFields(b, "bulk", b.state)}`, save);
+    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${this.statusFields(b, "bulk", b.state)}`, save);
     if (b.kind === "label") {
       const labels = (this.data.objects || []).filter(o => o.object_type === "label").sort((x, y) => String(x.name).localeCompare(String(y.name)));
       if (!labels.length) return `<div class="actionarea">${this.actionHead(this.t("state_label"), cancel)}<small>${this.t("labelNone")}</small></div>`;
@@ -681,15 +678,13 @@ class FindingStatusMixin {
       this.render();
     });
     root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab, this.bulk?.reason));
+    // The first question of a decision form: another field opens its form for the same findings.
+    const dsegKeys = el => JSON.parse(el.dataset.dsegKeys || "[]");
+    root.querySelectorAll("[data-dseg]").forEach(el => el.onclick = () => { if (!el.classList.contains("on")) this.switchDecision(el.dataset.dseg, dsegKeys(el), el.dataset.dsegFrom); });
+    root.querySelectorAll("[data-dseg-unknown]").forEach(el => el.onchange = () => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, "unknown"));
+    root.querySelectorAll("[data-dseg-markkind]").forEach(el => el.onchange = ev => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, ev.target.value));
     const form = root.querySelector("[data-bulk-form]");
     if (form) {
-      form.querySelectorAll("[data-bulk-scope]").forEach(el => el.onchange = async ev => {
-        if (ev.target.value !== "object") return;
-        this.bulk = null;
-        await this.openExceptionFor([...this.findSel].map(key => this.data.findings.find(f => f.key === key)).filter(Boolean).map(f => this.findingKey(f)));
-        this.render();
-      });
       form.onsubmit = ev => { ev.preventDefault(); this.commitBulk(); };
       const reason = form.querySelector("[data-bulk-reason]");
       if (reason) reason.oninput = ev => { this.bulk.reason = ev.target.value; };
@@ -713,14 +708,16 @@ class FindingStatusMixin {
   }
 }
 Object.assign(TEXT.de, {
-  actHide: "Entscheiden …", actHideSub: "Für diesen Befund, das Objekt oder alle dieser Art", decideScope: "Für was?",
+  actHide: "Entscheiden …", actHideSub: "Für diesen Befund, das Objekt oder alle dieser Art",
+  dseg: "Wofür gilt es?", dseg_object: "Diese Objekte", dseg_object1: "Dieses Objekt", dseg_kind: "Alle dieser Art", dsegHint_object: "Gilt für das Objekt, auch für künftige Befunde daran.", dsegHint_kind: "Eine Regel für Geräte, Bereiche oder Integrationen, auch für künftige Objekte darin.", unknownNormal: "„Unbekannt“ ist hier normal", unknownNormalSub: "Kein Befund mehr für „unbekannt“; „nicht verfügbar“ wird weiter gemeldet.",
   decideScope_finding: "Nur dieser Befund", decideScopeHint_finding: "Kommt nach der Frist wieder; ein neuer Befund am Objekt meldet sich trotzdem.",
-  bulkScope_finding: "Nur diese Befunde", bulkScope_object: "Alle künftigen Befunde dieser Objekte", decideScope_object: "Alle künftigen Befunde dieses Objekts", decideScopeHint_object: "Eine dauerhafte Regel; du stellst sie im nächsten Schritt ein.",
+  bulkScope_finding: "Nur diese Befunde",
 });
 Object.assign(TEXT.en, {
-  actHide: "Decide …", actHideSub: "For this finding, the object or all of this kind", decideScope: "For what?",
+  actHide: "Decide …", actHideSub: "For this finding, the object or all of this kind",
+  dseg: "What does it apply to?", dseg_object: "These objects", dseg_object1: "This object", dseg_kind: "All of this kind", dsegHint_object: "Applies to the object, also to future findings on it.", dsegHint_kind: "A rule for devices, areas or integrations, also for future objects in them.", unknownNormal: "“Unknown” is normal here", unknownNormalSub: "No finding for “unknown” any more; “not available” is still reported.",
   decideScope_finding: "Only this finding", decideScopeHint_finding: "Comes back after the time is up; a new finding on the object is still reported.",
-  bulkScope_finding: "Only these findings", bulkScope_object: "All future findings of these objects", decideScope_object: "All future findings of this object", decideScopeHint_object: "A lasting rule; you set it in the next step.",
+  bulkScope_finding: "Only these findings",
 });
 Object.assign(TEXT.de, {
   workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "Seit deinem letzten Besuch am {date}: {fresh} neu auf der Liste, {worse} schlechter geworden.", visitSummaryFresh: "Seit deinem letzten Besuch am {date}: {fresh} neu auf der Liste.", visitSummaryWorse: "Seit deinem letzten Besuch am {date}: {worse} schlechter geworden.", stateNewHere: "Neu auf der Liste", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Passt so", state_snoozed: "Später", state_hidden: "Fehlalarm",

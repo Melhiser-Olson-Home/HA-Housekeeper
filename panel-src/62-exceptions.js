@@ -358,19 +358,32 @@ class ExceptionsMixin {
       : `<div class="mfield"><span>${this.t("excKind")}</span><div class="chips bare" role="group" aria-label="${this.esc(this.t("excKind"))}">${kinds}</div></div>
       <div class="mfield"><span>${this.t("excTargets")}${count ? ` (${this.t("excChosen", { n: count })})` : ""}</span>${choices}<small class="factnote">${any ? this.t("excAnyHint", { n: new Set(f.picks.map(p => p.kind)).size || 1 }) : this.t("excInherit")}</small></div>`;
     // The note it points to is the one of the object this rule was opened for, not of whatever is ticked in the list.
-    const noteKey = f.here && !f.only && f.objectKeys?.length === 1 && MARK_TYPES.includes(f.objectKeys[0].split(":")[0]) && !this.findObject(f.objectKeys[0])?.mark ? f.objectKeys[0] : "";
+    const noteKey = f.here && !f.field && !f.only && f.objectKeys?.length === 1 && MARK_TYPES.includes(f.objectKeys[0].split(":")[0]) && !this.findObject(f.objectKeys[0])?.mark ? f.objectKeys[0] : "";
     const single = Boolean(noteKey) && (f.noteFor || (f.scopeSel === "objects" && f.picks.length === 1));
     const noteHint = single ? `<div class="notice info outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t("excNoteHint"))}</p><button type="button" class="btn" data-exc-note-open="${this.esc(noteKey)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("markSet")}</button></div></div>` : "";
     const noteField = `<label class="mfield"><span>${this.t("excNote")}</span><input data-exc-note maxlength="200" autocomplete="off" value="${this.esc(f.note)}"></label>`;
     const more = f.scopes ? `<small class="factnote">${this.t(single ? "excForMoreShort" : "excForMore")} <button type="button" class="link" data-exc-settings>${this.t("excForSettings")}</button></small>` : "";
     return `<form class="excform markform${f.here ? " actionarea" : ""}" data-exc-form>
       ${f.here ? `<header class="acthead"><strong>${this.t("excFormNew")}${pv ? ` · ${this.t("excTitleN", { n: this.formatNumber(pv.objects) })}` : ""}</strong><button type="button" class="iconbtn" data-exc-cancel aria-label="${this.esc(this.t("excCancel"))}" title="${this.esc(this.t("excCancel"))}"><ha-icon icon="mdi:close"></ha-icon></button></header>` : `<strong>${this.t(f.id ? "excFormEdit" : "excFormNew")}</strong>`}
+      ${this.excDecisionHead(f)}
       ${what}
       ${noteHint}
       <div class="excgrid">${only}${action}
       ${f.scope !== "vacation" && f.action === "hide" ? `<label class="mfield"><span>${this.t("excReview")}</span><select data-exc-review>${[0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.review) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("excReviewNever")}</option>`).join("")}</select></label>` : ""}</div>
       ${f.scopes ? `${noteField}${warn}${this.ruleEffect(f)}` : `${this.ruleEffect(f)}${noteField}${preview}${warn}`}${more}${f.error ? this.notice("err", f.error) : ""}
       <div class="mbtns"><button type="button" class="btn quiet" data-exc-cancel>${this.t("excCancel")}</button><button type="submit" class="btn primary">${this.t("excSave")}</button></div></form>`;
+  }
+
+  // The first question of "Decide …" above a rule opened from it; in the field "objects" the kinds of a note stand next to
+  // "unknown is normal here", so the way to a note is one click.
+  excDecisionHead(f) {
+    if (!f.here || !f.field || !f.keys?.length) return "";
+    const seg = this.decisionSegment(f.keys, f.field, f.from);
+    if (f.field !== "object") return seg;
+    const targets = new Map(f.objectKeys.filter(k => MARK_TYPES.includes(k.split(":")[0]) && !this.findObject(k)?.mark).map(k => [k, k]));
+    const lead = this.unknownTile(f.keys, true, f.from), type = targets.size === 1 ? [...targets.keys()][0].split(":")[0] : "";
+    const keys = `data-dseg-keys="${this.esc(JSON.stringify(f.keys))}" data-dseg-from="${f.from}"`;
+    return `${seg}${targets.size ? this.markKindTiles(this.markKindsFor(targets), "unknown", `data-dseg-markkind ${keys}`, "dseg-markkind", type, lead) : `<div class="statusopts markkinds">${lead}</div>`}`;
   }
 
   // A pattern rule: what the pattern is held against, and the patterns, one per line.
@@ -418,7 +431,9 @@ class ExceptionsMixin {
 
   // A new rule from the findings, the form above the list: "for what" offers the objects themselves, their devices,
   // areas and integrations, so a rule can reach beyond the object. Other kinds are set in the settings.
-  async openExceptionFor(objectKeys, only = "") {
+  // From "Decide …" it carries the findings (keys) and its field: "object" is "unknown is normal here" for these objects only,
+  // "kind" a rule that starts at their devices, areas or integrations.
+  async openExceptionFor(objectKeys, only = "", keys = [], field = "", from = "row") {
     if (!this.exc) await this.loadExceptions();
     if (!this.exc) return;
     const objects = objectKeys.map(key => this.findObject(key)).filter(Boolean);
@@ -435,12 +450,13 @@ class ExceptionsMixin {
     ].filter(([, picks], i, all) => picks.length && !all.slice(0, i).some(([, other]) => other.length === picks.length && other.every(p => picks.some(q => q.kind === p.kind && q.id === p.id))))
       .map(([id, picks]) => ({ id, picks }));
     // One entity gets its object note for itself: the rule starts at its device, area or integration. Without any, the rule for it stays.
-    const noteFor = !only && objects.length === 1 && objects[0].object_type === "entity" && scopes.length > 1;
-    if (noteFor) scopes.splice(scopes.findIndex(x => x.id === "objects"), 1);
+    const noteFor = !field && !only && objects.length === 1 && objects[0].object_type === "entity" && scopes.length > 1;
+    if (noteFor || (field === "kind" && scopes.length > 1 && scopes.some(x => x.id === "objects"))) scopes.splice(scopes.findIndex(x => x.id === "objects"), 1);
+    if (field === "object") scopes.splice(0, scopes.length, ...scopes.filter(x => x.id === "objects"));
     if (!scopes.length) return;
     this.bulk = null;
     const first = scopes.find(x => x.id !== "similar") || scopes[0];
-    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys] };
+    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys], keys: [...keys], field, from };
     this.render();
     this.shadowRoot?.querySelector?.("[data-exc-form]")?.scrollIntoView?.({ block: "nearest" });
     this.excPreview();

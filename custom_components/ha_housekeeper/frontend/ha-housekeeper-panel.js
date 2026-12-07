@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b12d9c60a1"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"cf409800d2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"343583edac"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"333ab917e9"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ffcdca8fd0"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"bc9706a2b5"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f80f2bc766"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c848e1979a"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8cf34e59f4"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4a1022ade5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a224b0fbd5"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"343b2aa688"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"36dafa1a83"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"3f6cd32f6a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1ca540ae71"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"36e234e9c5"}];
 
 const TEXT = {
   de: {
@@ -1951,7 +1951,7 @@ class StylesMixin {
 @keyframes fcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.fcin{animation:fcin .25s ease-out}@media(prefers-reduced-motion:reduce){.fcin{animation:none}.fcbar i,.fcbtn{transition:none}}
 @media(max-width:600px){.fccard .pad{padding:18px 16px}.fctitle h3{font-size:calc(20px*var(--hk-fs,1))}}
       .fcirow.fcirec{height:auto;min-height:34px;padding:8px 6px;align-items:start;border-radius:8px;background:color-mix(in srgb,var(--hk-blue) 8%,transparent)}.fcirow.fcirec .fcii{margin-top:1px}.fcirow.fcirec span:nth-child(3){line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip}.fcrectag{display:inline-block;justify-self:start;align-self:flex-start;margin-bottom:3px;padding:1px 8px;border-radius:10px;font-style:normal;font-size:calc(11px*var(--hk-fs,1));background:color-mix(in srgb,var(--hk-blue) 14%,transparent);color:var(--hk-blue-text,var(--hk-blue))}
-      .actpanel .actrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;padding:12px 16px}@media (min-width:760px){.actpanel .actrow{grid-template-columns:minmax(0,1fr) auto}}.actpanel .actrow .actctl{justify-content:flex-start}.actfold{display:flex;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--hk-border);text-align:left;cursor:pointer;font:inherit;font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.actfold ha-icon{--mdc-icon-size:18px}.actpanel .actblock .finding{padding:8px 0;border-top:0}.fcopt{margin:12px 0;padding:12px 14px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-card)}.fcopt .markform{padding:0}.fcopt .statusform{padding:0}.fcchecklist{margin:6px 0 8px;padding-left:20px;display:grid;gap:6px}.dtabs{display:inline-flex;border:1px solid var(--hk-border);border-radius:10px;overflow:hidden;margin:0 0 12px}.dtabs button{border:0;background:var(--hk-card);padding:7px 18px;font:inherit;color:var(--hk-muted);cursor:pointer}.dtabs button+button{border-left:1px solid var(--hk-border)}.dtabs button.on{background:var(--hk-soft);color:var(--hk-text);font-weight:600}.fixstep{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--hk-border);border-radius:999px;background:var(--hk-card);color:var(--hk-muted);font:inherit;cursor:pointer}.fixstep b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hk-soft);font-size:calc(11px*var(--hk-fs,1))}.fixstep.past b{background:var(--hk-green-soft,var(--hk-soft));color:var(--hk-green,inherit)}.fixstep.on{border-color:var(--hk-blue);color:var(--hk-text);font-weight:600}.fixstep.on b{background:var(--hk-blue);color:#fff}.fixstep:disabled{opacity:.5;cursor:default}.fixrec{padding:4px 14px 2px;border-left:3px solid var(--hk-blue)}.fixmore{padding:0 14px}.fixrest{padding:0}.fixhead{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:12px;background:var(--hk-soft)}.fixhead small{display:block}.fixhead .link{display:block;padding:0;text-align:left}.fixchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fixchip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:calc(12.5px*var(--hk-fs,1));font-weight:600;background:var(--hk-surface);border:1px solid var(--hk-border)}.fixchip ha-icon{--mdc-icon-size:14px;color:var(--hk-muted)}.fixchip.warn,.fixchip.warn ha-icon{color:var(--hk-amber)}.fixchip.bad,.fixchip.bad ha-icon{color:var(--hk-red)}.fixchip.hint{font-weight:400;color:var(--hk-muted)}.fixroundlink{margin:18px 0 0;padding-top:12px;border-top:1px dashed var(--hk-border);color:var(--hk-muted)}.fixmore summary{cursor:pointer;padding:10px 0;color:var(--hk-muted)}.fixexits{padding:8px 14px 12px}.fixexits .fceyebrow{display:block;margin:4px 0 8px}.fixexits .mbtns{display:flex;flex-wrap:wrap;gap:8px}.fixobjways{margin:8px 14px 12px}.fcways{margin:12px 0 12px;padding:6px 14px 10px;border:1px solid var(--hk-blue);border-radius:12px}.fcways .fceyebrow{display:block;margin:4px 0 2px}.fcway{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--hk-border)}.fcways .fceyebrow+.fcway{border-top:0}.fcway .fctxt{display:grid;gap:2px}.fcway small{color:var(--hk-muted)}.fcii-mute{background:var(--hk-soft);color:var(--hk-muted)}.fcplan{border-color:var(--hk-blue)}.fcplanbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.fcplan h3{margin:2px 0 8px}.fcplanrows{list-style:none;margin:0 0 8px;padding:0;display:grid}.fcplanrows li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--hk-border)}.fcplanrows li:first-child{border-top:0}.fcplanrows li .pill{justify-self:start}.fcplandetails{margin:4px 0 8px}.fcplansrc{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--hk-border)}.fcplanrows small{color:var(--hk-muted)}
+      .actpanel .actrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;padding:12px 16px}@media (min-width:760px){.actpanel .actrow{grid-template-columns:minmax(0,1fr) auto}}.actpanel .actrow .actctl{justify-content:flex-start}.actfold{display:flex;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--hk-border);text-align:left;cursor:pointer;font:inherit;font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.actfold ha-icon{--mdc-icon-size:18px}.actpanel .actblock .finding{padding:8px 0;border-top:0}.fcopt{margin:12px 0;padding:12px 14px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-card)}.fcopt .markform{padding:0}.fcopt .statusform{padding:0}.fcchecklist{margin:6px 0 8px;padding-left:20px;display:grid;gap:6px}.dtabs{display:inline-flex;border:1px solid var(--hk-border);border-radius:10px;overflow:hidden;margin:0 0 12px}.dtabs button{border:0;background:var(--hk-card);padding:7px 18px;font:inherit;color:var(--hk-muted);cursor:pointer}.dtabs button+button{border-left:1px solid var(--hk-border)}.dtabs button.on{background:var(--hk-soft);color:var(--hk-text);font-weight:600}.dsegwrap{margin:0 0 12px}.dsegwrap .dtabs{margin:0 0 4px;max-width:100%;flex-wrap:wrap}.dsegwrap>small{display:block}.fixstep{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--hk-border);border-radius:999px;background:var(--hk-card);color:var(--hk-muted);font:inherit;cursor:pointer}.fixstep b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hk-soft);font-size:calc(11px*var(--hk-fs,1))}.fixstep.past b{background:var(--hk-green-soft,var(--hk-soft));color:var(--hk-green,inherit)}.fixstep.on{border-color:var(--hk-blue);color:var(--hk-text);font-weight:600}.fixstep.on b{background:var(--hk-blue);color:#fff}.fixstep:disabled{opacity:.5;cursor:default}.fixrec{padding:4px 14px 2px;border-left:3px solid var(--hk-blue)}.fixmore{padding:0 14px}.fixrest{padding:0}.fixhead{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:12px;background:var(--hk-soft)}.fixhead small{display:block}.fixhead .link{display:block;padding:0;text-align:left}.fixchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fixchip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:calc(12.5px*var(--hk-fs,1));font-weight:600;background:var(--hk-surface);border:1px solid var(--hk-border)}.fixchip ha-icon{--mdc-icon-size:14px;color:var(--hk-muted)}.fixchip.warn,.fixchip.warn ha-icon{color:var(--hk-amber)}.fixchip.bad,.fixchip.bad ha-icon{color:var(--hk-red)}.fixchip.hint{font-weight:400;color:var(--hk-muted)}.fixroundlink{margin:18px 0 0;padding-top:12px;border-top:1px dashed var(--hk-border);color:var(--hk-muted)}.fixmore summary{cursor:pointer;padding:10px 0;color:var(--hk-muted)}.fixexits{padding:8px 14px 12px}.fixexits .fceyebrow{display:block;margin:4px 0 8px}.fixexits .mbtns{display:flex;flex-wrap:wrap;gap:8px}.fixobjways{margin:8px 14px 12px}.fcways{margin:12px 0 12px;padding:6px 14px 10px;border:1px solid var(--hk-blue);border-radius:12px}.fcways .fceyebrow{display:block;margin:4px 0 2px}.fcway{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--hk-border)}.fcways .fceyebrow+.fcway{border-top:0}.fcway .fctxt{display:grid;gap:2px}.fcway small{color:var(--hk-muted)}.fcii-mute{background:var(--hk-soft);color:var(--hk-muted)}.fcplan{border-color:var(--hk-blue)}.fcplanbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.fcplan h3{margin:2px 0 8px}.fcplanrows{list-style:none;margin:0 0 8px;padding:0;display:grid}.fcplanrows li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--hk-border)}.fcplanrows li:first-child{border-top:0}.fcplanrows li .pill{justify-self:start}.fcplandetails{margin:4px 0 8px}.fcplansrc{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--hk-border)}.fcplanrows small{color:var(--hk-muted)}
       .fccard.fixcard .pad{padding:18px 20px}.fixcard h3{margin:4px 0 12px}.fixbody>.fixrec,.fixbody>.fixmore,.fixbody>.fixexits{padding-left:0;padding-right:0}.fixbody>.fixobjways{margin-left:0;margin-right:0}.fixbody>:last-child{margin-bottom:0}.fixlist{padding:2px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface)}.fixlist .fcway:first-child{border-top:0}.fixmore .fixlist{margin-bottom:8px}.fixlist .fcway .pill{margin-right:4px}.fixlist .fcway .btn{white-space:nowrap}.fixpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fixpick select{min-width:0;max-width:100%}.fixlist .fcway>.fixpick{grid-column:2/-1}@media(max-width:600px){.fixlist .fcway{grid-template-columns:24px minmax(0,1fr)}.fixlist .fcway>.btn{grid-column:2;justify-self:start}}.fixbody>.fixrec{padding-top:0;padding-bottom:0;border-left:0}.fixbody .fixobjways{margin:0;padding:2px 12px;border-color:var(--hk-border);border-radius:10px;background:var(--hk-surface)}.fixbody>.fixrec .fixobjways{background:color-mix(in srgb,var(--hk-blue) 5%,var(--hk-surface))}.fixobjways .fceyebrow{margin:8px 0 4px}.fixbody>.fixexits{padding-top:0;padding-bottom:0;margin-top:18px}.fixexits .mbtns{gap:6px}.fixexits .btn{min-height:32px;padding:5px 12px;font-size:calc(13px*var(--hk-fs,1));font-weight:500}.fixsub{margin:20px 0 8px;font-size:calc(14px*var(--hk-fs,1));font-weight:600}.fixinfo{margin:0;height:auto}.fixinfo .fcirow{grid-template-columns:24px 110px minmax(0,1fr) 0;height:auto;min-height:40px;padding:9px 0;align-items:start}.fixinfo .fcirow>span:nth-child(3){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.fixinfo .fcirow small{display:block;margin-top:2px;color:var(--hk-muted)}@media(max-width:600px){.fixinfo .fcirow{grid-template-columns:24px minmax(0,1fr)}.fixinfo .fcirow>span:nth-child(3){grid-column:2}}.row.aprow{grid-template-columns:auto auto minmax(0,1fr) auto}.row.aprow.apsvc{grid-template-columns:auto minmax(0,1fr) 90px minmax(0,340px) auto}@media(max-width:1100px){.row.aprow.apsvc{grid-template-columns:auto minmax(0,1fr) auto;grid-auto-flow:row;row-gap:6px}.apsvc>.tile,.apsvc>.row-text{grid-row:1}.apsvc>.apslot,.apsvc>.aptags{grid-column:2/-1;justify-content:flex-start}.apsvc>.apslot:empty{display:none}.apsvc>.rowmenu{grid-column:3;grid-row:1}}.fixpickbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 16px;border-top:1px solid var(--hk-border)}.fixpickact{display:flex;flex-wrap:wrap;gap:8px}.fixpickbar .btn:disabled{opacity:.45;box-shadow:none}@media(max-width:600px){.fixpickbar .btn,.fixpickact{flex:1 1 100%}.fixpickact .btn{flex:1}}
       .startint{display:grid;grid-template-columns:minmax(0,2fr) 110px 70px minmax(120px,1.3fr) minmax(80px,1fr);gap:6px 12px;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid var(--hk-border)}.startint .sysshare{min-width:0}.remhist.startdet td{padding:0 16px 8px 44px;background:var(--hk-surface);border-top:1px solid var(--hk-border)}.startdet .sectionlabel{padding:12px 0 6px}.startdet .sectionlabel .pill{margin-left:6px;letter-spacing:0}.startdet .startint{padding:8px 0}.startdet .startint.starthead{padding:2px 0 6px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:600;border-top:0;border-bottom:1px solid var(--hk-border)}.startdet .startint.starthead>:nth-child(3){text-align:right}.startdet .startint:last-of-type{border-bottom:0}.startname .id{font-family:inherit;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.startname .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.startname strong .pill{margin-left:6px;font-weight:500}.startok{display:inline-flex;align-items:center;gap:4px;color:var(--hk-muted)}.startok ha-icon{--mdc-icon-size:15px;color:var(--hk-green)}.startint.link{cursor:pointer;border-radius:6px}.startint.link:hover{background:var(--hk-surface)}.startint.link:focus-visible{outline:2px solid var(--hk-blue);outline-offset:0}.startint small{font-size:calc(11.5px*var(--hk-fs,1))}@media(max-width:700px){.startint{grid-template-columns:minmax(0,1fr) auto auto}.startint>:nth-child(4),.startint>:nth-child(5){display:none}}.startname{display:flex;flex-direction:column;min-width:0}.startint b{font-weight:500;text-align:right}
       .clstrips{display:grid;gap:8px;padding:12px 16px}.clstripline{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.clstrip{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--hk-soft)}.clstrip i{display:block;height:100%;min-width:2px}.cl-ok{background:var(--hk-green)}.cl-note{background:var(--hk-amber)}.cl-problem{background:var(--hk-red)}.cl-unknown{background:var(--hk-gray)}.cl-running{background:var(--hk-blue)}.cl-none{background:repeating-linear-gradient(45deg,var(--hk-soft),var(--hk-soft) 4px,var(--hk-border) 4px,var(--hk-border) 8px)}.cllegend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 16px 12px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.cllegend span{display:inline-flex;align-items:center;gap:6px}.cllegend i{display:inline-block;width:14px;height:9px;border-radius:2px}.cldim td{color:var(--hk-muted)}.devfold{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.devfold>ha-icon{flex:none;color:var(--hk-muted)}.devfold .devcount{color:var(--hk-muted)}@media(min-width:641px){.tablewrap.lt tr.devmember td:nth-child(2){padding-left:44px}}@media(max-width:640px){.tablewrap.lt.objs tr.devrow td:empty{display:none}.tablewrap.lt.objs tr.devmember{padding-left:36px}}.tablewrap.lt tr.daygroup td{white-space:normal;padding-top:8px;padding-bottom:8px;background:var(--hk-soft);color:var(--hk-muted);font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.clstripline .linkbtn{justify-self:start}.clstep{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.clstep ha-icon{--mdc-icon-size:16px;color:var(--hk-muted)}@media(max-width:600px){.clstripline{grid-template-columns:minmax(0,1fr)}}
@@ -3676,8 +3676,7 @@ class FindingsMixin {
       ],
       [
         decidable ? item("status", facts.open.length ? "actDecide" : "fselStatusChange", 'data-fsel-state="status"', many("actDecideSub", decidable)) : "",
-        marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
-        this.unknownRuleItem(picked, (icon, label, attr, s) => item(icon, label, attr, s)),
+        !decidable && marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
         !decidable && !marks && excs ? item("exc", "excCreate", "data-fsel-exc", many("actRuleSub", excs)) : "",
         facts.user.length ? item("mdi:eye-outline", "findUnhide", "data-fsel-unhide", some(facts.user.length)) : "",
         facts.mark.length ? item("mdi:bookmark-remove-outline", "fselMarkClear", "data-fsel-markclear", some(facts.mark.length)) : "",
@@ -3807,7 +3806,6 @@ class FindingsMixin {
       ${this.reasonChips(kind)}
       ${kind === "keep" ? this.keepHint(d, p === "bulk") : ""}
       ${kind === "keep" && d.critical ? `<small class="factnote">${this.t("statusCriticalHint")}</small>` : ""}
-      ${p !== "bulk" && this.statusFollows(d.key, kind) ? "" : `<small class="factnote">${this.t("statusScopeHint")}</small>`}
       ${this.statusEffect(d, kind, p === "bulk")}`;
   }
 
@@ -3829,18 +3827,66 @@ class FindingsMixin {
     return `<div class="notice warn outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t(n === 1 ? "outageStatusHint1" : "outageStatusHint", { n: this.formatNumber(n) }))}</p>${btn}</div></div>`;
   }
 
-  // "For what": only this finding, or every finding the object gets from now on (a rule, set in its own form). Only where a rule can be made.
-  decideScope(f) {
-    if (!f?.rule_id) return "";  // a policy violation is no finding and has no object of its own
-    const object = this.findObject(this.findingKey(f));
-    if (!object || !this.excTargetOf(object)) return "";
-    const opt = (value, icon) => `<label class="statusopt${value === "finding" ? " on" : ""}"><input type="radio" name="decide-scope" value="${value}" data-decide-scope ${value === "finding" ? "checked" : ""}><i class="stico"><ha-icon icon="${icon}"></ha-icon></i><span><b>${this.t(`decideScope_${value}`)}</b><small>${this.t(`decideScopeHint_${value}`)}</small></span></label>`;
-    return `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideScope"))}">${opt("finding", "mdi:bookmark-check-outline")}${opt("object", FSEL_ICONS.exc)}</div>`;
+  // What a decision can reach for these findings: their status, a note or the "unknown" rule on their objects, a rule for all of this kind.
+  decisionFields(keys) {
+    const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
+    const objects = [...new Set(list.map(f => this.findingKey(f)))].map(k => this.findObject(k)).filter(Boolean);
+    const note = objects.some(o => MARK_TYPES.includes(o.object_type) && !o.mark), unknown = this.unknownRuleFits(list);
+    return { list, objects, note, unknown, finding: list.some(f => !f.ignored || f.ignored_by === "user"), object: note || unknown, kind: objects.some(o => this.excTargetOf(o)) };
+  }
+
+  // The first question of every decision form: what it applies to. Only these findings, their objects (a note, or "unknown is
+  // normal here"), or all of this kind (a rule). A field nothing fits is left out; with one field left there is no question.
+  // from says where the form stands: "row" under a finding or on its page, "bulk" above the list.
+  decisionSegment(keys, on, from = "row") {
+    if (!keys?.length) return "";
+    const can = this.decisionFields(keys), fields = ["finding", "object", "kind"].filter(v => can[v] || v === on);
+    if (fields.length < 2) return "";
+    const label = v => v === "finding" ? (keys.length === 1 ? "decideScope_finding" : "bulkScope_finding") : v === "object" ? (can.objects.length === 1 ? "dseg_object1" : "dseg_object") : "dseg_kind";
+    const hint = { finding: "decideScopeHint_finding", object: "dsegHint_object", kind: "dsegHint_kind" }[on];
+    const attr = `data-dseg-keys="${this.esc(JSON.stringify(keys))}" data-dseg-from="${from}"`;
+    return `<div class="dsegwrap"><div class="dtabs dseg" role="radiogroup" aria-label="${this.esc(this.t("dseg"))}">${fields.map(v => `<button type="button" role="radio" aria-checked="${v === on}" class="${v === on ? "on" : ""}" data-dseg="${v}" ${attr}>${this.t(label(v))}</button>`).join("")}</div><small class="factnote">${this.t(hint)}</small></div>`;
+  }
+
+  // "Unknown is normal here" as a tile in front of the kinds of a note: the rule narrowed to unknown, offered as an object option.
+  unknownTile(keys, on, from = "row") {
+    if (!this.unknownRuleFits(keys.map(k => this.findingByKey(k)).filter(Boolean))) return "";
+    return `<label class="statusopt green${on ? " on" : ""}"><input type="radio" name="dseg-unknown" value="unknown" data-dseg-unknown data-dseg-keys="${this.esc(JSON.stringify(keys))}" data-dseg-from="${from}" ${on ? "checked" : ""}><i class="stico"><ha-icon icon="${FSEL_ICONS.exc}"></ha-icon></i><span><b>${this.t("unknownNormal")}</b><small>${this.t("unknownNormalSub")}</small></span></label>`;
+  }
+
+  // From one field of the question to another: the form of that field opens for the same findings, with the reason typed so far.
+  // kind is the tile picked in the field "objects" (a kind of note, or "unknown").
+  async switchDecision(field, keys, from = "row", kind = "") {
+    const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
+    if (!list.length) return;
+    const reason = this.decide?.reason || this.bulk?.reason || this.markForm?.reason || this.excForm?.note || "";
+    const objects = [...new Set(list.map(f => this.findingKey(f)))], at = this._formAt, row = from === "row" && keys.length === 1;
+    this.decide = null; this.bulk = null; this.markForm = null; this.excForm = null; this._formAt = at;
+    if (field === "finding") {
+      if (row) { this.openDecide(keys[0], "keep"); if (this.decide && reason) { this.decide.reason = reason; this.render(); } return; }
+      this.findSel = new Set(keys); this.openBulkForm("status", reason); return;
+    }
+    if (field === "object" && (kind === "unknown" || (!kind && this.unknownRuleFits(list)))) {
+      await this.openExceptionFor(objects, "unknown", keys, "object", from);
+      if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
+      return;
+    }
+    if (field === "object") {
+      if (row && objects.length === 1) {
+        await this.openMarkHere(objects[0]);
+        if (this.markForm) { this.markForm.keys = keys; if (kind) this.markForm.kind = kind; if (reason && this.markForm.fresh) this.markForm.reason = reason; this.markDefaults(this.markForm); this.render(); }
+        return;
+      }
+      this.findSel = new Set(keys); this.openBulkForm("mark", reason); if (kind && this.bulk) { this.bulk.markKind = kind; this.render(); }
+      return;
+    }
+    await this.openExceptionFor(objects, this.unknownRuleFits(list) ? "unknown" : "", keys, "kind", from);
+    if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
   }
 
   decideForm(f) {
     const d = this.decide;
-    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.decideScope(f)}${this.statusFields(d, "decide")}
+    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.statusFields(d, "decide")}
       <div class="mbtns"><button type="button" class="btn quiet" data-decide-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div>
       ${d.error ? `${this.notice("err", this.t(d.error))}` : ""}</form>`;
   }
@@ -3958,10 +4004,10 @@ class FindingsMixin {
       if (total === 1) return head + button(groups[0][0]);
       return `${head}<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
     };
-    const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decideTabs(f, "status")}${this.decideForm(f)}`
+    const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
       : `<div class="fbtns">${steps(f)}${more(f)}</div>`;
     // A decided finding offers what its row menu offers: back, change, or the way to what hides it.
-    const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decideTabs(f, "status")}${this.decideForm(f)}` : this.decidedButtons(f);
+    const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
     const rows = list.map(f => `<div class="finding"><div><strong>${this.textWithIdLink(this.findingTitle(f), f.affected_object)}</strong><small class="fmeta">${this.pill(f.classification)}${f.confidence === null || f.confidence === undefined ? "" : `<span class="nw">${this.t("certainty")}: ${Math.round(f.confidence * 100)} %</span>`}${f.ignored ? ` · ${this.esc(f.mark ? this.markLine(f.mark) : this.decisionLabel(f))}` : ""}${f.resurfaced ? ` · ${this.t("dueLabel")}` : ""}</small>${f.impact ? `<small>${this.esc(this.impactLine(f))}</small>` : ""}${f.evidence?.[0]?.location ? `<small class="fspot">${this.esc(this.sourceSpot(f.evidence[0].location))}</small>` : ""}${this.corrLine(f.key) ? `<small>${this.corrLine(f.key)}</small>` : ""}${f.ignored_by === "label" ? `<small>${this.t("ignoredByLabel")}</small>` : ""}${f.ignore_rule ? `<small>${this.esc(this.findingRuleLine(f))}</small>` : ""}</div>${f.ignored ? decidedPart(f) : hideButton(f)}</div>`).join("");
     return rows;
   }
@@ -11231,24 +11277,22 @@ class BlueprintsMixin {
 // Marks: what to expect of an entity or device (offline on purpose, seasonal, a spare, keep, replaced); mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   confirmMarksRemove: "{count} Objekt-Notizen werden entfernt. Befunde, die sie ausblenden, erscheinen wieder.", confirmDecisionsRemove: "{count} Entscheidungen werden aufgehoben. Die Befunde sind danach wieder offen.",
-  decideTabStatus: "Status", decideTabMark: "Objekt-Notiz",
-  markTitle: "Objekt-Notiz", markHint: "Halte fest, warum das Objekt so ist, wie es ist, zum Beispiel absichtlich offline. Housekeeper meldet es dann nicht mehr als „nicht verfügbar“, eine kaputte Referenz bleibt sichtbar. Nur in Housekeeper, Home Assistant bleibt unverändert.",
+    markTitle: "Objekt-Notiz", markHint: "Halte fest, warum das Objekt so ist, wie es ist, zum Beispiel absichtlich offline. Housekeeper meldet es dann nicht mehr als „nicht verfügbar“, eine kaputte Referenz bleibt sichtbar. Nur in Housekeeper, Home Assistant bleibt unverändert.",
   markNone: "Keine Objekt-Notiz.", markSet: "Objekt-Notiz setzen", markChange: "Ändern", markClear: "Objekt-Notiz entfernen", markKind: "Art der Objekt-Notiz", markReason: "Begründung (optional)", markReview: "Erinnern in", markNever: "Nie", marksSetN: "Objekt-Notiz setzen ({n})", marksSetTitle: "Objekt-Notiz für {n} Entitäten", markShowHidden: "Die ausgeblendeten Befunde zeigen", markColKind: "Art", markColReason: "Begründung", markColReview: "Prüfen am", marksSet: "Objekt-Notiz setzen …", marksReviewN: "Prüfdatum ändern ({n})", marksKindN: "Art ändern ({n})", marksRemoveN: "Objekt-Notiz entfernen ({n})", marksReviewTitle: "Neues Prüfdatum für {n} Objekt-Notizen", marksKindTitle: "Neue Art für {n} Objekt-Notizen", markTarget: "Ersetzt durch (Objekt-ID)", markDue: "Prüfdatum erreicht: die Befunde sind wieder sichtbar.", markReviewOn: "erinnern {date}", markFailed: "Die Objekt-Notiz konnte nicht gespeichert werden: {reason}",
   "device.not_seen": "Lange nicht gesehen", not_seen: "Nicht gesehen", plain_device_not_seen_is: "Ein Gerät mit der Notiz „Nur zeitweise an“ war länger nicht da, als seine Notiz abwartet.", plain_device_not_seen_may: "Vielleicht ist es defekt oder weggeräumt. Gehört es noch dazu, warte weiter.", markLinked: "Gleiche Hardware, auch notieren", markRemoveLinked: "{n} weitere Einträge derselben Hardware tragen die gleiche Notiz.", markRemoveLinked1: "Ein weiterer Eintrag derselben Hardware trägt die gleiche Notiz.", markRemoveAll: "Alle {n} entfernen", markRemoveThis: "Nur diese", markWaitMore: "Weiter warten", fixWay_wait_more: "Weiter warten", fixWayHint_wait_more: "Das Gerät gibt es noch: Das Warten beginnt neu, die Notiz bleibt.", fixWay_mark_clear: "Objekt-Notiz entfernen", fixWayHint_mark_clear: "Das Gerät soll nicht mehr als „nur zeitweise an“ gelten; Ausfälle werden wieder gemeldet.", fcRecNotSeen: "Länger nicht da, als die Notiz abwartet. Gibt es das Gerät noch, warte weiter; sonst entferne die Notiz.", mark_expected_offline_device: "Nur zeitweise an", markKindSub_expected_offline_device: "Meist aus und läuft nur ab und zu; das ist normal.", markEntryToo: "Auch an der Integration „{name}“ notieren: Sie startet gerade nicht, das deckt die Notiz am Gerät allein nicht ab.", mark_expected_offline: "Soll offline sein", mark_seasonal: "Saisonal", mark_spare: "Reservegerät", markBulkTitle: "Objekt-Notiz setzen · {n} Objekte", markKindSub_expected_offline: "Das Objekt ist oft oder lange aus, und das ist normal.", markKindSub_seasonal: "Nur in einer Jahreszeit oder zu festen Zeiten in Betrieb.", markKindSub_spare: "Liegt bereit, wird nicht ständig gebraucht.", markKindSub_keep: "Blendet nichts aus, schützt nur vor dem Aufräumen.", markKindSub_replaced: "Ein neues Objekt übernimmt; dann folgt das Ziel.", mark_keep: "Nicht löschen", mark_replaced: "Wird ersetzt",
   markWindowKind: "Wann gilt die Objekt-Notiz", markWindowAlways: "Immer", markWindowTime: "Zu festen Zeiten", markWindowSun: "Bei Dunkelheit (Sonnenstand)", markFrom: "Von", markTo: "Bis", markGrace: "Anlaufzeit nach dem Ende", markGraceMin: "{n} Min.", markWindowTimeLine: "{from}–{to} Uhr", markWindowSunLine: "bei Dunkelheit", markGraceLine: "danach {n} Min. Anlaufzeit", markWindowSame: "Von und Bis dürfen nicht gleich sein.",
   markNoSun: "In Home Assistant gibt es keine Entität sun.sun: ohne sie gilt „Bei Dunkelheit“ nie, der Befund bleibt sichtbar.",
-  markOutside: "Objekt-Notiz gilt gerade nicht: wird überwacht", markWindowHint: "Außerhalb des Zeitfensters meldet Housekeeper den Befund wieder, und ein Ausfall zählt erst ab dem Ende des Fensters plus Anlaufzeit.", markScopeHint: "Gilt für das Objekt und künftige Ausfälle. Für einen einzelnen Befund: Passt so.", reason_marked_keep: "Trägt eine Objekt-Notiz, die das Aufräumen ausschließt, oder das Label housekeeper_keep.",
+  markOutside: "Objekt-Notiz gilt gerade nicht: wird überwacht", markWindowHint: "Außerhalb des Zeitfensters meldet Housekeeper den Befund wieder, und ein Ausfall zählt erst ab dem Ende des Fensters plus Anlaufzeit.", reason_marked_keep: "Trägt eine Objekt-Notiz, die das Aufräumen ausschließt, oder das Label housekeeper_keep.",
   markAutoClear: "Automatisch aufheben, sobald sich das Objekt wieder meldet", markSwitchOffHint: "Dieses Gerät wird regelmäßig ein- und ausgeschaltet. Die Objekt-Notiz bleibt deshalb auch dann, wenn es sich meldet. Setze den Haken, wenn du bei diesem Gerät wieder Ausfälle sehen willst, sobald es einmal lief.", markGraceBack: "Wartezeit", markAutoClearHint: "Die Objekt-Notiz verschwindet von selbst, wenn das Objekt nach einem Ausfall wieder meldet und die Wartezeit lang durchgehend in Ordnung bleibt. Eine Objekt-Notiz, die vorab bei einem laufenden Objekt gesetzt wird, bleibt bis zum ersten Ausfall.", markAutoClearLine: "wird bei Rückmeldung aufgehoben",
 });
 Object.assign(TEXT.en, {
   confirmMarksRemove: "{count} object notes will be removed. Findings they hide appear again.", confirmDecisionsRemove: "{count} decisions will be removed. The findings are open again afterwards.",
-  decideTabStatus: "Status", decideTabMark: "Object note",
-  markTitle: "Object note", markHint: "Note why the object is the way it is, for example offline on purpose. Housekeeper then stops reporting it as “not available”; a broken reference stays visible. Only in Housekeeper, Home Assistant stays unchanged.",
+    markTitle: "Object note", markHint: "Note why the object is the way it is, for example offline on purpose. Housekeeper then stops reporting it as “not available”; a broken reference stays visible. Only in Housekeeper, Home Assistant stays unchanged.",
   markNone: "No object note.", markSet: "Set an object note", markChange: "Change", markClear: "Remove object note", markKind: "Kind of object note", markReason: "Reason (optional)", markReview: "Remind in", markNever: "Never", marksSetN: "Set an object note ({n})", marksSetTitle: "Object note for {n} entities", markShowHidden: "Show the hidden findings", markColKind: "Kind", markColReason: "Reason", markColReview: "Review on", marksSet: "Set an object note …", marksReviewN: "Change review date ({n})", marksKindN: "Change kind ({n})", marksRemoveN: "Remove object note ({n})", marksReviewTitle: "New review date for {n} object notes", marksKindTitle: "New kind for {n} object notes", markTarget: "Replaced by (object ID)", markDue: "Review date reached: the findings are visible again.", markReviewOn: "remind {date}", markFailed: "The object note could not be saved: {reason}",
   "device.not_seen": "Not seen for long", not_seen: "Not seen", plain_device_not_seen_is: "A device with the note “Only on at times” has not been there for longer than its note waits.", plain_device_not_seen_may: "It may be broken or put away. If it still belongs here, keep waiting.", markLinked: "Same hardware, note as well", markRemoveLinked: "{n} more entries of the same hardware carry the same note.", markRemoveLinked1: "One more entry of the same hardware carries the same note.", markRemoveAll: "Remove all {n}", markRemoveThis: "Only this one", markWaitMore: "Keep waiting", fixWay_wait_more: "Keep waiting", fixWayHint_wait_more: "The device still exists: the wait starts again, the note stays.", fixWay_mark_clear: "Remove object note", fixWayHint_mark_clear: "The device no longer counts as “only on at times”; outages are reported again.", fcRecNotSeen: "Not there for longer than the note waits. If the device still exists, keep waiting; otherwise remove the note.", mark_expected_offline_device: "Only on at times", markKindSub_expected_offline_device: "Mostly off and only runs now and then; that is normal.", markEntryToo: "Note it on the integration “{name}” as well: it does not start right now, which a note on the device alone does not cover.", mark_expected_offline: "Should be offline", mark_seasonal: "Seasonal", mark_spare: "Spare device", markBulkTitle: "Set an object note · {n} objects", markKindSub_expected_offline: "The object is often or long off, and that is normal.", markKindSub_seasonal: "Only runs in a season or at fixed times.", markKindSub_spare: "Stands by, not needed all the time.", markKindSub_keep: "Hides nothing, only protects from the cleanup.", markKindSub_replaced: "A new object takes over; the target follows.", mark_keep: "Do not delete", mark_replaced: "Being replaced",
   markWindowKind: "When the object note applies", markWindowAlways: "Always", markWindowTime: "At fixed times", markWindowSun: "In the dark (position of the sun)", markFrom: "From", markTo: "To", markGrace: "Grace period after the end", markGraceMin: "{n} min", markWindowTimeLine: "{from}–{to}", markWindowSunLine: "in the dark", markGraceLine: "then {n} min grace", markWindowSame: "From and to must not be the same.",
   markNoSun: "Home Assistant has no entity sun.sun: without it “In the dark” never applies and the finding stays visible.",
-  markOutside: "Object note does not apply right now: watched", markWindowHint: "Outside the window Housekeeper reports the finding again, and an outage counts only from the end of the window plus the grace period.", markScopeHint: "Applies to the object and future outages. For a single finding: Fine as is.", reason_marked_keep: "Carries an object note that rules out cleanup, or the label housekeeper_keep.",
+  markOutside: "Object note does not apply right now: watched", markWindowHint: "Outside the window Housekeeper reports the finding again, and an outage counts only from the end of the window plus the grace period.", reason_marked_keep: "Carries an object note that rules out cleanup, or the label housekeeper_keep.",
   markAutoClear: "Remove automatically once the object reports again", markSwitchOffHint: "This device is switched on and off regularly. The object note therefore stays when it reports again. Tick the box if you want to see outages of this device again once it has run.", markGraceBack: "Wait", markAutoClearHint: "The object note disappears by itself when the object reports again after an outage and stays fine for the whole wait. An object note set in advance on an object that works stays until its first outage.", markAutoClearLine: "ends when it reports again",
 });
 
@@ -11295,10 +11339,10 @@ class MarksMixin {
   }
 
   // The kinds of a mark as tiles with what each one does; one radio per kind carries the attribute that the handlers look for.
-  markKindTiles(kinds, current, attr, name, type = "") {
+  markKindTiles(kinds, current, attr, name, type = "", lead = "") {
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:snowflake", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline", replaced: "mdi:swap-horizontal" };
     const tile = k => `<label class="statusopt green${current === k ? " on" : ""}"><input type="radio" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><i class="stico"><ha-icon icon="${icons[k]}"></ha-icon></i><span><b>${this.markName({ kind: k }, type || "other")}</b><small>${this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)}</small></span></label>`;
-    return `<div class="mfield"><span>${this.t("markKind")}</span><div class="statusopts markkinds" role="radiogroup">${kinds.map(tile).join("")}</div></div>`;
+    return `<div class="mfield"><span>${this.t("markKind")}</span><div class="statusopts markkinds" role="radiogroup">${lead}${kinds.map(tile).join("")}</div></div>`;
   }
 
   // After how long without the device Housekeeper asks about it: only where it watches for that (see markLasting).
@@ -11310,7 +11354,7 @@ class MarksMixin {
   }
 
   // The form to set or change a mark: labelled fields in two rows (what and why, then when it applies and when to review).
-  markFormHtml(f, key) {
+  markFormHtml(f, key, lead = "") {
     const type = key.split(":")[0];
     const allowed = ["config_entry", "app"].includes(type) ? ["expected_offline", "seasonal", "spare"] : ["expected_offline", "seasonal", "spare", "keep", "replaced"];
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
@@ -11319,11 +11363,11 @@ class MarksMixin {
     this.ensurePolicies();
     const broken = (this.policies?.rules || []).filter(rule => rule.enabled).flatMap(rule => rule.items).filter(i => !i.ignored && `${i.object_type}:${i.object_id}` === key).length;
     const rules = broken ? this.notice("warn", this.t("polNoteHint", { n: this.formatNumber(broken) }), { cls: "decided", extra: `<button type="button" class="btn" data-polex-object="${this.esc(key)}">${this.t("polNoteGo")}</button>` }) : "";
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type)}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead)}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
         ${when.hints}
         ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
-        ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}<small class="factnote">${this.t("markScopeHint")}</small>
+        ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}
         ${this.markEffectLine(f, false)}
         ${f.error ? `${this.notice("err", f.error)}` : ""}
         <div class="mbtns"><button type="button" class="btn quiet" data-mark-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div></form>`;
@@ -12185,11 +12229,12 @@ class CausesMixin {
     // Due again: keep it so (for what was meant to be so) or push it out once more, before the usual status.
     const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`)] : [];
     const status = !f.ignored ? [e(FSEL_ICONS.status, "actHide", `data-decide-open="${key}" data-decide-preset="keep"`, this.t("actHideSub"))] : this.statusActions(f);
+    // The note is a field of "Decide …"; on its own only where the finding has no way to that form (hidden by a note, a rule or a label).
+    const decides = status.some(a => /data-decide-open=/.test(a.attr));
     const about = [
-      object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
+      !decides && object && MARK_TYPES.includes(object.object_type) && !object.mark ? e(FSEL_ICONS.mark, "actMark", `data-watch-mark="${this.esc(objectKey)}"`, [this.t("markWanted"), this.markEffect(f), object.object_type === "device" ? this.t("markOnDeviceSub", { name: object.name || object.object_id }) : ""].filter(Boolean).join(" · ")) : null,
     ];
     if (!f.ignored && f.rule_id === "device.not_seen" && object?.mark) about.push(e("mdi:clock-plus-outline", "markWaitMore", `data-mark-wait="${this.esc(objectKey)}"`), e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(objectKey)}"`));
-    if (!f.ignored) about.push(this.unknownRuleItem([f]));
     const ha = LABEL_TYPES.includes(object?.object_type) && f.classification !== "broken_reference" ? [e(FSEL_ICONS.label, "fselLabel", `data-row-label="${key}"`, this.t("changesHa"))] : [];
     const note = [e("mdi:notebook-edit-outline", "findingNote", `data-finding-note="${key}"`, this.t("findingNoteSub"))];
     // The row itself is one button, so the twin of a duplicate is opened from here.
@@ -12202,9 +12247,14 @@ class CausesMixin {
 
   // "Unknown is normal here": a rule narrowed to unknown, offered when every open finding given is an unknown entity
   // whose object takes a rule. With `item` it is a menu line, without it an entry of findingActionGroups.
+  unknownRuleFits(list) {
+    const open = list.filter(f => !f.ignored);
+    return open.length > 0 && open.every(f => { const o = this.findObject(this.findingKey(f)); return f.rule_id === "entity.state_unknown" && Boolean(o && this.excTargetOf(o)); });
+  }
+
   unknownRuleItem(list, item = null) {
     const open = list.filter(f => !f.ignored);
-    if (!open.length || !open.every(f => { const o = this.findObject(this.findingKey(f)); return f.rule_id === "entity.state_unknown" && Boolean(o && this.excTargetOf(o)); })) return item ? "" : null;
+    if (!this.unknownRuleFits(list)) return item ? "" : null;
     const attr = `data-exc-unknown="${this.esc(open[0].key)}"${open.length > 1 ? ` data-keys="${this.esc(JSON.stringify(open.map(f => f.key)))}"` : ""}`;
     return item ? item(FSEL_ICONS.exc, "excUnknownFor", attr, this.t("excUnknownSub")) : { icon: FSEL_ICONS.exc, label: "excUnknownFor", attr, sub: this.t("excUnknownSub") };
   }
@@ -12254,13 +12304,11 @@ class CausesMixin {
     const item = (icon, label, attr, sub = "") => this.actionMenuItem({ icon, label, attr, sub });
     const labels = list.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const pick = kind => `data-group-state="${kind}" data-group-id="${this.esc(group?.id || "")}"`;
-    // The rule is reached from "Decide" (all future findings); an object without findings has only this way to it.
-    const unknown = this.unknownRuleItem(list, item);
+    // Note and rule are fields of "Decide …"; an object without findings has only these ways to them.
     const groups = [
       [
         list.length ? item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
-        canMark ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
-        unknown,
+        canMark && !list.length ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
         !list.length && object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : "",
       ],
       [labels ? item(FSEL_ICONS.label, "fselLabel", pick("label"), this.t("changesHa")) : "", item("mdi:notebook-edit-outline", "findingNote", `data-object-note="${k}"`, this.t("findingNoteSub"))],
@@ -12271,18 +12319,13 @@ class CausesMixin {
 
   rowDecide(f) {
     if (!f) return "";
-    if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decideTabs(f, "status")}${this.decideForm(f)}</div>`;
-    // The mark of the object opens under its first open finding, unless its own page shows the form.
+    if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
+    // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;
     if (!m || this.selected && this.objectKey(this.selected) === m.key || this.findingKey(f) !== m.key) return "";
-    return (this.data.findings.find(x => this.findingKey(x) === m.key) || f).key === f.key ? `<div class="pad">${this.decideTabs(f, "mark")}</div>${this.markFormHtml(m, m.key)}` : "";
-  }
-
-  // One block to decide about a finding: its status, or a mark on its object; the tab is the way from one to the other.
-  decideTabs(f, on) {
-    const object = this.findObject(this.findingKey(f));
-    if (f.ignored || !object || !MARK_TYPES.includes(object.object_type) || object.mark) return "";
-    return `<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "status"}" class="${on === "status" ? "on" : ""}" data-decide-open="${this.esc(f.key)}" data-decide-preset="${f.ignore_info?.kind || "keep"}">${this.t("decideTabStatus")}</button><button type="button" role="tab" aria-selected="${on === "mark"}" class="${on === "mark" ? "on" : ""}" data-watch-mark="${this.esc(this.findingKey(f))}">${this.t("decideTabMark")}</button></div>`;
+    if ((this.data.findings.find(x => this.findingKey(x) === m.key) || f).key !== f.key) return "";
+    const keys = m.keys || this.data.findings.filter(x => this.findingKey(x) === m.key && (!x.ignored || x.ignored_by === "user")).map(x => x.key);
+    return `<div class="pad">${this.decisionSegment(keys, "object")}</div>${this.markFormHtml(m, m.key, this.unknownTile(keys, false))}`;
   }
 
   causeEntry(c) {
@@ -14810,11 +14853,8 @@ class FindingStatusMixin {
     const form = (title, body, submit) => `<form class="actionarea" data-bulk-form>${this.actionHead(title, cancel)}${body}${err}${this.actionFoot(cancel, submit)}</form>`;
     const save = `<button type="submit" class="btn primary">${this.t("saveOptions")}</button>`;
     // One way to hide: the tabs lead from the status of the findings to a note on their objects, the scope to a rule for the objects.
-    const sf = this.selectionFacts(), canStatus = sf.open.length + sf.user.length > 0, canMark = this.markTargets().size > 0;
-    const canRule = sf.picked.some(f => { const o = this.findObject(this.findingKey(f)); return o && this.excTargetOf(o); });
-    const tab = (on, kind, label) => `<button type="button" role="tab" aria-selected="${on === kind}" class="${on === kind ? "on" : ""}" data-bulk-tab="${kind}">${this.t(label)}</button>`;
-    const tabs = on => canStatus && canMark ? `<div class="dtabs" role="tablist">${tab(on, "status", "decideTabStatus")}${tab(on, "mark", "decideTabMark")}</div>` : "";
-    const scope = canRule ? `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideScope"))}">${["finding", "object"].map(v => `<label class="statusopt${v === "finding" ? " on" : ""}"><input type="radio" name="bulk-scope" value="${v}" data-bulk-scope ${v === "finding" ? "checked" : ""}><i class="stico"><ha-icon icon="${v === "finding" ? "mdi:bookmark-check-outline" : FSEL_ICONS.exc}"></ha-icon></i><span><b>${this.t(`bulkScope_${v}`)}</b><small>${this.t(`decideScopeHint_${v}`)}</small></span></label>`).join("")}</div>` : "";
+    // The first question is the same as in the row: these findings, their objects, or all of this kind.
+    const picked = [...this.findSel], seg = on => this.decisionSegment(picked, on, "bulk");
     if (b.kind === "mark") {
       const targets = this.markTargets(b.onDevice), kinds = this.markKindsFor(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
@@ -14824,13 +14864,13 @@ class FindingStatusMixin {
       const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
-      return form(this.tCount("markBulkTitle", objects), `${tabs("mark")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind")}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
+      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind", "", this.unknownTile(picked, false, "bulk"))}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
         </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine(shown, true)}`, save);
     }
     if (b.kind === "area") return this.areaForm();
-    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${tabs("status")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${scope}${this.statusFields(b, "bulk", b.state)}`, save);
+    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${this.statusFields(b, "bulk", b.state)}`, save);
     if (b.kind === "label") {
       const labels = (this.data.objects || []).filter(o => o.object_type === "label").sort((x, y) => String(x.name).localeCompare(String(y.name)));
       if (!labels.length) return `<div class="actionarea">${this.actionHead(this.t("state_label"), cancel)}<small>${this.t("labelNone")}</small></div>`;
@@ -15063,15 +15103,13 @@ class FindingStatusMixin {
       this.render();
     });
     root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab, this.bulk?.reason));
+    // The first question of a decision form: another field opens its form for the same findings.
+    const dsegKeys = el => JSON.parse(el.dataset.dsegKeys || "[]");
+    root.querySelectorAll("[data-dseg]").forEach(el => el.onclick = () => { if (!el.classList.contains("on")) this.switchDecision(el.dataset.dseg, dsegKeys(el), el.dataset.dsegFrom); });
+    root.querySelectorAll("[data-dseg-unknown]").forEach(el => el.onchange = () => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, "unknown"));
+    root.querySelectorAll("[data-dseg-markkind]").forEach(el => el.onchange = ev => this.switchDecision("object", dsegKeys(el), el.dataset.dsegFrom, ev.target.value));
     const form = root.querySelector("[data-bulk-form]");
     if (form) {
-      form.querySelectorAll("[data-bulk-scope]").forEach(el => el.onchange = async ev => {
-        if (ev.target.value !== "object") return;
-        this.bulk = null;
-        await this.openExceptionFor([...this.findSel].map(key => this.data.findings.find(f => f.key === key)).filter(Boolean).map(f => this.findingKey(f)));
-        this.render();
-      });
       form.onsubmit = ev => { ev.preventDefault(); this.commitBulk(); };
       const reason = form.querySelector("[data-bulk-reason]");
       if (reason) reason.oninput = ev => { this.bulk.reason = ev.target.value; };
@@ -15095,14 +15133,16 @@ class FindingStatusMixin {
   }
 }
 Object.assign(TEXT.de, {
-  actHide: "Entscheiden …", actHideSub: "Für diesen Befund, das Objekt oder alle dieser Art", decideScope: "Für was?",
+  actHide: "Entscheiden …", actHideSub: "Für diesen Befund, das Objekt oder alle dieser Art",
+  dseg: "Wofür gilt es?", dseg_object: "Diese Objekte", dseg_object1: "Dieses Objekt", dseg_kind: "Alle dieser Art", dsegHint_object: "Gilt für das Objekt, auch für künftige Befunde daran.", dsegHint_kind: "Eine Regel für Geräte, Bereiche oder Integrationen, auch für künftige Objekte darin.", unknownNormal: "„Unbekannt“ ist hier normal", unknownNormalSub: "Kein Befund mehr für „unbekannt“; „nicht verfügbar“ wird weiter gemeldet.",
   decideScope_finding: "Nur dieser Befund", decideScopeHint_finding: "Kommt nach der Frist wieder; ein neuer Befund am Objekt meldet sich trotzdem.",
-  bulkScope_finding: "Nur diese Befunde", bulkScope_object: "Alle künftigen Befunde dieser Objekte", decideScope_object: "Alle künftigen Befunde dieses Objekts", decideScopeHint_object: "Eine dauerhafte Regel; du stellst sie im nächsten Schritt ein.",
+  bulkScope_finding: "Nur diese Befunde",
 });
 Object.assign(TEXT.en, {
-  actHide: "Decide …", actHideSub: "For this finding, the object or all of this kind", decideScope: "For what?",
+  actHide: "Decide …", actHideSub: "For this finding, the object or all of this kind",
+  dseg: "What does it apply to?", dseg_object: "These objects", dseg_object1: "This object", dseg_kind: "All of this kind", dsegHint_object: "Applies to the object, also to future findings on it.", dsegHint_kind: "A rule for devices, areas or integrations, also for future objects in them.", unknownNormal: "“Unknown” is normal here", unknownNormalSub: "No finding for “unknown” any more; “not available” is still reported.",
   decideScope_finding: "Only this finding", decideScopeHint_finding: "Comes back after the time is up; a new finding on the object is still reported.",
-  bulkScope_finding: "Only these findings", bulkScope_object: "All future findings of these objects", decideScope_object: "All future findings of this object", decideScopeHint_object: "A lasting rule; you set it in the next step.",
+  bulkScope_finding: "Only these findings",
 });
 Object.assign(TEXT.de, {
   workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "Seit deinem letzten Besuch am {date}: {fresh} neu auf der Liste, {worse} schlechter geworden.", visitSummaryFresh: "Seit deinem letzten Besuch am {date}: {fresh} neu auf der Liste.", visitSummaryWorse: "Seit deinem letzten Besuch am {date}: {worse} schlechter geworden.", stateNewHere: "Neu auf der Liste", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Passt so", state_snoozed: "Später", state_hidden: "Fehlalarm",
@@ -17288,19 +17328,32 @@ class ExceptionsMixin {
       : `<div class="mfield"><span>${this.t("excKind")}</span><div class="chips bare" role="group" aria-label="${this.esc(this.t("excKind"))}">${kinds}</div></div>
       <div class="mfield"><span>${this.t("excTargets")}${count ? ` (${this.t("excChosen", { n: count })})` : ""}</span>${choices}<small class="factnote">${any ? this.t("excAnyHint", { n: new Set(f.picks.map(p => p.kind)).size || 1 }) : this.t("excInherit")}</small></div>`;
     // The note it points to is the one of the object this rule was opened for, not of whatever is ticked in the list.
-    const noteKey = f.here && !f.only && f.objectKeys?.length === 1 && MARK_TYPES.includes(f.objectKeys[0].split(":")[0]) && !this.findObject(f.objectKeys[0])?.mark ? f.objectKeys[0] : "";
+    const noteKey = f.here && !f.field && !f.only && f.objectKeys?.length === 1 && MARK_TYPES.includes(f.objectKeys[0].split(":")[0]) && !this.findObject(f.objectKeys[0])?.mark ? f.objectKeys[0] : "";
     const single = Boolean(noteKey) && (f.noteFor || (f.scopeSel === "objects" && f.picks.length === 1));
     const noteHint = single ? `<div class="notice info outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t("excNoteHint"))}</p><button type="button" class="btn" data-exc-note-open="${this.esc(noteKey)}"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${this.t("markSet")}</button></div></div>` : "";
     const noteField = `<label class="mfield"><span>${this.t("excNote")}</span><input data-exc-note maxlength="200" autocomplete="off" value="${this.esc(f.note)}"></label>`;
     const more = f.scopes ? `<small class="factnote">${this.t(single ? "excForMoreShort" : "excForMore")} <button type="button" class="link" data-exc-settings>${this.t("excForSettings")}</button></small>` : "";
     return `<form class="excform markform${f.here ? " actionarea" : ""}" data-exc-form>
       ${f.here ? `<header class="acthead"><strong>${this.t("excFormNew")}${pv ? ` · ${this.t("excTitleN", { n: this.formatNumber(pv.objects) })}` : ""}</strong><button type="button" class="iconbtn" data-exc-cancel aria-label="${this.esc(this.t("excCancel"))}" title="${this.esc(this.t("excCancel"))}"><ha-icon icon="mdi:close"></ha-icon></button></header>` : `<strong>${this.t(f.id ? "excFormEdit" : "excFormNew")}</strong>`}
+      ${this.excDecisionHead(f)}
       ${what}
       ${noteHint}
       <div class="excgrid">${only}${action}
       ${f.scope !== "vacation" && f.action === "hide" ? `<label class="mfield"><span>${this.t("excReview")}</span><select data-exc-review>${[0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.review) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("excReviewNever")}</option>`).join("")}</select></label>` : ""}</div>
       ${f.scopes ? `${noteField}${warn}${this.ruleEffect(f)}` : `${this.ruleEffect(f)}${noteField}${preview}${warn}`}${more}${f.error ? this.notice("err", f.error) : ""}
       <div class="mbtns"><button type="button" class="btn quiet" data-exc-cancel>${this.t("excCancel")}</button><button type="submit" class="btn primary">${this.t("excSave")}</button></div></form>`;
+  }
+
+  // The first question of "Decide …" above a rule opened from it; in the field "objects" the kinds of a note stand next to
+  // "unknown is normal here", so the way to a note is one click.
+  excDecisionHead(f) {
+    if (!f.here || !f.field || !f.keys?.length) return "";
+    const seg = this.decisionSegment(f.keys, f.field, f.from);
+    if (f.field !== "object") return seg;
+    const targets = new Map(f.objectKeys.filter(k => MARK_TYPES.includes(k.split(":")[0]) && !this.findObject(k)?.mark).map(k => [k, k]));
+    const lead = this.unknownTile(f.keys, true, f.from), type = targets.size === 1 ? [...targets.keys()][0].split(":")[0] : "";
+    const keys = `data-dseg-keys="${this.esc(JSON.stringify(f.keys))}" data-dseg-from="${f.from}"`;
+    return `${seg}${targets.size ? this.markKindTiles(this.markKindsFor(targets), "unknown", `data-dseg-markkind ${keys}`, "dseg-markkind", type, lead) : `<div class="statusopts markkinds">${lead}</div>`}`;
   }
 
   // A pattern rule: what the pattern is held against, and the patterns, one per line.
@@ -17348,7 +17401,9 @@ class ExceptionsMixin {
 
   // A new rule from the findings, the form above the list: "for what" offers the objects themselves, their devices,
   // areas and integrations, so a rule can reach beyond the object. Other kinds are set in the settings.
-  async openExceptionFor(objectKeys, only = "") {
+  // From "Decide …" it carries the findings (keys) and its field: "object" is "unknown is normal here" for these objects only,
+  // "kind" a rule that starts at their devices, areas or integrations.
+  async openExceptionFor(objectKeys, only = "", keys = [], field = "", from = "row") {
     if (!this.exc) await this.loadExceptions();
     if (!this.exc) return;
     const objects = objectKeys.map(key => this.findObject(key)).filter(Boolean);
@@ -17365,12 +17420,13 @@ class ExceptionsMixin {
     ].filter(([, picks], i, all) => picks.length && !all.slice(0, i).some(([, other]) => other.length === picks.length && other.every(p => picks.some(q => q.kind === p.kind && q.id === p.id))))
       .map(([id, picks]) => ({ id, picks }));
     // One entity gets its object note for itself: the rule starts at its device, area or integration. Without any, the rule for it stays.
-    const noteFor = !only && objects.length === 1 && objects[0].object_type === "entity" && scopes.length > 1;
-    if (noteFor) scopes.splice(scopes.findIndex(x => x.id === "objects"), 1);
+    const noteFor = !field && !only && objects.length === 1 && objects[0].object_type === "entity" && scopes.length > 1;
+    if (noteFor || (field === "kind" && scopes.length > 1 && scopes.some(x => x.id === "objects"))) scopes.splice(scopes.findIndex(x => x.id === "objects"), 1);
+    if (field === "object") scopes.splice(0, scopes.length, ...scopes.filter(x => x.id === "objects"));
     if (!scopes.length) return;
     this.bulk = null;
     const first = scopes.find(x => x.id !== "similar") || scopes[0];
-    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys] };
+    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys], keys: [...keys], field, from };
     this.render();
     this.shadowRoot?.querySelector?.("[data-exc-form]")?.scrollIntoView?.({ block: "nearest" });
     this.excPreview();
@@ -28189,13 +28245,6 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-decide-form]").forEach(form => {
       form.onsubmit = ev => { ev.preventDefault(); this.commitDecide(); };
       form.querySelectorAll("[data-decide-kind]").forEach(el => el.onchange = ev => { this.decideKindSet(ev.target.value); });
-      form.querySelectorAll("[data-decide-scope]").forEach(el => el.onchange = async ev => {
-        if (ev.target.value !== "object") return;
-        const finding = this.data.findings.find(x => x.key === form.dataset.decideForm);
-        this.decide = null;
-        if (finding) await this.openExceptionFor([this.findingKey(finding)]);
-        this.render();
-      });
       form.querySelector("[data-decide-reason]").oninput = ev => { this.decide.reason = ev.target.value; };
       form.querySelector("[data-decide-days]").onchange = ev => { this.decide.days = Number(ev.target.value); this.render(); };
       form.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); this.closeDecide(); } };

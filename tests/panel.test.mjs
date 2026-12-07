@@ -3953,15 +3953,16 @@ test("the selection bar can mark a device that is down once instead of each of i
   assert.equal(el.findSel.size, 0);
 });
 
-test("the selection bar offers \"unknown is normal\" like the row menu, only when every pick is unknown", () => {
+test("the decision form offers \"unknown is normal\" for the objects, only when every pick is unknown", () => {
   const { el } = panel("en");
   const obj = id => ({ object_type: "entity", object_id: id, name: id, status: "unknown" });
   const f = (rule, id) => ({ rule_id: rule, object_id: id, classification: rule === "entity.state_unknown" ? "unknown" : "unavailable", confidence: 0.75, key: `${rule}|${id}`, ignored: false, evidence: [] });
   el.data = { ...DATA, objects: [obj("sensor.a"), obj("sensor.b")], findings: [f("entity.state_unknown", "sensor.a"), f("entity.state_unknown", "sensor.b"), f("entity.state_unavailable", "sensor.b")], causes: [] };
   el.findSel = new Set(["entity.state_unknown|sensor.a", "entity.state_unknown|sensor.b"]);
-  assert.ok(el.findSelBar([]).includes("data-exc-unknown") && el.rowMenu(el.data.findings[0]).includes("data-exc-unknown"));
+  el.bulk = { kind: "mark", reason: "", days: 30, markKind: "", error: "" };
+  assert.ok(el.bulkForm().includes("data-dseg-unknown") && !el.findSelBar([]).includes("data-exc-unknown") && !el.rowMenu(el.data.findings[0]).includes("data-exc-unknown"), "a tile of the field objects, no entry of a menu");
   el.findSel.add("entity.state_unavailable|sensor.b");
-  assert.ok(!el.findSelBar([]).includes("data-exc-unknown"));
+  assert.ok(!el.bulkForm().includes("data-dseg-unknown"));
 });
 
 test("the selection bar sets a mark on every picked object that can carry one", async () => {
@@ -3972,9 +3973,9 @@ test("the selection bar sets a mark on every picked object that can carry one", 
   el.data = { ...DATA, objects: [obj("entity", "sensor.a"), obj("automation", "automation.x"), obj("config_entry", "e1")], findings: [f("entity.state_unavailable", "sensor.a"), f("automation.stale", "automation.x"), f("config_entry.not_loaded", "e1")], causes: [] };
   el.findSel = new Set(["entity.state_unavailable|sensor.a", "automation.stale|automation.x"]);
   assert.equal([...el.markTargets().values()].join(), "entity:sensor.a", "an automation cannot be marked");
-  assert.ok(el.findSelBar([]).includes('data-fsel-state="mark"'), "the note is an entry of its own, as in the menu of a row");
+  assert.ok(!el.findSelBar([]).includes('data-fsel-state="mark"') && el.findSelBar([]).includes('data-fsel-state="status"'), "the note is a field of the decision, as in the menu of a row");
   el.bulk = { kind: "status", state: "keep", reason: "", days: 30, error: "" };
-  assert.ok(el.bulkForm().includes('data-bulk-tab="mark"'));
+  assert.ok(el.bulkForm().includes('data-dseg="object"'));
   el.findSel.add("config_entry.not_loaded|e1");
   assert.equal(el.markKindsFor(el.markTargets()).join(), "expected_offline,seasonal,spare", "an integration takes fewer kinds");
   el._hass = { language: "en", callWS: async msg => { calls.push(JSON.stringify(msg)); return msg.type === "ha_housekeeper/inventory" ? { ...DATA, findings: [], causes: [] } : {}; } };
@@ -5230,7 +5231,7 @@ test("a new object note proposes a review in 365 days and says what its kind doe
   el.openMark("entity:sensor.new");
   assert.equal(el.markForm.days, 365);
   const html = el.markFormHtml({ ...el.markForm, kind: "keep" }, "entity:sensor.new");
-  assert.ok(html.includes("Do not delete") && html.includes("still reported") && html.includes("single finding") && html.includes("protection ends after 365 days"));
+  assert.ok(html.includes("Do not delete") && html.includes("still reported") && !html.includes("single finding") && html.includes("protection ends after 365 days"), "the first question of the decision says what it applies to, not a sentence of the form");
   assert.ok(el.markFormHtml({ ...el.markForm, kind: "spare" }, "entity:sensor.new").includes(">blocked<"), "an object note says that cleanup stays away");
 });
 
@@ -6929,7 +6930,7 @@ test("the watch lists an object that is a finding like the findings list does, a
   el.data = { ...DATA, objects: [object, { object_type: "entity", object_id: "light.b", name: "Porch", status: "unknown" }], edges: [], findings: [finding] };
   const html = el.watchRows(["entity:light.a", "entity:light.b"], "warn");
   assert.ok(html.includes("data-decide-open=") && !html.includes("data-fsel=") && html.includes('data-watch-mark="entity:light.b"'));
-  assert.equal(html.includes('data-watch-mark="entity:light.a"'), true, "the menu of a finding row offers the mark on its object, like the selection bar");
+  assert.equal(html.includes('data-watch-mark="entity:light.a"'), false, "the menu of a finding row reaches the note through “Decide …”, like the selection bar");
   const past = el.watchRows(["entity:light.a"], "mute", true);
   assert.ok(past.includes("Disturbed again now") && !past.includes("data-decide-open"), "a group about the past shows no finding row, only a note");
 });
@@ -7331,7 +7332,7 @@ test("an exception is added from the menu of a finding or the selection bar, wit
   el.data = { ...DATA, objects: [object], edges: [], findings: [finding] };
   el.exc = { rules: [], areas: [], labels: [], integrations: [], domains: [], devices: [], entities: [] };
   const menu = el.rowMenu(finding);
-  assert.ok(["actHide", "actMark", "fselLabel"].map(k => menu.indexOf(el.t(k))).every((at, i, all) => at > (i ? all[i - 1] : -1)), "the actions in the order of the bar");
+  assert.ok(["actHide", "fselLabel"].map(k => menu.indexOf(el.t(k))).every((at, i, all) => at > (i ? all[i - 1] : -1)) && !menu.includes(el.t("actMark")), "the actions in the order of the bar; the note is a field of “Decide …”");
   await el.openExceptionFor(["entity:light.a"]);
   assert.equal(el.excForm.picks.map(p => `${p.kind}:${p.id}`).join(), "entity:light.a");
   el.view = "findingsNav";
@@ -7945,7 +7946,7 @@ test("hiding one finding asks for what, and a rule for the object hands over to 
   const menu = el.rowMenu(finding);
   assert.ok(menu.includes("Decide …") && !menu.includes("data-exc-for="), "one entry for deciding and the rule");
   el.openDecide(finding.key);
-  assert.ok(el.decideForm(finding).includes("data-decide-scope"), "the dialog asks for what");
+  assert.ok(el.rowDecide(finding).includes('data-dseg="kind"') && el.rowDecide(finding).includes("What does it apply to?"), "the dialog asks for what");
   await el.openExceptionFor(["entity:light.a"]);
   assert.ok(el.excForm?.here, "all future findings: the rule form");
 });
@@ -7959,7 +7960,7 @@ test("the rule of the selection bar counts objects, not findings", () => {
   assert.ok(!el.findSelBar([]).includes("data-fsel-exc"), "the rule is a scope of the hide dialog, not an entry");
   el.bulk = { kind: "status", state: "keep", reason: "", days: 30, error: "" };
   const form = el.bulkForm();
-  assert.ok(form.includes("data-bulk-scope") && form.includes("All future findings of these objects") && form.includes("Only these findings"));
+  assert.ok(form.includes('data-dseg="kind"') && form.includes("All of this kind") && form.includes("Only these findings"));
 });
 
 test("a decided finding has the same row menu as an open one; only its top block offers the way back", () => {
@@ -7971,7 +7972,8 @@ test("a decided finding has the same row menu as an open one; only its top block
   const open = el.rowMenu(f), known = el.rowMenu({ ...f, ignored: true, ignored_by: "user", ignore_info: { kind: "keep" } });
   assert.ok(open.includes("Decide …") && !open.includes("Show again"));
   assert.ok(known.includes("Show again") && known.includes("Change status …") && !known.includes("Decide …"));
-  for (const part of ["data-watch-mark", "data-finding-note"]) assert.ok(open.includes(part) && known.includes(part), part);
+  assert.ok(open.includes("data-finding-note") && known.includes("data-finding-note"), "data-finding-note");
+  assert.ok(!open.includes("data-watch-mark") && !known.includes("data-watch-mark"), "the note is a field of the decision in both");
 });
 
 test("a status on an outage says that its entities then count one by one and offers the mark instead", () => {
@@ -8786,17 +8788,17 @@ test("a mark opens under the first finding of its object, and the page of the ob
   assert.ok(el.rowDecide(a).includes(`data-mark-form="${key}"`) && el.rowDecide(b) === "", "one form, under the first finding");
 });
 
-test("one block decides a finding: the tabs Status and Mark lead from one form to the other", () => {
+test("one block decides a finding: the first question leads from the status to the note and back", () => {
   const { el } = panel("en");
   const f = { key: "k1", rule_id: "device.down", object_id: "d1", classification: "problem", topic: "down", confidence: 0.9 };
   el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d1", name: "Lamp" }], findings: [f] };
   el.render = () => {};
   el.openDecide("k1", "keep");
   let html = el.rowDecide(f);
-  assert.ok(html.includes('class="on" data-decide-open="k1"') && html.includes('data-watch-mark="device:d1"') && html.includes("data-decide-form"));
+  assert.ok(html.includes('class="on" data-dseg="finding"') && html.includes('data-dseg="object"') && html.includes("data-decide-form"));
   el.markForm = null; el.decide = null; el.openMark("device:d1");
   html = el.rowDecide(f);
-  assert.ok(html.includes('class="on" data-watch-mark') && html.includes("data-mark-form"));
+  assert.ok(html.includes('class="on" data-dseg="object"') && html.includes("data-mark-form"));
   el.openDecide("k1", "keep");
   assert.equal(el.markForm, null, "the status form takes the place of the mark form");
 });
@@ -9518,7 +9520,7 @@ test("the row menu and the page of an object decide the plans of an entity that 
   const stateOf = (reason, status) => { el.data = { ...DATA, objects: DATA.objects.map(o => o.object_id === "sensor.a" ? { ...o, reason, status } : o), findings: [f] }; return el.rowMenu(f); };
   const gone = stateOf("state_missing", "orphaned");
   assert.ok(gone.includes("data-find-disable=") && gone.includes("data-act-replace="), "down: disable and replace, as on the page");
-  assert.ok(gone.includes("Protects from cleanup") && !gone.includes("Keeps outages quiet"), "the note says what it does for this finding");
+  assert.ok(!gone.includes("data-watch-mark") && el.markEffect(f) === el.t("markEffectKeep"), "the note is a field of “Decide …” and says what it does for this finding");
   assert.ok(!stateOf("not_provided", "orphaned").includes("data-find-disable=") && stateOf("not_provided", "orphaned").includes("data-find-remove="), "not provided: removed, not disabled");
   assert.ok(!stateOf("state_missing", "disabled").includes("data-find-disable="), "already disabled: not offered again");
 });
@@ -9954,7 +9956,7 @@ test("a watched outage stands in the view of its own, not under Open or in the m
   const page = el.cleanupView();
   assert.ok(page.includes('class="static daygroup"') && page.includes('data-sel="sensor.gone"') && page.includes('class="rowmenu"'));
   el.data = { ...el.data, objects: [{ object_type: "entity", object_id: "sensor.last", name: "Last", device_id: "d", platform: "fritz", status: "unknown" }], findings: [f("u", { object_id: "sensor.last", value_at_times: true, impact: "medium" })] };
-  assert.ok(el.rowMenu(el.data.findings[0]).includes('data-exc-unknown="u"'), "the row menu offers the rule for unknown only");
+  assert.ok(el.rowMenu(el.data.findings[0]).includes('data-decide-open="u"') && el.unknownTile(["u"], false).includes("data-dseg-unknown"), "the decision offers the rule for unknown only, as a tile of the field objects");
   assert.equal(el.fcRecByFacts(el.data.findings[0], el.findingKey(el.data.findings[0])).act, "unknown");
 });
 
@@ -10369,4 +10371,20 @@ test("'only on at times' on a device says after how long to ask, and sends it", 
   el.markForm.unseen = 0;
   await el.commitMark();
   assert.equal(sent[0].unseen_days, 0);
+});
+
+test("the first question of a decision switches between status, note and rule and keeps the reason", async () => {
+  const { el } = panel("en");
+  const f = { rule_id: "entity.state_unknown", classification: "unknown", key: "u1", object_id: "sensor.a", confidence: 0.75, impact: "medium", ignored: false };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d1", platform: "hue", status: "unknown" }, { object_type: "device", object_id: "d1", name: "Hub", config_entry_ids: [] }], edges: [], findings: [f] };
+  el.exc = { rules: [], areas: [], labels: [], integrations: [{ id: "hue", name: "Hue" }], domains: [], devices: [], entities: [] };
+  el.openDecide("u1", "keep"); el.decide.reason = "test bench";
+  await el.switchDecision("object", ["u1"]);
+  assert.ok(el.decide === null && el.excForm?.field === "object" && el.excForm.only === "unknown" && el.excForm.scopes.map(s => s.id).join() === "objects", "unknown findings: the field objects starts on “unknown is normal here”");
+  const head = el.excFormHtml(el.excForm);
+  assert.ok(head.includes('class="on" data-dseg="object"') && head.includes("data-dseg-markkind") && el.excForm.note === "test bench", "the note kinds stand next to it, the reason comes along");
+  await el.switchDecision("object", ["u1"], "row", "keep");
+  assert.ok(el.excForm === null && el.markForm?.kind === "keep" && el.markForm.reason === "test bench", "a kind of note opens the note");
+  await el.switchDecision("kind", ["u1"]);
+  assert.ok(el.excForm?.field === "kind" && !el.excForm.scopes.some(s => s.id === "objects") && el.excForm.note === "test bench", "all of this kind: the rule starts above the object, with the reason");
 });
