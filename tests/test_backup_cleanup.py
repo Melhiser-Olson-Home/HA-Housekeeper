@@ -98,6 +98,7 @@ async def test_the_automatic_tidy_up_is_off_by_default_and_spares_what_only_a_ba
     hass: HomeAssistant,
 ) -> None:
     from custom_components.ha_housekeeper.backup_auto import async_auto_clean
+    from custom_components.ha_housekeeper.writelock import write_holder
 
     scanner = await make_scanner(hass)
     scanner.protection.mode = "full"
@@ -115,8 +116,11 @@ async def test_the_automatic_tidy_up_is_off_by_default_and_spares_what_only_a_ba
         assert await async_auto_clean(scanner, NOW) is None  # off
         manager.async_delete_backup.assert_not_awaited()
         scanner.backup_auto.set(True, 3, 14)
+        held: list[str | None] = []
+        manager.async_delete_backup.side_effect = lambda _id: held.append(write_holder(hass)) or {}
         result = await async_auto_clean(scanner, NOW)
 
     assert result == {"count": 1, "bytes": 1000}
+    assert held == ["backup"] and write_holder(hass) is None
     manager.async_delete_backup.assert_awaited_once_with(f"id-{ids[3]}")
     assert scanner.backup_auto.last["count"] == 1

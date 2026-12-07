@@ -2659,7 +2659,7 @@ class CleanupRunner:
                 a for a in plan["actions"] if (a.get("result") or {}).get("state") == "done"
             ]
             plan["status"] = "partially_undone" if open_actions else "undone"
-            followup.stop(plan)
+            followup.after_undo(plan)
         self.scanner.journal.save()
         if any(r["outcome"] == "undone" for r in results):
             # Refresh the inventory so the quarantine list is current; the undo itself succeeded.

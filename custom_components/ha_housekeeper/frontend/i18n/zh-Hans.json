@@ -661,7 +661,7 @@
 "check_no_new_broken_references": "没有新的缺失引用",
 "err_bad_token": "确认无效或已过期。",
 "err_wrong_user": "另一位管理员确认了此计划。",
-"err_busy": "已有计划正在运行。",
+"err_busy": "已有操作正在进行，例如计划或删除。请稍后再试。",
 "err_unsendable_reply": "回复中包含无法发送的数据。Home Assistant 日志中已说明原因。",
 "sourceUndoPerItem": "文件太大，无法复制：撤销只能逐项恢复此来源（注释和格式不会恢复）。",
 "snapshotDropped": "为节省空间已放弃文件副本；撤销只能逐项恢复。",

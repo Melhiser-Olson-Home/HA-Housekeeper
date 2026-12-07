@@ -110,6 +110,15 @@ def test_followup_ends_clean_or_with_a_regression() -> None:
     followup.start(undone, before, NOW)
     followup.stop(undone)
     assert undone["followup"]["state"] == "stopped"
+    steps = [{"object_id": i, "result": {"state": "done"}} for i in ("a", "b")]
+    partly = {"executed": True, "actions": steps}
+    followup.start(partly, before, NOW)
+    steps[0]["result"]["state"] = "undone"
+    followup.after_undo(partly)
+    assert partly["followup"]["baseline"]["scope"] == ["b"], "the step that stands is watched on"
+    steps[1]["result"]["state"] = "undone"
+    followup.after_undo(partly)
+    assert partly["followup"]["state"] == "stopped"
     assert followup.public(plan["followup"]) == plan["followup"]
 
 

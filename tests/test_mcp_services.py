@@ -50,3 +50,19 @@ def test_panel_session_only_refuses_long_lived_tokens() -> None:
     assert refused(TOKEN_TYPE_SYSTEM)[0]  # ha-mcp as an app runs as the Supervisor
     assert not refused(TOKEN_TYPE_NORMAL)[0]
     assert refused(None)[0]  # the Supervisor socket (ha-mcp as an app) has no token
+
+
+def test_what_the_change_switch_covers_is_written_from_the_panel_only() -> None:
+    """Decisions, notes, rules and the logbook cannot be written past the AI access switch."""
+    import ast
+    from pathlib import Path
+
+    base = Path(__file__).parent.parent / "custom_components" / "ha_housekeeper"
+    guarded = {
+        node.name
+        for name in ("websocket_api.py", "ws_care.py")
+        for node in ast.parse((base / name).read_text(encoding="utf-8")).body
+        if isinstance(node, ast.FunctionDef) and "panel_session_only(" in ast.unparse(node)
+    }
+    wanted = "ignore first_cleanup_later first_cleanup_follow activity_undo note_set mark_set mark_clear exceptions_set"
+    assert {f"websocket_{command}" for command in wanted.split()} <= guarded

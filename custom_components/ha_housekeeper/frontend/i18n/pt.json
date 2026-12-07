@@ -661,7 +661,7 @@
 "check_no_new_broken_references": "Sem novas referências em falta",
 "err_bad_token": "Confirmação inválida ou expirada.",
 "err_wrong_user": "Outro administrador confirmou este plano.",
-"err_busy": "Já está em curso um plano.",
+"err_busy": "Já há algo em curso, por exemplo um plano ou uma eliminação. Tenta novamente daqui a pouco.",
 "err_unsendable_reply": "A resposta continha dados que não podem ser enviados. O registo do Home Assistant indica a causa.",
 "sourceUndoPerItem": "Ficheiro demasiado grande para copiar: a anulação restaura esta origem apenas item a item (comentários e formatação não voltam).",
 "snapshotDropped": "A cópia do ficheiro foi descartada para poupar espaço; a anulação restaura apenas itens individuais.",

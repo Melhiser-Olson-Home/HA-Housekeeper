@@ -515,6 +515,8 @@ def websocket_note_set(
     scanner: InventoryScanner,
 ) -> None:
     """Save or delete an entry of the logbook. Only Housekeeper's own list changes."""
+    if panel_session_only(hass, connection, msg):
+        return
     try:
         user = connection.user.id if connection.user else None
         if msg["action"] == "save":
@@ -684,6 +686,8 @@ def websocket_mark_set(
     scanner: InventoryScanner,
 ) -> None:
     """Tell Housekeeper what to expect of an entity or device. Only its own list changes."""
+    if panel_session_only(hass, connection, msg):
+        return
     error = scanner.set_mark(
         msg["object_type"],
         msg["object_id"],
@@ -964,6 +968,8 @@ def websocket_exceptions_set(
     scanner: InventoryScanner,
 ) -> None:
     """Replace the exception rules. Only Housekeeper's own list changes."""
+    if panel_session_only(hass, connection, msg):
+        return
     error = scanner.set_exceptions(msg["rules"])
     if error:
         connection.send_error(msg["id"], error, f"Rules not saved: {error}")
@@ -989,6 +995,8 @@ def websocket_mark_clear(
     scanner: InventoryScanner,
 ) -> None:
     """Take a mark away again."""
+    if panel_session_only(hass, connection, msg):
+        return
     scanner.clear_mark(
         msg["object_type"],
         msg["object_id"],

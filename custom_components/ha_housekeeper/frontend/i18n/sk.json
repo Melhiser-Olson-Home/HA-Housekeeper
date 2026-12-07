@@ -741,7 +741,7 @@
 "check_no_new_broken_references": "Žiadne nové chýbajúce odkazy",
 "err_bad_token": "Potvrdenie je neplatné alebo vypršalo.",
 "err_wrong_user": "Tento plán potvrdil iný správca.",
-"err_busy": "Plán sa už vykonáva.",
+"err_busy": "Už niečo beží, napríklad plán alebo mazanie. Skús to o chvíľu znova.",
 "err_unsendable_reply": "Odpoveď obsahovala údaje, ktoré nemožno odoslať. Príčinu nájdeš v logu Home Assistanta.",
 "sourceUndoPerItem": "Súbor je príliš veľký na uloženie kópie. Pri vrátení zmien sa obnovia len jednotlivé položky (komentáre ani formátovanie sa neobnovia).",
 "snapshotDropped": "Kópia súboru sa odstránila kvôli úspore miesta; pri vrátení zmien sa obnovia len jednotlivé položky.",

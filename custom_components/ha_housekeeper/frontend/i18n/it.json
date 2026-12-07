@@ -661,7 +661,7 @@
 "check_no_new_broken_references": "Nessun nuovo riferimento mancante",
 "err_bad_token": "Conferma non valida o scaduta.",
 "err_wrong_user": "Un altro amministratore ha confermato questo piano.",
-"err_busy": "Un piano è già in esecuzione.",
+"err_busy": "È già in corso qualcosa, per esempio un piano o un'eliminazione. Riprova tra un attimo.",
 "err_unsendable_reply": "La risposta conteneva dati che non possono essere inviati. Il log di Home Assistant ne indica la causa.",
 "sourceUndoPerItem": "File troppo grande da copiare: l'annullamento ripristina questa sorgente solo voce per voce (commenti e formattazione non tornano).",
 "snapshotDropped": "La copia del file è stata scartata per risparmiare spazio; l'annullamento ripristina solo le singole voci.",

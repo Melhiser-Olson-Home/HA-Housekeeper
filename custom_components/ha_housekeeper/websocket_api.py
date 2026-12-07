@@ -630,6 +630,8 @@ def websocket_first_cleanup_later(
 
     It comes back as due. Housekeeper's own list only.
     """
+    if panel_session_only(hass, connection, msg):
+        return
     if not scanner.first_cleanup.started:
         connection.send_error(msg["id"], "not_running", "The cleanup has not begun")
         return
@@ -685,6 +687,8 @@ def websocket_first_cleanup_follow(
 
     Housekeeper's own list only.
     """
+    if panel_session_only(hass, connection, msg):
+        return
     if not scanner.first_cleanup.started:
         connection.send_error(msg["id"], "not_running", "The cleanup has not begun")
         return
@@ -754,6 +758,8 @@ def websocket_activity_undo(
     scanner: InventoryScanner,
 ) -> None:
     """Put a decision or a mark back as it was before the entry; the entry offers no undo after."""
+    if panel_session_only(hass, connection, msg):
+        return
     entry = scanner.activity.get(msg["entry_id"])
     undo = entry["undo"] if entry else None
     by = connection.user.id if connection.user else None
@@ -885,6 +891,8 @@ def websocket_ignore(
     scanner: InventoryScanner,
 ) -> None:
     """Hide, keep or put off one finding, or show it again. Only Housekeeper's own list changes."""
+    if panel_session_only(hass, connection, msg):
+        return
     if msg["ignored"]:
         if msg["kind"] == "keep" and not msg["reason"].strip():
             connection.send_error(msg["id"], "reason_required", "Keeping a finding needs a reason")

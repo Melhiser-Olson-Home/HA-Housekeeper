@@ -661,7 +661,7 @@
 "check_no_new_broken_references": "Aucune nouvelle référence manquante",
 "err_bad_token": "Confirmation invalide ou expirée.",
 "err_wrong_user": "Un autre administrateur a confirmé ce plan.",
-"err_busy": "Un plan est déjà en cours.",
+"err_busy": "Quelque chose est déjà en cours, par exemple un plan ou une suppression. Réessaie dans un instant.",
 "err_unsendable_reply": "La réponse contenait des données impossibles à envoyer. Le journal de Home Assistant en indique la cause.",
 "sourceUndoPerItem": "Fichier trop volumineux pour être copié : l’annulation ne restaure cette source que élément par élément (commentaires et mise en forme ne reviennent pas).",
 "snapshotDropped": "La copie du fichier a été abandonnée pour économiser de l’espace ; l’annulation ne restaure que les éléments individuels.",

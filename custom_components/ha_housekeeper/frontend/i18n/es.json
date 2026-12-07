@@ -661,7 +661,7 @@
 "check_no_new_broken_references": "Sin nuevas referencias que falten",
 "err_bad_token": "Confirmación no válida o caducada.",
 "err_wrong_user": "Otro administrador confirmó este plan.",
-"err_busy": "Ya hay un plan en curso.",
+"err_busy": "Ya hay algo en marcha, por ejemplo un plan o un borrado. Inténtalo de nuevo en un momento.",
 "err_unsendable_reply": "La respuesta contenía datos que no se pueden enviar. El registro de Home Assistant indica la causa.",
 "sourceUndoPerItem": "Archivo demasiado grande para copiarlo: deshacer restaura este origen elemento por elemento (los comentarios y el formato no se recuperan).",
 "snapshotDropped": "La copia del archivo se descartó para ahorrar espacio; deshacer solo restaura elementos sueltos.",
