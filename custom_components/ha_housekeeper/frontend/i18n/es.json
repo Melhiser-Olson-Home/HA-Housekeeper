@@ -1,4 +1,8 @@
 {
+"fcMarkQuickDevice": "«Solo encendido a ratos» se mantiene hasta que quites la nota; los demás tipos se revisan dentro de un año. Mientras tanto, la limpieza tampoco elimina el dispositivo.",
+"fcMarkQuickStays": "La nota se mantiene hasta que la quites. Mientras tanto, la limpieza tampoco elimina el objeto.",
+"markStaysMixed": "En los dispositivos, «Solo encendido a ratos» se mantiene sin fecha de revisión, aunque vuelvan a responder.",
+"markStaysHint": "La nota del objeto se mantiene aunque el dispositivo vuelva a responder. Marca la casilla si quieres volver a ver las caídas una vez que haya funcionado.",
 "monitorReason_script.run_failing": "El script falla a menudo",
 "monitorReason_script.never_ok": "El script nunca termina bien",
 "monitorReason_script.dead_condition": "Una condición del script nunca puede cumplirse",

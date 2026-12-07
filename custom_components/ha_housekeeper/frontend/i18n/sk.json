@@ -1,4 +1,8 @@
 {
+"fcMarkQuickDevice": "„Zapnuté len občas“ zostane, kým poznámku neodstrániš, ostatné druhy sa skontrolujú o rok. Dovtedy zariadenie neodstráni ani upratovanie.",
+"fcMarkQuickStays": "Poznámka zostane, kým ju neodstrániš. Dovtedy objekt neodstráni ani upratovanie.",
+"markStaysMixed": "Pri zariadeniach „Zapnuté len občas“ zostáva bez dátumu kontroly, aj keď sa znova ozvú.",
+"markStaysHint": "Poznámka k objektu zostane aj vtedy, keď sa zariadenie znova ozve. Zaškrtni políčko, ak chceš po jeho spustení znova vidieť výpadky.",
 "monitorReason_script.run_failing": "Skript často zlyháva",
 "monitorReason_script.never_ok": "Skript sa nikdy neskončí úspešne",
 "monitorReason_script.dead_condition": "Podmienka skriptu nemôže byť nikdy splnená",

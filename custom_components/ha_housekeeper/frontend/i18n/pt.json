@@ -1,4 +1,8 @@
 {
+"fcMarkQuickDevice": "«Só ligado às vezes» mantém-se até removeres a nota; os outros tipos são revistos dentro de um ano. Até lá, a limpeza também não remove o dispositivo.",
+"fcMarkQuickStays": "A nota mantém-se até a removeres. Até lá, a limpeza também não remove o objeto.",
+"markStaysMixed": "Nos dispositivos, «Só ligado às vezes» mantém-se sem data de revisão, mesmo quando voltam a responder.",
+"markStaysHint": "A nota do objeto mantém-se mesmo quando o dispositivo volta a responder. Assinala a caixa se quiseres voltar a ver as falhas depois de ele ter funcionado.",
 "monitorReason_script.run_failing": "O script falha muitas vezes",
 "monitorReason_script.never_ok": "O script nunca termina bem",
 "monitorReason_script.dead_condition": "Uma condição do script nunca pode ser verdadeira",

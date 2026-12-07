@@ -1,4 +1,8 @@
 {
+"fcMarkQuickDevice": "« Allumé par moments » reste jusqu’à ce que tu retires la note, les autres types sont revus dans un an. D’ici là, le nettoyage ne supprime pas non plus l’appareil.",
+"fcMarkQuickStays": "La note reste jusqu’à ce que tu la retires. D’ici là, le nettoyage ne supprime pas non plus l’objet.",
+"markStaysMixed": "Sur les appareils, « Allumé par moments » reste sans date de révision, même quand ils se manifestent à nouveau.",
+"markStaysHint": "La note d’objet reste même quand l’appareil se manifeste à nouveau. Coche la case si tu veux revoir les pannes dès qu’il a fonctionné une fois.",
 "monitorReason_script.run_failing": "Le script échoue souvent",
 "monitorReason_script.never_ok": "Le script ne se termine jamais correctement",
 "monitorReason_script.dead_condition": "Une condition du script ne peut jamais être vraie",

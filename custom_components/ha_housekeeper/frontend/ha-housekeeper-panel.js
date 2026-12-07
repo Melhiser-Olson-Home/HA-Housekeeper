@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"fb936e5d42"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"471e1ffec6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3377454d90"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bd294032db"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"39d0d72f63"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a76b58fad4"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8766d54111"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b1c98ff9cf"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3fd5351d0f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"572bb01e6b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d77d26c61d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2325b2c212"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f90a3e6381"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"69367eb08a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"55409f6579"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8351009bab"}];
 
 const TEXT = {
   de: {
@@ -11175,7 +11175,9 @@ class MarksMixin {
       + (windowed ? field("markGrace", `<select data-${p}-grace>${graces}</select>`) : "");
     const autoBox = keep || f.wmode ? "" : `<div class="mrow"><label class="nw"><input type="checkbox" data-${p}-auto ${f.autoClear ? "checked" : ""}> ${this.t("markAutoClear")}</label></div>`;
     const graceBack = auto ? `<div class="mrow">${field("markGraceBack", `<select data-${p}-grace>${graces}</select>`)}</div>` : "";
-    const hints = `${f.switchOff && !f.autoClear && !keep && !f.wmode ? `<small class="factnote">${this.t("markSwitchOffHint")}</small>` : ""}${auto ? `<small class="factnote">${this.t("markAutoClearHint")}</small>` : ""}${windowed ? `<small class="factnote">${this.t("markWindowHint")}</small>` : ""}${noSun ? this.notice("err", this.t("markNoSun")) : ""}`;
+    const stays = !f.autoClear && !keep && !f.wmode;
+    const why = stays && f.switchOff ? "markSwitchOffHint" : stays && f.key && this.markLasting(f.kind, f.key) ? "markStaysHint" : "";
+    const hints = `${why ? `<small class="factnote">${this.t(why)}</small>` : ""}${auto ? `<small class="factnote">${this.t("markAutoClearHint")}</small>` : ""}${windowed ? `<small class="factnote">${this.t("markWindowHint")}</small>` : ""}${noSun ? this.notice("err", this.t("markNoSun")) : ""}`;
     return { window, autoBox, graceBack, hints, windowed, auto };
   }
 
@@ -11235,11 +11237,23 @@ class MarksMixin {
     this._pendingTab = "actions"; await this.openObject(obj); this.openMark(key, typed);
   }
 
+  // "Only on at times" on a device is meant to last: no review date, and it does not end when the device is back.
+  markLasting(kind, key) { return kind === "expected_offline" && key.startsWith("device:"); }
+
+  // The values of a new note follow its kind until the person sets them; a device people switch off keeps any note.
+  markDefaults(f) {
+    if (!f.fresh) return;
+    const stays = f.switchOff || this.markLasting(f.kind, f.key);
+    if (!f.setDays) f.days = stays ? 0 : MARK_DAYS;
+    if (!f.setAuto) f.autoClear = !stays && !f.wmode;
+  }
+
   openMark(key, typed = "") {
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
-    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: mark || switchOff ? 0 : MARK_DAYS, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: mark ? Boolean(mark.auto_clear) : !switchOff };
+    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: 0, fresh: !mark, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: Boolean(mark?.auto_clear) };
+    this.markDefaults(this.markForm);
     if (!mark && typed) this.markForm.reason = typed;
     this.markForm.entry = mark ? null : this.markEntryOf(item);
     this.markForm.linked = mark ? [] : this.markLinkedOf(item);
@@ -11416,16 +11430,16 @@ class MarksMixin {
     root.querySelectorAll("[data-mark-cancel]").forEach(el => el.onclick = () => { this.markForm = null; this.fcMarkCtx = null; this.render(); });
     root.querySelectorAll("[data-mark-form]").forEach(form => {
       form.onsubmit = ev => { ev.preventDefault(); this.commitMark(); };
-      form.querySelectorAll("[data-mark-kind]").forEach(el => el.onchange = () => { this.markForm.kind = el.value; this.render(); });
+      form.querySelectorAll("[data-mark-kind]").forEach(el => el.onchange = () => { this.markForm.kind = el.value; this.markDefaults(this.markForm); this.render(); });
       form.querySelector("[data-mark-reason]").oninput = ev => { this.markForm.reason = ev.target.value; };
-      form.querySelector("[data-mark-days]").onchange = ev => { this.markForm.days = Number(ev.target.value); this.render(); };
+      form.querySelector("[data-mark-days]").onchange = ev => { this.markForm.days = Number(ev.target.value); this.markForm.setDays = true; this.render(); };
       form.querySelectorAll("[data-mark-wmode]").forEach(el => el.onchange = () => { this.markForm.wmode = el.value; if (el.value) this.markForm.autoClear = false; this.render(); });
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-mark-${name}]`); if (el) el.oninput = ev => { this.markForm[field] = ev.target.value; }; });
       form.querySelectorAll("[data-mark-linked]").forEach(el => el.onchange = () => { const twin = this.markForm.linked.find(t => t.id === el.dataset.markLinked); if (twin) twin.on = el.checked; });
       const entryBox = form.querySelector("[data-mark-entry]");
       if (entryBox) entryBox.onchange = ev => { this.markForm.entry.on = ev.target.checked; };
       const auto = form.querySelector("[data-mark-auto]");
-      if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.render(); };
+      if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.markForm.setAuto = true; this.render(); };
       const grace = form.querySelector("[data-mark-grace]");
       if (grace) grace.onchange = ev => { this.markForm.grace = Number(ev.target.value); };
       const target = form.querySelector("[data-mark-target]");
@@ -11434,6 +11448,8 @@ class MarksMixin {
     });
   }
 }
+Object.assign(TEXT.de, { markStaysHint: "Die Objekt-Notiz bleibt auch dann, wenn das Gerät sich wieder meldet. Setze den Haken, wenn du wieder Ausfälle sehen willst, sobald es einmal lief.", markStaysMixed: "Bei Geräten bleibt „Nur zeitweise an“ ohne Prüfdatum, auch wenn sie sich wieder melden.", fcMarkQuickStays: "Die Notiz bleibt, bis du sie entfernst. Solange wird das Objekt auch beim Aufräumen nicht entfernt.", fcMarkQuickDevice: "„Nur zeitweise an“ bleibt, bis du die Notiz entfernst, die anderen Arten werden in einem Jahr neu geprüft. Solange wird das Gerät auch beim Aufräumen nicht entfernt." });
+Object.assign(TEXT.en, { markStaysHint: "The object note stays when the device reports again. Tick the box if you want to see outages again once it has run.", markStaysMixed: "On devices, “Only on at times” stays without a review date, also when they report again.", fcMarkQuickStays: "The note stays until you remove it. Until then the cleanup does not remove the object either.", fcMarkQuickDevice: "“Only on at times” stays until you remove the note, the other kinds are looked at again in a year. Until then the cleanup does not remove the device either." });
 
 // Devices and entities that fail again and again: the hint "on purpose?" next to the finding, with a mark prepared for it.
 // It only reads what the reliability numbers hold already (see stabilityOf); it never starts the recorder query.
@@ -11714,7 +11730,7 @@ class OftenMixin {
     this.openMark(key);
     if (!this.markForm) return;
     const w = often && this.oftenWindow(often.info);
-    Object.assign(this.markForm, { kind: "expected_offline", days: OFTEN_MARK_DAYS, ...(w ? { wmode: "time", from: w.from, to: w.to } : {}) });
+    Object.assign(this.markForm, { kind: "expected_offline", days: OFTEN_MARK_DAYS, setDays: true, ...(w ? { wmode: "time", from: w.from, to: w.to } : {}) });
     this.render();
   }
 
@@ -14585,6 +14601,12 @@ class FindingStatusMixin {
     return [...targets.values()].some(k => ["config_entry", "app"].includes(k.split(":")[0])) ? few : all.filter(k => k !== "replaced");
   }
 
+  // Review date and self-ending of the selection: what lasts by itself (see markLasting) unless the person chose.
+  bulkValues(b, kind, objects) {
+    const stays = objects.length > 0 && objects.every(k => this.markLasting(kind, k));
+    return { days: stays && !b.setDays ? 0 : b.days, autoClear: stays && !b.setAuto ? false : b.autoClear };
+  }
+
   async commitMarkBulk() {
     const b = this.bulk, targets = this.markTargets(b.onDevice);
     const kind = b.markKind || this.markKindsFor(targets)[0];
@@ -14595,11 +14617,12 @@ class FindingStatusMixin {
     const failed = await this.runBulk(objects, async objectKey => {
       const [object_type, ...rest] = objectKey.split(":");
       const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind, reason: b.reason.trim() };
-      if (Number(b.days)) msg.days = Number(b.days);
+      const own = this.bulkValues(b, kind, [objectKey]);
+      if (Number(own.days)) msg.days = Number(own.days);
       if (kind !== "keep" && b.wmode) {
         msg.window = b.wmode === "sun" ? { mode: "sun" } : { mode: "time", from: b.from || "21:00", to: b.to || "06:00" };
         msg.grace_minutes = Number(b.grace ?? 30);
-      } else if (b.autoClear && kind !== "keep") {
+      } else if (own.autoClear && kind !== "keep") {
         msg.auto_clear = true;
         msg.grace_minutes = Number(b.grace ?? 30);
       }
@@ -14627,14 +14650,16 @@ class FindingStatusMixin {
     if (b.kind === "mark") {
       const targets = this.markTargets(b.onDevice), kinds = this.markKindsFor(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
-      const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(b.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
-      const when = this.markWhen({ ...b, kind: b.markKind || kinds[0] }, "bulk");
+      const kind = b.markKind || kinds[0], all = [...new Set(targets.values())], shown = { ...b, kind, ...this.bulkValues(b, kind, all) };
+      const mixed = all.some(k => this.markLasting(kind, k)) && !all.every(k => this.markLasting(kind, k));
+      const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(shown.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
+      const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
       return form(this.tCount("markBulkTitle", objects), `${tabs("mark")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind")}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
-        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine({ ...b, kind: b.markKind || kinds[0] }, true)}`, save);
+        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine(shown, true)}`, save);
     }
     if (b.kind === "area") return this.areaForm();
     if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${tabs("status")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${scope}${this.statusFields(b, "bulk", b.state)}`, save);
@@ -14890,14 +14915,14 @@ class FindingStatusMixin {
       if (onDevice) onDevice.onchange = ev => { this.bulk.onDevice = ev.target.checked; this.render(); };
       form.querySelectorAll("[data-bulk-markkind]").forEach(el => el.onchange = () => { this.bulk.markKind = el.value; this.render(); });
       const autoClear = form.querySelector("[data-bulk-auto]");
-      if (autoClear) autoClear.onchange = ev => { this.bulk.autoClear = ev.target.checked; this.render(); };
+      if (autoClear) autoClear.onchange = ev => { this.bulk.autoClear = ev.target.checked; this.bulk.setAuto = true; this.render(); };
       form.querySelectorAll("[data-bulk-wmode]").forEach(el => el.onchange = () => { this.bulk.wmode = el.value; if (el.value) this.bulk.autoClear = false; this.render(); });
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-bulk-${name}]`); if (el) el.oninput = ev => { this.bulk[field] = ev.target.value; }; });
       const grace = form.querySelector("[data-bulk-grace]");
       if (grace) grace.onchange = ev => { this.bulk.grace = Number(ev.target.value); };
       form.querySelectorAll("[data-bulk-kind]").forEach(el => el.onchange = () => { const b = this.bulk; b.state = el.value; b.error = ""; b.days = this.defaultDays(b.state); this.render(); });
       const days = form.querySelector("[data-bulk-days]");
-      if (days) days.onchange = ev => { this.bulk.days = Number(ev.target.value); this.render(); };
+      if (days) days.onchange = ev => { this.bulk.days = Number(ev.target.value); this.bulk.setDays = true; this.render(); };
     }
   }
 }
@@ -24734,6 +24759,7 @@ class FirstCleanupMixin {
     const m = this.markForm;
     if (!m) return;
     m.kind = kind;
+    this.markDefaults(m);
     m.entry = null; m.linked = [];
     if (kind === "seasonal") m.autoClear = false;
     return this.onlyOnce("fcMarkQuick", () => this.commitMark());
@@ -24746,7 +24772,7 @@ class FirstCleanupMixin {
     if (this.fcMarkCtx.more) return this.markFormHtml(m, m.key);
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:calendar-sync-outline", spare: "mdi:package-variant-closed" };
     const rows = ["expected_offline", "seasonal", "spare"].map(k => this.fcTitledRow(icons[k], this.markName({ kind: k }, m.key.split(":")[0]), this.esc(this.t(k === "expected_offline" && m.key.startsWith("device:") ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)), `data-fc-markkind="${k}"`, this.t("fcVerbApply"))).join("");
-    return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t("fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
+    return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t(m.switchOff ? "fcMarkQuickStays" : m.key.startsWith("device:") ? "fcMarkQuickDevice" : "fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
   }
 
   // "It is meant to be like this" as a large answer: it unfolds in its own tile, like the others.

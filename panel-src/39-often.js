@@ -277,7 +277,7 @@ class OftenMixin {
     this.openMark(key);
     if (!this.markForm) return;
     const w = often && this.oftenWindow(often.info);
-    Object.assign(this.markForm, { kind: "expected_offline", days: OFTEN_MARK_DAYS, ...(w ? { wmode: "time", from: w.from, to: w.to } : {}) });
+    Object.assign(this.markForm, { kind: "expected_offline", days: OFTEN_MARK_DAYS, setDays: true, ...(w ? { wmode: "time", from: w.from, to: w.to } : {}) });
     this.render();
   }
 

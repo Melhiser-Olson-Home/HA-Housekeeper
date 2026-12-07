@@ -1,4 +1,8 @@
 {
+"fcMarkQuickDevice": "«Acceso solo a tratti» resta finché non rimuovi la nota, gli altri tipi vengono ricontrollati tra un anno. Nel frattempo anche la pulizia non rimuove il dispositivo.",
+"fcMarkQuickStays": "La nota resta finché non la rimuovi. Nel frattempo anche la pulizia non rimuove l’oggetto.",
+"markStaysMixed": "Sui dispositivi «Acceso solo a tratti» resta senza data di revisione, anche quando tornano a rispondere.",
+"markStaysHint": "La nota dell’oggetto resta anche quando il dispositivo torna a rispondere. Spunta la casella se vuoi rivedere i guasti dopo che ha funzionato una volta.",
 "monitorReason_script.run_failing": "Lo script fallisce spesso",
 "monitorReason_script.never_ok": "Lo script non termina mai con successo",
 "monitorReason_script.dead_condition": "Una condizione dello script non può mai essere vera",

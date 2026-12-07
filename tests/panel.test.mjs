@@ -8248,7 +8248,7 @@ test("the page Fix recommends what the cleanup recommends for a rule, a long sil
   assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("disabled"), "no pause in the mode that changes nothing");
 });
 
-test("the note of a device people switch off stays when it reports again; the others are lifted as before", () => {
+test("a note on a device people switch off, or 'only on at times' on any device, stays when it reports again", () => {
   const { el } = panel("en");
   el.render = () => {};
   const f = { key: "k1", rule_id: "device.down", object_id: "d1", ignored: false, switch_off: true };
@@ -8256,7 +8256,10 @@ test("the note of a device people switch off stays when it reports again; the ot
   el.openMark("device:d1");
   assert.equal(el.markForm.autoClear, false);
   el.openMark("device:d2");
-  assert.equal(el.markForm.autoClear, true);
+  assert.deepEqual([el.markForm.days, el.markForm.autoClear], [0, false]);
+  el.markForm.kind = "spare"; // another kind on a device nobody switches off is lifted as before
+  el.markDefaults(el.markForm);
+  assert.deepEqual([el.markForm.days, el.markForm.autoClear], [365, true]);
 });
 
 test("a finding hidden because the sensor follows its device says so and counts as known", () => {

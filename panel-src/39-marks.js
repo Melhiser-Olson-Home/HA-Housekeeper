@@ -58,7 +58,9 @@ class MarksMixin {
       + (windowed ? field("markGrace", `<select data-${p}-grace>${graces}</select>`) : "");
     const autoBox = keep || f.wmode ? "" : `<div class="mrow"><label class="nw"><input type="checkbox" data-${p}-auto ${f.autoClear ? "checked" : ""}> ${this.t("markAutoClear")}</label></div>`;
     const graceBack = auto ? `<div class="mrow">${field("markGraceBack", `<select data-${p}-grace>${graces}</select>`)}</div>` : "";
-    const hints = `${f.switchOff && !f.autoClear && !keep && !f.wmode ? `<small class="factnote">${this.t("markSwitchOffHint")}</small>` : ""}${auto ? `<small class="factnote">${this.t("markAutoClearHint")}</small>` : ""}${windowed ? `<small class="factnote">${this.t("markWindowHint")}</small>` : ""}${noSun ? this.notice("err", this.t("markNoSun")) : ""}`;
+    const stays = !f.autoClear && !keep && !f.wmode;
+    const why = stays && f.switchOff ? "markSwitchOffHint" : stays && f.key && this.markLasting(f.kind, f.key) ? "markStaysHint" : "";
+    const hints = `${why ? `<small class="factnote">${this.t(why)}</small>` : ""}${auto ? `<small class="factnote">${this.t("markAutoClearHint")}</small>` : ""}${windowed ? `<small class="factnote">${this.t("markWindowHint")}</small>` : ""}${noSun ? this.notice("err", this.t("markNoSun")) : ""}`;
     return { window, autoBox, graceBack, hints, windowed, auto };
   }
 
@@ -118,11 +120,23 @@ class MarksMixin {
     this._pendingTab = "actions"; await this.openObject(obj); this.openMark(key, typed);
   }
 
+  // "Only on at times" on a device is meant to last: no review date, and it does not end when the device is back.
+  markLasting(kind, key) { return kind === "expected_offline" && key.startsWith("device:"); }
+
+  // The values of a new note follow its kind until the person sets them; a device people switch off keeps any note.
+  markDefaults(f) {
+    if (!f.fresh) return;
+    const stays = f.switchOff || this.markLasting(f.kind, f.key);
+    if (!f.setDays) f.days = stays ? 0 : MARK_DAYS;
+    if (!f.setAuto) f.autoClear = !stays && !f.wmode;
+  }
+
   openMark(key, typed = "") {
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
-    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: mark || switchOff ? 0 : MARK_DAYS, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: mark ? Boolean(mark.auto_clear) : !switchOff };
+    this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: 0, fresh: !mark, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: Boolean(mark?.auto_clear) };
+    this.markDefaults(this.markForm);
     if (!mark && typed) this.markForm.reason = typed;
     this.markForm.entry = mark ? null : this.markEntryOf(item);
     this.markForm.linked = mark ? [] : this.markLinkedOf(item);
@@ -299,16 +313,16 @@ class MarksMixin {
     root.querySelectorAll("[data-mark-cancel]").forEach(el => el.onclick = () => { this.markForm = null; this.fcMarkCtx = null; this.render(); });
     root.querySelectorAll("[data-mark-form]").forEach(form => {
       form.onsubmit = ev => { ev.preventDefault(); this.commitMark(); };
-      form.querySelectorAll("[data-mark-kind]").forEach(el => el.onchange = () => { this.markForm.kind = el.value; this.render(); });
+      form.querySelectorAll("[data-mark-kind]").forEach(el => el.onchange = () => { this.markForm.kind = el.value; this.markDefaults(this.markForm); this.render(); });
       form.querySelector("[data-mark-reason]").oninput = ev => { this.markForm.reason = ev.target.value; };
-      form.querySelector("[data-mark-days]").onchange = ev => { this.markForm.days = Number(ev.target.value); this.render(); };
+      form.querySelector("[data-mark-days]").onchange = ev => { this.markForm.days = Number(ev.target.value); this.markForm.setDays = true; this.render(); };
       form.querySelectorAll("[data-mark-wmode]").forEach(el => el.onchange = () => { this.markForm.wmode = el.value; if (el.value) this.markForm.autoClear = false; this.render(); });
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-mark-${name}]`); if (el) el.oninput = ev => { this.markForm[field] = ev.target.value; }; });
       form.querySelectorAll("[data-mark-linked]").forEach(el => el.onchange = () => { const twin = this.markForm.linked.find(t => t.id === el.dataset.markLinked); if (twin) twin.on = el.checked; });
       const entryBox = form.querySelector("[data-mark-entry]");
       if (entryBox) entryBox.onchange = ev => { this.markForm.entry.on = ev.target.checked; };
       const auto = form.querySelector("[data-mark-auto]");
-      if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.render(); };
+      if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.markForm.setAuto = true; this.render(); };
       const grace = form.querySelector("[data-mark-grace]");
       if (grace) grace.onchange = ev => { this.markForm.grace = Number(ev.target.value); };
       const target = form.querySelector("[data-mark-target]");
@@ -317,3 +331,5 @@ class MarksMixin {
     });
   }
 }
+Object.assign(TEXT.de, { markStaysHint: "Die Objekt-Notiz bleibt auch dann, wenn das Gerät sich wieder meldet. Setze den Haken, wenn du wieder Ausfälle sehen willst, sobald es einmal lief.", markStaysMixed: "Bei Geräten bleibt „Nur zeitweise an“ ohne Prüfdatum, auch wenn sie sich wieder melden.", fcMarkQuickStays: "Die Notiz bleibt, bis du sie entfernst. Solange wird das Objekt auch beim Aufräumen nicht entfernt.", fcMarkQuickDevice: "„Nur zeitweise an“ bleibt, bis du die Notiz entfernst, die anderen Arten werden in einem Jahr neu geprüft. Solange wird das Gerät auch beim Aufräumen nicht entfernt." });
+Object.assign(TEXT.en, { markStaysHint: "The object note stays when the device reports again. Tick the box if you want to see outages again once it has run.", markStaysMixed: "On devices, “Only on at times” stays without a review date, also when they report again.", fcMarkQuickStays: "The note stays until you remove it. Until then the cleanup does not remove the object either.", fcMarkQuickDevice: "“Only on at times” stays until you remove the note, the other kinds are looked at again in a year. Until then the cleanup does not remove the device either." });

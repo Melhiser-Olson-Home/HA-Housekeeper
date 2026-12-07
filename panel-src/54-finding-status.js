@@ -379,6 +379,12 @@ class FindingStatusMixin {
     return [...targets.values()].some(k => ["config_entry", "app"].includes(k.split(":")[0])) ? few : all.filter(k => k !== "replaced");
   }
 
+  // Review date and self-ending of the selection: what lasts by itself (see markLasting) unless the person chose.
+  bulkValues(b, kind, objects) {
+    const stays = objects.length > 0 && objects.every(k => this.markLasting(kind, k));
+    return { days: stays && !b.setDays ? 0 : b.days, autoClear: stays && !b.setAuto ? false : b.autoClear };
+  }
+
   async commitMarkBulk() {
     const b = this.bulk, targets = this.markTargets(b.onDevice);
     const kind = b.markKind || this.markKindsFor(targets)[0];
@@ -389,11 +395,12 @@ class FindingStatusMixin {
     const failed = await this.runBulk(objects, async objectKey => {
       const [object_type, ...rest] = objectKey.split(":");
       const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind, reason: b.reason.trim() };
-      if (Number(b.days)) msg.days = Number(b.days);
+      const own = this.bulkValues(b, kind, [objectKey]);
+      if (Number(own.days)) msg.days = Number(own.days);
       if (kind !== "keep" && b.wmode) {
         msg.window = b.wmode === "sun" ? { mode: "sun" } : { mode: "time", from: b.from || "21:00", to: b.to || "06:00" };
         msg.grace_minutes = Number(b.grace ?? 30);
-      } else if (b.autoClear && kind !== "keep") {
+      } else if (own.autoClear && kind !== "keep") {
         msg.auto_clear = true;
         msg.grace_minutes = Number(b.grace ?? 30);
       }
@@ -421,14 +428,16 @@ class FindingStatusMixin {
     if (b.kind === "mark") {
       const targets = this.markTargets(b.onDevice), kinds = this.markKindsFor(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
-      const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(b.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
-      const when = this.markWhen({ ...b, kind: b.markKind || kinds[0] }, "bulk");
+      const kind = b.markKind || kinds[0], all = [...new Set(targets.values())], shown = { ...b, kind, ...this.bulkValues(b, kind, all) };
+      const mixed = all.some(k => this.markLasting(kind, k)) && !all.every(k => this.markLasting(kind, k));
+      const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(shown.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
+      const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
       return form(this.tCount("markBulkTitle", objects), `${tabs("mark")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${this.markKindTiles(kinds, b.markKind || kinds[0], "data-bulk-markkind", "bulk-markkind")}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
-        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine({ ...b, kind: b.markKind || kinds[0] }, true)}`, save);
+        </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${this.markEffectLine(shown, true)}`, save);
     }
     if (b.kind === "area") return this.areaForm();
     if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${tabs("status")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${scope}${this.statusFields(b, "bulk", b.state)}`, save);
@@ -684,14 +693,14 @@ class FindingStatusMixin {
       if (onDevice) onDevice.onchange = ev => { this.bulk.onDevice = ev.target.checked; this.render(); };
       form.querySelectorAll("[data-bulk-markkind]").forEach(el => el.onchange = () => { this.bulk.markKind = el.value; this.render(); });
       const autoClear = form.querySelector("[data-bulk-auto]");
-      if (autoClear) autoClear.onchange = ev => { this.bulk.autoClear = ev.target.checked; this.render(); };
+      if (autoClear) autoClear.onchange = ev => { this.bulk.autoClear = ev.target.checked; this.bulk.setAuto = true; this.render(); };
       form.querySelectorAll("[data-bulk-wmode]").forEach(el => el.onchange = () => { this.bulk.wmode = el.value; if (el.value) this.bulk.autoClear = false; this.render(); });
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-bulk-${name}]`); if (el) el.oninput = ev => { this.bulk[field] = ev.target.value; }; });
       const grace = form.querySelector("[data-bulk-grace]");
       if (grace) grace.onchange = ev => { this.bulk.grace = Number(ev.target.value); };
       form.querySelectorAll("[data-bulk-kind]").forEach(el => el.onchange = () => { const b = this.bulk; b.state = el.value; b.error = ""; b.days = this.defaultDays(b.state); this.render(); });
       const days = form.querySelector("[data-bulk-days]");
-      if (days) days.onchange = ev => { this.bulk.days = Number(ev.target.value); this.render(); };
+      if (days) days.onchange = ev => { this.bulk.days = Number(ev.target.value); this.bulk.setDays = true; this.render(); };
     }
   }
 }
