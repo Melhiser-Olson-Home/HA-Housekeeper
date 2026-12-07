@@ -15,6 +15,7 @@
 - **Findings:**
   - A sensor that has no value at times and got one back again and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off.
   - Devices that are only on at times: the suggested object notes offer them as “Only on at times”; 3D printers and more household appliances count among them. A device noted so that was not there for 90 days gets a quiet hint.
+  - Linked devices (same hardware, several entries) are suggested and noted together; the router twin of a sensor or server is no longer taken for a device to switch off.
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
   - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.
   - Sensor “Look now”.
