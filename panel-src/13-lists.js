@@ -103,9 +103,9 @@ class ListsMixin {
 
   // A click that failed says so and leaves the page as it is; only a failed load replaces the page.
   // A message in a box: "err" (something failed), "warn" (check this before you go on) or "info". `text` is escaped here.
-  notice(tone, text, { attrs = "" } = {}) {
+  notice(tone, text, { attrs = "", cls = "", extra = "" } = {}) {
     const icon = { err: "mdi:alert-circle-outline", warn: "mdi:alert-outline", info: "mdi:information-outline" }[tone] || "mdi:information-outline";
-    return `<div class="notice ${tone}" role="${tone === "err" ? "alert" : "status"}" ${attrs}><ha-icon icon="${icon}"></ha-icon><span>${this.esc(text)}</span></div>`;
+    return `<div class="notice ${tone}${cls ? ` ${cls}` : ""}" role="${tone === "err" ? "alert" : "status"}" ${attrs}><ha-icon icon="${icon}"></ha-icon><span>${this.esc(text)}</span>${extra}</div>`;
   }
 
   // A plan takes at most MAX_PLAN_ACTIONS steps: the first ones go in, and the person is told that the rest is still there.
