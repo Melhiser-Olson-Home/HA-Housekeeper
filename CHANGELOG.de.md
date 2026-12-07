@@ -6,6 +6,7 @@
 
 ### Neu
 
+- Je Objekt-Notiz „Nur zeitweise an“ lässt sich einstellen, nach wie vielen Tagen ohne das Gerät nachgefragt wird, auch nie.
 - **Aktionen ersetzen:**
   - Dashboard-Karten, die eine fehlende Aktion aufrufen, sind jetzt ein Befund; nach dem Update können dadurch neue Befunde erscheinen.
   - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich direkt am Befund durch eine vorhandene ersetzen.

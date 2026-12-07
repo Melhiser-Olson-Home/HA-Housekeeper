@@ -6,6 +6,7 @@
 
 ### New
 
+- Each note “Only on at times” says after how many days without the device Housekeeper asks about it, or never.
 - **Replacing actions:**
   - Dashboard cards that call a missing action are a finding now, so new findings can appear after the update.
   - A missing action (such as the `notify` of an old phone) can be replaced with an existing one right at its finding.
