@@ -169,12 +169,20 @@ class CausesMixin {
   // (unless it is already), and any of them can be replaced. `item` is the object of the finding.
   stepsOf(f) { return this.findingSteps(f, this.findObject(this.findingKey(f))); }
 
+  // Disabled by Housekeeper and waited long enough: the entity may be removed now.
+  quarantineRipe(objectId) {
+    const q = this.quarantineOf(objectId);
+    return Boolean(q) && this.daysSince(q.since) >= (this.data?.meta?.quarantine_days ?? 14);
+  }
+
   findingSteps(f, item) {
     const down = this.downEntityFinding(f), notProvided = item?.reason === "not_provided";
     const now = down && notProvided;
     // `now` is the step the page of the object puts first as the answer; the menu offers removing also for any unneeded entity
-    // and for one that is down: the plan judges it (used, critical, noted as to keep) and blocks what must stay.
-    return { now, remove: this.removableFinding(f) || down, disable: ((down && !notProvided) || this.staleAutomation(f)) && item?.status !== "disabled", replace: down };
+    // and for one that is down: the plan judges it (used, critical, noted as to keep) and blocks what must stay. One that is
+    // down and still enabled is removed only after its quarantine; until then removing is no step, disabling is.
+    const ripe = down && !notProvided && this.quarantineRipe(f.object_id);
+    return { now, remove: this.removableFinding(f) || (down && notProvided) || ripe, disable: ((down && !notProvided) || this.staleAutomation(f)) && item?.status !== "disabled", replace: down };
   }
 
   // A reference to an entity that is gone: the entity can be replaced by another, with the first suggestion filled in when there is one.
@@ -224,7 +232,7 @@ class CausesMixin {
       e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
       steps.remove ? e("mdi:delete-outline", "actRemove", `data-find-remove="${this.esc(f.object_id)}"`, plan) : null,
       this.brokenEntityFinding(f) ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.affected_object)}"${f.suggestions?.[0] ? ` data-repl-new="${this.esc(f.suggestions[0])}"` : ""}`, f.suggestions?.[0] ? `${f.affected_object} → ${f.suggestions[0]}` : f.affected_object) : null,
-      steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, plan) : null,
+      steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, this.downEntityFinding(f) && !this.fcReadOnly() ? this.t("actDisableThenRemove", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : plan) : null,
       steps.replace ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.object_id)}"`) : null,
     ];
     // Due again: keep it so (for what was meant to be so) or push it out once more, before the usual status.
@@ -415,7 +423,10 @@ class CausesMixin {
   openFindings() { return this.data.findings.filter(f => !f.ignored && !this.isAside(f)); }
 
   // Why a finding is quiet, said in its row.
-  quietWhy(f) { return f.watch_until ? this.t("watchUntil", { time: this.watchTime(f.watch_until) }) : this.t("quietWhyFollow"); }
+  quietWhy(f) { return f.watch_until ? this.watchUntilText(f.watch_until) : this.t("quietWhyFollow"); }
+
+  // How long Housekeeper waits; once the time is past, the scan that rates it is just due.
+  watchUntilText(at) { return Date.parse(at) <= Date.now() ? this.t("watchDue") : this.t("watchUntil", { time: this.watchTime(at) }); }
 
   // When the wait ends: the time today, otherwise the day and the time.
   watchTime(at) {
@@ -460,7 +471,7 @@ class CausesMixin {
   // What Housekeeper advises for a row, in a few words: the wait while it watches, otherwise the answer it recommends.
   rowAdvice(f) {
     if (f.ignored) return "";
-    if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
+    if (f.watching && f.watch_until) return this.watchUntilText(f.watch_until);
     if (f.battery_hint) return this.t("rowAdvice", { what: this.t("batteryChange") });
     // What is left over is no fault: it is decided in Cleanup, and "Fix" would promise a repair.
     if (this.findingTopic(f) === "unneeded") return "";
@@ -511,7 +522,7 @@ class CausesMixin {
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
   waitLine(f, hours) {
     if (f.watching && f.watch_until) {
-      const until = this.t("watchUntil", { time: this.watchTime(f.watch_until) }), learned = f.waits_longer && f.after_start;
+      const until = this.watchUntilText(f.watch_until), learned = f.waits_longer && f.after_start;
       return learned ? `${until} ${this.t("watchAfterStart", { n: learned.returns, span: this.spanText(learned.longest / 3600) })}` : until;
     }
     if (f.long_off && hours !== null) return this.t("longOff", { span: this.spanText(hours) });
@@ -540,5 +551,5 @@ Object.assign(TEXT.en, {
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
 
-Object.assign(TEXT.de, { planCut: "{n} Einträge. Ein Plan nimmt höchstens {max}: dieser nimmt die ersten {max}, für die übrigen {rest} legst du danach einen weiteren an.", fixPickFirst: "Wähle zuerst, wodurch ersetzt werden soll.", hiddenLabelHow: "Entferne in Home Assistant das Label „housekeeper_ignore“, dann wird der Befund wieder gezeigt.", actPlanSubOff: "Nur Vorschau: Im Schutzmodus „{mode}“ führt Housekeeper nichts aus" });
-Object.assign(TEXT.en, { planCut: "{n} entries. A plan takes at most {max}: this one takes the first {max}, make another for the other {rest} afterwards.", fixPickFirst: "First choose what to replace it with.", hiddenLabelHow: "Remove the label “housekeeper_ignore” in Home Assistant and the finding is shown again.", actPlanSubOff: "Preview only: in protection mode “{mode}” Housekeeper runs nothing" });
+Object.assign(TEXT.de, { planCut: "{n} Einträge. Ein Plan nimmt höchstens {max}: dieser nimmt die ersten {max}, für die übrigen {rest} legst du danach einen weiteren an.", fixPickFirst: "Wähle zuerst, wodurch ersetzt werden soll.", hiddenLabelHow: "Entferne in Home Assistant das Label „housekeeper_ignore“, dann wird der Befund wieder gezeigt.", actPlanSubOff: "Nur Vorschau: Im Schutzmodus „{mode}“ führt Housekeeper nichts aus", actDisableThenRemove: "Nach {days} Tagen kannst du es entfernen" });
+Object.assign(TEXT.en, { planCut: "{n} entries. A plan takes at most {max}: this one takes the first {max}, make another for the other {rest} afterwards.", fixPickFirst: "First choose what to replace it with.", hiddenLabelHow: "Remove the label “housekeeper_ignore” in Home Assistant and the finding is shown again.", actPlanSubOff: "Preview only: in protection mode “{mode}” Housekeeper runs nothing", actDisableThenRemove: "You can remove it after {days} days" });

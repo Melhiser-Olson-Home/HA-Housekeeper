@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"617d508ff0"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ab1597c759"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"828674ef34"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"58deec5d1f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"960f1e6353"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e819e5b79c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b84976250e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9d36319acb"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b761431725"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"69cb418f6f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"080506bf80"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bcf96e72dc"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"38ebfb05b2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"3982e9811b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"890595c8db"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"593eb0495c"}];
 
 const TEXT = {
   de: {
@@ -5443,9 +5443,12 @@ class CleanupMixin {
     if (open && !executable) {
       const blocked = plan.actions.filter(a => a.verdict === "blocked").length;
       const nothing = plan.actions.length > 0 && plan.actions.every(a => a.verdict === "blocked" && (a.reasons || []).length > 0 && a.reasons.every(r => NOTHING_REASONS.includes(r)));
-      const why = nothing ? this.t("wzIdleNothing") : blocked && blocked === plan.actions.length ? this.t(blocked === 1 ? "wzIdleBlockedOne" : "wzIdleBlocked", { n: blocked }) : this.t("wzIdleNone");
+      // Removing what is still enabled waits for its quarantine: the way that works now is disabling it.
+      const first = plan.actions.filter(a => a.kind === "remove_entity" && (a.reasons || []).includes("not_quarantined")).map(a => a.object_id);
+      const why = first.length && first.length === plan.actions.length ? this.t("wzIdleFirstDisable", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : nothing ? this.t("wzIdleNothing") : blocked && blocked === plan.actions.length ? this.t(blocked === 1 ? "wzIdleBlockedOne" : "wzIdleBlocked", { n: blocked }) : this.t("wzIdleNone");
+      const instead = first.length && !this.fcReadOnly() ? `<button class="btn primary" data-plan-disable-instead="${this.esc(first.join(" "))}"><ha-icon icon="mdi:cancel"></ha-icon>${this.t("wzDisableInstead")}</button>` : "";
       return `<section class="panel" data-plan-card data-plan-idle><div class="panelhead"><div><h2>${this.t("plan_status_dry_run")}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div></div>
-        <div class="outcome ${nothing ? "ok" : "warn"}" role="status"><ha-icon icon="${nothing ? "mdi:check-circle-outline" : "mdi:information-outline"}"></ha-icon><span><strong>${this.t(nothing ? "wzIdleNothingTitle" : "wzIdleTitle")}</strong><small>${this.esc(why)}</small></span></div>${rowList.join("")}${this.reportBlock(plan, `<button class="btn primary" data-plan-close>${this.t("planClose")}</button>`)}</section>`;
+        <div class="outcome ${nothing ? "ok" : "warn"}" role="status"><ha-icon icon="${nothing ? "mdi:check-circle-outline" : "mdi:information-outline"}"></ha-icon><span><strong>${this.t(nothing ? "wzIdleNothingTitle" : "wzIdleTitle")}</strong><small>${this.esc(why)}</small></span></div>${rowList.join("")}${this.reportBlock(plan, `${instead}<button class="btn${instead ? "" : " primary"}" data-plan-close>${this.t("planClose")}</button>`)}</section>`;
     }
     // The preview lists what needs a look first; the chips cut the list by verdict and say how many there are of each.
     const rank = a => (a.verdict === "blocked" && !(a.reasons || []).every(r => NOTHING_REASONS.includes(r)) ? 0 : a.verdict === "review" ? 1 : a.verdict === "blocked" ? 3 : 2);
@@ -11890,7 +11893,7 @@ Object.assign(TEXT.de, {
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr, schaltet Housekeeper es ab.",
   levelEmpty: "Unter „{level}“ steht gerade nichts.", levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
-  level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchAfterStart: "Kam nach den letzten {n} Neustarts von selbst zurück, spätestens nach {span}. Deshalb wartet Housekeeper länger.", watchUntil: "Housekeeper wartet bis {time}.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 5", whyWeight_soon: "je 2", whyWeight_whenever: "je 1", whyWeight_watch: "je 0,5",
+  level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchAfterStart: "Kam nach den letzten {n} Neustarts von selbst zurück, spätestens nach {span}. Deshalb wartet Housekeeper länger.", watchUntil: "Housekeeper wartet bis {time}.", watchDue: "Wird gleich eingeordnet.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 5", whyWeight_soon: "je 2", whyWeight_whenever: "je 1", whyWeight_watch: "je 0,5",
   levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
   ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
   overviewQuiet: "{n} werden beobachtet", whyOpenLevel: "Befunde dieser Stufe anzeigen",
@@ -11905,7 +11908,7 @@ Object.assign(TEXT.en, {
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more: Housekeeper switches it off.",
   levelEmpty: "Nothing is under “{level}” right now.", levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
-  level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchAfterStart: "Came back by itself after the last {n} restarts, within {span} at the latest. So Housekeeper waits longer.", watchUntil: "Housekeeper waits until {time}.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "5 each", whyWeight_soon: "2 each", whyWeight_whenever: "1 each", whyWeight_watch: "0.5 each",
+  level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchAfterStart: "Came back by itself after the last {n} restarts, within {span} at the latest. So Housekeeper waits longer.", watchUntil: "Housekeeper waits until {time}.", watchDue: "Being rated now.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "5 each", whyWeight_soon: "2 each", whyWeight_whenever: "1 each", whyWeight_watch: "0.5 each",
   levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
   ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
   overviewQuiet: "{n} being watched", whyOpenLevel: "Show the findings of this level",
@@ -12104,12 +12107,20 @@ class CausesMixin {
   // (unless it is already), and any of them can be replaced. `item` is the object of the finding.
   stepsOf(f) { return this.findingSteps(f, this.findObject(this.findingKey(f))); }
 
+  // Disabled by Housekeeper and waited long enough: the entity may be removed now.
+  quarantineRipe(objectId) {
+    const q = this.quarantineOf(objectId);
+    return Boolean(q) && this.daysSince(q.since) >= (this.data?.meta?.quarantine_days ?? 14);
+  }
+
   findingSteps(f, item) {
     const down = this.downEntityFinding(f), notProvided = item?.reason === "not_provided";
     const now = down && notProvided;
     // `now` is the step the page of the object puts first as the answer; the menu offers removing also for any unneeded entity
-    // and for one that is down: the plan judges it (used, critical, noted as to keep) and blocks what must stay.
-    return { now, remove: this.removableFinding(f) || down, disable: ((down && !notProvided) || this.staleAutomation(f)) && item?.status !== "disabled", replace: down };
+    // and for one that is down: the plan judges it (used, critical, noted as to keep) and blocks what must stay. One that is
+    // down and still enabled is removed only after its quarantine; until then removing is no step, disabling is.
+    const ripe = down && !notProvided && this.quarantineRipe(f.object_id);
+    return { now, remove: this.removableFinding(f) || (down && notProvided) || ripe, disable: ((down && !notProvided) || this.staleAutomation(f)) && item?.status !== "disabled", replace: down };
   }
 
   // A reference to an entity that is gone: the entity can be replaced by another, with the first suggestion filled in when there is one.
@@ -12159,7 +12170,7 @@ class CausesMixin {
       e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
       steps.remove ? e("mdi:delete-outline", "actRemove", `data-find-remove="${this.esc(f.object_id)}"`, plan) : null,
       this.brokenEntityFinding(f) ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.affected_object)}"${f.suggestions?.[0] ? ` data-repl-new="${this.esc(f.suggestions[0])}"` : ""}`, f.suggestions?.[0] ? `${f.affected_object} → ${f.suggestions[0]}` : f.affected_object) : null,
-      steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, plan) : null,
+      steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, this.downEntityFinding(f) && !this.fcReadOnly() ? this.t("actDisableThenRemove", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : plan) : null,
       steps.replace ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.object_id)}"`) : null,
     ];
     // Due again: keep it so (for what was meant to be so) or push it out once more, before the usual status.
@@ -12350,7 +12361,10 @@ class CausesMixin {
   openFindings() { return this.data.findings.filter(f => !f.ignored && !this.isAside(f)); }
 
   // Why a finding is quiet, said in its row.
-  quietWhy(f) { return f.watch_until ? this.t("watchUntil", { time: this.watchTime(f.watch_until) }) : this.t("quietWhyFollow"); }
+  quietWhy(f) { return f.watch_until ? this.watchUntilText(f.watch_until) : this.t("quietWhyFollow"); }
+
+  // How long Housekeeper waits; once the time is past, the scan that rates it is just due.
+  watchUntilText(at) { return Date.parse(at) <= Date.now() ? this.t("watchDue") : this.t("watchUntil", { time: this.watchTime(at) }); }
 
   // When the wait ends: the time today, otherwise the day and the time.
   watchTime(at) {
@@ -12395,7 +12409,7 @@ class CausesMixin {
   // What Housekeeper advises for a row, in a few words: the wait while it watches, otherwise the answer it recommends.
   rowAdvice(f) {
     if (f.ignored) return "";
-    if (f.watching && f.watch_until) return this.t("watchUntil", { time: this.watchTime(f.watch_until) });
+    if (f.watching && f.watch_until) return this.watchUntilText(f.watch_until);
     if (f.battery_hint) return this.t("rowAdvice", { what: this.t("batteryChange") });
     // What is left over is no fault: it is decided in Cleanup, and "Fix" would promise a repair.
     if (this.findingTopic(f) === "unneeded") return "";
@@ -12446,7 +12460,7 @@ class CausesMixin {
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
   waitLine(f, hours) {
     if (f.watching && f.watch_until) {
-      const until = this.t("watchUntil", { time: this.watchTime(f.watch_until) }), learned = f.waits_longer && f.after_start;
+      const until = this.watchUntilText(f.watch_until), learned = f.waits_longer && f.after_start;
       return learned ? `${until} ${this.t("watchAfterStart", { n: learned.returns, span: this.spanText(learned.longest / 3600) })}` : until;
     }
     if (f.long_off && hours !== null) return this.t("longOff", { span: this.spanText(hours) });
@@ -12475,8 +12489,8 @@ Object.assign(TEXT.en, {
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
 
-Object.assign(TEXT.de, { planCut: "{n} Einträge. Ein Plan nimmt höchstens {max}: dieser nimmt die ersten {max}, für die übrigen {rest} legst du danach einen weiteren an.", fixPickFirst: "Wähle zuerst, wodurch ersetzt werden soll.", hiddenLabelHow: "Entferne in Home Assistant das Label „housekeeper_ignore“, dann wird der Befund wieder gezeigt.", actPlanSubOff: "Nur Vorschau: Im Schutzmodus „{mode}“ führt Housekeeper nichts aus" });
-Object.assign(TEXT.en, { planCut: "{n} entries. A plan takes at most {max}: this one takes the first {max}, make another for the other {rest} afterwards.", fixPickFirst: "First choose what to replace it with.", hiddenLabelHow: "Remove the label “housekeeper_ignore” in Home Assistant and the finding is shown again.", actPlanSubOff: "Preview only: in protection mode “{mode}” Housekeeper runs nothing" });
+Object.assign(TEXT.de, { planCut: "{n} Einträge. Ein Plan nimmt höchstens {max}: dieser nimmt die ersten {max}, für die übrigen {rest} legst du danach einen weiteren an.", fixPickFirst: "Wähle zuerst, wodurch ersetzt werden soll.", hiddenLabelHow: "Entferne in Home Assistant das Label „housekeeper_ignore“, dann wird der Befund wieder gezeigt.", actPlanSubOff: "Nur Vorschau: Im Schutzmodus „{mode}“ führt Housekeeper nichts aus", actDisableThenRemove: "Nach {days} Tagen kannst du es entfernen" });
+Object.assign(TEXT.en, { planCut: "{n} entries. A plan takes at most {max}: this one takes the first {max}, make another for the other {rest} afterwards.", fixPickFirst: "First choose what to replace it with.", hiddenLabelHow: "Remove the label “housekeeper_ignore” in Home Assistant and the finding is shown again.", actPlanSubOff: "Preview only: in protection mode “{mode}” Housekeeper runs nothing", actDisableThenRemove: "You can remove it after {days} days" });
 
 // Maintenance goals: what "in order" means for this house and whether it is so (see goals.py); mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
@@ -16809,12 +16823,12 @@ class ExcludeMixin {
 // Mixed into the panel in 99-register.js; the plan card itself is built in 18-cleanup.js.
 Object.assign(TEXT.de, {
   wzLabel: "Schritte des Plans", wzReview: "Prüfen", wzConfirm: "Bestätigen", wzRun: "Ausführen", wzResult: "Ergebnis",
-  wzSumEntries: "{n} Einträge", wzSumEntriesOne: "1 Eintrag", stepNOfM: "Schritt {n} von {total}", stepShown: "angezeigt", wzSumRun: "{done} von {total} erledigt", wzIdleTitle: "Nichts auszuführen", wzIdleBlocked: "Alle {n} Einträge sind blockiert. Die Gründe stehen bei den Einträgen.", wzIdleBlockedOne: "Der Eintrag ist blockiert. Den Grund siehst du beim Eintrag.",
+  wzSumEntries: "{n} Einträge", wzSumEntriesOne: "1 Eintrag", stepNOfM: "Schritt {n} von {total}", stepShown: "angezeigt", wzSumRun: "{done} von {total} erledigt", wzIdleTitle: "Nichts auszuführen", wzIdleBlocked: "Alle {n} Einträge sind blockiert. Die Gründe stehen bei den Einträgen.", wzIdleBlockedOne: "Der Eintrag ist blockiert. Den Grund siehst du beim Eintrag.", wzIdleFirstDisable: "Entfernen geht erst nach der Quarantäne: zuerst deaktivieren, nach {days} Tagen entfernen.", wzDisableInstead: "Stattdessen deaktivieren",
   wzIdleNothingTitle: "Nichts zu ändern", wzIdleNothing: "Housekeeper hat geprüft und nichts gefunden, das sich ändern ließe. Du musst nichts tun.", verdictNothing: "Nichts zu ändern", wzIdleNone: "Dieser Plan enthält keine ausführbare Aktion.", wzBack: "Zurück", planReadyTitle: "Bereit zum Ausführen", planDiscard: "Plan verwerfen",
 });
 Object.assign(TEXT.en, {
   wzLabel: "Steps of the plan", wzReview: "Review", wzConfirm: "Confirm", wzRun: "Run", wzResult: "Result",
-  wzSumEntries: "{n} entries", wzSumEntriesOne: "1 entry", stepNOfM: "Step {n} of {total}", stepShown: "shown", wzSumRun: "{done} of {total} done", wzIdleTitle: "Nothing to run", wzIdleBlocked: "All {n} entries are blocked. The reasons are shown with the entries.", wzIdleBlockedOne: "The entry is blocked. Its reason is shown with the entry.",
+  wzSumEntries: "{n} entries", wzSumEntriesOne: "1 entry", stepNOfM: "Step {n} of {total}", stepShown: "shown", wzSumRun: "{done} of {total} done", wzIdleTitle: "Nothing to run", wzIdleBlocked: "All {n} entries are blocked. The reasons are shown with the entries.", wzIdleBlockedOne: "The entry is blocked. Its reason is shown with the entry.", wzIdleFirstDisable: "Removing has to wait for the quarantine: disable it first, remove it after {days} days.", wzDisableInstead: "Disable instead",
   wzIdleNothingTitle: "Nothing to change", wzIdleNothing: "Housekeeper checked and found nothing that could be changed. You do not need to do anything.", verdictNothing: "Nothing to change", wzIdleNone: "This plan holds no action that can run.", wzBack: "Back", planReadyTitle: "Ready to run", planDiscard: "Discard plan",
 });
 
@@ -28404,6 +28418,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-pf-refresh]")?.addEventListener("click", () => this.loadPreflight());
     root.querySelector("[data-config-check]")?.addEventListener("click", () => this.runConfigCheck());
     root.querySelectorAll("[data-plan-close]").forEach(el => el.addEventListener("click", () => this.leavePlan()));
+    root.querySelectorAll("[data-plan-disable-instead]").forEach(el => el.addEventListener("click", () => this.planDisableMany(el.dataset.planDisableInstead.split(" ").filter(Boolean))));
     root.querySelector("[data-journal-refresh]")?.addEventListener("click", () => this.refreshJournal());
     root.querySelectorAll("[data-plan-open]").forEach(el => el.onclick = ev => { if (el.tagName === "BUTTON") ev?.stopPropagation?.(); const inner = ev?.target?.closest?.("button, select, input, a, label"); if (inner && inner !== el && el.contains(inner)) return; this.openPlan(el.dataset.planOpen); });
     root.querySelectorAll("[data-merge-sel]").forEach(el => el.onchange = () => { this.mergeSel = new Set(this.mergeSel || []); el.checked ? this.mergeSel.add(el.dataset.mergeSel) : this.mergeSel.delete(el.dataset.mergeSel); this.render(); });

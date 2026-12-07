@@ -717,9 +717,12 @@ class CleanupMixin {
     if (open && !executable) {
       const blocked = plan.actions.filter(a => a.verdict === "blocked").length;
       const nothing = plan.actions.length > 0 && plan.actions.every(a => a.verdict === "blocked" && (a.reasons || []).length > 0 && a.reasons.every(r => NOTHING_REASONS.includes(r)));
-      const why = nothing ? this.t("wzIdleNothing") : blocked && blocked === plan.actions.length ? this.t(blocked === 1 ? "wzIdleBlockedOne" : "wzIdleBlocked", { n: blocked }) : this.t("wzIdleNone");
+      // Removing what is still enabled waits for its quarantine: the way that works now is disabling it.
+      const first = plan.actions.filter(a => a.kind === "remove_entity" && (a.reasons || []).includes("not_quarantined")).map(a => a.object_id);
+      const why = first.length && first.length === plan.actions.length ? this.t("wzIdleFirstDisable", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : nothing ? this.t("wzIdleNothing") : blocked && blocked === plan.actions.length ? this.t(blocked === 1 ? "wzIdleBlockedOne" : "wzIdleBlocked", { n: blocked }) : this.t("wzIdleNone");
+      const instead = first.length && !this.fcReadOnly() ? `<button class="btn primary" data-plan-disable-instead="${this.esc(first.join(" "))}"><ha-icon icon="mdi:cancel"></ha-icon>${this.t("wzDisableInstead")}</button>` : "";
       return `<section class="panel" data-plan-card data-plan-idle><div class="panelhead"><div><h2>${this.t("plan_status_dry_run")}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div></div>
-        <div class="outcome ${nothing ? "ok" : "warn"}" role="status"><ha-icon icon="${nothing ? "mdi:check-circle-outline" : "mdi:information-outline"}"></ha-icon><span><strong>${this.t(nothing ? "wzIdleNothingTitle" : "wzIdleTitle")}</strong><small>${this.esc(why)}</small></span></div>${rowList.join("")}${this.reportBlock(plan, `<button class="btn primary" data-plan-close>${this.t("planClose")}</button>`)}</section>`;
+        <div class="outcome ${nothing ? "ok" : "warn"}" role="status"><ha-icon icon="${nothing ? "mdi:check-circle-outline" : "mdi:information-outline"}"></ha-icon><span><strong>${this.t(nothing ? "wzIdleNothingTitle" : "wzIdleTitle")}</strong><small>${this.esc(why)}</small></span></div>${rowList.join("")}${this.reportBlock(plan, `${instead}<button class="btn${instead ? "" : " primary"}" data-plan-close>${this.t("planClose")}</button>`)}</section>`;
     }
     // The preview lists what needs a look first; the chips cut the list by verdict and say how many there are of each.
     const rank = a => (a.verdict === "blocked" && !(a.reasons || []).every(r => NOTHING_REASONS.includes(r)) ? 0 : a.verdict === "review" ? 1 : a.verdict === "blocked" ? 3 : 2);

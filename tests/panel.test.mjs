@@ -8184,11 +8184,16 @@ test("the ways of an unused automation stay in view, deleting is the last and so
   assert.ok(html.includes("</ha-icon>Disable the automation</button>") && html.includes("</ha-icon>Delete the automation</button>") && !html.includes("<strong>Disable the automation") && html.includes("Or hide it, do not fix it") && html.includes("Not triggered for 112 days") && html.includes("fixhead"));
 });
 
-test("an entity that is down can be removed by a plan as well as disabled, a device cannot be removed from the selection", () => {
+test("an entity that is down is disabled first and removed after its quarantine, a device cannot be removed from the selection", () => {
   const { el } = panel("en");
   const down = { key: "k1", rule_id: "entity.state_unavailable", object_id: "sensor.a", topic: "down", classification: "unavailable" };
   const item = { object_type: "entity", object_id: "sensor.a", status: "unavailable" };
-  assert.deepEqual([el.findingSteps(down, item).remove, el.findingSteps(down, item).disable], [true, true]);
+  el.data = { ...(el.data || {}), meta: { ...(el.data?.meta || {}), quarantine_days: 14 }, quarantine: [] };
+  assert.deepEqual([el.findingSteps(down, item).remove, el.findingSteps(down, item).disable], [false, true]);
+  assert.ok(el.rowMenu(down).includes("You can remove it after 14 days") && !el.rowMenu(down).includes("data-find-remove"));
+  el.data.quarantine = [{ object_type: "entity", object_id: "sensor.a", since: new Date(Date.now() - 15 * 864e5).toISOString() }];
+  assert.equal(el.findingSteps(down, item).remove, true);
+  assert.equal(el.findingSteps(down, { ...item, reason: "not_provided" }).remove, true);
   assert.equal(el.findingSteps({ key: "k2", rule_id: "device.down", object_id: "d1", topic: "down" }, { object_type: "device" }).remove, false);
 });
 
