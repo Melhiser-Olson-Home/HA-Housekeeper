@@ -151,6 +151,13 @@ class ActivityStore:
         self._trim(now)
         self._save()
 
+    def latest_undo(self, key: str) -> str | None:
+        """The ID of the newest entry, if it is about ``key`` and can be taken back."""
+        newest = self._items[0] if self._items else None
+        if newest and newest.get("key") == key and newest.get("undo"):
+            return str(newest["id"])
+        return None
+
     def get(self, entry_id: str) -> dict[str, Any] | None:
         """A copy of one entry, or None."""
         entry = next((e for e in self._items if e["id"] == entry_id), None)

@@ -1,4 +1,9 @@
 {
+"hiddenSettingOpen": "Vai all’impostazione",
+"fixDecided": "Già deciso: {what}",
+"decidedUndone": "Annullato",
+"decidedMany": "{n} segnalazioni decise: {kind}",
+"decidedOne": "Segnalazione decisa: {kind}",
 "mcpUndoSkipped": "{n} modificate nel frattempo e lasciate così.",
 "err_changed_since": "Modificato nel frattempo, quindi lasciato così.",
 "mcpResult_changed_since": "modificato nel frattempo",
@@ -3876,7 +3881,7 @@
 "outageStatusHint1": "“Più tardi” e “Intenzionale” valgono anche per l'entità che c'è dietro. Dopo “Falso allarme” conta da sola come non disponibile. Se l'oggetto è spento di proposito, è meglio una nota sull'oggetto; vale anche la prossima volta.",
 "outageMarkInstead": "Imposta invece una nota oggetto",
 "statusTitle": "Decidi sul rilievo · {n} rilievi",
-"decideKindHint_keep": "Per me è normale. Resta in silenzio finché non lo cambi. Serve un motivo.",
+"decideKindHint_keep": "Per me è normale. Resta in silenzio fino alla data di controllo; senza data, finché non lo cambi. Serve un motivo.",
 "decideKindHint_snooze": "Vero, ma non ora. Torna come “scaduto” dopo il tempo indicato.",
 "decideKindHint_ignore": "Qui la regola sbaglia. Motivo facoltativo.",
 "overviewDue": "{n} scaduti",

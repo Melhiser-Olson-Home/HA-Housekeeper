@@ -518,13 +518,14 @@ class FindingStatusMixin {
     // "known" and "snoozed" are the older shortcuts of the same form.
     const kind = b.kind === "status" ? b.state : b.kind === "known" ? "keep" : "snooze";
     if (kind === "keep" && !b.reason.trim()) { b.error = "decideNeedReason"; this.render(); return; }
-    const keys = this.statusKeys();
+    const keys = this.statusKeys(), undo = [];
     const failed = await this.runBulk(keys, async key => {
       const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind, reason: b.reason.trim() };
       if (kind === "snooze") msg.days = Number(b.days) || 30;
       else if (b.kind === "status" && Number(b.days)) msg.days = Number(b.days);
       else if (b.kind === "status" && kind === "keep" && this.findingCritical(this.data.findings.find(f => f.key === key))) msg.days = this.keepDays(true);
-      await this._hass.callWS(msg);
+      const reply = await this._hass.callWS(msg);
+      if (reply?.undo) undo.push(reply.undo);
       const finding = this.data.findings.find(f => f.key === key);
       if (finding) {
         finding.ignored = true; finding.ignored_by = "user"; finding.resurfaced = false;
@@ -534,6 +535,24 @@ class FindingStatusMixin {
     if (!failed) this.bulk = null;
     this.render();
     if (failed < keys.length) await this.reloadAfterDecision();
+    if (!failed) this.decisionToast(undo, kind);
+  }
+
+  // Says what was decided, with the way back: each decision has an entry in the history that takes it back.
+  decisionToast(undo, kind) {
+    if (!undo.length) return;
+    const text = this.t(undo.length === 1 ? "decidedOne" : "decidedMany", { n: this.formatNumber(undo.length), kind: this.t(`decideKind_${kind}`) });
+    this.toast(text, false, 0, { label: this.t("mcpUndo"), run: () => this.undoDecisions(undo) });
+  }
+
+  async undoDecisions(ids) {
+    let error = null;
+    for (const entry_id of [...ids].reverse()) {
+      try { await this._hass.callWS({ type: "ha_housekeeper/activity_undo", entry_id }); } catch (err) { error = err; }
+    }
+    if (error) this.failed(error); else this.toast(this.t("decidedUndone"));
+    this._rev++;
+    await this.reloadAfterDecision();
   }
 
   // After a decision the server works the outages out again: a device marked as known is no outage any more, and its
@@ -689,11 +708,12 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "{fresh} neu · {worse} schlechter geworden seit {date}.", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Ist so gewollt", state_snoozed: "Zurückgestellt", state_hidden: "Lag falsch",
   doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Künftige Befunde ausblenden …", fselStatus: "Entscheiden …", fselStatusChange: "Status ändern …", outageStatusHint: "„Später“ und „Ist so gewollt“ gelten auch für die {n} Entitäten dahinter. Nach „Fehlalarm“ zählen sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageStatusHint1: "„Später“ und „Ist so gewollt“ gelten auch für die Entität dahinter. Nach „Fehlalarm“ zählt sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", statusTitle: "Befund entscheiden · {n} Befunde",
-  decideKindHint_keep: "Das ist bei mir normal. Bleibt still, bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
+  decideKindHint_keep: "Das ist bei mir normal. Bleibt bis zum Prüfdatum still, ohne Datum bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
   overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Weiter so gewollt", dueLater: "Noch später", dueKeepReason: "Weiter so gewollt",
   statusCriticalHint: "Kritisches Objekt: „Ist so gewollt“ gilt höchstens befristet und wird danach wieder vorgelegt.",
   decNoticeText: "„Bekannt“ heißt jetzt „Ist so gewollt“. {n} Befunde mit „Ist so gewollt“ hatten keine Frist; sie werden nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich je Befund ändern.", decNoticeText1: "„Bekannt“ heißt jetzt „Ist so gewollt“, „Zurückgestellt“ heißt „Später“. Ein Befund mit „Ist so gewollt“ hatte keine Frist; er wird nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich ändern.", decNoticeOk: "Verstanden",
   statusScopeHint: "Gilt nur für diese Befunde. Ein neuer Befund am selben Objekt ist wieder offen.", reasonChipsLabel: "Gründe zur Auswahl", reasonChip1: "Absichtlich so", reasonChip2: "Wird ersetzt", reasonChip3: "Nicht relevant", reasonChip4: "Saisonal", reasonChipf1: "Messwert falsch", reasonChipf2: "Gerät wird anders genutzt", reasonChipf3: "Regel passt nicht",
+  decidedOne: "Befund entschieden: {kind}", decidedMany: "{n} Befunde entschieden: {kind}", decidedUndone: "Rückgängig gemacht", fixDecided: "Schon entschieden: {what}", hiddenSettingOpen: "Zur Einstellung",
   markOnDeviceSub: "am Gerät {name}", changesHa: "ändert Home Assistant", hiddenBy_user: "Deine Entscheidung", hiddenBy_mark: "Objekt-Notiz", hiddenBy_rule: "Ausnahme", hiddenBy_label: "Label", hiddenBy_pattern: "Kommt und geht", bandByPattern: "Wechselt von selbst", hiddenPatternWhy: "Hat schon {n}-mal wieder einen Wert bekommen, nachdem er keinen hatte, etwa „Online seit“ und „Zuletzt online“, die sich abwechseln. Das ist kein Befund.", hiddenByAll: "Alle Gründe",
   coverBy_user: "deine Entscheidung ({n})", coverBy_label: "das Label „Ignorieren“ ({n})", coverBy_rule: "eine Regel ({n})", coverMark: "Schon ausgeblendet durch {by}. Die Objekt-Notiz gilt daneben und schützt das Objekt vor dem Aufräumen.", coverRule: "Schon ausgeblendet durch {by}. Die Regel gilt daneben.",
   also_label: "das Label „Ignorieren“", also_rule: "eine Regel", alsoMark: "die Objekt-Notiz „{kind}“", alsoLine: "Würde auch greifen: {by}", alsoUndo: "Würde auch greifen: {by}. Ohne deine Entscheidung bliebe er trotzdem ausgeblendet",
@@ -705,11 +725,12 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "{fresh} new · {worse} got worse since {date}.", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Intended", state_snoozed: "Put off", state_hidden: "Was wrong",
   doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Hide future findings …", fselStatus: "Decide …", fselStatusChange: "Change status …", outageStatusHint: "“Later” and “Intended” also hold for the {n} entities behind it. After “False alarm” they count one by one as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageStatusHint1: "“Later” and “Intended” also hold for the entity behind it. After “False alarm” it counts on its own as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageMarkInstead: "Set an object note instead", statusTitle: "Decide on finding · {n} findings",
-  decideKindHint_keep: "This is normal for me. Stays quiet until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
+  decideKindHint_keep: "This is normal for me. Stays quiet until the review date, without one until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
   overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still intended", dueLater: "Later still", dueKeepReason: "Still intended",
   statusCriticalHint: "Critical object: “Intended” holds only for a time and is shown again afterwards.",
   decNoticeText: "“Known” is now “Intended”. {n} findings marked Intended had no time; they are shown again under “Due” after {days} days. The time can be changed for each finding.", decNoticeText1: "“Known” is now “Intended”, “Snoozed” is now “Later”. One finding marked Intended had no time; it is shown again under “Due” after {days} days. The time can be changed.", decNoticeOk: "Understood",
   statusScopeHint: "Applies to these findings only. A new finding on the same object is open again.", reasonChipsLabel: "Ready-made reasons", reasonChip1: "On purpose", reasonChip2: "Being replaced", reasonChip3: "Not relevant", reasonChip4: "Seasonal", reasonChipf1: "Value is wrong", reasonChipf2: "Device is used differently", reasonChipf3: "Rule does not fit",
+  decidedOne: "Finding decided: {kind}", decidedMany: "{n} findings decided: {kind}", decidedUndone: "Undone", fixDecided: "Already decided: {what}", hiddenSettingOpen: "Go to the setting",
   markOnDeviceSub: "on the device {name}", changesHa: "changes Home Assistant", hiddenBy_user: "Your decision", hiddenBy_mark: "Object note", hiddenBy_rule: "Exception", hiddenBy_label: "Label", hiddenBy_pattern: "Comes and goes", bandByPattern: "Changes by itself", hiddenPatternWhy: "Has had a value again {n} times after it had none, such as “online since” and “last online” that take turns. That is no finding.", hiddenByAll: "All reasons",
   coverBy_user: "your decision ({n})", coverBy_label: "the label “Ignore” ({n})", coverBy_rule: "a rule ({n})", coverMark: "Already hidden by {by}. The object note applies besides and keeps the object from the cleanup.", coverRule: "Already hidden by {by}. The rule applies besides.",
   also_label: "the label “Ignore”", also_rule: "a rule", alsoMark: "the object note “{kind}”", alsoLine: "Would also apply: {by}", alsoUndo: "Would also apply: {by}. Without your decision it would stay hidden anyway",

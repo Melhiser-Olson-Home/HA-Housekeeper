@@ -914,6 +914,7 @@ def websocket_ignore(
     ):
         connection.send_error(msg["id"], "not_found", "Finding not found in the latest scan")
         return
+    undo = scanner.activity.latest_undo(msg["finding_key"])
     taken = scanner.follow_decision(
         msg["finding_key"],
         followers,
@@ -925,7 +926,12 @@ def websocket_ignore(
         msg.get("source"),
     )
     connection.send_result(
-        msg["id"], {"ignored": msg["ignored"], **({"followers": taken} if taken else {})}
+        msg["id"],
+        {
+            "ignored": msg["ignored"],
+            **({"followers": taken} if taken else {}),
+            **({"undo": undo} if undo else {}),
+        },
     )
 
 

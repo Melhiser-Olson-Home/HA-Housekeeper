@@ -1,4 +1,9 @@
 {
+"hiddenSettingOpen": "Ir para a definição",
+"fixDecided": "Já decidido: {what}",
+"decidedUndone": "Anulado",
+"decidedMany": "{n} resultados decididos: {kind}",
+"decidedOne": "Resultado decidido: {kind}",
 "mcpUndoSkipped": "{n} alteradas entretanto e deixadas como estão.",
 "err_changed_since": "Foi alterado entretanto, por isso fica como está.",
 "mcpResult_changed_since": "alterado entretanto",
@@ -3790,7 +3795,7 @@
 "outageStatusHint1": "“Mais tarde” e “Intencional” valem também para a entidade por trás. Depois de “Falso alarme” conta sozinha como indisponível. Se o objeto está desligado de propósito, convém melhor uma nota de objeto; vale também da próxima vez.",
 "outageMarkInstead": "Definir antes uma nota do objeto",
 "statusTitle": "Decidir sobre a ocorrência · {n} ocorrências",
-"decideKindHint_keep": "Isto é normal para mim. Fica em silêncio até o alterar. Requer um motivo.",
+"decideKindHint_keep": "Para mim é normal. Fica em silêncio até à data de revisão; sem data, até o mudares. Precisa de um motivo.",
 "decideKindHint_snooze": "Verdade, mas não agora. Volta como “devido” após o prazo.",
 "decideKindHint_ignore": "A regra está errada aqui. Motivo opcional.",
 "overviewDue": "{n} devidas",

@@ -1,4 +1,9 @@
 {
+"hiddenSettingOpen": "Aller au réglage",
+"fixDecided": "Déjà décidé : {what}",
+"decidedUndone": "Annulé",
+"decidedMany": "{n} constats décidés : {kind}",
+"decidedOne": "Constat décidé : {kind}",
 "mcpUndoSkipped": "{n} modifiées depuis et laissées telles quelles.",
 "err_changed_since": "Modifié depuis, donc laissé tel quel.",
 "mcpResult_changed_since": "modifié depuis",
@@ -3790,7 +3795,7 @@
 "outageStatusHint1": "« Plus tard » et « Voulu » valent aussi pour l’entité derrière. Après « Fausse alerte », elle compte seule comme indisponible. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle vaut aussi la prochaine fois.",
 "outageMarkInstead": "Définir plutôt une note d’objet",
 "statusTitle": "Décider du constat · {n} constats",
-"decideKindHint_keep": "C’est normal pour moi. Reste silencieux jusqu’à ce que tu le changes. Nécessite une raison.",
+"decideKindHint_keep": "C’est normal chez moi. Reste silencieux jusqu’à la date de contrôle, sans date jusqu’à ce que tu le changes. Il faut une raison.",
 "decideKindHint_snooze": "Vrai, mais pas maintenant. Revient comme « dû » après le délai.",
 "decideKindHint_ignore": "La règle est inadaptée ici. Raison facultative.",
 "overviewDue": "{n} dus",

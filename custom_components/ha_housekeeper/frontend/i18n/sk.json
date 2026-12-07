@@ -1,4 +1,9 @@
 {
+"hiddenSettingOpen": "Prejsť na nastavenie",
+"fixDecided": "Už rozhodnuté: {what}",
+"decidedUndone": "Vrátené späť",
+"decidedMany": "Rozhodnuté zistenia ({n}): {kind}",
+"decidedOne": "Zistenie rozhodnuté: {kind}",
 "mcpUndoSkipped": "{n} medzitým zmenených zostalo tak.",
 "err_changed_since": "Medzitým sa zmenilo, preto zostáva tak.",
 "mcpResult_changed_since": "medzitým zmenené",
@@ -4137,7 +4142,7 @@
 "outageStatusHint1": "„Neskôr“ a „Zámerné“ platia aj pre entitu za tým. Po „Falošnom poplachu“ sa počíta samostatne ako nedostupná. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce.",
 "outageMarkInstead": "Radšej nastaviť poznámku k objektu",
 "statusTitle": "Rozhodnúť o náleze · nálezy: {n}",
-"decideKindHint_keep": "Pre mňa je to normálne. Zostáva v tichosti, kým to nezmeníš. Vyžaduje dôvod.",
+"decideKindHint_keep": "U mňa je to normálne. Zostane ticho do dátumu kontroly, bez dátumu kým to nezmeníš. Treba dôvod.",
 "decideKindHint_snooze": "Pravda, ale teraz nie. Po uplynutí času sa vráti ako „po termíne“.",
 "decideKindHint_ignore": "Pravidlo je tu nesprávne. Dôvod je nepovinný.",
 "overviewDue": "Po termíne: {n}",

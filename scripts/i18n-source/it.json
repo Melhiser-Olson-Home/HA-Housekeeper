@@ -3685,7 +3685,7 @@
 "outageStatusHint1": "60e5339e",
 "outageMarkInstead": "a4be8ba3",
 "statusTitle": "33563232",
-"decideKindHint_keep": "ae6e23c7",
+"decideKindHint_keep": "c38d900b",
 "decideKindHint_snooze": "2157ba25",
 "decideKindHint_ignore": "46f93222",
 "overviewDue": "7d2f4310",
@@ -7251,7 +7251,12 @@
 "fcRecNotSeen": "02f41492",
 "mcpResult_changed_since": "a12b9561",
 "err_changed_since": "b13c7cf8",
-"mcpUndoSkipped": "eba6beee"
+"mcpUndoSkipped": "eba6beee",
+"decidedOne": "5ad1207d",
+"decidedMany": "c9c27239",
+"decidedUndone": "dcccf568",
+"fixDecided": "cdea8ed4",
+"hiddenSettingOpen": "b0040312"
 },
 "setup": {
 "title": "644c2647",

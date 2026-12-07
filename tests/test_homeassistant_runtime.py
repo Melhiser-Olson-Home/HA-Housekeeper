@@ -2203,7 +2203,7 @@ async def test_first_cleanup_puts_the_rest_off_together_and_hides_nothing_else(
     assert [(e["key"], e["action"], e["source"]) for e in activity["items"]] == [
         ("k_quiet", "snooze", "cleanup")
     ]
-    await call(
+    decided = await call(
         {
             "type": "ha_housekeeper/ignore",
             "finding_key": "k_quiet",
@@ -2217,6 +2217,7 @@ async def test_first_cleanup_puts_the_rest_off_together_and_hides_nothing_else(
         "items"
     ][0]
     assert kept["action"] == "keep" and kept["undo"] and "previous" not in kept["undo"]
+    assert decided["result"]["undo"] == kept["id"]  # what the "undo" of the message sends
     assert (await call({"type": "ha_housekeeper/activity_undo", "entry_id": kept["id"]}))["success"]
     assert (
         scanner.ignored.entry("k_quiet")["kind"] == "snooze"

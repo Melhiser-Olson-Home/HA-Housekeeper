@@ -1,4 +1,9 @@
 {
+"hiddenSettingOpen": "Ir al ajuste",
+"fixDecided": "Ya decidido: {what}",
+"decidedUndone": "Deshecho",
+"decidedMany": "{n} hallazgos decididos: {kind}",
+"decidedOne": "Hallazgo decidido: {kind}",
 "mcpUndoSkipped": "{n} cambiados desde entonces y se dejan como están.",
 "err_changed_since": "Se ha cambiado desde entonces, así que se deja como está.",
 "mcpResult_changed_since": "cambiado desde entonces",
@@ -3790,7 +3795,7 @@
 "outageStatusHint1": "«Más tarde» e «Intencionado» valen también para la entidad que hay detrás. Tras «Falsa alarma» cuenta sola como no disponible. Si el objeto está apagado a propósito, encaja mejor una nota de objeto; vale también la próxima vez.",
 "outageMarkInstead": "Poner una nota del objeto en su lugar",
 "statusTitle": "Decidir sobre el hallazgo · {n} hallazgos",
-"decideKindHint_keep": "Esto es normal para mí. Se queda en silencio hasta que lo cambies. Necesita un motivo.",
+"decideKindHint_keep": "Para mí es normal. Permanece en silencio hasta la fecha de revisión; sin fecha, hasta que lo cambies. Necesita un motivo.",
 "decideKindHint_snooze": "Cierto, pero ahora no. Vuelve como “pendiente” pasado el tiempo.",
 "decideKindHint_ignore": "La regla se equivoca aquí. Motivo opcional.",
 "overviewDue": "{n} pendientes",

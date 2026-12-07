@@ -1,4 +1,9 @@
 {
+"hiddenSettingOpen": "前往设置",
+"fixDecided": "已经处理过：{what}",
+"decidedUndone": "已撤销",
+"decidedMany": "已处理 {n} 个发现项：{kind}",
+"decidedOne": "已处理该发现项：{kind}",
 "mcpUndoSkipped": "{n} 项之后已更改，保持原样。",
 "err_changed_since": "之后已被更改，因此保持原样。",
 "mcpResult_changed_since": "之后已更改",
@@ -3790,7 +3795,7 @@
 "outageStatusHint1": "“稍后”和“有意为之”对其背后的实体同样适用。选择“误报”后，它会单独计为不可用。如果对象是有意关闭的，更适合使用对象备注；下次同样生效。",
 "outageMarkInstead": "改为设置对象备注",
 "statusTitle": "对发现项做决定 · {n} 个发现项",
-"decideKindHint_keep": "这对我来说是正常的。在你更改之前保持安静。需要填写原因。",
+"decideKindHint_keep": "这在我这里是正常的。在复查日期之前保持静默；没有日期则直到你更改为止。需要填写原因。",
 "decideKindHint_snooze": "确实如此，但不是现在。到期后会作为“到期”重新出现。",
 "decideKindHint_ignore": "规则在这里不适用。原因可选。",
 "overviewDue": "{n} 个到期",

@@ -83,15 +83,21 @@ class ListsMixin {
   }
 
   // A short message at the bottom of the page for small actions; it goes away by itself.
-  toast(text, error = false, ms = 0) {
+  toast(text, error = false, ms = 0, action = null) {
     const root = this.shadowRoot;
     if (!root?.querySelector || typeof document === "undefined") return;
     try {
       root.querySelector(".toast")?.remove();
       const el = document.createElement("div");
       el.className = error ? "toast bad" : "toast"; el.setAttribute("role", error ? "alert" : "status"); el.textContent = text;
+      if (action) {
+        const button = document.createElement("button");
+        button.type = "button"; button.textContent = action.label;
+        button.onclick = () => { el.remove(); action.run(); };
+        el.appendChild(button);
+      }
       root.appendChild(el);
-      setTimeout(() => el.remove(), ms || (error ? 8000 : 2600));
+      setTimeout(() => el.remove(), ms || (error || action ? 8000 : 2600));
     } catch (_) { /* a missing message is no loss */ }
   }
 
