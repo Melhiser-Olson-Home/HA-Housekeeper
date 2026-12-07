@@ -596,6 +596,13 @@ class FindingsMixin {
     return `<div class="notice warn outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t(n === 1 ? "outageStatusHint1" : "outageStatusHint", { n: this.formatNumber(n) }))}</p>${btn}</div></div>`;
   }
 
+  // Findings that only report "unknown": the fitting answer lies in the field "objects", so the status form points there.
+  unknownStatusHint(keys, from = "row") {
+    if (!this.unknownRuleFits(keys.map(k => this.findingByKey(k)).filter(Boolean))) return "";
+    const btn = `<button type="button" class="btn" ${this.dsegAttrs(keys, "object", "unknown", from)}><ha-icon icon="${FSEL_ICONS.exc}"></ha-icon>${this.t("unknownNormal")}</button>`;
+    return `<div class="notice outagehint"><ha-icon icon="mdi:information-outline"></ha-icon><div><p>${this.esc(this.t(keys.length === 1 ? "unknownStatusHint1" : "unknownStatusHint"))}</p>${btn}</div></div>`;
+  }
+
   // What a decision can reach for these findings: their status, a note or the "unknown" rule on their objects, a rule for all of this kind.
   decisionFields(keys) {
     const list = keys.map(k => this.findingByKey(k)).filter(Boolean);
@@ -661,7 +668,7 @@ class FindingsMixin {
 
   decideForm(f) {
     const d = this.decide;
-    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.statusFields(d, "decide")}
+    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.unknownStatusHint([f.key])}${this.statusFields(d, "decide")}
       <div class="mbtns"><button type="button" class="btn quiet" data-decide-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div>
       ${d.error ? `${this.notice("err", this.t(d.error))}` : ""}</form>`;
   }

@@ -3961,7 +3961,11 @@ test("the decision form offers \"unknown is normal\" for the objects, only when 
   el.findSel = new Set(["entity.state_unknown|sensor.a", "entity.state_unknown|sensor.b"]);
   el.bulk = { kind: "mark", reason: "", days: 30, markKind: "", error: "" };
   assert.ok(el.bulkForm().includes("data-dseg-unknown") && !el.findSelBar([]).includes("data-exc-unknown") && !el.rowMenu(el.data.findings[0]).includes("data-exc-unknown"), "a tile of the field objects, no entry of a menu");
+  el.bulk = { kind: "status", state: "keep", reason: "", days: 30, error: "" };
+  assert.ok(el.bulkForm().includes('data-dseg-kind="unknown"'), "the status form points to the rule");
   el.findSel.add("entity.state_unavailable|sensor.b");
+  assert.ok(!el.bulkForm().includes('data-dseg-kind="unknown"'));
+  el.bulk = { kind: "mark", reason: "", days: 30, markKind: "", error: "" };
   assert.ok(!el.bulkForm().includes("data-dseg-unknown"));
 });
 

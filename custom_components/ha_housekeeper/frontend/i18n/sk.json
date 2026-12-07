@@ -4188,6 +4188,8 @@
 },
 "outageStatusHint1": "„Neskôr“ a „Je to v poriadku“ platia aj pre entitu za tým. Po „Falošnom poplachu“ sa počíta samostatne ako nedostupná. Ak je objekt vypnutý zámerne, hodí sa skôr poznámka k objektu; platí aj nabudúce.",
 "outageMarkInstead": "Radšej nastaviť poznámku k objektu",
+"unknownStatusHint1": "Hlási entita často „neznáme“, hoci nič nechýba? Potom sa lepšie hodí pravidlo na objekte; platí aj nabudúce.",
+"unknownStatusHint": "Hlásia entity často „neznáme“, hoci nič nechýba? Potom sa lepšie hodí pravidlo na objektoch; platí aj nabudúce.",
 "statusTitle": "Rozhodnúť o náleze · nálezy: {n}",
 "decideKindHint_keep": "U mňa je to normálne. Zostane ticho do dátumu kontroly, bez dátumu kým to nezmeníš. Treba dôvod.",
 "decideKindHint_snooze": "Pravda, ale teraz nie. Po uplynutí času sa vráti ako „po termíne“.",

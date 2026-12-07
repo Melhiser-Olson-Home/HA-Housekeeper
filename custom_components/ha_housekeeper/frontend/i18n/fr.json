@@ -3841,6 +3841,8 @@
 "outageStatusHint": "« Plus tard » et « Ça va comme ça » valent aussi pour les {n} entités derrière. Après « Fausse alerte », elles comptent une par une comme indisponibles. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle vaut aussi la prochaine fois.",
 "outageStatusHint1": "« Plus tard » et « Ça va comme ça » valent aussi pour l’entité derrière. Après « Fausse alerte », elle compte seule comme indisponible. Si l’objet est éteint volontairement, une note d’objet convient mieux ; elle vaut aussi la prochaine fois.",
 "outageMarkInstead": "Définir plutôt une note d’objet",
+"unknownStatusHint1": "L’entité signale souvent « inconnu » sans que rien ne manque ? Alors une règle sur l’objet convient mieux ; elle s’applique aussi la prochaine fois.",
+"unknownStatusHint": "Les entités signalent souvent « inconnu » sans que rien ne manque ? Alors une règle sur les objets convient mieux ; elle s’applique aussi la prochaine fois.",
 "statusTitle": "Décider du constat · {n} constats",
 "decideKindHint_keep": "C’est normal chez moi. Reste silencieux jusqu’à la date de contrôle, sans date jusqu’à ce que tu le changes. Il faut une raison.",
 "decideKindHint_snooze": "Vrai, mais pas maintenant. Revient comme « dû » après le délai.",

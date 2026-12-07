@@ -3927,6 +3927,8 @@
 "outageStatusHint": "“Più tardi” e “Va bene così” valgono anche per le {n} entità che ci sono dietro. Dopo “Falso allarme” contano una per una come non disponibili. Se l'oggetto è spento di proposito, è meglio una nota sull'oggetto; vale anche la prossima volta.",
 "outageStatusHint1": "“Più tardi” e “Va bene così” valgono anche per l'entità che c'è dietro. Dopo “Falso allarme” conta da sola come non disponibile. Se l'oggetto è spento di proposito, è meglio una nota sull'oggetto; vale anche la prossima volta.",
 "outageMarkInstead": "Imposta invece una nota oggetto",
+"unknownStatusHint1": "L’entità segnala spesso “sconosciuto” anche se non manca nulla? Allora è meglio una regola sull’oggetto; vale anche la prossima volta.",
+"unknownStatusHint": "Le entità segnalano spesso “sconosciuto” anche se non manca nulla? Allora è meglio una regola sugli oggetti; vale anche la prossima volta.",
 "statusTitle": "Decidi sul rilievo · {n} rilievi",
 "decideKindHint_keep": "Per me è normale. Resta in silenzio fino alla data di controllo; senza data, finché non lo cambi. Serve un motivo.",
 "decideKindHint_snooze": "Vero, ma non ora. Torna come “scaduto” dopo il tempo indicato.",
