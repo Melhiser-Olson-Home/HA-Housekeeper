@@ -46,7 +46,7 @@
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
   - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“.
   - Auto-Pause: Die Liste der Dienste ist aufgeräumter, die Balken stehen untereinander und nichts steht mehr doppelt; ein Eintrag ohne Namen trägt den Namen der Integration und sagt das; ein wieder laufender Dienst steht nicht mehr als Warnung da.
-  - Beheben: Der Hinweis „Schon entschieden“ und seine Knöpfe stehen in einem Kasten.
+  - Knöpfe sitzen ordentlicher: beim Hinweis „Schon entschieden“, beim Nachprüfen, in der Aufräum-Runde und beim Hinweis zur Dringlichkeit auf dem Tablet.
   - Befunde und Aktionen bedienen sich gleichmäßiger: Ein Plan sagt, wenn er nur die ersten 250 nimmt; eine getippte Begründung bleibt beim Reiterwechsel; Hinweise zum Label `housekeeper_ignore` und zum Schutzmodus „Beobachten“; das ⋮-Menü steht in allen Reitern unter „Bereinigen“, deren Zeilen einen Befund haben.
 - **Befunde:**
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
