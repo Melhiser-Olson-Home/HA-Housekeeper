@@ -21,6 +21,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from .const import IGNORE_LABEL
+from .entry_name import entry_name
 from .payloads import ExposureResult
 
 ASSISTANTS = ("conversation", "cloud.alexa", "cloud.google_assistant")
@@ -194,7 +195,7 @@ def _llm_agents(hass: HomeAssistant) -> list[dict[str, str]]:
                 {
                     "entry_id": entry.entry_id,
                     "domain": entry.domain,
-                    "title": entry.title,
+                    "title": entry_name(hass, entry),
                     "target": target,
                 }
             )
@@ -210,7 +211,7 @@ def _bridges(hass: HomeAssistant) -> list[dict[str, Any]]:
         bridges.append(
             {
                 "kind": entry.domain,
-                "title": entry.title,
+                "title": entry_name(hass, entry),
                 "filter": _clean_filter(options.get("filter")),
             }
         )

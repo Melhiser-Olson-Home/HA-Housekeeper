@@ -36,6 +36,7 @@ from .const import (
     SIGNAL_AUTO_PAUSE,
     STORAGE_VERSION,
 )
+from .entry_name import entry_name, integration_name
 from .exceptions import device_entry_ids
 from .sensitive_fields import reauth_entry_ids
 from .texts import localize, pick
@@ -245,7 +246,7 @@ class AutoPause:
             paused.append(
                 {
                     "entry_id": entry_id,
-                    "title": rec.get("title") or entry_id,
+                    "title": self._label(entry_id, rec),
                     "domain": rec.get("domain") or "",
                     "since": rec["since"],
                     "reason": rec.get("reason") or "auto",
@@ -265,10 +266,14 @@ class AutoPause:
             "max_days": END_HOURS // 24,
         }
 
+    def _label(self, entry_id: str, rec: dict[str, Any]) -> str:
+        domain = rec.get("domain")
+        return rec.get("title") or (integration_name(self.hass, domain) if domain else entry_id)
+
     def _note(self, action: str, entry_id: str) -> None:
         rec = self.paused.get(entry_id) or {}
         entry = self.hass.config_entries.async_get_entry(entry_id)
-        title = rec.get("title") or (entry.title if entry else entry_id)
+        title = rec.get("title") or (entry_name(self.hass, entry) if entry else entry_id)
         self.log.append([_now().isoformat(), action, str(title)])
         del self.log[:-LOG_MAX]
         # The central log keeps the domain and the step, never the name.
@@ -460,7 +465,7 @@ class AutoPause:
             severity=ir.IssueSeverity.WARNING,
             translation_key="auto_pause_exhausted",
             translation_placeholders={
-                "title": rec["title"],
+                "title": self._label(entry_id, rec),
                 "days": str(END_HOURS // 24),
                 "link": link,
             },
@@ -478,7 +483,7 @@ class AutoPause:
         if kind == "back" and rec.get("since"):
             span = _span(datetime.fromisoformat(rec["since"]), _now())
         values = {
-            "title": rec.get("title", ""),
+            "title": self._label(entry_id, rec),
             "domain": rec.get("domain", ""),
             "n": len(OFFSETS),
             "days": END_HOURS // 24,

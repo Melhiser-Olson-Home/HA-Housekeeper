@@ -537,7 +537,8 @@ def _config_entry_item(
     return {
         "object_type": "config_entry",
         "object_id": entry.entry_id,
-        "name": entry.title,
+        # An entry may have an empty title; lists and its page still need a name.
+        "name": entry.title or getattr(integration, "name", None) or entry.domain,
         "domain": entry.domain,
         "integration_name": getattr(integration, "name", None),
         "custom": custom,
