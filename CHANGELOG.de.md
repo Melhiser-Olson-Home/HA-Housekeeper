@@ -19,6 +19,7 @@
   - Verknüpfte Geräte (gleiche Hardware, mehrere Einträge) werden zusammen vorgeschlagen und notiert; der Router-Zwilling eines Sensors oder Servers gilt nicht mehr als Gerät zum Ausschalten.
   - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
   - Ansicht „Wird beobachtet“ für frische Ausfälle, jeweils mit der Uhrzeit, bis zu der Housekeeper abwartet.
+  - Entitäten, die nach einem Neustart erst mit dem ersten Ereignis wiederkommen (etwa bei Kameras), werden erst abgewartet statt gleich gemeldet. Kamen sie nach zwei Neustarts von selbst zurück, wartet Housekeeper länger (höchstens 7 Tage); gelernt wird ab diesem Update.
   - Sensor „Jetzt ansehen“.
   - Die Erklärung unter dem Ring sagt, welche Stufe oben unter Dringend und Offen steht, und nennt nur noch Punkte, die es gibt.
   - Was ein Sprachassistent (Assist, Alexa, Google) verwenden darf, zählt als genutzt, wie ein Dashboard.

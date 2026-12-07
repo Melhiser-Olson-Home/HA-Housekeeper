@@ -19,6 +19,7 @@
   - Linked devices (same hardware, several entries) are suggested and noted together; the router twin of a sensor or server is no longer taken for a device to switch off.
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
   - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.
+  - Entities that come back only with the first event after a restart (on cameras, say) are waited out instead of being reported at once. When they came back by themselves after two restarts, Housekeeper waits longer (7 days at most); it learns from this update on.
   - Sensor “Look now”.
   - The explanation under the ring says which level stands under Urgent and Open above, and names only items that exist.
   - What a voice assistant (Assist, Alexa, Google) may use counts as used, like a dashboard.
