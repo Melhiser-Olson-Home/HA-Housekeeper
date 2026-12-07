@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bf268d9548"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"96d55645d9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ffa3d3fca6"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"68e80bfe23"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5b7f74a126"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a63a6f1a62"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a4e914ccad"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e863a2b71"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"053a3131a8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"555c1f3789"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8cbeab50f0"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"463353bd26"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"3ad9d12372"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"30436d3f85"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"34697b0088"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d2ec578736"}];
 
 const TEXT = {
   de: {
@@ -2133,8 +2133,8 @@ class ListsMixin {
   }
 
   // A plan takes at most MAX_PLAN_ACTIONS steps: the first ones go in, and the person is told that the rest is still there.
-  capIds(ids, max = MAX_PLAN_ACTIONS) {
-    if (ids.length > max) this.toast(this.t("purgeChunk", { n: this.formatNumber(ids.length), max, rest: this.formatNumber(ids.length - max) }), true);
+  capIds(ids, max = MAX_PLAN_ACTIONS, text = "purgeChunk") {
+    if (ids.length > max) this.toast(this.t(text, { n: this.formatNumber(ids.length), max, rest: this.formatNumber(ids.length - max) }), true);
     return ids.slice(0, max);
   }
 
@@ -3650,7 +3650,7 @@ class FindingsMixin {
     // Every action sits in the menu, each with what it reaches; the forms behind them are unchanged.
     const item = (icon, label, attr, sub = "") => `<button type="button" class="menuitem" ${attr}><ha-icon icon="${FSEL_ICONS[icon] || icon}"></ha-icon><span>${this.t(label)}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
     const some = k => (k < n ? this.t("fselPart", { n: nf(k), m: nf(n) }) : "");
-    const plan = this.t("actPlanSub"), many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
+    const plan = this.planSub(), many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
     const sub = (...parts) => parts.filter(Boolean).join(" · ");
     // The same groups in the same order as the menu of a row; what needs a single target (fix, logbook) is not in this menu.
     const groups = [
@@ -3836,7 +3836,15 @@ class FindingsMixin {
     this.render();
   }
 
-  openDecide(key, kind = "ignore") { if (this.markForm && this.findingKey(this.data.findings.find(f => f.key === key) || {}) === this.markForm.key && !(this.selected && this.objectKey(this.selected) === this.markForm.key)) this.markForm = null; this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(this.data.findings.find(f => f.key === key)), reason: "", error: "" }; this.render(); this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.(); }
+  openDecide(key, kind = "ignore") {
+    const found = this.data.findings.find(f => f.key === key), note = this.markForm && this.findingKey(found || {}) === this.markForm.key ? this.markForm : null;
+    // What was just typed in the note of this object comes along; a reason that is saved there already stays there.
+    const typed = note && note.reason !== (this.findObject(note.key)?.mark?.reason || "") ? note.reason : "";
+    if (note && !(this.selected && this.objectKey(this.selected) === note.key)) this.markForm = null;
+    this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(found), reason: typed, error: "" };
+    this.render();
+    this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.();
+  }
 
   // The form closes without an answer: the focus goes back to what opened it, in a row to its menu.
   closeDecide() {
@@ -5607,7 +5615,7 @@ class CleanupMixin {
       ...(all.some(r => r.finding) ? [{ key: "certainty", label: "sortCertainty", dir: "desc", cell: r => (r.finding?.confidence == null ? "–" : `${Math.round(r.finding.confidence * 100)} %`) }] : []),
       ...(recorderCol ? [{ key: "recorder", label: "cleanupColRecorder", sortable: false, cell: r => this.recorderOwn(r.item) || "–" }] : []),
       ...(open === "quarantine" ? [{ key: "release", label: "cleanupColAction", sortable: false, cell: r => (r.quarantine ? `<div class="relcell">${this.releaseControl(r.quarantine)}</div>` : "") }] : []),
-      ...(provided ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
+      ...(all.some(r => r.finding) ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
     ];
     // The row of a device has its box and its name; the other columns stay empty.
     const cells = byDevice ? columns.map(c => ({ ...c, cell: r => (!r.device ? c.cell(r) : c.key === "sel" ? this.deviceRowBox(r.device) : c.key === "name" ? this.deviceRowName(r) : "") })) : columns;
@@ -6791,7 +6799,7 @@ class UnusedMixin {
   // -- Moving the history of orphaned statistics onto other entities: "Change meter", statistics only --
   // The chosen statistics get a new entity each (proposed from name and unit); the result is an ordinary plan.
   xferStart() {
-    const ids = [...this.purgeSel].slice(0, MAX_PLAN_ACTIONS);
+    const ids = this.capIds([...this.purgeSel]);
     if (!ids.length) return;
     const x = this.xfer = { pairs: [], choices: {}, texts: {}, loading: true, error: "", followEnergy: true, purgeAfter: false, spans: {} };
     this.render();
@@ -6938,7 +6946,7 @@ class UnusedMixin {
     // The deletion is an ordinary plan: preview, confirmation of each ID, backup, verification. It is made here and run under Cleanup.
     this.purgeBusy = true; this.purgeResult = null; this.render();
     try {
-      const chosen = this.purgeIds(), now = chosen.slice(0, MAX_PLAN_ACTIONS);
+      const chosen = this.purgeIds(), now = this.capIds(chosen);
       const actions = now.map(object_id => ({ kind: "purge_statistics", object_id, states: true }));
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.purgeSel = new Set(chosen.slice(MAX_PLAN_ACTIONS)); 
@@ -9859,11 +9867,11 @@ class ExposureMixin {
 
   // A plan that takes the ticked entities (or one) out of the one assistant whose list is open; the others keep them.
   async makeExposureFrom(sourceId, ids) {
-    const chosen = ids || [...this.expoSelOf(sourceId)], list = chosen.slice(0, MAX_PLAN_ACTIONS);
+    const chosen = ids || [...this.expoSelOf(sourceId)], list = this.capIds(chosen);
     if (!list.length) return;
     try {
       if (!await this.newPlan(list.map(object_id => ({ kind: "set_exposure", object_id, target: "remove", assistants: [sourceId] })))) return;
-      if (!ids) this.expoSelOf(sourceId).clear();
+      if (!ids) for (const id of list) this.expoSelOf(sourceId).delete(id);
       if (!ids) for (const id of chosen.slice(MAX_PLAN_ACTIONS)) this.expoSelOf(sourceId).add(id);
       this._exposureRequested = false;
     } catch (err) { this.failed(err); }
@@ -9884,7 +9892,7 @@ class ExposureMixin {
     const f = this.exposure?.findings.find(x => x.kind === kind), spec = EXPO_PLAN_KINDS[kind];
     const actions = spec?.kind === "set_expose_new"
       ? (f?.assistants || []).map(object_id => ({ kind: spec.kind, object_id, target: spec.target }))
-      : (f?.items || []).slice(0, MAX_PLAN_ACTIONS).map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
+      : this.capIds(f?.items || [], MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
     if (!spec || !actions.length) return;
     try {
       if (!await this.newPlan(actions)) return;
@@ -11219,18 +11227,20 @@ class MarksMixin {
   async openMarkHere(key) {
     const obj = this.findObject(key);
     if (!obj) return;
-    if (this.decide && this.findingKey(this.data.findings.find(x => x.key === this.decide.key) || {}) === key) this.decide = null;
-    this.openMark(key);
+    let typed = "";
+    if (this.decide && this.findingKey(this.data.findings.find(x => x.key === this.decide.key) || {}) === key) { typed = this.decide.reason; this.decide = null; }
+    this.openMark(key, typed);
     const form = this.shadowRoot?.querySelector?.("[data-mark-form]");
     if (form) { form.scrollIntoView?.({ block: "nearest" }); return; }
-    this._pendingTab = "actions"; await this.openObject(obj); this.openMark(key);
+    this._pendingTab = "actions"; await this.openObject(obj); this.openMark(key, typed);
   }
 
-  openMark(key) {
+  openMark(key, typed = "") {
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
     this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: mark || switchOff ? 0 : MARK_DAYS, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: mark ? Boolean(mark.auto_clear) : !switchOff };
+    if (!mark && typed) this.markForm.reason = typed;
     this.markForm.entry = mark ? null : this.markEntryOf(item);
     this.markForm.linked = mark ? [] : this.markLinkedOf(item);
     this.render();
@@ -11988,12 +11998,13 @@ class CausesMixin {
     return f.ignored_by === "mark" && owner ? [e(FSEL_ICONS.mark, "hiddenMarkOpen", `data-object="${this.esc(owner)}"`), MARK_TYPES.includes(owner.split(":")[0]) ? e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(owner)}"`) : null].filter(Boolean)
       : f.ignored_by === "rule" && f.ignore_rule?.id ? [e(FSEL_ICONS.exc, "hiddenRuleOpen", `data-exc-goto="${this.esc(f.ignore_rule.id)}"`)]
       : f.ignored_by === "pattern" ? [e("mdi:cog-outline", "hiddenSettingOpen", 'data-jump="settings" data-jump-tab="scan"')]
-      : f.ignored_by === "label" ? [e("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(this.findingKey(f))}"`)]
+      : f.ignored_by === "label" ? [{ ...e("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(this.findingKey(f))}"`), sub: this.t("hiddenLabelHow") }]
       : [e("mdi:eye-outline", "showFinding", `data-ignore="${key}" data-ignore-value="0"`), e(FSEL_ICONS.status, "fselStatusChange", `data-decide-open="${key}" data-decide-preset="${f.ignore_info?.kind || "ignore"}"`)];
   }
 
   // The same as buttons, on a page of the object itself: no button that only opens that page.
   decidedButtons(f) {
+    if (f.ignored_by === "label") return `<small class="factnote">${this.t("hiddenLabelHow")}</small>`;
     const list = this.statusActions(f).filter(a => a.label !== "hiddenObjectOpen");
     return list.length ? `<div class="fbtns">${list.map(a => `<button type="button" class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`).join("")}</div>` : "";
   }
@@ -12006,7 +12017,7 @@ class CausesMixin {
     const e = (icon, label, attr, sub = "") => ({ icon, label, attr, sub });
     const owner = f.ignored ? this.markOwner(f) : null;
     const objectKey = this.findingKey(f), object = this.findObject(objectKey);
-    const plan = this.t("actPlanSub");
+    const plan = this.planSub();
     const steps = this.findingSteps(f, object);
     const solve = f.ignored ? [] : [
       e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
@@ -12101,7 +12112,7 @@ class CausesMixin {
   decideTabs(f, on) {
     const object = this.findObject(this.findingKey(f));
     if (f.ignored || !object || !MARK_TYPES.includes(object.object_type) || object.mark) return "";
-    return `<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "status"}" class="${on === "status" ? "on" : ""}" data-decide-open="${this.esc(f.key)}" data-decide-preset="${f.ignore_info?.kind || "ignore"}">${this.t("decideTabStatus")}</button><button type="button" role="tab" aria-selected="${on === "mark"}" class="${on === "mark" ? "on" : ""}" data-watch-mark="${this.esc(this.findingKey(f))}">${this.t("decideTabMark")}</button></div>`;
+    return `<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "status"}" class="${on === "status" ? "on" : ""}" data-decide-open="${this.esc(f.key)}" data-decide-preset="${f.ignore_info?.kind || "keep"}">${this.t("decideTabStatus")}</button><button type="button" role="tab" aria-selected="${on === "mark"}" class="${on === "mark" ? "on" : ""}" data-watch-mark="${this.esc(this.findingKey(f))}">${this.t("decideTabMark")}</button></div>`;
   }
 
   causeEntry(c) {
@@ -12324,6 +12335,9 @@ Object.assign(TEXT.en, {
   causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
+
+Object.assign(TEXT.de, { planCut: "{n} Einträge. Ein Plan nimmt höchstens {max}: dieser nimmt die ersten {max}, für die übrigen {rest} legst du danach einen weiteren an.", fixPickFirst: "Wähle zuerst, wodurch ersetzt werden soll.", hiddenLabelHow: "Entferne in Home Assistant das Label „housekeeper_ignore“, dann wird der Befund wieder gezeigt.", actPlanSubOff: "Nur Vorschau: Im Schutzmodus „{mode}“ führt Housekeeper nichts aus" });
+Object.assign(TEXT.en, { planCut: "{n} entries. A plan takes at most {max}: this one takes the first {max}, make another for the other {rest} afterwards.", fixPickFirst: "First choose what to replace it with.", hiddenLabelHow: "Remove the label “housekeeper_ignore” in Home Assistant and the finding is shown again.", actPlanSubOff: "Preview only: in protection mode “{mode}” Housekeeper runs nothing" });
 
 // Maintenance goals: what "in order" means for this house and whether it is so (see goals.py); mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
@@ -14282,7 +14296,7 @@ class FindingStatusMixin {
       const until = info?.until ? this.t("decideUntil", { date: this.formatDate(info.until) }) : "";
       const also = (f.also || []).map(a => a.by === "mark" ? this.t("alsoMark", { kind: this.t(`mark_${a.kind}`) }) : this.t(`also_${a.by}`));
       const alsoLine = also.length ? this.t(f.ignored_by === "user" ? "alsoUndo" : "alsoLine", { by: also.join(", ") }) : "";
-      const note = [until, info?.reason, f.ignored_by === "rule" ? this.findingRuleLine(f) : "", alsoLine].filter(Boolean).join(" · ");
+      const note = [until, info?.reason, f.ignored_by === "rule" ? this.findingRuleLine(f) : "", byLabel ? this.t("hiddenLabelHow") : "", alsoLine].filter(Boolean).join(" · ");
       const undo = f.ignored_by === "user" ? ["mdi:eye-outline", "bandUndo", `data-ignore="${this.esc(f.key)}" data-ignore-value="0"`] : null;
       return `<div class="row" data-status-band="finding"><span class="tile mute"><ha-icon icon="mdi:bookmark-check-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(title)}</strong><small>${this.esc([this.findingTitle(f), note].filter(Boolean).join(" · "))}</small></span>${this.rowMenuHtml([change, undo])}</div>`;
     });
@@ -14816,8 +14830,8 @@ class FindingStatusMixin {
   // The picks are the findings of one group: what the head said (“Decide all n”) is what the form acts on.
   pickGroup(id) { this.findSel = new Set(this._findGroups?.[id] || []); }
 
-  openBulkForm(kind) {
-    this.excForm = this.excForm?.here ? null : this.excForm; this.bulk = { kind, state: "keep", autoClear: kind === "mark", reason: "", days: kind === "status" ? this.defaultDays("keep") : kind === "mark" ? MARK_DAYS : 30, critical: kind === "status" && [...this.findSel].some(key => this.findingCritical(this.data.findings.find(f => f.key === key))), markKind: "", error: "" }; this.render();
+  openBulkForm(kind, reason = "") {
+    this.excForm = this.excForm?.here ? null : this.excForm; this.bulk = { kind, state: "keep", autoClear: kind === "mark", reason, days: kind === "status" ? this.defaultDays("keep") : kind === "mark" ? MARK_DAYS : 30, critical: kind === "status" && [...this.findSel].some(key => this.findingCritical(this.data.findings.find(f => f.key === key))), markKind: "", error: "" }; this.render();
     this.shadowRoot?.querySelector?.("[data-bulk-reason]")?.focus?.();
   }
 
@@ -14856,7 +14870,7 @@ class FindingStatusMixin {
       this.render();
     });
     root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab));
+    root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab, this.bulk?.reason));
     const form = root.querySelector("[data-bulk-form]");
     if (form) {
       form.querySelectorAll("[data-bulk-scope]").forEach(el => el.onchange = async ev => {
@@ -16604,7 +16618,7 @@ class ExcludeMixin {
     this.trimBusy = true; this.trimError = ""; this.render();
     try {
       const keep_days = this.trimDays || 14;
-      const chosen = [...this.excludeSel], actions = chosen.slice(0, MAX_PLAN_ACTIONS).map(object_id => ({ kind: "trim_history", object_id, keep_days }));
+      const chosen = [...this.excludeSel], actions = this.capIds(chosen).map(object_id => ({ kind: "trim_history", object_id, keep_days }));
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.openNewPlan(plan);
       // What went into the plan leaves the pick, unless it is still to be excluded (its YAML is not copied yet).
@@ -18893,7 +18907,7 @@ class BackupCleanupMixin {
   async backupDeletePlan() {
     this.bkcBusy = true; this.bkcPlanError = ""; this.render();
     try {
-      const actions = [...(this.bkcSel || [])].slice(0, MAX_PLAN_ACTIONS).map(object_id => ({ kind: "delete_backup", object_id }));
+      const actions = this.capIds([...(this.bkcSel || [])]).map(object_id => ({ kind: "delete_backup", object_id }));
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.openNewPlan(plan);
     } catch (err) { this.bkcPlanError = this.errText(err); }
@@ -18911,7 +18925,9 @@ class BackupCleanupMixin {
   async automationDeleteMany(ids) {
     if (!ids.length) return;
     try {
-      if (!await this.newPlan(ids.slice(0, MAX_PLAN_ACTIONS).map(object_id => ({ kind: "delete_automation", object_id })))) return;
+      const now = this.capIds(ids);
+      if (!await this.newPlan(now.map(object_id => ({ kind: "delete_automation", object_id })))) return;
+      this.deselectObjects(now);
     } catch (err) { this.toast?.(this.t("autoDeleteFailed", { detail: this.errText(err) })); }
     this.render();
   }
@@ -21649,7 +21665,7 @@ class EntityStateMixin {
   }
 
   async makeStatePlan(target) {
-    const chosen = [...(this.invSel || [])], ids = chosen.slice(0, MAX_PLAN_ACTIONS);
+    const chosen = [...(this.invSel || [])], ids = this.capIds(chosen);
     if (!ids.length) return;
     try {
       if (!await this.newPlan(ids.map(object_id => ({ kind: "set_entity_state", object_id, target })))) return;
@@ -22888,7 +22904,8 @@ class FixMixin {
     root.querySelectorAll("[data-fix-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fixReplace; this.replNew = el.dataset.fixNew || ""; }));
     root.querySelectorAll("[data-fix-id-replace]").forEach(el => el.onclick = async () => {
       const target = el.closest(".fixpick")?.querySelector("[data-fix-id-new]")?.value;
-      if (target) await this.fixPlan([{ kind: "replace_references", object_id: el.dataset.fixIdReplace, target, target_kind: el.dataset.fixIdKind }]);
+      if (!target) return this.toast(this.t("fixPickFirst"), true);
+      await this.fixPlan([{ kind: "replace_references", object_id: el.dataset.fixIdReplace, target, target_kind: el.dataset.fixIdKind }]);
     });
     root.querySelectorAll("[data-fix-catch]").forEach(el => el.onclick = async () => {
       const f = this.data?.findings?.find(x => x.key === this.fixKey);
@@ -23024,7 +23041,7 @@ Object.assign(TEXT.de, {
   rwResult_both: "{new} übernimmt die ID {old} und den Verlauf. Verweise laufen unverändert weiter. {old} bekommt eine andere ID.",
   rwResult_id: "{new} übernimmt die ID {old}, ihre Statistik beginnt neu. Verweise laufen unverändert weiter. {old} bekommt eine andere ID.",
   rwHow_replace_statistics: "Verweise und Statistik", rwHowHint_replace_statistics: "Automationen, Skripte, Szenen und Dashboards zeigen danach auf die neue ID, und die alte Statistik wird an die neue gehängt. Die Statistik ist nur über das Backup umkehrbar.",
-  actReplaceMany: "Entität ersetzen", actHintReplaceMany: "Diese Entität durch eine neue ersetzen, mit dem Assistenten für mehrere.",
+  actReplaceMany: "Mehrere Entitäten ersetzen …", actHintReplaceMany: "Diese Entität durch eine neue ersetzen, mit dem Assistenten für mehrere.",
   rwPickTitle: "Welche Entitäten sollen ersetzt werden?", rwPickHint: "Wähle die alten Entitäten. Im nächsten Schritt ordnest du jeder die neue zu; bis zur bestätigten Vorschau wird nichts geändert.",
   rwColEntity: "Entität", rwColStatus: "Status", rwColUsed: "Verwendet", rwNowhere: "nirgends verwendet", rwUsesMore: "{n} weitere", rwPart: "Teil {n} von 2", exUsedOne: "1 Verwendung", rwUsesShow: "Verwendungen anzeigen", rwUsesHide: "Verwendungen ausblenden", rwUseReplaced: "wird ersetzt", rwUseManual: "bleibt, von Hand prüfen", rwUsesNote: "Automatisch umgeschrieben: {auto}. Bleiben unverändert: {manual}.",
   rwFilterDomain: "Alle Arten", rwFilterPlatform: "Alle Integrationen", rwFilterScope: "Alle", rwFilterUsed: "Nur verwendete", rwFilterGone: "Nur nicht verfügbare",
@@ -23059,7 +23076,7 @@ Object.assign(TEXT.en, {
   rwResult_both: "{new} takes over the ID {old} and the history. References keep working unchanged. {old} gets another ID.",
   rwResult_id: "{new} takes over the ID {old}, and its statistics start anew. References keep working unchanged. {old} gets another ID.",
   rwHow_replace_statistics: "References and statistics", rwHowHint_replace_statistics: "Automations, scripts, scenes and dashboards then point to the new ID, and the old statistics are attached to the new ones. The statistics can only be undone through the backup.",
-  actReplaceMany: "Replace the entity", actHintReplaceMany: "Replace this entity with a new one, using the assistant for several.",
+  actReplaceMany: "Replace several entities …", actHintReplaceMany: "Replace this entity with a new one, using the assistant for several.",
   rwPickTitle: "Which entities should be replaced?", rwPickHint: "Pick the old entities. In the next step you give each one its new entity; nothing changes until you confirm the preview.",
   rwColEntity: "Entity", rwColStatus: "Status", rwColUsed: "Used", rwNowhere: "not used anywhere", rwUsesMore: "{n} more", rwPart: "Part {n} of 2", exUsedOne: "1 use", rwUsesShow: "Show uses", rwUsesHide: "Hide uses", rwUseReplaced: "will be replaced", rwUseManual: "stays, check by hand", rwUsesNote: "Rewritten automatically: {auto}. Left unchanged: {manual}.",
   rwFilterDomain: "All kinds", rwFilterPlatform: "All integrations", rwFilterScope: "All", rwFilterUsed: "Used only", rwFilterGone: "Unavailable only",
@@ -24743,9 +24760,9 @@ class FirstCleanupMixin {
     const obj = this.findObject(key);
     if (!obj) return;
     if (this.fcMarkCtx && this.markForm?.key === key) { this.markForm = null; this.fcMarkCtx = null; this.render(); return; }
-    this.decide = null;
+    const typed = this.decide && this.decide.reason !== this.fcReason(this.decide.kind) ? this.decide.reason : ""; this.decide = null;
     this.fcMarkCtx = { keys, stage: this.fcWiz?.step, name: obj.name || obj.object_id };
-    this.openMark(key);
+    this.openMark(key, typed);
   }
 
   // The options of the tile that is open: reason and days of a status, or the note. The ways of "Fix" have their own box.
@@ -26278,6 +26295,8 @@ const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an 
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
+  // Under an action that leads to a plan: what the click does, and that nothing may run in the mode that only watches.
+  planSub() { return this.fcReadOnly() ? this.t("actPlanSubOff", { mode: this.modeName() }) : this.t("actPlanSub"); }
 
   // The recommendation where "Fix" would need a plan the mode refuses: the editor for a broken reference or a failing
   // automation, else "Later". Signing in again and starting an app happen in Home Assistant and stay as they are.

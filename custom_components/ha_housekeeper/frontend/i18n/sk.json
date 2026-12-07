@@ -1,4 +1,8 @@
 {
+"actPlanSubOff": "Len náhľad: v ochrannom režime „{mode}“ Housekeeper nič nespúšťa",
+"hiddenLabelHow": "Odstráň v Home Assistante štítok „housekeeper_ignore“ a nález sa znova zobrazí.",
+"fixPickFirst": "Najprv vyber, čím nahradiť.",
+"planCut": "Položky: {n}. Plán vezme najviac {max}: tento vezme prvých {max}, pre zvyšných {rest} potom vytvor ďalší.",
 "fcRecFixRuns": "Hodnotia sa spustenia za posledných 7 dní. Ak zmeníš automatizáciu alebo skript, počítajú sa len spustenia od nasledujúceho dňa.",
 "markWanted": "Zámer aj do budúcna",
 "hiddenSettingOpen": "Prejsť na nastavenie",
@@ -6681,7 +6685,7 @@
 "fixWayHint_start_app": "Aplikácia je zastavená, jej integrácia na nej pravdepodobne visí. Spusti ju v Home Assistante v časti Nastavenia → Aplikácie.",
 "repairTaskWizard": "Nahradiť odkazy",
 "repairTaskWizardHint": "Nahradiť entity alebo akciu novými: presmerovať odkazy, pri entitách prevziať aj štatistiky a ID. Napríklad pri výmene merača, integrácie alebo telefónu.",
-"actReplaceMany": "Nahradiť entitu",
+"actReplaceMany": "Nahradiť viacero entít …",
 "actHintReplaceMany": "Nahradiť túto entitu novou, pri viacerých pomocou asistenta.",
 "rwPickTitle": "Ktoré entity sa majú nahradiť?",
 "rwPickHint": "Vyber staré entity. V ďalšom kroku každej priradíš novú entitu; nič sa nezmení, kým nepotvrdíš náhľad.",

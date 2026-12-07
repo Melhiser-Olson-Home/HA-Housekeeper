@@ -118,7 +118,7 @@ class ExcludeMixin {
     this.trimBusy = true; this.trimError = ""; this.render();
     try {
       const keep_days = this.trimDays || 14;
-      const chosen = [...this.excludeSel], actions = chosen.slice(0, MAX_PLAN_ACTIONS).map(object_id => ({ kind: "trim_history", object_id, keep_days }));
+      const chosen = [...this.excludeSel], actions = this.capIds(chosen).map(object_id => ({ kind: "trim_history", object_id, keep_days }));
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.openNewPlan(plan);
       // What went into the plan leaves the pick, unless it is still to be excluded (its YAML is not copied yet).

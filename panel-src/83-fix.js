@@ -410,7 +410,8 @@ class FixMixin {
     root.querySelectorAll("[data-fix-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fixReplace; this.replNew = el.dataset.fixNew || ""; }));
     root.querySelectorAll("[data-fix-id-replace]").forEach(el => el.onclick = async () => {
       const target = el.closest(".fixpick")?.querySelector("[data-fix-id-new]")?.value;
-      if (target) await this.fixPlan([{ kind: "replace_references", object_id: el.dataset.fixIdReplace, target, target_kind: el.dataset.fixIdKind }]);
+      if (!target) return this.toast(this.t("fixPickFirst"), true);
+      await this.fixPlan([{ kind: "replace_references", object_id: el.dataset.fixIdReplace, target, target_kind: el.dataset.fixIdKind }]);
     });
     root.querySelectorAll("[data-fix-catch]").forEach(el => el.onclick = async () => {
       const f = this.data?.findings?.find(x => x.key === this.fixKey);

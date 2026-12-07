@@ -67,11 +67,11 @@ class ExposureMixin {
 
   // A plan that takes the ticked entities (or one) out of the one assistant whose list is open; the others keep them.
   async makeExposureFrom(sourceId, ids) {
-    const chosen = ids || [...this.expoSelOf(sourceId)], list = chosen.slice(0, MAX_PLAN_ACTIONS);
+    const chosen = ids || [...this.expoSelOf(sourceId)], list = this.capIds(chosen);
     if (!list.length) return;
     try {
       if (!await this.newPlan(list.map(object_id => ({ kind: "set_exposure", object_id, target: "remove", assistants: [sourceId] })))) return;
-      if (!ids) this.expoSelOf(sourceId).clear();
+      if (!ids) for (const id of list) this.expoSelOf(sourceId).delete(id);
       if (!ids) for (const id of chosen.slice(MAX_PLAN_ACTIONS)) this.expoSelOf(sourceId).add(id);
       this._exposureRequested = false;
     } catch (err) { this.failed(err); }
@@ -92,7 +92,7 @@ class ExposureMixin {
     const f = this.exposure?.findings.find(x => x.kind === kind), spec = EXPO_PLAN_KINDS[kind];
     const actions = spec?.kind === "set_expose_new"
       ? (f?.assistants || []).map(object_id => ({ kind: spec.kind, object_id, target: spec.target }))
-      : (f?.items || []).slice(0, MAX_PLAN_ACTIONS).map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
+      : this.capIds(f?.items || [], MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
     if (!spec || !actions.length) return;
     try {
       if (!await this.newPlan(actions)) return;

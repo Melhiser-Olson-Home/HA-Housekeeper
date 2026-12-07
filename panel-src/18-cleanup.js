@@ -900,7 +900,7 @@ class CleanupMixin {
       ...(all.some(r => r.finding) ? [{ key: "certainty", label: "sortCertainty", dir: "desc", cell: r => (r.finding?.confidence == null ? "–" : `${Math.round(r.finding.confidence * 100)} %`) }] : []),
       ...(recorderCol ? [{ key: "recorder", label: "cleanupColRecorder", sortable: false, cell: r => this.recorderOwn(r.item) || "–" }] : []),
       ...(open === "quarantine" ? [{ key: "release", label: "cleanupColAction", sortable: false, cell: r => (r.quarantine ? `<div class="relcell">${this.releaseControl(r.quarantine)}</div>` : "") }] : []),
-      ...(provided ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
+      ...(all.some(r => r.finding) ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
     ];
     // The row of a device has its box and its name; the other columns stay empty.
     const cells = byDevice ? columns.map(c => ({ ...c, cell: r => (!r.device ? c.cell(r) : c.key === "sel" ? this.deviceRowBox(r.device) : c.key === "name" ? this.deviceRowName(r) : "") })) : columns;

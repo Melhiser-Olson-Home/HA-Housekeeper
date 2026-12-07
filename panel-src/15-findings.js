@@ -431,7 +431,7 @@ class FindingsMixin {
     // Every action sits in the menu, each with what it reaches; the forms behind them are unchanged.
     const item = (icon, label, attr, sub = "") => `<button type="button" class="menuitem" ${attr}><ha-icon icon="${FSEL_ICONS[icon] || icon}"></ha-icon><span>${this.t(label)}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
     const some = k => (k < n ? this.t("fselPart", { n: nf(k), m: nf(n) }) : "");
-    const plan = this.t("actPlanSub"), many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
+    const plan = this.planSub(), many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
     const sub = (...parts) => parts.filter(Boolean).join(" · ");
     // The same groups in the same order as the menu of a row; what needs a single target (fix, logbook) is not in this menu.
     const groups = [
@@ -617,7 +617,15 @@ class FindingsMixin {
     this.render();
   }
 
-  openDecide(key, kind = "ignore") { if (this.markForm && this.findingKey(this.data.findings.find(f => f.key === key) || {}) === this.markForm.key && !(this.selected && this.objectKey(this.selected) === this.markForm.key)) this.markForm = null; this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(this.data.findings.find(f => f.key === key)), reason: "", error: "" }; this.render(); this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.(); }
+  openDecide(key, kind = "ignore") {
+    const found = this.data.findings.find(f => f.key === key), note = this.markForm && this.findingKey(found || {}) === this.markForm.key ? this.markForm : null;
+    // What was just typed in the note of this object comes along; a reason that is saved there already stays there.
+    const typed = note && note.reason !== (this.findObject(note.key)?.mark?.reason || "") ? note.reason : "";
+    if (note && !(this.selected && this.objectKey(this.selected) === note.key)) this.markForm = null;
+    this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(found), reason: typed, error: "" };
+    this.render();
+    this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.();
+  }
 
   // The form closes without an answer: the focus goes back to what opened it, in a row to its menu.
   closeDecide() {

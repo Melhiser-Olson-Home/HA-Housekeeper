@@ -110,18 +110,20 @@ class MarksMixin {
   async openMarkHere(key) {
     const obj = this.findObject(key);
     if (!obj) return;
-    if (this.decide && this.findingKey(this.data.findings.find(x => x.key === this.decide.key) || {}) === key) this.decide = null;
-    this.openMark(key);
+    let typed = "";
+    if (this.decide && this.findingKey(this.data.findings.find(x => x.key === this.decide.key) || {}) === key) { typed = this.decide.reason; this.decide = null; }
+    this.openMark(key, typed);
     const form = this.shadowRoot?.querySelector?.("[data-mark-form]");
     if (form) { form.scrollIntoView?.({ block: "nearest" }); return; }
-    this._pendingTab = "actions"; await this.openObject(obj); this.openMark(key);
+    this._pendingTab = "actions"; await this.openObject(obj); this.openMark(key, typed);
   }
 
-  openMark(key) {
+  openMark(key, typed = "") {
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
     this.markForm = { switchOff, key, kind: mark?.kind || "expected_offline", reason: mark?.reason || "", days: mark || switchOff ? 0 : MARK_DAYS, target: mark?.target || "", error: "", wmode: mark?.window?.mode || "", from: mark?.window?.from || "21:00", to: mark?.window?.to || "06:00", grace: mark?.grace ?? 30, autoClear: mark ? Boolean(mark.auto_clear) : !switchOff };
+    if (!mark && typed) this.markForm.reason = typed;
     this.markForm.entry = mark ? null : this.markEntryOf(item);
     this.markForm.linked = mark ? [] : this.markLinkedOf(item);
     this.render();

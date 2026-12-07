@@ -157,7 +157,7 @@ class BackupCleanupMixin {
   async backupDeletePlan() {
     this.bkcBusy = true; this.bkcPlanError = ""; this.render();
     try {
-      const actions = [...(this.bkcSel || [])].slice(0, MAX_PLAN_ACTIONS).map(object_id => ({ kind: "delete_backup", object_id }));
+      const actions = this.capIds([...(this.bkcSel || [])]).map(object_id => ({ kind: "delete_backup", object_id }));
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.openNewPlan(plan);
     } catch (err) { this.bkcPlanError = this.errText(err); }
@@ -175,7 +175,9 @@ class BackupCleanupMixin {
   async automationDeleteMany(ids) {
     if (!ids.length) return;
     try {
-      if (!await this.newPlan(ids.slice(0, MAX_PLAN_ACTIONS).map(object_id => ({ kind: "delete_automation", object_id })))) return;
+      const now = this.capIds(ids);
+      if (!await this.newPlan(now.map(object_id => ({ kind: "delete_automation", object_id })))) return;
+      this.deselectObjects(now);
     } catch (err) { this.toast?.(this.t("autoDeleteFailed", { detail: this.errText(err) })); }
     this.render();
   }

@@ -264,7 +264,7 @@ class UnusedMixin {
   // -- Moving the history of orphaned statistics onto other entities: "Change meter", statistics only --
   // The chosen statistics get a new entity each (proposed from name and unit); the result is an ordinary plan.
   xferStart() {
-    const ids = [...this.purgeSel].slice(0, MAX_PLAN_ACTIONS);
+    const ids = this.capIds([...this.purgeSel]);
     if (!ids.length) return;
     const x = this.xfer = { pairs: [], choices: {}, texts: {}, loading: true, error: "", followEnergy: true, purgeAfter: false, spans: {} };
     this.render();
@@ -411,7 +411,7 @@ class UnusedMixin {
     // The deletion is an ordinary plan: preview, confirmation of each ID, backup, verification. It is made here and run under Cleanup.
     this.purgeBusy = true; this.purgeResult = null; this.render();
     try {
-      const chosen = this.purgeIds(), now = chosen.slice(0, MAX_PLAN_ACTIONS);
+      const chosen = this.purgeIds(), now = this.capIds(chosen);
       const actions = now.map(object_id => ({ kind: "purge_statistics", object_id, states: true }));
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       this.purgeSel = new Set(chosen.slice(MAX_PLAN_ACTIONS)); 

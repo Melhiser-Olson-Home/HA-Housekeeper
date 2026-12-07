@@ -1,4 +1,8 @@
 {
+"actPlanSubOff": "Solo anteprima: in modalità di protezione «{mode}» Housekeeper non esegue nulla",
+"hiddenLabelHow": "Rimuovi l’etichetta «housekeeper_ignore» in Home Assistant e il rilievo viene di nuovo mostrato.",
+"fixPickFirst": "Scegli prima con cosa sostituire.",
+"planCut": "{n} voci. Un piano ne prende al massimo {max}: questo prende le prime {max}, poi creane un altro per le restanti {rest}.",
 "fcRecFixRuns": "Si valutano le esecuzioni degli ultimi 7 giorni. Se modifichi l’automazione o lo script, contano solo le esecuzioni dal giorno successivo.",
 "markWanted": "Voluto anche in futuro",
 "hiddenSettingOpen": "Vai all’impostazione",
@@ -6387,7 +6391,7 @@
 "rwResult_id": "{new} prende l'ID {old} e le sue statistiche ripartono da zero. I riferimenti continuano a funzionare invariati. {old} riceve un altro ID.",
 "rwHow_replace_statistics": "Riferimenti e statistiche",
 "rwHowHint_replace_statistics": "Automazioni, script, scene e dashboard puntano poi al nuovo ID e le vecchie statistiche vengono unite alle nuove. Le statistiche si possono annullare solo tramite il backup.",
-"actReplaceMany": "Sostituisci l'entità",
+"actReplaceMany": "Sostituisci più entità …",
 "actHintReplaceMany": "Sostituisci questa entità con una nuova, usando la procedura guidata per più entità.",
 "rwPickTitle": "Quali entità vanno sostituite?",
 "rwPickHint": "Scegli le vecchie entità. Nel passo successivo assegni a ciascuna la sua nuova entità; nulla cambia finché non confermi l'anteprima.",

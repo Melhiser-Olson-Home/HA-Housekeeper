@@ -73,7 +73,7 @@ class EntityStateMixin {
   }
 
   async makeStatePlan(target) {
-    const chosen = [...(this.invSel || [])], ids = chosen.slice(0, MAX_PLAN_ACTIONS);
+    const chosen = [...(this.invSel || [])], ids = this.capIds(chosen);
     if (!ids.length) return;
     try {
       if (!await this.newPlan(ids.map(object_id => ({ kind: "set_entity_state", object_id, target })))) return;

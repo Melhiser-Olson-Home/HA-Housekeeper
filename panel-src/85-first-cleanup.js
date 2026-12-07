@@ -839,9 +839,9 @@ class FirstCleanupMixin {
     const obj = this.findObject(key);
     if (!obj) return;
     if (this.fcMarkCtx && this.markForm?.key === key) { this.markForm = null; this.fcMarkCtx = null; this.render(); return; }
-    this.decide = null;
+    const typed = this.decide && this.decide.reason !== this.fcReason(this.decide.kind) ? this.decide.reason : ""; this.decide = null;
     this.fcMarkCtx = { keys, stage: this.fcWiz?.step, name: obj.name || obj.object_id };
-    this.openMark(key);
+    this.openMark(key, typed);
   }
 
   // The options of the tile that is open: reason and days of a status, or the note. The ways of "Fix" have their own box.

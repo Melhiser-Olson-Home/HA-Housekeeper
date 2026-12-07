@@ -137,6 +137,8 @@ const FC_SETTLE_TRIES = 60, FC_SETTLE_WAIT = 5000;  // follow-ups from which an 
 class FcRecommendMixin {
   // In the mode "Observe" the server runs no plan, so nothing that needs one is recommended.
   fcReadOnly() { return this.data?.meta?.protection === "read_only"; }
+  // Under an action that leads to a plan: what the click does, and that nothing may run in the mode that only watches.
+  planSub() { return this.fcReadOnly() ? this.t("actPlanSubOff", { mode: this.modeName() }) : this.t("actPlanSub"); }
 
   // The recommendation where "Fix" would need a plan the mode refuses: the editor for a broken reference or a failing
   // automation, else "Later". Signing in again and starting an app happen in Home Assistant and stay as they are.

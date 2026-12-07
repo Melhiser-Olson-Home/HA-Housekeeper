@@ -90,7 +90,7 @@ class FindingStatusMixin {
       const until = info?.until ? this.t("decideUntil", { date: this.formatDate(info.until) }) : "";
       const also = (f.also || []).map(a => a.by === "mark" ? this.t("alsoMark", { kind: this.t(`mark_${a.kind}`) }) : this.t(`also_${a.by}`));
       const alsoLine = also.length ? this.t(f.ignored_by === "user" ? "alsoUndo" : "alsoLine", { by: also.join(", ") }) : "";
-      const note = [until, info?.reason, f.ignored_by === "rule" ? this.findingRuleLine(f) : "", alsoLine].filter(Boolean).join(" · ");
+      const note = [until, info?.reason, f.ignored_by === "rule" ? this.findingRuleLine(f) : "", byLabel ? this.t("hiddenLabelHow") : "", alsoLine].filter(Boolean).join(" · ");
       const undo = f.ignored_by === "user" ? ["mdi:eye-outline", "bandUndo", `data-ignore="${this.esc(f.key)}" data-ignore-value="0"`] : null;
       return `<div class="row" data-status-band="finding"><span class="tile mute"><ha-icon icon="mdi:bookmark-check-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(title)}</strong><small>${this.esc([this.findingTitle(f), note].filter(Boolean).join(" · "))}</small></span>${this.rowMenuHtml([change, undo])}</div>`;
     });
@@ -624,8 +624,8 @@ class FindingStatusMixin {
   // The picks are the findings of one group: what the head said (“Decide all n”) is what the form acts on.
   pickGroup(id) { this.findSel = new Set(this._findGroups?.[id] || []); }
 
-  openBulkForm(kind) {
-    this.excForm = this.excForm?.here ? null : this.excForm; this.bulk = { kind, state: "keep", autoClear: kind === "mark", reason: "", days: kind === "status" ? this.defaultDays("keep") : kind === "mark" ? MARK_DAYS : 30, critical: kind === "status" && [...this.findSel].some(key => this.findingCritical(this.data.findings.find(f => f.key === key))), markKind: "", error: "" }; this.render();
+  openBulkForm(kind, reason = "") {
+    this.excForm = this.excForm?.here ? null : this.excForm; this.bulk = { kind, state: "keep", autoClear: kind === "mark", reason, days: kind === "status" ? this.defaultDays("keep") : kind === "mark" ? MARK_DAYS : 30, critical: kind === "status" && [...this.findSel].some(key => this.findingCritical(this.data.findings.find(f => f.key === key))), markKind: "", error: "" }; this.render();
     this.shadowRoot?.querySelector?.("[data-bulk-reason]")?.focus?.();
   }
 
@@ -664,7 +664,7 @@ class FindingStatusMixin {
       this.render();
     });
     root.querySelectorAll("[data-bulk-cancel]").forEach(el => el.onclick = () => { this.dropCleanupLabel(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab));
+    root.querySelectorAll("[data-bulk-tab]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.bulkTab, this.bulk?.reason));
     const form = root.querySelector("[data-bulk-form]");
     if (form) {
       form.querySelectorAll("[data-bulk-scope]").forEach(el => el.onchange = async ev => {

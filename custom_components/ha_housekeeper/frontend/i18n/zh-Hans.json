@@ -1,4 +1,8 @@
 {
+"actPlanSubOff": "仅预览：在保护模式“{mode}”下 Housekeeper 不执行任何操作",
+"hiddenLabelHow": "在 Home Assistant 中移除标签“housekeeper_ignore”，该发现项就会重新显示。",
+"fixPickFirst": "请先选择用什么来替换。",
+"planCut": "共 {n} 项。一个计划最多包含 {max} 项：本次处理前 {max} 项，其余 {rest} 项请之后再建一个计划。",
 "fcRecFixRuns": "按最近 7 天的运行情况评定。如果你修改了自动化或脚本，只计算从次日起的运行。",
 "markWanted": "今后也视为有意为之",
 "hiddenSettingOpen": "前往设置",
@@ -6206,7 +6210,7 @@
 "fixWayHint_start_app": "该应用已停止，其集成很可能卡在它上面。请在 Home Assistant 的“设置 → 应用”中启动它。",
 "repairTaskWizard": "替换引用",
 "repairTaskWizardHint": "用新的实体或动作替换旧的：切换引用，实体还可接管统计和 ID。例如更换电表、集成或手机时。",
-"actReplaceMany": "替换实体",
+"actReplaceMany": "替换多个实体 …",
 "actHintReplaceMany": "用新实体替换此实体，多个实体可使用向导。",
 "rwPickTitle": "要替换哪些实体？",
 "rwPickHint": "选择旧实体。下一步为每个旧实体指定新实体；在你确认预览之前不会有任何更改。",

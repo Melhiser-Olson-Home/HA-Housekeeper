@@ -1,4 +1,8 @@
 {
+"actPlanSubOff": "Aperçu seulement : en mode de protection « {mode} », Housekeeper n’exécute rien",
+"hiddenLabelHow": "Retire le label « housekeeper_ignore » dans Home Assistant et le constat est de nouveau affiché.",
+"fixPickFirst": "Choisis d’abord par quoi remplacer.",
+"planCut": "{n} entrées. Un plan en prend au plus {max} : celui-ci prend les {max} premières, crée-en un autre ensuite pour les {rest} restantes.",
 "fcRecFixRuns": "Ce sont les exécutions des 7 derniers jours qui comptent. Si tu modifies l’automatisation ou le script, seules les exécutions à partir du lendemain comptent.",
 "markWanted": "Voulu aussi à l’avenir",
 "hiddenSettingOpen": "Aller au réglage",
@@ -6206,7 +6210,7 @@
 "fixWayHint_start_app": "L’application est arrêtée, son intégration en dépend probablement. Démarre-la dans Home Assistant sous Paramètres → Applications.",
 "repairTaskWizard": "Remplacer des références",
 "repairTaskWizardHint": "Remplace des entités ou une action : bascule les références et, pour les entités, reprends aussi les statistiques et l’ID. Par exemple en changeant de compteur, d’intégration ou de téléphone.",
-"actReplaceMany": "Remplacer l’entité",
+"actReplaceMany": "Remplacer plusieurs entités …",
 "actHintReplaceMany": "Remplacer cette entité par une nouvelle, avec l’assistant pour plusieurs.",
 "rwPickTitle": "Quelles entités faut-il remplacer ?",
 "rwPickHint": "Choisis les anciennes entités. À l’étape suivante, tu donnes à chacune sa nouvelle entité ; rien ne change avant que tu confirmes l’aperçu.",

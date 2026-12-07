@@ -8196,7 +8196,7 @@ test("an action has one name wherever it stands: menus, rows and buttons say the
   const groups = [
     ["actDisableAuto", "fixWay_disable_automation"], ["autoDelete", "fixWay_delete_automation"],
     ["actReload", "fixWay_reload"],
-    ["actReplaceThis", "actReplaceTwin", "actReplaceMany", "fixWay_replace_entity"],
+    ["actReplaceThis", "actReplaceTwin", "fixWay_replace_entity"],
     ["fcNoteTitle", "actMark", "markSet", "fcTake", "fixWay_mark"], ["excCreate", "actRule"], ["actExchange", "fixWay_exchange"],
     ["fixWay_object_actions", "fixOpenActions"], ["fcKeep", "decideKind_keep"],
   ];
@@ -10306,4 +10306,23 @@ test("a leftover beside its twin is told to merge, at the duplicate and at the o
   const rec = el.fcRecCard(down, "entity:sensor.a");
   assert.equal(rec.way, "merge");
   assert.ok(rec.body.includes("sensor.a_2"));
+});
+
+test("a typed reason moves with the tabs, and a cut at the limit of a plan is said", async () => {
+  const { el } = panel("de");
+  el.data = { ...DATA, findings: [{ key: "k", rule_id: "entity.state_unavailable", object_type: "entity", object_id: "sensor.a" }] };
+  el.findObject = () => ({ object_type: "entity", object_id: "sensor.a" });
+  el.render = () => {};
+  el.openObject = async () => {};
+  el.openDecide("k", "keep");
+  el.decide.reason = "im Winter aus";
+  await el.openMarkHere("entity:sensor.a");
+  assert.equal(el.markForm.reason, "im Winter aus");
+  el.openDecide("k", "keep");
+  assert.equal(el.decide.reason, "im Winter aus");
+
+  let said = "";
+  el.toast = text => { said = text; };
+  assert.equal(el.capIds(Array.from({ length: 260 }, (_, i) => i)).length, 250);
+  assert.match(said, /250/);
 });

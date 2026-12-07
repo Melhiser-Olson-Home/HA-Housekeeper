@@ -199,12 +199,13 @@ class CausesMixin {
     return f.ignored_by === "mark" && owner ? [e(FSEL_ICONS.mark, "hiddenMarkOpen", `data-object="${this.esc(owner)}"`), MARK_TYPES.includes(owner.split(":")[0]) ? e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(owner)}"`) : null].filter(Boolean)
       : f.ignored_by === "rule" && f.ignore_rule?.id ? [e(FSEL_ICONS.exc, "hiddenRuleOpen", `data-exc-goto="${this.esc(f.ignore_rule.id)}"`)]
       : f.ignored_by === "pattern" ? [e("mdi:cog-outline", "hiddenSettingOpen", 'data-jump="settings" data-jump-tab="scan"')]
-      : f.ignored_by === "label" ? [e("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(this.findingKey(f))}"`)]
+      : f.ignored_by === "label" ? [{ ...e("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(this.findingKey(f))}"`), sub: this.t("hiddenLabelHow") }]
       : [e("mdi:eye-outline", "showFinding", `data-ignore="${key}" data-ignore-value="0"`), e(FSEL_ICONS.status, "fselStatusChange", `data-decide-open="${key}" data-decide-preset="${f.ignore_info?.kind || "ignore"}"`)];
   }
 
   // The same as buttons, on a page of the object itself: no button that only opens that page.
   decidedButtons(f) {
+    if (f.ignored_by === "label") return `<small class="factnote">${this.t("hiddenLabelHow")}</small>`;
     const list = this.statusActions(f).filter(a => a.label !== "hiddenObjectOpen");
     return list.length ? `<div class="fbtns">${list.map(a => `<button type="button" class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`).join("")}</div>` : "";
   }
@@ -217,7 +218,7 @@ class CausesMixin {
     const e = (icon, label, attr, sub = "") => ({ icon, label, attr, sub });
     const owner = f.ignored ? this.markOwner(f) : null;
     const objectKey = this.findingKey(f), object = this.findObject(objectKey);
-    const plan = this.t("actPlanSub");
+    const plan = this.planSub();
     const steps = this.findingSteps(f, object);
     const solve = f.ignored ? [] : [
       e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
@@ -312,7 +313,7 @@ class CausesMixin {
   decideTabs(f, on) {
     const object = this.findObject(this.findingKey(f));
     if (f.ignored || !object || !MARK_TYPES.includes(object.object_type) || object.mark) return "";
-    return `<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "status"}" class="${on === "status" ? "on" : ""}" data-decide-open="${this.esc(f.key)}" data-decide-preset="${f.ignore_info?.kind || "ignore"}">${this.t("decideTabStatus")}</button><button type="button" role="tab" aria-selected="${on === "mark"}" class="${on === "mark" ? "on" : ""}" data-watch-mark="${this.esc(this.findingKey(f))}">${this.t("decideTabMark")}</button></div>`;
+    return `<div class="dtabs" role="tablist"><button type="button" role="tab" aria-selected="${on === "status"}" class="${on === "status" ? "on" : ""}" data-decide-open="${this.esc(f.key)}" data-decide-preset="${f.ignore_info?.kind || "keep"}">${this.t("decideTabStatus")}</button><button type="button" role="tab" aria-selected="${on === "mark"}" class="${on === "mark" ? "on" : ""}" data-watch-mark="${this.esc(this.findingKey(f))}">${this.t("decideTabMark")}</button></div>`;
   }
 
   causeEntry(c) {
@@ -535,3 +536,6 @@ Object.assign(TEXT.en, {
   causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
+
+Object.assign(TEXT.de, { planCut: "{n} Einträge. Ein Plan nimmt höchstens {max}: dieser nimmt die ersten {max}, für die übrigen {rest} legst du danach einen weiteren an.", fixPickFirst: "Wähle zuerst, wodurch ersetzt werden soll.", hiddenLabelHow: "Entferne in Home Assistant das Label „housekeeper_ignore“, dann wird der Befund wieder gezeigt.", actPlanSubOff: "Nur Vorschau: Im Schutzmodus „{mode}“ führt Housekeeper nichts aus" });
+Object.assign(TEXT.en, { planCut: "{n} entries. A plan takes at most {max}: this one takes the first {max}, make another for the other {rest} afterwards.", fixPickFirst: "First choose what to replace it with.", hiddenLabelHow: "Remove the label “housekeeper_ignore” in Home Assistant and the finding is shown again.", actPlanSubOff: "Preview only: in protection mode “{mode}” Housekeeper runs nothing" });

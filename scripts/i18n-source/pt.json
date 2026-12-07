@@ -5962,7 +5962,7 @@
 "fixWayHint_start_app": "f5685d57",
 "repairTaskWizard": "a6e3ba00",
 "repairTaskWizardHint": "c4a8291f",
-"actReplaceMany": "b9a7d2b8",
+"actReplaceMany": "bbf1bfd7",
 "actHintReplaceMany": "760df611",
 "rwPickTitle": "bf87bfb1",
 "rwPickHint": "e4c791b2",
@@ -7259,7 +7259,11 @@
 "hiddenSettingOpen": "b0040312",
 "bandByPattern": "9e40d28d",
 "markWanted": "d003991c",
-"fcRecFixRuns": "a3dc6e50"
+"fcRecFixRuns": "a3dc6e50",
+"planCut": "b69271b8",
+"fixPickFirst": "322e657f",
+"hiddenLabelHow": "f6e2fe1a",
+"actPlanSubOff": "52bdaccd"
 },
 "setup": {
 "title": "644c2647",

@@ -1,4 +1,8 @@
 {
+"actPlanSubOff": "Apenas pré-visualização: no modo de proteção «{mode}» o Housekeeper não executa nada",
+"hiddenLabelHow": "Remove a etiqueta «housekeeper_ignore» no Home Assistant e a ocorrência volta a ser mostrada.",
+"fixPickFirst": "Escolhe primeiro por que substituir.",
+"planCut": "{n} entradas. Um plano leva no máximo {max}: este leva as primeiras {max}; cria depois outro para as restantes {rest}.",
 "fcRecFixRuns": "São avaliadas as execuções dos últimos 7 dias. Se alterares a automatização ou o script, só contam as execuções a partir do dia seguinte.",
 "markWanted": "Pretendido também no futuro",
 "hiddenSettingOpen": "Ir para a definição",
@@ -6206,7 +6210,7 @@
 "fixWayHint_start_app": "A app está parada, a tua integração provavelmente depende dela. Inicia-a no Home Assistant em Definições → Apps.",
 "repairTaskWizard": "Substituir referências",
 "repairTaskWizardHint": "Substitui entidades ou uma ação por novas: troca as referências e, nas entidades, assume também as estatísticas e o ID. Por exemplo, ao mudar de contador, de integração ou de telemóvel.",
-"actReplaceMany": "Substituir a entidade",
+"actReplaceMany": "Substituir várias entidades …",
 "actHintReplaceMany": "Substituir esta entidade por uma nova, usando o assistente para várias.",
 "rwPickTitle": "Que entidades devem ser substituídas?",
 "rwPickHint": "Escolhe as entidades antigas. No passo seguinte atribui a cada uma a sua nova entidade; nada muda até confirmar a pré-visualização.",
