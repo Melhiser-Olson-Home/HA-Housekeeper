@@ -55,6 +55,7 @@
   - Knöpfe sitzen ordentlicher: beim Hinweis „Schon entschieden“, beim Nachprüfen, in der Aufräum-Runde und beim Hinweis zur Dringlichkeit auf dem Tablet.
   - Befunde und Aktionen bedienen sich gleichmäßiger: Ein Plan sagt, wenn er nur die ersten 250 nimmt; eine getippte Begründung bleibt beim Reiterwechsel; Hinweise zum Label `housekeeper_ignore` und zum Schutzmodus „Beobachten“; das ⋮-Menü steht in allen Reitern unter „Bereinigen“, deren Zeilen einen Befund haben.
   - Befunde: „Neu“ heißt jetzt „Neu auf der Liste“ (als Badge) und nennt den letzten Besuch; klarere Texte zu nicht verfügbaren Entitäten, zur Auswahl und zu nicht mehr gelieferten Entitäten.
+  - Eine ausgefallene, noch aktive Entität bietet im ⋮-Menü kein „Entfernen“ mehr an, das ohnehin blockiert würde, sondern „Deaktivieren“ mit dem Hinweis auf die Quarantäne; ein so blockierter Plan bietet „Stattdessen deaktivieren“ an. Ist die Wartezeit eines beobachteten Ausfalls vorbei, heißt es „Wird gleich eingeordnet“.
 - **Befunde:**
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
   - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.

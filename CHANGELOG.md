@@ -55,6 +55,7 @@
   - Buttons sit more neatly: with the note “Already decided”, in the check step of Fix, in the cleanup round and with the hint about urgency on a tablet.
   - Findings and actions work more evenly: a plan says when it takes only the first 250; a typed reason stays when you switch tabs; hints on the label `housekeeper_ignore` and the protection mode “Watch”; the ⋮ menu is on every tab under “Clean up” whose rows have a finding.
   - Findings: “New” now reads “New on the list” (as a badge) and names the last visit; clearer texts on unavailable entities, on selecting and on entities that are no longer provided.
+  - An entity that is down but still enabled no longer offers “Remove” in the ⋮ menu, which would be blocked anyway, but “Disable” with a hint on the quarantine; a plan blocked that way offers “Disable instead”. Once the wait of a watched outage is over, it reads “Being rated now”.
 - **Findings:**
   - An automation that calls a missing action can be switched off or deleted right at its finding; deleting is recommended when that call is all it does and nothing uses it. A row “Did it yourself?” scans again.
   - A calmer page: one button to the cleanup, display and export behind “View”.
