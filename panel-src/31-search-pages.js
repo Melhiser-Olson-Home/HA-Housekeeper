@@ -43,7 +43,7 @@ const SEARCH_WORDS = {
 };
 // What a person may type for a finding status, besides its label.
 const SEARCH_STATE_WORDS = {
-  "": "offen open", new: "neu new", inwork: "in arbeit work", quiet: "wird beobachtet nicht dringend leise watched being watched not urgent quiet", known: "ist so gewollt bekannt behalten intended known keep ausgeblendet ignoriert objekt-notiz regel label hidden ignored",
+  "": "offen open", new: "neu new", inwork: "in arbeit work", quiet: "wird beobachtet nicht dringend leise watched being watched not urgent quiet", known: "passt so ist so gewollt bekannt behalten fine as is intended known keep ausgeblendet ignoriert objekt-notiz regel label hidden ignored",
   snoozed: "später zurückgestellt snoozed later", hidden: "lag falsch fehlalarm falsch gemeldet was wrong false alarm", fixed: "behoben repariert fixed repaired",
 };
 const SEARCH_PAGE_LIMIT = 5, SEARCH_FILTER_LIMIT = 5;

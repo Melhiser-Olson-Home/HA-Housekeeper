@@ -387,11 +387,11 @@
         },
         "action": {
           "name": "Akcia",
-          "description": "decide označí ako „Falošný poplach“, „Zámerné“ alebo „Neskôr“, restore ho znova zobrazí."
+          "description": "decide označí ako „Falošný poplach“, „Je to v poriadku“ alebo „Neskôr“, restore ho znova zobrazí."
         },
         "kind": {
           "name": "Rozhodnutie",
-          "description": "ignore znamená „Falošný poplach“, keep znamená „Zámerné“ (vyžaduje dôvod), snooze znamená „Neskôr“ (vyžaduje dni)."
+          "description": "ignore znamená „Falošný poplach“, keep znamená „Je to v poriadku“ (vyžaduje dôvod), snooze znamená „Neskôr“ (vyžaduje dni)."
         },
         "reason": {
           "name": "Dôvod",
@@ -588,7 +588,7 @@
       "message": "„Neskôr“ vyžaduje počet dní."
     },
     "days_required_critical": {
-      "message": "Tento objekt je kritický: „Zámerné“ vyžaduje počet dní, po ktorých sa znova zobrazí."
+      "message": "Tento objekt je kritický: „Je to v poriadku“ vyžaduje počet dní, po ktorých sa znova zobrazí."
     },
     "finding_not_found": {
       "message": "Nález nie je v poslednej kontrole. Kľúč získaj zo služby findings."

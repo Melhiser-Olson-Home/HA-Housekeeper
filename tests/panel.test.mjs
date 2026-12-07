@@ -3827,7 +3827,7 @@ test("a finding can be kept on purpose with a reason, put off for days, and come
   assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/ignore", finding_key: "k1", ignored: true, kind: "keep", reason: "Reserve" }));
   const f = el.data.findings[0];
   assert.ok(f.ignored && f.ignore_info.kind === "keep" && el.decide === null);
-  assert.ok(el.decisionLabel(f).includes("Intended") && el.decisionLabel(f).includes("Reserve"));
+  assert.ok(el.decisionLabel(f).includes("Fine as is") && el.decisionLabel(f).includes("Reserve"));
   const due = { resurfaced: true, impact: "high", due_info: { kind: "snooze", at: "2026-07-01T00:00:00+00:00", until: "2026-10-01T00:00:00+00:00", worse: "2026-10-20T00:00:00+00:00", impact_at: "low" } };
   assert.ok(el.dueLine(due).includes("Later") && el.dueLine(due).includes("got worse") && el.dueLine(due).includes("more hangs on it now"), "a later that got worse says so");
   assert.equal(el.defaultDays("keep"), 365); assert.equal(el.findingCritical({ impact_facts: [{ fact: "critical" }] }), true);
@@ -6683,7 +6683,7 @@ test("the search finds pages, settings tabs and finding filters, puts the better
   const kinds = query => { el.quickQuery = query; return el.quickEntries().map(e => `${e.kind}:${e.label || e.item?.object_id}`); };
   assert.equal(kinds("k").length, 0, "one letter does not search");
   const known1 = kinds("known");
-  assert.equal(known1[0], "filter:Findings: Intended", "a filter that matches best comes first");
+  assert.equal(known1[0], "filter:Findings: Fine as is", "a filter that matches best comes first");
   assert.ok(kinds("battery").includes("page:Batteries"), "a page by its name");
   assert.ok(kinds("backup").includes("page:Maintenance"), "a page by a keyword");
   assert.ok(kinds("dunkel").includes("page:Appearance") && kinds("dark").includes("page:Appearance"), "keywords in both languages");
@@ -8766,7 +8766,7 @@ test("the closing page names its state in the title and offers the fitting way o
   assert.ok(html.includes("Nothing decided yet") && html.includes("Start with stage 1") && html.includes("2 findings are waiting"), "nothing answered: no 'done'");
   el.fcLogAdd({ stage: 3, action: "keep", key: "x", keys: ["x"], n: 1 });
   html = el.fcFinish();
-  assert.ok(html.includes("Pass finished") && html.includes("1 intended") && html.includes("data-fc-newround") && !html.includes("Start with stage 1"));
+  assert.ok(html.includes("Pass finished") && html.includes("1 fine as is") && html.includes("data-fc-newround") && !html.includes("Start with stage 1"));
   el.data = { ...DATA, findings: [], causes: [] }; el.fc = { ...el.fc, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
   assert.ok(el.fcFinish().includes("All looked at"), "nothing left open");
 });
@@ -8817,7 +8817,7 @@ test("the cards of the cleanup open the answers with their reason and days, for 
   el.fcOpen(["a", "b"], "keep");
   assert.equal(el.decide, null, "a tile that is open closes when clicked again");
   el.fcOpen(["a", "b"], "keep");
-  assert.equal(el.decide.reason, "Confirmed as intended in the cleanup");
+  assert.equal(el.decide.reason, "Confirmed as fine as is in the cleanup");
   assert.equal(el.decide.days, 365);
   el.decideKindSet("snooze");
   assert.equal(el.decide.days, 60, "Later takes the days of the cleanup");
@@ -10277,7 +10277,7 @@ test("the page Fix recommends what the cleanup recommends, says why, and looks a
   let html = el.fixDecide(f);
   assert.ok(html.includes('<span class="fixwhy">Why: Off most of the time.</span>'), "the reason stands under the recommended way");
   assert.ok(/class="btn primary" data-watch-mark="device:d1"><ha-icon[^>]*><\/ha-icon>Set an object note/.test(html) && html.includes('aria-describedby="fxh'), "and the note is the filled button, described by its sentence");
-  assert.ok(html.includes("Intended from now on") && !html.includes("Set object note"), "the note has the name of the cleanup");
+  assert.ok(html.includes("For the object, from now on") && !html.includes("Set object note"), "the note has the name of the cleanup");
   el.fcRecCard = () => ({ act: "later", head: "Later.", body: "It was down a short time." });
   html = el.fixDecide(f);
   assert.ok(html.includes("fixrecline") && html.includes("Recommendation: Later."), "an answer that is no way here stands above the list");

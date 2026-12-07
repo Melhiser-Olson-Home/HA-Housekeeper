@@ -387,11 +387,11 @@
         },
         "action": {
           "name": "操作",
-          "description": "decide 表示标记为“误报”、“有意为之”或“稍后”，restore 表示重新显示。"
+          "description": "decide 表示标记为“误报”、“这样就好”或“稍后”，restore 表示重新显示。"
         },
         "kind": {
           "name": "决定",
-          "description": "ignore 表示“误报”，keep 表示“有意为之”（需要原因），snooze 表示“稍后”（需要天数）。"
+          "description": "ignore 表示“误报”，keep 表示“这样就好”（需要原因），snooze 表示“稍后”（需要天数）。"
         },
         "reason": {
           "name": "原因",
@@ -588,7 +588,7 @@
       "message": "“稍后”需要填写天数。"
     },
     "days_required_critical": {
-      "message": "此对象很关键：“有意为之”需要填写天数，到期后会重新显示。"
+      "message": "此对象很关键：“这样就好”需要填写天数，到期后会重新显示。"
     },
     "finding_not_found": {
       "message": "该发现项不在最新扫描中。请从“findings”获取键。"

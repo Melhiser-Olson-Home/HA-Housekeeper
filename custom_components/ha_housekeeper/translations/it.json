@@ -389,11 +389,11 @@
         },
         "action": {
           "name": "Azione",
-          "description": "decide per segnarlo come “Falso allarme”, “Voluto” o “Più tardi”, restore per mostrarlo di nuovo."
+          "description": "decide per segnarlo come “Falso allarme”, “Va bene così” o “Più tardi”, restore per mostrarlo di nuovo."
         },
         "kind": {
           "name": "Decisione",
-          "description": "ignore indica “Falso allarme”, keep indica “Voluto” (richiede un motivo), snooze indica “Più tardi” (richiede i giorni)."
+          "description": "ignore indica “Falso allarme”, keep indica “Va bene così” (richiede un motivo), snooze indica “Più tardi” (richiede i giorni)."
         },
         "reason": {
           "name": "Motivo",
@@ -590,7 +590,7 @@
       "message": "“Più tardi” richiede un numero di giorni."
     },
     "days_required_critical": {
-      "message": "Questo oggetto è critico: “Voluto” richiede un numero di giorni dopo i quali viene mostrato di nuovo."
+      "message": "Questo oggetto è critico: “Va bene così” richiede un numero di giorni dopo i quali viene mostrato di nuovo."
     },
     "finding_not_found": {
       "message": "Il rilevamento non è nell'ultima scansione. Prendi la chiave da \"findings\"."

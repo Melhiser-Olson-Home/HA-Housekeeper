@@ -387,11 +387,11 @@
         },
         "action": {
           "name": "Action",
-          "description": "decide pour marquer « Fausse alerte », « Voulu » ou « Plus tard », restore pour l’afficher de nouveau."
+          "description": "decide pour marquer « Fausse alerte », « Ça va comme ça » ou « Plus tard », restore pour l’afficher de nouveau."
         },
         "kind": {
           "name": "Décision",
-          "description": "ignore signifie « Fausse alerte », keep signifie « Voulu » (nécessite une raison), snooze signifie « Plus tard » (nécessite des jours)."
+          "description": "ignore signifie « Fausse alerte », keep signifie « Ça va comme ça » (nécessite une raison), snooze signifie « Plus tard » (nécessite des jours)."
         },
         "reason": {
           "name": "Raison",
@@ -588,7 +588,7 @@
       "message": "« Plus tard » nécessite un nombre de jours."
     },
     "days_required_critical": {
-      "message": "Cet objet est critique : « Voulu » nécessite un nombre de jours après lequel il est de nouveau affiché."
+      "message": "Cet objet est critique : « Ça va comme ça » nécessite un nombre de jours après lequel il est de nouveau affiché."
     },
     "finding_not_found": {
       "message": "Le constat n'est pas dans le dernier scan. Prends la clé dans « findings »."

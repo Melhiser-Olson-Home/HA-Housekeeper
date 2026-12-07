@@ -389,11 +389,11 @@
         },
         "action": {
           "name": "Aktion",
-          "description": "decide für „Fehlalarm“, „Ist so gewollt“ oder „Später“, restore zum Wiedereinblenden."
+          "description": "decide für „Fehlalarm“, „Passt so“ oder „Später“, restore zum Wiedereinblenden."
         },
         "kind": {
           "name": "Entscheidung",
-          "description": "ignore sagt „Fehlalarm“, keep sagt „Ist so gewollt“ (braucht einen Grund), snooze sagt „Später“ (braucht Tage)."
+          "description": "ignore sagt „Fehlalarm“, keep sagt „Passt so“ (braucht einen Grund), snooze sagt „Später“ (braucht Tage)."
         },
         "reason": {
           "name": "Grund",
@@ -590,7 +590,7 @@
       "message": "„Später“ braucht eine Zahl von Tagen."
     },
     "days_required_critical": {
-      "message": "Dieses Objekt ist kritisch: „Ist so gewollt“ braucht eine Zahl von Tagen, nach denen es wieder vorgelegt wird."
+      "message": "Dieses Objekt ist kritisch: „Passt so“ braucht eine Zahl von Tagen, nach denen es wieder vorgelegt wird."
     },
     "finding_not_found": {
       "message": "Der Befund ist nicht im letzten Scan. Den Schlüssel aus „findings“ nehmen."

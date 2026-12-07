@@ -387,11 +387,11 @@
         },
         "action": {
           "name": "Ação",
-          "description": "decide para marcar como “Falso alarme”, “Intencional” ou “Mais tarde”, restore para a mostrar de novo."
+          "description": "decide para marcar como “Falso alarme”, “Está bem assim” ou “Mais tarde”, restore para a mostrar de novo."
         },
         "kind": {
           "name": "Decisão",
-          "description": "ignore indica “Falso alarme”, keep indica “Intencional” (requer um motivo), snooze indica “Mais tarde” (requer dias)."
+          "description": "ignore indica “Falso alarme”, keep indica “Está bem assim” (requer um motivo), snooze indica “Mais tarde” (requer dias)."
         },
         "reason": {
           "name": "Motivo",
@@ -588,7 +588,7 @@
       "message": "“Mais tarde” requer um número de dias."
     },
     "days_required_critical": {
-      "message": "Este objeto é crítico: “Intencional” requer um número de dias após os quais volta a ser mostrado."
+      "message": "Este objeto é crítico: “Está bem assim” requer um número de dias após os quais volta a ser mostrado."
     },
     "finding_not_found": {
       "message": "A ocorrência não está na última análise. Obtenha a chave em \"findings\"."

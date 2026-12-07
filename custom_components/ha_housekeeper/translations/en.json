@@ -389,11 +389,11 @@
         },
         "action": {
           "name": "Action",
-          "description": "decide to mark as “False alarm”, “Intended” or “Later”, restore to show it again."
+          "description": "decide to mark as “False alarm”, “Fine as is” or “Later”, restore to show it again."
         },
         "kind": {
           "name": "Decision",
-          "description": "ignore says “False alarm”, keep says “Intended” (needs a reason), snooze says “Later” (needs days)."
+          "description": "ignore says “False alarm”, keep says “Fine as is” (needs a reason), snooze says “Later” (needs days)."
         },
         "reason": {
           "name": "Reason",
@@ -590,7 +590,7 @@
       "message": "“Later” needs a number of days."
     },
     "days_required_critical": {
-      "message": "This object is critical: “Intended” needs a number of days after which it is shown again."
+      "message": "This object is critical: “Fine as is” needs a number of days after which it is shown again."
     },
     "finding_not_found": {
       "message": "The finding is not in the latest scan. Take the key from \"findings\"."
