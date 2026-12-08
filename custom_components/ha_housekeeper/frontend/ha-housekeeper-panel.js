@@ -23159,7 +23159,8 @@ class FixMixin {
     const sorted0 = ws => [...ws].sort((a, b) => Number(b.recommended) - Number(a.recommended));
     let list, recLine = "", recheck = "", rec = null, asked = "", lead = null;
     // "Sort it out" holds what changes only Housekeeper: later, fine as is, the note, "unknown is normal", false alarm (W5).
-    const sorting = !this.fixAll && !f.ignored, sortEntries = sorting ? this.fixSortEntries(f, object, shown) : [];
+    // A finding the person decided keeps the same entries to change it; one hidden by a note, a rule or a label is changed there.
+    const sorting = !this.fixAll && (!f.ignored || f.ignored_by === "user"), sortEntries = sorting ? this.fixSortEntries(f, object, shown) : [];
     if (shown === null) list = `<p class="factnote">${this.t("loading")}</p>`;
     else {
       // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
@@ -23211,13 +23212,15 @@ class FixMixin {
     if (byHand && shown && !(this.fixAll && f.evidence[0].rewritable)) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
     // The exits decide one finding; for a missing target the selection below decides several.
     if (this.fixAll) return `${error}${list}`;
-    // Decided already: say so and offer the way back, not the three decisions again.
-    // "Change status" opens the same entries as for an open finding, with the kind it has now picked.
-    const change = this.decide?.key === f.key ? this.fixSortTiles(this.fixSortEntries(f, object, shown).filter(e => ["snooze", "keep", "ignore"].includes(e.k)), { on: this.decide.kind, body: `<div class="fixsortform">${this.fixSortBody(f, this.decide.kind)}</div>` }) : this.rowDecide(f);
-    if (f.ignored) return `${error}${recLine}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${change}${this.fixRuleForm(f)}`;
+    const group = (name, body) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${body}</div>`;
+    // Decided already: say so with the way back, then the same two groups as for an open finding; changing the decision is picking another entry.
+    if (f.ignored) {
+      const decided = `<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f).replace(/<button[^>]*data-decide-open[^>]*>.*?<\/button>/, "") })}</div>`;
+      const sortPart = sorting ? group("fixGroupSort", this.fixSortList(f, sortEntries, "", "")) : this.fixRuleForm(f);
+      return `${error}${decided}${sortPart}${group("fixGroupFix", list)}`;
+    }
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
     const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<div class="mbtns fixself"><button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button></div>` : "";
-    const group = (name, body) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${body}</div>`;
     const sort = group("fixGroupSort", this.fixSortList(f, sortEntries, this.fixSortRec(asked, sortEntries), rec?.body || ""));
     const fix = group("fixGroupFix", `${list}${self}`);
     // A finding due again says what was decided before and since when, above the choice.

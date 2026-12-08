@@ -9093,6 +9093,19 @@ test("the page Fix has the check list for an outage Housekeeper cannot repair, w
   assert.equal((html.match(/data-ha-path="\/config\/integrations"/g) || []).length, 1);
 });
 
+test("a decided finding has the same two groups on the page Fix; another entry changes the decision", async () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
+  el.render = () => {};
+  const f = { key: "k1", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", topic: "down", impact: "low", ignored: true, ignored_by: "user", ignore_info: { kind: "snooze", reason: "x" }, evidence: [] };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [], findings: [f] };
+  el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
+  const html = el.fixDecide(f);
+  assert.ok(html.includes("Sort it out") && html.includes("Fix") && html.includes('data-fix-sort="keep"') && !html.includes("data-decide-open"));
+  await el.fixSortPick("keep");
+  assert.equal(el.decide?.kind, "keep");
+});
+
 test("a start compares each integration with its usual time and links to the ones the scan knows", () => {
   const { el } = panel("en");
   const item = (seconds, extra = {}) => ({ domain: "alexa_devices", title: "rrm", seconds, state: "loaded", entries: 1, ...extra });
