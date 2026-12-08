@@ -224,7 +224,8 @@ class CausesMixin {
   // The groups of the actions on a finding, in one fixed order for the row menu, the head of an object and the selection bar:
   // solve (a plan), decide (status, note, rule), record (label, logbook), go to. Each entry is {icon, label, attr, sub};
   // a group without an entry is left out, and the groups are told apart by a separator.
-  findingActionGroups(f) {
+  // compact is the menu of a row: one way to the page Fix ("Edit …", fix or decide there) and "Later (30 days)" as one click.
+  findingActionGroups(f, compact = false) {
     const key = this.esc(f.key);
     const e = (icon, label, attr, sub = "") => ({ icon, label, attr, sub });
     const owner = f.ignored ? this.markOwner(f) : null;
@@ -239,7 +240,7 @@ class CausesMixin {
       steps.replace ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.object_id)}"`) : null,
     ];
     // Due again: keep it so (for what was meant to be so) or push it out once more, before the usual status.
-    const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`)] : [];
+    const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`, this.t("dueKeepOnSub")) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`, this.t("dueLaterSub"))] : [];
     const status = !f.ignored ? [e(FSEL_ICONS.status, "actHide", `data-decide-open="${key}" data-decide-preset="keep"`, this.t("actHideSub"))] : this.statusActions(f);
     // The note is a field of "Decide …"; on its own only where the finding has no way to that form (hidden by a note, a rule or a label).
     const decides = status.some(a => /data-decide-open=/.test(a.attr));
@@ -254,6 +255,10 @@ class CausesMixin {
       f.rule_id.startsWith("entity.") && this.canMoreInfo(f.object_id) ? e("mdi:information-outline", "openEntity", `data-more-info="${this.esc(f.object_id)}"`) : null,
       f.rule_id === "entity.possible_duplicate" && f.affected_object && this.findObject(`entity:${f.affected_object}`) ? e("mdi:open-in-new", "openTwin", `data-object="entity:${this.esc(f.affected_object)}"`) : null,
     ];
+    if (compact && !f.ignored) {
+      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
+      return [quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
+    }
     return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
   }
 
@@ -278,7 +283,7 @@ class CausesMixin {
 
   rowMenu(f) {
     if (!f) return "";
-    const groups = this.findingActionGroups(f).map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">');
+    const groups = this.findingActionGroups(f, true).map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">');
     return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${groups}</div></details>`;
   }
 

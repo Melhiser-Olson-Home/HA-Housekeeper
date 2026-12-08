@@ -60,7 +60,7 @@ class ThemeMixin {
   themeCss() {
     const { scheme, mode, size } = this.prefs;
     const darkNow = this.isDark();
-    let vars = `--hk-fs:${SIZES[size] || 1};font-size:calc(14px*${SIZES[size] || 1});--hk-sh-rgb:${darkNow ? "0,0,0" : "19,28,23"};--hk-hi:inset 0 1px 0 rgba(255,255,255,${darkNow ? ".05" : ".7"})`;
+    let vars = `--hk-fs:${SIZES[size] || 1};font-size:calc(14px*${SIZES[size] || 1});--hk-sh-rgb:${darkNow ? "0,0,0" : "19,28,23"};--hk-hi:inset 0 1px 0 rgba(255,255,255,${darkNow ? ".05" : ".7"});--hk-pop-base:${darkNow ? "#1c1c1e" : "#ffffff"}`;
     if (!(scheme === "standard" && mode === "auto")) {
       const dark = this.isDark(), p = (SCHEMES[scheme] || SCHEMES.standard)[dark ? "dark" : "light"];
       vars += `;--hk-blue:${p.accent};--hk-bg:${p.bg};--hk-surface:${p.surface};--hk-soft:${p.soft};--hk-text:${p.text};--hk-muted:${p.muted};--hk-border:${p.border};--hk-on:${p.on || "#ffffff"};--hk-green:${p.positive};--hk-amber:${p.warning};--hk-red:${p.danger};color-scheme:${dark ? "dark" : "light"}`;

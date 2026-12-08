@@ -6722,12 +6722,24 @@ test("the bar shows what the scan counted for the security and runs views, and n
   assert.equal(num("inventory"), undefined, "the stock has none");
 });
 
+test("\"Later (30 days)\" from the row menu snoozes the finding for 30 days in one click", async () => {
+  const { el } = panel("en");
+  const f = { key: "k1", rule_id: "automation.stale", object_id: "automation.a", ignored: false };
+  const calls = [];
+  el.data = { ...DATA, findings: [f] };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return {}; } };
+  el.render = () => {}; el.reloadAfterDecision = async () => {};
+  await el.quickLater("k1");
+  assert.deepEqual(calls.map(c => [c.type, c.kind, c.days]), [["ha_housekeeper/ignore", "snooze", 30]]);
+  assert.ok(f.ignored && f.ignore_info.kind === "snooze");
+});
+
 test("a finding row ends in an impact chip and a menu with the status; a hidden one offers the way back", () => {
   const { el } = panel("en");
   const f = { key: "k1", rule_id: "automation.stale", object_id: "automation.a", impact: "info" };
   assert.ok(el.impactChip("whenever").includes("Can wait") && el.impactChip("none") === "" && el.impactChip("info") === "");
   const menu = el.rowMenu(f);
-  assert.ok(menu.includes('data-decide-open="k1"') && menu.includes('data-fix-open="k1"') && !menu.includes("data-auto-delete"), "deleting is a way of the Fix page, not a menu entry of its own");
+  assert.ok(menu.includes('data-quick-later="k1"') && menu.includes('data-fix-open="k1"') && !menu.includes("data-auto-delete"), "deleting is a way of the Fix page, not a menu entry of its own");
   assert.ok(el.rowMenu({ ...f, ignored: true, ignored_by: "user" }).includes('data-ignore-value="0"'), "a finding hidden by its own status can be opened again");
   assert.equal(el.rowDecide(f), "");
   assert.ok(el.rowMenu({ key: "k2", rule_id: "entity.possible_duplicate", object_id: "sensor.a_2", affected_object: "sensor.a" }).includes('data-object="entity:sensor.a"'), "a duplicate row opens its working twin from the menu");
@@ -6934,7 +6946,7 @@ test("the watch lists an object that is a finding like the findings list does, a
   const finding = { rule_id: "entity.state_unavailable", classification: "unavailable", key: "entity.state_unavailable|light.a|", object_id: "light.a", confidence: 0.75, impact: "medium" };
   el.data = { ...DATA, objects: [object, { object_type: "entity", object_id: "light.b", name: "Porch", status: "unknown" }], edges: [], findings: [finding] };
   const html = el.watchRows(["entity:light.a", "entity:light.b"], "warn");
-  assert.ok(html.includes("data-decide-open=") && !html.includes("data-fsel=") && html.includes('data-watch-mark="entity:light.b"'));
+  assert.ok(html.includes("data-quick-later=") && !html.includes("data-fsel=") && html.includes('data-watch-mark="entity:light.b"'));
   assert.equal(html.includes('data-watch-mark="entity:light.a"'), false, "the menu of a finding row reaches the note through “Decide …”, like the selection bar");
   const past = el.watchRows(["entity:light.a"], "mute", true);
   assert.ok(past.includes("Disturbed again now") && !past.includes("data-decide-open"), "a group about the past shows no finding row, only a note");
@@ -7337,7 +7349,7 @@ test("an exception is added from the menu of a finding or the selection bar, wit
   el.data = { ...DATA, objects: [object], edges: [], findings: [finding] };
   el.exc = { rules: [], areas: [], labels: [], integrations: [], domains: [], devices: [], entities: [] };
   const menu = el.rowMenu(finding);
-  assert.ok(["actHide", "fselLabel"].map(k => menu.indexOf(el.t(k))).every((at, i, all) => at > (i ? all[i - 1] : -1)) && !menu.includes(el.t("actMark")), "the actions in the order of the bar; the note is a field of “Decide …”");
+  assert.ok(["actEdit", "actLater30", "fselLabel"].map(k => menu.indexOf(el.t(k))).every((at, i, all) => at > (i ? all[i - 1] : -1)) && !menu.includes(el.t("actMark")), "the actions in the order of the bar; the note is a field of “Decide …”");
   await el.openExceptionFor(["entity:light.a"]);
   assert.equal(el.excForm.picks.map(p => `${p.kind}:${p.id}`).join(), "entity:light.a");
   el.view = "findingsNav";
@@ -7949,7 +7961,7 @@ test("hiding one finding asks for what, and a rule for the object hands over to 
   el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "light.a", name: "Hall lamp", status: "unavailable" }], edges: [], findings: [finding] };
   el.exc = { rules: [], areas: [], labels: [], integrations: [], domains: [], devices: [], entities: [] };
   const menu = el.rowMenu(finding);
-  assert.ok(menu.includes("Decide …") && !menu.includes("data-exc-for="), "one entry for deciding and the rule");
+  assert.ok(menu.includes("Edit …") && !menu.includes("Decide …") && !menu.includes("data-exc-for="), "one entry to the page, where deciding and the rule are");
   el.openDecide(finding.key);
   assert.ok(el.rowDecide(finding).includes('data-dseg="kind"') && el.rowDecide(finding).includes("What does it apply to?"), "the dialog asks for what");
   await el.openExceptionFor(["entity:light.a"]);
@@ -7975,7 +7987,7 @@ test("a decided finding has the same row menu as an open one; only its top block
   const f = { key: "device.down|d1|", rule_id: "device.down", object_id: "d1", classification: "problem", confidence: 0.9, ignored: false };
   el.findingKey = () => "device:d1";
   const open = el.rowMenu(f), known = el.rowMenu({ ...f, ignored: true, ignored_by: "user", ignore_info: { kind: "keep" } });
-  assert.ok(open.includes("Decide …") && !open.includes("Show again"));
+  assert.ok(open.includes("Edit …") && open.includes("data-quick-later") && !open.includes("Show again"));
   assert.ok(known.includes("Show again") && known.includes("Change status …") && !known.includes("Decide …"));
   assert.ok(open.includes("data-finding-note") && known.includes("data-finding-note"), "data-finding-note");
   assert.ok(!open.includes("data-watch-mark") && !known.includes("data-watch-mark"), "the note is a field of the decision in both");
@@ -8208,7 +8220,7 @@ test("an entity that is down is disabled first and removed after its quarantine,
   const item = { object_type: "entity", object_id: "sensor.a", status: "unavailable" };
   el.data = { ...(el.data || {}), meta: { ...(el.data?.meta || {}), quarantine_days: 14 }, quarantine: [] };
   assert.deepEqual([el.findingSteps(down, item).remove, el.findingSteps(down, item).disable], [false, true]);
-  assert.ok(el.rowMenu(down).includes("You can remove it after 14 days") && !el.rowMenu(down).includes("data-find-remove"));
+  assert.ok(JSON.stringify(el.findingActionGroups(down)).includes("You can remove it after 14 days") && !JSON.stringify(el.findingActionGroups(down)).includes("data-find-remove"));
   el.data.quarantine = [{ object_type: "entity", object_id: "sensor.a", since: new Date(Date.now() - 15 * 864e5).toISOString() }];
   assert.equal(el.findingSteps(down, item).remove, true);
   assert.equal(el.findingSteps(down, { ...item, reason: "not_provided" }).remove, true);
@@ -9513,7 +9525,7 @@ test("the menu of a finding has fixed groups: fix, decide, object, label, logboo
   const f = { rule_id: "automation.stale", object_id: "automation.a", classification: "stale", confidence: 0.6, key: "k|a", ignored: false, evidence: [] };
   el.data = { ...DATA, objects: [{ object_type: "automation", object_id: "automation.a", name: "a", status: "ok" }], findings: [f] };
   const menu = el.rowMenu(f), at = t => menu.indexOf(t);
-  const order = ["data-fix-open=", "data-decide-open=", "data-row-label=", "data-finding-note="].map(at);
+  const order = ["data-fix-open=", "data-quick-later=", "data-row-label=", "data-finding-note="].map(at);
   assert.ok(order.every(i => i > 0) && order.every((i, k) => !k || i > order[k - 1]), "fixed order");
   assert.ok(menu.includes('<hr class="menusep">') && !menu.includes("tech") && menu.includes("e.g. disable or delete"), "groups apart, nothing hidden by the simple mode; Fix names what it offers");
   assert.equal(el.t("actRuleSub1").includes("{n}"), false, "a singular needs no number");
@@ -9522,7 +9534,7 @@ test("the menu of a finding has fixed groups: fix, decide, object, label, logboo
 test("the row menu and the page of an object decide the plans of an entity that is down in one place", () => {
   const { el } = panel("en");
   const f = { ...DATA.findings[0], key: "k1", ignored: false };
-  const stateOf = (reason, status) => { el.data = { ...DATA, objects: DATA.objects.map(o => o.object_id === "sensor.a" ? { ...o, reason, status } : o), findings: [f] }; return el.rowMenu(f); };
+  const stateOf = (reason, status) => { el.data = { ...DATA, objects: DATA.objects.map(o => o.object_id === "sensor.a" ? { ...o, reason, status } : o), findings: [f] }; return JSON.stringify(el.findingActionGroups(f)); };
   const gone = stateOf("state_missing", "orphaned");
   assert.ok(gone.includes("data-find-disable=") && gone.includes("data-act-replace="), "down: disable and replace, as on the page");
   assert.ok(!gone.includes("data-watch-mark") && el.markEffect(f) === el.t("markEffectKeep"), "the note is a field of “Decide …” and says what it does for this finding");
@@ -9965,7 +9977,7 @@ test("a watched outage stands in the view of its own, not under Open or in the m
   const page = el.cleanupView();
   assert.ok(page.includes('class="static daygroup"') && page.includes('data-sel="sensor.gone"') && page.includes('class="rowmenu"'));
   el.data = { ...el.data, objects: [{ object_type: "entity", object_id: "sensor.last", name: "Last", device_id: "d", platform: "fritz", status: "unknown" }], findings: [f("u", { object_id: "sensor.last", value_at_times: true, impact: "medium" })] };
-  assert.ok(el.rowMenu(el.data.findings[0]).includes('data-decide-open="u"') && el.unknownTile(["u"], false).includes("data-dseg-unknown"), "the decision offers the rule for unknown only, as a tile of the field objects");
+  assert.ok(el.rowMenu(el.data.findings[0]).includes('data-fix-open="u"') && el.unknownTile(["u"], false).includes("data-dseg-unknown"), "the decision offers the rule for unknown only, as a tile of the field objects");
   assert.equal(el.fcRecByFacts(el.data.findings[0], el.findingKey(el.data.findings[0])).act, "unknown");
 });
 

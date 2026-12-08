@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bd1dd0eee9"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7b0f3aa241"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"833c21f66c"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f81e6e1482"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"c6e34df9a0"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d4c540dd41"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3f1b7c6e5e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e91fee6f21"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"86d640f778"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"781b72fecf"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b0af17525f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"300e6bb745"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"3ca62087a3"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"88c404ab47"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"33156a2925"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dcb0d0afa1"}];
 
 const TEXT = {
   de: {
@@ -1511,7 +1511,7 @@ class ThemeMixin {
   themeCss() {
     const { scheme, mode, size } = this.prefs;
     const darkNow = this.isDark();
-    let vars = `--hk-fs:${SIZES[size] || 1};font-size:calc(14px*${SIZES[size] || 1});--hk-sh-rgb:${darkNow ? "0,0,0" : "19,28,23"};--hk-hi:inset 0 1px 0 rgba(255,255,255,${darkNow ? ".05" : ".7"})`;
+    let vars = `--hk-fs:${SIZES[size] || 1};font-size:calc(14px*${SIZES[size] || 1});--hk-sh-rgb:${darkNow ? "0,0,0" : "19,28,23"};--hk-hi:inset 0 1px 0 rgba(255,255,255,${darkNow ? ".05" : ".7"});--hk-pop-base:${darkNow ? "#1c1c1e" : "#ffffff"}`;
     if (!(scheme === "standard" && mode === "auto")) {
       const dark = this.isDark(), p = (SCHEMES[scheme] || SCHEMES.standard)[dark ? "dark" : "light"];
       vars += `;--hk-blue:${p.accent};--hk-bg:${p.bg};--hk-surface:${p.surface};--hk-soft:${p.soft};--hk-text:${p.text};--hk-muted:${p.muted};--hk-border:${p.border};--hk-on:${p.on || "#ffffff"};--hk-green:${p.positive};--hk-amber:${p.warning};--hk-red:${p.danger};color-scheme:${dark ? "dark" : "light"}`;
@@ -1972,6 +1972,7 @@ class StylesMixin {
 .lffoot{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--hk-soft)}.lffoot strong{font-size:calc(15px*var(--hk-fs,1))}
 @media(max-width:600px){.lfgroup{grid-template-columns:1fr;gap:6px}.lfname{padding-top:0}}
 .filterpop{flex:1 1 100%;order:20;position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-soft)}.filterfield{display:grid;gap:4px;min-width:0}.filterfield span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600}.filterfield select{flex:none;width:100%;min-width:0}.filterfield.on select{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterreset{justify-self:start}.relcell{display:flex;justify-content:flex-end;align-items:center;gap:8px}.ratinglead{margin:0 0 10px}.ratingmore{margin-top:10px}.ratingmore summary{color:var(--hk-blue-text);font-weight:600;cursor:pointer}.ratingmore .rrow{margin-top:8px}.link.namelink{display:block;width:100%;min-width:0;padding:0;text-align:left;font:inherit;color:inherit}.link.namelink .namecell{display:block}.link.namelink:hover strong,.link.namelink:focus-visible strong{color:var(--hk-blue-text);text-decoration:underline}.statdb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline}.statdb .num,.statrows .num{text-align:right;font-variant-numeric:tabular-nums}.statrows{display:grid;gap:4px 16px;align-items:baseline;margin-top:8px}.statrows.loading{opacity:.6}.bhgrid .statdb+.factnote{padding:8px 0 0;border:0}
+      .menupop,.colpop,.navpop,.quicklist,.viewform,.tip,.top.compact.open .topnav{background:linear-gradient(var(--hk-surface),var(--hk-surface)),var(--hk-pop-base,#fff);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
     </style>`;
   }
 }
@@ -3690,7 +3691,7 @@ class FindingsMixin {
         facts.objects.size === 1 ? item("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(one(facts.objects))}"`) : "",
       ],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
-    const menu = groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
+    const menu = groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
     return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>${this.bulkForm()}${exc}`;
   }
 
@@ -12272,7 +12273,8 @@ class CausesMixin {
   // The groups of the actions on a finding, in one fixed order for the row menu, the head of an object and the selection bar:
   // solve (a plan), decide (status, note, rule), record (label, logbook), go to. Each entry is {icon, label, attr, sub};
   // a group without an entry is left out, and the groups are told apart by a separator.
-  findingActionGroups(f) {
+  // compact is the menu of a row: one way to the page Fix ("Edit …", fix or decide there) and "Later (30 days)" as one click.
+  findingActionGroups(f, compact = false) {
     const key = this.esc(f.key);
     const e = (icon, label, attr, sub = "") => ({ icon, label, attr, sub });
     const owner = f.ignored ? this.markOwner(f) : null;
@@ -12287,7 +12289,7 @@ class CausesMixin {
       steps.replace ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.object_id)}"`) : null,
     ];
     // Due again: keep it so (for what was meant to be so) or push it out once more, before the usual status.
-    const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`)] : [];
+    const due = f.resurfaced && f.due_info ? [f.due_info.kind === "keep" ? e("mdi:check", "dueKeepOn", `data-due-keep="${key}"`, this.t("dueKeepOnSub")) : null, e("mdi:clock-outline", "dueLater", `data-decide-open="${key}" data-decide-preset="snooze"`, this.t("dueLaterSub"))] : [];
     const status = !f.ignored ? [e(FSEL_ICONS.status, "actHide", `data-decide-open="${key}" data-decide-preset="keep"`, this.t("actHideSub"))] : this.statusActions(f);
     // The note is a field of "Decide …"; on its own only where the finding has no way to that form (hidden by a note, a rule or a label).
     const decides = status.some(a => /data-decide-open=/.test(a.attr));
@@ -12302,6 +12304,10 @@ class CausesMixin {
       f.rule_id.startsWith("entity.") && this.canMoreInfo(f.object_id) ? e("mdi:information-outline", "openEntity", `data-more-info="${this.esc(f.object_id)}"`) : null,
       f.rule_id === "entity.possible_duplicate" && f.affected_object && this.findObject(`entity:${f.affected_object}`) ? e("mdi:open-in-new", "openTwin", `data-object="entity:${this.esc(f.affected_object)}"`) : null,
     ];
+    if (compact && !f.ignored) {
+      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
+      return [quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
+    }
     return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
   }
 
@@ -12326,7 +12332,7 @@ class CausesMixin {
 
   rowMenu(f) {
     if (!f) return "";
-    const groups = this.findingActionGroups(f).map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">');
+    const groups = this.findingActionGroups(f, true).map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">');
     return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${groups}</div></details>`;
   }
 
@@ -15081,6 +15087,21 @@ class FindingStatusMixin {
   }
 
   // "Keep it so": the same reason again, for the same length of time as before (90 days when it had none).
+  // "Later (30 days)" from the menu of a row: one click, no form; the message holds the way back.
+  async quickLater(key) {
+    const finding = this.data.findings.find(f => f.key === key);
+    if (!finding) return;
+    try {
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "snooze", reason: "", days: 30 });
+      finding.ignored = true; finding.ignored_by = "user"; finding.resurfaced = false; finding.due_info = null;
+      finding.ignore_info = { kind: "snooze", reason: "", until: new Date(Date.now() + 30 * 864e5).toISOString(), at: new Date().toISOString() };
+      this._rev++;
+      this.render();
+      await this.reloadAfterDecision();
+      this.decisionToast(reply?.undo ? [reply.undo] : [], "snooze");
+    } catch (err) { this.failed(err); this.render(); }
+  }
+
   async keepOn(key) {
     const finding = this.data.findings.find(f => f.key === key), info = finding?.due_info;
     if (!finding || !info) return;
@@ -15156,6 +15177,7 @@ class FindingStatusMixin {
     // The head of an object picks the findings of its group (and only those) and opens the same form.
     root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = () => { this.pickGroup(el.dataset.groupId); this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState); });
     root.querySelectorAll("[data-notdup]").forEach(el => el.onclick = () => this.markNotDuplicate(el.dataset.notdup));
+    root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
     root.querySelectorAll("[data-due-keep]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.keepOn(el.dataset.dueKeep); });
     root.querySelector("[data-dnotice-ok]")?.addEventListener("click", () => this.dismissDecisionNotice());
     root.querySelector("[data-bulk-picked]")?.addEventListener("toggle", ev => { if (this.bulk) this.bulk.pickedOpen = ev.target.open; });
@@ -15211,7 +15233,7 @@ Object.assign(TEXT.de, {
   workExpired: "angefangen am {date}", stateOpen: "Offen", state_quiet: "Wird beobachtet", statusNoteQuiet: "Gerade erst ausgefallen. So etwas kommt oft von selbst zurück. Bleibt es so, ordnet Housekeeper es ein, dann steht es wieder unter „Offen“.", quietWhyFollow: "Folge eines beobachteten Ausfalls", freshNew: "Neu seit letztem Besuch", stateWorse: "Schlechter geworden", visitNothing: "Nichts Neues seit {date}.", visitSummary: "Seit deinem letzten Besuch am {date}: {fresh} neu auf der Liste, {worse} schlechter geworden.", visitSummaryFresh: "Seit deinem letzten Besuch am {date}: {fresh} neu auf der Liste.", visitSummaryWorse: "Seit deinem letzten Besuch am {date}: {worse} schlechter geworden.", stateNewHere: "Neu auf der Liste", stateDue: "Fällig", freshInwork: "In Arbeit", state_fixed: "Erledigt", stateNew: "Neu", stateInwork: "In Arbeit", state_new: "Neu", state_inwork: "In Arbeit", state_known: "Passt so", state_snoozed: "Später", state_hidden: "Fehlalarm",
   doneNone: "In den letzten {days} Tagen wurde nichts erledigt.", donePeriod: "Zeitraum", doneDays: "{n} Tage", doneByPlan: "Durch einen Plan behoben", doneBack: "Von selbst wieder in Ordnung", doneRemoved: "Objekt entfernt (nicht behoben)", doneUnread: "Quelle nicht gelesen (nicht behoben)", doneOther: "Grund unbekannt (nicht behoben)", donePlan: "Plan", doneObjects: "{n} Objekte", doneUndoYes: "rückgängig möglich: ja", doneUndoNo: "rückgängig möglich: nein", doneSince: "Verglichen mit dem Scan vom {date}.", actKind_add_label: "Label ergänzt", actKind_delete_automation: "Automation gelöscht", actKind_delete_backup: "Backup gelöscht", actKind_migrate_meter: "Zähler gewechselt", actKind_purge_statistics: "Statistiken bereinigt", actKind_trim_history: "Verlauf gekürzt", actKind_refactor_automation: "Automation umgebaut", actKind_rename_entity: "Entität umbenannt", actKind_replace_references: "Verweise ersetzt", actKind_set_area: "Bereich gesetzt", actKind_disable_entity: "Entität deaktiviert", actKind_remove_entity: "Entität entfernt", actKind_disable_device: "Gerät deaktiviert", actKind_remove_device: "Gerät entfernt", actKind_forget_device: "Gerät vergessen", actKind_repair_range: "Zählerbereich repariert", actKind_quarantine: "In Quarantäne gelegt", excCreate: "Ausnahmeregel anlegen …", fselStatus: "Entscheiden …", fselStatusChange: "Status ändern …", outageStatusHint: "„Später“ und „Passt so“ gelten auch für die {n} Entitäten dahinter. Nach „Fehlalarm“ zählen sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageStatusHint1: "„Später“ und „Passt so“ gelten auch für die Entität dahinter. Nach „Fehlalarm“ zählt sie einzeln als nicht verfügbar. Ist das Objekt absichtlich aus, passt eine Objekt-Notiz besser; sie greift auch beim nächsten Mal.", outageMarkInstead: "Stattdessen Objekt-Notiz setzen", unknownStatusHint1: "Meldet die Entität öfter „unbekannt“, ohne dass etwas fehlt? Dann passt eine Regel am Objekt besser; sie greift auch beim nächsten Mal.", unknownStatusHint: "Melden die Entitäten öfter „unbekannt“, ohne dass etwas fehlt? Dann passt eine Regel an den Objekten besser; sie greift auch beim nächsten Mal.", statusTitle: "Befund entscheiden · {n} Befunde",
   decideKindHint_keep: "Das ist bei mir normal. Bleibt bis zum Prüfdatum still, ohne Datum bis du es änderst. Begründung nötig.", decideKindHint_snooze: "Stimmt, aber nicht jetzt. Kommt nach der Frist als „fällig“ zurück.", decideKindHint_ignore: "Die Regel irrt sich hier. Begründung freiwillig.",
-  overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Passt weiter so", dueLater: "Noch später", dueKeepReason: "Passt weiter so",
+  overviewDue: "{n} fällig", overviewNew: "{n} neu", dueSince: "seit {date}", dueExpired: "Frist abgelaufen am {date}", dueWorse: "schlechter geworden", dueWorseFollowers: "mehr Folgen", dueKeepOn: "Passt weiter so", actEdit: "Bearbeiten …", actEditSub: "Beheben oder einordnen", actLater30: "Später (30 Tage)", actLater30Sub: "Ein Klick; kommt danach als „fällig“ zurück", fselEdit: "Bearbeiten ({n}) …", dueLater: "Wieder verschieben …", dueLaterSub: "Die Frist ist abgelaufen; setz eine neue", dueKeepOnSub: "Noch einmal mit gleicher Frist und Begründung", dueKeepReason: "Passt weiter so",
   statusCriticalHint: "Kritisches Objekt: „Passt so“ gilt höchstens befristet und wird danach wieder vorgelegt.",
   decNoticeText: "„Bekannt“ heißt jetzt „Passt so“. {n} Befunde mit „Passt so“ hatten keine Frist; sie werden nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich je Befund ändern.", decNoticeText1: "„Bekannt“ heißt jetzt „Passt so“, „Zurückgestellt“ heißt „Später“. Ein Befund mit „Passt so“ hatte keine Frist; er wird nach {days} Tagen unter „Fällig“ noch einmal vorgelegt. Die Frist lässt sich ändern.", decNoticeOk: "Verstanden",
   statusScopeHint: "Gilt nur für diese Befunde. Ein neuer Befund am selben Objekt ist wieder offen.", reasonChipsLabel: "Gründe zur Auswahl", reasonChip1: "Absichtlich so", reasonChip2: "Wird ersetzt", reasonChip3: "Nicht relevant", reasonChip4: "Saisonal", reasonChipf1: "Messwert falsch", reasonChipf2: "Gerät wird anders genutzt", reasonChipf3: "Regel passt nicht",
@@ -15228,7 +15250,7 @@ Object.assign(TEXT.en, {
   workExpired: "started on {date}", stateOpen: "Open", state_quiet: "Being watched", statusNoteQuiet: "Only just gone down. Such things often come back by themselves. If it stays that way, Housekeeper rates it and it is under “Open” again.", quietWhyFollow: "follows an outage that is being watched", freshNew: "New since your last visit", stateWorse: "Got worse", visitNothing: "Nothing new since {date}.", visitSummary: "Since your last visit on {date}: {fresh} new on the list, {worse} got worse.", visitSummaryFresh: "Since your last visit on {date}: {fresh} new on the list.", visitSummaryWorse: "Since your last visit on {date}: {worse} got worse.", stateNewHere: "New on the list", stateDue: "Due", freshInwork: "In work", state_fixed: "Done", stateNew: "New", stateInwork: "In work", state_new: "New", state_inwork: "In work", state_known: "Fine as is", state_snoozed: "Later", state_hidden: "False alarm",
   doneNone: "Nothing was done in the last {days} days.", donePeriod: "Period", doneDays: "{n} days", doneByPlan: "Fixed by a plan", doneBack: "Back in order by itself", doneRemoved: "Object removed (not fixed)", doneUnread: "Source not read (not fixed)", doneOther: "Reason unknown (not fixed)", donePlan: "Plan", doneObjects: "{n} objects", doneUndoYes: "can be undone: yes", doneUndoNo: "can be undone: no", doneSince: "Compared with the scan of {date}.", actKind_add_label: "Label added", actKind_delete_automation: "Automation deleted", actKind_delete_backup: "Backup deleted", actKind_migrate_meter: "Meter replaced", actKind_purge_statistics: "Statistics cleaned", actKind_trim_history: "History trimmed", actKind_refactor_automation: "Automation reworked", actKind_rename_entity: "Entity renamed", actKind_replace_references: "References replaced", actKind_set_area: "Area set", actKind_disable_entity: "Entity disabled", actKind_remove_entity: "Entity removed", actKind_disable_device: "Device disabled", actKind_remove_device: "Device removed", actKind_forget_device: "Device forgotten", actKind_repair_range: "Meter range repaired", actKind_quarantine: "Put in quarantine", excCreate: "Create an exception rule …", fselStatus: "Decide …", fselStatusChange: "Change status …", outageStatusHint: "“Later” and “Fine as is” also hold for the {n} entities behind it. After “False alarm” they count one by one as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageStatusHint1: "“Later” and “Fine as is” also hold for the entity behind it. After “False alarm” it counts on its own as unavailable. If the object is off on purpose, an object note fits better; it also applies the next time.", outageMarkInstead: "Set an object note instead", unknownStatusHint1: "Does the entity often report “unknown” although nothing is missing? Then a rule on the object fits better; it also applies the next time.", unknownStatusHint: "Do the entities often report “unknown” although nothing is missing? Then a rule on the objects fits better; it also applies the next time.", statusTitle: "Decide on finding · {n} findings",
   decideKindHint_keep: "This is normal for me. Stays quiet until the review date, without one until you change it. Needs a reason.", decideKindHint_snooze: "True, but not now. Comes back as “due” after the time.", decideKindHint_ignore: "The rule is wrong here. Reason optional.",
-  overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still fine as is", dueLater: "Later still", dueKeepReason: "Still fine as is",
+  overviewDue: "{n} due", overviewNew: "{n} new", dueSince: "since {date}", dueExpired: "time ran out on {date}", dueWorse: "got worse", dueWorseFollowers: "more follow-ups", dueKeepOn: "Still fine as is", actEdit: "Edit …", actEditSub: "Fix it or sort it out", actLater30: "Later (30 days)", actLater30Sub: "One click; comes back as “due” afterwards", fselEdit: "Edit ({n}) …", dueLater: "Postpone again …", dueLaterSub: "The time limit has passed; set a new one", dueKeepOnSub: "Once more with the same time limit and reason", dueKeepReason: "Still fine as is",
   statusCriticalHint: "Critical object: “Fine as is” holds only for a time and is shown again afterwards.",
   decNoticeText: "“Known” is now “Fine as is”. {n} findings marked Fine as is had no time; they are shown again under “Due” after {days} days. The time can be changed for each finding.", decNoticeText1: "“Known” is now “Fine as is”, “Snoozed” is now “Later”. One finding marked Fine as is had no time; it is shown again under “Due” after {days} days. The time can be changed.", decNoticeOk: "Understood",
   statusScopeHint: "Applies to these findings only. A new finding on the same object is open again.", reasonChipsLabel: "Ready-made reasons", reasonChip1: "On purpose", reasonChip2: "Being replaced", reasonChip3: "Not relevant", reasonChip4: "Seasonal", reasonChipf1: "Value is wrong", reasonChipf2: "Device is used differently", reasonChipf3: "Rule does not fit",
