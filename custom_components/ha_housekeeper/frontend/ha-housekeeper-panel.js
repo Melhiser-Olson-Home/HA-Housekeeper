@@ -3921,6 +3921,8 @@ class FindingsMixin {
     const typed = note && note.reason !== (this.findObject(note.key)?.mark?.reason || "") ? note.reason : "";
     if (note && !(this.selected && this.objectKey(this.selected) === (note.at || note.key))) this.markForm = null;
     this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(found), reason: typed, error: "" };
+    // On the page Fix opened from a card of the cleanup the decision is one of the cleanup (days, reason, history).
+    if (this.view === "fix" && this.fixFc) Object.assign(this.decide, { fc: true, days: this.fcStatusDays(kind), reason: typed || this.fcReason(kind) });
     this.render();
     this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.();
   }
@@ -3974,6 +3976,7 @@ class FindingsMixin {
       record();
       this.decide = null;
       this.render();
+      this.fixOneDone();
       await this.reloadAfterDecision();
       if (!d.fc) this.decisionToast(undo, d.kind);  // the cleanup keeps its own history with "undo"
       return;
@@ -11567,10 +11570,13 @@ class MarksMixin {
       if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id });
       for (const twin of ["keep", "replaced"].includes(f.kind) ? [] : f.linked || []) if (twin.on) await this._hass.callWS({ ...msg, object_id: twin.id });
       this.markForm = null;
-      const ctx = this.fcMarkCtx;
+      // On the page Fix opened from a card of the cleanup the note goes into its history as well.
+      const ctx = this.fcMarkCtx || (this.view === "fix" && this.fixFc && !this.fixMany && this.fixKey ? { stage: this.fcWiz?.step, keys: [this.fixKey], name: this.findObject(f.key)?.name || f.key } : null);
       this.fcMarkCtx = null;
       if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: [f.key], n: ctx.keys.length, action: "mark", name: ctx.name }));
       await this.refreshData();
+      this.render();
+      return this.fixOneDone();
     } catch (err) { f.error = this.t("markFailed", { reason: this.errText(err) }); }
     this.render();
   }
@@ -15014,9 +15020,9 @@ class FindingStatusMixin {
     // "known" and "snoozed" are the older shortcuts of the same form.
     const kind = b.kind === "status" ? b.state : b.kind === "known" ? "keep" : "snooze";
     if (kind === "keep" && !b.reason.trim()) { b.error = "decideNeedReason"; this.render(); return; }
-    const keys = this.statusKeys(), undo = [];
+    const keys = this.statusKeys(), undo = [], fc = this.view === "fix" && this.fixFc, decided = [];
     const failed = await this.runBulk(keys, async key => {
-      const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind, reason: b.reason.trim() };
+      const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind, reason: b.reason.trim(), ...(fc ? { source: "cleanup" } : {}) };
       if (kind === "snooze") msg.days = Number(b.days) || 30;
       else if (b.kind === "status" && Number(b.days)) msg.days = Number(b.days);
       else if (b.kind === "status" && kind === "keep" && this.findingCritical(this.data.findings.find(f => f.key === key))) msg.days = this.keepDays(true);
@@ -15026,12 +15032,20 @@ class FindingStatusMixin {
       if (finding) {
         finding.ignored = true; finding.ignored_by = "user"; finding.resurfaced = false;
         finding.ignore_info = { kind: msg.kind, reason: msg.reason, until: msg.days ? new Date(Date.now() + msg.days * 864e5).toISOString() : null, at: new Date().toISOString() };
+        decided.push(finding);
       }
     });
+    // From a card of the cleanup the decision goes into its history, as on the card.
+    if (fc && decided.length) {
+      try {
+        const first = decided[0];
+        this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key: first.key, keys: decided.map(x => x.key), n: decided.length, action: kind === "keep" ? "keep" : kind === "snooze" ? "later" : "hidden", name: this.findObject(decided.length > 1 ? this.ownerKey(first) : this.findingKey(first))?.name || first.object_id }));
+      } catch (err) { this.noteError?.("action", err); }
+    }
     if (!failed) this.bulk = null;
     this.render();
     if (failed < keys.length) await this.reloadAfterDecision();
-    if (!failed) { this.decisionToast(undo, kind); this.fixManyDone(); }
+    if (!failed) { if (!fc) this.decisionToast(undo, kind); this.fixManyDone(); }
   }
 
   // Says what was decided, with the way back: each decision has an entry in the history that takes it back.
@@ -15221,7 +15235,7 @@ class FindingStatusMixin {
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-bulk-${name}]`); if (el) el.oninput = ev => { this.bulk[field] = ev.target.value; }; });
       const grace = form.querySelector("[data-bulk-grace]");
       if (grace) grace.onchange = ev => { this.bulk.grace = Number(ev.target.value); };
-      form.querySelectorAll("[data-bulk-kind]").forEach(el => el.onchange = () => { const b = this.bulk; b.state = el.value; b.error = ""; b.days = this.defaultDays(b.state); this.render(); });
+      form.querySelectorAll("[data-bulk-kind]").forEach(el => el.onchange = () => { const b = this.bulk; b.state = el.value; b.error = ""; b.days = this.view === "fix" ? this.fixDays(b.state) : this.defaultDays(b.state); if (this.view === "fix") b.reason = this.fixReason(b.state, b.reason); this.render(); });
       const days = form.querySelector("[data-bulk-days]");
       if (days) days.onchange = ev => { this.bulk.days = Number(ev.target.value); this.bulk.setDays = true; this.render(); };
     }
@@ -17612,7 +17626,7 @@ class ExceptionsMixin {
       if (at >= 0 && f.kind !== "any") rules[at] = drafts[0];
       else { if (at >= 0) rules.splice(at, 1); rules.push(...drafts); }
       return rules;
-    }, f).then(saved => { if (saved && many) this.fixManyDone(); return saved; });
+    }, f).then(saved => { if (saved && many) this.fixManyDone(); else if (saved) this.fixOneDone(); return saved; });
   }
 
   bindExceptions(root) {
@@ -22870,11 +22884,20 @@ class FixMixin {
   // The forms of the page Fix close when it is left, so none of them turns up under a row elsewhere.
   fixFormsClose() { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }
 
+  // Saved on the page for one finding: back to where it was opened from (the list, the page of an object, the card of the cleanup).
+  fixOneDone() {
+    if (this.view === "fix" && !this.fixMany && !this.selected) this.viewBack();
+  }
+
+  // Opened from a card of the cleanup, the page sorts in like the card: its days, its reasons and its history.
+  fixDays(kind) { return this.fixFc ? this.fcStatusDays(kind) : this.defaultDays(kind); }
+  fixReason(kind, reason) { return this.fixFc && (!reason || [this.fcReason("keep"), this.fcReason("snooze")].includes(reason)) ? this.fcReason(kind) : reason; }
+
   openFix(key, all = "") {
     this.noteJump("fix");
     // The page decides on its own selection; the one of the list waits for the way back.
     // The picks of the list wait until the page is left; the picks of one Fix page do not ride along to the next.
-    if (this.view !== "fix") this._findSelBack = this.findSel;
+    if (this.view !== "fix") { this._findSelBack = this.findSel; this.fixFc = this.fcWizOn() && !this.selected; }
     this.findSel = new Set();
     this.fixAll = all;
     this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
@@ -23284,6 +23307,7 @@ class FixMixin {
     this.noteJump("fix");
     if (opts.back) this._findSelBack = opts.back;
     else if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
+    if (this.view !== "fix") this.fixFc = this.fcWizOn() && !this.selected;
     this._fixManyOwn = !opts.back;
     this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
@@ -23350,9 +23374,9 @@ class FixMixin {
     const keys = [...this.findSel];
     if (!keys.length || this.fixManyOn() === k && (this.bulk || k !== "keep")) return;
     if (["keep", "snooze", "ignore"].includes(k)) {
-      if (this.bulk?.kind === "status") { const b = this.bulk; b.state = k; b.error = ""; b.days = this.defaultDays(k); this.render(); return; }
+      if (this.bulk?.kind === "status") { const b = this.bulk; b.state = k; b.error = ""; b.days = this.fixDays(k); b.reason = this.fixReason(k, b.reason); this.render(); return; }
       await this.switchDecision("finding", keys, "bulk");
-      if (this.bulk) { this.bulk.state = k; this.bulk.days = this.defaultDays(k); this.render(); }
+      if (this.bulk) { this.bulk.state = k; this.bulk.days = this.fixDays(k); this.bulk.reason = this.fixReason(k, this.bulk.reason); this.render(); }
       return;
     }
     await this.switchDecision("object", keys, "bulk", k);

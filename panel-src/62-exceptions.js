@@ -547,7 +547,7 @@ class ExceptionsMixin {
       if (at >= 0 && f.kind !== "any") rules[at] = drafts[0];
       else { if (at >= 0) rules.splice(at, 1); rules.push(...drafts); }
       return rules;
-    }, f).then(saved => { if (saved && many) this.fixManyDone(); return saved; });
+    }, f).then(saved => { if (saved && many) this.fixManyDone(); else if (saved) this.fixOneDone(); return saved; });
   }
 
   bindExceptions(root) {

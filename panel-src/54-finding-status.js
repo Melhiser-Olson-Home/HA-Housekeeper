@@ -537,9 +537,9 @@ class FindingStatusMixin {
     // "known" and "snoozed" are the older shortcuts of the same form.
     const kind = b.kind === "status" ? b.state : b.kind === "known" ? "keep" : "snooze";
     if (kind === "keep" && !b.reason.trim()) { b.error = "decideNeedReason"; this.render(); return; }
-    const keys = this.statusKeys(), undo = [];
+    const keys = this.statusKeys(), undo = [], fc = this.view === "fix" && this.fixFc, decided = [];
     const failed = await this.runBulk(keys, async key => {
-      const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind, reason: b.reason.trim() };
+      const msg = { type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind, reason: b.reason.trim(), ...(fc ? { source: "cleanup" } : {}) };
       if (kind === "snooze") msg.days = Number(b.days) || 30;
       else if (b.kind === "status" && Number(b.days)) msg.days = Number(b.days);
       else if (b.kind === "status" && kind === "keep" && this.findingCritical(this.data.findings.find(f => f.key === key))) msg.days = this.keepDays(true);
@@ -549,12 +549,20 @@ class FindingStatusMixin {
       if (finding) {
         finding.ignored = true; finding.ignored_by = "user"; finding.resurfaced = false;
         finding.ignore_info = { kind: msg.kind, reason: msg.reason, until: msg.days ? new Date(Date.now() + msg.days * 864e5).toISOString() : null, at: new Date().toISOString() };
+        decided.push(finding);
       }
     });
+    // From a card of the cleanup the decision goes into its history, as on the card.
+    if (fc && decided.length) {
+      try {
+        const first = decided[0];
+        this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key: first.key, keys: decided.map(x => x.key), n: decided.length, action: kind === "keep" ? "keep" : kind === "snooze" ? "later" : "hidden", name: this.findObject(decided.length > 1 ? this.ownerKey(first) : this.findingKey(first))?.name || first.object_id }));
+      } catch (err) { this.noteError?.("action", err); }
+    }
     if (!failed) this.bulk = null;
     this.render();
     if (failed < keys.length) await this.reloadAfterDecision();
-    if (!failed) { this.decisionToast(undo, kind); this.fixManyDone(); }
+    if (!failed) { if (!fc) this.decisionToast(undo, kind); this.fixManyDone(); }
   }
 
   // Says what was decided, with the way back: each decision has an entry in the history that takes it back.
@@ -744,7 +752,7 @@ class FindingStatusMixin {
       [["from", "from"], ["to", "to"]].forEach(([name, field]) => { const el = form.querySelector(`[data-bulk-${name}]`); if (el) el.oninput = ev => { this.bulk[field] = ev.target.value; }; });
       const grace = form.querySelector("[data-bulk-grace]");
       if (grace) grace.onchange = ev => { this.bulk.grace = Number(ev.target.value); };
-      form.querySelectorAll("[data-bulk-kind]").forEach(el => el.onchange = () => { const b = this.bulk; b.state = el.value; b.error = ""; b.days = this.defaultDays(b.state); this.render(); });
+      form.querySelectorAll("[data-bulk-kind]").forEach(el => el.onchange = () => { const b = this.bulk; b.state = el.value; b.error = ""; b.days = this.view === "fix" ? this.fixDays(b.state) : this.defaultDays(b.state); if (this.view === "fix") b.reason = this.fixReason(b.state, b.reason); this.render(); });
       const days = form.querySelector("[data-bulk-days]");
       if (days) days.onchange = ev => { this.bulk.days = Number(ev.target.value); this.bulk.setDays = true; this.render(); };
     }

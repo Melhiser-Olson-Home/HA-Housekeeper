@@ -686,6 +686,8 @@ class FindingsMixin {
     const typed = note && note.reason !== (this.findObject(note.key)?.mark?.reason || "") ? note.reason : "";
     if (note && !(this.selected && this.objectKey(this.selected) === (note.at || note.key))) this.markForm = null;
     this.decide = { key, kind, days: this.defaultDays(kind), critical: this.findingCritical(found), reason: typed, error: "" };
+    // On the page Fix opened from a card of the cleanup the decision is one of the cleanup (days, reason, history).
+    if (this.view === "fix" && this.fixFc) Object.assign(this.decide, { fc: true, days: this.fcStatusDays(kind), reason: typed || this.fcReason(kind) });
     this.render();
     this.shadowRoot?.querySelector?.("[data-decide-kind]:checked")?.focus?.();
   }
@@ -739,6 +741,7 @@ class FindingsMixin {
       record();
       this.decide = null;
       this.render();
+      this.fixOneDone();
       await this.reloadAfterDecision();
       if (!d.fc) this.decisionToast(undo, d.kind);  // the cleanup keeps its own history with "undo"
       return;

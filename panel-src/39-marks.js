@@ -291,10 +291,13 @@ class MarksMixin {
       if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id });
       for (const twin of ["keep", "replaced"].includes(f.kind) ? [] : f.linked || []) if (twin.on) await this._hass.callWS({ ...msg, object_id: twin.id });
       this.markForm = null;
-      const ctx = this.fcMarkCtx;
+      // On the page Fix opened from a card of the cleanup the note goes into its history as well.
+      const ctx = this.fcMarkCtx || (this.view === "fix" && this.fixFc && !this.fixMany && this.fixKey ? { stage: this.fcWiz?.step, keys: [this.fixKey], name: this.findObject(f.key)?.name || f.key } : null);
       this.fcMarkCtx = null;
       if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: [f.key], n: ctx.keys.length, action: "mark", name: ctx.name }));
       await this.refreshData();
+      this.render();
+      return this.fixOneDone();
     } catch (err) { f.error = this.t("markFailed", { reason: this.errText(err) }); }
     this.render();
   }

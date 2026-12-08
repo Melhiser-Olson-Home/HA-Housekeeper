@@ -21,11 +21,20 @@ class FixMixin {
   // The forms of the page Fix close when it is left, so none of them turns up under a row elsewhere.
   fixFormsClose() { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }
 
+  // Saved on the page for one finding: back to where it was opened from (the list, the page of an object, the card of the cleanup).
+  fixOneDone() {
+    if (this.view === "fix" && !this.fixMany && !this.selected) this.viewBack();
+  }
+
+  // Opened from a card of the cleanup, the page sorts in like the card: its days, its reasons and its history.
+  fixDays(kind) { return this.fixFc ? this.fcStatusDays(kind) : this.defaultDays(kind); }
+  fixReason(kind, reason) { return this.fixFc && (!reason || [this.fcReason("keep"), this.fcReason("snooze")].includes(reason)) ? this.fcReason(kind) : reason; }
+
   openFix(key, all = "") {
     this.noteJump("fix");
     // The page decides on its own selection; the one of the list waits for the way back.
     // The picks of the list wait until the page is left; the picks of one Fix page do not ride along to the next.
-    if (this.view !== "fix") this._findSelBack = this.findSel;
+    if (this.view !== "fix") { this._findSelBack = this.findSel; this.fixFc = this.fcWizOn() && !this.selected; }
     this.findSel = new Set();
     this.fixAll = all;
     this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
@@ -435,6 +444,7 @@ class FixMixin {
     this.noteJump("fix");
     if (opts.back) this._findSelBack = opts.back;
     else if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
+    if (this.view !== "fix") this.fixFc = this.fcWizOn() && !this.selected;
     this._fixManyOwn = !opts.back;
     this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
@@ -501,9 +511,9 @@ class FixMixin {
     const keys = [...this.findSel];
     if (!keys.length || this.fixManyOn() === k && (this.bulk || k !== "keep")) return;
     if (["keep", "snooze", "ignore"].includes(k)) {
-      if (this.bulk?.kind === "status") { const b = this.bulk; b.state = k; b.error = ""; b.days = this.defaultDays(k); this.render(); return; }
+      if (this.bulk?.kind === "status") { const b = this.bulk; b.state = k; b.error = ""; b.days = this.fixDays(k); b.reason = this.fixReason(k, b.reason); this.render(); return; }
       await this.switchDecision("finding", keys, "bulk");
-      if (this.bulk) { this.bulk.state = k; this.bulk.days = this.defaultDays(k); this.render(); }
+      if (this.bulk) { this.bulk.state = k; this.bulk.days = this.fixDays(k); this.bulk.reason = this.fixReason(k, this.bulk.reason); this.render(); }
       return;
     }
     await this.switchDecision("object", keys, "bulk", k);

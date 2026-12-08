@@ -6336,6 +6336,26 @@ test("the ways of a finding show on the card of the cleanup in the stages that s
   assert.equal(renders, 1, "on the card of stage 1 the ways appear at once");
 });
 
+test("saving one finding on the page Fix goes back; opened from a card of the cleanup it decides like the card", async () => {
+  const { el } = panel("en");
+  const calls = [], logged = [], sent = () => calls.filter(m => m.type === "ha_housekeeper/ignore").at(-1);
+  const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", topic: "down", classification: "unavailable", impact: "low", ignored: false };
+  el.data = { ...DATA, findings: [f], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [] };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return { ways: [] }; } };
+  el.fcRecCard = () => null; el.reloadAfterDecision = async () => {};
+  el.fcLogAdd = e => { logged.push(e); return e; }; el.fcNotify = () => {};
+  el.view = "findingsNav"; el.openFix("k"); await new Promise(r => setTimeout(r, 0));
+  el.openDecide("k", "snooze"); await el.commitDecide();
+  assert.equal(el.view, "findingsNav", "back in the list");
+  assert.ok(!sent().source && sent().days === 30 && !logged.length);
+  f.ignored = false;
+  el.fc = { later_days: 90 }; el.fcWiz = { step: 1, look: false, on: true };
+  el.openFix("k"); await new Promise(r => setTimeout(r, 0));
+  el.openDecide("k", "snooze"); await el.commitDecide();
+  assert.ok(el.view === "findingsNav" && el.fcWiz.on, "back at the card");
+  assert.ok(sent().source === "cleanup" && sent().days === 90 && logged[0]?.action === "later");
+});
+
 test("putting the rest off logs what the server put off, not what the page showed", async () => {
   const { el } = panel("en");
   const logged = [];
