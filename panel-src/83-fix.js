@@ -550,7 +550,8 @@ class FixMixin {
     const keys = [...this.findSel], planOpen = Boolean(this.fcPlanKey && this.plan);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
     const back = `<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div>`;
-    if (!keys.length && !planOpen && !this.fixCheckedFrom) return `<div class="stack">${step(1, "fixStepUnderstand", this.notice("info", this.t("fixManyNone")))}${back}</div>`;
+    // Only before anything ran: a plan that removed all of them empties the picks, and the page goes on to check.
+    if (!keys.length && !planOpen && (this.fixMax || 1) < 2) return `<div class="stack">${step(1, "fixStepUnderstand", this.notice("info", this.t("fixManyNone")))}${back}</div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
     const names = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"];
     const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
@@ -558,7 +559,7 @@ class FixMixin {
     let body;
     if (cur === 1) {
       const rows = this.pickedFindingRows(keys);
-      const head = this.pickedBlock(rows, "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(rows.map(r => r.name)).size) }));
+      const head = this.pickedBlock(rows, "pickedFindings", "data-bulk-drop", this.tCount("pickedOfObjects", new Set(rows.map(r => r.name)).size));
       const group = (name, html) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${html}</div>`;
       const sort = this.fixManySort(), error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
       body = step(1, "fixStepUnderstand", `${head}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${error}${sort.entries.length || this.fixManyOn() ? group("fixGroupSort", sort.html) : ""}${group("fixGroupFix", this.fixManyWays())}`);

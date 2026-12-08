@@ -7330,5 +7330,8 @@
 "comesGoesGroup": "Capteurs qui vont et viennent",
 "comesGoesTitle": "Ne pas signaler un capteur qui va et vient de lui-même",
 "comesGoesShort": "Par exemple « En ligne depuis » et « Dernière connexion », qui alternent.",
-"comesGoesHint": "Un capteur sans valeur qui en a déjà retrouvé une plusieurs fois n’est pas un constat, il figure sous « Connu ». Désactivé : il est signalé comme n’importe quel autre capteur sans valeur."
+"comesGoesHint": "Un capteur sans valeur qui en a déjà retrouvé une plusieurs fois n’est pas un constat, il figure sous « Connu ». Désactivé : il est signalé comme n’importe quel autre capteur sans valeur.",
+"pickedFindings1": "1 constat concerné",
+"pickedOfObjects1": "sur 1 objet",
+"pickedObjects1": "1 objet concerné"
 }

@@ -7330,5 +7330,8 @@
 "comesGoesGroup": "Sensores que vão e vêm",
 "comesGoesTitle": "Não assinalar um sensor que vai e vem por si",
 "comesGoesShort": "Por exemplo «Online desde» e «Última vez online», que se alternam.",
-"comesGoesHint": "Um sensor sem valor que já voltou a ter um várias vezes não é uma ocorrência e fica em «Conhecido». Desligado: é assinalado como qualquer outro sensor sem valor."
+"comesGoesHint": "Um sensor sem valor que já voltou a ter um várias vezes não é uma ocorrência e fica em «Conhecido». Desligado: é assinalado como qualquer outro sensor sem valor.",
+"pickedFindings1": "1 ocorrência afetada",
+"pickedOfObjects1": "de 1 objeto",
+"pickedObjects1": "1 objeto afetado"
 }

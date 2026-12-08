@@ -10526,6 +10526,16 @@ test("the page Fix picks the recommended entry of \"Sort it out\", shows only it
   assert.equal(el.decide, null, "back in the list no form stays open");
 });
 
+test("the page Fix for several goes on to the check after a plan removed all of them, and counts one in the singular", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [{ key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", ignored: false, evidence: [] }], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [] };
+  el.view = "fix"; el.fixMany = true; el.findSel = new Set(["k"]); el.fixStep = 1; el.fixMax = 1;
+  assert.ok(el.fixManyView().includes("1 finding affected") && el.fixManyView().includes("of 1 object"));
+  el.findSel = new Set(); el.fixStep = 3; el.fixMax = 3;
+  const html = el.fixManyView();
+  assert.ok(!html.includes("No finding is picked any more") && html.includes("data-fix-check"));
+});
+
 test("the page Fix works for a selection: the picks as its head, the shared entries and plans, and back to the list after saving", async () => {
   const { el } = panel("en");
   const calls = [];

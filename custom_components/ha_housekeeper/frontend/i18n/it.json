@@ -7330,5 +7330,8 @@
 "comesGoesGroup": "Sensori che vanno e vengono",
 "comesGoesTitle": "Non segnalare un sensore che va e viene da solo",
 "comesGoesShort": "Per esempio «Online da» e «Ultimo online», che si alternano.",
-"comesGoesHint": "Un sensore senza valore che ne ha già riavuto uno più volte non è un rilievo e compare in «Noto». Disattivato: viene segnalato come qualsiasi altro sensore senza valore."
+"comesGoesHint": "Un sensore senza valore che ne ha già riavuto uno più volte non è un rilievo e compare in «Noto». Disattivato: viene segnalato come qualsiasi altro sensore senza valore.",
+"pickedFindings1": "1 rilievo interessato",
+"pickedOfObjects1": "di 1 oggetto",
+"pickedObjects1": "1 oggetto interessato"
 }

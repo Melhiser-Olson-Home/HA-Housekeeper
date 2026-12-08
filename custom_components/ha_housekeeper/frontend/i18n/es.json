@@ -7330,5 +7330,8 @@
 "comesGoesGroup": "Sensores que van y vienen",
 "comesGoesTitle": "No avisar de un sensor que va y viene por sí solo",
 "comesGoesShort": "Por ejemplo «En línea desde» y «Última vez en línea», que se alternan.",
-"comesGoesHint": "Un sensor sin valor que ya ha vuelto a tener uno varias veces no es un hallazgo y figura en «Conocido». Desactivado: se avisa como cualquier otro sensor sin valor."
+"comesGoesHint": "Un sensor sin valor que ya ha vuelto a tener uno varias veces no es un hallazgo y figura en «Conocido». Desactivado: se avisa como cualquier otro sensor sin valor.",
+"pickedFindings1": "1 hallazgo afectado",
+"pickedOfObjects1": "de 1 objeto",
+"pickedObjects1": "1 objeto afectado"
 }

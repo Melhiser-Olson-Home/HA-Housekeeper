@@ -7992,5 +7992,8 @@
 "comesGoesGroup": "Senzory, ktoré prichádzajú a odchádzajú",
 "comesGoesTitle": "Nehlásiť senzor, ktorý sám prichádza a odchádza",
 "comesGoesShort": "Napríklad „Online od“ a „Naposledy online“, ktoré sa striedajú.",
-"comesGoesHint": "Senzor bez hodnoty, ktorý už viackrát znova dostal hodnotu, nie je nález a je uvedený v časti „Známe“. Vypnuté: hlási sa ako každý iný senzor bez hodnoty."
+"comesGoesHint": "Senzor bez hodnoty, ktorý už viackrát znova dostal hodnotu, nie je nález a je uvedený v časti „Známe“. Vypnuté: hlási sa ako každý iný senzor bez hodnoty.",
+"pickedFindings1": "Dotknutý nález: 1",
+"pickedOfObjects1": "z 1 objektu",
+"pickedObjects1": "Dotknutý objekt: 1"
 }

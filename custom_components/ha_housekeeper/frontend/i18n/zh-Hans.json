@@ -7327,5 +7327,8 @@
 "comesGoesGroup": "时有时无的传感器",
 "comesGoesTitle": "不报告自行时有时无的传感器",
 "comesGoesShort": "例如交替出现的“在线时间”和“上次在线”。",
-"comesGoesHint": "没有值但已多次重新有值的传感器不算发现项，而是列在“已知”下。关闭：它与其他无值传感器一样被报告。"
+"comesGoesHint": "没有值但已多次重新有值的传感器不算发现项，而是列在“已知”下。关闭：它与其他无值传感器一样被报告。",
+"pickedFindings1": "影响 1 个发现项",
+"pickedOfObjects1": "来自 1 个对象",
+"pickedObjects1": "影响 1 个对象"
 }

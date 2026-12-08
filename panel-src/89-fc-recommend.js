@@ -482,7 +482,8 @@ class FcRecommendMixin {
     const plan = this.plan, key = this.fcPlanKey;
     if (!key) return this.fcPlanError ? `<section class="panel fcplan"><div class="pad"><div class="error">${this.esc(this.fcPlanError)}</div></div></section>` : "";
     if (!plan) return "";
-    const obj = this.findObject(key), name = this.esc(this.fcQueueRun ? this.t("fcQueueRunHead") : obj?.name || plan.actions[0]?.name || key);
+    const several = new Set((plan.actions || []).map(a => a.object_id)).size;
+    const obj = this.findObject(key), name = this.esc(this.fcQueueRun ? this.t("fcQueueRunHead") : obj?.name || (several > 1 ? this.tCount("ogSites", several) : plan.actions?.[0]?.name) || key);
     const status = plan.status || "dry_run", acts = plan.actions;
     const run = acts.filter(a => a.executable), t = (k, p) => this.t(k, p);
     const reasons = a => (a.reasons || []).map(r => t(`reason_${r}`)).join(" ");
