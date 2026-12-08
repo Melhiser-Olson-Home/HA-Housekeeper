@@ -767,10 +767,12 @@ class FindingsMixin {
       if (total === 1) return button(list[0][0]);
       return `<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${list.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
     };
-    const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
+    // A form of the page Fix stays there: the page of an object opened over it shows its buttons.
+    const inline = f => this.view !== "fix" && this.decide && this.decide.key === f.key;
+    const hideButton = f => inline(f) ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
       : `<div class="fbtns"><button class="btn primary" data-fix-open="${this.esc(f.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("actEdit")}</button>${more(f)}</div>`;
     // A decided finding offers what its row menu offers: back, change, or the way to what hides it.
-    const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
+    const decidedPart = f => inline(f) ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
     const rows = list.map(f => `<div class="finding"><div><strong>${this.textWithIdLink(this.findingTitle(f), f.affected_object)}</strong><small class="fmeta">${this.pill(f.classification)}${f.confidence === null || f.confidence === undefined ? "" : `<span class="nw">${this.t("certainty")}: ${Math.round(f.confidence * 100)} %</span>`}${f.ignored ? ` · ${this.esc(f.mark ? this.markLine(f.mark) : this.decisionLabel(f))}` : ""}${f.resurfaced ? ` · ${this.t("dueLabel")}` : ""}</small>${f.impact ? `<small>${this.esc(this.impactLine(f))}</small>` : ""}${f.evidence?.[0]?.location ? `<small class="fspot">${this.esc(this.sourceSpot(f.evidence[0].location))}</small>` : ""}${this.corrLine(f.key) ? `<small>${this.corrLine(f.key)}</small>` : ""}${f.ignored_by === "label" ? `<small>${this.t("ignoredByLabel")}</small>` : ""}${f.ignore_rule ? `<small>${this.esc(this.findingRuleLine(f))}</small>` : ""}</div>${f.ignored ? decidedPart(f) : hideButton(f)}</div>`).join("");
     return rows;
   }

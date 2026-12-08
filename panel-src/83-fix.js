@@ -18,6 +18,9 @@ class FixMixin {
 
   fixAllFindings() { return this.fixAll ? (this.data?.findings || []).filter(f => this.causeKeys(this.fixAll).has(f.key)) : []; }
 
+  // The forms of the page Fix close when it is left, so none of them turns up under a row elsewhere.
+  fixFormsClose() { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }
+
   openFix(key, all = "") {
     this.noteJump("fix");
     // The page decides on its own selection; the one of the list waits for the way back.

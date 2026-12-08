@@ -4002,10 +4002,12 @@ class FindingsMixin {
       if (total === 1) return button(list[0][0]);
       return `<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${list.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
     };
-    const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
+    // A form of the page Fix stays there: the page of an object opened over it shows its buttons.
+    const inline = f => this.view !== "fix" && this.decide && this.decide.key === f.key;
+    const hideButton = f => inline(f) ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
       : `<div class="fbtns"><button class="btn primary" data-fix-open="${this.esc(f.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("actEdit")}</button>${more(f)}</div>`;
     // A decided finding offers what its row menu offers: back, change, or the way to what hides it.
-    const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
+    const decidedPart = f => inline(f) ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
     const rows = list.map(f => `<div class="finding"><div><strong>${this.textWithIdLink(this.findingTitle(f), f.affected_object)}</strong><small class="fmeta">${this.pill(f.classification)}${f.confidence === null || f.confidence === undefined ? "" : `<span class="nw">${this.t("certainty")}: ${Math.round(f.confidence * 100)} %</span>`}${f.ignored ? ` · ${this.esc(f.mark ? this.markLine(f.mark) : this.decisionLabel(f))}` : ""}${f.resurfaced ? ` · ${this.t("dueLabel")}` : ""}</small>${f.impact ? `<small>${this.esc(this.impactLine(f))}</small>` : ""}${f.evidence?.[0]?.location ? `<small class="fspot">${this.esc(this.sourceSpot(f.evidence[0].location))}</small>` : ""}${this.corrLine(f.key) ? `<small>${this.corrLine(f.key)}</small>` : ""}${f.ignored_by === "label" ? `<small>${this.t("ignoredByLabel")}</small>` : ""}${f.ignore_rule ? `<small>${this.esc(this.findingRuleLine(f))}</small>` : ""}</div>${f.ignored ? decidedPart(f) : hideButton(f)}</div>`).join("");
     return rows;
   }
@@ -22865,6 +22867,9 @@ class FixMixin {
 
   fixAllFindings() { return this.fixAll ? (this.data?.findings || []).filter(f => this.causeKeys(this.fixAll).has(f.key)) : []; }
 
+  // The forms of the page Fix close when it is left, so none of them turns up under a row elsewhere.
+  fixFormsClose() { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }
+
   openFix(key, all = "") {
     this.noteJump("fix");
     // The page decides on its own selection; the one of the list waits for the way back.
@@ -24701,7 +24706,7 @@ class FirstCleanupMixin {
   }
 
   fcResume() {
-    this.selected = null; this.trail = []; this.pages = {};
+    this.selected = null; this.trail = []; this.pages = {}; this.fixFormsClose();
     this.fcWiz.on = true;
     this.view = this.fcWiz.step === 4 ? "round" : "findingsNav";
     this.render();
@@ -27697,7 +27702,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   async openObject(obj) {
     if (this.selected && this.selected !== obj) { this.trail.push(this.selected); this._tabOf.set(this.objectKey(this.selected), this.detailTab); }
-    else if (!this.selected) this._listScroll = this.rememberScroll();
+    else if (!this.selected) { this._listScroll = this.rememberScroll(); this.trail = []; }  // a page opened from a list starts a new trail
     if (this.selected !== obj) { this.detailTab = this._pendingTab || "overview"; this._pendingTab = null; }
     this.selected = obj;
     const key = this.objectKey(obj);
@@ -27740,8 +27745,12 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   // Leaving a page through a link (not the menu) keeps it for "back".
+  // From the page of an object it keeps the object, its trail and its tab too: "back" opens that page again.
   noteJump(view) {
-    if (view !== this.view) this.viewTrail.push({ view: this.view, scroll: this.rememberScroll() });
+    if (view === this.view) return;
+    const entry = { view: this.view, scroll: this.rememberScroll() };
+    if (this.selected) Object.assign(entry, { selected: this.selected, trail: [...this.trail], tab: this.detailTab });
+    this.viewTrail.push(entry);
   }
 
   // Back from the graph: one node at a time, then to where the graph was opened from.
@@ -27780,8 +27789,11 @@ class HAHousekeeperPanel extends HTMLElement {
     if (!from) return;
     if (inWizard) this.fcWizLeave();
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
-    if (this.view === "fix") { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }  // a form of the page does not open under the row
+    if (this.view === "fix") this.fixFormsClose();  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
+    // A scan in between made new objects: the page opens the current one of the same key.
+    const fresh = obj => (obj && this.findObject(this.objectKey(obj))) || obj;
+    this.selected = fresh(from.selected) || null; this.trail = (from.trail || []).map(fresh).filter(Boolean); if (from.selected) this.detailTab = from.tab || "overview";
     this.render();
     this.restoreScroll(from.scroll);
   }
@@ -28310,7 +28322,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const from = this.fcWizOn() && !this.selected ? this.wizardBackTarget() : this.viewTrail[this.viewTrail.length - 1];
     // Every back button sits in this row at the top of the page, like the one of the detail page.
     const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
-    const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.t(from.view) })}</button>` : "";
+    const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: from.selected ? this.esc(from.selected.name) : this.t(from.view) })}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) || touring ? "" : `<span class="sub">${sub}</span>`}</div>
       ${touring ? "" : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
@@ -28371,7 +28383,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });
@@ -28596,7 +28608,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindMonitor(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
-      if (!this.findingsListShown() && !(this.selected && this.view !== "fix")) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+      if (!this.findingsListShown() && !this.selected) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
     });

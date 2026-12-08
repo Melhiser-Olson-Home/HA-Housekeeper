@@ -2914,6 +2914,29 @@ test("going back from a detail page restores the tab the previous one was left o
   assert.equal(el.selected, null);
 });
 
+test("back from the page Fix opens the page of the object it came from; a form of the page does not turn up there", async () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.b", topic: "down", classification: "unavailable", impact: "low", ignored: false };
+  const a = { object_type: "entity", object_id: "sensor.a", name: "Alpha", status: "active" };
+  const b = { object_type: "entity", object_id: "sensor.b", name: "Beta", status: "unavailable" };
+  const c = { object_type: "entity", object_id: "sensor.c", name: "Gamma", status: "active" };
+  el.data = { ...DATA, objects: [a, b, c], findings: [f], causes: [] };
+  el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
+  el.fcRecCard = () => ({ act: "later", head: "Later.", body: "Short." });
+  el.view = "inventory";
+  await el.openObject(a); await el.openObject(b); el.detailTab = "actions";
+  el.openFix("k"); await new Promise(r => setTimeout(r, 0));
+  assert.ok(el.heading().includes("Back to Beta"));
+  assert.equal(el.decide?.kind, "snooze");
+  await el.openObject(b);
+  assert.ok(!el.findingRows("entity:sensor.b", b).includes("data-decide-form"), "the object over the page shows its buttons");
+  el.goBack(); el.viewBack();
+  assert.equal(el.view, "inventory"); assert.equal(el.selected, b); assert.equal(el.detailTab, "actions"); assert.equal(el.decide, null);
+  el.goBack(); assert.equal(el.selected, a);
+  el.goBack(); await el.openObject(c); el.goBack();
+  assert.equal(el.selected, null, "a page opened from the list starts a new trail");
+});
+
 test("slow recorder views ask again by themselves while another calculation holds the lock, and renew an old reply once", async () => {
   const timers = [];
   const { el } = panel("en", { setTimeout: (fn, ms) => { timers.push([fn, ms]); return 0; } });

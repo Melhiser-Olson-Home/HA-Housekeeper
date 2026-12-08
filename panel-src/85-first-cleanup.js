@@ -180,7 +180,7 @@ class FirstCleanupMixin {
   }
 
   fcResume() {
-    this.selected = null; this.trail = []; this.pages = {};
+    this.selected = null; this.trail = []; this.pages = {}; this.fixFormsClose();
     this.fcWiz.on = true;
     this.view = this.fcWiz.step === 4 ? "round" : "findingsNav";
     this.render();
