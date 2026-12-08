@@ -9114,6 +9114,8 @@ test("the page Fix opened from a card names its way back like the band of the cl
   el.noteJump("fix"); el.view = "fix";
   assert.ok(el.heading().includes("Back to the cleanup"));
   assert.equal(el.fcBand(), "");
+  el.view = "findingsNav";
+  assert.ok(!el.heading().includes("Back to the cleanup"), "inside the cleanup back leaves it");
 });
 
 test("a start compares each integration with its usual time and links to the ones the scan knows", () => {

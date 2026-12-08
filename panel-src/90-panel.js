@@ -414,7 +414,7 @@ class HAHousekeeperPanel extends HTMLElement {
   viewBackLabel(from = this.viewTrail[this.viewTrail.length - 1]) {
     if (!from) return this.t("fixBack");
     if (from.selected) return this.t("backToName", { name: this.esc(from.selected.name) });
-    if (this.fcWiz?.on && ["findingsNav", "round", "firstcleanup"].includes(from.view)) return this.t("fcBandBack");
+    if (this.fcWiz?.on && !this.fcWizOn() && ["findingsNav", "round", "firstcleanup"].includes(from.view)) return this.t("fcBandBack");  // inside the cleanup "back" leaves it
     return this.t("backToName", { name: this.t(from.view) });
   }
 
