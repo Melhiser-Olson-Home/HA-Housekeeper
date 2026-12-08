@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b48becf3ca"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"97d83d1ea4"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6767e4f598"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"39aa7a2705"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2d67a303d9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"95a172d539"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"988f3be96e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a84a28e124"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3cfbe4b17e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c8dced9686"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"93bfe80b88"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c302266b5a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"808db71251"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"94b210f9eb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a942c18c97"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"62b70c5b2e"}];
 
 const TEXT = {
   de: {
@@ -3669,30 +3669,25 @@ class FindingsMixin {
     // Every action sits in the menu, each with what it reaches; the forms behind them are unchanged.
     const item = (icon, label, attr, sub = "") => `<button type="button" class="menuitem" ${attr}><ha-icon icon="${FSEL_ICONS[icon] || icon}"></ha-icon><span>${this.t(label)}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
     const some = k => (k < n ? this.t("fselPart", { n: nf(k), m: nf(n) }) : "");
-    const plan = this.planSub(), many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
-    const sub = (...parts) => parts.filter(Boolean).join(" · ");
+    const many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
     // The same groups in the same order as the menu of a row; what needs a single target (fix, logbook) is not in this menu.
+    // Fixing and sorting out the picks happens on the page Fix, like for one finding; the menu keeps what takes a decision back or opens what hides them.
+    const editable = Boolean(removable.length || downs.length || deletable.length || decidable || marks || labels);
     const groups = [
+      [editable ? item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub")) : ""],
       [
-        removable.length ? item("mdi:delete-outline", "actRemove", "data-fsel-remove", sub(some(removable.length), plan)) : "",
-        downs.length ? item("mdi:cancel", "actDisable", "data-fsel-disable", sub(some(downs.length), plan)) : "",
-        deletable.length ? item("mdi:delete-outline", "autoDelete", "data-fsel-delete-auto", sub(some(deletable.length), plan)) : "",
-      ],
-      [
-        decidable ? item("status", facts.open.length ? "actDecide" : "fselStatusChange", 'data-fsel-state="status"', many("actDecideSub", decidable)) : "",
-        !decidable && marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
         !decidable && !marks && excs ? item("exc", "excCreate", "data-fsel-exc", many("actRuleSub", excs)) : "",
         facts.user.length ? item("mdi:eye-outline", "findUnhide", "data-fsel-unhide", some(facts.user.length)) : "",
         facts.mark.length ? item("mdi:bookmark-remove-outline", "fselMarkClear", "data-fsel-markclear", some(facts.mark.length)) : "",
       ],
-      [labels ? item("label", "fselLabel", 'data-fsel-state="label"', sub(some(labels), this.t("changesHa"))) : ""],
       [
         facts.owners.size === 1 ? item("mark", "hiddenMarkOpen", `data-object="${this.esc(one(facts.owners))}"`) : "",
         facts.rules.size === 1 ? item("exc", "hiddenRuleOpen", `data-exc-goto="${this.esc(one(facts.rules))}"`) : "",
         facts.objects.size === 1 ? item("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(one(facts.objects))}"`) : "",
       ],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
-    const menu = groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
+    const only = editable && groups === item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub"));
+    const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
     return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>${this.bulkForm()}${exc}`;
   }
 
@@ -14914,18 +14909,21 @@ class FindingStatusMixin {
     await this.refreshData();
     if (!failed) this.bulk = null;
     this.render();
+    if (!failed) this.fixManyDone();
   }
 
   // The form under the selection bar: known or snoozed for all selected findings at once.
-  bulkForm() {
+  // ``opts.fix``: on the page Fix the entry says what the form does: no title, no first question, no picks (the head shows them), no hint tiles.
+  bulkForm(opts = {}) {
     const b = this.bulk;
     if (!b) return "";
-    const cancel = "data-bulk-cancel", err = b.error ? this.notice("err", this.t(b.error)) : "";
-    const form = (title, body, submit) => `<form class="actionarea" data-bulk-form>${this.actionHead(title, cancel)}${body}${err}${this.actionFoot(cancel, submit)}</form>`;
+    const fix = Boolean(opts.fix), cancel = "data-bulk-cancel", err = b.error ? this.notice("err", this.t(b.error)) : "";
+    const form = (title, body, submit) => `<form class="actionarea${fix ? " fixbulk" : ""}" data-bulk-form>${fix ? "" : this.actionHead(title, cancel)}${body}${opts.extra || ""}${err}${this.actionFoot(cancel, submit)}</form>`;
     const save = `<button type="submit" class="btn primary">${this.t("saveOptions")}</button>`;
     // One way to hide: the tabs lead from the status of the findings to a note on their objects, the scope to a rule for the objects.
     // The first question is the same as in the row: these findings, their objects, or all of this kind.
-    const picked = [...this.findSel], seg = on => this.decisionSegment(picked, on, "bulk");
+    const picked = [...this.findSel], seg = on => fix ? "" : this.decisionSegment(picked, on, "bulk");
+    const block = (...args) => fix ? "" : this.pickedBlock(...args), lead = fix ? "" : this.unknownTile(picked, false, "bulk");
     if (b.kind === "mark") {
       const targets = this.markTargets(b.onDevice), kinds = this.markKindsHere(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
@@ -14935,17 +14933,17 @@ class FindingStatusMixin {
       const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
-      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${kinds.length ? this.markKindTiles(kinds, kind, "data-bulk-markkind", "bulk-markkind", all.every(k => k.startsWith("device:")) ? "device" : "", this.unknownTile(picked, false, "bulk")) : `${this.unknownTile(picked, false, "bulk") ? `<div class="statusopts markkinds">${this.unknownTile(picked, false, "bulk")}</div>` : ""}${this.notice("info", this.t("markNoCommonKind"))}`}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
+      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${block(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${kinds.length ? this.markKindTiles(kinds, kind, "data-bulk-markkind", "bulk-markkind", all.every(k => k.startsWith("device:")) ? "device" : "", lead) : `${lead ? `<div class="statusopts markkinds">${lead}</div>` : ""}${this.notice("info", this.t("markNoCommonKind"))}`}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
         </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${kind ? this.markEffectLine(shown, true, all.every(k => this.markState(k) === "unknown") ? "unknown" : "") : ""}`, save);
     }
     if (b.kind === "area") return this.areaForm();
-    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${this.unknownStatusHint(this.statusKeys(), "bulk")}${this.statusFields(b, "bulk", b.state)}`, save);
+    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${block(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${fix ? "" : this.unknownStatusHint(this.statusKeys(), "bulk")}${this.statusFields(b, "bulk", b.state, !fix)}`, save);
     if (b.kind === "label") {
       const labels = (this.data.objects || []).filter(o => o.object_type === "label").sort((x, y) => String(x.name).localeCompare(String(y.name)));
       if (!labels.length) return `<div class="actionarea">${this.actionHead(this.t("state_label"), cancel)}<small>${this.t("labelNone")}</small></div>`;
-      return form(this.t("state_label"), `${this.pickedBlock(this.pickedFindingRows([...this.findSel]), "pickedFindings", "data-bulk-drop")}<div class="statusrow"><select data-bulk-label aria-label="${this.esc(this.t("labelChoose"))}">${labels.map(l => `<option value="${this.esc(l.object_id)}" ${b.label === l.object_id ? "selected" : ""}>${this.esc(l.name)}</option>`).join("")}</select></div>`,
+      return form(this.t("state_label"), `${block(this.pickedFindingRows([...this.findSel]), "pickedFindings", "data-bulk-drop")}<div class="statusrow"><select data-bulk-label aria-label="${this.esc(this.t("labelChoose"))}">${labels.map(l => `<option value="${this.esc(l.object_id)}" ${b.label === l.object_id ? "selected" : ""}>${this.esc(l.name)}</option>`).join("")}</select></div>`,
         `<button type="submit" class="btn primary" ${this.planBusy ? 'disabled aria-busy="true"' : ""}>${this.t("refactorPlan")}</button>`);
     }
     const days = [7, 30, 90, 365].map(n => `<option value="${n}" ${Number(b.days) === n ? "selected" : ""}>${this.t("decideDays", { n })}</option>`).join("");
@@ -14955,7 +14953,7 @@ class FindingStatusMixin {
 
   // What a form of the selection acts on, folded under its title: rows of { key, name, sub }; with drop, each can be taken out of the selection again.
   pickedBlock(rows, noun, drop, sub = "") {
-    const n = rows.length, b = this.bulk, open = b.pickedOpen ?? n <= 5;
+    const n = rows.length, open = this.bulk?.pickedOpen ?? this._pickedOpen ?? n <= 5;
     const chips = rows.slice(0, PICKED_MAX).map(r => `<span class="chip hit" title="${this.esc(r.tip || r.key)}">${this.esc(r.name)}${r.sub ? ` <em>${this.esc(r.sub)}</em>` : ""}${drop && n > 1 ? `<button type="button" class="hitx" ${drop}="${this.esc(r.key)}" aria-label="${this.esc(this.t("pickedDrop", { name: r.name }))}"><ha-icon icon="mdi:close"></ha-icon></button>` : ""}</span>`).join("");
     const more = n > PICKED_MAX ? `<small class="factnote">${this.t("pickedMore", { n: this.formatNumber(n - PICKED_MAX) })}</small>` : "";
     return `<details class="excprev" data-bulk-picked${open ? " open" : ""}><summary><b>${this.t(noun, { n: this.formatNumber(n) })}</b>${sub ? `<span class="sub">· ${this.esc(sub)}</span>` : ""}</summary><div class="hits chips bare">${chips}</div>${more}</details>`;
@@ -15045,7 +15043,7 @@ class FindingStatusMixin {
     if (!failed) this.bulk = null;
     this.render();
     if (failed < keys.length) await this.reloadAfterDecision();
-    if (!failed) this.decisionToast(undo, kind);
+    if (!failed) { this.decisionToast(undo, kind); this.fixManyDone(); }
   }
 
   // Says what was decided, with the way back: each decision has an entry in the history that takes it back.
@@ -15182,7 +15180,7 @@ class FindingStatusMixin {
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
     root.querySelectorAll("[data-due-keep]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.keepOn(el.dataset.dueKeep); });
     root.querySelector("[data-dnotice-ok]")?.addEventListener("click", () => this.dismissDecisionNotice());
-    root.querySelector("[data-bulk-picked]")?.addEventListener("toggle", ev => { if (this.bulk) this.bulk.pickedOpen = ev.target.open; });
+    root.querySelector("[data-bulk-picked]")?.addEventListener("toggle", ev => { if (this.bulk) this.bulk.pickedOpen = ev.target.open; else this._pickedOpen = ev.target.open; });
     root.querySelectorAll("[data-bulk-drop]").forEach(el => el.onclick = () => { this.findSel.delete(el.dataset.bulkDrop); if (!this.findSel.size) this.bulk = null; this.render(); });
     root.querySelectorAll("[data-bulk-dropobj]").forEach(el => el.onclick = () => {
       for (const [key, object] of this.markTargets(this.bulk?.onDevice)) if (object === el.dataset.bulkDropobj) this.findSel.delete(key);
@@ -22867,7 +22865,7 @@ class FixMixin {
     this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all);
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
-    this.decide = null; this.markForm = null; this.excForm = null;  // the entries of the page open their own forms
+    this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false;  // the entries of the page open their own forms
     this.render();
     // What opened the page is gone with the old one: the focus starts at the heading of the step.
     const head = this.shadowRoot?.querySelector?.(".fixcard h3");
@@ -23207,7 +23205,7 @@ class FixMixin {
     const m = this.markForm;
     if (m && (m.at || m.key) === this.findingKey(f)) return "note";
     const r = this.excForm;
-    if (r?.here && (r.keys || []).includes(f.key)) return r.field === "kind" ? "keep" : "unknown";
+    if (r?.here && r.from !== "bulk" && (r.keys || []).includes(f.key)) return r.field === "kind" ? "keep" : "unknown";
     return "";
   }
 
@@ -23222,8 +23220,13 @@ class FixMixin {
   }
 
   fixSortList(f, entries, recK, recBody) {
-    const on = this.fixSortOn(f), body = on ? `<div class="fixsortform">${this.fixSortBody(f, on)}</div>` : "";
-    const tile = e => `<label class="statusopt${e.tone ? ` ${e.tone}` : ""}${on === e.k ? " on" : ""}"><input type="radio" name="fix-sort" value="${e.k}" data-fix-sort="${e.k}" ${on === e.k ? "checked" : ""}><i class="stico"><ha-icon icon="${e.icon}"></ha-icon></i><span><b>${this.esc(e.name)}${recK === e.k ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</b><small>${this.esc(recK === e.k && recBody ? recBody : e.sub)}</small></span></label>${on === e.k ? body : ""}`;
+    const on = this.fixSortOn(f);
+    return this.fixSortTiles(entries, { on, rec: recK, recBody, body: on ? `<div class="fixsortform">${this.fixSortBody(f, on)}</div>` : "" });
+  }
+
+  // The entries as one choice; the open one has its fields right below it. ``attr`` and ``name`` keep two lists on one page apart.
+  fixSortTiles(entries, { on = "", rec: recK = "", recBody = "", body = "", attr = "data-fix-sort", name = "fix-sort" } = {}) {
+    const tile = e => `<label class="statusopt${e.tone ? ` ${e.tone}` : ""}${on === e.k ? " on" : ""}"><input type="radio" name="${name}" value="${e.k}" ${attr}="${e.k}" ${on === e.k ? "checked" : ""}><i class="stico"><ha-icon icon="${e.icon}"></ha-icon></i><span><b>${this.esc(e.name)}${recK === e.k ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</b><small>${this.esc(recK === e.k && recBody ? recBody : e.sub)}</small></span></label>${on === e.k ? body : ""}`;
     const sorted = [...entries].sort((a, b) => Number(b.k === recK) - Number(a.k === recK));
     // A form opened from elsewhere for an entry the page does not show stands below the list.
     return `<div class="fixsorts">${sorted.map(tile).join("")}</div>${on && !entries.some(e => e.k === on) ? body : ""}`;
@@ -23231,6 +23234,7 @@ class FixMixin {
 
   // Picking an entry opens its fields; the reason typed so far comes along.
   async fixSortPick(k) {
+    if (this.fixMany) return this.fixManyPick(k);
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     if (!f || this.fixSortOn(f) === k && (this.decide || k !== "keep")) return;
     if (["keep", "snooze", "ignore"].includes(k)) {
@@ -23255,6 +23259,136 @@ class FixMixin {
     this.shadowRoot?.querySelector?.(".fixcard h3")?.focus?.({ preventScroll: true });
   }
 
+  // The page for the selection: the same three steps; the picks are the head, and only what they all share is offered.
+  openFixMany() {
+    if (!this.findSel.size) return;
+    this.noteJump("fix");
+    if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
+    this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
+    this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
+    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
+    this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this._pickedOpen = undefined;
+    this.render();
+    const head = this.shadowRoot?.querySelector?.(".fixcard h3");
+    head?.setAttribute("tabindex", "-1"); head?.focus({ preventScroll: true });
+    return this.fixManyPreselect();
+  }
+
+  // Saved on the page for the selection: back to the list, whose selection is done with.
+  fixManyDone() {
+    if (this.view !== "fix" || !this.fixMany) return;
+    this._findSelBack = new Set();
+    this.viewBack();
+  }
+
+  // "Sort it out" for the picks (the page for the selection, and the picks below a cause): only what fits all of them.
+  fixManyEntries() {
+    const list = [...this.findSel].map(k => this.findingByKey(k)).filter(Boolean), status = this.statusKeys().length, marks = new Set(this.markTargets().values()).size;
+    const tone = k => ({ k, icon: STATUS_TONES[k].icon, tone: STATUS_TONES[k].tone || "", name: this.t(`decideKind_${k}`), sub: this.t(`decideKindHint_${k}`) });
+    return [
+      status ? tone("snooze") : null, status ? tone("keep") : null,
+      marks ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t("fixWay_mark"), sub: this.t(marks === 1 ? "actMarkSub1" : "actMarkSub", { n: this.formatNumber(marks) }) } : null,
+      list.length && this.unknownRuleFits(list) ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
+      status ? tone("ignore") : null,
+    ].filter(Boolean);
+  }
+
+  // W3 for several: "unknown is normal" where it fits all, else what the cleanup recommends for every one of them alike.
+  fixManyRec(entries) {
+    if (entries.some(e => e.k === "unknown")) return "unknown";
+    const list = [...this.findSel].map(k => this.findingByKey(k)).filter(Boolean);
+    if (!list.length || list.length > 50) return "";
+    const acts = new Set(list.map(f => (this.findObject(this.findingKey(f)) ? this.fcRecCard(f, this.findingKey(f))?.act || "" : "")));
+    return acts.size === 1 ? this.fixSortRec([...acts][0], entries) : "";
+  }
+
+  fixManyOn() {
+    const b = this.bulk, r = this.excForm;
+    if (b?.kind === "status") return b.state;
+    if (b?.kind === "mark") return "note";
+    if (r?.here && r.from === "bulk") return r.field === "kind" ? "keep" : "unknown";
+    return "";
+  }
+
+  fixManyBody(on) {
+    if (this.bulk?.kind === "status") {
+      const keys = [...this.findSel], all = on === "keep" && this.decisionFields(keys).kind ? `<p class="fixsortall"><button type="button" class="link" ${this.dsegAttrs(keys, "kind", "", "bulk")}>${this.t("fixSortAllKind")}</button></p>` : "";
+      return this.bulkForm({ fix: true, extra: all });
+    }
+    if (on === "note") return this.bulkForm({ fix: true });
+    return this.excForm ? `<div class="pad">${this.excFormHtml(this.excForm)}</div>` : "";
+  }
+
+  fixManySort(attr = "data-fix-sort", name = "fix-sort") {
+    const entries = this.fixManyEntries(), on = this.fixManyOn();
+    return { entries, html: this.fixSortTiles(entries, { on, rec: this.fixManyRec(entries), body: on ? `<div class="fixsortform">${this.fixManyBody(on)}</div>` : "", attr, name }) };
+  }
+
+  async fixManyPick(k) {
+    const keys = [...this.findSel];
+    if (!keys.length || this.fixManyOn() === k && (this.bulk || k !== "keep")) return;
+    if (["keep", "snooze", "ignore"].includes(k)) {
+      if (this.bulk?.kind === "status") { const b = this.bulk; b.state = k; b.error = ""; b.days = this.defaultDays(k); this.render(); return; }
+      await this.switchDecision("finding", keys, "bulk");
+      if (this.bulk) { this.bulk.state = k; this.bulk.days = this.defaultDays(k); this.render(); }
+      return;
+    }
+    await this.switchDecision("object", keys, "bulk", k);
+  }
+
+  async fixManyPreselect() {
+    if (this.bulk || this.excForm) return;
+    const k = this.fixManyRec(this.fixManyEntries());
+    if (!k) return;
+    await this.fixManyPick(k);
+    this.shadowRoot?.querySelector?.(".fixcard h3")?.focus?.({ preventScroll: true });
+  }
+
+  // "Fix" for several: the plans every pick of a kind shares, each as one row with its preview in the page; a label as its form.
+  fixManyWays() {
+    const picked = this.pickedFindings(), uniq = list => [...new Set(list)];
+    const downs = uniq(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id));
+    const deletable = uniq(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id));
+    const removable = uniq(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id));
+    const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
+    const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;
+    const rows = [
+      downs.length ? this.fixRow("mdi:cancel", this.t("fixManyDisableHint"), btn("disable_entity", downs, "actDisable"), false) : "",
+      deletable.length ? this.fixRow("mdi:delete-outline", this.t("fixWayHint_delete_automation"), btn("delete_automation", deletable, "autoDelete", "btn dangersoft"), false) : "",
+      removable.length ? this.fixRow("mdi:delete-outline", this.t("fixManyRemoveHint"), btn("remove_entity", removable, "actRemove", "btn dangersoft"), false) : "",
+      labels ? this.fixRow(FSEL_ICONS.label, this.t("fixManyLabelHint"), `<button type="button" class="btn" data-fix-many-label>${this.esc(`${this.t("fselLabel")} (${this.formatNumber(labels)})`)}</button>`, false) : "",
+    ].filter(Boolean);
+    const label = this.bulk?.kind === "label" ? this.bulkForm({ fix: true }) : "";
+    return rows.length ? `<div class="fixlist">${rows.join("")}</div>${label}` : `<p class="factnote">${this.t("fixManyNoWays")}</p>`;
+  }
+
+  // The steps for several: what they are and what should happen, the plan, and a new scan that says how many are left.
+  fixManyView() {
+    const keys = [...this.findSel], planOpen = Boolean(this.fcPlanKey && this.plan);
+    const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
+    const back = `<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div>`;
+    if (!keys.length && !planOpen && !this.fixCheckedFrom) return `<div class="stack">${step(1, "fixStepUnderstand", this.notice("info", this.t("fixManyNone")))}${back}</div>`;
+    const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
+    const names = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"];
+    const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
+    const nav = back1 => `<div class="panel fcfoot"><button type="button" class="btn" data-fix-step="${back1}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button><span class="fcprogress"></span></div>`;
+    let body;
+    if (cur === 1) {
+      const rows = this.pickedFindingRows(keys);
+      const head = this.pickedBlock(rows, "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(rows.map(r => r.name)).size) }));
+      const group = (name, html) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${html}</div>`;
+      const sort = this.fixManySort(), error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
+      body = step(1, "fixStepUnderstand", `${head}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${error}${sort.entries.length ? group("fixGroupSort", sort.html) : ""}${group("fixGroupFix", this.fixManyWays())}`);
+    } else if (cur === 2) body = planOpen ? this.fcPlanBlock() : `${step(2, "fixStepRun", `<p class="factnote">${this.t("fixRunNone")}</p>`)}${nav(1)}`;
+    else {
+      const scanned = this.fixCheckedFrom && this.data?.meta?.scanned_at !== this.fixCheckedFrom;
+      const left = keys.filter(k => this.data?.findings?.some(f => f.key === k && !f.ignored)).length;
+      const verdict = !scanned ? "" : left ? this.notice("warn", this.tCount("fixManyLeft", left)) : this.notice("info", this.t("fixManyGone"));
+      body = `${step(3, "fixStepCheck", `<p class="factnote">${this.t("fixManyCheckHint")}</p><div class="mbtns"><button type="button" class="btn primary" data-fix-check ${this.busy ? "disabled" : ""}><ha-icon icon="mdi:magnify-scan"></ha-icon>${this.t("fixCheckNow")}</button></div>${verdict}`)}${nav(1)}`;
+    }
+    return `<div class="stack">${bar}${body}</div>`;
+  }
+
   // A rule opened from the dialog of this finding ("unknown is normal here", all of this kind) stands below the ways, like the status and the note.
   fixRuleForm(f) {
     const r = this.excForm;
@@ -23269,9 +23403,9 @@ class FixMixin {
     if (below.length < 2) return "";
     if (this.fixPreselect) { this.fixPreselect = false; below.forEach(x => this.findSel.add(x.key)); }
     const rows = below.map(x => `<label class="row"><input type="checkbox" data-fix-pick="${this.esc(x.key)}" ${this.findSel.has(x.key) ? "checked" : ""}><span class="row-text"><strong ${this.objLinkAttrs(this.objLinkKey("", this.findingKey(x)))}>${this.esc(this.findObject(this.findingKey(x))?.name || x.object_id)}</strong><small>${this.esc(this.findingTitle(x))}</small></span></label>`).join("");
-    const picked = below.filter(x => this.findSel.has(x.key)).length, off = picked ? "" : "disabled";
+    const picked = below.filter(x => this.findSel.has(x.key)).length;
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("fixCollectTitle")}</h2><p>${picked ? this.t("fixPickCount", { picked, total: below.length }) : this.t("fixPickNone")}</p></div></div>${rows}
-      <div class="fixpickbar"><button type="button" class="btn quiet" data-fix-pick-all="${this.esc(JSON.stringify(below.map(x => x.key)))}">${this.t("fixPickAll")}</button><span class="fixpickact"><button type="button" class="btn" data-fsel-state="status" ${off}>${this.t("actDecide")}</button>${below.some(x => MARK_TYPES.includes(this.findObject(this.findingKey(x))?.object_type)) ? `<button type="button" class="btn" data-fsel-state="mark" ${off}>${this.t("markSet")}</button>` : ""}</span></div>${this.bulkForm()}</section>`;
+      <div class="fixpickbar"><button type="button" class="btn quiet" data-fix-pick-all="${this.esc(JSON.stringify(below.map(x => x.key)))}">${this.t("fixPickAll")}</button></div>${picked ? `<div class="pad fixcollectsort"><div class="fixgrouphead"><b>${this.t("fixGroupSort")}</b><small>${this.t("fixGroupSortSub")}</small></div>${this.fixManySort("data-fix-collect-sort", "fix-collect").html}</div>` : ""}</section>`;
   }
 
   // Step 4: a quick look at the object for 15 minutes, then the next regular scan decides; a whole new scan is the second button.
@@ -23296,6 +23430,7 @@ class FixMixin {
 
   startFixWatch() {
     this.stopFixWatch();
+    if (this.fixMany) return;  // several findings have the new scan, not the quick look
     this.fixWatchUntil = Date.now() + FIX_WATCH_MS;
     this._fixTimer = window.setInterval(() => {
       if (this.view !== "fix" || Date.now() >= this.fixWatchUntil || this.fixLive?.result === "fixed") { this.stopFixWatch(); if (this.view === "fix") this.render(); return; }
@@ -23310,6 +23445,7 @@ class FixMixin {
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
     this.fcPlanOwn();
+    if (this.fixMany) return this.fixManyView();
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
     if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div></div>`;
@@ -23358,6 +23494,10 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
+    root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
+    root.querySelectorAll("[data-fix-many]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFixMany(); });
+    root.querySelectorAll("[data-fix-many-plan]").forEach(el => el.onclick = () => this.fcPlanStart("many", this.capIds(JSON.parse(el.dataset.ids || "[]")).map(object_id => ({ kind: el.dataset.fixManyPlan, object_id }))));
+    root.querySelectorAll("[data-fix-many-label]").forEach(el => el.onclick = () => { this.excForm = null; this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: "fix" }; this.render(); });
     root.querySelectorAll("[data-fix-work-off]").forEach(el => el.onclick = () => this.fixWork(false));
     root.querySelectorAll("[data-ha-path],[data-fix-replace],[data-fix-id-replace],[data-fix-remove],[data-fix-remove-all],[data-fix-catch],[data-fix-object],[data-fix-round],[data-fix-look],[data-fix-check],[data-fc-plan],[data-ap-send]").forEach(el => { if (this.view === "fix") el.addEventListener("click", () => this.fixWork(true)); });
     root.querySelectorAll("[data-fix-look]").forEach(el => el.onclick = () => this.startFixWatch());
@@ -23395,6 +23535,8 @@ Object.assign(TEXT.de, {
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
   fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
+  fixManyDisableHint: "Schaltet die Objekte aus; sie bleiben erhalten und lassen sich wieder einschalten. Zuerst eine Vorschau.", fixManyRemoveHint: "Entfernt die Objekte aus Home Assistant. Zuerst eine Vorschau; entfernt wird erst, wenn du bestätigst.", fixManyLabelHint: "Setzt ein Label an die Objekte; ändert Home Assistant, mit Vorschau.", fixManyNoWays: "Für diese Auswahl gibt es keinen gemeinsamen Weg. Öffne einen Befund einzeln, um seine Wege zu sehen.", fixManyNone: "Es ist kein Befund mehr gewählt.",
+  fixManyCheckHint: "Ein neuer Scan zeigt, welche der gewählten Befunde noch da sind.", fixManyLeft: "{n} der gewählten Befunde sind im neuen Scan noch da.", fixManyLeft1: "1 der gewählten Befunde ist im neuen Scan noch da.", fixManyGone: "Behoben: keiner der gewählten Befunde ist im neuen Scan noch da.", fselEditPage: "Beheben oder einordnen …",
   fixWay_start_app: "App starten", fixWayHint_start_app: "Die App ist gestoppt, ihre Integration hängt vermutlich daran. In Home Assistant unter Einstellungen → Apps starten.",
 });
 Object.assign(TEXT.en, {
@@ -23428,6 +23570,8 @@ Object.assign(TEXT.en, {
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
   fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
+  fixManyDisableHint: "Switches the objects off; they are kept and can be switched on again. A preview first.", fixManyRemoveHint: "Removes the objects from Home Assistant. A preview first; nothing is removed until you confirm.", fixManyLabelHint: "Adds a label to the objects; changes Home Assistant, with a preview.", fixManyNoWays: "There is no shared way for this selection. Open a finding on its own to see its ways.", fixManyNone: "No finding is picked any more.",
+  fixManyCheckHint: "A new scan shows which of the picked findings are still there.", fixManyLeft: "{n} of the picked findings are still there in the new scan.", fixManyLeft1: "1 of the picked findings is still there in the new scan.", fixManyGone: "Fixed: none of the picked findings is still there in the new scan.", fselEditPage: "Fix or sort out …",
   fixWay_start_app: "Start the app", fixWayHint_start_app: "The app is stopped, its integration probably hangs on it. Start it in Home Assistant under Settings → Apps.",
 });
 Object.assign(TEXT.de, {
@@ -27613,7 +27757,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (!from) return;
     if (inWizard) this.fcWizLeave();
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
-    if (this.view === "fix") { this.decide = null; this.markForm = null; this.excForm = null; }  // a form of the page does not open under the row
+    if (this.view === "fix") { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
     this.render();
     this.restoreScroll(from.scroll);

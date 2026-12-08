@@ -420,18 +420,21 @@ class FindingStatusMixin {
     await this.refreshData();
     if (!failed) this.bulk = null;
     this.render();
+    if (!failed) this.fixManyDone();
   }
 
   // The form under the selection bar: known or snoozed for all selected findings at once.
-  bulkForm() {
+  // ``opts.fix``: on the page Fix the entry says what the form does: no title, no first question, no picks (the head shows them), no hint tiles.
+  bulkForm(opts = {}) {
     const b = this.bulk;
     if (!b) return "";
-    const cancel = "data-bulk-cancel", err = b.error ? this.notice("err", this.t(b.error)) : "";
-    const form = (title, body, submit) => `<form class="actionarea" data-bulk-form>${this.actionHead(title, cancel)}${body}${err}${this.actionFoot(cancel, submit)}</form>`;
+    const fix = Boolean(opts.fix), cancel = "data-bulk-cancel", err = b.error ? this.notice("err", this.t(b.error)) : "";
+    const form = (title, body, submit) => `<form class="actionarea${fix ? " fixbulk" : ""}" data-bulk-form>${fix ? "" : this.actionHead(title, cancel)}${body}${opts.extra || ""}${err}${this.actionFoot(cancel, submit)}</form>`;
     const save = `<button type="submit" class="btn primary">${this.t("saveOptions")}</button>`;
     // One way to hide: the tabs lead from the status of the findings to a note on their objects, the scope to a rule for the objects.
     // The first question is the same as in the row: these findings, their objects, or all of this kind.
-    const picked = [...this.findSel], seg = on => this.decisionSegment(picked, on, "bulk");
+    const picked = [...this.findSel], seg = on => fix ? "" : this.decisionSegment(picked, on, "bulk");
+    const block = (...args) => fix ? "" : this.pickedBlock(...args), lead = fix ? "" : this.unknownTile(picked, false, "bulk");
     if (b.kind === "mark") {
       const targets = this.markTargets(b.onDevice), kinds = this.markKindsHere(targets), devices = this.markDeviceCount();
       const objects = new Set(targets.values()).size;
@@ -441,17 +444,17 @@ class FindingStatusMixin {
       const when = this.markWhen(shown, "bulk");
       const onDevice = devices ? `<label class="nw"><input type="checkbox" data-bulk-ondevice ${b.onDevice ? "checked" : ""}> ${this.esc(this.t("markOnDevice"))}</label>` : "";
       const names = [...new Set(targets.values())].map(k => ({ key: k, name: this.findObject(k)?.name || k.split(":").slice(1).join(":"), sub: "" }));
-      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${this.pickedBlock(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${kinds.length ? this.markKindTiles(kinds, kind, "data-bulk-markkind", "bulk-markkind", all.every(k => k.startsWith("device:")) ? "device" : "", this.unknownTile(picked, false, "bulk")) : `${this.unknownTile(picked, false, "bulk") ? `<div class="statusopts markkinds">${this.unknownTile(picked, false, "bulk")}</div>` : ""}${this.notice("info", this.t("markNoCommonKind"))}`}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
+      return form(this.tCount("markBulkTitle", objects), `${seg("object")}${block(names, "pickedObjects", "data-bulk-dropobj")}${onDevice}${kinds.length ? this.markKindTiles(kinds, kind, "data-bulk-markkind", "bulk-markkind", all.every(k => k.startsWith("device:")) ? "device" : "", lead) : `${lead ? `<div class="statusopts markkinds">${lead}</div>` : ""}${this.notice("info", this.t("markNoCommonKind"))}`}<div class="markform"><div class="mrow">${when.window}</div></div><div class="statusrow">
         <input data-bulk-reason maxlength="200" autocomplete="off" value="${this.esc(b.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}">
         <select data-bulk-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>
         </div><div class="markform">${when.autoBox}${when.graceBack}${when.hints}${mixed && !b.setDays && !b.setAuto ? `<small class="factnote">${this.t("markStaysMixed")}</small>` : ""}</div>${this.coverHint(this.selectionFacts().picked, ["user", "label", "rule"])}${kind ? this.markEffectLine(shown, true, all.every(k => this.markState(k) === "unknown") ? "unknown" : "") : ""}`, save);
     }
     if (b.kind === "area") return this.areaForm();
-    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${this.pickedBlock(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${this.unknownStatusHint(this.statusKeys(), "bulk")}${this.statusFields(b, "bulk", b.state)}`, save);
+    if (b.kind === "status") return form(this.t("statusTitle", { n: this.formatNumber(this.statusKeys().length) }), `${seg("finding")}${block(this.pickedFindingRows(this.statusKeys()), "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(this.pickedFindingRows(this.statusKeys()).map(r => r.name)).size) }))}${fix ? "" : this.unknownStatusHint(this.statusKeys(), "bulk")}${this.statusFields(b, "bulk", b.state, !fix)}`, save);
     if (b.kind === "label") {
       const labels = (this.data.objects || []).filter(o => o.object_type === "label").sort((x, y) => String(x.name).localeCompare(String(y.name)));
       if (!labels.length) return `<div class="actionarea">${this.actionHead(this.t("state_label"), cancel)}<small>${this.t("labelNone")}</small></div>`;
-      return form(this.t("state_label"), `${this.pickedBlock(this.pickedFindingRows([...this.findSel]), "pickedFindings", "data-bulk-drop")}<div class="statusrow"><select data-bulk-label aria-label="${this.esc(this.t("labelChoose"))}">${labels.map(l => `<option value="${this.esc(l.object_id)}" ${b.label === l.object_id ? "selected" : ""}>${this.esc(l.name)}</option>`).join("")}</select></div>`,
+      return form(this.t("state_label"), `${block(this.pickedFindingRows([...this.findSel]), "pickedFindings", "data-bulk-drop")}<div class="statusrow"><select data-bulk-label aria-label="${this.esc(this.t("labelChoose"))}">${labels.map(l => `<option value="${this.esc(l.object_id)}" ${b.label === l.object_id ? "selected" : ""}>${this.esc(l.name)}</option>`).join("")}</select></div>`,
         `<button type="submit" class="btn primary" ${this.planBusy ? 'disabled aria-busy="true"' : ""}>${this.t("refactorPlan")}</button>`);
     }
     const days = [7, 30, 90, 365].map(n => `<option value="${n}" ${Number(b.days) === n ? "selected" : ""}>${this.t("decideDays", { n })}</option>`).join("");
@@ -461,7 +464,7 @@ class FindingStatusMixin {
 
   // What a form of the selection acts on, folded under its title: rows of { key, name, sub }; with drop, each can be taken out of the selection again.
   pickedBlock(rows, noun, drop, sub = "") {
-    const n = rows.length, b = this.bulk, open = b.pickedOpen ?? n <= 5;
+    const n = rows.length, open = this.bulk?.pickedOpen ?? this._pickedOpen ?? n <= 5;
     const chips = rows.slice(0, PICKED_MAX).map(r => `<span class="chip hit" title="${this.esc(r.tip || r.key)}">${this.esc(r.name)}${r.sub ? ` <em>${this.esc(r.sub)}</em>` : ""}${drop && n > 1 ? `<button type="button" class="hitx" ${drop}="${this.esc(r.key)}" aria-label="${this.esc(this.t("pickedDrop", { name: r.name }))}"><ha-icon icon="mdi:close"></ha-icon></button>` : ""}</span>`).join("");
     const more = n > PICKED_MAX ? `<small class="factnote">${this.t("pickedMore", { n: this.formatNumber(n - PICKED_MAX) })}</small>` : "";
     return `<details class="excprev" data-bulk-picked${open ? " open" : ""}><summary><b>${this.t(noun, { n: this.formatNumber(n) })}</b>${sub ? `<span class="sub">· ${this.esc(sub)}</span>` : ""}</summary><div class="hits chips bare">${chips}</div>${more}</details>`;
@@ -551,7 +554,7 @@ class FindingStatusMixin {
     if (!failed) this.bulk = null;
     this.render();
     if (failed < keys.length) await this.reloadAfterDecision();
-    if (!failed) this.decisionToast(undo, kind);
+    if (!failed) { this.decisionToast(undo, kind); this.fixManyDone(); }
   }
 
   // Says what was decided, with the way back: each decision has an entry in the history that takes it back.
@@ -688,7 +691,7 @@ class FindingStatusMixin {
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
     root.querySelectorAll("[data-due-keep]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.keepOn(el.dataset.dueKeep); });
     root.querySelector("[data-dnotice-ok]")?.addEventListener("click", () => this.dismissDecisionNotice());
-    root.querySelector("[data-bulk-picked]")?.addEventListener("toggle", ev => { if (this.bulk) this.bulk.pickedOpen = ev.target.open; });
+    root.querySelector("[data-bulk-picked]")?.addEventListener("toggle", ev => { if (this.bulk) this.bulk.pickedOpen = ev.target.open; else this._pickedOpen = ev.target.open; });
     root.querySelectorAll("[data-bulk-drop]").forEach(el => el.onclick = () => { this.findSel.delete(el.dataset.bulkDrop); if (!this.findSel.size) this.bulk = null; this.render(); });
     root.querySelectorAll("[data-bulk-dropobj]").forEach(el => el.onclick = () => {
       for (const [key, object] of this.markTargets(this.bulk?.onDevice)) if (object === el.dataset.bulkDropobj) this.findSel.delete(key);

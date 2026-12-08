@@ -413,7 +413,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (!from) return;
     if (inWizard) this.fcWizLeave();
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
-    if (this.view === "fix") { this.decide = null; this.markForm = null; this.excForm = null; }  // a form of the page does not open under the row
+    if (this.view === "fix") { this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false; }  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
     this.render();
     this.restoreScroll(from.scroll);

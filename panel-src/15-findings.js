@@ -434,30 +434,25 @@ class FindingsMixin {
     // Every action sits in the menu, each with what it reaches; the forms behind them are unchanged.
     const item = (icon, label, attr, sub = "") => `<button type="button" class="menuitem" ${attr}><ha-icon icon="${FSEL_ICONS[icon] || icon}"></ha-icon><span>${this.t(label)}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
     const some = k => (k < n ? this.t("fselPart", { n: nf(k), m: nf(n) }) : "");
-    const plan = this.planSub(), many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
-    const sub = (...parts) => parts.filter(Boolean).join(" · ");
+    const many = (key, k) => this.t(k === 1 ? `${key}1` : key, { n: nf(k) });
     // The same groups in the same order as the menu of a row; what needs a single target (fix, logbook) is not in this menu.
+    // Fixing and sorting out the picks happens on the page Fix, like for one finding; the menu keeps what takes a decision back or opens what hides them.
+    const editable = Boolean(removable.length || downs.length || deletable.length || decidable || marks || labels);
     const groups = [
+      [editable ? item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub")) : ""],
       [
-        removable.length ? item("mdi:delete-outline", "actRemove", "data-fsel-remove", sub(some(removable.length), plan)) : "",
-        downs.length ? item("mdi:cancel", "actDisable", "data-fsel-disable", sub(some(downs.length), plan)) : "",
-        deletable.length ? item("mdi:delete-outline", "autoDelete", "data-fsel-delete-auto", sub(some(deletable.length), plan)) : "",
-      ],
-      [
-        decidable ? item("status", facts.open.length ? "actDecide" : "fselStatusChange", 'data-fsel-state="status"', many("actDecideSub", decidable)) : "",
-        !decidable && marks ? item("mark", "actMark", 'data-fsel-state="mark"', many("actMarkSub", marks)) : "",
         !decidable && !marks && excs ? item("exc", "excCreate", "data-fsel-exc", many("actRuleSub", excs)) : "",
         facts.user.length ? item("mdi:eye-outline", "findUnhide", "data-fsel-unhide", some(facts.user.length)) : "",
         facts.mark.length ? item("mdi:bookmark-remove-outline", "fselMarkClear", "data-fsel-markclear", some(facts.mark.length)) : "",
       ],
-      [labels ? item("label", "fselLabel", 'data-fsel-state="label"', sub(some(labels), this.t("changesHa"))) : ""],
       [
         facts.owners.size === 1 ? item("mark", "hiddenMarkOpen", `data-object="${this.esc(one(facts.owners))}"`) : "",
         facts.rules.size === 1 ? item("exc", "hiddenRuleOpen", `data-exc-goto="${this.esc(one(facts.rules))}"`) : "",
         facts.objects.size === 1 ? item("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(one(facts.objects))}"`) : "",
       ],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
-    const menu = groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
+    const only = editable && groups === item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub"));
+    const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
     return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>${this.bulkForm()}${exc}`;
   }
 

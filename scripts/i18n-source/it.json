@@ -7308,7 +7308,17 @@
 "fixGroupFix": "21f1595b",
 "fixGroupFixSub": "fd831c0c",
 "fixSortNoteDown": "ba7b6a92",
-"fixSortAllKind": "07e73f4d"
+"fixSortAllKind": "07e73f4d",
+"fixManyDisableHint": "fe5bd52e",
+"fixManyRemoveHint": "b4017f43",
+"fixManyLabelHint": "22ad0107",
+"fixManyNoWays": "459b01ed",
+"fixManyNone": "6397b42f",
+"fixManyCheckHint": "bf97cdaf",
+"fixManyLeft": "a5b192b0",
+"fixManyLeft1": "5c756cdc",
+"fixManyGone": "2063ad93",
+"fselEditPage": "294b0ffd"
 },
 "setup": {
 "title": "644c2647",

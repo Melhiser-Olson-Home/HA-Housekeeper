@@ -2339,7 +2339,7 @@ test("the sort and filter of a list come back, the search text does not; finding
   el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1" }] };
   el.view = "findingsNav"; el.findSel = new Set(["k1"]);
   el.render();
-  assert.ok(shadow.innerHTML.includes('data-fsel-state="status"'), "the selection bar is shown");
+  assert.ok(shadow.innerHTML.includes("data-fix-many"), "the selection bar is shown");
   assert.ok(!/data-fsel-group="og:/.test(shadow.innerHTML), "the head of its object has no box of its own, so it is not ticked with it");
   assert.equal(el.exportRows().length, 1);
 });
@@ -3978,7 +3978,7 @@ test("the selection bar sets a mark on every picked object that can carry one", 
   el.findSel = new Set(["device.down|dev.a", "automation.stale|automation.x"]);
   assert.equal([...el.markTargets().values()].join(), "device:dev.a", "an automation cannot be marked");
   assert.equal(el.markKindsHere(new Map([["x", "entity:sensor.a"]])).join(), "keep", "an entity is only kept; what is off or seasonal is said of its device");
-  assert.ok(!el.findSelBar([]).includes('data-fsel-state="mark"') && el.findSelBar([]).includes('data-fsel-state="status"'), "the note is a field of the decision, as in the menu of a row");
+  assert.ok(!el.findSelBar([]).includes("data-fsel-state=") && el.findSelBar([]).includes("data-fix-many") && ["keep", "note"].every(k => el.fixManyEntries().some(e => e.k === k)), "the selection opens the page Fix, where the note and the status are entries");
   el.bulk = { kind: "status", state: "keep", reason: "", days: 30, error: "" };
   assert.ok(el.bulkForm().includes('data-dseg="object"'));
   el.findSel.add("config_entry.not_loaded|e1");
@@ -5540,6 +5540,9 @@ test("the Fix page names the ways, keeps the exits, collects what hangs on a cau
   assert.ok(html.includes('data-ha-path="/config/integrations/integration/hue"') && html.indexOf("Look at the integration") < html.indexOf("Wait"), "the recommended way comes first");
   assert.ok(html.includes('data-fix-sort="keep"') && html.includes('data-fix-sort="snooze"') && html.includes('data-fix-sort="ignore"') && html.includes("Sort it out"), "the three decisions are entries of \"Sort it out\"");
   assert.ok(html.includes('data-fix-pick="entity.state_unavailable|s1|"') && html.includes("Fix together"), "what hangs on the cause can be picked");
+  el.findSel.add(a.key);
+  assert.ok(el.fixView().includes('data-fix-collect-sort="snooze"'), "the picks are sorted out with the same entries");
+  el.findSel.delete(a.key);
   assert.ok(/<strong class="objlink" data-obj-link="entity:[^"]+"[^>]*>[^<]*<\/strong><small>/.test(html), "the name of a pickable finding opens its object");
   assert.ok(!html.includes("Fixed:") && !html.includes("Still open"), "no verdict before a check");
   el.fixGo(3);
@@ -9049,7 +9052,7 @@ test("the selection bar offers each action only where it fits and says how many 
   assert.ok(html.includes("data-fsel-markclear") && !html.includes("data-fsel-unhide") && !html.includes('data-fsel-state="status"'), "a mark hides it: only the mark can go");
   el.findSel.add("k|sensor.b");
   html = el.findSelBar([]);
-  assert.ok(html.includes("data-fsel-markclear") && html.includes('data-fsel-state="status"') && html.includes("<small>1 of 2</small>"), "a mixed pick says how many each menu item takes");
+  assert.ok(html.includes("data-fsel-markclear") && html.includes("data-fix-many") && html.includes("<small>1 of 2</small>"), "a mixed pick says how many each menu item takes");
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type === "ha_housekeeper/inventory" ? { ...DATA, findings: [], causes: [] } : {}; } };
   await el.clearSelectedMarks();
   assert.deepEqual(calls.filter(c => c.type === "ha_housekeeper/mark_clear").map(c => c.object_id), ["sensor.a"]);
@@ -10455,4 +10458,22 @@ test("the page Fix picks the recommended entry of \"Sort it out\", shows only it
   assert.ok(el.decide.kind === "keep" && el.fixDecide(f).includes("For all of this kind") === el.decisionFields(["k"]).kind, "another entry keeps the form; \"all of this kind\" sits under \"fine as is\"");
   el.viewBack();
   assert.equal(el.decide, null, "back in the list no form stays open");
+});
+
+test("the page Fix works for a selection: the picks as its head, the shared entries and plans, and back to the list after saving", async () => {
+  const { el } = panel("en");
+  const calls = [];
+  const f = id => ({ rule_id: "entity.state_unavailable", object_id: id, classification: "unavailable", confidence: 0.9, key: `k|${id}`, ignored: false, evidence: [] });
+  el.data = { ...DATA, objects: ["sensor.a", "sensor.b"].map(id => ({ object_type: "entity", object_id: id, name: id, status: "unavailable" })), findings: [f("sensor.a"), f("sensor.b")], causes: [] };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type === "ha_housekeeper/inventory" ? el.data : {}; } };
+  el.view = "findingsNav"; el.findSel = new Set(["k|sensor.a", "k|sensor.b"]);
+  await el.openFixMany();
+  let html = el.fixView();
+  assert.ok(el.view === "fix" && html.includes("sensor.a") && html.includes("sensor.b") && html.includes('data-fix-sort="snooze"') && html.includes("Sort it out"), "the picks are the head, the decisions are entries");
+  assert.ok(/data-fix-many-plan="disable_entity" data-ids="\[&quot;sensor.a&quot;,&quot;sensor.b&quot;\]"/.test(html), "disabling both is one plan in the page");
+  await el.fixSortPick("snooze");
+  assert.ok(el.bulk?.kind === "status" && el.bulk.state === "snooze" && !el.fixView().includes("data-bulk-kind"), "the entry opens only its fields");
+  await el.commitBulk();
+  assert.equal(calls.filter(c => c.type === "ha_housekeeper/ignore").length, 2);
+  assert.ok(el.view === "findingsNav" && el.findSel.size === 0 && !el.bulk, "saved: back to the list, the selection is done");
 });
