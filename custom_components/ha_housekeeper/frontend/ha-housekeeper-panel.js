@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ecc0af0634"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"56013693ad"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"53c564fb29"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0b514ac1db"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"8beaef9b07"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a5d57b7339"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9f58718e2f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"66b56aa23b"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"02774f6863"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"90836abf09"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c44bfa2ebd"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"41f3befdad"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"071b6beb8b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"4e7b239314"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"451018d429"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3aef608135"}];
 
 const TEXT = {
   de: {
@@ -3992,35 +3992,18 @@ class FindingsMixin {
   findingRows(key, item = this.findObject(key)) {
     const list = this.data.findings.filter(f => this.findingKey(f) === key);
     if (!list.length) return "";
-    // The step that answers a finding comes first in its row, as the primary button; further steps are plain buttons.
-    const fixes = item ? this.fixItems(item, key).items : [];
-    const steps = f => fixes.filter(it => it.finding === f.key).map((it, i) => `<button class="btn${i ? "" : " primary"}" ${it.attr} title="${this.esc(this.t(it.hint))}"><ha-icon icon="${it.icon}"></ha-icon>${it.shortLabel || it.label}</button>`).join("");
-    // The step that answers the finding stays a button of its own; what else can be done sits in one menu, from two actions on:
-    // the same groups as the menu of the row. The label has its own control on this page, and a step shown as a button is not repeated.
-    const groupsOf = f => {
-      // Only what a button of this finding already does is left out of the menu.
-      const shown = fixes.filter(it => it.finding === f.key).map(it => it.attr).join(" ");
-      const taken = [[/data-find-remove=/, /data-act-remove=/], [/data-find-disable=/, /data-act-disable(-auto)?=/]].filter(([, step]) => step.test(shown)).map(([entry]) => entry);
-      // Replacing is offered once on the page, also when two findings of the object lead there.
-      if (fixes.some(it => /data-act-replace=/.test(it.attr))) taken.push(/data-act-replace=/);
-      const groups = this.findingActionGroups(f).map(g => g.filter(a => a.label !== "fselLabel" && a.label !== "actMark" && !taken.some(entry => entry.test(a.attr))));
-      const dup = f.rule_id === "entity.possible_duplicate" ? { icon: "mdi:check-circle-outline", label: "notDuplicate", attr: `data-notdup="${this.esc(f.key)}"`, sub: "" } : null;
-      if (dup) { const at = groups.findIndex(g => g.some(a => a.label === "actHide")); if (at >= 0) groups[at].push(dup); else groups.unshift([dup]); }
-      return groups.filter(g => g.length);
-    };
-    // Deciding stays a button of its own, as it is the usual next step; the rest is the menu (a single entry is a button).
+    // An open finding leads to the page Fix like its row in the list: "Edit …" is the button, the rest of the row menu sits beside it
+    // (the label has its own control on this page). Its direct steps are ways of that page now.
     const more = f => {
-      let groups = groupsOf(f);
-      const lead = groups.flat().find(a => a.label === "actHide");
-      if (lead) groups = groups.map(g => g.filter(a => a !== lead)).filter(g => g.length);
-      const total = groups.reduce((n, g) => n + g.length, 0), button = a => `<button class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`;
-      const head = lead ? button(lead) : "";
-      if (!total) return head;
-      if (total === 1) return head + button(groups[0][0]);
-      return `${head}<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
+      const groups = this.findingActionGroups(f, true).map(g => g.filter(a => a.label !== "actEdit" && a.label !== "fselLabel"));
+      if (f.rule_id === "entity.possible_duplicate") groups.unshift([{ icon: "mdi:check-circle-outline", label: "notDuplicate", attr: `data-notdup="${this.esc(f.key)}"`, sub: "" }]);
+      const list = groups.filter(g => g.length), total = list.reduce((n, g) => n + g.length, 0), button = a => `<button class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`;
+      if (!total) return "";
+      if (total === 1) return button(list[0][0]);
+      return `<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${list.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
     };
     const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
-      : `<div class="fbtns">${steps(f)}${more(f)}</div>`;
+      : `<div class="fbtns"><button class="btn primary" data-fix-open="${this.esc(f.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("actEdit")}</button>${more(f)}</div>`;
     // A decided finding offers what its row menu offers: back, change, or the way to what hides it.
     const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
     const rows = list.map(f => `<div class="finding"><div><strong>${this.textWithIdLink(this.findingTitle(f), f.affected_object)}</strong><small class="fmeta">${this.pill(f.classification)}${f.confidence === null || f.confidence === undefined ? "" : `<span class="nw">${this.t("certainty")}: ${Math.round(f.confidence * 100)} %</span>`}${f.ignored ? ` · ${this.esc(f.mark ? this.markLine(f.mark) : this.decisionLabel(f))}` : ""}${f.resurfaced ? ` · ${this.t("dueLabel")}` : ""}</small>${f.impact ? `<small>${this.esc(this.impactLine(f))}</small>` : ""}${f.evidence?.[0]?.location ? `<small class="fspot">${this.esc(this.sourceSpot(f.evidence[0].location))}</small>` : ""}${this.corrLine(f.key) ? `<small>${this.corrLine(f.key)}</small>` : ""}${f.ignored_by === "label" ? `<small>${this.t("ignoredByLabel")}</small>` : ""}${f.ignore_rule ? `<small>${this.esc(this.findingRuleLine(f))}</small>` : ""}</div>${f.ignored ? decidedPart(f) : hideButton(f)}</div>`).join("");
@@ -15196,9 +15179,9 @@ class FindingStatusMixin {
     // The head of an object picks the findings of its group (and only those) and opens the same form.
     root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = ev => {
       this.pickGroup(el.dataset.groupId);
-      // The head of an object in the list opens the page Fix for its findings; on the page of the object the form opens there.
-      if (this.findingsListShown()) { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); return this.openFixMany({ label: el.dataset.groupState === "label" }); }
-      this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState);
+      // The head of an object in the list and the row on its page open the page Fix for its findings.
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      return this.openFixMany({ label: el.dataset.groupState === "label" });
     });
     root.querySelectorAll("[data-notdup]").forEach(el => el.onclick = () => this.markNotDuplicate(el.dataset.notdup));
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
@@ -15391,7 +15374,7 @@ class DetailActionsMixin {
     if (group.length <= own) return [];
     const id = `og:${key}`, at = `data-form-at="${this.esc(key)}"`, n = group.length;
     (this._findGroups ||= {})[id] = group.map(f => f.key);
-    const rows = [this.actRowNamed(this.t(n === 1 ? "fselStatus" : "actDecide"), this.t(n === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(n) }), `data-group-state="status" data-group-id="${this.esc(id)}" ${at}`)];
+    const rows = [this.actRowNamed(this.t("fselEdit", { n: this.formatNumber(n) }), this.t(n === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(n) }), `data-group-state="status" data-group-id="${this.esc(id)}" ${at}`)];
     if (this.excTargetOf(item)) rows.push(this.actRowNamed(this.t("excCreate"), this.t("actRuleSub1"), `data-exc-for="${this.esc(key)}" ${at}`));
     return rows;
   }
@@ -17535,7 +17518,7 @@ class ExceptionsMixin {
     if (!scopes.length) return;
     this.bulk = null;
     const first = scopes.find(x => x.id !== "similar") || scopes[0];
-    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys], keys: [...keys], field, from };
+    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, review: 180, reviewWas: 0, reviewAt: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys], keys: [...keys], field, from };
     this.render();
     this.shadowRoot?.querySelector?.("[data-exc-form]")?.scrollIntoView?.({ block: "nearest" });
     this.excPreview();
@@ -17619,12 +17602,14 @@ class ExceptionsMixin {
     const drafts = this.excDrafts(f);
     if (f.scope !== "vacation" && f.action === "hide" && drafts.some(d => d.kind === "domain") && !f.note.trim()) { f.error = this.t("excNoteNeeded"); this.render(); return; }
     // The rules are taken when this save is its turn, so a switch flipped a moment ago is not sent back as it was.
-    this.saveExceptions(current => {
+    // Saved on the page for the selection, the page goes back to the list, as after a status or a note.
+    const many = this.view === "fix" && this.fixMany && f.from === "bulk";
+    return this.saveExceptions(current => {
       const rules = [...current], at = rules.findIndex(r => r.id === f.id);
       if (at >= 0 && f.kind !== "any") rules[at] = drafts[0];
       else { if (at >= 0) rules.splice(at, 1); rules.push(...drafts); }
       return rules;
-    }, f);
+    }, f).then(saved => { if (saved && many) this.fixManyDone(); return saved; });
   }
 
   bindExceptions(root) {
@@ -23193,7 +23178,9 @@ class FixMixin {
     // The exits decide one finding; for a missing target the selection below decides several.
     if (this.fixAll) return `${error}${list}`;
     // Decided already: say so and offer the way back, not the three decisions again.
-    if (f.ignored) return `${error}${recLine}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
+    // "Change status" opens the same entries as for an open finding, with the kind it has now picked.
+    const change = this.decide?.key === f.key ? this.fixSortTiles(this.fixSortEntries(f, object, shown).filter(e => ["snooze", "keep", "ignore"].includes(e.k)), { on: this.decide.kind, body: `<div class="fixsortform">${this.fixSortBody(f, this.decide.kind)}</div>` }) : this.rowDecide(f);
+    if (f.ignored) return `${error}${recLine}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${change}${this.fixRuleForm(f)}`;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
     const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<div class="mbtns fixself"><button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button></div>` : "";
     const group = (name, body) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${body}</div>`;
@@ -23520,6 +23507,8 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
+    // A card of the cleanup with several findings opens the page for them; the picks of the list wait for the way back.
+    root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany(); this._findSelBack = back; });
     root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
     root.querySelectorAll("[data-fix-many]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFixMany(); });
     root.querySelectorAll("[data-fix-many-plan]").forEach(el => el.onclick = () => this.fcPlanStart("many", this.capIds(JSON.parse(el.dataset.ids || "[]")).map(object_id => ({ kind: el.dataset.fixManyPlan, object_id }))));
@@ -23539,7 +23528,7 @@ Object.assign(TEXT.de, {
   fixIdleDays: "Seit {n} Tagen nicht ausgelöst", fixIdleDays1: "Seit 1 Tag nicht ausgelöst", fixNeverTriggered: "Noch nie ausgelöst", fixSure: "{n} % sicher",
   fixRoundMore: "Mehr Objekte aufräumen?", fixRoundLink: "Alles Überflüssige durchgehen (Aufräum-Runde)",
   fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
-  fixOpenActions: "Aktionen des Objekts", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
+  fixOpenActions: "Weitere Wege für dieses Objekt", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
   
   fixCheckHint: "Housekeeper schaut sich das Objekt jetzt an und danach 15 Minuten lang alle 30 Sekunden, solange diese Seite offen ist. Entscheiden tut erst der nächste reguläre Scan; der Befund bleibt bis dahin „In Arbeit“.", fixLookNow: "Jetzt ansehen", fixCheckNow: "Ganz neu scannen", fixLooksFixed: "Sieht behoben aus. Vorläufig: der nächste reguläre Scan entscheidet.", fixLiveOpen: "Noch nicht behoben ({detail}).", fixLiveUnknown: "Für diese Art von Befund lässt sich das nicht auf einen Blick sagen; der nächste Scan zeigt es.", fixWatching: "Schaut 15 Minuten lang nach, solange diese Seite offen ist.", fixDone: "Behoben: der Befund ist im neuen Scan nicht mehr da.", fixStillOpen: "Bleibt offen: der Befund ist im neuen Scan noch da. Prüfe, ob der gewählte Weg schon durchgelaufen ist, oder warte auf den nächsten Scan.", fixGone: "Der Befund ist nicht mehr da.",
   fixWay_wait: "Abwarten", fixWayHint_wait: "Die Integration versucht es von selbst noch einmal.",
@@ -23551,7 +23540,7 @@ Object.assign(TEXT.de, {
   fixWay_replace_entity: "Entität ersetzen", fixWayHint_replace_entity: "Alle Stellen, die diese Entität nutzen, auf eine andere umstellen.",
   fixWay_disable_automation: "Automation deaktivieren", fixWayHint_disable_automation: "Schaltet die Automation aus; sie bleibt erhalten und lässt sich wieder einschalten. Mit Vorschau, Bestätigung und Rückgängig.",
   fixWay_delete_automation: "Automation löschen", fixWayHint_delete_automation: "Entfernt die Automation. Du siehst zuerst eine Vorschau; gelöscht wird erst, wenn du bestätigst.", 
-  fixWay_object_actions: "Aktionen des Objekts", fixWayHint_object_actions: "Die Aktionen des Objekts: deaktivieren, entfernen, austauschen, jeweils mit Vorschau.",
+  fixWay_object_actions: "Weitere Wege für dieses Objekt", fixWayHint_object_actions: "Die Aktionen des Objekts: deaktivieren, entfernen, austauschen, jeweils mit Vorschau.",
   fixWay_replace_target: "Ziel ersetzen", fixWayHint_replace_target: "Alle Stellen, die das fehlende Ziel nennen, auf ein vorhandenes umstellen: bei einer Entität mit einem ähnlichen Vorschlag, bei Bereich, Etage und Label nach deiner Wahl (nur dort, wo der Schlüssel dafür steht). Die Vorschau zeigt jede Stelle.",
   fixWay_open_editor: "Im Editor öffnen", fixWayHint_open_editor: "Die Stelle in Home Assistant selbst anpassen.", fixReplaceWith: "Ersetzen durch", fixReplaceNone: "Es gibt kein anderes Ziel dieser Art, auf das sich umstellen ließe.",
   fixWay_remove_reference: "Verweis entfernen", fixWayHint_remove_reference: "Nimmt das fehlende Ziel nur aus Ziellisten der Aktionen heraus, in denen weitere Ziele stehen bleiben. Trigger, Bedingungen und Ziele, die allein stehen, fasst Housekeeper nie an; dort bleibt der Editor. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixRefactorOn: "Verbessern einschalten (experimentell)",
@@ -23560,6 +23549,7 @@ Object.assign(TEXT.de, {
   fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Das Objekt scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft es von selbst wieder.",
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
+  fcAllWays: "Alle Wege auf einer Seite", fcAllWaysText: "Die Seite „Beheben“: einordnen oder beheben, mit Vorschau. „Zurück“ führt wieder hierher.",
   fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
   fixManyDisableHint: "Schaltet die Objekte aus; sie bleiben erhalten und lassen sich wieder einschalten. Zuerst eine Vorschau.", fixManyRemoveHint: "Entfernt die Objekte aus Home Assistant. Zuerst eine Vorschau; entfernt wird erst, wenn du bestätigst.", fixManyLabelHint: "Setzt ein Label an die Objekte; ändert Home Assistant, mit Vorschau.", fixManyNoWays: "Für diese Auswahl gibt es keinen gemeinsamen Weg. Öffne einen Befund einzeln, um seine Wege zu sehen.", fixManyNone: "Es ist kein Befund mehr gewählt.",
   fixManyCheckHint: "Ein neuer Scan zeigt, welche der gewählten Befunde noch da sind.", fixManyLeft: "{n} der gewählten Befunde sind im neuen Scan noch da.", fixManyLeft1: "1 der gewählten Befunde ist im neuen Scan noch da.", fixManyGone: "Behoben: keiner der gewählten Befunde ist im neuen Scan noch da.", fselEditPage: "Beheben oder einordnen …",
@@ -23574,7 +23564,7 @@ Object.assign(TEXT.en, {
   fixIdleDays: "Not triggered for {n} days", fixIdleDays1: "Not triggered for 1 day", fixNeverTriggered: "Never triggered", fixSure: "{n} % sure",
   fixRoundMore: "Clean up more objects?", fixRoundLink: "Go through everything unneeded (cleanup round)",
   fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
-  fixOpenActions: "Actions of the object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
+  fixOpenActions: "More ways for this object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
   
   fixCheckHint: "Housekeeper looks at the object now and then every 30 seconds for 15 minutes while this page is open. Only the next regular scan decides; until then the finding stays “In work”.", fixLookNow: "Look now", fixCheckNow: "Scan everything again", fixLooksFixed: "Looks fixed. Provisional: the next regular scan decides.", fixLiveOpen: "Not fixed yet ({detail}).", fixLiveUnknown: "For this kind of finding that cannot be told at a glance; the next scan shows it.", fixWatching: "Looks for 15 minutes while this page is open.", fixDone: "Fixed: the finding is gone in the new scan.", fixStillOpen: "Still open: the finding is still there in the new scan. Check whether the chosen way has finished, or wait for the next scan.", fixGone: "The finding is gone.",
   fixWay_wait: "Wait", fixWayHint_wait: "The integration tries again by itself.",
@@ -23586,7 +23576,7 @@ Object.assign(TEXT.en, {
   fixWay_replace_entity: "Replace the entity", fixWayHint_replace_entity: "Move every place that uses this entity to another one.",
   fixWay_disable_automation: "Disable the automation", fixWayHint_disable_automation: "Switches the automation off; it is kept and can be switched on again. With preview, confirmation and undo.",
   fixWay_delete_automation: "Delete the automation", fixWayHint_delete_automation: "Removes the automation. You see a preview first; nothing is deleted until you confirm.", 
-  fixWay_object_actions: "Actions of the object", fixWayHint_object_actions: "The actions of the object: disable, remove, exchange, each with a preview.",
+  fixWay_object_actions: "More ways for this object", fixWayHint_object_actions: "The actions of the object: disable, remove, exchange, each with a preview.",
   fixWay_replace_target: "Replace the target", fixWayHint_replace_target: "Move every place that names the missing target to an existing one: for an entity with a similar one proposed, for an area, floor or label as you choose (only where the key for it stands). The preview shows each place.",
   fixWay_open_editor: "Open in the editor", fixWayHint_open_editor: "Adjust the place in Home Assistant yourself.", fixReplaceWith: "Replace with", fixReplaceNone: "There is no other target of this kind to move to.",
   fixWay_remove_reference: "Remove the reference", fixWayHint_remove_reference: "Takes the missing target only out of target lists of the actions in which other targets stay. Housekeeper never touches triggers, conditions or a target that stands alone; the editor is for those. With preview, check, backup and undo.", fixRefactorOn: "Turn on Improve (experimental)",
@@ -23595,6 +23585,7 @@ Object.assign(TEXT.en, {
   fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "It fails because something below it is down. Once the cause is fixed, it runs again by itself.",
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
+  fcAllWays: "All ways on one page", fcAllWaysText: "The page “Fix”: sort it out or fix it, with a preview. “Back” leads here again.",
   fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
   fixManyDisableHint: "Switches the objects off; they are kept and can be switched on again. A preview first.", fixManyRemoveHint: "Removes the objects from Home Assistant. A preview first; nothing is removed until you confirm.", fixManyLabelHint: "Adds a label to the objects; changes Home Assistant, with a preview.", fixManyNoWays: "There is no shared way for this selection. Open a finding on its own to see its ways.", fixManyNone: "No finding is picked any more.",
   fixManyCheckHint: "A new scan shows which of the picked findings are still there.", fixManyLeft: "{n} of the picked findings are still there in the new scan.", fixManyLeft1: "1 of the picked findings is still there in the new scan.", fixManyGone: "Fixed: none of the picked findings is still there in the new scan.", fselEditPage: "Fix or sort out …",
@@ -26759,13 +26750,15 @@ class FcQueueMixin {
     const second = big.length ? `<div class="fcother fcanswers">${big.map(place).join("")}</div>` : "";
     const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
     const open = !placed && others.some(e => e.id === chosen);
-    const list = others.map(e => place({ ...e, html: e.list || e.html })).join("");
+    // The last of the further options is the page Fix for the same findings: everything at one place.
+    const page = this.fcTitledRow("mdi:wrench-outline", t("fcAllWays"), t("fcAllWaysText"), keys?.length > 1 ? `data-fix-many-keys="${this.esc(JSON.stringify(keys))}"` : `data-fix-open="${this.esc(f.key)}"`, t("actEdit"));
+    const list = others.map(e => place({ ...e, html: e.list || e.html })).join("") + page;
     const rest = placed ? "" : form;
     // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
     // "Replace or switch off" and "Not needed any more" carry the note on marking themselves.
     const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change" && e.id !== "gone").map(e => e.html).join("")}${rest}`);
     const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t(this.fcWord("fcQueueNote", "fcStepQueueNote"))}</p>`;
-    const fold = others.length ? `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>` : "";
+    const fold = `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length + 1) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>`;
     return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}${this.fcRecheckRow(f)}`;
   }
 }
@@ -28597,9 +28590,9 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindPicker(root);
     this.bindSystem(root);
     this.bindMonitor(root);
-    // In the list a decision opens on the page Fix; elsewhere (object page, cleanup, decided findings) the form opens in place.
+    // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
-      if (!this.findingsListShown()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+      if (!this.findingsListShown() && !(this.selected && this.view !== "fix")) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
     });

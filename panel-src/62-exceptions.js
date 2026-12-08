@@ -456,7 +456,7 @@ class ExceptionsMixin {
     if (!scopes.length) return;
     this.bulk = null;
     const first = scopes.find(x => x.id !== "similar") || scopes[0];
-    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys], keys: [...keys], field, from };
+    this.excForm = { id: "", kind: "any", on: "device", patternText: "", targets: [], picks: first.picks, action: "hide", scope: "always", search: "", days: 7, enabled: true, note: "", error: "", preview: null, review: 180, reviewWas: 0, reviewAt: null, here: true, only, scopes, scopeSel: first.id, noteFor, objectKeys: [...objectKeys], keys: [...keys], field, from };
     this.render();
     this.shadowRoot?.querySelector?.("[data-exc-form]")?.scrollIntoView?.({ block: "nearest" });
     this.excPreview();
@@ -540,12 +540,14 @@ class ExceptionsMixin {
     const drafts = this.excDrafts(f);
     if (f.scope !== "vacation" && f.action === "hide" && drafts.some(d => d.kind === "domain") && !f.note.trim()) { f.error = this.t("excNoteNeeded"); this.render(); return; }
     // The rules are taken when this save is its turn, so a switch flipped a moment ago is not sent back as it was.
-    this.saveExceptions(current => {
+    // Saved on the page for the selection, the page goes back to the list, as after a status or a note.
+    const many = this.view === "fix" && this.fixMany && f.from === "bulk";
+    return this.saveExceptions(current => {
       const rules = [...current], at = rules.findIndex(r => r.id === f.id);
       if (at >= 0 && f.kind !== "any") rules[at] = drafts[0];
       else { if (at >= 0) rules.splice(at, 1); rules.push(...drafts); }
       return rules;
-    }, f);
+    }, f).then(saved => { if (saved && many) this.fixManyDone(); return saved; });
   }
 
   bindExceptions(root) {

@@ -757,35 +757,18 @@ class FindingsMixin {
   findingRows(key, item = this.findObject(key)) {
     const list = this.data.findings.filter(f => this.findingKey(f) === key);
     if (!list.length) return "";
-    // The step that answers a finding comes first in its row, as the primary button; further steps are plain buttons.
-    const fixes = item ? this.fixItems(item, key).items : [];
-    const steps = f => fixes.filter(it => it.finding === f.key).map((it, i) => `<button class="btn${i ? "" : " primary"}" ${it.attr} title="${this.esc(this.t(it.hint))}"><ha-icon icon="${it.icon}"></ha-icon>${it.shortLabel || it.label}</button>`).join("");
-    // The step that answers the finding stays a button of its own; what else can be done sits in one menu, from two actions on:
-    // the same groups as the menu of the row. The label has its own control on this page, and a step shown as a button is not repeated.
-    const groupsOf = f => {
-      // Only what a button of this finding already does is left out of the menu.
-      const shown = fixes.filter(it => it.finding === f.key).map(it => it.attr).join(" ");
-      const taken = [[/data-find-remove=/, /data-act-remove=/], [/data-find-disable=/, /data-act-disable(-auto)?=/]].filter(([, step]) => step.test(shown)).map(([entry]) => entry);
-      // Replacing is offered once on the page, also when two findings of the object lead there.
-      if (fixes.some(it => /data-act-replace=/.test(it.attr))) taken.push(/data-act-replace=/);
-      const groups = this.findingActionGroups(f).map(g => g.filter(a => a.label !== "fselLabel" && a.label !== "actMark" && !taken.some(entry => entry.test(a.attr))));
-      const dup = f.rule_id === "entity.possible_duplicate" ? { icon: "mdi:check-circle-outline", label: "notDuplicate", attr: `data-notdup="${this.esc(f.key)}"`, sub: "" } : null;
-      if (dup) { const at = groups.findIndex(g => g.some(a => a.label === "actHide")); if (at >= 0) groups[at].push(dup); else groups.unshift([dup]); }
-      return groups.filter(g => g.length);
-    };
-    // Deciding stays a button of its own, as it is the usual next step; the rest is the menu (a single entry is a button).
+    // An open finding leads to the page Fix like its row in the list: "Edit …" is the button, the rest of the row menu sits beside it
+    // (the label has its own control on this page). Its direct steps are ways of that page now.
     const more = f => {
-      let groups = groupsOf(f);
-      const lead = groups.flat().find(a => a.label === "actHide");
-      if (lead) groups = groups.map(g => g.filter(a => a !== lead)).filter(g => g.length);
-      const total = groups.reduce((n, g) => n + g.length, 0), button = a => `<button class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`;
-      const head = lead ? button(lead) : "";
-      if (!total) return head;
-      if (total === 1) return head + button(groups[0][0]);
-      return `${head}<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
+      const groups = this.findingActionGroups(f, true).map(g => g.filter(a => a.label !== "actEdit" && a.label !== "fselLabel"));
+      if (f.rule_id === "entity.possible_duplicate") groups.unshift([{ icon: "mdi:check-circle-outline", label: "notDuplicate", attr: `data-notdup="${this.esc(f.key)}"`, sub: "" }]);
+      const list = groups.filter(g => g.length), total = list.reduce((n, g) => n + g.length, 0), button = a => `<button class="btn" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${this.t(a.label)}</button>`;
+      if (!total) return "";
+      if (total === 1) return button(list[0][0]);
+      return `<details class="rowmenu actmenu"><summary class="btn">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${list.map(g => g.map(a => this.actionMenuItem(a)).join("")).join('<hr class="menusep">')}</div></details>`;
     };
     const hideButton = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}`
-      : `<div class="fbtns">${steps(f)}${more(f)}</div>`;
+      : `<div class="fbtns"><button class="btn primary" data-fix-open="${this.esc(f.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("actEdit")}</button>${more(f)}</div>`;
     // A decided finding offers what its row menu offers: back, change, or the way to what hides it.
     const decidedPart = f => this.decide && this.decide.key === f.key ? `${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}` : this.decidedButtons(f);
     const rows = list.map(f => `<div class="finding"><div><strong>${this.textWithIdLink(this.findingTitle(f), f.affected_object)}</strong><small class="fmeta">${this.pill(f.classification)}${f.confidence === null || f.confidence === undefined ? "" : `<span class="nw">${this.t("certainty")}: ${Math.round(f.confidence * 100)} %</span>`}${f.ignored ? ` · ${this.esc(f.mark ? this.markLine(f.mark) : this.decisionLabel(f))}` : ""}${f.resurfaced ? ` · ${this.t("dueLabel")}` : ""}</small>${f.impact ? `<small>${this.esc(this.impactLine(f))}</small>` : ""}${f.evidence?.[0]?.location ? `<small class="fspot">${this.esc(this.sourceSpot(f.evidence[0].location))}</small>` : ""}${this.corrLine(f.key) ? `<small>${this.corrLine(f.key)}</small>` : ""}${f.ignored_by === "label" ? `<small>${this.t("ignoredByLabel")}</small>` : ""}${f.ignore_rule ? `<small>${this.esc(this.findingRuleLine(f))}</small>` : ""}</div>${f.ignored ? decidedPart(f) : hideButton(f)}</div>`).join("");

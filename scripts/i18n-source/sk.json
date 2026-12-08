@@ -5899,7 +5899,7 @@
 "fixPatternAt": "fdc90a0c",
 "fixRecommended": "dd6d8765",
 "fixNoWays": "cbbd088b",
-"fixOpenActions": "67e9ae7d",
+"fixOpenActions": "01886c20",
 "fixCollectTitle": "b8ef3e56",
 "fixPickAll": "ccf3d9ea",
 "fixCheckHint": "3456b1f8",
@@ -5926,7 +5926,7 @@
 "fixWayHint_exchange": "f6f515a8",
 "fixWay_replace_entity": "b9a7d2b8",
 "fixWayHint_replace_entity": "a3114b90",
-"fixWay_object_actions": "67e9ae7d",
+"fixWay_object_actions": "01886c20",
 "fixWayHint_object_actions": "4599e654",
 "fixWay_replace_target": "d34952ca",
 "fixWayHint_replace_target": "24099f8c",
@@ -7317,7 +7317,9 @@
 "fixManyLeft": "a5b192b0",
 "fixManyLeft1": "5c756cdc",
 "fixManyGone": "2063ad93",
-"fselEditPage": "294b0ffd"
+"fselEditPage": "294b0ffd",
+"fcAllWays": "a3160792",
+"fcAllWaysText": "ee98a254"
 },
 "setup": {
 "title": "644c2647",

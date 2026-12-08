@@ -725,7 +725,7 @@ test("detail page offers to hide and show findings, but not label-hidden ones", 
     { rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", confidence: 0.75, key: "k3", ignored: true, ignored_by: "label" },
   ] };
   const html = el.actionsCard(el.findObject("entity:sensor.a"), "entity:sensor.a");
-  assert.ok(html.includes('data-decide-open="k1"'));
+  assert.ok(html.includes('data-fix-open="k1"'), "an open finding leads to the page Fix");
   assert.ok(!html.includes('data-ignore="k3"') && !html.includes('data-decide-open="k3"'));
   assert.ok(html.includes("housekeeper_ignore"));
 });
@@ -4639,20 +4639,20 @@ test("the overview of an object offers its actions: decide a finding, replace a 
     { ...DATA.findings[0], key: "k1", ignored: false },
   ] };
   const auto = el.actionsCard(el.findObject("automation:automation.c"), "automation:automation.c");
-  assert.ok(auto.includes('data-act-replace="sensor.gone"') && auto.includes('data-decide-open=') && !auto.includes("data-act-label-plan") && auto.includes("edit it there"));
+  assert.ok(auto.includes('data-fix-open="k9"') && !auto.includes("data-act-replace=") && !auto.includes("data-act-label-plan") && auto.includes("edit it there"), "the finding leads to the page Fix; replacing is a way there");
   assert.ok(!auto.includes("data-act-disable"));
   const entity = el.actionsCard(el.findObject("entity:sensor.a"), "entity:sensor.a");
-  assert.ok(entity.includes('data-act-disable="sensor.a"'));
+  assert.ok(entity.includes('data-fix-open="k1"') && !entity.includes("data-act-disable="), "disabling is a way on the page Fix, not a button of the row");
   const before = el.data;
   el.data = { ...before, objects: before.objects.map(o => o.object_id === "sensor.a" ? { ...o, reason: "not_provided", not_provided_settled: true } : o), findings: [{ ...DATA.findings[0], rule_id: "entity.not_provided", key: "np", ignored: false }], quarantine: [] };
   assert.ok(!el.cleanupCandidates("disable_entity").length && el.cleanupCandidates("remove_entity").some(r => r.item.object_id === "sensor.a"), "a settled entity not provided is removed, not disabled, in Cleanup too");
   el.data = before;
   const gone = el.actionsCard({ ...el.findObject("entity:sensor.a"), reason: "not_provided", not_provided_settled: true }, "entity:sensor.a");
-  assert.ok(gone.includes('data-act-remove="sensor.a"') && !gone.includes("data-act-disable="), "an entity no longer provided is removed, not disabled");
+  assert.ok(gone.includes("data-fix-open=") && !gone.includes("data-act-disable="), "an entity no longer provided is not disabled; removing is a way on the page Fix");
   const twinData = el.data;
   el.data = { ...twinData, findings: [{ ...DATA.findings[0], key: "k1", ignored: false }, { rule_id: "entity.possible_duplicate", object_id: "sensor.a", classification: "possible_duplicate", confidence: 0.7, affected_object: "sensor.b", key: "kd", ignored: false }] };
   const twin = el.findingRows("entity:sensor.a");
-  assert.equal((twin.match(/data-act-replace=/g) || []).length, 1, "with a working twin, replacing is offered once, at the duplicate");
+  assert.ok(twin.includes("data-notdup=") && !twin.includes("data-act-replace="), "with a working twin, replacing is a way on the page; the row keeps “Not a duplicate”");
   el.data = twinData;
   assert.ok(el.labelForm({ object_type: "script", object_id: "script.x" }).includes("data-act-label-plan") && el.labelForm({ object_type: "device", object_id: "d1" }) === "", "scripts and scenes take a label too, devices not");
   el.startCleanup("replace_references", () => { el.replOld = "sensor.gone"; });
@@ -5120,7 +5120,7 @@ test("an entity has an Actions tab that holds what changes something; the overvi
   const actions = el.detailPanel("actions", ghost, key);
   assert.ok(actions.includes("On the finding") && actions.includes("Name and classify") && actions.includes("data-de-rename"));
   assert.ok(actions.includes('class="actrow"') && (actions.match(/<section class="panel/g) || []).length === 1, "the forms are rows of one card");
-  assert.ok(/<div class="fbtns"><button class="btn primary" data-act-replace="sensor.ghost"/.test(actions) && (actions.match(/data-act-replace="/g) || []).length === 1, "the step that answers the finding leads its row, and is not offered twice");
+  assert.ok(/<div class="fbtns"><button class="btn primary" data-fix-open="k1"/.test(actions) && !actions.includes('data-act-replace="'), "the finding row leads to the page Fix; its steps are ways there");
   assert.ok(actions.includes("data-de-id") && !actions.includes('class="deform" data-de-rename><label'), "the controls sit on the right, the label is the row title");
   // a healthy entity has no next step
   assert.equal(el.nextStepBand({ ...ghost, status: "active" }, "entity:sensor.fine"), "");
@@ -8376,7 +8376,7 @@ test("the own ways of a finding keep their cards when its object exists, and onl
   el.openFix("k1");
   await new Promise(r => setTimeout(r, 0));
   const html = el.fixView();
-  assert.ok(html.includes("data-fix-replace") && html.includes("Actions of the object") && !html.includes("Other ways"));
+  assert.ok(html.includes("data-fix-replace") && html.includes("More ways for this object") && !html.includes("Other ways"));
 });
 
 test("a possible duplicate with a working twin recommends replacing it, and the round loses its badge", async () => {
@@ -9515,13 +9515,13 @@ test("the bar of a selection: the pill shows only the picks and lets go when non
   assert.ok(bar.includes("actmenu") && ["disable", "enable", "hide", "unhide"].every(t => bar.includes(`data-inv-state="${t}"`)) && !bar.includes('class="btn" data-inv-state'), "four actions, one menu");
 });
 
-test("a possible duplicate keeps its step as a button and gathers the rest in one menu; any other finding offers the same groups", () => {
+test("a finding row on the object page leads to the page Fix and gathers the rest in one menu; a possible duplicate starts it with “Not a duplicate”", () => {
   const { el } = panel("en");
   const f = (id, rule) => ({ rule_id: rule, object_id: id, affected_object: "sensor.twin", classification: "duplicate", confidence: 0.8, key: `k|${id}`, ignored: false, evidence: [] });
   el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "a", status: "ok" }, { object_type: "entity", object_id: "sensor.b", name: "b", status: "ok" }], findings: [f("sensor.a", "entity.possible_duplicate"), f("sensor.b", "entity.state_unavailable")], causes: [] };
   const dup = el.findingRows("entity:sensor.a"), plain = el.findingRows("entity:sensor.b");
-  assert.ok(dup.includes("actmenu") && dup.includes("data-notdup=") && dup.includes("data-decide-open="), "three actions: one menu");
-  assert.ok(plain.includes("actmenu") && plain.includes("data-decide-open=") && plain.includes("data-fix-open=") && plain.includes("data-finding-note="), "any other finding: the same groups, deciding stays a button");
+  assert.ok(dup.includes("actmenu") && dup.indexOf("data-notdup=") < dup.indexOf("data-quick-later=") && dup.includes('btn primary" data-fix-open='), "the duplicate: Edit leads, Not a duplicate first in the menu");
+  assert.ok(plain.includes("actmenu") && !plain.includes("data-decide-open=") && plain.includes("data-fix-open=") && plain.includes("data-finding-note="), "any other finding: the same groups, no form on the row");
 });
 
 test("the menu of a finding has fixed groups: fix, decide, object, label, logbook; the counts of the selection have a singular", () => {
@@ -10489,4 +10489,19 @@ test("the findings list opens no form under a row or above the list; a label ope
   el.decide = null; el.bulk = null;
   await el.openFixMany({ label: true });
   assert.ok(el.view === "fix" && el.bulk?.kind === "label" && el.fixView().includes("data-bulk-label"), "the label form stands under the ways of the page");
+});
+
+test("the cleanup card ends its further ways with the page Fix; a rule from the dialog is reviewed after 180 days", async () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", impact: "medium", ignored: false };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }] };
+  el.ensureAutoPause = () => {};
+  const args = { f, key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` };
+  assert.ok(el.fcOptions({ ...args, keys: ["k"] }).split("fcmoreways")[1].includes('data-fix-open="k"'), "one finding: the page for it");
+  assert.ok(el.fcOptions({ ...args, keys: ["k", "k2"] }).includes("data-fix-many-keys="), "several: the page for all of them");
+  el._hass = { language: "en", callWS: async () => ({ rules: [], areas: [], integrations: [] }) };
+  el.exc = { rules: [], areas: [], integrations: [], days_max: 365 };
+  el.render = () => {}; el.excPreview = () => {};
+  await el.openExceptionFor(["entity:sensor.a"]);
+  assert.equal(el.excForm.review, 180);
 });

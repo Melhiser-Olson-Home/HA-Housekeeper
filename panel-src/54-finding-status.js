@@ -705,9 +705,9 @@ class FindingStatusMixin {
     // The head of an object picks the findings of its group (and only those) and opens the same form.
     root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = ev => {
       this.pickGroup(el.dataset.groupId);
-      // The head of an object in the list opens the page Fix for its findings; on the page of the object the form opens there.
-      if (this.findingsListShown()) { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); return this.openFixMany({ label: el.dataset.groupState === "label" }); }
-      this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState);
+      // The head of an object in the list and the row on its page open the page Fix for its findings.
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      return this.openFixMany({ label: el.dataset.groupState === "label" });
     });
     root.querySelectorAll("[data-notdup]").forEach(el => el.onclick = () => this.markNotDuplicate(el.dataset.notdup));
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
