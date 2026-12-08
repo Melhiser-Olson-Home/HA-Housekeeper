@@ -117,6 +117,7 @@
   - Der Hinweis zu „Passt so“ nennt das Prüfdatum.
   - „Zurück“ von der Seite „Beheben“ führt wieder auf die Seite des Objekts, von der du kamst.
   - Nach dem Speichern auf der Seite „Beheben“ geht es zurück, woher du kamst; aus der Aufräumhilfe geöffnet, zählt die Entscheidung dort mit.
+  - „Label ergänzen“ zeigt seine Vorschau auf der Seite „Beheben“, die Auswahl der Liste bleibt dabei erhalten; die Aufräum-Runde öffnet sich von dort auch während der Aufräumhilfe.
 - **Weniger falscher Alarm:**
   - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
   - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.

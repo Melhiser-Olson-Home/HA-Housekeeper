@@ -117,6 +117,7 @@
   - The hint of “Fine as is” mentions the review date.
   - “Back” from the “Fix” page leads to the page of the object you came from again.
   - After saving on the “Fix” page you go back to where you came from; opened from the step-by-step cleanup, the decision counts there.
+  - “Add label” shows its preview on the “Fix” page and keeps the picks of the list; the cleanup round also opens from there during the step-by-step cleanup.
 - **Fewer false alarms:**
   - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
   - The time window of an object note counts an outage of devices and entities from the end of the window, too.
