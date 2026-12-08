@@ -10610,4 +10610,7 @@ test("the cleanup card ends its further ways with the page Fix; a rule from the 
   assert.ok(!labels.includes("actLater30"), "no second \"later\" beside \"Postpone again …\"");
   const entries = el.fixSortEntries(due, null, []).map(x => x.k).join();
   assert.equal(entries.split(",")[0], "keepon", "the page offers \"Still fine as is\" first");
+  const dev = { object_type: "device", object_id: "d1", name: "D" };
+  const ks = el.fixSortEntries({ ...f, rule_id: "device.down", resurfaced: false }, dev, [{ way: "mark" }]).map(x => x.k).join();
+  assert.equal(ks, "snooze,note,ignore", "a device that is down: the note says \"fine as is\", as on the card");
 });

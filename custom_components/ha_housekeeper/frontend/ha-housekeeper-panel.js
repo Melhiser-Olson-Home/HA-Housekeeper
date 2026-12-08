@@ -23238,7 +23238,8 @@ class FixMixin {
     // Due again after "fine as is": keeping it so once more is one click, with the reason it had.
     const keepOn = f.resurfaced && f.due_info?.kind === "keep" ? { k: "keepon", icon: "mdi:check", tone: "green", name: this.t("dueKeepOn"), sub: this.t("dueKeepOnSub") } : null;
     return [
-      keepOn, tone("snooze"), tone("keep"),
+      // As on the card of the cleanup: for a device that is down, "fine as is" is said by the object note, which also covers what follows.
+      keepOn, tone("snooze"), down && note ? null : tone("keep"),
       note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark") } : null,
       unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
       tone("ignore"),
