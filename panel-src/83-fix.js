@@ -423,14 +423,16 @@ class FixMixin {
   }
 
   // The page for the selection: the same three steps; the picks are the head, and only what they all share is offered.
-  openFixMany() {
+  // ``opts.label``: the label of a row or of the head of an object opens its form right away.
+  openFixMany(opts = {}) {
     if (!this.findSel.size) return;
     this.noteJump("fix");
     if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
     this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
-    this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this._pickedOpen = undefined;
+    this.decide = null; this.markForm = null; this.excForm = null; this._pickedOpen = undefined;
+    this.bulk = opts.label ? { kind: "label", reason: "", days: 30, markKind: "", error: "", from: "fix" } : null;
     this.render();
     const head = this.shadowRoot?.querySelector?.(".fixcard h3");
     head?.setAttribute("tabindex", "-1"); head?.focus({ preventScroll: true });
@@ -541,7 +543,7 @@ class FixMixin {
       const head = this.pickedBlock(rows, "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(rows.map(r => r.name)).size) }));
       const group = (name, html) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${html}</div>`;
       const sort = this.fixManySort(), error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
-      body = step(1, "fixStepUnderstand", `${head}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${error}${sort.entries.length ? group("fixGroupSort", sort.html) : ""}${group("fixGroupFix", this.fixManyWays())}`);
+      body = step(1, "fixStepUnderstand", `${head}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${error}${sort.entries.length || this.fixManyOn() ? group("fixGroupSort", sort.html) : ""}${group("fixGroupFix", this.fixManyWays())}`);
     } else if (cur === 2) body = planOpen ? this.fcPlanBlock() : `${step(2, "fixStepRun", `<p class="factnote">${this.t("fixRunNone")}</p>`)}${nav(1)}`;
     else {
       const scanned = this.fixCheckedFrom && this.data?.meta?.scanned_at !== this.fixCheckedFrom;
@@ -675,7 +677,7 @@ Object.assign(TEXT.de, {
   fixStepUnderstand: "Verstehen und entscheiden", fixStepDecide: "Was soll passieren?", fixStepRun: "Ausführen", fixStepCheck: "Nachprüfen",
   fixIdleDays: "Seit {n} Tagen nicht ausgelöst", fixIdleDays1: "Seit 1 Tag nicht ausgelöst", fixNeverTriggered: "Noch nie ausgelöst", fixSure: "{n} % sicher",
   fixRoundMore: "Mehr Objekte aufräumen?", fixRoundLink: "Alles Überflüssige durchgehen (Aufräum-Runde)",
-  fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixExits: "Oder ausblenden, nicht beheben", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
+  fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
   fixOpenActions: "Aktionen des Objekts", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
   
   fixCheckHint: "Housekeeper schaut sich das Objekt jetzt an und danach 15 Minuten lang alle 30 Sekunden, solange diese Seite offen ist. Entscheiden tut erst der nächste reguläre Scan; der Befund bleibt bis dahin „In Arbeit“.", fixLookNow: "Jetzt ansehen", fixCheckNow: "Ganz neu scannen", fixLooksFixed: "Sieht behoben aus. Vorläufig: der nächste reguläre Scan entscheidet.", fixLiveOpen: "Noch nicht behoben ({detail}).", fixLiveUnknown: "Für diese Art von Befund lässt sich das nicht auf einen Blick sagen; der nächste Scan zeigt es.", fixWatching: "Schaut 15 Minuten lang nach, solange diese Seite offen ist.", fixDone: "Behoben: der Befund ist im neuen Scan nicht mehr da.", fixStillOpen: "Bleibt offen: der Befund ist im neuen Scan noch da. Prüfe, ob der gewählte Weg schon durchgelaufen ist, oder warte auf den nächsten Scan.", fixGone: "Der Befund ist nicht mehr da.",
@@ -710,7 +712,7 @@ Object.assign(TEXT.en, {
   fixStepUnderstand: "Understand and decide", fixStepDecide: "What should happen?", fixStepRun: "Carry out", fixStepCheck: "Check",
   fixIdleDays: "Not triggered for {n} days", fixIdleDays1: "Not triggered for 1 day", fixNeverTriggered: "Never triggered", fixSure: "{n} % sure",
   fixRoundMore: "Clean up more objects?", fixRoundLink: "Go through everything unneeded (cleanup round)",
-  fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixExits: "Or hide it, do not fix it", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
+  fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
   fixOpenActions: "Actions of the object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
   
   fixCheckHint: "Housekeeper looks at the object now and then every 30 seconds for 15 minutes while this page is open. Only the next regular scan decides; until then the finding stays “In work”.", fixLookNow: "Look now", fixCheckNow: "Scan everything again", fixLooksFixed: "Looks fixed. Provisional: the next regular scan decides.", fixLiveOpen: "Not fixed yet ({detail}).", fixLiveUnknown: "For this kind of finding that cannot be told at a glance; the next scan shows it.", fixWatching: "Looks for 15 minutes while this page is open.", fixDone: "Fixed: the finding is gone in the new scan.", fixStillOpen: "Still open: the finding is still there in the new scan. Check whether the chosen way has finished, or wait for the next scan.", fixGone: "The finding is gone.",

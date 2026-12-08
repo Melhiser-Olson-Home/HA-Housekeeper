@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3cfbe4b17e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c8dced9686"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"93bfe80b88"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c302266b5a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"808db71251"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"94b210f9eb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a942c18c97"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"62b70c5b2e"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ecc0af0634"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"56013693ad"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"53c564fb29"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0b514ac1db"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"8beaef9b07"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a5d57b7339"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9f58718e2f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"66b56aa23b"}];
 
 const TEXT = {
   de: {
@@ -3649,6 +3649,9 @@ class FindingsMixin {
       owners: new Set(mark.map(f => this.markOwner(f))), rules: new Set(rule.map(f => f.ignore_rule.id)), objects: new Set(label.map(f => this.findingKey(f))) };
   }
 
+  // The list of findings itself, not the page of an object opened from it: it opens no form, every decision goes to the page Fix.
+  findingsListShown() { return this.view === "findingsNav" && !this.selected; }
+
   findSelBar(pageRows, count = "") {
     const n = this.findSel.size;
     this._findPage = pageRows.flatMap(f => (f.findings ? this.nodeFindings(f) : [f])).map(f => f.key).filter(Boolean);
@@ -3659,12 +3662,11 @@ class FindingsMixin {
     const deletable = [...new Set(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id))];
     const downs = [...new Set(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id))];
     const excs = new Set(picked.filter(f => { const o = this.findObject(this.findingKey(f)); return o && this.excTargetOf(o); }).map(f => this.findingKey(f))).size;  // objects, not findings
-    const exc = this.excForm?.here && this.exc ? this.excFormHtml(this.excForm) : "";
-    if (!pageRows.length && !n) return exc;
+    if (!pageRows.length && !n) return "";
     // The page box sits in the column head; the bar has the chips, the pill of the picks and, from the first pick on, one menu.
     const nf = k => this.formatNumber(k), every = this._findAll || [];
     const tools = this.selTools("findings", n, "data-fsel-clear", { attr: "data-fsel-all", label: this.t("selAllOfList", { count: nf(every.length) }), disabled: !every.length });
-    if (!n) return `<div class="toolbar selhead">${tools}<span class="toolgap"></span>${total}</div>${exc}`;
+    if (!n) return `<div class="toolbar selhead">${tools}<span class="toolgap"></span>${total}</div>`;
     const decidable = facts.open.length + facts.user.length, one = set => [...set][0];
     // Every action sits in the menu, each with what it reaches; the forms behind them are unchanged.
     const item = (icon, label, attr, sub = "") => `<button type="button" class="menuitem" ${attr}><ha-icon icon="${FSEL_ICONS[icon] || icon}"></ha-icon><span>${this.t(label)}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
@@ -3688,7 +3690,7 @@ class FindingsMixin {
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
     const only = editable && groups === item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub"));
     const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
-    return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>${this.bulkForm()}${exc}`;
+    return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>`;
   }
 
   // The box of the column head: ticks every finding of the shown page, half-ticked when only some are picked.
@@ -12370,7 +12372,7 @@ class CausesMixin {
     // Note and rule are fields of "Decide …"; an object without findings has only these ways to them.
     const groups = [
       [
-        list.length ? item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
+        list.length ? item("mdi:wrench-outline", "actEdit", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
         canMark && !list.length ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
         !list.length && object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : "",
       ],
@@ -12381,7 +12383,7 @@ class CausesMixin {
   }
 
   rowDecide(f) {
-    if (!f) return "";
+    if (!f || this.findingsListShown()) return "";  // the list opens no form under a row: deciding happens on the page Fix
     if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
     // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;
@@ -15153,9 +15155,21 @@ class FindingStatusMixin {
   }
 
   bindFindingStatus(root) {
-    root.querySelector("[data-fsel-exc]")?.addEventListener("click", () => this.openExceptionFor([...this.findSel].map(key => this.data.findings.find(f => f.key === key)).filter(Boolean).map(f => this.findingKey(f))));
+    root.querySelector("[data-fsel-exc]")?.addEventListener("click", async ev => {
+      ev.stopPropagation(); ev.currentTarget?.closest?.("details")?.removeAttribute("open");
+      const objects = [...new Set([...this.findSel].map(key => this.findingByKey(key)).filter(Boolean).map(f => this.findingKey(f)))];
+      await this.openFixMany();  // the rule for the picked objects opens on the page for the selection
+      await this.openExceptionFor(objects, "", [], "", "bulk");
+    });
     root.querySelectorAll("[data-exc-note-open]").forEach(el => el.onclick = () => { this.excForm = null; this.openMark(el.dataset.excNoteOpen); });
-    root.querySelectorAll("[data-exc-for]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this._formAt = el.dataset.formAt || ""; this.openExceptionFor([el.dataset.excFor]); });
+    root.querySelectorAll("[data-exc-for]").forEach(el => el.onclick = async ev => {
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      const key = el.dataset.excFor, obj = this.findObject(key);
+      // From the list the rule of an object opens on its page, with its actions.
+      if (this.findingsListShown() && obj) { this._pendingTab = "actions"; await this.openObject(obj); this._formAt = key; }
+      else this._formAt = el.dataset.formAt || "";
+      this.openExceptionFor([key]);
+    });
     // "Unknown is normal here": the same rule form, narrowed to unknown; on a card of the cleanup it opens there.
     root.querySelectorAll("[data-exc-unknown]").forEach(el => el.onclick = async ev => {
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
@@ -15169,13 +15183,23 @@ class FindingStatusMixin {
       if (this.excForm && this.fcWizOn()) { this.excForm.fcKey = finding.key; this.render(); }
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
-    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render(); });
+    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => {
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      this.findSel = new Set([el.dataset.rowLabel]);
+      if (this.findingsListShown()) return this.openFixMany({ label: true });  // the label of a row is a way of the page Fix
+      this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render();
+    });
     root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-flevel]").forEach(el => el.onclick = () => { const l = el.dataset.flevel; this.findingLevel = this.findingLevel === l && !this.findingStatus ? "" : l; this.findingStatus = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-shelf-more]").forEach(el => el.onclick = () => { (this.folds ||= {}).shelf = true; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
-    root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = () => { this.pickGroup(el.dataset.groupId); this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState); });
+    root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = ev => {
+      this.pickGroup(el.dataset.groupId);
+      // The head of an object in the list opens the page Fix for its findings; on the page of the object the form opens there.
+      if (this.findingsListShown()) { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); return this.openFixMany({ label: el.dataset.groupState === "label" }); }
+      this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState);
+    });
     root.querySelectorAll("[data-notdup]").forEach(el => el.onclick = () => this.markNotDuplicate(el.dataset.notdup));
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
     root.querySelectorAll("[data-due-keep]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.keepOn(el.dataset.dueKeep); });
@@ -23260,14 +23284,16 @@ class FixMixin {
   }
 
   // The page for the selection: the same three steps; the picks are the head, and only what they all share is offered.
-  openFixMany() {
+  // ``opts.label``: the label of a row or of the head of an object opens its form right away.
+  openFixMany(opts = {}) {
     if (!this.findSel.size) return;
     this.noteJump("fix");
     if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
     this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
-    this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this._pickedOpen = undefined;
+    this.decide = null; this.markForm = null; this.excForm = null; this._pickedOpen = undefined;
+    this.bulk = opts.label ? { kind: "label", reason: "", days: 30, markKind: "", error: "", from: "fix" } : null;
     this.render();
     const head = this.shadowRoot?.querySelector?.(".fixcard h3");
     head?.setAttribute("tabindex", "-1"); head?.focus({ preventScroll: true });
@@ -23378,7 +23404,7 @@ class FixMixin {
       const head = this.pickedBlock(rows, "pickedFindings", "data-bulk-drop", this.t("pickedOfObjects", { n: this.formatNumber(new Set(rows.map(r => r.name)).size) }));
       const group = (name, html) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${html}</div>`;
       const sort = this.fixManySort(), error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
-      body = step(1, "fixStepUnderstand", `${head}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${error}${sort.entries.length ? group("fixGroupSort", sort.html) : ""}${group("fixGroupFix", this.fixManyWays())}`);
+      body = step(1, "fixStepUnderstand", `${head}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${error}${sort.entries.length || this.fixManyOn() ? group("fixGroupSort", sort.html) : ""}${group("fixGroupFix", this.fixManyWays())}`);
     } else if (cur === 2) body = planOpen ? this.fcPlanBlock() : `${step(2, "fixStepRun", `<p class="factnote">${this.t("fixRunNone")}</p>`)}${nav(1)}`;
     else {
       const scanned = this.fixCheckedFrom && this.data?.meta?.scanned_at !== this.fixCheckedFrom;
@@ -23512,7 +23538,7 @@ Object.assign(TEXT.de, {
   fixStepUnderstand: "Verstehen und entscheiden", fixStepDecide: "Was soll passieren?", fixStepRun: "Ausführen", fixStepCheck: "Nachprüfen",
   fixIdleDays: "Seit {n} Tagen nicht ausgelöst", fixIdleDays1: "Seit 1 Tag nicht ausgelöst", fixNeverTriggered: "Noch nie ausgelöst", fixSure: "{n} % sicher",
   fixRoundMore: "Mehr Objekte aufräumen?", fixRoundLink: "Alles Überflüssige durchgehen (Aufräum-Runde)",
-  fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixExits: "Oder ausblenden, nicht beheben", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
+  fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
   fixOpenActions: "Aktionen des Objekts", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
   
   fixCheckHint: "Housekeeper schaut sich das Objekt jetzt an und danach 15 Minuten lang alle 30 Sekunden, solange diese Seite offen ist. Entscheiden tut erst der nächste reguläre Scan; der Befund bleibt bis dahin „In Arbeit“.", fixLookNow: "Jetzt ansehen", fixCheckNow: "Ganz neu scannen", fixLooksFixed: "Sieht behoben aus. Vorläufig: der nächste reguläre Scan entscheidet.", fixLiveOpen: "Noch nicht behoben ({detail}).", fixLiveUnknown: "Für diese Art von Befund lässt sich das nicht auf einen Blick sagen; der nächste Scan zeigt es.", fixWatching: "Schaut 15 Minuten lang nach, solange diese Seite offen ist.", fixDone: "Behoben: der Befund ist im neuen Scan nicht mehr da.", fixStillOpen: "Bleibt offen: der Befund ist im neuen Scan noch da. Prüfe, ob der gewählte Weg schon durchgelaufen ist, oder warte auf den nächsten Scan.", fixGone: "Der Befund ist nicht mehr da.",
@@ -23547,7 +23573,7 @@ Object.assign(TEXT.en, {
   fixStepUnderstand: "Understand and decide", fixStepDecide: "What should happen?", fixStepRun: "Carry out", fixStepCheck: "Check",
   fixIdleDays: "Not triggered for {n} days", fixIdleDays1: "Not triggered for 1 day", fixNeverTriggered: "Never triggered", fixSure: "{n} % sure",
   fixRoundMore: "Clean up more objects?", fixRoundLink: "Go through everything unneeded (cleanup round)",
-  fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixExits: "Or hide it, do not fix it", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
+  fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
   fixOpenActions: "Actions of the object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
   
   fixCheckHint: "Housekeeper looks at the object now and then every 30 seconds for 15 minutes while this page is open. Only the next regular scan decides; until then the finding stays “In work”.", fixLookNow: "Look now", fixCheckNow: "Scan everything again", fixLooksFixed: "Looks fixed. Provisional: the next regular scan decides.", fixLiveOpen: "Not fixed yet ({detail}).", fixLiveUnknown: "For this kind of finding that cannot be told at a glance; the next scan shows it.", fixWatching: "Looks for 15 minutes while this page is open.", fixDone: "Fixed: the finding is gone in the new scan.", fixStillOpen: "Still open: the finding is still there in the new scan. Check whether the chosen way has finished, or wait for the next scan.", fixGone: "The finding is gone.",
@@ -28571,7 +28597,12 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindPicker(root);
     this.bindSystem(root);
     this.bindMonitor(root);
-    root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = () => this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset));
+    // In the list a decision opens on the page Fix; elsewhere (object page, cleanup, decided findings) the form opens in place.
+    root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
+      if (!this.findingsListShown()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+    });
     root.querySelectorAll("[data-decide-form]").forEach(form => {
       form.onsubmit = ev => { ev.preventDefault(); this.commitDecide(); };
       form.querySelectorAll("[data-decide-kind]").forEach(el => el.onchange = ev => { this.decideKindSet(ev.target.value); });

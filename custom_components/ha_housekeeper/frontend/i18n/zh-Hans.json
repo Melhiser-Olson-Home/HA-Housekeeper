@@ -6202,7 +6202,6 @@
 "fixPattern": "规律",
 "fixPatternAt": "总是在 {hour}:00 前后失败",
 "fixRecommended": "推荐",
-"fixExits": "或者隐藏，不去修复",
 "fixNoWays": "这类发现项目前还没有引导式的方法。你可以对其作出决定，或打开该对象。",
 "fixWaysFailed": "无法加载方法。",
 "fixLiveError": "检查失败。请重试。",

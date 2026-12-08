@@ -414,6 +414,9 @@ class FindingsMixin {
       owners: new Set(mark.map(f => this.markOwner(f))), rules: new Set(rule.map(f => f.ignore_rule.id)), objects: new Set(label.map(f => this.findingKey(f))) };
   }
 
+  // The list of findings itself, not the page of an object opened from it: it opens no form, every decision goes to the page Fix.
+  findingsListShown() { return this.view === "findingsNav" && !this.selected; }
+
   findSelBar(pageRows, count = "") {
     const n = this.findSel.size;
     this._findPage = pageRows.flatMap(f => (f.findings ? this.nodeFindings(f) : [f])).map(f => f.key).filter(Boolean);
@@ -424,12 +427,11 @@ class FindingsMixin {
     const deletable = [...new Set(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id))];
     const downs = [...new Set(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id))];
     const excs = new Set(picked.filter(f => { const o = this.findObject(this.findingKey(f)); return o && this.excTargetOf(o); }).map(f => this.findingKey(f))).size;  // objects, not findings
-    const exc = this.excForm?.here && this.exc ? this.excFormHtml(this.excForm) : "";
-    if (!pageRows.length && !n) return exc;
+    if (!pageRows.length && !n) return "";
     // The page box sits in the column head; the bar has the chips, the pill of the picks and, from the first pick on, one menu.
     const nf = k => this.formatNumber(k), every = this._findAll || [];
     const tools = this.selTools("findings", n, "data-fsel-clear", { attr: "data-fsel-all", label: this.t("selAllOfList", { count: nf(every.length) }), disabled: !every.length });
-    if (!n) return `<div class="toolbar selhead">${tools}<span class="toolgap"></span>${total}</div>${exc}`;
+    if (!n) return `<div class="toolbar selhead">${tools}<span class="toolgap"></span>${total}</div>`;
     const decidable = facts.open.length + facts.user.length, one = set => [...set][0];
     // Every action sits in the menu, each with what it reaches; the forms behind them are unchanged.
     const item = (icon, label, attr, sub = "") => `<button type="button" class="menuitem" ${attr}><ha-icon icon="${FSEL_ICONS[icon] || icon}"></ha-icon><span>${this.t(label)}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
@@ -453,7 +455,7 @@ class FindingsMixin {
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
     const only = editable && groups === item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub"));
     const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
-    return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>${this.bulkForm()}${exc}`;
+    return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>`;
   }
 
   // The box of the column head: ticks every finding of the shown page, half-ticked when only some are picked.

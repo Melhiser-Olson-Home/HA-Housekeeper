@@ -324,7 +324,7 @@ class CausesMixin {
     // Note and rule are fields of "Decide …"; an object without findings has only these ways to them.
     const groups = [
       [
-        list.length ? item(FSEL_ICONS.status, list.length === 1 ? "fselStatus" : "actDecide", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
+        list.length ? item("mdi:wrench-outline", "actEdit", pick("status"), this.t(list.length === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(list.length) })) : "",
         canMark && !list.length ? item(FSEL_ICONS.mark, "actMark", `data-watch-mark="${k}"`, [this.t("markWanted"), list.length ? this.markEffect(list) : ""].filter(Boolean).join(" · ")) : "",
         !list.length && object && this.excTargetOf(object) ? item(FSEL_ICONS.exc, "excCreate", `data-exc-for="${k}"`, this.t("actRuleSub1")) : "",
       ],
@@ -335,7 +335,7 @@ class CausesMixin {
   }
 
   rowDecide(f) {
-    if (!f) return "";
+    if (!f || this.findingsListShown()) return "";  // the list opens no form under a row: deciding happens on the page Fix
     if (this.decide && this.decide.key === f.key) return `<div class="pad">${this.decisionSegment([f.key], "finding")}${this.decideForm(f)}</div>`;
     // The note of the object opens under its first open finding, unless its own page shows the form.
     const m = this.markForm;

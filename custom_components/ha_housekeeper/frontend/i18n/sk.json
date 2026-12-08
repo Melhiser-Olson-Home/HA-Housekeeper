@@ -6677,7 +6677,6 @@
 "fixPattern": "Vzorec",
 "fixPatternAt": "Vždy zlyhá okolo {hour}:00",
 "fixRecommended": "odporúčané",
-"fixExits": "Alebo skryť, neriešiť",
 "fixNoWays": "Pre tento druh nálezu zatiaľ nie sú vedené spôsoby. Môžeš o ňom rozhodnúť alebo otvoriť objekt.",
 "fixWaysFailed": "Spôsoby sa nepodarilo načítať.",
 "fixLiveError": "Kontrola zlyhala. Skús to znova.",

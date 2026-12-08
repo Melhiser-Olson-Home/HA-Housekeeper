@@ -1227,7 +1227,12 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindPicker(root);
     this.bindSystem(root);
     this.bindMonitor(root);
-    root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = () => this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset));
+    // In the list a decision opens on the page Fix; elsewhere (object page, cleanup, decided findings) the form opens in place.
+    root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
+      if (!this.findingsListShown()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+    });
     root.querySelectorAll("[data-decide-form]").forEach(form => {
       form.onsubmit = ev => { ev.preventDefault(); this.commitDecide(); };
       form.querySelectorAll("[data-decide-kind]").forEach(el => el.onchange = ev => { this.decideKindSet(ev.target.value); });

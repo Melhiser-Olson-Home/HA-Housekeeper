@@ -664,9 +664,21 @@ class FindingStatusMixin {
   }
 
   bindFindingStatus(root) {
-    root.querySelector("[data-fsel-exc]")?.addEventListener("click", () => this.openExceptionFor([...this.findSel].map(key => this.data.findings.find(f => f.key === key)).filter(Boolean).map(f => this.findingKey(f))));
+    root.querySelector("[data-fsel-exc]")?.addEventListener("click", async ev => {
+      ev.stopPropagation(); ev.currentTarget?.closest?.("details")?.removeAttribute("open");
+      const objects = [...new Set([...this.findSel].map(key => this.findingByKey(key)).filter(Boolean).map(f => this.findingKey(f)))];
+      await this.openFixMany();  // the rule for the picked objects opens on the page for the selection
+      await this.openExceptionFor(objects, "", [], "", "bulk");
+    });
     root.querySelectorAll("[data-exc-note-open]").forEach(el => el.onclick = () => { this.excForm = null; this.openMark(el.dataset.excNoteOpen); });
-    root.querySelectorAll("[data-exc-for]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this._formAt = el.dataset.formAt || ""; this.openExceptionFor([el.dataset.excFor]); });
+    root.querySelectorAll("[data-exc-for]").forEach(el => el.onclick = async ev => {
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      const key = el.dataset.excFor, obj = this.findObject(key);
+      // From the list the rule of an object opens on its page, with its actions.
+      if (this.findingsListShown() && obj) { this._pendingTab = "actions"; await this.openObject(obj); this._formAt = key; }
+      else this._formAt = el.dataset.formAt || "";
+      this.openExceptionFor([key]);
+    });
     // "Unknown is normal here": the same rule form, narrowed to unknown; on a card of the cleanup it opens there.
     root.querySelectorAll("[data-exc-unknown]").forEach(el => el.onclick = async ev => {
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
@@ -680,13 +692,23 @@ class FindingStatusMixin {
       if (this.excForm && this.fcWizOn()) { this.excForm.fcKey = finding.key; this.render(); }
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
-    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.findSel = new Set([el.dataset.rowLabel]); this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render(); });
+    root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => {
+      ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      this.findSel = new Set([el.dataset.rowLabel]);
+      if (this.findingsListShown()) return this.openFixMany({ label: true });  // the label of a row is a way of the page Fix
+      this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render();
+    });
     root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-flevel]").forEach(el => el.onclick = () => { const l = el.dataset.flevel; this.findingLevel = this.findingLevel === l && !this.findingStatus ? "" : l; this.findingStatus = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-shelf-more]").forEach(el => el.onclick = () => { (this.folds ||= {}).shelf = true; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
-    root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = () => { this.pickGroup(el.dataset.groupId); this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState); });
+    root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = ev => {
+      this.pickGroup(el.dataset.groupId);
+      // The head of an object in the list opens the page Fix for its findings; on the page of the object the form opens there.
+      if (this.findingsListShown()) { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); return this.openFixMany({ label: el.dataset.groupState === "label" }); }
+      this._formAt = el.dataset.formAt || ""; this.openBulkForm(el.dataset.groupState);
+    });
     root.querySelectorAll("[data-notdup]").forEach(el => el.onclick = () => this.markNotDuplicate(el.dataset.notdup));
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
     root.querySelectorAll("[data-due-keep]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.keepOn(el.dataset.dueKeep); });

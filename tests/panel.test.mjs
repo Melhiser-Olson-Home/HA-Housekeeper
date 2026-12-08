@@ -7345,7 +7345,7 @@ test("the way to fix an unused automation is deleting it with a preview, not a n
   assert.ok(!el.rowMenu({ ...f, rule_id: "automation.disabled_long" }).includes("data-find-disable"), "an automation that is off is not switched off again");
 });
 
-test("an exception is added from the menu of a finding or the selection bar, with its object picked, above the findings list", async () => {
+test("an exception is added from the menu of a finding or the selection bar, with its object picked, never as a form above the findings list", async () => {
   const { el } = panel("en");
   const object = { object_type: "entity", object_id: "light.a", name: "Hall lamp", status: "unavailable" };
   const finding = { rule_id: "entity.state_unavailable", classification: "unavailable", key: "entity.state_unavailable|light.a|", object_id: "light.a", confidence: 0.75, impact: "medium", ignored: false };
@@ -7356,7 +7356,7 @@ test("an exception is added from the menu of a finding or the selection bar, wit
   await el.openExceptionFor(["entity:light.a"]);
   assert.equal(el.excForm.picks.map(p => `${p.kind}:${p.id}`).join(), "entity:light.a");
   el.view = "findingsNav";
-  assert.ok(el.findingsView().includes("data-exc-form"));
+  assert.ok(!el.findingsView().includes("data-exc-form"), "the list opens no form: rules open on the page Fix or the page of the object");
   assert.ok(el.findingsView().includes('data-exp-fmt="findings|csv"') && !el.findingsView().includes("data-export="), "the export sits in the menu View");
   // a rule on one object points to the object note of that object, whatever is ticked in the list
   el.findSel = new Set();
@@ -10476,4 +10476,17 @@ test("the page Fix works for a selection: the picks as its head, the shared entr
   await el.commitBulk();
   assert.equal(calls.filter(c => c.type === "ha_housekeeper/ignore").length, 2);
   assert.ok(el.view === "findingsNav" && el.findSel.size === 0 && !el.bulk, "saved: back to the list, the selection is done");
+});
+
+test("the findings list opens no form under a row or above the list; a label opens on the page Fix", async () => {
+  const { el } = panel("en");
+  const f = { rule_id: "entity.state_unavailable", classification: "unavailable", key: "k1", object_id: "light.a", confidence: 0.75, ignored: false };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "light.a", name: "Hall lamp" }, { object_type: "label", object_id: "l1", name: "L1" }], edges: [], findings: [f], causes: [] };
+  el.view = "findingsNav"; el.findSel = new Set(["k1"]);
+  el.decide = { key: "k1", kind: "snooze", days: 30, reason: "", error: "" };
+  el.bulk = { kind: "status", state: "keep", reason: "", days: 30, markKind: "", error: "" };
+  assert.ok(el.rowDecide(f) === "" && !el.findSelBar([f]).includes("data-bulk-form"), "no form under the row, none above the list");
+  el.decide = null; el.bulk = null;
+  await el.openFixMany({ label: true });
+  assert.ok(el.view === "fix" && el.bulk?.kind === "label" && el.fixView().includes("data-bulk-label"), "the label form stands under the ways of the page");
 });
