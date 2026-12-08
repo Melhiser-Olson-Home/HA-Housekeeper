@@ -10504,4 +10504,8 @@ test("the cleanup card ends its further ways with the page Fix; a rule from the 
   el.render = () => {}; el.excPreview = () => {};
   await el.openExceptionFor(["entity:sensor.a"]);
   assert.equal(el.excForm.review, 180);
+  // A due finding keeps "Still fine as is" and "Postpone again …" in the short menu (row and object page).
+  const due = { ...f, resurfaced: true, due_info: { kind: "keep", reason: "x" } };
+  const labels = el.findingActionGroups(due, true).flat().map(a => a.label);
+  assert.equal(labels.slice(0, 3).join(), "dueKeepOn,dueLater,actEdit");
 });

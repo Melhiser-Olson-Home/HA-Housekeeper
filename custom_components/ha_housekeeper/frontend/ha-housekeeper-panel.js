@@ -3689,7 +3689,7 @@ class FindingsMixin {
       ],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
     const only = editable && groups === item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub"));
-    const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
+    const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${editable ? this.t("fselEdit", { n: nf(n) }) : this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
     return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>`;
   }
 
@@ -12288,7 +12288,8 @@ class CausesMixin {
     ];
     if (compact && !f.ignored) {
       const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
-      return [quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
+      // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
+      return [due, quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
     }
     return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
   }
@@ -23272,10 +23273,13 @@ class FixMixin {
 
   // The page for the selection: the same three steps; the picks are the head, and only what they all share is offered.
   // ``opts.label``: the label of a row or of the head of an object opens its form right away.
+  // ``opts.back``: picks of the list that are not the ones of this page (a card of the cleanup); they come back, saved or not.
   openFixMany(opts = {}) {
     if (!this.findSel.size) return;
     this.noteJump("fix");
-    if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
+    if (opts.back) this._findSelBack = opts.back;
+    else if (this.view !== "fix") this._findSelBack = new Set(this.findSel);
+    this._fixManyOwn = !opts.back;
     this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
@@ -23287,10 +23291,10 @@ class FixMixin {
     return this.fixManyPreselect();
   }
 
-  // Saved on the page for the selection: back to the list, whose selection is done with.
+  // Saved on the page for the selection: back to the list, whose selection is done with (picks from elsewhere stay).
   fixManyDone() {
     if (this.view !== "fix" || !this.fixMany) return;
-    this._findSelBack = new Set();
+    if (this._fixManyOwn) this._findSelBack = new Set();
     this.viewBack();
   }
 
@@ -23508,7 +23512,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
     // A card of the cleanup with several findings opens the page for them; the picks of the list wait for the way back.
-    root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany(); this._findSelBack = back; });
+    root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany({ back }); });
     root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
     root.querySelectorAll("[data-fix-many]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFixMany(); });
     root.querySelectorAll("[data-fix-many-plan]").forEach(el => el.onclick = () => this.fcPlanStart("many", this.capIds(JSON.parse(el.dataset.ids || "[]")).map(object_id => ({ kind: el.dataset.fixManyPlan, object_id }))));

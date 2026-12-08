@@ -257,7 +257,8 @@ class CausesMixin {
     ];
     if (compact && !f.ignored) {
       const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
-      return [quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
+      // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
+      return [due, quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
     }
     return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
   }

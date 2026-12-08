@@ -454,7 +454,7 @@ class FindingsMixin {
       ],
     ].map(g => g.filter(Boolean).join("")).filter(Boolean).join('<hr class="menusep">');
     const only = editable && groups === item("mdi:wrench-outline", "fselEditPage", "data-fix-many", this.t("actEditSub"));
-    const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("fselEdit", { n: nf(n) })}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
+    const menu = only ? `<button type="button" class="btn primary" data-fix-many>${this.t("fselEdit", { n: nf(n) })}</button>` : groups ? `<details class="rowmenu actmenu"><summary class="btn primary">${editable ? this.t("fselEdit", { n: nf(n) }) : this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups}</div></details>` : "";
     return `<div class="toolbar selhead">${tools}<span class="toolgap"></span><div class="fbtns">${menu || `<small class="muted">${this.t("fselNothing")}</small>`}</div>${total}</div>`;
   }
 
