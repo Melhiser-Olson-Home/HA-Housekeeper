@@ -14982,6 +14982,8 @@ class FindingStatusMixin {
     const label = b.label || (this.data.objects || []).find(o => o.object_type === "label")?.object_id;
     try {
       const now = this.capIds(ids);
+      // On the page Fix the label is a way like the others: its preview stands in the page.
+      if (this.view === "fix") { this.bulk = null; return this.fcPlanStart("many", now.map(object_id => ({ kind: "add_label", object_id, target: label }))); }
       if (!await this.newPlan(now.map(object_id => ({ kind: "add_label", object_id, target: label })))) return;
       this.bulk = null;
       if (ids.length > now.length) this.deselectObjects(now); else this.findSel.clear();
@@ -15185,8 +15187,9 @@ class FindingStatusMixin {
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
     root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => {
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
+      const back = this.findSel;
       this.findSel = new Set([el.dataset.rowLabel]);
-      if (this.findingsListShown()) return this.openFixMany({ label: true });  // the label of a row is a way of the page Fix
+      if (this.findingsListShown()) return this.openFixMany({ label: true, back });  // a way of the page Fix; the picks of the list wait for the way back
       this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render();
     });
     root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.pages = {}; this.render(); });
@@ -15195,10 +15198,11 @@ class FindingStatusMixin {
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.
     root.querySelectorAll("[data-group-state]").forEach(el => el.onclick = ev => {
+      const back = this.findSel;
       this.pickGroup(el.dataset.groupId);
       // The head of an object in the list and the row on its page open the page Fix for its findings.
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
-      return this.openFixMany({ label: el.dataset.groupState === "label" });
+      return this.openFixMany({ label: el.dataset.groupState === "label", back });
     });
     root.querySelectorAll("[data-notdup]").forEach(el => el.onclick = () => this.markNotDuplicate(el.dataset.notdup));
     root.querySelectorAll("[data-quick-later]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.quickLater(el.dataset.quickLater); });
@@ -24437,6 +24441,8 @@ class ReplaceCsvMixin {
 class RoundMixin {
   openRound() {
     this.noteJump("round");
+    // Opened from the page Fix while the cleanup stands: the cleanup is put aside, its band leads back.
+    if (this.fcWiz) this.fcWiz.on = false;
     this.view = "round"; this.round = { rows: null, picked: new Set(), error: "" }; this.selected = null; this.pages = {};
     this.render();
     this.loadRound();

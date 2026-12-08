@@ -7544,6 +7544,29 @@ test("the outages row of the overview jumps to exactly the chains it counts, qui
   assert.ok(view.includes("Outages (1)") && view.includes("1 outage with 2 findings") && view.includes("1 follow-up"), "named after its row, counted like the overview, in the singular");
 });
 
+test("a label from a row keeps the picks of the list and shows its plan in the page Fix; the round from the page puts the cleanup aside", async () => {
+  const { el, shadow } = panel("en");
+  const f = id => ({ key: `k|${id}`, rule_id: "entity.state_unavailable", object_id: id, classification: "unavailable", ignored: false, evidence: [] });
+  el.data = { ...DATA, findings: ["sensor.a", "sensor.b", "sensor.c"].map(f), objects: [...["sensor.a", "sensor.b", "sensor.c"].map(id => ({ object_type: "entity", object_id: id, name: id })), { object_type: "label", object_id: "lbl", name: "Lbl" }], causes: [] };
+  el._hass = { language: "en", callWS: async () => ({}) };
+  el.render = () => {};
+  const plans = [];
+  el.fcPlanStart = async (key, req) => { plans.push([key, req]); };
+  el.view = "findingsNav"; el.findSel = new Set(["k|sensor.a", "k|sensor.b"]);
+  const row = { dataset: { rowLabel: "k|sensor.c" }, closest: () => null };
+  shadow.querySelectorAll = selector => (selector === "[data-row-label]" ? [row] : []);
+  el.bind();
+  row.onclick({ stopPropagation() {} });
+  assert.ok(el.view === "fix" && el.bulk?.kind === "label");
+  await el.makeLabelPlan();
+  assert.equal(plans[0]?.[0], "many"); assert.equal(plans[0][1].map(r => `${r.kind}:${r.object_id}:${r.target}`).join(), "add_label:sensor.c:lbl");
+  el.viewBack();
+  assert.equal([...el.findSel].sort().join(), "k|sensor.a,k|sensor.b", "the picks of the list are back");
+  el.fcWiz = { step: 3, look: false, on: true };
+  el.view = "fix"; el.openRound();
+  assert.ok(el.view === "round" && !el.fcWiz.on);
+});
+
 test("a jump from the overview into the findings starts from the plain open list, then sets its own filter", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, findings: [{ key: "u1", rule_id: "automation.never_triggered", object_id: "automation.a", classification: "unused", confidence: 0.8, ignored: false }] };

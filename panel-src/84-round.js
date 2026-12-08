@@ -4,6 +4,8 @@
 class RoundMixin {
   openRound() {
     this.noteJump("round");
+    // Opened from the page Fix while the cleanup stands: the cleanup is put aside, its band leads back.
+    if (this.fcWiz) this.fcWiz.on = false;
     this.view = "round"; this.round = { rows: null, picked: new Set(), error: "" }; this.selected = null; this.pages = {};
     this.render();
     this.loadRound();
