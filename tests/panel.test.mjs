@@ -9106,6 +9106,16 @@ test("a decided finding has the same two groups on the page Fix; another entry c
   assert.equal(el.decide?.kind, "keep");
 });
 
+test("the page Fix opened from a card names its way back like the band of the cleanup and shows no second band", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [], causes: [] };
+  el.fc = { state: { started_at: "2026-12-01T00:00:00Z" } };
+  el.view = "findingsNav"; el.fcWiz = { step: 1, look: false, on: true };
+  el.noteJump("fix"); el.view = "fix";
+  assert.ok(el.heading().includes("Back to the cleanup"));
+  assert.equal(el.fcBand(), "");
+});
+
 test("a start compares each integration with its usual time and links to the ones the scan knows", () => {
   const { el } = panel("en");
   const item = (seconds, extra = {}) => ({ domain: "alexa_devices", title: "rrm", seconds, state: "loaded", entries: 1, ...extra });

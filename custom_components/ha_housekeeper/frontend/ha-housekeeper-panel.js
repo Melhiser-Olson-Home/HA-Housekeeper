@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4ed97749f8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ef7728f529"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"194503ad88"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ded62ca28d"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"8ffff919e7"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"98e80f01c3"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1eb6368f79"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ee3f9a9f8a"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b94f45d452"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f0d57f7422"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c97a29b3ca"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f85c61ea19"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d202eaf3d1"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"9c79a24b26"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3038139944"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d42ab3f5d8"}];
 
 const TEXT = {
   de: {
@@ -23426,7 +23426,7 @@ class FixMixin {
   fixManyView() {
     const keys = [...this.findSel], planOpen = Boolean(this.fcPlanKey && this.plan);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
-    const back = `<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div>`;
+    const back = `<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div>`;
     // Only before anything ran: a plan that removed all of them empties the picks, and the page goes on to check.
     if (!keys.length && !planOpen && (this.fixMax || 1) < 2) return `<div class="stack">${step(1, "fixStepUnderstand", this.notice("info", this.t("fixManyNone")))}${back}</div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
@@ -23509,7 +23509,7 @@ class FixMixin {
     if (this.fixMany) return this.fixManyView();
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
-    if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div></div>`;
+    if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1, planOpen = Boolean(this.fcPlanKey && this.plan);
     const names = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"];
     const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
@@ -23597,7 +23597,7 @@ Object.assign(TEXT.de, {
   fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Das Objekt scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft es von selbst wieder.",
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
-  fcAllWays: "Alle Wege auf einer Seite", fcAllWaysText: "Die Seite „Beheben“: einordnen oder beheben, mit Vorschau. „Zurück“ führt wieder hierher.",
+  fcAllWays: "Alle Wege auf einer Seite", fcAllWaysText: "Die Seite „Beheben“: einordnen oder beheben, mit Vorschau. „Zurück zum Aufräumen“ führt wieder hierher.",
   fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
   fixManyDisableHint: "Schaltet die Objekte aus; sie bleiben erhalten und lassen sich wieder einschalten. Zuerst eine Vorschau.", fixManyRemoveHint: "Entfernt die Objekte aus Home Assistant. Zuerst eine Vorschau; entfernt wird erst, wenn du bestätigst.", fixManyLabelHint: "Setzt ein Label an die Objekte; ändert Home Assistant, mit Vorschau.", fixManyNoWays: "Für diese Auswahl gibt es keinen gemeinsamen Weg. Öffne einen Befund einzeln, um seine Wege zu sehen.", fixManyNone: "Es ist kein Befund mehr gewählt.",
   fixManyCheckHint: "Ein neuer Scan zeigt, welche der gewählten Befunde noch da sind.", fixManyLeft: "{n} der gewählten Befunde sind im neuen Scan noch da.", fixManyLeft1: "1 der gewählten Befunde ist im neuen Scan noch da.", fixManyGone: "Behoben: keiner der gewählten Befunde ist im neuen Scan noch da.", fselEditPage: "Beheben oder einordnen …",
@@ -23633,7 +23633,7 @@ Object.assign(TEXT.en, {
   fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "It fails because something below it is down. Once the cause is fixed, it runs again by itself.",
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
-  fcAllWays: "All ways on one page", fcAllWaysText: "The page “Fix”: sort it out or fix it, with a preview. “Back” leads here again.",
+  fcAllWays: "All ways on one page", fcAllWaysText: "The page “Fix”: sort it out or fix it, with a preview. “Back to the cleanup” leads here again.",
   fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
   fixManyDisableHint: "Switches the objects off; they are kept and can be switched on again. A preview first.", fixManyRemoveHint: "Removes the objects from Home Assistant. A preview first; nothing is removed until you confirm.", fixManyLabelHint: "Adds a label to the objects; changes Home Assistant, with a preview.", fixManyNoWays: "There is no shared way for this selection. Open a finding on its own to see its ways.", fixManyNone: "No finding is picked any more.",
   fixManyCheckHint: "A new scan shows which of the picked findings are still there.", fixManyLeft: "{n} of the picked findings are still there in the new scan.", fixManyLeft1: "1 of the picked findings is still there in the new scan.", fixManyGone: "Fixed: none of the picked findings is still there in the new scan.", fselEditPage: "Fix or sort out …",
@@ -24743,6 +24743,8 @@ class FirstCleanupMixin {
     const w = this.fcWiz, state = this.fc?.state;
     if (!w || !state?.started_at || state.finished_at || !(w.step >= 1 && w.step <= 5)) return "";
     if (this.fcWizOn() && !this.selected) return "";
+    // The page Fix opened from a card has its own way back at the top, named like this band.
+    if (this.view === "fix" && !this.selected && ["findingsNav", "round", "firstcleanup"].includes(this.viewTrail[this.viewTrail.length - 1]?.view)) return "";
     return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t(this.fcWord("fcBandText", "fcBandStep"), { n: this.fcNumber(w.step) })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
   }
 
@@ -26855,7 +26857,7 @@ Object.assign(TEXT.de, {
   fcRecOffEditor: "Schutzmodus „{mode}“: Housekeeper führt gerade keine Pläne aus. Im Editor kannst du es selbst ändern.",
   fcRecOffLater: "Schutzmodus „{mode}“: Beheben geht gerade nicht, weil Housekeeper keine Pläne ausführt.",
   fcRecOffHead: "Gerade nicht ausführbar.", fcRecOffPickAll: "Schutzmodus „{mode}“: Vormerken geht, entfernt wird erst, wenn der Modus Pläne zulässt.",
-  fcLeaves: "Verlässt kurz den Rundgang, ein Band führt zurück.", fcNewTabHint: "Öffnet Home Assistant in einem neuen Tab.", fcNewTabHintCheck: "Öffnet Home Assistant in einem neuen Tab. Danach hier „Nachprüfen“ wählen.", fcMoreWays: "Weitere Möglichkeiten ({n})",
+  fcLeaves: "Verlässt kurz den Rundgang; „Zurück zum Aufräumen“ führt wieder hierher.", fcNewTabHint: "Öffnet Home Assistant in einem neuen Tab.", fcNewTabHintCheck: "Öffnet Home Assistant in einem neuen Tab. Danach hier „Nachprüfen“ wählen.", fcMoreWays: "Weitere Möglichkeiten ({n})",
   fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
   fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Passt so“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
@@ -26899,7 +26901,7 @@ Object.assign(TEXT.en, {
   fcRecOffEditor: "Protection mode “{mode}”: Housekeeper runs no plans right now. You can change it yourself in the editor.",
   fcRecOffLater: "Protection mode “{mode}”: fixing is not possible right now, because Housekeeper runs no plans.",
   fcRecOffHead: "Cannot run right now.", fcRecOffPickAll: "Protection mode “{mode}”: you can add to the plan, but nothing is removed until the mode allows plans.",
-  fcLeaves: "Leaves the cleanup for a moment; a band leads back.", fcNewTabHint: "Opens Home Assistant in a new tab.", fcNewTabHintCheck: "Opens Home Assistant in a new tab. Afterwards choose “Check” here.", fcMoreWays: "More options ({n})",
+  fcLeaves: "Leaves the cleanup for a moment; “Back to the cleanup” leads here again.", fcNewTabHint: "Opens Home Assistant in a new tab.", fcNewTabHintCheck: "Opens Home Assistant in a new tab. Afterwards choose “Check” here.", fcMoreWays: "More options ({n})",
   fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
   fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Fine as is” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
@@ -27824,6 +27826,14 @@ class HAHousekeeperPanel extends HTMLElement {
     return from || { view: "findingsNav" };
   }
 
+  // What "back" names: the object it opens again, the cleanup that still stands (as its band says), or the page.
+  viewBackLabel(from = this.viewTrail[this.viewTrail.length - 1]) {
+    if (!from) return this.t("fixBack");
+    if (from.selected) return this.t("backToName", { name: this.esc(from.selected.name) });
+    if (this.fcWiz?.on && ["findingsNav", "round", "firstcleanup"].includes(from.view)) return this.t("fcBandBack");
+    return this.t("backToName", { name: this.t(from.view) });
+  }
+
   // Back after a jump from one page to another (overview card to a list and the like).
   viewBack() {
     const inWizard = this.fcWizOn() && !this.selected;
@@ -28364,7 +28374,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const from = this.fcWizOn() && !this.selected ? this.wizardBackTarget() : this.viewTrail[this.viewTrail.length - 1];
     // Every back button sits in this row at the top of the page, like the one of the detail page.
     const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
-    const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: from.selected ? this.esc(from.selected.name) : this.t(from.view) })}</button>` : "";
+    const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) || touring ? "" : `<span class="sub">${sub}</span>`}</div>
       ${touring ? "" : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;

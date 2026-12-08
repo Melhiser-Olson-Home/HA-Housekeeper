@@ -410,6 +410,14 @@ class HAHousekeeperPanel extends HTMLElement {
     return from || { view: "findingsNav" };
   }
 
+  // What "back" names: the object it opens again, the cleanup that still stands (as its band says), or the page.
+  viewBackLabel(from = this.viewTrail[this.viewTrail.length - 1]) {
+    if (!from) return this.t("fixBack");
+    if (from.selected) return this.t("backToName", { name: this.esc(from.selected.name) });
+    if (this.fcWiz?.on && ["findingsNav", "round", "firstcleanup"].includes(from.view)) return this.t("fcBandBack");
+    return this.t("backToName", { name: this.t(from.view) });
+  }
+
   // Back after a jump from one page to another (overview card to a list and the like).
   viewBack() {
     const inWizard = this.fcWizOn() && !this.selected;
@@ -950,7 +958,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const from = this.fcWizOn() && !this.selected ? this.wizardBackTarget() : this.viewTrail[this.viewTrail.length - 1];
     // Every back button sits in this row at the top of the page, like the one of the detail page.
     const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
-    const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: from.selected ? this.esc(from.selected.name) : this.t(from.view) })}</button>` : "";
+    const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) || touring ? "" : `<span class="sub">${sub}</span>`}</div>
       ${touring ? "" : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;

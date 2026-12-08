@@ -558,7 +558,7 @@ class FixMixin {
   fixManyView() {
     const keys = [...this.findSel], planOpen = Boolean(this.fcPlanKey && this.plan);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
-    const back = `<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div>`;
+    const back = `<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div>`;
     // Only before anything ran: a plan that removed all of them empties the picks, and the page goes on to check.
     if (!keys.length && !planOpen && (this.fixMax || 1) < 2) return `<div class="stack">${step(1, "fixStepUnderstand", this.notice("info", this.t("fixManyNone")))}${back}</div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
@@ -641,7 +641,7 @@ class FixMixin {
     if (this.fixMany) return this.fixManyView();
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
-    if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.t("fixBack")}</button></div></div>`;
+    if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1, planOpen = Boolean(this.fcPlanKey && this.plan);
     const names = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"];
     const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
@@ -729,7 +729,7 @@ Object.assign(TEXT.de, {
   fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Das Objekt scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft es von selbst wieder.",
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
-  fcAllWays: "Alle Wege auf einer Seite", fcAllWaysText: "Die Seite „Beheben“: einordnen oder beheben, mit Vorschau. „Zurück“ führt wieder hierher.",
+  fcAllWays: "Alle Wege auf einer Seite", fcAllWaysText: "Die Seite „Beheben“: einordnen oder beheben, mit Vorschau. „Zurück zum Aufräumen“ führt wieder hierher.",
   fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
   fixManyDisableHint: "Schaltet die Objekte aus; sie bleiben erhalten und lassen sich wieder einschalten. Zuerst eine Vorschau.", fixManyRemoveHint: "Entfernt die Objekte aus Home Assistant. Zuerst eine Vorschau; entfernt wird erst, wenn du bestätigst.", fixManyLabelHint: "Setzt ein Label an die Objekte; ändert Home Assistant, mit Vorschau.", fixManyNoWays: "Für diese Auswahl gibt es keinen gemeinsamen Weg. Öffne einen Befund einzeln, um seine Wege zu sehen.", fixManyNone: "Es ist kein Befund mehr gewählt.",
   fixManyCheckHint: "Ein neuer Scan zeigt, welche der gewählten Befunde noch da sind.", fixManyLeft: "{n} der gewählten Befunde sind im neuen Scan noch da.", fixManyLeft1: "1 der gewählten Befunde ist im neuen Scan noch da.", fixManyGone: "Behoben: keiner der gewählten Befunde ist im neuen Scan noch da.", fselEditPage: "Beheben oder einordnen …",
@@ -765,7 +765,7 @@ Object.assign(TEXT.en, {
   fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "It fails because something below it is down. Once the cause is fixed, it runs again by itself.",
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
-  fcAllWays: "All ways on one page", fcAllWaysText: "The page “Fix”: sort it out or fix it, with a preview. “Back” leads here again.",
+  fcAllWays: "All ways on one page", fcAllWaysText: "The page “Fix”: sort it out or fix it, with a preview. “Back to the cleanup” leads here again.",
   fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
   fixManyDisableHint: "Switches the objects off; they are kept and can be switched on again. A preview first.", fixManyRemoveHint: "Removes the objects from Home Assistant. A preview first; nothing is removed until you confirm.", fixManyLabelHint: "Adds a label to the objects; changes Home Assistant, with a preview.", fixManyNoWays: "There is no shared way for this selection. Open a finding on its own to see its ways.", fixManyNone: "No finding is picked any more.",
   fixManyCheckHint: "A new scan shows which of the picked findings are still there.", fixManyLeft: "{n} of the picked findings are still there in the new scan.", fixManyLeft1: "1 of the picked findings is still there in the new scan.", fixManyGone: "Fixed: none of the picked findings is still there in the new scan.", fselEditPage: "Fix or sort out …",

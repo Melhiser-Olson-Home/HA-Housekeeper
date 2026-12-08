@@ -176,6 +176,8 @@ class FirstCleanupMixin {
     const w = this.fcWiz, state = this.fc?.state;
     if (!w || !state?.started_at || state.finished_at || !(w.step >= 1 && w.step <= 5)) return "";
     if (this.fcWizOn() && !this.selected) return "";
+    // The page Fix opened from a card has its own way back at the top, named like this band.
+    if (this.view === "fix" && !this.selected && ["findingsNav", "round", "firstcleanup"].includes(this.viewTrail[this.viewTrail.length - 1]?.view)) return "";
     return `<div class="fcband"><ha-icon icon="mdi:broom"></ha-icon><span>${this.t(this.fcWord("fcBandText", "fcBandStep"), { n: this.fcNumber(w.step) })}</span><button type="button" class="btn primary" data-fc-resume>${this.t("fcBandBack")}</button></div>`;
   }
 
