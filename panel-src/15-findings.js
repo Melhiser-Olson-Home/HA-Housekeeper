@@ -566,10 +566,10 @@ class FindingsMixin {
   statusFollows(key, kind) { return key ? this.fcFollowerKeys([key], kind).length : 0; }
 
   // The status of one finding or of the selection: intended, later or hidden, each with what it means. Row and bar share it.
-  statusFields(d, p, kind = d.kind) {
+  statusFields(d, p, kind = d.kind, tiles = true) {
     const opt = k => `<label class="statusopt${STATUS_TONES[k].tone ? ` ${STATUS_TONES[k].tone}` : ""}${kind === k ? " on" : ""}"><input type="radio" name="${p}-kind" value="${k}" data-${p}-kind ${kind === k ? "checked" : ""}><i class="stico"><ha-icon icon="${STATUS_TONES[k].icon}"></ha-icon></i><span><b>${this.t(`decideKind_${k}`)}</b><small>${this.t(`decideKindHint_${k}`)}</small></span></label>`;
     const days = [...(kind === "snooze" || (kind === "keep" && d.critical) ? [] : [0]), 7, 30, 90, 365].map(n => `<option value="${n}" ${Number(d.days) === n ? "selected" : ""}>${this.t("decideHow")}: ${n ? this.t("decideDays", { n }) : this.t("decideForever")}</option>`).join("");
-    return `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideKind"))}">${["keep", "snooze", "ignore"].map(opt).join("")}</div>
+    return `${tiles ? `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideKind"))}">${["keep", "snooze", "ignore"].map(opt).join("")}</div>` : ""}
       <div class="statusrow"><input data-${p}-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(this.t(kind === "keep" ? "decideReasonNeeded" : "decideReason"))}">
       <select data-${p}-days aria-label="${this.esc(this.t("decideHow"))}">${days}</select></div>
       ${this.reasonChips(kind)}
@@ -666,9 +666,10 @@ class FindingsMixin {
     if (this.excForm && reason) { this.excForm.note = reason; this.render(); }
   }
 
-  decideForm(f) {
+  // On the page Fix the entry picks the kind: the form then holds only its fields, and the hints are entries of their own there.
+  decideForm(f, opts = {}) {
     const d = this.decide;
-    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${this.outageStatusHint(f)}${this.unknownStatusHint([f.key])}${this.statusFields(d, "decide")}
+    return `<form class="polform statusform" data-decide-form="${this.esc(f.key)}">${opts.fix ? "" : `${this.outageStatusHint(f)}${this.unknownStatusHint([f.key])}`}${this.statusFields(d, "decide", d.kind, !opts.fix)}${opts.extra || ""}
       <div class="mbtns"><button type="button" class="btn quiet" data-decide-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div>
       ${d.error ? `${this.notice("err", this.t(d.error))}` : ""}</form>`;
   }

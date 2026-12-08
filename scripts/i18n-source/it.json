@@ -7302,7 +7302,13 @@
 "effMarkOneUnknown": "0d464edf",
 "effMarkManyUnknown": "2408d9df",
 "effMarkKeepUnknown": "9668bd12",
-"markNoCommonKind": "ff474b05"
+"markNoCommonKind": "ff474b05",
+"fixGroupSort": "ba755e2e",
+"fixGroupSortSub": "cd262888",
+"fixGroupFix": "21f1595b",
+"fixGroupFixSub": "fd831c0c",
+"fixSortNoteDown": "ba7b6a92",
+"fixSortAllKind": "07e73f4d"
 },
 "setup": {
 "title": "644c2647",

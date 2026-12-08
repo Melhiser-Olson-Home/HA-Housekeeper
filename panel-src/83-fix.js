@@ -28,6 +28,7 @@ class FixMixin {
     this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all);
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
+    this.decide = null; this.markForm = null; this.excForm = null;  // the entries of the page open their own forms
     this.render();
     // What opened the page is gone with the old one: the focus starts at the heading of the step.
     const head = this.shadowRoot?.querySelector?.(".fixcard h3");
@@ -53,7 +54,7 @@ class FixMixin {
   async loadFixWays(key) {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/fix_ways", finding_key: key });
-      if (this.fixKey === key) { this.fixWays = this.fixWaysFit(reply?.ways || []); this.fixWaysFailed = false; if (this.fixShown()) this.render(); }
+      if (this.fixKey === key) { this.fixWays = this.fixWaysFit(reply?.ways || []); this.fixWaysFailed = false; if (this.view === "fix") await this.fixSortPreselect(); if (this.fixShown()) this.render(); }
     } catch (_) { if (this.fixKey === key) { this.fixWays = []; this.fixWaysFailed = true; if (this.fixShown()) this.render(); } }
     const finding = this.data?.findings?.find(x => x.key === key);
     if (finding?.topic !== "failing_automations") return;
@@ -276,7 +277,9 @@ class FixMixin {
     const shown = ways && this.fixAll ? ways.filter(w => ["replace_target", "remove_reference"].includes(w.way)) : ways;
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
     const sorted0 = ws => [...ws].sort((a, b) => Number(b.recommended) - Number(a.recommended));
-    let list, recLine = "", recheck = "";
+    let list, recLine = "", recheck = "", rec = null, asked = "", lead = null;
+    // "Sort it out" holds what changes only Housekeeper: later, fine as is, the note, "unknown is normal", false alarm (W5).
+    const sorting = !this.fixAll && !f.ignored, sortEntries = sorting ? this.fixSortEntries(f, object, shown) : [];
     if (shown === null) list = `<p class="factnote">${this.t("loading")}</p>`;
     else {
       // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
@@ -284,7 +287,7 @@ class FixMixin {
       const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
       const group = object && !this.fixAll ? this.fixObjectRows(object, key, null) : null, items0 = object ? this.fixItems(object, key).items : [];
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
-      const rec = object ? this.fcRecCard(f, key) : null, asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
+      rec = object ? this.fcRecCard(f, key) : null; asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
       const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
@@ -298,6 +301,7 @@ class FixMixin {
       for (const w of ways) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;
+        if (sorting && w.way === "mark") continue;  // the note is an entry of "Sort it out"
         const way = { ...w, recommended: pick(w) && !twin };
         entries.push({ rec: way.recommended, html: this.fixNewTab(this.fcMarkOff(this.fixWayCard(way, f, true), FC_PLAN_WAYS.includes(w.way)), w, f) });
       }
@@ -305,13 +309,13 @@ class FixMixin {
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
       if (lookTile) entries.push({ rec: asked === "check", html: asked === "check" ? this.fcCheckTile(f, shown, object, rec).replace("<details ", "<details open ") : this.fcCheckTile(f, shown, object) });
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
-      if (f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, asked === "unknown") });
+      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, asked === "unknown") });
       if (objectRows.rest) entries.push(objectRows.rest);
       entries.sort((a, b) => Number(b.rec) - Number(a.rec));
       // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
-      const lead = entries.find(e => e.rec);
+      lead = entries.find(e => e.rec);
       if (lead) lead.html = this.fixWhy(lead.html, whyOk ? rec?.body : "");
-      else if (rec?.body && asked !== "fix") recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
+      else if (rec?.body && asked !== "fix" && !this.fixSortRec(asked, sortEntries)) recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
       // After a reference was repaired by hand, Housekeeper looks again: its own row below the list, which stays whatever the list does.
       if (!this.fixAll && f.topic === "broken_references") recheck = `<div class="fixlist">${this.fixRow("mdi:check", this.t("fcRecheckAsk"), `<button type="button" class="btn" data-fix-self-done>${this.t("fcRecheckBtn")}</button>`, false)}</div>`;
       if (!entries.length) list = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
@@ -325,17 +329,91 @@ class FixMixin {
     // Why Housekeeper leaves a call of a dashboard to the person.
     const byHand = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0]?.by_hand : "";
     if (byHand && shown && !(this.fixAll && f.evidence[0].rewritable)) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
-    // A device that is down is not "kept" as it is: the object note says so for the device and its entities, so that one stands in its place.
-    const outageNote = f.rule_id === "device.down" && object && MARK_TYPES.includes(object.object_type) && (shown || []).some(w => w.way === "mark");
-    const exit = (kind, icon) => `<button type="button" class="btn" data-decide-open="${this.esc(f.key)}" data-decide-preset="${kind}" title="${this.esc(this.t(`decideKindHint_${kind}`))}"><ha-icon icon="${icon}"></ha-icon>${this.t(`decideKind_${kind}`)}</button>`;
     // The exits decide one finding; for a missing target the selection below decides several.
     if (this.fixAll) return `${error}${list}`;
-    list = recLine + list;
     // Decided already: say so and offer the way back, not the three decisions again.
-    if (f.ignored) return `${error}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
+    if (f.ignored) return `${error}${recLine}${list}<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f) })}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
-    const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button>` : "";
-    return `${error}${list}<div class="fixexits"><small class="fceyebrow">${this.t("fixExits")}</small><div class="mbtns">${outageNote ? "" : exit("keep", STATUS_TONES.keep.icon)}${exit("snooze", STATUS_TONES.snooze.icon)}${exit("ignore", STATUS_TONES.ignore.icon)}${self}</div>${outageNote ? `<small class="factnote">${this.t("fixKeepMoved", { name: this.t("fcNoteTitle") })}</small>` : ""}</div>${this.rowDecide(f)}${this.fixRuleForm(f)}`;
+    const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<div class="mbtns fixself"><button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button></div>` : "";
+    const group = (name, body) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${body}</div>`;
+    const sort = group("fixGroupSort", this.fixSortList(f, sortEntries, this.fixSortRec(asked, sortEntries), rec?.body || ""));
+    const fix = group("fixGroupFix", `${list}${self}`);
+    // The group with the recommendation comes first; without one, sorting it out does.
+    return `${error}${recLine}${lead ? fix + sort : sort + fix}`;
+  }
+
+  // The entries of "Sort it out": each one says what it does, and its fields open below it when it is picked.
+  fixSortEntries(f, object, ways) {
+    const tone = k => ({ k, icon: STATUS_TONES[k].icon, tone: STATUS_TONES[k].tone || "", name: this.t(`decideKind_${k}`), sub: this.t(`decideKindHint_${k}`) });
+    const note = Boolean(object && MARK_TYPES.includes(object.object_type) && (ways || []).some(w => w.way === "mark"));
+    const down = f.rule_id === "device.down";
+    const unknown = Boolean(f.rule_id === "entity.state_unknown" && object && this.excTargetOf(object));
+    return [
+      tone("snooze"), tone("keep"),
+      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark") } : null,
+      unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
+      tone("ignore"),
+    ].filter(Boolean);
+  }
+
+  // The entry of "Sort it out" that the recommendation of the page names, where there is one.
+  fixSortRec(asked, entries) {
+    const k = { later: "snooze", mark: "note", unknown: "unknown" }[asked];
+    return k && entries.some(e => e.k === k) ? k : "";
+  }
+
+  // Which entry is open: the form of this finding, the note of its object, or a rule from its dialog (all of this kind under "fine as is").
+  fixSortOn(f) {
+    if (this.decide?.key === f.key) return this.decide.kind;
+    const m = this.markForm;
+    if (m && (m.at || m.key) === this.findingKey(f)) return "note";
+    const r = this.excForm;
+    if (r?.here && (r.keys || []).includes(f.key)) return r.field === "kind" ? "keep" : "unknown";
+    return "";
+  }
+
+  // The fields of the open entry: the status with its reason and time, the note, or the rule.
+  fixSortBody(f, on) {
+    if (this.decide?.key === f.key) {
+      const all = on === "keep" && this.decisionFields([f.key]).kind ? `<p class="fixsortall"><button type="button" class="link" ${this.dsegAttrs([f.key], "kind")}>${this.t("fixSortAllKind")}</button></p>` : "";
+      return this.decideForm(f, { fix: true, extra: all });
+    }
+    if (on === "note") return this.markFormHtml(this.markForm, this.markForm.key);
+    return this.fixRuleForm(f);
+  }
+
+  fixSortList(f, entries, recK, recBody) {
+    const on = this.fixSortOn(f), body = on ? `<div class="fixsortform">${this.fixSortBody(f, on)}</div>` : "";
+    const tile = e => `<label class="statusopt${e.tone ? ` ${e.tone}` : ""}${on === e.k ? " on" : ""}"><input type="radio" name="fix-sort" value="${e.k}" data-fix-sort="${e.k}" ${on === e.k ? "checked" : ""}><i class="stico"><ha-icon icon="${e.icon}"></ha-icon></i><span><b>${this.esc(e.name)}${recK === e.k ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</b><small>${this.esc(recK === e.k && recBody ? recBody : e.sub)}</small></span></label>${on === e.k ? body : ""}`;
+    const sorted = [...entries].sort((a, b) => Number(b.k === recK) - Number(a.k === recK));
+    // A form opened from elsewhere for an entry the page does not show stands below the list.
+    return `<div class="fixsorts">${sorted.map(tile).join("")}</div>${on && !entries.some(e => e.k === on) ? body : ""}`;
+  }
+
+  // Picking an entry opens its fields; the reason typed so far comes along.
+  async fixSortPick(k) {
+    const f = this.data?.findings?.find(x => x.key === this.fixKey);
+    if (!f || this.fixSortOn(f) === k && (this.decide || k !== "keep")) return;
+    if (["keep", "snooze", "ignore"].includes(k)) {
+      if (this.decide?.key === f.key) return this.decideKindSet(k);
+      const reason = this.markForm?.reason || this.excForm?.note || "";
+      this.markForm = null; this.excForm = null;
+      this.openDecide(f.key, k);
+      if (reason && this.decide) { this.decide.reason = reason; this.render(); }
+      return;
+    }
+    await this.switchDecision("object", [f.key], "row", k);
+  }
+
+  // W3: the recommendation is picked when the page opens, where it is an entry of "Sort it out"; the focus stays at the heading.
+  async fixSortPreselect() {
+    const f = this.data?.findings?.find(x => x.key === this.fixKey);
+    if (!f || f.ignored || this.fixAll || this.decide || this.markForm || this.excForm) return;
+    const key = this.findingKey(f), object = this.findObject(key);
+    const k = object ? this.fixSortRec(this.fcRecCard(f, key)?.act, this.fixSortEntries(f, object, this.fixWays)) : "";
+    if (!k) return;
+    await this.fixSortPick(k);
+    this.shadowRoot?.querySelector?.(".fixcard h3")?.focus?.({ preventScroll: true });
   }
 
   // A rule opened from the dialog of this finding ("unknown is normal here", all of this kind) stands below the ways, like the status and the note.
@@ -440,6 +518,7 @@ class FixMixin {
     }), { yes: this.t("fixRefactorOnYes"), danger: false }));
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
+    root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
     root.querySelectorAll("[data-fix-work-off]").forEach(el => el.onclick = () => this.fixWork(false));
     root.querySelectorAll("[data-ha-path],[data-fix-replace],[data-fix-id-replace],[data-fix-remove],[data-fix-remove-all],[data-fix-catch],[data-fix-object],[data-fix-round],[data-fix-look],[data-fix-check],[data-fc-plan],[data-ap-send]").forEach(el => { if (this.view === "fix") el.addEventListener("click", () => this.fixWork(true)); });
     root.querySelectorAll("[data-fix-look]").forEach(el => el.onclick = () => this.startFixWatch());
@@ -475,6 +554,8 @@ Object.assign(TEXT.de, {
   fixLastFailure: "Letzter Fehler", fixFailureStep: "bei {step}", fixFailureHint: "Hinweis", fixFailureHintText: "Der Fehlertext nennt {entity}, und die ist ausgefallen. Eine sichere Zuordnung ist das nicht.", fixToFinding: "Zum Befund",
   fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Das Objekt scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft es von selbst wieder.",
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
+  fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
+  fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
   fixWay_start_app: "App starten", fixWayHint_start_app: "Die App ist gestoppt, ihre Integration hängt vermutlich daran. In Home Assistant unter Einstellungen → Apps starten.",
 });
 Object.assign(TEXT.en, {
@@ -506,6 +587,8 @@ Object.assign(TEXT.en, {
   fixLastFailure: "Last failure", fixFailureStep: "at {step}", fixFailureHint: "Hint", fixFailureHintText: "The error text names {entity}, and that is down. It is no safe attribution.", fixToFinding: "Go to the finding",
   fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "It fails because something below it is down. Once the cause is fixed, it runs again by itself.",
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
+  fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
+  fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
   fixWay_start_app: "Start the app", fixWayHint_start_app: "The app is stopped, its integration probably hangs on it. Start it in Home Assistant under Settings → Apps.",
 });
 Object.assign(TEXT.de, {

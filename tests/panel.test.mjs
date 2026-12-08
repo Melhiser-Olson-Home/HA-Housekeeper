@@ -5538,7 +5538,7 @@ test("the Fix page names the ways, keeps the exits, collects what hangs on a cau
   assert.ok(["Understand and decide", "Carry out", "Check"].every(x => html.includes(x)), "three steps");
   html = el.fixView();
   assert.ok(html.includes('data-ha-path="/config/integrations/integration/hue"') && html.indexOf("Look at the integration") < html.indexOf("Wait"), "the recommended way comes first");
-  assert.ok(html.includes('data-decide-preset="keep"') && html.includes('data-decide-preset="snooze"') && html.includes('data-decide-preset="ignore"'), "the three exits are always there");
+  assert.ok(html.includes('data-fix-sort="keep"') && html.includes('data-fix-sort="snooze"') && html.includes('data-fix-sort="ignore"') && html.includes("Sort it out"), "the three decisions are entries of \"Sort it out\"");
   assert.ok(html.includes('data-fix-pick="entity.state_unavailable|s1|"') && html.includes("Fix together"), "what hangs on the cause can be picked");
   assert.ok(/<strong class="objlink" data-obj-link="entity:[^"]+"[^>]*>[^<]*<\/strong><small>/.test(html), "the name of a pickable finding opens its object");
   assert.ok(!html.includes("Fixed:") && !html.includes("Still open"), "no verdict before a check");
@@ -8211,7 +8211,7 @@ test("the ways of an unused automation stay in view, deleting is the last and so
   assert.ok(!html.includes("Other ways"));
   assert.ok(html.indexOf("disable_entity") < html.indexOf("delete_automation") && html.includes("btn dangersoft\" data-fc-plan"), "disabling first, deleting last and soft red; both start their plan in the page");
   assert.ok(html.includes("fixroundlink") && html.includes("data-fix-round") && !html.includes("fixWay_cleanup_round"));
-  assert.ok(html.includes("</ha-icon>Disable the automation</button>") && html.includes("</ha-icon>Delete the automation</button>") && !html.includes("<strong>Disable the automation") && html.includes("Or hide it, do not fix it") && html.includes("Not triggered for 112 days") && html.includes("fixhead"));
+  assert.ok(html.includes("</ha-icon>Disable the automation</button>") && html.includes("</ha-icon>Delete the automation</button>") && !html.includes("<strong>Disable the automation") && html.includes("Sort it out") && html.includes("Not triggered for 112 days") && html.includes("fixhead"));
 });
 
 test("an entity that is down is disabled first and removed after its quarantine, a device cannot be removed from the selection", () => {
@@ -8282,7 +8282,8 @@ test("the page Fix recommends what the cleanup recommends for a rule, a long sil
   el.excTargetOf = () => ({});
   el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
   const seg = (html, attr) => html.split('<div class="fcway">').find(x => x.includes(attr)) || "";
-  assert.ok(seg(el.fixDecide(unk), 'data-dseg-kind="unknown"').includes("pill ok"), "the rule for unknown is the recommended row, a field of the same dialog");
+  const tile = (html, k) => html.split('<label class="statusopt').find(x => x.includes(`data-fix-sort="${k}"`)) || "";
+  assert.ok(tile(el.fixDecide(unk), "unknown").includes("pill ok"), "the rule for unknown is the recommended entry of \"Sort it out\"");
   el.openFix("k2"); await new Promise(r => setTimeout(r, 0));
   assert.ok(!/btn primary"[^>]*data-watch-mark/.test(el.fixDecide(stale)), "a long silence is looked at, not noted");
   el.openFix("k3"); await new Promise(r => setTimeout(r, 0));
@@ -10297,14 +10298,14 @@ test("the page Fix recommends what the cleanup recommends, says why, and looks a
   el.fixKey = "k"; el.fixItems = () => ({ items: [] }); el.findObject = () => ({ object_type: "device", object_id: "d1", name: "TV" });
   el.fixWays = [{ way: "reload", kind: "panel", recommended: true }, { way: "mark", kind: "panel" }];
   el.fcRecCard = () => ({ act: "mark", head: "Take it.", body: "Off most of the time." });
+  const tile = (html, k) => html.split('<label class="statusopt').find(x => x.includes(`data-fix-sort="${k}"`)) || "";
   let html = el.fixDecide(f);
-  assert.ok(html.includes('<span class="fixwhy">Why: Off most of the time.</span>'), "the reason stands under the recommended way");
-  assert.ok(/class="btn primary" data-watch-mark="device:d1"><ha-icon[^>]*><\/ha-icon>Set an object note/.test(html) && html.includes('aria-describedby="fxh'), "and the note is the filled button, described by its sentence");
-  assert.ok(html.includes("For the object, from now on") && !html.includes("Set object note"), "the note has the name of the cleanup");
+  assert.ok(tile(html, "note").includes("pill ok") && tile(html, "note").includes("Off most of the time.") && tile(html, "note").includes("Often off: object note"), "the note is the recommended entry, with its reason and a name that fits the outage");
+  assert.ok(html.indexOf("Sort it out") < html.indexOf("<b>Fix</b>") && !html.includes("data-watch-mark"), "its group comes first, and the note is no way of \"Fix\" any more");
   el.fcRecCard = () => ({ act: "later", head: "Later.", body: "It was down a short time." });
   html = el.fixDecide(f);
-  assert.ok(html.includes("fixrecline") && html.includes("Recommendation: Later."), "an answer that is no way here stands above the list");
-  assert.ok(!html.includes("pill ok"), "and no way carries the badge");
+  assert.ok(tile(html, "snooze").includes("pill ok") && tile(html, "snooze").includes("It was down a short time.") && !html.includes("fixrecline"), "\"later\" is an entry here, no line above the list");
+  assert.equal((html.match(/pill ok/g) || []).length, 1, "and no way carries the badge");
   const g = { key: "g", rule_id: "automation.missing_entity", object_id: "a1", topic: "broken_references", ignored: false };
   el.fixWays = [{ way: "open_editor", kind: "link", path: "/config/automation/edit/1", recommended: true }];
   el.fcRecCard = () => ({ act: "fix", head: "Fix.", body: "The target is gone." });
@@ -10438,4 +10439,20 @@ test("on the page Fix the note and the rule open as fields of the same dialog un
   assert.ok(el.markForm?.key === "entity:sensor.a" && el.rowDecide(f).includes("data-mark-form") && el.rowDecide(f).includes('class="on" data-dseg="object"'), "the note stands under this finding, though another one of the object comes first");
   await el.switchDecision("object", ["k1"], "row", "unknown");
   assert.ok(el.fixRuleForm(f).includes("data-exc-form") && el.fixRuleForm(f).includes('data-dseg-unknown'), "the rule for unknown stands on the page too");
+});
+
+test("the page Fix picks the recommended entry of \"Sort it out\", shows only its fields and leaves no form behind in the list", async () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", topic: "down", classification: "unavailable", impact: "low", ignored: false };
+  el.data = { ...DATA, findings: [f], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [] };
+  el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
+  el.fcRecCard = () => ({ act: "later", head: "Later.", body: "Short." });
+  el.view = "findingsNav"; el.openFix("k"); await new Promise(r => setTimeout(r, 0));
+  assert.equal(el.decide?.kind, "snooze", "the recommendation is picked");
+  let html = el.fixDecide(f);
+  assert.ok(html.includes("data-decide-form") && !html.includes("data-decide-kind") && !html.includes("dseg"), "only the fields of the entry, no tiles and no field question");
+  await el.fixSortPick("keep");
+  assert.ok(el.decide.kind === "keep" && el.fixDecide(f).includes("For all of this kind") === el.decisionFields(["k"]).kind, "another entry keeps the form; \"all of this kind\" sits under \"fine as is\"");
+  el.viewBack();
+  assert.equal(el.decide, null, "back in the list no form stays open");
 });
