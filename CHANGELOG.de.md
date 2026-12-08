@@ -58,7 +58,7 @@
   - Befunde: „Neu“ heißt jetzt „Neu auf der Liste“ (als Badge) und nennt den letzten Besuch; klarere Texte zu nicht verfügbaren Entitäten, zur Auswahl und zu nicht mehr gelieferten Entitäten.
   - Eine ausgefallene, noch aktive Entität bietet im ⋮-Menü kein „Entfernen“ mehr an, das ohnehin blockiert würde, sondern „Deaktivieren“ mit dem Hinweis auf die Quarantäne; ein so blockierter Plan bietet „Stattdessen deaktivieren“ an. Ist die Wartezeit eines beobachteten Ausfalls vorbei, heißt es „Wird gleich eingeordnet“.
   - Befundliste ruhiger: Was die Kopfzeile schon sagt (Thema, Stufe, Gewissheit, Erkannt), ist in den Zeilen darunter abgeschwächt; das Symbol hat die Farbe der Stufe; die Regel-ID steht als Tooltip am Befund statt als eigene Zeile.
-  - Ein Menü für Befunde: Zeile, Kopfzeile eines Objekts und Auswahl haben dieselben Gruppen (Lösen · Entscheiden · Festhalten · Öffnen); „Objekt-Notiz setzen“ und „„Unbekannt“ ist hier normal“ gibt es jetzt auch für eine Auswahl, die Untertitel sagen, was „Entscheiden …“ wirklich umfasst.
+  - Kürzeres Menü für Befunde: Eine Zeile bietet „Bearbeiten …“ (führt auf die Seite „Beheben“) und „Später (30 Tage)“ als einen Klick, dazu Label, Logbuch und Öffnen; der Knopf der Auswahl heißt „Bearbeiten (n) …“. „Objekt-Notiz setzen“ und „„Unbekannt“ ist hier normal“ gibt es jetzt auch für eine Auswahl.
   - Ein Dialog zum Entscheiden: Er fragt zuerst „Wofür gilt es?“ (Nur diese Befunde · Diese Objekte · Alle dieser Art) und behält beim Wechsel die Begründung; Objekt-Notiz und „„Unbekannt“ ist hier normal“ sind darin Felder statt eigener Menüpunkte; bei Befunden, die nur „unbekannt“ melden, weist „Nur diese Befunde“ auf diese Regel hin.
   - Objekt-Notizen passen zum Objekt: Eine Entität bekommt „Nicht löschen“ und „Wird ersetzt“, „Nur zeitweise an“, „Saisonal“ und „Reservegerät“ stehen daneben am Gerät; bei „unbekannt“ nennt das Formular, was die Notiz ausblendet.
   - Auf der Seite „Beheben“ öffnen „Objekt-Notiz setzen“ und „„Unbekannt“ ist hier normal“ denselben Dialog unter dem Befund (vorher blieb die Regel dort unsichtbar oder die Notiz sprang auf die Objektseite); die Aufräumhilfe bietet bei einer Entität dieselben Notiz-Arten.
@@ -143,6 +143,8 @@
   - „Wer verwendet das“ zählt nur echte Nutzung, und die Zahlen passen zueinander.
   - Ein Plan, der nichts geändert hat, lässt die Vormerkungen stehen; schlägt „Später“ in Etappe 4 fehl, bleibt die Zeile.
   - Die Karte zeigt nur ihren eigenen Plan, und was unterwegs entschieden wurde, kommt in Etappe 4 nicht in den Entfernen-Plan.
+- Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
+- Ein fälliger Befund bietet auf der Objektseite „Wieder verschieben …“ (bisher „Noch später“) und „Passt weiter so“ jeweils mit kurzer Erklärung.
 
 ## 2.4.2 - 2026-12-01
 

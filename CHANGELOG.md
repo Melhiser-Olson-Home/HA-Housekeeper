@@ -58,7 +58,7 @@
   - Findings: “New” now reads “New on the list” (as a badge) and names the last visit; clearer texts on unavailable entities, on selecting and on entities that are no longer provided.
   - An entity that is down but still enabled no longer offers “Remove” in the ⋮ menu, which would be blocked anyway, but “Disable” with a hint on the quarantine; a plan blocked that way offers “Disable instead”. Once the wait of a watched outage is over, it reads “Being rated now”.
   - A calmer findings list: what the head row says already (topic, level, certainty, detected) is dimmed in the rows below it; the symbol has the colour of the level; the rule ID is a tooltip on the finding instead of a line of its own.
-  - One menu for findings: the row, the head of an object and the selection have the same groups (solve · decide · record · open); “Set an object note” and ““Unknown” is normal here” are now there for a selection too, and the subtitles say what “Decide …” really covers.
+  - Shorter menu for findings: a row offers “Edit …” (leads to the “Fix” page) and “Later (30 days)” as one click, plus label, logbook and open; the button of the selection is called “Edit (n) …”. “Set an object note” and ““Unknown” is normal here” are now there for a selection too.
   - One dialog to decide: it first asks “What does it apply to?” (Only these findings · These objects · All of this kind) and keeps the reason when switching; the object note and ““Unknown” is normal here” are fields in it instead of menu entries of their own; for findings that only report “unknown”, “Only these findings” points to that rule.
   - Object notes fit the object: an entity gets “Do not delete” and “Being replaced”, while “Only on at times”, “Seasonal” and “Spare device” stand next to them on the device; for “unknown” the form says what the note hides.
   - On the “Fix” page “Set an object note” and ““Unknown” is normal here” open the same dialog below the finding (before, the rule stayed out of sight there or the note jumped to the object page); the cleanup offers the same note kinds for an entity.
@@ -143,6 +143,8 @@
   - “What uses it” counts real use only, and the numbers agree with each other.
   - A plan that changed nothing keeps the marks; when “Later” fails in stage 4, the row stays.
   - The card shows only its own plan, and what was decided on the way does not go into the removal plan of stage 4.
+- Drop-down menus stay readable with translucent themes (such as Frosted Glass or Liquid Glass).
+- A finding that is due again offers “Postpone again …” (was “Later still”) and “Still fine as is” on the object page, each with a short explanation.
 
 ## 2.4.2 - 2026-12-01
 
