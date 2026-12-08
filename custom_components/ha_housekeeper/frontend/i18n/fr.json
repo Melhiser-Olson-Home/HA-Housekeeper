@@ -6147,7 +6147,6 @@
 "fixNext": "Suivant",
 "fixStepOf": "Étape {n} sur 3",
 "fixMoreActionsHint": "Autres actions de cet objet, comme l’échanger ou réparer des valeurs.",
-"fixOtherWays": "Autres moyens ({n})",
 "fixSelfDone": "Fait moi-même : vérifier",
 "fixRunNone": "Rien ne s’exécute ici pour l’instant. Choisis un moyen sous « Que doit-il se passer ? » : ce que Housekeeper peut exécuter lui-même s’affiche d’abord en aperçu, et seul ton clic change quelque chose.",
 "fixPickCount": "{picked} sur {total} choisis, puis un moyen pour tous.",

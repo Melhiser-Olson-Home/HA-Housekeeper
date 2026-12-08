@@ -6147,7 +6147,6 @@
 "fixNext": "下一步",
 "fixStepOf": "第 {n} 步，共 3 步",
 "fixMoreActionsHint": "此对象的更多操作，例如更换它或修复数值。",
-"fixOtherWays": "其他方法（{n}）",
 "fixSelfDone": "我已自己处理：检查",
 "fixRunNone": "这里还没有可运行的内容。请在“接下来怎么处理？”下选择一种方法：Housekeeper 能自己运行的内容会先显示为预览，只有你点击后才会更改任何内容。",
 "fixPickCount": "已选 {picked} / {total}，然后为全部选择一种方法。",

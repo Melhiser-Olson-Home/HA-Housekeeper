@@ -6065,7 +6065,6 @@
 "fixNext": "1ff57a29",
 "fixStepOf": "f6913175",
 "fixMoreActionsHint": "0c5536ac",
-"fixOtherWays": "55d1ba4b",
 "fixSelfDone": "8cc10f47",
 "fixRunNone": "bcb7b3bc",
 "fixPickCount": "128dc21d",
@@ -7144,7 +7143,7 @@
 "fcRecOffLater": "c8a728c2",
 "fcRecOffHead": "db42b975",
 "fcRecOffPickAll": "8578d1e4",
-"fcLeaves": "2654182d",
+"fcLeaves": "ec82027c",
 "fcNewTabHint": "efb4e6b4",
 "fcMoreWays": "27c44786",
 "fcOffRow": "c0b3c631",
@@ -7308,7 +7307,10 @@
 "fixManyGone": "2063ad93",
 "fselEditPage": "294b0ffd",
 "fcAllWays": "a3160792",
-"fcAllWaysText": "ee98a254"
+"fcAllWaysText": "8085fa28",
+"pickedFindings1": "404afd6b",
+"pickedOfObjects1": "1c209aa8",
+"pickedObjects1": "8db6c308"
 },
 "setup": {
 "title": "644c2647",

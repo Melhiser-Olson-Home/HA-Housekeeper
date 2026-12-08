@@ -6622,7 +6622,6 @@
 "fixNext": "Ďalej",
 "fixStepOf": "Krok {n} z 3",
 "fixMoreActionsHint": "Ďalšie akcie tohto objektu, napríklad jeho výmena alebo oprava hodnôt.",
-"fixOtherWays": "Iné spôsoby ({n})",
 "fixSelfDone": "Urobil som to sám: skontrolovať",
 "fixRunNone": "Zatiaľ tu nič nebeží. Vyber spôsob v časti „Čo sa má stať?“: čo Housekeeper vie spustiť sám, sa najprv zobrazí ako náhľad a zmení sa až po tvojom kliknutí.",
 "fixPickCount": "Vybrané: {picked} z {total}, potom jeden spôsob pre všetky.",
