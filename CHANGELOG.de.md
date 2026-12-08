@@ -115,6 +115,7 @@
   - Nach „Später“, „Passt so“ oder „Fehlalarm“ sagt eine Meldung, was passiert ist, mit „Rückgängig“; die Seite „Beheben“ zeigt die Entscheidung.
   - Auf der Seite eines Objekts lässt sich eine Entscheidung auch ändern; „Wieder einblenden“ steht nicht mehr da, wo es nichts bewirkt.
   - Der Hinweis zu „Passt so“ nennt das Prüfdatum.
+  - „Zurück“ von der Seite „Beheben“ führt wieder auf die Seite des Objekts, von der du kamst.
 - **Weniger falscher Alarm:**
   - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
   - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.

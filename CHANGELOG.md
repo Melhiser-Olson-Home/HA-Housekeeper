@@ -115,6 +115,7 @@
   - After “Later”, “Fine as is” or “False alarm” a message says what happened, with “Undo”; the “Fix” page shows the decision.
   - On the page of an object a decision can also be changed; “Show again” no longer appears where it did nothing.
   - The hint of “Fine as is” mentions the review date.
+  - “Back” from the “Fix” page leads to the page of the object you came from again.
 - **Fewer false alarms:**
   - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
   - The time window of an object note counts an outage of devices and entities from the end of the window, too.
