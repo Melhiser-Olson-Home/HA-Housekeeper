@@ -256,7 +256,8 @@ class CausesMixin {
       f.rule_id === "entity.possible_duplicate" && f.affected_object && this.findObject(`entity:${f.affected_object}`) ? e("mdi:open-in-new", "openTwin", `data-object="entity:${this.esc(f.affected_object)}"`) : null,
     ];
     if (compact && !f.ignored) {
-      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
+      // A due finding has "Postpone again …" already; the 30 days in one click would be a second "later" beside it.
+      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
       // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
       return [due, quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
     }

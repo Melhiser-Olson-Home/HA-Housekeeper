@@ -12295,7 +12295,8 @@ class CausesMixin {
       f.rule_id === "entity.possible_duplicate" && f.affected_object && this.findObject(`entity:${f.affected_object}`) ? e("mdi:open-in-new", "openTwin", `data-object="entity:${this.esc(f.affected_object)}"`) : null,
     ];
     if (compact && !f.ignored) {
-      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
+      // A due finding has "Postpone again …" already; the 30 days in one click would be a second "later" beside it.
+      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
       // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
       return [due, quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
     }
@@ -23219,8 +23220,10 @@ class FixMixin {
     const group = (name, body) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${body}</div>`;
     const sort = group("fixGroupSort", this.fixSortList(f, sortEntries, this.fixSortRec(asked, sortEntries), rec?.body || ""));
     const fix = group("fixGroupFix", `${list}${self}`);
+    // A finding due again says what was decided before and since when, above the choice.
+    const due = f.resurfaced ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
     // The group with the recommendation comes first; without one, sorting it out does.
-    return `${error}${recLine}${lead ? fix + sort : sort + fix}`;
+    return `${error}${due}${recLine}${lead ? fix + sort : sort + fix}`;
   }
 
   // The entries of "Sort it out": each one says what it does, and its fields open below it when it is picked.
@@ -23229,8 +23232,10 @@ class FixMixin {
     const note = Boolean(object && MARK_TYPES.includes(object.object_type) && (ways || []).some(w => w.way === "mark"));
     const down = f.rule_id === "device.down";
     const unknown = Boolean(f.rule_id === "entity.state_unknown" && object && this.excTargetOf(object));
+    // Due again after "fine as is": keeping it so once more is one click, with the reason it had.
+    const keepOn = f.resurfaced && f.due_info?.kind === "keep" ? { k: "keepon", icon: "mdi:check", tone: "green", name: this.t("dueKeepOn"), sub: this.t("dueKeepOnSub") } : null;
     return [
-      tone("snooze"), tone("keep"),
+      keepOn, tone("snooze"), tone("keep"),
       note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark") } : null,
       unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
       tone("ignore"),
@@ -23281,9 +23286,11 @@ class FixMixin {
     if (this.fixMany) return this.fixManyPick(k);
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     if (!f || this.fixSortOn(f) === k && (this.decide || k !== "keep")) return;
+    if (k === "keepon") { await this.keepOn(f.key); return f.ignored ? this.fixOneDone() : undefined; }
     if (["keep", "snooze", "ignore"].includes(k)) {
       if (this.decide?.key === f.key) return this.decideKindSet(k);
-      const reason = this.markForm?.reason || this.excForm?.note || "";
+      // A finding due again brings the reason it had.
+      const reason = this.markForm?.reason || this.excForm?.note || (f.resurfaced ? f.due_info?.reason || "" : "");
       this.markForm = null; this.excForm = null;
       this.openDecide(f.key, k);
       if (reason && this.decide) { this.decide.reason = reason; this.render(); }

@@ -10584,4 +10584,7 @@ test("the cleanup card ends its further ways with the page Fix; a rule from the 
   const due = { ...f, resurfaced: true, due_info: { kind: "keep", reason: "x" } };
   const labels = el.findingActionGroups(due, true).flat().map(a => a.label);
   assert.equal(labels.slice(0, 3).join(), "dueKeepOn,dueLater,actEdit");
+  assert.ok(!labels.includes("actLater30"), "no second \"later\" beside \"Postpone again …\"");
+  const entries = el.fixSortEntries(due, null, []).map(x => x.k).join();
+  assert.equal(entries.split(",")[0], "keepon", "the page offers \"Still fine as is\" first");
 });
