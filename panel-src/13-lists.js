@@ -385,7 +385,7 @@ class ListsMixin {
       return `<th scope="col"${c.narrow ? ' class="selcol"' : ""} aria-sort="${sortedHere ? (st.dir === "desc" ? "descending" : "ascending") : "none"}">${c.headPrefix ? `<span class="headsel">${c.headPrefix()}${inner}</span>` : inner}${c.headSuffix ? c.headSuffix() : ""}</th>`;
     }).join("");
     const body = rows.map(item => {
-      const cells = columns.map((c, i) => `<td${c.narrow ? ' class="selcol"' : ""}${i && !c.narrow ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${c.cell(item)}</td>`).join("");
+      const cells = columns.map((c, i) => { const html = c.cell(item); return `<td${c.narrow ? ' class="selcol"' : ""}${i && !c.narrow && String(html ?? "").trim() ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${html}</td>`; }).join("");
       // A row that opens its object is a button for the keyboard (tabindex) but not for a screen reader when it holds controls of its own
       // (checkbox, menu, link): a button must not contain other interactive elements. aria-expanded goes with the role (a plain row cannot carry it).
       const attrs = /<(input|button|summary|select|a)[\s>]/.test(cells) ? rowAttrs(item).replace(' role="button"', "").replace(/ aria-expanded="[^"]*"/, "") : rowAttrs(item);
