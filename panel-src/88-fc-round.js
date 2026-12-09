@@ -106,7 +106,7 @@ class FcRoundMixin {
   // As on the cards of the other stages: the page Fix for the same findings, with every way at one place.
   fcRoundPage(keys) {
     const attr = keys.length > 1 ? `data-fix-many-keys="${this.esc(JSON.stringify(keys))}"` : `data-fix-open="${this.esc(keys[0])}"`;
-    return `<div class="fcother">${this.fcTitledRow("mdi:wrench-outline", this.t("fcAllWays"), this.t("fcAllWaysText"), attr, this.t("actEdit"))}</div>`;
+    return `<div class="fcother">${this.fcTitledRow("mdi:wrench-outline", this.t("fcAllWays"), this.t("fcAllWaysText"), attr, this.t("actOpen"))}</div>`;
   }
 
   // The objects nothing uses, as one card: one click marks them all, "one by one" goes through them.

@@ -251,7 +251,7 @@ class FcQueueMixin {
     const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
     const open = !placed && others.some(e => e.id === chosen);
     // The last of the further options is the page Fix for the same findings: everything at one place.
-    const page = this.fcTitledRow("mdi:wrench-outline", t("fcAllWays"), t("fcAllWaysText"), keys?.length > 1 ? `data-fix-many-keys="${this.esc(JSON.stringify(keys))}"` : `data-fix-open="${this.esc(f.key)}"`, t("actEdit"));
+    const page = this.fcTitledRow("mdi:wrench-outline", t("fcAllWays"), t("fcAllWaysText"), keys?.length > 1 ? `data-fix-many-keys="${this.esc(JSON.stringify(keys))}"` : `data-fix-open="${this.esc(f.key)}"`, t("actOpen"));
     const list = others.map(e => place({ ...e, html: e.list || e.html })).join("") + page;
     const rest = placed ? "" : form;
     // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
