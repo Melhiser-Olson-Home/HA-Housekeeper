@@ -4624,7 +4624,7 @@
 "excForSub_areas": "该区域内的所有设备和实体",
 "excForSub_integrations": "其所有实体",
 "excTitleN": "{n} 个对象",
-"coverRulePrev": "{n} 个发现项已被某项决定或标签“不报告”隐藏。该规则仍然另行适用。",
+"coverRulePrev": "该规则还涉及 {n} 个已被某项决定或标签“不报告”隐藏的发现项。它们保持原样。",
 "excForMore": "针对单个对象设置原因或时间窗口：这正是对象备注的用途。标签、类型或其他选择：",
 "excForMoreShort": "标签、类型或其他选择：",
 "excNoteHint": "仅针对这一个对象，可使用对象备注：它支持时间窗口和复查日期，并可按需自动结束。",

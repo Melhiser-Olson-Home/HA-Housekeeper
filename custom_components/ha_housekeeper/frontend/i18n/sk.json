@@ -5052,7 +5052,7 @@
 "excForSub_areas": "všetky zariadenia a entity v oblasti",
 "excForSub_integrations": "všetky jej entity",
 "excTitleN": "Objekty: {n}",
-"coverRulePrev": "Nálezy ({n}) sú už skryté rozhodnutím alebo štítkom „Nehlásiť“. Pravidlo platí navyše.",
+"coverRulePrev": "Pravidlo sa týka aj nálezov ({n}), ktoré sú už skryté rozhodnutím alebo štítkom „Nehlásiť“. Zostávajú, ako sú.",
 "excForMore": "Jeden objekt s dôvodom alebo časovým oknom: na to slúži poznámka k objektu. Štítok, typ alebo iný výber:",
 "excForMoreShort": "Štítok, typ alebo iný výber:",
 "excNoteHint": "Pre práve tento jeden objekt slúži poznámka k objektu: pozná časové okno a dátum kontroly a, ak chceš, skončí sama.",

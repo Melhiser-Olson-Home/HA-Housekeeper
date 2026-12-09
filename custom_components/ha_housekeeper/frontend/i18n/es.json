@@ -4624,7 +4624,7 @@
 "excForSub_areas": "todos los dispositivos y entidades del área",
 "excForSub_integrations": "todas sus entidades",
 "excTitleN": "{n} objetos",
-"coverRulePrev": "{n} hallazgos ya están ocultos por una decisión o por la etiqueta «No notificar». La regla se aplica además.",
+"coverRulePrev": "La regla también afecta a {n} hallazgos ya ocultos por una decisión o por la etiqueta «No notificar». Se quedan como están.",
 "excForMore": "Un solo objeto con un motivo o una ventana de tiempo: para eso sirve la nota de objeto. Etiqueta, tipo u otra elección:",
 "excForMoreShort": "Etiqueta, tipo u otra elección:",
 "excNoteHint": "Para este objeto en concreto existe la nota de objeto: admite una ventana de tiempo y una fecha de revisión, y termina sola si quieres.",

@@ -4765,7 +4765,7 @@
 "excForSub_areas": "tutti i dispositivi e le entità dell'area",
 "excForSub_integrations": "tutte le sue entità",
 "excTitleN": "{n} oggetti",
-"coverRulePrev": "{n} rilevamenti sono già nascosti da una decisione o dall'etichetta “Non segnalare”. La regola si applica in più.",
+"coverRulePrev": "La regola riguarda anche {n} rilevamenti già nascosti da una decisione o dall'etichetta “Non segnalare”. Restano come sono.",
 "excForMore": "Un singolo oggetto con un motivo o una finestra di tempo: è a questo che serve una nota sull'oggetto. Etichetta, tipo o un'altra scelta:",
 "excForMoreShort": "Etichetta, tipo o un'altra scelta:",
 "excNoteHint": "Per questo solo oggetto c'è la nota sull'oggetto: conosce una finestra di tempo e una data di revisione e, se vuoi, termina da sola.",

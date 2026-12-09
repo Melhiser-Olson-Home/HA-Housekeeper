@@ -4624,7 +4624,7 @@
 "excForSub_areas": "tous les appareils et entités de la zone",
 "excForSub_integrations": "toutes ses entités",
 "excTitleN": "{n} objets",
-"coverRulePrev": "{n} constats sont déjà masqués par une décision ou l’étiquette “Ne pas signaler”. La règle s’applique en plus.",
+"coverRulePrev": "La règle concerne aussi {n} constats déjà masqués par une décision ou l’étiquette “Ne pas signaler”. Ils restent tels quels.",
 "excForMore": "Un seul objet avec un motif ou une fenêtre de temps : c’est le rôle de la note d’objet. Étiquette, type ou autre choix :",
 "excForMoreShort": "Étiquette, type ou autre choix :",
 "excNoteHint": "Pour cet objet seul, il y a la note d’objet : elle connaît une fenêtre de temps et une date de révision, et s’arrête d’elle-même si tu le souhaites.",
