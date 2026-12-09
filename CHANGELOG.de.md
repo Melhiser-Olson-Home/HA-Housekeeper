@@ -56,6 +56,9 @@
     - „Letzte rückgängig“ nimmt nicht mehr still eine ältere Antwort zurück, wenn die letzte Home Assistant geändert hat.
     - Alle Zahlen zählen Karten statt Befunde: Kopf, „Alle Karten sind durchgesehen“, Fußzeile, Rückfrage und Kurz-Ende passen zum Zähler oben; eine übersprungene Karte heißt nicht mehr zugleich „offen“ und „übersprungen“, und übersprungene Karten zeigen sich in allen Etappen.
     - Die Endseite zeigt einen Fortschrittsbalken statt zwei und zählt Selbst-Erledigtes, geänderte Limits und ausgeführte Pläne als entschieden.
+    - Ein Plan, der direkt aus einer Karte oder von der Seite „Beheben“ läuft, zählt im Rundgang als erledigt.
+    - Im Kurzweg nennt der Verlauf die Schritte beim Namen statt „Etappe 3“; „und fertig“ steht nur noch, wenn nichts Wichtiges offen ist; Texte mit einer Zahl haben ihre Einzahl.
+    - Kommt an einem übersprungenen Objekt ein Befund dazu, bleibt es eine Karte.
   - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
   - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
   - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.

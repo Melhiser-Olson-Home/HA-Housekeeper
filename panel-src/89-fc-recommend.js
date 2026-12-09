@@ -485,11 +485,22 @@ class FcRecommendMixin {
   }
 
   async fcPlanDrop() {
-    const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun;
+    const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun, key = this.fcPlanKey;
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
     if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
+    // A plan run straight from a card or from the page Fix of the tour is an answer too: it is recorded as carried out.
+    else if (!open && key) this.fcLogRanPlan(key, this.plan?.actions || []);
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
+  }
+
+  fcLogRanPlan(key, actions) {
+    const stage = this.fcWiz?.step;
+    if (!(this.fcWizOn() || this.fixFc) || !(stage >= 1 && stage <= 5) || !actions.some(a => a.result?.state === "done")) return;
+    const keys = (key === "many" ? [...this.findSel] : [key]).filter(k => this.findingByKey(k));
+    if (!keys.length) return;
+    const name = this.findObject(this.findingKey(this.findingByKey(keys[0])))?.name || keys[0];
+    this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "ran", name });
   }
 
   // The card shows only its own plan. Closed on the plan page, or another plan opened, it lets go: the marks are back,

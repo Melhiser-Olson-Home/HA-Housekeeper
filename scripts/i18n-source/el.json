@@ -6789,8 +6789,8 @@
 "batteryHint": "e8e05307",
 "batteryChange": "9f2857e4",
 "fcRecBattery": "769d6d84",
-"fcShortDevices": "6a663724",
-"fcShortDevices1": "9ec9ddf2",
+"fcShortDevices": "87e70d9e",
+"fcShortDevices1": "b98444b8",
 "dueWorseUse": "77da629d",
 "rowAdvice": "25a30296",
 "newsShow": "0df6f1ca",
@@ -7321,7 +7321,15 @@
 "fcPosSkippedOf": "c89c560d",
 "fcSkipAsk1": "98be3a88",
 "fcSkipStepAsk1": "15217c80",
-"fcCardsLeft1": "4feba8a1"
+"fcCardsLeft1": "4feba8a1",
+"fcShortLaterOnly": "7b550e6f",
+"fcPendingPlan1": "98600d8f",
+"fcEndSubNone1": "6374cc19",
+"fcLaterGo1": "985fb120",
+"fcLaterConfirm1": "381d897b",
+"fcRoundRest1": "6f2acedc",
+"fcRoundBlocked1": "09462ba4",
+"fcQueueAsk1": "3c3959de"
 },
 "setup": {
 "title": "644c2647",

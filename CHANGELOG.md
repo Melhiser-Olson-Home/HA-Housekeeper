@@ -56,6 +56,9 @@
     - “Undo last” no longer quietly takes back an older answer when the last one changed Home Assistant.
     - All figures count cards instead of findings: the head, “All cards are looked at”, the foot, the question and the short end match the counter above; a skipped card is no longer “open” and “skipped” at once, and skipped cards show in every stage.
     - The end page shows one progress bar instead of two and counts what you did yourself, changed limits and plans that ran as decided.
+    - A plan run straight from a card or from the page “Fix” counts as done in the round.
+    - In the short way the history names the steps instead of “Stage 3”; “and finish” only shows when nothing important is open; texts with a number have their singular.
+    - A finding that comes to a skipped object stays on the same card.
   - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
   - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
   - The lower “Back” button on pages that have two of them (such as the check step) works again.

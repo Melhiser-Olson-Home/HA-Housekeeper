@@ -8661,6 +8661,20 @@ test("the tour counts cards: a skipped card with two findings is one, in the pil
   assert.ok(asked.startsWith("1 is still open"), "finishing over the skipped card asks first");
 });
 
+test("the tour: a finding that comes to a skipped object later is skipped with it, and a plan run from a card is recorded", () => {
+  const { el } = panel("en");
+  el.fc = { state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 3, done: [], finished_at: null, log: [] }, offered: false, open: 2, later_days: 90, stages: { 1: [], 2: [], 3: ["e|sensor.a", "p|sensor.b"], 4: [], 5: [] } };
+  el._hass = { language: "en", callWS: async () => ({}) };
+  const f = (key, id) => ({ key, rule_id: "entity.stale", object_id: id, classification: "stale", impact: "low", ignored: false, evidence: [] });
+  el.data = { ...DATA, findings: [f("e|sensor.a", "sensor.a"), f("p|sensor.b", "sensor.b")], objects: [] };
+  el.ownerKey = () => "device:meter"; el.render = () => {};
+  el.fcWiz = { step: 3, look: false, on: true }; el.fixFc = true;
+  el.fcLogAdd({ stage: 3, action: "skip", key: "e|sensor.a", keys: ["e|sensor.a"] });
+  assert.ok(el.fcSkipped(3).has("p|sensor.b") && el.fcUnits(3).length === 0 && el.fcSkippedCards(3) === 1, "one skipped card, not two");
+  el.fcLogRanPlan("p|sensor.b", [{ kind: "disable_entity", object_id: "sensor.b", result: { state: "done" } }]);
+  assert.ok(el.fcLogGet().some(e => e.action === "ran" && e.key === "p|sensor.b" && e.stage === 3), "the plan is an answer of the tour");
+});
+
 test("the tour: a plan that ran counts as carried out, cannot be taken back, and the skipped cards come back from the short end", () => {
   const { el } = panel("en");
   el.fc = { state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 3, done: [], finished_at: null, log: [] }, offered: false, open: 10, later_days: 90, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
@@ -8876,7 +8890,7 @@ test("the closing page counts each unit on its own: marking for the plan is no d
   assert.equal(facts.pending, 1, "one finding is marked and still there");
   assert.equal(facts.fresh, 2, "9 open now, 10 at the start, 3 answered: 2 came in");
   const html = el.fcFinish();
-  assert.ok(html.includes("1 findings are marked and there is no plan yet") && html.includes('data-fc-goto="4"'));
+  assert.ok(html.includes("1 finding is marked and there is no plan yet") && html.includes('data-fc-goto="4"'));
   assert.ok(html.includes("10 at the start, 2 new since"), "the rise is explained");
 });
 

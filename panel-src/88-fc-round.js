@@ -141,11 +141,11 @@ class FcRoundMixin {
     const names = `${picked.slice(0, 3).map(r => r.name).join(", ")}${picked.length > 3 ? " …" : ""}`;
     const info = [
       { label: t("fcRoundWhat"), text: this.fcRoundKind(picked) },
-      { label: t("fcRoundNotRemovable"), text: blocked ? t("fcRoundBlocked", { n: this.formatNumber(blocked) }) : t("fcRoundNoBlocked"), tone: blocked ? "" : "ok" },
+      { label: t("fcRoundNotRemovable"), text: blocked ? this.tCount("fcRoundBlocked", blocked) : t("fcRoundNoBlocked"), tone: blocked ? "" : "ok" },
       { label: t("fcRoundUndoRow"), text: t("fcRoundUndoText") },
     ].map(x => ({ ...x, empty: !x.text, tone: x.tone || "", tab: "" }));
     const plan = this.fcAnswer("fcrplan", "mdi:clipboard-list-outline", t("roundPlan", { n }), t("fcRoundPlanHint"), `data-fc-rplan${this.planBusy ? " disabled" : ""}`, true);
-    return `<section class="panel fccard"><div class="pad"><small class="fcposline">${this.fcPosition(4, 1)}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${t("fcRoundEndTitle", { n })}</h3><small class="fcid" title="${this.esc(names)}">${this.esc(names)}</small></div></div><p class="fcwhat"><strong>${this.tCount("fcRoundEndIs", picked.length)}</strong></p><p class="fcmay">${t("fcRoundEndMay")}</p>${rest > 0 ? `<p class="fcfacts">${t("fcRoundRest", { n: this.formatNumber(rest) })}</p>` : ""}${this.fcAnswers([[plan, true]])}${this.fcDetails("4:end", this.fcInfoHtml(info, ""))}${this.fcFoot(prevBtn, this.fcAgainBtn())}</div></section>${locked}`;
+    return `<section class="panel fccard"><div class="pad"><small class="fcposline">${this.fcPosition(4, 1)}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${t("fcRoundEndTitle", { n })}</h3><small class="fcid" title="${this.esc(names)}">${this.esc(names)}</small></div></div><p class="fcwhat"><strong>${this.tCount("fcRoundEndIs", picked.length)}</strong></p><p class="fcmay">${t("fcRoundEndMay")}</p>${rest > 0 ? `<p class="fcfacts">${this.tCount("fcRoundRest", rest, { n: this.formatNumber(rest) })}</p>` : ""}${this.fcAnswers([[plan, true]])}${this.fcDetails("4:end", this.fcInfoHtml(info, ""))}${this.fcFoot(prevBtn, this.fcAgainBtn())}</div></section>${locked}`;
   }
 
   // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage
@@ -210,7 +210,7 @@ Object.assign(TEXT.de, {
   fcRoundUndoText: "Im Journal, solange nichts geändert wurde", fcRoundUndoMerge: "Im Journal",
   fcRoundHint_remove_entity: "Entfernt den Registry-Eintrag, mit Backup und Vorschau", fcRoundHint_delete_automation: "Löscht die Automation aus der Datei", fcRoundHint_disable_entity: "Deaktiviert, entfernt wird später", fcRoundHint_merge: "Ersetzt sie überall durch die andere Entität",
   fcRoundEntities: "{n} Entitäten", fcRoundAutomations: "{n} Automationen", fcRoundDisable: "{n} zum Deaktivieren",
-  fcRoundEndTitle: "{n} vorgemerkt", fcRoundRest: "{n} weitere Befunde dieser Etappe bleiben offen.", fcRoundNotRemovable: "Nicht entfernbar", fcRoundBlocked: "{n} Objekte sind jetzt gesperrt", fcRoundNoBlocked: "Nichts gesperrt",
+  fcRoundEndTitle: "{n} vorgemerkt", fcRoundRest: "{n} weitere Befunde dieser Etappe bleiben offen.", fcRoundRest1: "1 weiterer Befund dieser Etappe bleibt offen.", fcRoundNotRemovable: "Nicht entfernbar", fcRoundBlocked: "{n} Objekte sind jetzt gesperrt", fcRoundBlocked1: "1 Objekt ist jetzt gesperrt", fcRoundNoBlocked: "Nichts gesperrt",
   fcRoundPlanHint: "Zeigt jede Änderung zur Vorschau.",
   fcRoundNothingNow: "Hier gibt es gerade nichts zu entfernen.", fcLocked1: "{n} Befund lässt sich jetzt nicht entfernen", fcLocked: "{n} Befunde lassen sich jetzt nicht entfernen", fcLockedWhich: "Welche und warum", fcLockedDays1: "Entfernen in {n} Tag möglich", fcLockedDays: "Entfernen in {n} Tagen möglich",
   fcNotShown1: "{n} weiterer Befund dieser Etappe steht nicht in der Runde. Du findest ihn unter „Als Liste ansehen“.", fcNotShown: "{n} weitere Befunde dieser Etappe stehen nicht in der Runde. Du findest sie unter „Als Liste ansehen“.", fcLogPick: "Vorgemerkt", fcSumPick: "{n} vorgemerkt",
@@ -223,7 +223,7 @@ Object.assign(TEXT.en, {
   fcRoundUndoText: "In the Journal, as long as nothing was changed", fcRoundUndoMerge: "In the Journal",
   fcRoundHint_remove_entity: "Removes the registry entry, with backup and preview", fcRoundHint_delete_automation: "Deletes the automation from the file", fcRoundHint_disable_entity: "Disables it, removal comes later", fcRoundHint_merge: "Replaces it everywhere by the other entity",
   fcRoundEntities: "{n} entities", fcRoundAutomations: "{n} automations", fcRoundDisable: "{n} to disable",
-  fcRoundEndTitle: "{n} marked", fcRoundRest: "{n} more findings of this stage stay open.", fcRoundNotRemovable: "Not removable", fcRoundBlocked: "{n} objects are locked now", fcRoundNoBlocked: "Nothing locked",
+  fcRoundEndTitle: "{n} marked", fcRoundRest: "{n} more findings of this stage stay open.", fcRoundRest1: "1 more finding of this stage stays open.", fcRoundNotRemovable: "Not removable", fcRoundBlocked: "{n} objects are locked now", fcRoundBlocked1: "1 object is locked now", fcRoundNoBlocked: "Nothing locked",
   fcRoundPlanHint: "Shows every change as a preview.",
   fcRoundNothingNow: "There is nothing to remove here right now.", fcLocked1: "{n} finding cannot be removed now", fcLocked: "{n} findings cannot be removed now", fcLockedWhich: "Which and why", fcLockedDays1: "Removal possible in {n} day", fcLockedDays: "Removal possible in {n} days",
   fcNotShown1: "{n} more finding of this stage is not in the round. You find it under “View as list”.", fcNotShown: "{n} more findings of this stage are not in the round. You find them under “View as list”.", fcLogPick: "Marked", fcSumPick: "{n} marked",
