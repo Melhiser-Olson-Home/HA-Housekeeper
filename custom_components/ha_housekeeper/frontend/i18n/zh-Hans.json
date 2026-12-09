@@ -808,6 +808,7 @@
 "hint_state_unknown": "请等待。如果状态一直为未知，请检查该集成。",
 "hint_orphan": "移除前，请在关系下检查是否仍有自动化或其他对象使用该实体。",
 "cause_device_active": "该设备处于活动状态并提供了实体。",
+"cause_device_partial": "设备处于活动状态，但并非所有实体都提供数值。无值：{n}/{m}。",
 "cause_device_empty": "没有实体分配给该设备。它可能是残留项。",
 "cause_device_off": "该设备已被禁用。这不是错误。",
 "cause_entry_ok": "集成已加载。",

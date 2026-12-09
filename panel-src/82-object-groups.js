@@ -165,6 +165,14 @@ class ObjectGroupsMixin {
     return parts.filter(Boolean).join(" · ");
   }
 
+  // The entities of a device as the list and the details count them: `live` are those that can deliver (not disabled,
+  // hidden or orphaned), `silent` those of them without a value (unavailable or unknown).
+  deviceEntityCounts(id) {
+    const all = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id);
+    const live = all.filter(o => ["active", "unavailable", "unknown"].includes(o.status));
+    return { all, live: live.length, silent: live.filter(o => ["unavailable", "unknown"].includes(o.status)).length, orphaned: all.filter(o => o.status === "orphaned").length };
+  }
+
   // "3 of 8 entities without a value · Orphaned (2) · Duplicate (1)": the outages of a device against the entities
   // that say something about it, the rest by kind.
   nodeKinds(n, list) {
@@ -174,7 +182,7 @@ class ObjectGroupsMixin {
       const id = n.key.slice(7);
       blank = list.filter(x => x.rule_id.startsWith("entity.") && OG_NO_VALUE.includes(x.classification));
       if (blank.length) {
-        const m = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id && ["active", "unavailable", "unknown"].includes(o.status)).length;
+        const m = this.deviceEntityCounts(id).live;
         parts.push(this.t(blank.length === 1 ? "ogNoValue1" : "ogNoValue", { n: this.formatNumber(blank.length), m: this.formatNumber(Math.max(m, blank.length)) }));
       }
       blank = list.filter(x => !blank.includes(x));

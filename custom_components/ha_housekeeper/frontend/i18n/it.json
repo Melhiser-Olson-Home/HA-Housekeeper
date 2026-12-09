@@ -808,6 +808,7 @@
 "hint_state_unknown": "Attendi. Se lo stato resta sconosciuto in modo permanente, controlla l'integrazione.",
 "hint_orphan": "Prima di rimuoverla, controlla nelle relazioni se automazioni o altri oggetti usano ancora l'entità.",
 "cause_device_active": "Il dispositivo è attivo e fornisce entità.",
+"cause_device_partial": "Il dispositivo è attivo, ma non tutte le entità forniscono un valore. Senza valore: {n} su {m}.",
 "cause_device_empty": "Nessuna entità è assegnata al dispositivo. Potrebbe essere un residuo.",
 "cause_device_off": "Il dispositivo è disattivato. Non è un errore.",
 "cause_entry_ok": "L'integrazione è caricata.",

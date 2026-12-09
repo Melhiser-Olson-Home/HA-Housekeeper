@@ -808,6 +808,7 @@
 "hint_state_unknown": "Patiente. Si l’état reste inconnu en permanence, vérifie l’intégration.",
 "hint_orphan": "Avant de la supprimer, vérifie sous relations si des automatisations ou d’autres objets utilisent encore l’entité.",
 "cause_device_active": "L’appareil est actif et fournit des entités.",
+"cause_device_partial": "L’appareil est actif, mais toutes les entités ne fournissent pas de valeur. Sans valeur : {n} sur {m}.",
 "cause_device_empty": "Aucune entité n’est affectée à l’appareil. Il s’agit peut-être d’un reste.",
 "cause_device_off": "L’appareil est désactivé. Ce n’est pas une erreur.",
 "cause_entry_ok": "L’intégration est chargée.",

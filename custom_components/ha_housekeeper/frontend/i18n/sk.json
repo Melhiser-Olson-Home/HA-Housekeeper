@@ -892,6 +892,7 @@
 "hint_state_unknown": "Počkaj. Ak stav zostane dlhodobo neznámy, skontroluj integráciu.",
 "hint_orphan": "Pred odstránením entity skontroluj v závislostiach, či ju ešte nepoužívajú automatizácie alebo iné objekty.",
 "cause_device_active": "Zariadenie je aktívne a poskytuje entity.",
+"cause_device_partial": "Zariadenie je aktívne, ale nie všetky entity poskytujú hodnotu. Bez hodnoty: {n} z {m}.",
 "cause_device_empty": "K zariadeniu nie je priradená žiadna entita. Môže ísť o pozostatok.",
 "cause_device_off": "Zariadenie je vypnuté. Nie je to chyba.",
 "cause_entry_ok": "Integrácia je načítaná.",

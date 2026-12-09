@@ -5185,7 +5185,7 @@ test("devices, integrations, automations and scripts sum up what is known in gro
     edges: [{ source: "automation:automation.evening", target: "entity:sensor.a", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "automation:automation.evening", target: "entity:sensor.gone", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "script:script.night", target: "automation:automation.evening", relation: "CALLS", confidence: "certain" }], notes: [] };
   el._rev = (el._rev || 0) + 1;
   const dev = el.knownCard(device, "device:d1");
-  for (const text of ["Known about this device", "1 of 2 entities unavailable", "Shelly Plug S", "Firmware 1.14.0", "Living", "1 Automation"]) assert.ok(dev.includes(text), text);
+  for (const text of ["Known about this device", "1 of 2 entities without a value", "Shelly Plug S", "Firmware 1.14.0", "Living", "1 Automation"]) assert.ok(dev.includes(text), text);
   el.storms = { available: true, per_day: 1000, entities: [{ entity_id: "sensor.a", entry_id: "c1", per_day: 150 }] };
   el.reliability = { available: true, window_days: 7, entries: [{ entry_id: "c1", availability: 98.7, shared_outages: 3, longest_outage: 2460 }] };
   const ent = el.knownCard(entry, "config_entry:c1");

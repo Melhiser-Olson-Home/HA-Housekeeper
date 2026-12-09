@@ -808,6 +808,7 @@
 "hint_state_unknown": "Aguarda. Se o estado permanecer desconhecido, verifica a integração.",
 "hint_orphan": "Antes de a remover, verifica em relações se automatizações ou outros objetos ainda usam a entidade.",
 "cause_device_active": "O dispositivo está ativo e fornece entidades.",
+"cause_device_partial": "O dispositivo está ativo, mas nem todas as entidades fornecem um valor. Sem valor: {n} de {m}.",
 "cause_device_empty": "Nenhuma entidade está atribuída ao dispositivo. Pode ser um resto.",
 "cause_device_off": "O dispositivo está desativado. Isto não é um erro.",
 "cause_entry_ok": "A integração está carregada.",

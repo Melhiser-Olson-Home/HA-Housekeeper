@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f71615e4ef"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d4c87bdbfc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0c7dbef73e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ff174690ec"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fc647fa40f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d1caea2c1c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"89810485af"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"80f86b79d3"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"96d45b13de"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"aac0d619f8"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"389c0c4c3a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7e46a2494f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a25a992156"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"db76507b5b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"21f92a09c5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"66c9cd70fd"}];
 
 const TEXT = {
   de: {
@@ -7271,13 +7271,18 @@ class DiagnosisMixin {
       const downFinding = this.data.findings.find(f => f.rule_id === "device.down" && f.object_id === item.object_id && !f.ignored), down = !!downFinding;
       // A device in standby: its entities lost their values (unknown) rather than being unavailable.
       const standby = downFinding?.evidence?.[0]?.kind === "all_entities_without_value";
+      const counts = this.deviceEntityCounts(item.object_id), partial = !down && item.status === "active" && counts.silent > 0;
       rows.push(down ? this.check(t("entities"), "red", t(standby ? "devAllNoValue" : "devAllDown", { n: this.formatNumber(item.entity_count) }), t(standby ? "noValue" : "unavailable"))
+        : partial ? this.check(t("entities"), "warn", t(counts.silent === 1 ? "ogNoValue1" : "ogNoValue", { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }), t("noValue"))
         : this.check(t("entities"), item.entity_count ? "ok" : "warn", this.formatNumber(item.entity_count), item.entity_count ? t("present") : t("empty")));
       const downSince = down ? this.data.findings.find(f => f.rule_id === "device.down" && f.object_id === item.object_id)?.first_detected_at : null;
       if (down) {
         cause = t(standby ? "cause_device_novalue" : "cause_device_unavailable", { n: this.formatNumber(item.entity_count), span: downSince ? this.spanText(Math.max(0, (Date.now() - Date.parse(downSince)) / 3600000)) : "?" });
         hint = t(standby ? "hint_device_novalue" : "hint_device_unavailable");
         tone = "red";
+      } else if (partial) {
+        cause = t("cause_device_partial", { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) });
+        tone = "warn";
       } else cause = item.status === "disabled" ? t("cause_device_off") : item.status === "empty" ? t("cause_device_empty") : t("cause_device_active");
     } else if (item.object_type === "config_entry") {
       const state = item.state || "not_loaded";
@@ -12599,6 +12604,7 @@ class CausesMixin {
 }
 Object.assign(TEXT.de, {
   causesTitle: "Ausfälle",
+  cause_device_partial: "Das Gerät ist aktiv, aber nicht alle Entitäten liefern Werte. Ohne Wert: {n} von {m}.",
   cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
   cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
@@ -12607,6 +12613,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   causesTitle: "Outages",
+  cause_device_partial: "The device is active, but not all entities deliver values. Without a value: {n} of {m}.",
   cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, most recently {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
   cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
@@ -18214,10 +18221,11 @@ class KnownMixin {
 
   knownDevice(item, key) {
     const id = item.object_id, t = (k, v) => this.t(k, v);
-    const ents = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id);
-    const bad = ents.filter(o => ["unavailable", "orphaned"].includes(o.status)).length, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
+    const counts = this.deviceEntityCounts(id), ents = counts.all;
+    const bad = counts.orphaned, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
     const life = this.life?.get(id);
-    const state = [this.knownLine(!ents.length ? "mute" : bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: ents.length }), "knownSrcScan")];
+    const silentText = counts.silent === 1 ? "ogNoValue1" : "ogNoValue";
+    const state = [this.knownLine(!ents.length ? "mute" : counts.silent || bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : counts.silent ? t(silentText, { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }) : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: counts.live || ents.length }), "knownSrcScan")];
     if (life?.unstable) state.push(this.knownLine(life.unstable === "flapping" ? "red" : "warn", t("stability"), `<span class="pill ${life.unstable === "flapping" ? "red" : "warn"}">${t(life.unstable === "flapping" ? "relFlapping" : "relUnstable")}</span>`, "knownSrcReliability"));
     const entries = (item.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)).filter(Boolean);
     if (entries.length) state.push(this.knownLine("mute", t("integration"), entries.map(e => `${this.esc(e.name)}${e.state ? ` (${t(`cs_${e.state}`)})` : ""}`).join(", "), "knownSrcScan"));
@@ -22761,6 +22769,14 @@ class ObjectGroupsMixin {
     return parts.filter(Boolean).join(" · ");
   }
 
+  // The entities of a device as the list and the details count them: `live` are those that can deliver (not disabled,
+  // hidden or orphaned), `silent` those of them without a value (unavailable or unknown).
+  deviceEntityCounts(id) {
+    const all = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id);
+    const live = all.filter(o => ["active", "unavailable", "unknown"].includes(o.status));
+    return { all, live: live.length, silent: live.filter(o => ["unavailable", "unknown"].includes(o.status)).length, orphaned: all.filter(o => o.status === "orphaned").length };
+  }
+
   // "3 of 8 entities without a value · Orphaned (2) · Duplicate (1)": the outages of a device against the entities
   // that say something about it, the rest by kind.
   nodeKinds(n, list) {
@@ -22770,7 +22786,7 @@ class ObjectGroupsMixin {
       const id = n.key.slice(7);
       blank = list.filter(x => x.rule_id.startsWith("entity.") && OG_NO_VALUE.includes(x.classification));
       if (blank.length) {
-        const m = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id && ["active", "unavailable", "unknown"].includes(o.status)).length;
+        const m = this.deviceEntityCounts(id).live;
         parts.push(this.t(blank.length === 1 ? "ogNoValue1" : "ogNoValue", { n: this.formatNumber(blank.length), m: this.formatNumber(Math.max(m, blank.length)) }));
       }
       blank = list.filter(x => !blank.includes(x));

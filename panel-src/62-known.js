@@ -126,10 +126,11 @@ class KnownMixin {
 
   knownDevice(item, key) {
     const id = item.object_id, t = (k, v) => this.t(k, v);
-    const ents = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id);
-    const bad = ents.filter(o => ["unavailable", "orphaned"].includes(o.status)).length, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
+    const counts = this.deviceEntityCounts(id), ents = counts.all;
+    const bad = counts.orphaned, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
     const life = this.life?.get(id);
-    const state = [this.knownLine(!ents.length ? "mute" : bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: ents.length }), "knownSrcScan")];
+    const silentText = counts.silent === 1 ? "ogNoValue1" : "ogNoValue";
+    const state = [this.knownLine(!ents.length ? "mute" : counts.silent || bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : counts.silent ? t(silentText, { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }) : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: counts.live || ents.length }), "knownSrcScan")];
     if (life?.unstable) state.push(this.knownLine(life.unstable === "flapping" ? "red" : "warn", t("stability"), `<span class="pill ${life.unstable === "flapping" ? "red" : "warn"}">${t(life.unstable === "flapping" ? "relFlapping" : "relUnstable")}</span>`, "knownSrcReliability"));
     const entries = (item.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)).filter(Boolean);
     if (entries.length) state.push(this.knownLine("mute", t("integration"), entries.map(e => `${this.esc(e.name)}${e.state ? ` (${t(`cs_${e.state}`)})` : ""}`).join(", "), "knownSrcScan"));

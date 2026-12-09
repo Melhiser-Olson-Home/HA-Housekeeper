@@ -95,13 +95,18 @@ class DiagnosisMixin {
       const downFinding = this.data.findings.find(f => f.rule_id === "device.down" && f.object_id === item.object_id && !f.ignored), down = !!downFinding;
       // A device in standby: its entities lost their values (unknown) rather than being unavailable.
       const standby = downFinding?.evidence?.[0]?.kind === "all_entities_without_value";
+      const counts = this.deviceEntityCounts(item.object_id), partial = !down && item.status === "active" && counts.silent > 0;
       rows.push(down ? this.check(t("entities"), "red", t(standby ? "devAllNoValue" : "devAllDown", { n: this.formatNumber(item.entity_count) }), t(standby ? "noValue" : "unavailable"))
+        : partial ? this.check(t("entities"), "warn", t(counts.silent === 1 ? "ogNoValue1" : "ogNoValue", { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }), t("noValue"))
         : this.check(t("entities"), item.entity_count ? "ok" : "warn", this.formatNumber(item.entity_count), item.entity_count ? t("present") : t("empty")));
       const downSince = down ? this.data.findings.find(f => f.rule_id === "device.down" && f.object_id === item.object_id)?.first_detected_at : null;
       if (down) {
         cause = t(standby ? "cause_device_novalue" : "cause_device_unavailable", { n: this.formatNumber(item.entity_count), span: downSince ? this.spanText(Math.max(0, (Date.now() - Date.parse(downSince)) / 3600000)) : "?" });
         hint = t(standby ? "hint_device_novalue" : "hint_device_unavailable");
         tone = "red";
+      } else if (partial) {
+        cause = t("cause_device_partial", { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) });
+        tone = "warn";
       } else cause = item.status === "disabled" ? t("cause_device_off") : item.status === "empty" ? t("cause_device_empty") : t("cause_device_active");
     } else if (item.object_type === "config_entry") {
       const state = item.state || "not_loaded";
