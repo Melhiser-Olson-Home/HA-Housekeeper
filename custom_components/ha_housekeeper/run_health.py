@@ -465,11 +465,14 @@ async def report(
     if snapshot is None:
         await scanner.runs.async_collect()
         snapshot = await scanner.async_get_snapshot()
-    ignored = {f["object_id"] for f in snapshot.get("findings", []) if f.get("ignored")} | {
+    # Only the label takes an automation out of the run statistics; ignoring or keeping a finding
+    # hides that finding, not the runs.
+    labelled = {
         item["object_id"]
         for item in snapshot["objects"]
         if item["object_type"] == "entity" and IGNORE_LABEL in (item.get("labels") or [])
     }
+    ignored = {f["object_id"] for f in snapshot.get("findings", []) if f.get("ignored")} | labelled
     actions = {}
     autos = []
     for obj in snapshot["objects"]:
@@ -492,7 +495,7 @@ async def report(
         scanner.runs.items,
         snapshot["objects"],
         actions,
-        ignored,
+        labelled,
         updates,
         datetime.now(UTC),
         scanner.runs.since,

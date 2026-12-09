@@ -87,6 +87,8 @@
 
 ### Behoben
 
+- Einen Befund zu ignorieren oder zu behalten blendet die Läufe der Automation nicht mehr aus („Nie gelaufen“); nur das Label „Ignorieren“ nimmt sie aus der Laufstatistik.
+- Eine `device_id`, die kein Home-Assistant-Gerät ist (etwa der Lautsprechername bei SpotifyPlus-Aktionen), wird nicht mehr als fehlendes Gerät gemeldet.
 - **Regeln melden weniger falsch und dort wieder, wo sie stumm waren:**
   - „Helfer liest sich selbst“ listet nicht mehr fast jeden Helfer.
   - Blueprint-Automationen werden nicht mehr danach beurteilt, wie das Blueprint gebaut ist.

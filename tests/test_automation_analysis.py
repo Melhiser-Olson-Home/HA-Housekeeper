@@ -143,3 +143,17 @@ def test_a_template_object_is_no_concrete_id() -> None:
 
     assert not analysis.is_concrete_id(Template())
     assert analysis.is_concrete_id("light.kitchen")
+
+
+def test_a_device_id_that_is_no_home_assistant_id_is_no_reference() -> None:
+    real = "0123456789abcdef0123456789abcdef"
+    references = analysis.extract_references(
+        {
+            "actions": [
+                {"data": {"device_id": "tamer's Echo Show"}},
+                {"target": {"device_id": real}},
+            ]
+        }
+    )
+
+    assert [(item["kind"], item["object_id"]) for item in references] == [("device", real)]

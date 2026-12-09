@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from enum import Enum
@@ -19,6 +20,9 @@ REFERENCE_KEYS = {
 
 # Service targets accept these selectors instead of IDs; blueprint inputs are placeholders.
 SELECTOR_VALUES = frozenset({"all", "none"})
+
+
+DEVICE_ID = re.compile(r"[0-9a-f]{32}")
 
 
 def is_concrete_id(reference: Any) -> bool:
@@ -111,6 +115,9 @@ def extract_references(config: Mapping[str, Any] | None) -> list[dict[str, str]]
                     values = child if isinstance(child, list) else [child]
                     for reference in values:
                         if not is_concrete_id(reference):
+                            continue
+                        # Integrations such as SpotifyPlus use a device_id field for their own names.
+                        if kind == "device" and not DEVICE_ID.fullmatch(reference):
                             continue
                         marker = (kind, reference, child_path)
                         if marker not in seen:

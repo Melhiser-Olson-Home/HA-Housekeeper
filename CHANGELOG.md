@@ -87,6 +87,8 @@
 
 ### Fixed
 
+- Ignoring or keeping a finding no longer hides the automation's runs (“Never ran”); only the “ignore” label leaves it out of the run statistics.
+- A `device_id` that is not a Home Assistant device (such as the speaker name of SpotifyPlus actions) is no longer reported as a missing device.
 - **Rules report less by mistake and more where they were silent:**
   - “Helper reads itself” no longer lists nearly every helper.
   - Blueprint automations are no longer judged by how the blueprint is built.
