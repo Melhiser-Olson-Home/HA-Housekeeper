@@ -10594,6 +10594,19 @@ test("the page Fix for a selection of silent sensors sets one limit for all of t
   assert.deepEqual(calls.filter(c => c.type === "ha_housekeeper/set_stale_limit").map(c => [c.entity_ids, c.hours]), [[["sensor.a", "sensor.b"], 324]]);
 });
 
+test("the cleanup card for several silent sensors of one object offers one limit for all of them", async () => {
+  const { el } = panel("en");
+  const calls = [];
+  const f = (id, idle) => ({ rule_id: "entity.stale", object_id: id, classification: "stale", confidence: 0.6, key: `k|${id}`, ignored: false, evidence: [{ idle_hours: idle, limit_hours: 48 }] });
+  el.data = { ...DATA, objects: ["sensor.a", "sensor.b"].map(id => ({ object_type: "entity", object_id: id, name: id, status: "active" })), findings: [f("sensor.a", 27), f("sensor.b", 100)], causes: [] };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); if (msg.type === "ha_housekeeper/set_stale_limit") el.data = { ...el.data, findings: [] }; return {}; } };
+  el.refreshData = async () => {}; el.render = () => {}; el.fcLogAdd = () => {};
+  const html = el.fcStaleTile(el.data.findings[0], null, false, ["k|sensor.a", "k|sensor.b"]);
+  assert.ok(html.includes("data-fc-stale-keys") && html.includes('value="168"'), "one form for both keys");
+  await el.fcStaleSetMany(["k|sensor.a", "k|sensor.b"], 168);
+  assert.equal(JSON.stringify(calls.filter(c => c.type === "ha_housekeeper/set_stale_limit").map(c => [c.entity_ids, c.hours])), JSON.stringify([[["sensor.a", "sensor.b"], 168]]));
+});
+
 test("the findings list opens no form under a row or above the list; a label opens on the page Fix", async () => {
   const { el } = panel("en");
   const f = { rule_id: "entity.state_unavailable", classification: "unavailable", key: "k1", object_id: "light.a", confidence: 0.75, ignored: false };

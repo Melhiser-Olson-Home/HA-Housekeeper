@@ -1126,7 +1126,7 @@ class FirstCleanupMixin {
     });
     root.querySelector("[data-fc-again]")?.addEventListener("click", () => { const stage = this.fcWiz.step, log = this.fcLogGet(); log.splice(0, log.length, ...log.filter(e => !(e.stage === stage && e.action === "skip"))); this.fcLogCall({ action: "log_unskip", stage }); this.render(); });
     root.querySelectorAll("[data-fc-recheck]").forEach(el => el.onclick = () => this.fcRecheck(el.dataset.fcRecheck));
-    root.querySelectorAll("[data-fc-stale]").forEach(form => form.onsubmit = ev => { ev.preventDefault(); this.fcStaleSet(form.dataset.fcStale, Math.round(Number(form.querySelector("[data-fc-stale-hours]").value))); });
+    root.querySelectorAll("[data-fc-stale]").forEach(form => form.onsubmit = ev => { ev.preventDefault(); const hours = Math.round(Number(form.querySelector("[data-fc-stale-hours]").value)); if (form.dataset.fcStaleKeys) this.fcStaleSetMany(JSON.parse(form.dataset.fcStaleKeys), hours); else this.fcStaleSet(form.dataset.fcStale, hours); });
     root.querySelector("[data-fc-newround]")?.addEventListener("click", () => this.fcNewRound());
     root.querySelector("[data-fc-prev]")?.addEventListener("click", () => this.fcPrev());
     root.querySelector("[data-fc-reset]")?.addEventListener("click", () => this.fcReset());

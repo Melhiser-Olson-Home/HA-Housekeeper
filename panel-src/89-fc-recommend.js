@@ -230,10 +230,13 @@ class FcRecommendMixin {
   }
 
   // The answer "Change the limit": the hours of this sensor, set in the card; the scan runs at once and the card goes if the finding is gone.
-  fcStaleTile(f, rec, open) {
+  // For a card with several findings of this kind (``keys``) the one limit is set for every silent sensor of them.
+  fcStaleTile(f, rec, open, keys = null) {
     const ev = f.evidence?.[0] || {}, t = k => this.t(k), id = this.esc(f.object_id);
-    const hours = Math.min(8760, Math.max(FC_STALE_HOURS, (ev.idle_hours || 0) + 24));
-    return `<details class="fcself fcnote fcstale${rec ? " fcselfrec" : ""}" data-fc-self="stale:${this.esc(f.key)}"${open || rec || this.fcSelfOpen === `stale:${f.key}` ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:timer-cog-outline"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcStaleHead")}</b><small>${this.esc(rec ? rec.body : t("fcStaleSub"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><form class="polform" data-fc-stale="${id}" data-key="${this.esc(f.key)}"><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${t("staleSet")}</button></form></div></details>`;
+    const group = (keys || []).map(k => this.data.findings.find(x => x.key === k)).filter(x => x && x.rule_id === "entity.stale");
+    const many = group.length > 1, idle = Math.max(ev.idle_hours || 0, ...group.map(x => x.evidence?.[0]?.idle_hours || 0));
+    const hours = Math.min(8760, Math.max(FC_STALE_HOURS, idle + 24));
+    return `<details class="fcself fcnote fcstale${rec ? " fcselfrec" : ""}" data-fc-self="stale:${this.esc(f.key)}"${open || rec || this.fcSelfOpen === `stale:${f.key}` ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:timer-cog-outline"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcStaleHead")}</b><small>${this.esc(rec ? rec.body : t("fcStaleSub"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><form class="polform" data-fc-stale="${id}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${t("staleSet")}</button></form></div></details>`;
   }
 
   async fcStaleSet(entityId, hours) {
@@ -248,6 +251,25 @@ class FcRecommendMixin {
       if (this.view !== "fix") this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
       this.render();
     }
+  }
+
+  // The card for several findings: one limit for all of its silent sensors, one scan; the card goes when none is left.
+  async fcStaleSetMany(keys, hours) {
+    const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(Boolean), ids = [...new Set(list.map(x => x.object_id))];
+    if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
+    const stage = this.fcWiz?.step, name = this.findObject(this.findingKey(list[0]))?.name || ids[0];
+    this._staleBusy = true;
+    try {
+      await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+      await this.refreshData();
+    } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
+    this._staleBusy = false;
+    const left = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored);
+    if (!left && this.data && !this.error) {
+      this.toast(this.t("fcStaleDone"));
+      if (this.view !== "fix") this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "limit", name });
+    }
+    this.render();
   }
 
   // The same limit for several silent sensors at once (the page for a selection); one scan, then back to the list when none is left.

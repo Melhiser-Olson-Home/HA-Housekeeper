@@ -49,6 +49,7 @@
   - „Auch künftig so gewollt“ heißt „Objekt-Notiz setzen“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“.
   - Bei Ausfällen und Überflüssigem heißt der Knopf am Befund „Was tun?“ statt „Beheben“.
 - **Oberfläche:**
+  - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
   - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
   - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.

@@ -49,6 +49,7 @@
   - “Intended from now on” is now “Set an object note”, “Hide future findings …” is now “Create an exception rule …”.
   - For outages and for what is unneeded the button on a finding reads “What to do?” instead of “Fix”.
 - **Interface:**
+  - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
   - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
   - The lower “Back” button on pages that have two of them (such as the check step) works again.
   - What was called “service” is called “action”, as in Home Assistant.
