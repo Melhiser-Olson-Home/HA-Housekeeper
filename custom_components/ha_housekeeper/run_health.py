@@ -472,14 +472,16 @@ async def report(
         for item in snapshot["objects"]
         if item["object_type"] == "entity" and IGNORE_LABEL in (item.get("labels") or [])
     }
-    ignored = {f["object_id"] for f in snapshot.get("findings", []) if f.get("ignored")} | labelled
+    hidden = {
+        (f["rule_id"], f["object_id"]) for f in snapshot.get("findings", []) if f.get("ignored")
+    }
     actions = {}
     autos = []
     for obj in snapshot["objects"]:
         if obj["object_type"] in ("automation", "script"):
             details = scanner.get_details(obj["object_type"], obj["object_id"]) or {}
             actions[obj["object_id"]] = details.get("actions")
-            if obj["object_type"] == "automation" and obj["object_id"] not in ignored:
+            if obj["object_type"] == "automation" and obj["object_id"] not in labelled:
                 autos.append(
                     {
                         **{k: obj.get(k) for k in ("name", "status", "source")},
@@ -502,6 +504,13 @@ async def report(
         scanner.config_changes.items,
         limit,
     )
+    for row in result["items"]:
+        row["findings"] = [
+            f
+            for f in row["findings"]
+            if f["kind"] not in RUN_RULES
+            or (f"{row['object_type']}.{RUN_RULES[f['kind']]}", row["entity_id"]) not in hidden
+        ]
     found = conflicts.find(
         [a for a in autos if a["source"] != "state_fallback"],
         snapshot["edges"],
