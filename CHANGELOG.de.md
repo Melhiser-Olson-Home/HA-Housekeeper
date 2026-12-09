@@ -95,6 +95,7 @@
   - Ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten werden wieder gefunden; es können neue Verstöße erscheinen.
   - Weniger Fehlalarme bei doppelten Namen, nur geschriebenen Helfern, Selbstauslösen, nur Einschalten und Gruppenmitgliedern.
   - Ausnehmen wirkt auch bei Template-Entitäten ohne `unique_id`.
+- Ein Gerät, bei dem nur einzelne Entitäten keinen Wert haben, steht in seinen Details nicht mehr ganz grün da: Diagnose und „Bekannt über dieses Gerät“ nennen sie und zählen dieselben Entitäten wie die Liste.
 - Ein Integrationseintrag mit leerem Titel heißt nach seiner Integration: in Listen, auf seiner Seite, auf der Dashboard-Karte und in Meldungen.
 - Die Notiz „Nur zeitweise an“ bleibt: Sie hob sich bei manchen Geräten selbst auf, sobald das Gerät wieder lief.
 - Ein fehlender Name, der nur im Text eines Templates steht, gilt als vermutet statt als belegt.

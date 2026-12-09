@@ -95,6 +95,7 @@
   - Unused templates, batteries without an automation and unused recorder entities are found again, so new violations can appear.
   - Fewer false alarms for duplicate names, write-only helpers, self-triggering, turn-on-only and group members.
   - Leaving out also works for template entities without a `unique_id`.
+- A device where only some entities have no value is no longer shown as all green in its details: the diagnosis and “Known about this device” name them, and count the same entities as the list.
 - An integration entry with an empty title is called by its integration, in lists, on its page, on the dashboard card and in messages.
 - The note “Only on at times” stays: on some devices it ended by itself as soon as the device ran again.
 - A missing name that only stands in the text of a template counts as guessed instead of proven.
