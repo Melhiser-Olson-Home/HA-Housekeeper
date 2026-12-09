@@ -41,6 +41,7 @@ LOG_ACTIONS: Final = (
     "pick",
     "fixed",
     "limit",
+    "ran",
 )
 LOG_LIMIT: Final = 300  # entries of the history kept
 LOG_KEYS_LIMIT: Final = (

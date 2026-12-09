@@ -7312,6 +7312,8 @@
 "fcRecFixDead": "Depende de entidades caídas y por eso no hace nada.",
 "fcRecFixLoneFile": "La llamada es su única acción, pero no está en el archivo automations.yaml, del que Housekeeper puede eliminar. Ajústala en el editor.",
 "fcLogFixed": "Hecho por ti",
+"fcLogRan": "Ejecutado",
+"fcPrevLocked": "Tu última respuesta cambió Home Assistant y no se puede deshacer aquí.",
 "fcRecLimit": "Cambiar el límite.",
 "fcRecStale": "Si el sensor informa poco a propósito, espera más. Una avería real se detecta igualmente.",
 "fcRecLook": "Mirarlo tú mismo.",

@@ -7309,6 +7309,8 @@
 "fcRecFixDead": "它依赖已停机的实体，因此什么也不做。",
 "fcRecFixLoneFile": "该调用是它唯一的动作，但它不在 Housekeeper 可以删除的 automations.yaml 文件中。请在编辑器中修改它。",
 "fcLogFixed": "已自行处理",
+"fcLogRan": "已执行",
+"fcPrevLocked": "你上一个回答已更改 Home Assistant，无法在这里撤销。",
 "fcRecLimit": "修改限值。",
 "fcRecStale": "如果传感器本来就很少上报，就多等一会儿。真正的故障仍然会被发现。",
 "fcRecLook": "自己查看。",

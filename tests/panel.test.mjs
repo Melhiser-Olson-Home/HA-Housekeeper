@@ -8642,6 +8642,22 @@ test("the panel counts the tile figures of the shared fixture to the numbers the
   for (const [topic, n] of Object.entries(fixture.expected.lead_object_topics)) assert.equal(el.topicFigures(topic, open).objects, n, topic);
 });
 
+test("the tour: a plan that ran counts as carried out, cannot be taken back, and the skipped cards come back from the short end", () => {
+  const { el } = panel("en");
+  el.fc = { state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 3, done: [], finished_at: null, log: [] }, offered: false, open: 10, later_days: 90, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
+  el._hass = { language: "en", callWS: async () => ({}) };
+  el.data = { ...DATA, findings: [] }; el.render = () => {};
+  el.fcWiz = { step: 3, look: false, on: true };
+  el.fcLogAdd({ stage: 3, action: "skip", key: "k1", keys: ["k1"] });
+  const picked = el.fcLogAdd({ stage: 3, action: "pick", key: "k2", keys: ["k2"], plan: [{ kind: "disable_entity", object_id: "sensor.b" }] });
+  el.fcQueueDone([picked.id]);
+  const ran = el.fcLogGet().find(e => e.key === "k2");
+  assert.ok(ran.action === "ran" && !ran.plan && el.fcEntryLabel(ran) === "Carried out" && el.fcSkipped(3).has("k2"), "carried out, and its card stays out");
+  assert.ok(el.fcPrevButton(3).includes("disabled") && el.fcPrevButton(3).includes("cannot be taken back"), "undo does not silently take back the skip before it");
+  el.fcUnskip([1, 3]);
+  assert.ok(!el.fcSkipped(3).has("k1") && el.fcSkipped(3).has("k2"), "the skipped card comes back, the carried out one does not");
+});
+
 test("the history of the cleanup is kept on the server, and stage 2 can take its last answer back", async () => {
   const { el } = panel("en");
   const calls = [];

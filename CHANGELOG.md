@@ -49,6 +49,11 @@
   - “Intended from now on” is now “Set an object note”, “Hide future findings …” is now “Create an exception rule …”.
   - For outages and for what is unneeded the button on a finding reads “What to do?” instead of “Fix”.
 - **Interface:**
+  - **Cleanup round:**
+    - “Look at the important ones again” shows the skipped cards again instead of an empty page.
+    - When only skipped cards are left, “Show the skipped ones again” is the main button, and “Finish” asks first.
+    - A marked plan that ran shows as “Carried out” in the history and counts as done.
+    - “Undo last” no longer quietly takes back an older answer when the last one changed Home Assistant.
   - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
   - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
   - The lower “Back” button on pages that have two of them (such as the check step) works again.

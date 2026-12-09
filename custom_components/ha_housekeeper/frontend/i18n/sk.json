@@ -7974,6 +7974,8 @@
 "fcRecFixDead": "Závisí od vypadnutých entít, a preto nerobí nič.",
 "fcRecFixLoneFile": "Volanie je jej jediná akcia, ale nenachádza sa v súbore automations.yaml, z ktorého Housekeeper vie mazať. Uprav ju v editore.",
 "fcLogFixed": "Urobené samotným",
+"fcLogRan": "Vykonané",
+"fcPrevLocked": "Tvoja posledná odpoveď zmenila Home Assistant a tu sa nedá vrátiť späť.",
 "fcRecLimit": "Zmeniť limit.",
 "fcRecStale": "Ak senzor hlási zriedka zámerne, počkaj dlhšie. Skutočný výpadok sa aj tak zachytí.",
 "fcRecLook": "Pozrieť sa sám.",

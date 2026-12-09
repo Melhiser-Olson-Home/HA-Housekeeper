@@ -49,6 +49,11 @@
   - „Auch künftig so gewollt“ heißt „Objekt-Notiz setzen“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“.
   - Bei Ausfällen und Überflüssigem heißt der Knopf am Befund „Was tun?“ statt „Beheben“.
 - **Oberfläche:**
+  - **Aufräum-Runde:**
+    - „Wichtiges noch einmal ansehen“ zeigt die übersprungenen Karten wieder, statt auf eine leere Seite zu führen.
+    - Sind nur noch übersprungene Karten offen, ist „Übersprungene noch einmal zeigen“ der Hauptknopf, und „Abschließen“ fragt vorher nach.
+    - Ein ausgeführter vorgemerkter Plan steht im Verlauf als „Ausgeführt“ und zählt als erledigt.
+    - „Letzte rückgängig“ nimmt nicht mehr still eine ältere Antwort zurück, wenn die letzte Home Assistant geändert hat.
   - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
   - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
   - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.

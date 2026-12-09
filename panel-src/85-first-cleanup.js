@@ -5,6 +5,8 @@
 
 // Findings the server puts off in one step (BULK_LIMIT in first_cleanup.py).
 const FC_BULK_LIMIT = 1000;
+// Answers of the tour that changed Home Assistant: done by oneself, a longer limit, a marked plan that ran. They are not taken back in the tour.
+const FC_FINAL_ACTIONS = ["fixed", "limit", "ran"];
 
 Object.assign(TEXT.de, {
   fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
@@ -269,7 +271,7 @@ class FirstCleanupMixin {
 
   // "Next" marks the stage done and goes on; with findings left that were not looked at it asks first.
   fcWizNext() {
-    const n = this.fcWiz.step, left = this.fcSeen(n) ? 0 : this.stageCount(n), queued = this.fcQueued(n).length;
+    const n = this.fcWiz.step, left = this.fcSeen(n) ? this.fcSkippedCards(n) : this.stageCount(n), queued = this.fcQueued(n).length;
     const run = async () => {
       await this.firstCleanupSet({ action: "stage", stage: n, done: true });
       const next = this.fcAfter(n);
@@ -361,7 +363,7 @@ class FirstCleanupMixin {
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
     const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), devices ? this.tCount("fcShortDevices", devices) : "", following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
     const buttons = [
-      important ? this.fcBigButton(`data-fc-goto="${this.stageCount(1) ? 1 : 3}"`, "mdi:alert-circle-outline", this.t("fcShortLook"), waiting, true) : "",
+      important ? this.fcBigButton(`data-fc-lookagain="${this.stageCount(1) ? 1 : 3}"`, "mdi:alert-circle-outline", this.t("fcShortLook"), waiting, true) : "",
       calm ? this.fcBigButton("data-fc-restlater", "mdi:clock-outline", this.t("fcShortLater", { n: n(Math.min(FC_BULK_LIMIT, calm)) }), this.t("fcShortLaterHint", { date: until }), !important) : "",
       this.fcBigButton("data-fc-continue", "mdi:arrow-right", this.t("fcShortOn"), this.t("fcShortOnHint")),
     ].join("");
@@ -398,7 +400,7 @@ class FirstCleanupMixin {
     if (["keep", "later"].includes(e.action) && e.n === 0) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.tCount("fcLogFollows", e.keys?.length || 0)}`;
     if (["keep", "later"].includes(e.action) && e.keys?.length > (e.n ?? 1)) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.t("fcLogN", { n: this.formatNumber(e.keys.length) })}`;
     if (["keep", "later"].includes(e.action) && e.n > 1) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}`;
-    return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick", fixed: "fcLogFixed", limit: "fcLogLimit" }[e.action] || "fcLogSkip");
+    return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick", fixed: "fcLogFixed", limit: "fcLogLimit", ran: "fcLogRan" }[e.action] || "fcLogSkip");
   }
 
   // The note under the card after an answer: what was done, with the way back for a few seconds. A decision on a
@@ -470,7 +472,7 @@ class FirstCleanupMixin {
 
   // The cards of a stage that are out of the queue: skipped, or marked for the plan of the stage (stage 1 and 3 keep that plan in the card, until it ran).
   fcSkipped(n) {
-    return new Set(this.fcLogGet().filter(e => e.stage === n && (e.action === "skip" || (e.action === "pick" && [1, 2, 3].includes(n)))).flatMap(e => e.keys || [e.key]));
+    return new Set(this.fcLogGet().filter(e => e.stage === n && (e.action === "skip" || (["pick", "ran"].includes(e.action) && [1, 2, 3].includes(n)))).flatMap(e => e.keys || [e.key]));
   }
 
   // What was answered: not the skips, and not what is only marked for the plan (nothing happened to it yet).
@@ -533,7 +535,7 @@ class FirstCleanupMixin {
   // Every decision of the tour, the newest first, each with its way back.
   fcHistoryPanel() {
     const log = [...this.fcLogGet()].reverse();
-    const rows = log.map(e => `<li><span class="fchstage">${this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${e.action === "fixed" || e.action === "limit" ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
+    const rows = log.map(e => `<li><span class="fchstage">${this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${FC_FINAL_ACTIONS.includes(e.action) ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
     return `<section class="panel fcpanel"><div class="panelhead"><div><h2>${this.t("fcHistory")}</h2><p>${this.t("fcHistoryHint")}</p></div></div>${rows ? `<ul class="fchist">${rows}</ul>` : `<div class="emptymsg">${this.t("fcHistoryNone")}</div>`}${this.fc?.state?.log_dropped ? `<p class="factnote pad">${this.t("fcHistoryCut", { n: this.formatNumber(this.fc.state.log_dropped) })}</p>` : ""}<div class="pad mbtns"><button type="button" class="btn primary" data-fc-history="0">${this.t("fcHistoryBack")}</button></div></section>`;
   }
 
@@ -700,16 +702,26 @@ class FirstCleanupMixin {
 
   fcSkipBtn(key, attrs) { return `<button type="button" class="btn" data-fc-skipcard="${this.esc(key)}" ${attrs}>${this.t("fcSkipCard")}<ha-icon icon="mdi:arrow-right"></ha-icon></button>`; }
 
-  fcAgainBtn() { return `<button type="button" class="btn" data-fc-again><ha-icon icon="mdi:refresh"></ha-icon>${this.t("fcCardsAgain")}</button>`; }
+  fcAgainBtn() { return `<button type="button" class="btn primary" data-fc-again><ha-icon icon="mdi:refresh"></ha-icon>${this.t("fcCardsAgain")}</button>`; }
+
+  // Skipped cards of these stages come back into the queue.
+  fcUnskip(stages) {
+    const log = this.fcLogGet();
+    log.splice(0, log.length, ...log.filter(e => !(stages.includes(e.stage) && e.action === "skip")));
+    for (const stage of stages) this.fcLogCall({ action: "log_unskip", stage });
+  }
+
+  // "Undo last" takes back the newest answer of the stage; one that changed Home Assistant (done by oneself, a limit, a plan that ran) is not taken back, and the button says so.
+  fcPrevLast(n) { return [...this.fcLogGet()].reverse().find(e => e.stage === n && (this.fcPrevActions(n).includes(e.action) || FC_FINAL_ACTIONS.includes(e.action))); }
 
   fcPrevButton(n) {
-    const some = this.fcLogGet().some(e => e.stage === n && this.fcPrevActions(n).includes(e.action));
-    return `<button type="button" class="btn" data-fc-prev ${some ? "" : "disabled"}${this.fcToast ? " hidden" : ""} title="${this.esc(this.t("fcPrevHint"))}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcPrev")}</button>`;
+    const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
+    return `<button type="button" class="btn" data-fc-prev ${last && !locked ? "" : "disabled"}${this.fcToast ? " hidden" : ""} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcPrev")}</button>`;
   }
 
   fcPrev() {
-    const n = this.fcWiz.step, last = [...this.fcLogGet()].reverse().find(e => e.stage === n && this.fcPrevActions(n).includes(e.action));
-    if (last) this.fcUndo(last.id);
+    const last = this.fcPrevLast(this.fcWiz.step);
+    if (last && !FC_FINAL_ACTIONS.includes(last.action)) this.fcUndo(last.id);
   }
 
   // The suggestions of stage 2 still to be looked at: those skipped wait until the others are through.
@@ -1068,7 +1080,7 @@ class FirstCleanupMixin {
     const next = inCards ? ""
       : count && !seen || queued
         ? `<button type="button" class="btn" data-fc-next>${this.t(count && !seen ? this.fcWord("fcSkip", "fcSkipStep") : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`
-        : `<button type="button" class="btn primary" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`;
+        : `<button type="button" class="btn${seen ? "" : " primary"}" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`;
     const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
     const menuBack = this.fcBefore(n) ? `<button type="button" class="menuitem" data-fc-goto="${this.fcBefore(n)}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button>` : "";
@@ -1124,7 +1136,9 @@ class FirstCleanupMixin {
       if (keys.includes(this.fcFocus)) this.fcFocus = "";
       this.render();
     });
-    root.querySelector("[data-fc-again]")?.addEventListener("click", () => { const stage = this.fcWiz.step, log = this.fcLogGet(); log.splice(0, log.length, ...log.filter(e => !(e.stage === stage && e.action === "skip"))); this.fcLogCall({ action: "log_unskip", stage }); this.render(); });
+    root.querySelectorAll("[data-fc-again]").forEach(el => el.onclick = () => { this.fcUnskip([this.fcWiz.step]); this.render(); });
+    // "Look at the important ones again" from the short end: what was skipped there shows as cards once more.
+    root.querySelectorAll("[data-fc-lookagain]").forEach(el => el.onclick = () => { this.fcUnskip([1, 3]); this.fcWizGo(Number(el.dataset.fcLookagain), true); });
     root.querySelectorAll("[data-fc-recheck]").forEach(el => el.onclick = () => this.fcRecheck(el.dataset.fcRecheck));
     root.querySelectorAll("[data-fc-stale]").forEach(form => form.onsubmit = ev => { ev.preventDefault(); const hours = Math.round(Number(form.querySelector("[data-fc-stale-hours]").value)); if (form.dataset.fcStaleKeys) this.fcStaleSetMany(JSON.parse(form.dataset.fcStaleKeys), hours); else this.fcStaleSet(form.dataset.fcStale, hours); });
     root.querySelector("[data-fc-newround]")?.addEventListener("click", () => this.fcNewRound());
@@ -1175,11 +1189,11 @@ Object.assign(TEXT.de, {
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   
   fcKeep: "Passt so", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
-  fcLogFixed: "Selbst erledigt", fcLogLimit: "Limit geändert", fcKeepReason: "Beim Aufräumen mit „Passt so“ bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Für das Objekt, auch künftig und bei Ausfällen. Du wählst die Art.", fcNoteTitle: "Objekt-Notiz setzen", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen auf später gelegt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  fcLogFixed: "Selbst erledigt", fcLogRan: "Ausgeführt", fcLogLimit: "Limit geändert", fcKeepReason: "Beim Aufräumen mit „Passt so“ bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Für das Objekt, auch künftig und bei Ausfällen. Du wählst die Art.", fcNoteTitle: "Objekt-Notiz setzen", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen auf später gelegt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcNoThanks: "Ablehnen", fcTakeAll: "Alle {n} Vorschläge übernehmen", fcTakeAllText: "Setzt bei allen die Objekt-Notiz. Vorher fragt Housekeeper nach.",
-  fcPrev: "Letzte rückgängig", fcPrevHint: "Nimmt die letzte Entscheidung oder das Überspringen zurück und zeigt die Karte noch einmal.", fcReset: "Zurücksetzen", fcResetTitle: "Aufräumen zurücksetzen?", fcResetYes: "Zurücksetzen",
+  fcPrev: "Letzte rückgängig", fcPrevHint: "Nimmt die letzte Entscheidung oder das Überspringen zurück und zeigt die Karte noch einmal.", fcPrevLocked: "Die letzte Antwort hat Home Assistant geändert und lässt sich hier nicht zurücknehmen.", fcReset: "Zurücksetzen", fcResetTitle: "Aufräumen zurücksetzen?", fcResetYes: "Zurücksetzen",
   fcResetAsk: "Das Aufräumen wird zurückgesetzt und beginnt wieder bei der Willkommensseite. Was du darin entschieden hast, bleibt entschieden; der Verlauf mit „Rückgängig“ wird geleert.", fcNewRound: "Neuen Durchgang beginnen", fcNewRoundAsk: "Das Aufräumen beginnt von vorn. Was du entschieden hast, bleibt entschieden; der Verlauf mit „Rückgängig“ wird geleert.",
   fcSumKeep: "{n} passt so", fcSumLater: "{n} auf „Später“", fcSumMark: "{n} Objekt-Notizen gesetzt", fcSumNone: "nichts zu tun",
   fcStageOf: "Etappe {n} von 5", fcSkip: "Etappe überspringen", fcNextStage: "Weiter zu Etappe {n}", fcFinish: "Abschließen", fcBack: "Zurück", fcExit: "Pause, später weitermachen",
@@ -1216,11 +1230,11 @@ Object.assign(TEXT.en, {
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   
   fcKeep: "Fine as is", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",
-  fcLogFixed: "Done by yourself", fcLogLimit: "Limit changed", fcKeepReason: "Confirmed as fine as is in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "For the object, from now on, outages included. You choose the kind.", fcNoteTitle: "Set an object note", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Moved to later in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  fcLogFixed: "Done by yourself", fcLogRan: "Carried out", fcLogLimit: "Limit changed", fcKeepReason: "Confirmed as fine as is in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "For the object, from now on, outages included. You choose the kind.", fcNoteTitle: "Set an object note", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Moved to later in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set an object note", fcNoThanks: "Decline", fcTakeAll: "Take all {n} suggestions", fcTakeAllText: "Sets the object note on all of them. Housekeeper asks first.",
-  fcPrev: "Undo last", fcPrevHint: "Takes the last decision or skip back and shows the card once more.", fcReset: "Reset", fcResetTitle: "Reset the cleanup?", fcResetYes: "Reset",
+  fcPrev: "Undo last", fcPrevHint: "Takes the last decision or skip back and shows the card once more.", fcPrevLocked: "The last answer changed Home Assistant and cannot be taken back here.", fcReset: "Reset", fcResetTitle: "Reset the cleanup?", fcResetYes: "Reset",
   fcResetAsk: "The cleanup is reset and begins again at the welcome page. What you decided in it stays decided; the history with “Undo” is emptied.", fcNewRound: "Start a new pass", fcNewRoundAsk: "The cleanup begins again. What you decided stays decided; the history with “Undo” is emptied.",
   fcSumKeep: "{n} fine as is", fcSumLater: "{n} on “Later”", fcSumMark: "{n} object notes set", fcSumNone: "nothing to do",
   fcStageOf: "Stage {n} of 5", fcSkip: "Skip stage", fcNextStage: "On to stage {n}", fcFinish: "Finish", fcBack: "Back", fcExit: "Pause, continue later",

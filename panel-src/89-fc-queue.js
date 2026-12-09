@@ -135,7 +135,7 @@ class FcQueueMixin {
     }).map(e => e.id);
   }
 
-  // The plan ran: the entry stays in the history without its plan, so its cards stay out of the stage (a finding that is still open does not come back as a card).
+  // The plan ran: the entry stays in the history as "carried out", without its plan, so its cards stay out of the stage (a finding that is still open does not come back as a card).
   fcQueueDone(ids) {
     const log = this.fcLogGet();
     for (const id of ids) {
@@ -143,7 +143,7 @@ class FcQueueMixin {
       if (i < 0) continue;
       const { id: _id, at: _at, plan: _plan, object: _object, ...rest } = log[i];
       log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
-      this.fcLogAdd(rest);
+      this.fcLogAdd({ ...rest, action: "ran" });
     }
   }
 
