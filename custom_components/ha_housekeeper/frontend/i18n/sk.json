@@ -7568,12 +7568,12 @@
 "fcShortStep": "Krok {n} z 2",
 "fcShortDone": "To dôležité je prejdené",
 "fcShortOpen": {
-"one": "{n} dôležité zistenie je ešte otvorené",
-"few": "{n} dôležité zistenia sú ešte otvorené",
-"many": "{n} dôležitého zistenia je ešte otvoreného",
-"other": "{n} dôležitých zistení je ešte otvorených"
+"one": "{n} dôležitá karta je ešte otvorená",
+"few": "{n} dôležité karty sú ešte otvorené",
+"many": "{n} dôležitej karty je ešte otvorenej",
+"other": "{n} dôležitých kariet je ešte otvorených"
 },
-"fcShortOpen1": "1 dôležité zistenie je ešte otvorené",
+"fcShortOpen1": "1 dôležitá karta je ešte otvorená",
 "fcShortCalm": {
 "one": "{n} zistenie môže počkať.",
 "few": "{n} zistenia môžu počkať.",
@@ -7591,12 +7591,12 @@
 "fcShortFollow1": "1 následok, ktorého príčina trvá, ostáva v zozname zistení.",
 "fcShortLook": "Pozrieť to dôležité znova",
 "fcShortLookHint": {
-"one": "{n} zistenie bez odpovede.",
-"few": "{n} zistenia bez odpovede.",
-"many": "{n} zistenia bez odpovede.",
-"other": "{n} zistení bez odpovede."
+"one": "{n} karta bez odpovede.",
+"few": "{n} karty bez odpovede.",
+"many": "{n} karty bez odpovede.",
+"other": "{n} kariet bez odpovede."
 },
-"fcShortLookHint1": "1 zistenie bez odpovede.",
+"fcShortLookHint1": "1 karta bez odpovede.",
 "fcShortLater": "Zvyšok ({n}) na „Neskôr“ a hotovo",
 "fcShortLaterHint": "Všetko bude znova splatné naraz {date}. V Home Assistant sa nič nemení.",
 "fcShortOn": "Pokračovať",
@@ -7736,6 +7736,10 @@
 "fcReleasedCards": "Pozrieť jednotlivo",
 "fcReleasedCardsHint": "Zostanú ako karty upratovania.",
 "fcPosSkipped": "preskočené: {n}",
+"fcCardsLeft1": "Všetky karty sú prezreté, 1 preskočená zostáva otvorená.",
+"fcSkipStepAsk1": "V tomto kroku je stále otvorená 1. Pokračovať aj tak?",
+"fcSkipAsk1": "V tomto stupni je stále otvorená 1. Pokračovať aj tak?",
+"fcPosSkippedOf": "z toho preskočené: {n}",
 "fcPosAgain": "zobraziť znova",
 "fcNoteTitle": "Nastaviť poznámku k objektu",
 "plainSince_entity_state_unknown": "Už {span} neprichádza žiadna hodnota.",

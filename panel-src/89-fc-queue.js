@@ -149,10 +149,9 @@ class FcQueueMixin {
 
   // All cards of the stage are through and some plans are marked: the one card left lists them.
   fcQueueCard(n, prevBtn) {
-    const q = this.fcQueued(n), t = (k, p) => this.t(k, p), taken = new Set(q.flatMap(e => e.keys));
+    const q = this.fcQueued(n), t = (k, p) => this.t(k, p);
     // In stage 2 the skipped suggestions wait too, not only skipped findings.
-    const skipped = n === 2 ? (this.oftenSuggestions?.() || []).filter(x => this.fcSkipped(2).has(x.key)).length : 0;
-    const rest = this.stageOpen(n).filter(f => !taken.has(f.key)).length + skipped;
+    const rest = this.fcSkippedCards(n);
     const rows = q.map(e => `<li><span class="fcqname"><strong>${this.esc(e.name)}</strong><small>${this.esc(e.label)}</small></span><button type="button" class="btn quiet" data-fc-undo="${this.esc(e.id)}">${t("fcQueueDrop")}</button></li>`).join("");
     const again = rest ? this.fcAgainBtn() : "";
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";

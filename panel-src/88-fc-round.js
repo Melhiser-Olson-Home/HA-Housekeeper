@@ -133,8 +133,8 @@ class FcRoundMixin {
     const rest = this.stageCount(4) - picked.length, blocked = this.fcRoundOpen().filter(r => r.group === "blocked").length;
     const locked = this.fcRoundLocked();
     if (!picked.length) {
-      const left = this.fcRoundOpen().filter(r => r.group !== "blocked").length;
-      const text = left ? this.t("fcCardsLeft", { n: this.formatNumber(left) }) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
+      const left = this.fcSkippedCards(4) || this.fcRoundOpen().filter(r => r.group !== "blocked").length;
+      const text = left ? this.tCount("fcCardsLeft", left) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
       return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad">${this.fcFoot(prevBtn, left ? this.fcAgainBtn() : "")}</div></section>${locked}`;
     }
     const n = this.formatNumber(picked.length), t = (k, p) => this.t(k, p);

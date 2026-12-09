@@ -8642,6 +8642,25 @@ test("the panel counts the tile figures of the shared fixture to the numbers the
   for (const [topic, n] of Object.entries(fixture.expected.lead_object_topics)) assert.equal(el.topicFigures(topic, open).objects, n, topic);
 });
 
+test("the tour counts cards: a skipped card with two findings is one, in the pill, the empty stage, the foot and the question", () => {
+  const { el } = panel("en");
+  el.fc = { state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 3, done: [], finished_at: null, log: [] }, offered: false, open: 2, later_days: 90, stages: { 1: [], 2: [], 3: ["e|sensor.a", "p|sensor.b"], 4: [], 5: [] } };
+  el._hass = { language: "en", callWS: async () => ({}) };
+  const f = (key, id) => ({ key, rule_id: "entity.stale", object_id: id, classification: "stale", impact: "low", ignored: false, evidence: [] });
+  el.data = { ...DATA, findings: [f("e|sensor.a", "sensor.a"), f("p|sensor.b", "sensor.b")], objects: [] };
+  el.ownerKey = () => "device:meter";
+  el.render = () => {};
+  el.fcWiz = { step: 3, look: false, on: true };
+  el.fcLogAdd({ stage: 3, action: "skip", key: "e|sensor.a", keys: ["e|sensor.a", "p|sensor.b"] });
+  assert.equal(el.fcLeftCards(3), 1);
+  assert.equal(el.fcStagePill(3), "1 skipped", "the same card is not open and skipped at once");
+  assert.ok(el.fcCards(3).includes("1 skipped one stays open"), "one card, in the singular");
+  let asked = "";
+  el.confirmAsk = text => { asked = text; };
+  el.fcWizNext();
+  assert.ok(asked.startsWith("1 is still open"), "finishing over the skipped card asks first");
+});
+
 test("the tour: a plan that ran counts as carried out, cannot be taken back, and the skipped cards come back from the short end", () => {
   const { el } = panel("en");
   el.fc = { state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 3, done: [], finished_at: null, log: [] }, offered: false, open: 10, later_days: 90, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
