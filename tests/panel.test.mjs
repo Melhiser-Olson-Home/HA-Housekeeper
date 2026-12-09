@@ -8030,7 +8030,7 @@ test("hiding one finding asks for what, and a rule for the object hands over to 
   el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "light.a", name: "Hall lamp", status: "unavailable" }], edges: [], findings: [finding] };
   el.exc = { rules: [], areas: [], labels: [], integrations: [], domains: [], devices: [], entities: [] };
   const menu = el.rowMenu(finding);
-  assert.ok(menu.includes("Edit …") && !menu.includes("Decide …") && !menu.includes("data-exc-for="), "one entry to the page, where deciding and the rule are");
+  assert.ok(menu.includes("Handle …") && !menu.includes("Decide …") && !menu.includes("data-exc-for="), "one entry to the page, where deciding and the rule are");
   el.openDecide(finding.key);
   assert.ok(el.rowDecide(finding).includes('data-dseg="kind"') && el.rowDecide(finding).includes("What does it apply to?"), "the dialog asks for what");
   await el.openExceptionFor(["entity:light.a"]);
@@ -8056,7 +8056,7 @@ test("a decided finding has the same row menu as an open one; only its top block
   const f = { key: "device.down|d1|", rule_id: "device.down", object_id: "d1", classification: "problem", confidence: 0.9, ignored: false };
   el.findingKey = () => "device:d1";
   const open = el.rowMenu(f), known = el.rowMenu({ ...f, ignored: true, ignored_by: "user", ignore_info: { kind: "keep" } });
-  assert.ok(open.includes("Edit …") && open.includes("data-quick-later") && !open.includes("Show again"));
+  assert.ok(open.includes("Handle …") && open.includes("data-quick-later") && !open.includes("Show again"));
   assert.ok(known.includes("Show again") && known.includes("Change status …") && !known.includes("Decide …"));
   assert.ok(open.includes("data-finding-note") && known.includes("data-finding-note"), "data-finding-note");
   assert.ok(!open.includes("data-watch-mark") && !known.includes("data-watch-mark"), "the note is a field of the decision in both");
