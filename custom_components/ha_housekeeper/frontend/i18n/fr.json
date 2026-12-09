@@ -4532,6 +4532,7 @@
 "excAction_delay": "Signaler seulement après",
 "excDays": "jours d’indisponibilité",
 "excNote": "Note (facultatif)",
+"excNoteReq": "Note (obligatoire)",
 "excInherit": "Couvre les appareils et les entités. Une entité sans zone propre prend la zone de son appareil, et une étiquette sur l’appareil vaut pour ses entités. “Intégration” et “Domaine” couvrent toutes les entités de cette intégration ou de ce type (par exemple media_player) ; un domaine large comme sensor couvre aussi de vraies pannes, l’aperçu montre d’abord les correspondances.",
 "excDelayHint": "Ne retient que “indisponible”, “inconnu” et “obsolète”. Tous les autres constats de ces objets (pile vide, référence cassée) s’affichent comme d’habitude ; pour tout supprimer, choisis “Ne pas signaler”. Une fois le délai écoulé, le constat s’affiche avec le niveau de sa panne. Compté depuis le début de la panne dans la mesure du connu ; après un redémarrage, le signalement peut venir plus tard, jamais plus tôt.",
 "excWinner": "Si plusieurs règles correspondent, “Ne pas signaler” l’emporte sur les délais ; parmi plusieurs délais, le plus long compte.",

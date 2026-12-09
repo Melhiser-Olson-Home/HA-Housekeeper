@@ -4960,6 +4960,7 @@
 "excAction_delay": "Hlásiť až po",
 "excDays": "dňoch nedostupnosti",
 "excNote": "Poznámka (nepovinná)",
+"excNoteReq": "Poznámka (povinná)",
 "excInherit": "Platí pre zariadenia aj entity. Entita bez vlastnej oblasti preberá oblasť zariadenia; štítok zariadenia platí aj pre jeho entity. „Integrácia“ a „Doména“ zahŕňajú všetky entity danej integrácie alebo typu (napr. media_player). Široká doména ako sensor môže skryť aj skutočné poruchy, preto najprv skontroluj náhľad.",
 "excDelayHint": "Odkladá iba „nedostupné“, „neznáme“ a „neaktuálne“. Všetky ostatné nálezy týchto objektov (vybitá batéria, pokazený odkaz) sa zobrazujú ako zvyčajne; na potlačenie všetkého zvoľ „Nehlásiť“. Po uplynutí času sa nález zobrazí s úrovňou svojho výpadku. Počíta sa od začiatku výpadku, pokiaľ je známy; po reštarte sa hlásenie môže objaviť neskôr, nikdy skôr.",
 "excWinner": "Ak sa zhoduje viac pravidiel, „Nehlásiť“ má prednosť pred odkladmi; z viacerých odkladov platí najdlhší.",

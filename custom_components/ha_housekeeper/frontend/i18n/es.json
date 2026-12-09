@@ -4532,6 +4532,7 @@
 "excAction_delay": "Notificar solo después de",
 "excDays": "días no disponible",
 "excNote": "Nota (opcional)",
+"excNoteReq": "Nota (obligatoria)",
 "excInherit": "Abarca dispositivos y entidades. Una entidad sin área propia toma el área de su dispositivo, y una etiqueta del dispositivo cuenta para sus entidades. «Integración» y «Dominio» abarcan todas las entidades de esa integración o tipo (como media_player); un dominio amplio como sensor abarca también fallos reales, la vista previa muestra antes las coincidencias.",
 "excDelayHint": "Retiene solo «no disponible», «desconocido» y «obsoleto». Todos los demás hallazgos de estos objetos (batería vacía, referencia rota) se muestran como siempre; para suprimirlo todo elige «No notificar». Cuando pasa el tiempo, el hallazgo se muestra con el nivel de su caída. Se cuenta desde el inicio de la caída en la medida en que se conoce; tras un reinicio el aviso puede llegar más tarde, nunca antes.",
 "excWinner": "Si coinciden varias reglas, «No notificar» prevalece sobre los retrasos; de varios retrasos cuenta el más largo.",

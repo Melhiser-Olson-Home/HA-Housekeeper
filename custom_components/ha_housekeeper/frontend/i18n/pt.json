@@ -4532,6 +4532,7 @@
 "excAction_delay": "Comunicar só após",
 "excDays": "dias indisponível",
 "excNote": "Nota (opcional)",
+"excNoteReq": "Nota (obrigatória)",
 "excInherit": "Abrange dispositivos e entidades. Uma entidade sem área própria assume a área do seu dispositivo, e uma etiqueta no dispositivo conta para as suas entidades. “Integração” e “Domínio” abrangem todas as entidades dessa integração ou tipo (como media_player); um domínio amplo como sensor abrange também avarias reais, a pré-visualização mostra primeiro as correspondências.",
 "excDelayHint": "Retém apenas “indisponível”, “desconhecido” e “obsoleto”. Todas as outras ocorrências destes objetos (bateria vazia, referência quebrada) continuam a aparecer como habitual; para suprimir tudo escolhe “Não comunicar”. Quando o tempo passa, a ocorrência aparece com o nível da sua falha. Conta desde o início da falha, na medida do conhecido; após um reinício a comunicação pode vir mais tarde, nunca mais cedo.",
 "excWinner": "Quando várias regras correspondem, “Não comunicar” prevalece sobre os atrasos; de vários atrasos conta o mais longo.",

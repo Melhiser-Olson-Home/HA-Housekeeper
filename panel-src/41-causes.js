@@ -500,7 +500,7 @@ class CausesMixin {
     // What is left over is no fault: it is decided in Cleanup, and "Fix" would promise a repair.
     if (this.findingTopic(f) === "unneeded") return "";
     // Asked for every row of every render: kept per finding until the data or a decision changes.
-    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}|${this.autoPause ? (this.autoPause.pausable || []).length : "-"}`;
+    const id = `${this.data?.meta?.scanned_at}|${this._rev}|${this.lang}${TEXT[this.lang] ? "+" : ""}|${this.autoPause ? (this.autoPause.pausable || []).length : "-"}`;
     if (this._adviceFor !== id || this._adviceData !== this.data || this._advicePause !== this.autoPause) { this._adviceFor = id; this._adviceData = this.data; this._advicePause = this.autoPause; this._advice = new Map(); }
     if (this._advice.has(f.key)) return this._advice.get(f.key);
     let text = "";

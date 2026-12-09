@@ -4673,6 +4673,7 @@
 "excAction_delay": "Segnala solo dopo",
 "excDays": "giorni non disponibile",
 "excNote": "Nota (facoltativa)",
+"excNoteReq": "Nota (obbligatoria)",
 "excInherit": "Copre dispositivi ed entità. Un'entità senza area propria prende l'area del suo dispositivo, e un'etichetta sul dispositivo vale per le sue entità. “Integrazione” e “Dominio” coprono tutte le entità di quell'integrazione o tipo (come media_player); un dominio ampio come sensor copre anche guasti reali, l'anteprima mostra prima le corrispondenze.",
 "excDelayHint": "Trattiene solo “non disponibile”, “sconosciuto” e “non aggiornato”. Tutti gli altri rilevamenti di questi oggetti (batteria scarica, riferimento rotto) compaiono come al solito; per sopprimere tutto scegli “Non segnalare”. Quando il tempo è scaduto il rilevamento compare con il livello della sua interruzione. Conteggiato dall'inizio dell'interruzione per quanto noto; dopo un riavvio la segnalazione può arrivare più tardi, mai prima.",
 "excWinner": "Se corrispondono più regole, “Non segnalare” prevale sui ritardi; tra più ritardi conta il più lungo.",
