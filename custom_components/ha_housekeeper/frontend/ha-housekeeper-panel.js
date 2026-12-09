@@ -24709,7 +24709,8 @@ class FirstCleanupMixin {
   stageKeys(n) { return new Set(this.fc?.stages?.[String(n)] || []); }
 
   // Where the stages stand: open findings left in the lists (stage 2 counts the suggestions of the card).
-  stageOpen(n) { const keys = this.stageKeys(n); return (this.data?.findings || []).filter(f => !f.ignored && keys.has(f.key)); }
+  // An integration that sits in the auto-pause is dealt with: its "cannot be set up" finding is not a card any more (as on the overview).
+  stageOpen(n) { const keys = this.stageKeys(n); return (this.data?.findings || []).filter(f => !f.ignored && keys.has(f.key) && !(f.rule_id === "config_entry.not_loaded" && this.apPausedItem(f.object_id))); }
 
   // The findings the stages hold, and the follow-ups that hang on an outage and are in none of them.
   fcStaged() { const all = new Set(Object.values(this.fc?.stages || {}).flat()); return (this.data?.findings || []).filter(f => !f.ignored && all.has(f.key)); }
