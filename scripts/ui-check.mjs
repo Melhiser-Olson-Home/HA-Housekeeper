@@ -76,7 +76,7 @@ const VIEWPORTS = { desktop: [1280, 1000], tablet: [768, 1100], mobile: [375, 17
 const VIEWS = {
   overview: "view=overview", findings: "view=findingsNav", firstcleanup: "view=firstcleanup", inventory: "view=inventory", changes: "view=changes", monitor_editor: "view=monitor&editor=1",
   graph: "view=graph&graph=1&gobj=automation%3Aautomation.a1", detail: "object=entity%3Asensor.beispiel_7&tab=overview",
-  attributes: "object=entity%3Asensor.beispiel_7&tab=technical", cleanup: "view=cleanup&plan=running", plan: "view=cleanup&plan=preview", repair: "view=repair", maintenance: "view=maintenance", reliability: "view=reliability", autopause: "view=autopause", checklog: "view=checklog", runs: "view=runs", recorder: "view=recorder", exposure: "view=exposure", policies: "view=policies", storage: "view=storage", dataflow: "view=dataflow", secrets: "view=secrets", settings: "view=settings", decisions: "view=settings&tab=exceptions", batteries: "view=batteries", unreferenced: "view=unreferenced",
+  attributes: "object=entity%3Asensor.beispiel_7&tab=technical", cleanup: "view=cleanup&plan=running", plan: "view=cleanup&plan=preview", repair: "view=repair", maintenance: "view=maintenance", reliability: "view=reliability", autopause: "view=autopause", checklog: "view=checklog", runs: "view=runs", recorder: "view=recorder", exposure: "view=exposure", policies: "view=policies", storage: "view=storage", dataflow: "view=dataflow", secrets: "view=secrets", settings: "view=settings", decisions: "view=exceptions", batteries: "view=batteries", unreferenced: "view=unreferenced",
   fix: "fix=1", actions_tab: "object=entity%3Asensor.beispiel_7&tab=actions", settings_look: "view=settings&settings=look",
   settings_scan: "view=settings&settings=scan",
   stats: "view=unreferenced&unref=statistics", xfer: "view=unreferenced&unref=statistics&xfer=1",
@@ -256,6 +256,11 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
       if (t.endsWith("/blueprints")) return { available: true, schema: 1, unused: 1, missing: 1, broken: 0, domains: [
         { domain: "automation", unused: [{ path: "homeassistant/motion_light.yaml", name: "Motion-activated Light", bytes: 1800 }], missing: [{ path: "custom/old_light.yaml", count: 1, users: [{ id: "automation.a1", name: "Automation 1" }] }], broken: [] },
         { domain: "script", unused: [], missing: [], broken: [] }] };
+      // The Starts tab of Storage & system: three starts, the newest first.
+      if (t.endsWith("/starts")) return { schema: 1, starts: [
+        { at: "2026-12-08T06:10:00+00:00", version: "2026.10.0", boot_s: 62.4, loaded_s: 118.9, boot_from: "process", update: false, items: [{ domain: "hue", title: "Philips Hue", seconds: 21.4, state: "loaded" }, { domain: "zha", title: "Zigbee", seconds: 12.1, state: "loaded" }] },
+        { at: "2026-12-01T06:05:00+00:00", version: "2026.10.0", boot_s: 48.0, loaded_s: 90.2, boot_from: "process", update: false, items: [{ domain: "hue", title: "Philips Hue", seconds: 15.0, state: "loaded" }] },
+        { at: "2026-11-20T06:01:00+00:00", version: "2026.9.3", boot_s: 51.7, loaded_s: 95.0, boot_from: "process", update: true, items: [] }] };
       if (t.endsWith("/sensitive_fields")) return { schema: 1, entries: [
         { entry_id: "c1", domain: "alexa_media", title: "Alexa", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: true }, { source: "data", key: "token.refresh_token", kind: "token", set: true }] },
         { entry_id: "c2", domain: "tado", title: "Tado", disabled: false, fields: [{ source: "data", key: "api_key", kind: "api_key", set: false }, { source: "data", key: "webhook_id", kind: "webhook", set: true }] },

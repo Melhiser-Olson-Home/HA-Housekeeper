@@ -130,7 +130,7 @@ class SystemMixin {
         ...(sup ? [["category", "sysByCategory", cats.length]] : []),
         ["folder", "sysByFolder", r.breakdown.length],
         ["misc", "sysByMisc", r.cards.length + r.blueprints.length + (r.other || []).length + (r.other_rest?.count || 0)],
-        ["starts", "sysByStarts", starts.data ? starts.data.starts.length : undefined],
+        ["starts", "sysByStarts", starts.data ? (starts.data.starts || []).length : undefined],
       ];
       const tabs = chips.map(([id, key, n]) => ({ id, label: this.t(key), count: n, tone: id === "misc" && miss ? "red" : "" }));
       const by = this.viewTabOf("storage", tabs, chips[0][0]);
