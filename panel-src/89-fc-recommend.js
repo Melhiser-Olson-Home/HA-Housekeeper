@@ -250,6 +250,19 @@ class FcRecommendMixin {
     }
   }
 
+  // The same limit for several silent sensors at once (the page for a selection); one scan, then back to the list when none is left.
+  async fixManyStaleSet(ids, hours) {
+    if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
+    this._staleBusy = true;
+    try {
+      await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+      await this.refreshData();
+    } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
+    this._staleBusy = false;
+    const left = (this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).length;
+    if (!left) { this.toast(this.t("fcStaleDone")); this.fixManyDone(); } else this.render();
+  }
+
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);

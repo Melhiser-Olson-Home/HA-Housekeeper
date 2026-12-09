@@ -3186,15 +3186,20 @@ class InventoryScanner:
 
     async def set_stale_limit(self, entity_id: str, hours: int | None) -> str | None:
         """Set the "no new report" limit of one sensor (0 = off, ``None`` = default); the failure, or None."""
+        return await self.set_stale_limits([entity_id], hours)
+
+    async def set_stale_limits(self, entity_ids: list[str], hours: int | None) -> str | None:
+        """Set the limit of several sensors, then scan once; the failure, or None."""
         known = {
             item["object_id"]
             for item in (self._snapshot or {}).get("objects", [])
             if item["object_type"] == "entity"
         }
-        if entity_id not in known:
+        if not entity_ids or any(entity_id not in known for entity_id in entity_ids):
             return "not_found"
-        if not self.stale.set_limit(entity_id, hours):
-            return "too_many"
+        for entity_id in entity_ids:
+            if not self.stale.set_limit(entity_id, hours):
+                return "too_many"
         await self.async_scan(reason="stale_limit")
         return None
 

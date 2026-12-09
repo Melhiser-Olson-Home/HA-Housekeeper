@@ -20206,7 +20206,7 @@ class SystemMixin {
         ...(sup ? [["category", "sysByCategory", cats.length]] : []),
         ["folder", "sysByFolder", r.breakdown.length],
         ["misc", "sysByMisc", r.cards.length + r.blueprints.length + (r.other || []).length + (r.other_rest?.count || 0)],
-        ["starts", "sysByStarts", starts.data ? starts.data.starts.length : undefined],
+        ["starts", "sysByStarts", starts.data ? (starts.data.starts || []).length : undefined],
       ];
       const tabs = chips.map(([id, key, n]) => ({ id, label: this.t(key), count: n, tone: id === "misc" && miss ? "red" : "" }));
       const by = this.viewTabOf("storage", tabs, chips[0][0]);
@@ -23430,7 +23430,12 @@ class FixMixin {
     const removable = uniq(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id));
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;
+    // A sensor that reports rarely on purpose: one longer limit for all silent sensors among the picks.
+    const silent = uniq(picked.filter(f => f.rule_id === "entity.stale" && (f.evidence?.[0]?.idle_hours || 0) < 8760).map(f => f.object_id));
+    const silentHours = Math.min(8760, Math.max(FC_STALE_HOURS, ...picked.filter(f => f.rule_id === "entity.stale").map(f => (f.evidence?.[0]?.idle_hours || 0) + 24)));
+    const limitForm = `<form class="polform" data-fix-many-stale data-ids="${this.esc(JSON.stringify(silent))}"><span class="unitfield"><input type="number" min="1" max="8760" data-fix-many-stale-hours value="${silentHours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${this.esc(`${this.t("staleSet")} (${this.formatNumber(silent.length)})`)}</button></form>`;
     const rows = [
+      silent.length ? this.fixRow("mdi:timer-cog-outline", this.t("fcStaleSub"), limitForm, false) : "",
       downs.length ? this.fixRow("mdi:cancel", this.t("fixManyDisableHint"), btn("disable_entity", downs, "actDisable"), false) : "",
       deletable.length ? this.fixRow("mdi:delete-outline", this.t("fixWayHint_delete_automation"), btn("delete_automation", deletable, "autoDelete", "btn dangersoft"), false) : "",
       removable.length ? this.fixRow("mdi:delete-outline", this.t("fixManyRemoveHint"), btn("remove_entity", removable, "actRemove", "btn dangersoft"), false) : "",
@@ -23578,6 +23583,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
     root.querySelectorAll("[data-fix-many]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFixMany(); });
     root.querySelectorAll("[data-fix-many-plan]").forEach(el => el.onclick = () => this.fcPlanStart("many", this.capIds(JSON.parse(el.dataset.ids || "[]")).map(object_id => ({ kind: el.dataset.fixManyPlan, object_id }))));
+    root.querySelectorAll("[data-fix-many-stale]").forEach(form => form.onsubmit = ev => { ev.preventDefault(); this.fixManyStaleSet(JSON.parse(form.dataset.ids || "[]"), Math.round(Number(form.querySelector("[data-fix-many-stale-hours]").value))); });
     root.querySelectorAll("[data-fix-many-label]").forEach(el => el.onclick = () => { this.excForm = null; this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: "fix" }; this.render(); });
     root.querySelectorAll("[data-fix-work-off]").forEach(el => el.onclick = () => this.fixWork(false));
     root.querySelectorAll("[data-ha-path],[data-fix-replace],[data-fix-id-replace],[data-fix-remove],[data-fix-remove-all],[data-fix-catch],[data-fix-object],[data-fix-round],[data-fix-look],[data-fix-check],[data-fc-plan],[data-ap-send]").forEach(el => { if (this.view === "fix") el.addEventListener("click", () => this.fixWork(true)); });
@@ -27091,6 +27097,19 @@ class FcRecommendMixin {
     }
   }
 
+  // The same limit for several silent sensors at once (the page for a selection); one scan, then back to the list when none is left.
+  async fixManyStaleSet(ids, hours) {
+    if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
+    this._staleBusy = true;
+    try {
+      await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+      await this.refreshData();
+    } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
+    this._staleBusy = false;
+    const left = (this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).length;
+    if (!left) { this.toast(this.t("fcStaleDone")); this.fixManyDone(); } else this.render();
+  }
+
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
@@ -28543,7 +28562,7 @@ class HAHousekeeperPanel extends HTMLElement {
       };
     });
     root.querySelector("[data-action='graph-back']")?.addEventListener("click", () => this.graphBack());
-    root.querySelector("[data-action='view-back']")?.addEventListener("click", () => this.viewBack());
+    root.querySelectorAll("[data-action='view-back']").forEach(el => el.addEventListener("click", () => this.viewBack()));
     root.querySelectorAll("[data-detail-tab]").forEach(el => {
       el.onclick = () => { this.detailTab = el.dataset.detailTab; this.render(); };
       el.onkeydown = ev => {

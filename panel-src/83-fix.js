@@ -545,7 +545,12 @@ class FixMixin {
     const removable = uniq(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id));
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;
+    // A sensor that reports rarely on purpose: one longer limit for all silent sensors among the picks.
+    const silent = uniq(picked.filter(f => f.rule_id === "entity.stale" && (f.evidence?.[0]?.idle_hours || 0) < 8760).map(f => f.object_id));
+    const silentHours = Math.min(8760, Math.max(FC_STALE_HOURS, ...picked.filter(f => f.rule_id === "entity.stale").map(f => (f.evidence?.[0]?.idle_hours || 0) + 24)));
+    const limitForm = `<form class="polform" data-fix-many-stale data-ids="${this.esc(JSON.stringify(silent))}"><span class="unitfield"><input type="number" min="1" max="8760" data-fix-many-stale-hours value="${silentHours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${this.esc(`${this.t("staleSet")} (${this.formatNumber(silent.length)})`)}</button></form>`;
     const rows = [
+      silent.length ? this.fixRow("mdi:timer-cog-outline", this.t("fcStaleSub"), limitForm, false) : "",
       downs.length ? this.fixRow("mdi:cancel", this.t("fixManyDisableHint"), btn("disable_entity", downs, "actDisable"), false) : "",
       deletable.length ? this.fixRow("mdi:delete-outline", this.t("fixWayHint_delete_automation"), btn("delete_automation", deletable, "autoDelete", "btn dangersoft"), false) : "",
       removable.length ? this.fixRow("mdi:delete-outline", this.t("fixManyRemoveHint"), btn("remove_entity", removable, "actRemove", "btn dangersoft"), false) : "",
@@ -693,6 +698,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
     root.querySelectorAll("[data-fix-many]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFixMany(); });
     root.querySelectorAll("[data-fix-many-plan]").forEach(el => el.onclick = () => this.fcPlanStart("many", this.capIds(JSON.parse(el.dataset.ids || "[]")).map(object_id => ({ kind: el.dataset.fixManyPlan, object_id }))));
+    root.querySelectorAll("[data-fix-many-stale]").forEach(form => form.onsubmit = ev => { ev.preventDefault(); this.fixManyStaleSet(JSON.parse(form.dataset.ids || "[]"), Math.round(Number(form.querySelector("[data-fix-many-stale-hours]").value))); });
     root.querySelectorAll("[data-fix-many-label]").forEach(el => el.onclick = () => { this.excForm = null; this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: "fix" }; this.render(); });
     root.querySelectorAll("[data-fix-work-off]").forEach(el => el.onclick = () => this.fixWork(false));
     root.querySelectorAll("[data-ha-path],[data-fix-replace],[data-fix-id-replace],[data-fix-remove],[data-fix-remove-all],[data-fix-catch],[data-fix-object],[data-fix-round],[data-fix-look],[data-fix-check],[data-fc-plan],[data-ap-send]").forEach(el => { if (this.view === "fix") el.addEventListener("click", () => this.fixWork(true)); });

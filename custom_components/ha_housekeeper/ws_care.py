@@ -718,7 +718,8 @@ def websocket_mark_set(
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/set_stale_limit",
-        vol.Required("entity_id"): str,
+        vol.Exclusive("entity_id", "target"): str,
+        vol.Exclusive("entity_ids", "target"): vol.All([str], vol.Length(min=1, max=200)),
         vol.Required("hours"): vol.Any(None, vol.All(int, vol.Range(min=0, max=8760))),
     }
 )
@@ -731,7 +732,8 @@ async def websocket_set_stale_limit(
     scanner: InventoryScanner,
 ) -> None:
     """Set after how many hours without a new report one sensor counts as silent (0 = never)."""
-    error = await scanner.set_stale_limit(msg["entity_id"], msg["hours"])
+    ids = msg.get("entity_ids") or ([msg["entity_id"]] if "entity_id" in msg else [])
+    error = await scanner.set_stale_limits(ids, msg["hours"])
     if error:
         connection.send_error(msg["id"], error, f"Limit not set: {error}")
         return

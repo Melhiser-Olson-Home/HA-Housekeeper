@@ -10579,6 +10579,21 @@ test("the page Fix works for a selection: the picks as its head, the shared entr
   assert.ok(el.view === "findingsNav" && el.findSel.size === 0 && !el.bulk, "saved: back to the list, the selection is done");
 });
 
+test("the page Fix for a selection of silent sensors sets one limit for all of them in one call", async () => {
+  const { el } = panel("en");
+  const calls = [];
+  const f = (id, idle) => ({ rule_id: "entity.stale", object_id: id, classification: "stale", confidence: 0.6, key: `k|${id}`, ignored: false, evidence: [{ idle_hours: idle, limit_hours: 48 }] });
+  el.data = { ...DATA, objects: ["sensor.a", "sensor.b"].map(id => ({ object_type: "entity", object_id: id, name: id, status: "active" })), findings: [f("sensor.a", 74), f("sensor.b", 300)], causes: [] };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); if (msg.type === "ha_housekeeper/set_stale_limit") el.data = { ...el.data, findings: [] }; return {}; } };
+  el.refreshData = async () => {};
+  el.view = "findingsNav"; el.findSel = new Set(["k|sensor.a", "k|sensor.b"]);
+  await el.openFixMany();
+  const html = el.fixView();
+  assert.ok(html.includes("data-fix-many-stale") && html.includes('value="324"') && html.includes("Set limit (2)"), "one row, the limit of the longest silence plus a day");
+  await el.fixManyStaleSet(["sensor.a", "sensor.b"], 324);
+  assert.deepEqual(calls.filter(c => c.type === "ha_housekeeper/set_stale_limit").map(c => [c.entity_ids, c.hours]), [[["sensor.a", "sensor.b"], 324]]);
+});
+
 test("the findings list opens no form under a row or above the list; a label opens on the page Fix", async () => {
   const { el } = panel("en");
   const f = { rule_id: "entity.state_unavailable", classification: "unavailable", key: "k1", object_id: "light.a", confidence: 0.75, ignored: false };

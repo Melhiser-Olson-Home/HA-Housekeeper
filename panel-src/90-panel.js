@@ -1103,7 +1103,7 @@ class HAHousekeeperPanel extends HTMLElement {
       };
     });
     root.querySelector("[data-action='graph-back']")?.addEventListener("click", () => this.graphBack());
-    root.querySelector("[data-action='view-back']")?.addEventListener("click", () => this.viewBack());
+    root.querySelectorAll("[data-action='view-back']").forEach(el => el.addEventListener("click", () => this.viewBack()));
     root.querySelectorAll("[data-detail-tab]").forEach(el => {
       el.onclick = () => { this.detailTab = el.dataset.detailTab; this.render(); };
       el.onkeydown = ev => {

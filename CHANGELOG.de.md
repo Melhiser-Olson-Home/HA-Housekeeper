@@ -49,6 +49,8 @@
   - „Auch künftig so gewollt“ heißt „Objekt-Notiz setzen“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“.
   - Bei Ausfällen und Überflüssigem heißt der Knopf am Befund „Was tun?“ statt „Beheben“.
 - **Oberfläche:**
+  - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
+  - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.
   - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
   - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“.
