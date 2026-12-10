@@ -141,6 +141,28 @@ def _trim(log: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return log
 
 
+def _count(value: Any) -> int:
+    return value if isinstance(value, int) and 0 <= value <= 1_000_000 else 0
+
+
+def _clean_last(value: Any) -> dict[str, Any] | None:
+    """The pass before this one, kept to be read: when it ran, its figures and its history."""
+    if not isinstance(value, dict) or not isinstance(value.get("ended_at"), str):
+        return None
+    log = value.get("log")
+    return {
+        "started_at": _text(value.get("started_at"), 40) or "",
+        "ended_at": value["ended_at"][:40],
+        "closed": value.get("closed") is True,
+        "cards_done": _count(value.get("cards_done")),
+        "cards_left": _count(value.get("cards_left")),
+        "findings": _count(value.get("findings")),
+        "log": _trim([e for item in log if (e := clean_entry(item))])
+        if isinstance(log, list)
+        else [],
+    }
+
+
 def _clean(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         value = {}
@@ -179,6 +201,7 @@ def _clean(value: Any) -> dict[str, Any]:
         "log_dropped": dropped
         if isinstance(dropped := value.get("log_dropped"), int) and dropped > 0
         else 0,
+        "last": _clean_last(value.get("last")),
     }
 
 
@@ -240,8 +263,33 @@ class FirstCleanupStore:
         self._save()
 
     def _declined(self) -> dict[str, Any]:
-        """What a "not now" leaves behind; it outlives the tour."""
-        return {key: self._state[key] for key in ("dismissed", "dismissed_open")}
+        """What a "not now" leaves behind, and the pass before; they outlive the tour."""
+        return {key: self._state[key] for key in ("dismissed", "dismissed_open", "last")}
+
+    def archive(self, now: datetime, figures: dict[str, Any] | None = None) -> None:
+        """Put a finished pass aside as the last one and stand before a new one; nothing is decided or lost."""
+        s = self._state
+        # The panel asks only at the end page; a short pass ends there without every stage done.
+        if not s["started_at"]:
+            return
+        figures = figures or {}
+        last = _clean_last(
+            {
+                "started_at": s["started_at"],
+                "ended_at": s["closed_at"] or s["finished_at"] or now.isoformat(),
+                "closed": bool(s["closed_at"]),
+                "cards_done": figures.get("cards_done"),
+                "cards_left": s["closed_open"] if s["closed_at"] else figures.get("cards_left"),
+                "findings": figures.get("findings"),
+                "log": s["log"],
+            }
+        )
+        self._state = {
+            **_clean({}),
+            **{k: s[k] for k in ("dismissed", "dismissed_open")},
+            "last": last,
+        }
+        self._save()
 
     def set_short(self, short: bool) -> None:
         """Go through the important stages only, or through all of them; what was done stays."""

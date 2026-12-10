@@ -195,3 +195,19 @@ async def test_a_pass_closed_with_cards_open_is_finished_and_opens_again_with_a_
     assert state["closed_open"] == 6, "the history names the cards left open"
     store.set_stage(3, False, NOW)
     assert store.state()["closed_at"] is None, "a stage opened again opens the pass"
+
+
+async def test_a_finished_pass_is_put_aside_as_the_last_one_and_outlives_the_next(hass) -> None:
+    store = FirstCleanupStore(hass)
+    store.begin(60, NOW)
+    store.log_add({"id": "a1", "stage": 3, "action": "keep", "key": "k1"})
+    store.close(NOW, 6)
+    store.archive(NOW, {"cards_done": 15, "cards_left": 99, "findings": 81})
+    state = store.state()
+    assert not state["started_at"] and state["log"] == [], "the new pass stands at its start"
+    last = state["last"]
+    assert last["closed"] and last["cards_left"] == 6 and last["cards_done"] == 15
+    assert [e["id"] for e in last["log"]] == ["a1"], "its history is kept to be read"
+    store.begin(40, NOW)
+    store.reset()
+    assert store.state()["last"]["findings"] == 81, "the last pass outlives the next one"

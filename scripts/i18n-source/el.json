@@ -6335,7 +6335,6 @@
 "fcResetYes": "daee7606",
 "fcResetAsk": "4285c2d6",
 "fcNewRound": "c8213934",
-"fcNewRoundAsk": "61bada46",
 "fcSumKeep": "040f95bc",
 "fcSumLater": "cd047965",
 "fcSumMark": "ab72dd76",
@@ -6367,7 +6366,6 @@
 "firstTitle": "49c20f29",
 "firstSubtitle": "b929a174",
 "fcOffer": "4b13ce1d",
-"fcBegin": "eb0a2b48",
 "fcNotNow": "a0e63d7c",
 "fcButton": "49c20f29",
 "fcIntro": "3b5c380c",
@@ -7377,7 +7375,15 @@
 "fcStageLeft": "a1870991",
 "fcLogClosed": "94c5e6fb",
 "fcLogClosedLeft": "c82d3017",
-"fcLogClosedLeft1": "59dd9226"
+"fcLogClosedLeft1": "59dd9226",
+"fcLastClosed": "0f6c57a7",
+"fcLastDone": "67c9c953",
+"fcCardsDoneN": "06ab9884",
+"fcCardsDoneN1": "0093acaa",
+"fcLastHistory": "a5932bc4",
+"fcLastTitle": "5aaab44d",
+"fcLastRange": "ba318cc1",
+"fcLastReadOnly": "3fd3c89b"
 },
 "setup": {
 "title": "644c2647",

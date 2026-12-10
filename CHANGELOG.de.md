@@ -30,7 +30,7 @@
   - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
   - Entitäten, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
-- **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“. Ein Durchgang lässt sich auch mit offenen Karten abschließen; sie bleiben als Befunde stehen und kommen im nächsten Durchgang wieder.
+- **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“. Ein Durchgang lässt sich auch mit offenen Karten abschließen; sie bleiben als Befunde stehen und kommen im nächsten Durchgang wieder. Wer das Aufräumen danach wieder öffnet, ist gleich im neuen Durchgang; der letzte bleibt mit Zahlen und Verlauf zum Nachlesen.
 
 - **Griechisch:** Übersetzung aus der Community von arkas80, vertraute Anrede, für Panel, Einrichtung, Karten und Meldungen.
 - Überwachte Hausfunktionen melden auch Automationen und Skripte, die nie erfolgreich enden oder meist fehlschlagen, und Skripte, die nichts mehr bewirken; nach dem Update können dadurch Benachrichtigungen kommen.

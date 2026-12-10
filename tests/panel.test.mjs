@@ -8888,6 +8888,23 @@ test("stage 4 of the cleanup is a card per object: the safe ones first as one ca
   assert.ok(!el.fcLogGet().some(e => e.action === "skip"), "undo takes the last answer back");
 });
 
+test("opening the cleanup after a finished pass begins the next one and keeps the finished one to be read", async () => {
+  const { el } = panel("en");
+  const calls = [];
+  const last = { started_at: "2026-10-20T08:00:00+00:00", ended_at: "2026-10-24T08:00:00+00:00", closed: true, cards_done: 15, cards_left: 6, findings: 81, log: [{ id: "a", stage: 3, action: "keep", key: "x", name: "Sensor X" }] };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return { ...el.fc, state: { started_at: null, done: [], log: [], last } }; } };
+  el.fc = { later_days: 90, state: { started_at: "2026-10-20T08:00:00+00:00", stage: 5, done: [1, 2, 3, 4, 5], finished_at: "2026-10-24T08:00:00+00:00", closed_at: "2026-10-24T08:00:00+00:00", log: [] }, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
+  el.data = { ...DATA, findings: [], causes: [] };
+  el.fcWiz = { step: null, on: true };
+  el.wizardView();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(calls.filter(c => c.action === "archive").length, 1, "the finished pass is put aside once");
+  assert.equal(el.fcWiz.step, 0, "the next pass stands at its start");
+  assert.ok(el.fcWelcome().includes("Last pass closed on") && el.fcWelcome().includes("15 cards done, 6 left for later") && el.fcWelcome().includes("data-fc-lasthist"));
+  el.fcWiz.history = "last";
+  assert.ok(el.wizardView().includes("Sensor X") && !el.wizardView().includes("data-fc-undo"), "its history is shown to be read");
+});
+
 test("the closing page counts each unit on its own: marking for the plan is no decision, new findings are named, and a marked finding without a plan is warned about", () => {
   const { el } = panel("en");
   el.fc = { later_days: 90, state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 5, done: [1, 2, 3, 4, 5], finished_at: "2026-10-23T09:00:00+00:00", log: [] }, stages: { 1: [], 2: [], 3: ["a", "b", "c", "d", "e", "f", "g", "h"], 4: ["p"], 5: [] } };
