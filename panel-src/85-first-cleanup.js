@@ -1143,7 +1143,7 @@ class FirstCleanupMixin {
     }
     const n = this.fcWiz.step, error = fc.error ? this.notice("warn", fc.error) : "";
     if (n === 0 && this.fcWiz.history === "last") return `<div class="stack">${error}${this.fcLastPanel()}</div>`;
-    if (n === 0) return `<div class="stack fcstack">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
+    if (n === 0) return `<div class="stack fcstack fcwide">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
     const { html: counter, pct } = this.fcCounterHtml();
     const head0 = `<div class="fctop">${this.fcStepper(n)}<div class="fccounterrow">${counter}<!--tools--></div></div>`;
     const bar = `${head0}<div class="fcbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;

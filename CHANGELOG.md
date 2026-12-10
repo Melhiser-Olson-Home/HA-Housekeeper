@@ -58,6 +58,7 @@
     - The end page shows one progress bar instead of two and counts what you did yourself, changed limits and plans that ran as decided.
     - A plan run straight from a card or from the page “Fix” counts as done in the round.
     - In the short way the history names the steps instead of “Stage 3”; “and finish” only shows when nothing important is open; texts with a number have their singular.
+    - The start page makes better use of the width; the cards stay narrow.
     - A finding that comes to a skipped object stays on the same card.
     - The counter at the top says how many of the open cards are skipped and leads to them; above a card it reads “n cards left in this stage”.
     - The end page says “Almost there” while cards are open, and its main button leads to them; its figures agree, the open tile tells suggestions and findings apart, and the results of the stages line up.
