@@ -177,14 +177,21 @@ class MarksMixin {
   markMove(key, kind, at = "") {
     const old = this.markForm;
     if (!old) return;
-    this.openMark(key, old.reason, at);
+    this.openMark(key, old.reason, at, false);
     const f = this.markForm;
     if (!f) return;
     f.keys = old.keys; f.kind = kind; this.markDefaults(f);
     this.render();
   }
 
-  openMark(key, typed = "", at = "") {
+  // ``prefer``: a new note for an entity that is out while its device delivers nothing either opens on the device, "Only at
+  // times on" chosen, since "do not delete" on the entity would hide nothing; the entity stays one click away.
+  openMark(key, typed = "", at = "", prefer = true) {
+    if (prefer && !at && String(key).startsWith("entity:")) {
+      const entity = this.findObject(key), device = this.markDeviceOf(key);
+      const out = (this.data?.findings || []).some(f => !f.ignored && this.findingKey(f) === key && this.markQuiet(f));
+      if (entity && !entity.mark && device && out && !this.fcDeviceDelivers(entity)) { at = key; key = device; }
+    }
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));

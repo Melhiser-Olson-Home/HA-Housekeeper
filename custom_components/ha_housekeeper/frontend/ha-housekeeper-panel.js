@@ -11461,14 +11461,21 @@ class MarksMixin {
   markMove(key, kind, at = "") {
     const old = this.markForm;
     if (!old) return;
-    this.openMark(key, old.reason, at);
+    this.openMark(key, old.reason, at, false);
     const f = this.markForm;
     if (!f) return;
     f.keys = old.keys; f.kind = kind; this.markDefaults(f);
     this.render();
   }
 
-  openMark(key, typed = "", at = "") {
+  // ``prefer``: a new note for an entity that is out while its device delivers nothing either opens on the device, "Only at
+  // times on" chosen, since "do not delete" on the entity would hide nothing; the entity stays one click away.
+  openMark(key, typed = "", at = "", prefer = true) {
+    if (prefer && !at && String(key).startsWith("entity:")) {
+      const entity = this.findObject(key), device = this.markDeviceOf(key);
+      const out = (this.data?.findings || []).some(f => !f.ignored && this.findingKey(f) === key && this.markQuiet(f));
+      if (entity && !entity.mark && device && out && !this.fcDeviceDelivers(entity)) { at = key; key = device; }
+    }
     const item = this.findObject(key), mark = item?.mark;
     // A device people switch off (a TV, a computer) goes on and off all the time: its new note stays when it reports again.
     const switchOff = !mark && (this.data?.findings || []).some(f => f.switch_off && !f.ignored && (this.findingKey(f) === key || this.ownerKey(f) === key));
@@ -27192,6 +27199,12 @@ class FcRecommendMixin {
     if (!left) { this.toast(this.t("fcStaleDone")); this.fixManyDone(); } else this.render();
   }
 
+  // Whether other entities of the device of this entity deliver a value: then the device is not off, only this entity is without one.
+  fcDeviceDelivers(obj) {
+    if (obj?.object_type !== "entity" || !obj.device_id) return false;
+    return (this.data?.objects || []).some(o => o.object_type === "entity" && o.device_id === obj.device_id && o.object_id !== obj.object_id && o.status === "active" && !["unknown", "unavailable"].includes(o.state));
+  }
+
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
@@ -27209,7 +27222,10 @@ class FcRecommendMixin {
     // Where the only way is the auto-pause, the answer names it instead of a plain "Fix".
     const pauseOnly = fixable && f.rule_id === "config_entry.not_loaded" && obj?.object_type === "config_entry" && !this.fixItems(obj, key).items.some(it => it.plan);
     const fix = body => (pauseOnly ? { act: "fix", way: "pause", head: t("fcRecPause"), body: t("fcRecPauseText") } : { act: "fix", head: t("fcRecFix"), body });
-    const instead = body => (this.fcCanMark(obj) ? { act: "mark", head: t("fcRecTake"), body } : { act: "later", head: t("fcRecLater"), body, noFix: true });
+    // A note on an entity whose device delivers other values would hide nothing ("do not delete") or say what is not
+    // true of the device ("only at times on"): it is not recommended there.
+    const delivers = this.fcDeviceDelivers(obj), markable = this.fcCanMark(obj) && !delivers;
+    const instead = body => (markable ? { act: "mark", head: t("fcRecTake"), body } : { act: "later", head: t("fcRecLater"), body, noFix: true });
     // The same as on the page "Fix": a device that has been off for a week with almost nothing on it is most likely off on purpose.
     if (f.quiet_outage && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecQuiet", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(f.first_detected_at)) / 3600000)) }) };
     // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
@@ -27217,7 +27233,7 @@ class FcRecommendMixin {
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
-    const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.fcCanMark(obj);
+    const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && markable;
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
     // An entity that is only unknown is not "off": the same advice in words about the missing value.
     const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
@@ -27230,7 +27246,7 @@ class FcRecommendMixin {
     // Younger than its wait and not watched: this kind of outage is not waited for at all.
     const wait = f.reach === "safety" ? Infinity : (steps.find(([id]) => id === (f.reach === "active" && !f.switch_off ? "low" : "medium")) || [0, 24])[1];
     const long = nv(f.urgency !== undefined && hours < wait ? "fcRecFixNoWait" : "fcRecFixLong");
-    if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(long, { span: this.spanText(hours) })) : instead(t(this.fcCanMark(obj) ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
+    if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(long, { span: this.spanText(hours) })) : instead(t(markable ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
     return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
   }

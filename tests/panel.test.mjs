@@ -10573,7 +10573,8 @@ test("an entity's note offers keep and replace, the kinds of what is off stand a
   const { el } = panel("en");
   el.render = () => {};
   const f = { rule_id: "entity.state_unknown", classification: "unknown", key: "u1", object_id: "sensor.a", confidence: 0.75, impact: "medium", ignored: false };
-  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d1", status: "unknown" }, { object_type: "device", object_id: "d1", name: "Hub", config_entry_ids: [] }], edges: [], findings: [f] };
+  // Another entity of the device delivers: the note opens at the entity itself.
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d1", status: "unknown" }, { object_type: "entity", object_id: "sensor.b", device_id: "d1", status: "active", state: "3" }, { object_type: "device", object_id: "d1", name: "Hub", config_entry_ids: [] }], edges: [], findings: [f] };
   el.openMark("entity:sensor.a");
   let html = el.markFormHtml(el.markForm, "entity:sensor.a");
   assert.ok(el.markForm.kind === "keep" && html.includes("For the entity") && html.includes('value="replaced"') && !html.includes('name="mark-kind" value="seasonal"') && html.includes('On the device “Hub”') && html.includes('data-mark-devkind="device:d1"'));
@@ -10584,13 +10585,26 @@ test("an entity's note offers keep and replace, the kinds of what is off stand a
   assert.ok(html.includes('data-mark-form="device:d1"') && html.includes("“unknown” and outages of this object"), "it stays under the finding and names what it quiets");
 });
 
+test("a note is recommended for an entity without a value only where it hides something: on a silent device it opens there", () => {
+  const { el } = panel("en");
+  el.render = () => {};
+  const f = { rule_id: "entity.state_unknown", classification: "unknown", key: "u1", object_id: "sensor.a", confidence: 0.75, impact: "low", ignored: false, first_detected_at: new Date(Date.now() - 30 * 36e5).toISOString() };
+  const a = { object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d1", status: "unknown" }, b = { object_type: "entity", object_id: "sensor.b", device_id: "d1", status: "active", state: "3" };
+  const hub = { object_type: "device", object_id: "d1", name: "Hub", config_entry_ids: [] };
+  el.data = { ...DATA, objects: [a, b, hub], edges: [], causes: [], findings: [f] };
+  assert.notEqual(el.fcRecByFacts(f, "entity:sensor.a").act, "mark", "the device delivers: a note would hide nothing");
+  el.data = { ...DATA, objects: [a, { ...b, status: "unknown", state: "unknown" }, hub], edges: [], causes: [], findings: [f] };
+  el.openMark("entity:sensor.a");
+  assert.ok(el.markForm.key === "device:d1" && el.markForm.at === "entity:sensor.a" && el.markForm.kind === "expected_offline", "the device is silent too: the note opens on it");
+});
+
 test("on the page Fix the note and the rule open as fields of the same dialog under the finding", async () => {
   const { el } = panel("en");
   el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
   el.render = () => {};
   const f2 = { key: "k0", rule_id: "entity.state_unknown", object_id: "sensor.a", classification: "unknown", impact: "low", ignored: false };
   const f = { key: "k1", rule_id: "entity.state_unknown", object_id: "sensor.a", classification: "unknown", impact: "low", ignored: false };
-  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d", platform: "hue" }, { object_type: "device", object_id: "d", name: "Hub" }], causes: [], findings: [f2, f] };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", device_id: "d", platform: "hue" }, { object_type: "entity", object_id: "sensor.b", device_id: "d", status: "active", state: "3" }, { object_type: "device", object_id: "d", name: "Hub" }], causes: [], findings: [f2, f] };
   el.exc = { rules: [], areas: [], labels: [], integrations: [{ id: "hue", name: "Hue" }], domains: [], devices: [], entities: [] };
   el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
   await el.switchDecision("object", ["k1"], "row", "note");
