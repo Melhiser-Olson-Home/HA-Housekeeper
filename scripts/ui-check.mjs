@@ -123,8 +123,8 @@ function showcase(objects) {
   const finding = (rule_id, object_id, classification, topic, impact, evidence = []) => ({ key: `${object_id}|${rule_id}`, rule_id, object_id, classification, topic, impact, confidence: 0.9, confidence_level: "reported", first_detected_at: data.meta.scanned_at, evidence, ignored: false, ignored_by: null });
   data.findings.unshift(
     finding("config_entry.not_loaded", "ce-hue", "unavailable", "down", "high"),
-    finding("automation.run_failing", "automation.a2", "run_failing", "failing_automations", "medium", [{ kind: "run_failing", source: "runs", runs: 12, errors: 5, window_days: 14 }]),
-    finding("automation.never_ok", "automation.a3", "never_ok", "failing_automations", "medium", [{ kind: "never_ok", source: "runs", runs: 6, errors: 6, window_days: 14 }]),
+    finding("automation.run_failing", "automation.a2", "problem", "failing_automations", "medium", [{ kind: "run_failing", source: "runs", runs: 12, errors: 5, window_days: 14 }]),
+    finding("automation.never_ok", "automation.a3", "problem", "failing_automations", "medium", [{ kind: "never_ok", source: "runs", runs: 6, errors: 6, window_days: 14 }]),
   );
   for (const f of data.findings) f.topic ||= f.rule_id.split(".")[1]?.startsWith("missing_") ? "broken_references" : "unneeded";
   data.quarantine = [{ object_id: "sensor.beispiel_4", object_type: "entity", since: new Date(Date.now() - 20 * 864e5).toISOString() }];
