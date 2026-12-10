@@ -522,24 +522,30 @@ class FirstCleanupMixin {
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
     const parts = [facts.keep ? this.t("fcSumKeep", { n: n(facts.keep) }) : "", facts.later ? this.t("fcSumLater", { n: n(facts.later) }) : "", facts.marks ? this.tCount("fcSumMark", facts.marks) : "", facts.declined ? this.t("fcSumDeclined", { n: n(facts.declined) }) : ""].filter(Boolean).join(" · ");
     const kpi = (label, value, tone, note = "") => `<div class="fckpi ${tone}"><b>${n(value)}</b><span>${label}</span>${note ? `<small>${this.esc(note)}</small>` : ""}</div>`;
-    const way = this.fcWayCounts(), decided = facts.findings + (facts.marks - facts.cardMarks), bare = text => text.replace(/[.。]$/, "");
+    const way = this.fcWayCounts(), bare = text => text.replace(/[.。]$/, "");
     const laterCards = this.fcLogGet().filter(e => ["later", "later_all"].includes(e.action) && e.n !== 0).length;
-    const sub = mode === "all" ? this.t("fcEndSubAll") : mode === "done" ? this.t("fcEndSubCards", { cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.findings) }) : this.tCount("fcEndSubNone", left, { now: n(left) });
+    // Cards still open: the page does not say "finished", and its first button leads to the first of them.
+    const open = mode === "done" && way.open, firstOpen = open ? this.fcSteps().find(x => this.fcOpenCards(x).size || (x === 2 && (this.oftenSuggestions?.() || []).length)) : 0;
+    const sug = this.fcSteps().includes(2) ? (this.oftenSuggestions?.() || []).length : 0;
+    const sub = mode === "all" ? this.t("fcEndSubAll") : open ? this.t("fcEndSubOpen", { cards: this.tCount("fcCards", way.done), open: this.tCount("fcCards", way.open) }) : mode === "done" ? this.t("fcEndSubCards", { cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.findings) }) : this.tCount("fcEndSubNone", left, { now: n(left) });
     const rows = [1, 2, 3, 4, 5].map(stage => {
-      const c = this.stageCount(stage), result = mode === "none" ? "" : this.fcStageParts(stage).join(" · ") || (c ? "" : this.t("fcSumNone"));
+      const c = this.stageCount(stage), fresh = c && this.fcIsNew(this.stageOpen(stage)) ? this.t("fcNewPill") : "";
+      const result = mode === "none" ? "" : [...this.fcStageParts(stage), fresh].filter(Boolean).join(" · ") || (c ? "" : this.t("fcSumNone"));
       const cards = c ? this.fcOpenCards(stage).size : 0, sug = stage === 2 ? (this.oftenSuggestions?.() || []).length : 0;
       const label = stage === 2 ? [sug ? this.tCount("fcSumSuggest", sug) : "", cards ? this.tCount("fcCardsOpen", cards) : ""].filter(Boolean).join(" · ") : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c);
       const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${label}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
       const num = c ? `<span class="fcnum">${stage}</span>` : `<span class="fcnum ok"><ha-icon icon="mdi:check"></ha-icon></span>`;
-      return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span>${mode === "none" ? "" : `<span class="fcrres">${this.esc(result)}</span>`}${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-    }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span>${mode === "none" ? "" : `<span class="fcrres"></span>`}<span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
+      return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span><span class="fcrres">${this.esc(result)}</span>${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+    }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span><span class="fcrres"></span><span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
     const band = facts.pending ? `<div class="fcband"><ha-icon icon="mdi:clipboard-alert-outline"></ha-icon><span>${this.tCount("fcPendingPlan", facts.pending)}</span><button type="button" class="btn" data-fc-goto="4">${this.t("fcPendingGo")}</button></div>` : "";
-    const bar = mode === "done" && facts.start ? `<div class="fcbar" role="img" aria-label="${this.esc(this.t("fcEndBar", { p: Math.min(100, Math.round(facts.findings / facts.start * 100)), start: n(facts.start) }))}"><i style="width:${Math.min(100, Math.round(facts.findings / facts.start * 100))}%"></i></div><small class="fcbarnote">${this.t("fcEndBar", { p: Math.min(100, Math.round(facts.findings / facts.start * 100)), start: n(facts.start) })}</small>` : "";
+    const bar = mode === "done" && facts.start ? `<div class="fcbar" role="img" aria-label="${this.esc(this.t("fcEndBar", { p: Math.min(100, Math.round(facts.findings / facts.start * 100)), start: n(facts.start) }))}"><i style="width:${Math.min(100, Math.round(facts.findings / facts.start * 100))}%"></i></div><small class="fcbarnote">${this.t("fcEndBar", { p: Math.min(100, Math.round(facts.findings / facts.start * 100)), start: n(facts.start) })}${facts.fresh ? ` · ${this.t("fcEndBarFresh", { n: n(facts.fresh) })}` : ""}</small>` : "";
     const btns = mode === "none"
       ? `<button type="button" class="btn primary" data-fc-goto="1">${this.t("fcEndStart")}</button><button type="button" class="btn" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button>`
-      : `<button type="button" class="btn primary" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn" data-fc-history="1">${this.t("fcHistory")}</button><button type="button" class="btn quiet" data-fc-goto="5">${this.t("fcEndBack")}</button>`;
-    return `<section class="panel fcpanel fcend${this.fcAnim("finish")}"><div class="pad"><div class="fchd"><span class="fcck ${mode === "none" ? "nu" : "ok"}"><ha-icon icon="${mode === "none" ? "mdi:pause" : "mdi:check-bold"}"></ha-icon></span><div><h2>${this.t(`fcEndTitle_${mode}`)}</h2><p>${sub}</p></div></div>
-      ${mode === "none" ? "" : `<div class="fckpis">${kpi(this.t("fcKpiCards"), way.done, "ok", [bare(this.tCount("fcForFindings", decided)), parts].filter(Boolean).join(": "))}${kpi(this.t("fcKpiLater"), laterCards, "mute", facts.later ? `${bare(this.tCount("fcForFindings", facts.later))}, ${this.t("fcEndLaterBack", { date: until })}` : "")}${kpi(this.t("fcKpiOpenCards"), way.open, left ? "warn" : "ok", [bare(this.tCount("fcForFindings", left)), facts.start ? this.t(facts.fresh ? "fcEndStartFresh" : "fcEndStartOnly", { start: n(facts.start), fresh: n(facts.fresh) }) : ""].filter(Boolean).join(", "))}</div>${bar}`}${band}
+      : open
+        ? `<button type="button" class="btn primary" data-fc-goto="${firstOpen}">${this.t("fcEndGoOpen")}</button><button type="button" class="btn" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button>`
+        : `<button type="button" class="btn primary" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn" data-fc-history="1">${this.t("fcHistory")}</button><button type="button" class="btn quiet" data-fc-goto="5">${this.t("fcEndBack")}</button>`;
+    return `<section class="panel fcpanel fcend${this.fcAnim("finish")}"><div class="pad"><div class="fchd"><span class="fcck ${mode === "none" ? "nu" : "ok"}"><ha-icon icon="${mode === "none" ? "mdi:pause" : "mdi:check-bold"}"></ha-icon></span><div><h2>${this.t(open ? "fcEndTitle_open" : `fcEndTitle_${mode}`)}</h2><p>${sub}</p></div></div>
+      ${mode === "none" ? "" : `<div class="fckpis">${kpi(this.t("fcKpiCards"), way.done, "ok", [bare(this.tCount("fcForFindings", facts.findings)), parts].filter(Boolean).join(": "))}${kpi(this.t("fcKpiLater"), laterCards, "mute", facts.later ? `${bare(this.tCount("fcForFindings", facts.later))}, ${this.t("fcEndLaterBack", { date: until })}` : "")}${kpi(this.t("fcKpiOpenCards"), way.open, way.open ? "warn" : "ok", [sug ? this.tCount("fcSumSuggest", sug) : "", left ? this.oftenFindings(left) : ""].filter(Boolean).join(" · "))}</div>${bar}`}${band}
       <div class="fcrows">${rows}</div>
       <div class="mbtns">${btns}</div>
       ${mode === "none" ? "" : `<p class="fctip">${this.t("fcNextTip")} <button type="button" class="link" data-fc-newround>${this.t("fcEndNewRound")}</button></p>`}</div></section>`;
@@ -1096,7 +1102,8 @@ class FirstCleanupMixin {
     const top = `${bar}${this.fcReleasedPanel(n)}`;
     if (this.fcWiz.history) return `<div class="stack">${error}${top}${this.fcHistoryPanel()}</div>`;
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
-    if (n === 6) return `<div class="stack fcstack">${error}${head0}${this.fcReleasedPanel(n)}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
+    // The end page has its own figures; the counter of the way would only repeat them.
+    if (n === 6) return `<div class="stack fcstack">${error}<div class="fctop">${this.fcStepper(n)}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
     const count = this.stageCount(n);
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     const look = this.fcWiz.look;
@@ -1222,9 +1229,9 @@ Object.assign(TEXT.de, {
   fcSumSuggest: "{n} Vorschläge", fcSumDeclined: "{n} abgelehnt", fcPendingPlan: "{n} Befunde sind vorgemerkt, es gibt noch keinen Plan. Bisher wurde nichts entfernt.", fcPendingPlan1: "1 Befund ist vorgemerkt, es gibt noch keinen Plan. Bisher wurde nichts entfernt.", fcPendingGo: "Zu Etappe 4",
   
   fcNextTip: "Neue Befunde erscheinen unter „Neu“. In etwa 30 Tagen lohnt ein neuer Durchgang.", fcEndNewRound: "Jetzt neu beginnen", fcEndBack: "Zurück zu Etappe 5", fcEndStart: "Mit Etappe 1 beginnen", fcEndDone: "erledigt",
-  fcEndTitle_all: "Alles durchgesehen", fcEndTitle_done: "Durchgang beendet", fcEndTitle_none: "Noch nichts entschieden",
+  fcEndTitle_all: "Alles durchgesehen", fcEndTitle_done: "Durchgang beendet", fcEndTitle_open: "Fast geschafft", fcEndSubOpen: "{cards} erledigt, {open} noch offen.", fcEndGoOpen: "Offene Karten durchgehen", fcEndBarFresh: "{n} neu dazugekommen", fcEndTitle_none: "Noch nichts entschieden",
   fcEndSubAll: "Es ist nichts mehr offen. Neue Befunde erscheinen unter „Neu“.", fcEndSubNone: "{now} Befunde warten. Etappe 1 ist der beste Einstieg.", fcEndSubNone1: "1 Befund wartet. Etappe 1 ist der beste Einstieg.",
-  fcEndLaterBack: "kommen ab {date} zurück", fcEndStartOnly: "{start} zu Beginn", fcEndStartFresh: "{start} zu Beginn, {fresh} neu dazugekommen", fcEndBar: "{p} % der {start} Befunde bearbeitet",
+  fcEndLaterBack: "kommen ab {date} zurück", fcEndBar: "{p} % der {start} Befunde bearbeitet",
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   
   fcKeep: "Passt so", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
@@ -1263,9 +1270,9 @@ Object.assign(TEXT.en, {
   fcSumSuggest: "{n} suggestions", fcSumDeclined: "{n} declined", fcPendingPlan: "{n} findings are marked and there is no plan yet. Nothing was removed so far.", fcPendingPlan1: "1 finding is marked and there is no plan yet. Nothing was removed so far.", fcPendingGo: "To stage 4",
   
   fcNextTip: "New findings show up under “New”. A new pass is worth it in about 30 days.", fcEndNewRound: "Start one now", fcEndBack: "Back to stage 5", fcEndStart: "Start with stage 1", fcEndDone: "done",
-  fcEndTitle_all: "All looked at", fcEndTitle_done: "Pass finished", fcEndTitle_none: "Nothing decided yet",
+  fcEndTitle_all: "All looked at", fcEndTitle_done: "Pass finished", fcEndTitle_open: "Almost there", fcEndSubOpen: "{cards} done, {open} still open.", fcEndGoOpen: "Go through the open cards", fcEndBarFresh: "{n} new since", fcEndTitle_none: "Nothing decided yet",
   fcEndSubAll: "Nothing is open any more. New findings show up under “New”.", fcEndSubNone: "{now} findings are waiting. Stage 1 is the best place to start.", fcEndSubNone1: "1 finding is waiting. Stage 1 is the best place to start.",
-  fcEndLaterBack: "come back from {date}", fcEndStartOnly: "{start} at the start", fcEndStartFresh: "{start} at the start, {fresh} new since", fcEndBar: "{p} % of the {start} findings handled",
+  fcEndLaterBack: "come back from {date}", fcEndBar: "{p} % of the {start} findings handled",
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   
   fcKeep: "Fine as is", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",

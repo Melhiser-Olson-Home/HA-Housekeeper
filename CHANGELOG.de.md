@@ -60,6 +60,7 @@
     - Im Kurzweg nennt der Verlauf die Schritte beim Namen statt „Etappe 3“; „und fertig“ steht nur noch, wenn nichts Wichtiges offen ist; Texte mit einer Zahl haben ihre Einzahl.
     - Kommt an einem übersprungenen Objekt ein Befund dazu, bleibt es eine Karte.
     - Der Zähler oben nennt, wie viele der offenen Karten übersprungen sind, und führt zu ihnen; über der Karte steht „noch n Karten in dieser Etappe“.
+    - Die Endseite heißt „Fast geschafft“, solange Karten offen sind, und ihr Hauptknopf führt zu ihnen; ihre Zahlen passen zueinander, die offene Kachel trennt Vorschläge und Befunde, und die Ergebnisse der Etappen stehen bündig.
   - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
   - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
   - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.

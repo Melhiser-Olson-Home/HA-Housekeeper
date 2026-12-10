@@ -8905,7 +8905,7 @@ test("the closing page counts each unit on its own: marking for the plan is no d
   assert.equal(facts.fresh, 2, "9 open now, 10 at the start, 3 answered: 2 came in");
   const html = el.fcFinish();
   assert.ok(html.includes("1 finding is marked and there is no plan yet") && html.includes('data-fc-goto="4"'));
-  assert.ok(html.includes("10 at the start, 2 new since"), "the rise is explained");
+  assert.ok(html.includes("of the 10 findings handled · 2 new since"), "the rise is explained");
 });
 
 test("the closing page names its state in the title and offers the fitting way on", () => {
@@ -8918,7 +8918,8 @@ test("the closing page names its state in the title and offers the fitting way o
   assert.ok(html.includes("Nothing decided yet") && html.includes("Start with stage 1") && html.includes("2 findings are waiting"), "nothing answered: no 'done'");
   el.fcLogAdd({ stage: 3, action: "keep", key: "x", keys: ["x"], n: 1 });
   html = el.fcFinish();
-  assert.ok(html.includes("Pass finished") && html.includes("1 fine as is") && html.includes("data-fc-newround") && !html.includes("Start with stage 1"));
+  assert.ok(html.includes("Almost there") && html.includes("1 fine as is") && html.includes("data-fc-newround") && !html.includes("Start with stage 1"));
+  assert.ok(html.includes('class="btn primary" data-fc-goto="3">Go through the open cards') && html.includes("1 card done, 2 cards still open."), "cards still open: not finished, the way leads to them");
   el.data = { ...DATA, findings: [], causes: [] }; el.fc = { ...el.fc, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
   assert.ok(el.fcFinish().includes("All looked at"), "nothing left open");
 });
