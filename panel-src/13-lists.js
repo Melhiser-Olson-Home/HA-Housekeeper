@@ -247,14 +247,17 @@ class ListsMixin {
   // The pop-up of the filters: one group of chips for each filter, the chosen ones marked; a long group shows its first values and the chosen ones.
   filterChips(id, filters, st, active, hits) {
     const t = k => this.t(k), SHOWN = 12;
-    const groups = filters.filter(f => f.options.length).map(f => {
+    // `group` on a filter opens a section of its own above it (the properties of the object below the columns of a list);
+    // a filter without values is left out, its section title goes to the next one.
+    let section = "";
+    const groups = filters.map(f => { if (f.group) section = f.group; if (!f.options.length) return ""; const head = section ? `<div class="lfsection">${this.esc(t(section))}</div>` : ""; section = "";
       const gkey = `${id}|${f.name}`, chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(gkey);
       const find = (this.lfFind?.[gkey] || "").trim().toLowerCase(), searchable = f.options.length > SHOWN;
       // A search shows every value that matches (and the chosen ones); else the first values, or all after "more".
       const shown = find && searchable ? f.options.filter(([v, label]) => chosen.has(v) || String(label).toLowerCase().includes(find)) : more ? f.options : f.options.filter(([v], i) => i < SHOWN || chosen.has(v)), hidden = f.options.length - shown.length;
       const chips = shown.map(([v, label, given]) => { const count = this.lfCount(id, f.name, v) ?? given; return `<button type="button" class="chip lfchip${chosen.has(v) ? " on" : count === 0 ? " none" : ""}" data-lf-chip="${this.esc(id)}|${this.esc(f.name)}" data-v="${this.esc(v)}"${f.multi ? " data-multi" : ""} aria-pressed="${chosen.has(v)}">${this.esc(label)}${count === undefined ? "" : `<i>${this.formatNumber(count)}</i>`}</button>`; }).join("");
       const rest = hidden > 0 && !find ? `<button type="button" class="linkbtn lfmore" data-lf-more="${this.esc(id)}|${this.esc(f.name)}">${this.t("filterMore", { n: this.formatNumber(hidden) })}</button>` : "";
-      return `<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${searchable ? `<input type="search" class="lffind" data-lf-find="${this.esc(gkey)}" value="${this.esc(this.lfFind?.[gkey] || "")}" placeholder="${this.esc(t("filterFind"))}" aria-label="${this.esc(`${f.label ? t(f.label) : f.all}: ${t("filterFind")}`)}">` : ""}${chips}${rest}</div></div>`;
+      return `${head}<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${searchable ? `<input type="search" class="lffind" data-lf-find="${this.esc(gkey)}" value="${this.esc(this.lfFind?.[gkey] || "")}" placeholder="${this.esc(t("filterFind"))}" aria-label="${this.esc(`${f.label ? t(f.label) : f.all}: ${t("filterFind")}`)}">` : ""}${chips}${rest}</div></div>`;
     }).join("");
     const foot = hits === null && !active ? "" : `<div class="lffoot">${hits === null ? "" : `<strong>${this.t("filterHits", { n: this.formatNumber(hits) })}</strong>`}${active ? `<button type="button" class="linkbtn" data-lf-set="${this.esc(id)}||">${t("filterReset")}</button>` : ""}</div>`;
     return `<div class="filterchips" role="group" aria-label="${this.esc(t("filterMenu"))}">${groups}${foot}</div>`;

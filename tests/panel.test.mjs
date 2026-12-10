@@ -9735,6 +9735,18 @@ test("the findings list keeps its filters behind one button that counts them, an
   assert.ok(html.includes('data-lf-chip="findings|type"') && html.includes('data-lf-chip="findings|impact"') && !html.includes("<select data-lf="));
 });
 
+test("the filters of the findings follow the columns, those of the technical columns only there, the object below its own head", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1", ignored: false, confidence_level: "derived" }] };
+  el.lv = {}; el._colOpen = "findings:filter"; el.prefs = { ...el.prefs, findings_tech: false };
+  let html = el.findingsView();
+  assert.ok(!html.includes('data-lf-chip="findings|certainty"') && !html.includes('data-lf-chip="findings|finding"'));
+  el.showTech = () => true; el.prefs = { ...el.prefs, findings_tech: true };
+  html = el.findingsView();
+  const at = name => html.indexOf(`data-lf-chip="findings|${name}"`);
+  assert.ok(at("topic") < at("impact") && at("impact") < at("certainty") && at("certainty") < at("finding") && at("finding") < html.indexOf("lfsection") && html.indexOf("lfsection") < at("type"));
+});
+
 test("a filter that takes several values keeps a list, matches any of them and shows one note for each", () => {
   const { el } = panel("en");
   el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1", ignored: false }] };

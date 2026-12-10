@@ -128,7 +128,7 @@ class FindingsMixin {
   findingTableRow(f, depth = 0, inGroup = false, gap = false, head = null) {
     const { key, object, title, subtitle } = this.findingRowContent(f, inGroup);
     const pick = `<input type="checkbox" class="selbox" data-fsel="${this.esc(f.key)}" ${this.findSel.has(f.key) ? "checked" : ""} aria-label="${this.esc(title)}">`;
-    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.levelTone(this.levelOf(f), this.tone(f.classification)))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored ? "" : this.reachRow(f)}</span></button>`;
+    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.levelTone(this.levelOf(f), this.tone(f.classification)))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored ? "" : this.reachRow(f)}${depth ? "" : this.placeRow(key)}</span></button>`;
     const name = depth || gap ? `<div class="finding-link-group"><span class="finding-fold-gap" aria-hidden="true"></span>${link}</div>` : link;
     const detail = this.rowDecide(f);
     const same = (on, cls = "") => (on ? ` class="${cls ? `${cls} ` : ""}samecell"` : cls ? ` class="${cls}"` : "");
@@ -156,6 +156,12 @@ class FindingsMixin {
     const call = f.rule_id.endsWith(".missing_service");
     const key = call ? (part === "Action" ? "rowCallsAction" : "rowCalls") : `rowUses${part}`;
     return this.esc(this.t(key, { step: at ? Number(at[2]) + 1 : "", target: "\u0001" })).replace("\u0001", () => this.idLink(f.affected_object));
+  }
+
+  // The area and the integrations of an object, a quiet line below its name.
+  placeRow(key) {
+    const place = this.objectPlace(key);
+    return place ? `<small class="placeline">${this.esc(place)}</small>` : "";
   }
 
   // The second line of a simple row: what hangs on it, and what Housekeeper advises.
@@ -194,9 +200,11 @@ class FindingsMixin {
     const old = { high: "now", medium: "soon", low: "whenever", info: "whenever" }[kept.impact];
     if (old) { kept.impact = old; this.persistLv("findings"); }
     if (kept.type === "_causes") delete kept.type; // "causes only" is gone: the outage tile and the grouped list show them
+    // The filters of the technical columns go with them: the simple view would narrow the list by something it does not show.
+    if (!this.findTech() && (kept.certainty || kept.finding)) { delete kept.certainty; delete kept.finding; this.persistLv("findings"); }
     return this.refine("findings", byClass, {
       text: f => [this.findObject(this.findingKey(f))?.name, f.object_id, f.rule_id, f.affected_object].join(" "),
-      filters: { type: (f, v) => this.findingType(f) === v, area: (f, v) => this.findingArea(f) === v, integration: (f, v) => this.findingIntegrations(f).includes(v), reason: (f, v) => this.findingObjectReason(f) === v, impact: (f, v) => (this.levelOf(f) || "none") === v, by: (f, v) => (["mark", "rule", "label"].includes(f.ignored_by) ? f.ignored_by : "user") === v },
+      filters: { topic: (f, v) => this.findingTopic(f) === v, certainty: (f, v) => f.confidence_level === v, finding: (f, v) => this.findingReason(f) === v, type: (f, v) => this.findingType(f) === v, area: (f, v) => this.findingArea(f) === v, integration: (f, v) => this.findingIntegrations(f).includes(v), reason: (f, v) => this.findingObjectReason(f) === v, impact: (f, v) => (this.levelOf(f) || "none") === v, by: (f, v) => (["mark", "rule", "label"].includes(f.ignored_by) ? f.ignored_by : "user") === v },
       sorts: this.findingSorts(), tie: f => f.object_id,
     });
   }
@@ -237,8 +245,15 @@ class FindingsMixin {
   findingArea(f) { const o = this.findObject(this.findingKey(f)); return o ? this.areaName(o) : ""; }
   // Why the object of a finding is in this state ("the integration no longer provides it"), the text of the cause on its page; none for an object that works.
   findingObjectReason(f) { const reason = this.findObject(this.findingKey(f))?.reason; return reason && reason !== "state_available" ? reason : ""; }
-  findingIntegrations(f) {
-    const o = this.findObject(this.findingKey(f));
+  findingIntegrations(f) { return this.objectIntegrations(this.findingKey(f)); }
+  // Where an object stands and from which integrations it comes: the line below its name in the list, so a filter on
+  // area or integration shows in every row why it is there.
+  objectPlace(key) {
+    const o = this.findObject(key);
+    return o ? [this.areaName(o), ...this.objectIntegrations(key)].filter(Boolean).join(" · ") : "";
+  }
+  objectIntegrations(key) {
+    const o = this.findObject(key);
     if (!o) return [];
     if (o.object_type === "config_entry") return [o.domain].filter(Boolean);
     const device = o.object_type === "device" ? o : o.device_id ? this.findObject(`device:${o.device_id}`) : null;
@@ -301,13 +316,20 @@ class FindingsMixin {
     const open = ["", "all"].includes(this.findingStatus) && !this.findingLevel && !this.findingFilter && !this.findingFollowers && !this.findingAfter && !this.findingOutages && !this.findingHeld && !this.findingStage && !this.findingCause && !this.findingCorr && !st.q && !Object.values(st.f || {}).some(Boolean);
     const grouped = !this.showFollowers;
     const values = pick => [...new Set(all.flatMap(f => [].concat(pick(f))).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)));
-    // Each filter asks its own question: what kind of object, where, from which integration, how much it matters.
+    // The filters follow the columns, left to right, under their names; the columns of the technical view bring theirs
+    // only there. What the object itself is (kind, area, integration, cause) follows as a group of its own.
+    const tech = this.findTech();
     const filters = [
-      { name: "type", multi: true, label: "sortType", all: this.t("allObjectTypes"), options: values(f => this.findingType(f)).map(x => [x, this.t(x)]) },
+      { name: "topic", multi: true, label: "sortTopic", all: this.t("allTopics"), options: TOPIC_ORDER.map(x => [x, this.t(`topic_${x}`)]) },
+      { name: "impact", multi: true, label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
+      ...(tech ? [
+        { name: "certainty", multi: true, label: "sortCertainty", all: this.t("allCertainties"), options: CERT_LEVELS.map(x => [x, this.t(`certLevel_${x}`)]) },
+        { name: "finding", multi: true, label: "sortRuleGrouped", all: this.t("allFindingKinds"), options: values(f => this.findingReason(f)).map(r => [r, this.reasonLabel(r)]).sort((a, b) => a[1].localeCompare(b[1])) },
+      ] : []),
+      { name: "type", multi: true, label: "sortType", all: this.t("allObjectTypes"), options: values(f => this.findingType(f)).map(x => [x, this.t(x)]), group: "lfGroupObject" },
       { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: values(f => this.findingArea(f)).map(a => [a, a]) },
       { name: "integration", multi: true, label: "sortIntegration", all: this.t("allIntegrations"), options: values(f => this.findingIntegrations(f)).map(d => [d, d]) },
       { name: "reason", multi: true, label: "causeLabel", all: this.t("allCauseTexts"), options: values(f => this.findingObjectReason(f)).map(r => [r, this.t(r), all.filter(f => this.findingObjectReason(f) === r).length]) },
-      { name: "impact", multi: true, label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
       ...(["known", "hidden"].includes(this.findingStatus) ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label", "pattern"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.

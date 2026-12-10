@@ -139,6 +139,8 @@ const KNOWN_TYPES = ["entity", "device", "config_entry", "automation", "script"]
 const FAULT_REASONS = ["outage", "stale"];
 // The four topics of the findings page, in the order of the tiles: what is wrong, from the cause to the leftovers.
 const TOPIC_ORDER = ["down", "broken_references", "failing_automations", "unneeded"];
+// How well a finding is backed, from the strongest to the weakest (certainty.py); the filter of the column offers them in this order.
+const CERT_LEVELS = ["proven", "reported", "derived", "guessed"];
 // A filter that leaves at most this many findings opens the heads of the grouped list by itself.
 // The state of the house: what each object with a finding takes off, by its worst level (as in history.py).
 const HEALTH_WEIGHTS = { now: 5, soon: 2, whenever: 1, watch: 0.5 };
