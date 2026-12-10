@@ -2846,6 +2846,7 @@
 "allCertainties": "所有确定性",
 "allFindingKinds": "所有发现",
 "lfGroupObject": "对象",
+"fcCardsLeftOver": "{n} 张留待以后",
 "fcLogClosedLeft1": "1 张卡片留待以后",
 "fcLogClosedLeft": "{n} 张卡片留待以后",
 "fcLogClosed": "本轮已结束",

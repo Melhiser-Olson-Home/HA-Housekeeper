@@ -8927,6 +8927,8 @@ test("the closing page names its state in the title and offers the fitting way o
   el.fc.state.closed_open = 2;
   assert.ok(el.fcHistoryPanel().includes("Pass closed") && el.fcHistoryPanel().includes("2 cards left for later"), "the close stands in the history");
   assert.ok(el.fcStepper(6).includes("Cards left for later") && !el.fcStepper(6).includes('class="st todo"'), "every stage of a closed pass counts as done");
+  const counter = el.fcCounterHtml();
+  assert.ok(counter.pct === 100 && counter.html.includes("Pass closed") && counter.html.includes("left for later") && !counter.html.includes("cards open"), "the counter of a closed pass does not count cards as open");
   el.data = { ...DATA, findings: [], causes: [] }; el.fc = { ...el.fc, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
   assert.ok(el.fcFinish().includes("All looked at"), "nothing left open");
 });

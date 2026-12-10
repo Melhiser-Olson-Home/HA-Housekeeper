@@ -3436,6 +3436,7 @@
 "allCertainties": "Любая достоверность",
 "allFindingKinds": "Все находки",
 "lfGroupObject": "Объект",
+"fcCardsLeftOver": "Отложено: {n}",
 "fcLogClosedLeft1": "1 карточка отложена",
 "fcLogClosedLeft": "Отложено карточек: {n}",
 "fcLogClosed": "Проход завершён",

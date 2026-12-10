@@ -2897,6 +2897,7 @@
 "allCertainties": "Tutte le certezze",
 "allFindingKinds": "Tutti i rilievi",
 "lfGroupObject": "Oggetto",
+"fcCardsLeftOver": "{n} lasciate da parte",
 "fcLogClosedLeft1": "1 scheda lasciata da parte",
 "fcLogClosedLeft": "{n} schede lasciate da parte",
 "fcLogClosed": "Passaggio chiuso",

@@ -3105,6 +3105,7 @@
 "allCertainties": "Všetky istoty",
 "allFindingKinds": "Všetky zistenia",
 "lfGroupObject": "Objekt",
+"fcCardsLeftOver": "Ponechané na neskôr: {n}",
 "fcLogClosedLeft1": "1 karta ponechaná na neskôr",
 "fcLogClosedLeft": "Karty ponechané na neskôr: {n}",
 "fcLogClosed": "Prechod ukončený",

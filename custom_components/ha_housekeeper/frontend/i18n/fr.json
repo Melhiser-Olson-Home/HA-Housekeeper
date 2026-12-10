@@ -2846,6 +2846,7 @@
 "allCertainties": "Toutes les certitudes",
 "allFindingKinds": "Tous les constats",
 "lfGroupObject": "Objet",
+"fcCardsLeftOver": "{n} laissées de côté",
 "fcLogClosedLeft1": "1 carte laissée de côté",
 "fcLogClosedLeft": "{n} cartes laissées de côté",
 "fcLogClosed": "Passage clos",
