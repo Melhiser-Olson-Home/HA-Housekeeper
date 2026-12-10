@@ -5880,11 +5880,11 @@
 "fixAllPlaces1": "8ef0cf93",
 "fixRemoveAll1": "c3725a24",
 "fixRemoveAll": "e4cb2040",
-"fix": "21f1595b",
-"fixTitle": "21f1595b",
+"fix": "fa04ae3d",
+"fixTitle": "5505eaec",
 "fixSubtitle": "323ccfd6",
 "fixBack": "76900f1b",
-"fixRowOpen": "21f1595b",
+"fixRowOpen": "9f22972b",
 "fixStepUnderstand": "7ba9b8b2",
 "fixStepDecide": "cfb17824",
 "fixStepRun": "5fbdc5fe",
@@ -7311,7 +7311,7 @@
 "fixManyLeft": "a5b192b0",
 "fixManyLeft1": "5c756cdc",
 "fixManyGone": "2063ad93",
-"fselEditPage": "294b0ffd",
+"fselEditPage": "9f22972b",
 "fcAllWays": "70d16abe",
 "fcAllWaysText": "6a96f147",
 "pickedFindings1": "404afd6b",
@@ -7394,7 +7394,8 @@
 "fcLastHistory": "a5932bc4",
 "fcLastTitle": "5aaab44d",
 "fcLastRange": "ba318cc1",
-"fcLastReadOnly": "3fd3c89b"
+"fcLastReadOnly": "3fd3c89b",
+"fixTitleN": "63a80c07"
 },
 "setup": {
 "title": "644c2647",

@@ -922,7 +922,7 @@ class HAHousekeeperPanel extends HTMLElement {
       overview: [this.t("health"), this.t("subtitle")],
       inventory: [this.t("inventory"), this.t("inventorySubtitle")],
       findingsNav: [this.t("findings"), this.t("findingsSubtitle")],
-      fix: [this.t("fixTitle"), this.t("fixSubtitle")],
+      fix: [this.t(this.fixMany ? "fixTitleN" : "fixTitle"), this.t("fixSubtitle")],
       round: [this.t("roundTitle"), this.t("roundSubtitle")],
       firstcleanup: [this.t("firstTitle"), this.t("firstSubtitle")],
       changes: [this.t("changes"), this.t("changesSubtitle")],
