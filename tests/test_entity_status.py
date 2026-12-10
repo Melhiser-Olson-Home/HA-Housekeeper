@@ -271,6 +271,7 @@ def test_unavailable_threshold_hides_short_outages_only() -> None:
     [
         ({}, "low"),
         ({"state_class": "measurement"}, "high"),
+        ({"state_class": "measurement", "returns": 4}, "low"),  # wind gusts: a value only at times
         ({"device_id": None}, "high"),
     ],
 )
@@ -395,7 +396,9 @@ async def test_the_history_adds_the_returns_once_a_day_and_only_for_known_candid
         await scanner._add_history_returns(entities)
     assert entities[0]["returns"] == 3
     assert entities[1]["returns"] == 0 and entities[2]["returns"] == 0
-    assert calls == [["sensor.a"]], "read once, the second scan takes the answer of the day"
+    assert calls == [["sensor.a", "sensor.c"]], (
+        "read once, the second scan takes the answer of the day; a measurement for its unknown too"
+    )
 
 
 async def test_without_the_option_the_history_is_not_read(hass) -> None:

@@ -720,6 +720,9 @@ FOLLOW_RETURNS: Final = 2
 # Unavailable while the rest of its device delivers: a restart leaves that state behind too, so it takes more returns
 # (the program sensors of a washing machine, unavailable between two programs).
 FOLLOW_RETURNS_UNAVAILABLE: Final = 3
+# A measurement is expected to have a value, so it takes more returns to pass for one that has one only at times
+# (the wind gusts of a weather service: no gusts, no value).
+MEASUREMENT_RETURNS: Final = 4
 HISTORY_RETURNS_WINDOW: Final = timedelta(days=14)
 HISTORY_RETURNS_TTL: Final = timedelta(hours=24)
 
@@ -771,11 +774,12 @@ def _entity_findings(
             if age is not None:
                 finding["outage_level"] = outage_level(age, levels)
         # Unknown while the rest of the device delivers is mostly the normal state of that entity
-        # ("last online" while online), so its age alone does not make it loud. A measurement is expected to have a value.
+        # ("last online" while online), so its age alone does not make it loud. A measurement is expected to have a
+        # value, unless it came back with one often enough.
         if (
             item["status"] == "unknown"
             and item.get("device_id") in alive
-            and not item.get("state_class")
+            and (not item.get("state_class") or item.get("returns", 0) >= MEASUREMENT_RETURNS)
         ):
             finding["value_at_times"] = True
             if finding.get("outage_level") in ("medium", "high"):
@@ -2508,14 +2512,15 @@ class InventoryScanner:
             ("unknown", FOLLOW_RETURNS),
             ("unavailable", FOLLOW_RETURNS_UNAVAILABLE),
         ):
+            # A measurement is read only for "unknown", where it can pass for one that has a value only at times.
             wanted = [
                 e
                 for e in entities
                 if e["status"] == status
                 and e.get("device_id")
                 and e.get("had_value")
-                and e.get("returns", 0) < enough
-                and not e.get("state_class")
+                and (not e.get("state_class") or status == "unknown")
+                and e.get("returns", 0) < (MEASUREMENT_RETURNS if e.get("state_class") else enough)
             ]
             # The two answers count different things, so each keeps its own.
             key = (lambda oid: oid) if status == "unknown" else (lambda oid: f"unavailable:{oid}")

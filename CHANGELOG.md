@@ -120,6 +120,7 @@
   - For the leftover of a duplicate, merging is advised at the outage, too.
   - After a change, findings about failing runs and missed goals judge only the runs from the day after.
   - A decision stays when “not available” turns into “no longer provided”.
+  - A measurement that often gets a value again by itself (such as the wind gusts of a weather service) counts as one that has a value only at times: it no longer grows loud, and the rule that hides only “unknown” is advised.
 - **Safeguards:**
   - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches; your own scripts with a long-lived token are refused.
   - After a partial undo the remaining steps of a plan are watched on.
