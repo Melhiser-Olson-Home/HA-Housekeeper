@@ -156,6 +156,10 @@ def _clean(value: Any) -> dict[str, Any]:
         "finished_at": value["finished_at"] if isinstance(value.get("finished_at"), str) else None,
         # The pass was closed by hand while cards were still open; they wait for the next one.
         "closed_at": value["closed_at"] if isinstance(value.get("closed_at"), str) else None,
+        # How many cards were left open then, for the history.
+        "closed_open": left
+        if isinstance(left := value.get("closed_open"), int) and left >= 0
+        else 0,
         "stage": stage if stage in STAGES else 1,
         "start_count": count if isinstance(count, int) and count >= 0 else 0,
         "done": sorted(s for s in set(done) if s in STAGES) if isinstance(done, list) else [],
@@ -301,13 +305,16 @@ class FirstCleanupStore:
         else:
             self._state["finished_at"] = None
             self._state["closed_at"] = None
+            self._state["closed_open"] = 0
         self._save()
 
-    def close(self, now: datetime) -> None:
+    def close(self, now: datetime, open_cards: int = 0) -> None:
         """End the pass with cards still open: every stage counts as done, nothing is decided."""
         if not self.started:
             return
         self._state["done"] = sorted(STAGES)
         self._state["finished_at"] = self._state["finished_at"] or now.isoformat()
-        self._state["closed_at"] = self._state["closed_at"] or now.isoformat()
+        if not self._state["closed_at"]:
+            self._state["closed_at"] = now.isoformat()
+            self._state["closed_open"] = max(0, open_cards)
         self._save()

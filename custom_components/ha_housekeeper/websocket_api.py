@@ -569,6 +569,7 @@ def websocket_first_cleanup(
         vol.Optional("short", default=False): bool,
         vol.Optional("entry"): dict,
         vol.Optional("entry_id"): vol.All(str, vol.Length(min=1, max=40)),
+        vol.Optional("open"): vol.All(int, vol.Range(min=0, max=100000)),
     }
 )
 @callback
@@ -594,7 +595,7 @@ def websocket_first_cleanup_set(
     elif msg["action"] == "reset":
         store.reset()
     elif msg["action"] == "close":
-        store.close(now)
+        store.close(now, msg.get("open", 0))
     elif msg["action"] == "log_add":
         store.log_add(msg.get("entry"))
     elif msg["action"] == "log_remove" and "entry_id" in msg:

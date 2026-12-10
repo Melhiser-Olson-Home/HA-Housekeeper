@@ -189,8 +189,9 @@ async def test_a_pass_closed_with_cards_open_is_finished_and_opens_again_with_a_
     assert store.state()["closed_at"] is None, "nothing begun, nothing to close"
     store.begin(60, NOW)
     store.set_stage(1, True, NOW)
-    store.close(NOW)
+    store.close(NOW, 6)
     state = store.state()
     assert state["closed_at"] and state["finished_at"] and state["done"] == [1, 2, 3, 4, 5]
+    assert state["closed_open"] == 6, "the history names the cards left open"
     store.set_stage(3, False, NOW)
     assert store.state()["closed_at"] is None, "a stage opened again opens the pass"
