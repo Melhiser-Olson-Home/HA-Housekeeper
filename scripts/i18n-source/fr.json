@@ -7370,7 +7370,11 @@
 "exAllUsed": "10a49b16",
 "exAllTargets": "222da834",
 "bkcAllSel": "720bbe9c",
-"bkcColSel": "ca406707"
+"bkcColSel": "ca406707",
+"stormTypeEvent": "4e1f49a9",
+"bkcAllDb": "a302e505",
+"lifeAllUndo": "8cd7c887",
+"relStNotLoaded": "9b41ba20"
 },
 "setup": {
 "title": "644c2647",

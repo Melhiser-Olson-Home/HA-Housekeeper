@@ -144,6 +144,9 @@ class ReliabilityMixin {
     return `${setup.count ? this.t("relSetupCount", { n: setup.count, days: setup.days }) : ""}${last}${tries}${now}`;
   }
 
+  // What the column "State" of an integration shows: a login asked for, not loaded, a cloud outage.
+  relStatusOf(e, v) { return v === "reauth" ? Boolean(e.reauth) : v === "notloaded" ? Boolean(e.state && e.state !== "loaded") : Boolean(e.shared_outages && e.layer === "cloud"); }
+
   relEntriesList(r) {
     const tone = p => (p === null || p === undefined ? "mute" : p >= REL_GREEN ? "ok" : p >= REL_YELLOW ? "warn" : "red");
     const minEntities = r.thresholds?.shared_min_entities ?? 3;
@@ -174,8 +177,9 @@ class ReliabilityMixin {
         ...(compare ? [{ key: "delta", label: "relColDelta", dir: "asc", get: delta }] : []),
       ],
       // One filter for the tiles above, which switch between each other; its values stand in several columns.
-      filters: [{ name: "state", all: this.t("allIntegrations"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("relOnlyOutages")], ["setup", this.t("relOnlySetup")]] }],
-      filterFns: { state: (e, v) => (v === "dead" ? Boolean(e.dead) : v === "outages" ? e.shared_outages > 0 : Boolean(e.setup)) },
+      filters: [{ name: "status", label: "relColStatus", all: this.t("relAllStates"), options: [["reauth", this.t("relReauth")], ["notloaded", this.t("relStNotLoaded")], ["cloud", this.t("relLayerCloud")]].filter(([v]) => r.entries.some(e => this.relStatusOf(e, v))) },
+        { name: "state", all: this.t("allIntegrations"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("relOnlyOutages")], ["setup", this.t("relOnlySetup")]] }],
+      filterFns: { status: (e, v) => this.relStatusOf(e, v), state: (e, v) => (v === "dead" ? Boolean(e.dead) : v === "outages" ? e.shared_outages > 0 : Boolean(e.setup)) },
       text: e => [e.title, e.domain].join(" "), tie: e => e.title, empty: "relEmpty", columns,
       rowAttrs: e => (this.findObject(`config_entry:${e.entry_id}`) ? `data-object="${this.esc(`config_entry:${e.entry_id}`)}" tabindex="0" role="button" aria-label="${this.esc(e.title)}"` : 'class="static"'),
       exportName: "reliability", header: [this.t("utName"), "Domain", this.t("relSortAvail"), this.t("relSortOutages"), this.t("relColLongest")], rows: e => [e.title, e.domain, e.availability ?? "", e.shared_outages ?? 0, e.longest_outage ?? ""],

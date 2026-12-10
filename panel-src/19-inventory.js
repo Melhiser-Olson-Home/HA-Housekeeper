@@ -167,7 +167,8 @@ class InventoryMixin {
     const idleHint = helperMode && this.helperIdle ? `<div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><p>${this.esc(this.t("helperIdleHint"))}</p></div></div>` : "";
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.invHeadBox(), cell: item => this.invSelBox(item) },
-      { key: "name", label: "name", dir: "asc", cell: item => `<span class="object">${this.tile(item.object_type, this.tone(item.status) === "ok" ? "" : this.tone(item.status))}${this.nameCell(item.name, item.object_id, "span")}</span>` },
+      // The labels of an object stand below its name (the helpers have a column of their own), so the filter by label shows in the row.
+      { key: "name", label: "name", dir: "asc", cell: item => `<span class="object">${this.tile(item.object_type, this.tone(item.status) === "ok" ? "" : this.tone(item.status))}<span>${this.nameCell(item.name, item.object_id, "span")}${!helperMode && item.labels?.length ? `<small class="placeline">${this.esc(item.labels.map(id => this.findObject(`label:${id}`)?.name || id).join(" · "))}</small>` : ""}</span></span>` },
       { key: "type", label: "type", dir: "asc", cell: item => this.esc(this.t(item.object_type)) },
       { key: "status", label: "status", dir: "asc", cell: item => this.pill(item.status) },
       { key: "reason", label: "reason", dir: "asc", cell: item => this.esc(reasonText(item) || "—") },

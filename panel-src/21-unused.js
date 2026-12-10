@@ -219,11 +219,12 @@ class UnusedMixin {
       age: (o, v) => { const ts = lastOf(o); return typeof ts === "number" && Date.now() - ts * 1000 > Number(v) * 864e5; },
     }, sorts, tie: o => o.statistic_id });
     const bar = this.listBar("orphanstats", { table: true, dense: true, columns: [{ key: "kind", label: "utKind" }, { key: "unit", label: "utUnit" }, { key: "first", label: "utFirst" }, { key: "last", label: "utLast" }, { key: "rows", label: "utRows" }, { key: "energy", label: "utEnergy" }], sorts, filters: [
+      // "Still waiting" stands in the cell of the ID, the first column: its filter comes first and carries that name.
+      ...(all.some(o => o.settled === false) ? [{ name: "ready", label: "utStatId", all: this.t("allReadiness"), options: [["counted", this.t("statCounted")], ["waiting", this.t("statWaiting")]] }] : []),
       { name: "kind", multi: true, label: "utKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.t(k)]) },
       { name: "unit", multi: true, label: "utUnit", all: this.t("allUnits"), options: units.map(u => [u, u]) },
       { name: "age", label: "utLast", all: this.t("allAges"), options: AGES.map(d => [String(d), this.t(`statAge${d}`)]) },
       ...(all.some(o => o.in_energy) ? [{ name: "energy", label: "utEnergy", all: this.t("utAllEnergy"), options: [["yes", this.t("inEnergy")], ["no", this.t("notInEnergy")]] }] : []),
-      ...(all.some(o => o.settled === false) ? [{ name: "ready", label: "sortStatus", all: this.t("allReadiness"), options: [["counted", this.t("statCounted")], ["waiting", this.t("statWaiting")]] }] : []),
     ], hits: refined.length });
     const rows = this.selOnlyOn("orphanstats", this.purgeSel.size) ? refined.filter(o => this.purgeSel.has(o.statistic_id)) : refined;
     const pg = this.paginate("orphanstats", rows);

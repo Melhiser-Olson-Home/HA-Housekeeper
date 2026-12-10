@@ -97,7 +97,7 @@ class BackupCleanupMixin {
       { key: "date", label: "bhColDate", dir: "desc", cell: r => (r.date ? this.esc(this.formatDay(r.date)) : "–") },
       { key: "size", label: "bhColSize", dir: "desc", cell: r => this.esc(this.formatBytes(r.size)) },
       { key: "db", label: "bkcColDb", dir: "desc", cell: r => this.t(r.with_database ? "bkcDb" : "bkcNoDb") },
-      { key: "state", label: "bkcColState", dir: "asc", cell: r => (r.protected ? `<span class="pill ok">${this.t(`bkcProtected_${r.protected}`)}</span>` : r.age_days !== null && r.age_days !== undefined ? `<span class="pill ${r.suggested ? "" : "mute"}">${r.age_days ? this.t("bkcAge", { days: r.age_days }) : this.t("bkcToday")}</span>` : "–") },
+      { key: "state", label: "bkcColState", dir: "asc", cell: r => (r.protected ? `<span class="pill ok">${this.t(`bkcProtected_${r.protected}`)}</span>` : r.age_days !== null && r.age_days !== undefined ? `<span class="pill ${r.suggested ? "" : "mute"}">${r.age_days ? this.t("bkcAge", { days: r.age_days }) : this.t("bkcToday")}</span>${r.suggested ? `<small class="placeline">${this.t("bkcSuggested")}</small>` : ""}` : "–") },
     ];
     const list = this.sysList("bkc", d.rows, {
       sort: "date", dir: "desc", columns, cls: "bkc", empty: "bkcNone",
@@ -111,9 +111,10 @@ class BackupCleanupMixin {
       // The protection and the age as their column shows them; the ticked ones as the box in front.
       filters: [
         { name: "sel", label: "bkcColSel", all: this.t("bkcAllSel"), options: [["selected", this.t("bkcFilterSelected")]] },
+        { name: "db", label: "bkcColDb", all: this.t("bkcAllDb"), options: [["yes", this.t("bkcDb")], ["no", this.t("bkcNoDb")]] },
         { name: "state", label: "bkcColState", all: this.t("bkcAllStates"), options: [["protected", this.t("bkcFilterProtected")], ["suggested", this.t("bkcSuggested")]] },
       ],
-      filterFns: { sel: (r, v) => v === "selected" && sel.has(r.backup_id), state: (r, v) => (v === "suggested" ? Boolean(r.suggested) : Boolean(r.protected)) },
+      filterFns: { sel: (r, v) => v === "selected" && sel.has(r.backup_id), db: (r, v) => (v === "yes") === Boolean(r.with_database), state: (r, v) => (v === "suggested" ? Boolean(r.suggested) : Boolean(r.protected)) },
       text: r => `${r.name} ${r.backup_id}`, tie: r => r.backup_id,
     });
     const bytes = d.rows.filter(r => sel.has(r.backup_id)).reduce((n, r) => n + (r.size || 0), 0);

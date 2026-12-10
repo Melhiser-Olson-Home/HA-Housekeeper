@@ -110,14 +110,16 @@ class EntitySpaceMixin {
       text: e => `${this.spaceName(e.entity_id)} ${e.entity_id}`, tie: e => e.entity_id, empty: "dbSeriesNone",
       columns: [
         ...(interim ? [] : [{ key: "sel", label: "stormColSelect", sortable: false, narrow: true, allBox: rows => this.excludeAllBox(rows.map(e => e.entity_id)), cell: e => this.excludeBox(e.entity_id) }]),
-        { key: "name", label: "utName", dir: "asc", cell: e => (interim ? this.nameCell(this.spaceName(e.entity_id), e.entity_id) : `<button type="button" class="link namelink" data-space-open="${this.esc(e.entity_id)}">${this.nameCell(this.spaceName(e.entity_id), e.entity_id, "span")}</button>${tags(e.entity_id)}`) },
+        { key: "name", label: "utName", dir: "asc", cell: e => (interim ? this.nameCell(this.spaceName(e.entity_id), e.entity_id) : `<button type="button" class="link namelink" data-space-open="${this.esc(e.entity_id)}">${this.nameCell(this.spaceName(e.entity_id), e.entity_id, "span")}</button>`) },
         { key: "size", label: "spaceColSize", dir: "desc", cell: e => `<span class="dbshare">${this.sysShare(e.bytes, max)}<b>${this.esc(this.formatBytes(e.bytes))}</b></span>` },
         { key: "rows", label: "spaceColRows", dir: "desc", cell: e => num(e.rows) },
         { key: "variants", label: "spaceColVariants", dir: "desc", cell: e => num(e.variants) },
+        // The mark in a column of its own, as in the costs of the recorder: the filter beside it narrows by it.
+        ...(interim ? [] : [{ key: "mark", label: "recorderColMark", sortable: false, cell: e => tags(e.entity_id) || `<span class="muted">–</span>` }]),
         ...(interim ? [] : [{ key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: e => this.spaceRowMenu(e.entity_id) }]),
       ],
       rowAttrs: e => (interim ? 'class="static"' : `data-space-ent="${this.esc(e.entity_id)}" tabindex="0" role="button" aria-expanded="${this.spaceSel === e.entity_id}"`),
-      after: e => (!interim && !this.spaceSelTop && this.spaceSel === e.entity_id ? `<tr class="static"><td colspan="6"><div class="spacekeys">${this.spaceAttrsBlock(e.entity_id, e)}</div></td></tr>` : ""),
+      after: e => (!interim && !this.spaceSelTop && this.spaceSel === e.entity_id ? `<tr class="static"><td colspan="7"><div class="spacekeys">${this.spaceAttrsBlock(e.entity_id, e)}</div></td></tr>` : ""),
       bare: interim,
       filters: [{ name: "state", label: "recorderColMark", all: this.t("recorderFilterAll"), options: [["suggest", this.t("exSuggest")], ["marked", this.t("spaceExOn")], ["excluded", this.t("recorderExcluded")]] }],
       filterFns: { state: (e, v) => state(e.entity_id) === v },

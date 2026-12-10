@@ -141,6 +141,8 @@ const FAULT_REASONS = ["outage", "stale"];
 const TOPIC_ORDER = ["down", "broken_references", "failing_automations", "unneeded"];
 // How well a finding is backed, from the strongest to the weakest (certainty.py); the filter of the column offers them in this order.
 const CERT_LEVELS = ["proven", "reported", "derived", "guessed"];
+// The kind of a group of the storms, in one word: below its name and in its filter.
+const STORM_TYPE_LABEL = { entities: "entity", integrations: "config_entry", events: "stormTypeEvent" };
 // A filter that leaves at most this many findings opens the heads of the grouped list by itself.
 // The state of the house: what each object with a finding takes off, by its worst level (as in history.py).
 const HEALTH_WEIGHTS = { now: 5, soon: 2, whenever: 1, watch: 0.5 };

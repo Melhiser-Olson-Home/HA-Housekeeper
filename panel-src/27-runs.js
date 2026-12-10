@@ -134,7 +134,7 @@ class RunsMixin {
     this.lvState("runs", "attention", "desc");
     const pg = this.paginate("runsall", rows);
     const columns = [
-      { key: "name", label: "runsColName", dir: "asc", cell: row => this.nameCell(row.name, row.entity_id) + this.runsFindingLines(row, false) },
+      { key: "name", label: "runsColName", dir: "asc", cell: row => this.nameCell(row.name, row.entity_id) + `<small class="placeline">${this.t(row.entity_id.split(".")[0])}</small>` + this.runsFindingLines(row, false) },
       { key: "runs", label: "runsColRuns", dir: "desc", cell: row => `${this.formatNumber(row.runs)}${row.lower_bound ? "+" : ""}` },
       { key: "errors", label: "runsColErrors", dir: "desc", cell: row => (row.errors ? this.formatNumber(row.errors) : '<span class="fnote">–</span>') },
       { key: "conditions", label: "runsColConditions", dir: "desc", cell: row => (row.conditions ? this.formatNumber(row.conditions) : '<span class="fnote">–</span>') },
