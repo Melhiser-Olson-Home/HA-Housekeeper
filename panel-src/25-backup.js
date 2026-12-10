@@ -172,10 +172,11 @@ class BackupMixin {
       { key: "protected", label: "bhColProtected", dir: "desc", get: b => (b.protected ? 1 : 0) },
     ];
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "kind", all: this.t("bhAllKinds"), options: ["auto", "manual", "other", "own"].map(k => [k, this.t(`bhKind_${k}`)]) },
+      { name: "kind", label: "bhColKind", all: this.t("bhAllKinds"), options: ["auto", "manual", "other", "own"].map(k => [k, this.t(`bhKind_${k}`)]) },
+      { name: "content", label: "bhColContent", all: this.t("bhAllContent"), options: ["full", "config", "apps"].filter(c => list.some(b => this.bhContent(b) === c)).map(c => [c, this.t(`bhContent_${c}`)]) },
       { name: "protected", label: "bhColProtected", all: this.t("bhAllProtected"), options: [["yes", this.t("bhYes")], ["no", this.t("bhNo")]] },
     ] });
-    const rows = this.refine(id, list, { text: b => [this.formatDate(b.date), b.name, ...(b.agents || [])].join(" "), filters: { kind: (b, v) => this.bhKind(b) === v, protected: (b, v) => Boolean(b.protected) === (v === "yes") }, sorts, tie: b => b.date });
+    const rows = this.refine(id, list, { text: b => [this.formatDate(b.date), b.name, ...(b.agents || [])].join(" "), filters: { kind: (b, v) => this.bhKind(b) === v, content: (b, v) => this.bhContent(b) === v, protected: (b, v) => Boolean(b.protected) === (v === "yes") }, sorts, tie: b => b.date });
     const pg = this.paginate(id, rows, [10, 20]);
     const open = b => (this.bhOpen || []).includes(this.bhKey(b));
     const columns = [

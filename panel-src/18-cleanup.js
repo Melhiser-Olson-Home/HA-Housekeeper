@@ -864,7 +864,9 @@ class CleanupMixin {
     const removal = ["remove_entity", "remove_device", "forget_device"].includes(this.cleanupKind);
     const device = DEVICE_KINDS.includes(this.cleanupKind);
     const filterOptions = removal ? [["ready", this.t("removalReady")], ["waiting", this.t("waitingShort")]] : classes.map(c => [c, this.t(c)]);
-    const filters = provided ? [{ name: "integration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
+    // The reason first, as its column; under "no longer provided" the integration beside it.
+    const reasonFilter = { name: "classification", label: "cleanupColReason", all: this.t("cleanupAllClasses"), options: classes.map(c => [c, this.t(c)]) };
+    const filters = provided ? [...(classes.length > 1 ? [reasonFilter] : []), { name: "integration", label: "sortIntegration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", label: removal ? "sortStatus" : "cleanupColReason", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
     const list = this.refine(listId, all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model, provided && r.item.device_id ? this.findObject(`device:${r.item.device_id}`)?.name : ""].join(" "),
       filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r), integration: (r, v) => integration(r) === v }, sorts, tie: r => r.item.object_id,

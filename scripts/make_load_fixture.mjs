@@ -11,7 +11,7 @@ export function makeLoadFixture(count = 8000) {
   const automations = Math.round(count * 0.04), devices = Math.round(count * 0.15), entities = count - automations - devices;
   const at = day => `2026-10-${String(1 + (day % 7)).padStart(2, "0")}T10:00:00+00:00`;
   for (let i = 0; i < devices; i++) {
-    objects.push({ object_type: "device", object_id: `dev${i}`, name: `Gerät ${i}`, status: "active", reason: "has_entities", manufacturer: "Acme", model: `M${i % 40}`, status_since: at(i) });
+    objects.push({ object_type: "device", object_id: `dev${i}`, name: `Gerät ${i}`, status: "active", manufacturer: "Acme", model: `M${i % 40}`, status_since: at(i) });
   }
   for (let i = 0; i < entities; i++) {
     const status = statuses[i % statuses.length], id = `sensor.beispiel_${i}`;

@@ -13,6 +13,9 @@ class InventoryMixin {
   get statusFilter() { return this.statusList.join(","); }
   set statusFilter(v) { this.invSetFilter("status", v); }
   get labelList() { return this.lfList(this.invState().f.label); }
+  get reasonList() { return this.lfList(this.invState().f.reason); }
+  // The reason of the column "Reason" as a value to filter by: the cause of the state, missing references, or why an entity is off.
+  invReasonKey(item) { return item.reason || (item.missing_reference_count ? "missingReferences" : "") || (item.entity_status && item.entity_status !== "active" && item.entity_reason) || ""; }
   get labelFilter() { return this.labelList.join(","); }
   set labelFilter(v) { this.invSetFilter("label", v); }
   // The origin only means something for integrations: it is dropped with any other type.
@@ -34,13 +37,14 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList;
-    return this.memo("inventory", [q, type, status.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
+    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
+        && (!why.length || why.includes(this.invReasonKey(item)))
         && (!label.length || label.some(x => (item.labels || []).includes(x)))
         && (!(type === "helper" && idle) || this.isIdleHelper(item, Number(idle)))
         && (!(type === "helper" && gap.length) || (this.isHelper(item) && gap.some(g => g === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
@@ -153,6 +157,7 @@ class InventoryMixin {
     const filters = [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
       { name: "status", label: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
+      { name: "reason", label: "reason", all: this.t("invAllReasons"), multi: true, options: [...new Set(this.invObjects().map(item => this.invReasonKey(item)).filter(Boolean))].map(r => [r, this.t(r)]).sort((a, b) => a[1].localeCompare(b[1])) },
       ...(labels.length ? [{ name: "label", label: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
       ...(integ ? [{ name: "origin", label: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
       ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),

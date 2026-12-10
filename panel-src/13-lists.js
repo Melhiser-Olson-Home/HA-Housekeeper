@@ -190,10 +190,14 @@ class ListsMixin {
     return `<div class="filteron" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon><span>${this.t("filterOn")}: ${labels.map(l => `<b>${this.esc(l)}</b>`).join(" · ")}</span><button class="btn quiet" ${resetAttr}>${this.t("filterReset")}</button></div>`;
   }
 
+  // The name of a filter in the notes above a list: its column ("Type: Device"); the text of its empty choice only
+  // for a filter without a name of its own.
+  lfName(f) { return f.label ? this.t(f.label) : f.all; }
+
   // The note of a list with chips: one chip for each chosen value, its ✕ takes off just that value.
   filterChipNote(id, filters, st) {
     const chips = filters.flatMap(f => this.lfList(st.f[f.name]).map(x => {
-      const label = `${f.all}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`;
+      const label = `${this.lfName(f)}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`;
       return `<button type="button" class="chip fchip" data-lf-drop="${this.esc(`${id}|${f.name}|${x}`)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`;
     })).join("");
     return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-lf-set="${id}||">${this.t("filterResetAll")}</button></div>`;
@@ -229,7 +233,7 @@ class ListsMixin {
       : selectsOf();
     const desc = st.dir === "desc";
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
-    const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${f.all}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
+    const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${this.lfName(f)}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
     const chipNote = filters.some(f => f.multi) && on.length;
     const noteHtml = !note ? "" : chipNote ? this.filterChipNote(id, filters, st) : this.filterNote(on, `data-lf-set="${id}||"`); // a list with notes of its own leaves this out
     return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
@@ -415,8 +419,8 @@ class ListsMixin {
       ...extras.map(x => ({ key: x.key, label: x.label, dir: x.dir || "asc", get: x.get })),
     ];
     const filters = [
-      ...(types.length > 1 ? [{ name: "type", all: this.t("allTypes"), options: types.map(x => [x, this.t(x)]) }] : []),
-      { name: "state", all: this.t("objAllStatus"), options: [...new Map(rows.map(r => [r.state, r.stateLabel])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), this.lang)) },
+      ...(types.length > 1 ? [{ name: "type", label: "sortType", all: this.t("allTypes"), options: types.map(x => [x, this.t(x)]) }] : []),
+      { name: "state", label: "sortStatus", all: this.t("objAllStatus"), options: [...new Map(rows.map(r => [r.state, r.stateLabel])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), this.lang)) },
     ];
     const st = this.lv[id];
     const bar = withBar && (rows.length >= min || st.q) ? this.listBar(id, { table: true, dense: true, sorts, filters }) : "";

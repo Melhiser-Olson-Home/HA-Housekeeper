@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"0eb3ed567d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"87fc3ed17d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a94e9b1661"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8764438f38"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2182372ea8"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b330a56f91"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"6e5dc33e8c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4c664acf1f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"08764c173e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"26e670f240"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0bb1f60512"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"61428160ed"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b23dcc0451"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"97b022d794"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"09d0ca5324"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9faaf33fdf"}];
 
 const TEXT = {
   de: {
@@ -1237,7 +1237,7 @@ Object.assign(TEXT.de, {
   storeChanged: "geändert",
   storeNone: "Noch keine Daten gespeichert.",
   stoColFile: "Datei", stoColGroup: "Gruppe", stoColSize: "Größe", stoColChanged: "Geändert", stoAllGroups: "Alle Gruppen",
-  decReviewDueShort: "Prüfdatum erreicht", 
+  decReviewDueShort: "Prüfdatum erreicht", markAllReviews: "Jedes Prüfdatum", 
   decStatusTitle: "Entscheidungen zu Befunden", decStatusHint: "Was du an einzelnen Befunden entschieden hast: passt so, später, Fehlalarm. Gilt nur für diesen Befund; ein neuer Befund am selben Objekt ist wieder offen. Entscheidungen, deren Frist abgelaufen ist, stehen oben. Ist der Befund gerade nicht da, wartet die Entscheidung und gilt wieder, sobald er zurückkommt.", decColNow: "Wirkung", decNowAll: "Wirkung: alle", decNowHides: "blendet aus", decNowDue: "wieder offen", decNowRests: "wartet", decNowQuiet: "seit {n} Tagen nicht aufgetreten – noch nötig?", decNowGone: "Objekt gibt es nicht mehr", decNowFilter_hides: "Blendet aus", decNowFilter_due: "Wieder offen", decNowFilter_rests: "Wartet", decNowFilter_quiet: "Noch nötig?", decNowFilter_gone: "Objekt fehlt", decLastSeen: "zuletzt am {when}", decOpenObject: "Objekt öffnen", decRemove: "Entscheidung entfernen", decRemoveN: "Entscheidung entfernen ({n})", decRestHead: "Wartend · Befund gerade nicht da ({n})", decStatusNone: "Du hast noch zu keinem Befund etwas entschieden.",
   decAllStates: "Alle Status", decColStatus: "Status", decColUntil: "Bis", decChange: "Status ändern", decColEffect: "Wirkung",
   decMarksTitle: "Objekt-Notizen", decMarksHint: "Aussagen über ein Objekt: Soll offline sein, Saisonal, Reservegerät, Nicht löschen oder Wird ersetzt. Sie gelten auch für künftige Ausfälle, am Gerät für seine Entitäten. Hier steht jede Objekt-Notiz, auch wenn sie gerade nichts ausblendet.", decMarksNone: "Noch keine Objekt-Notiz. Du setzt sie an einem Befund oder auf der Seite des Objekts.", decAllMarks: "Alle Arten",
@@ -1287,7 +1287,7 @@ Object.assign(TEXT.en, {
   storeChanged: "changed",
   storeNone: "No data stored yet.",
   stoColFile: "File", stoColGroup: "Group", stoColSize: "Size", stoColChanged: "Changed", stoAllGroups: "All groups",
-  decReviewDueShort: "Review date reached", 
+  decReviewDueShort: "Review date reached", markAllReviews: "Any review date", 
   decStatusTitle: "Decisions on findings", decStatusHint: "What you decided about single findings: fine as is, later, false alarm. It applies to that finding only; a new finding on the same object is open again. Decisions whose time has run out come first. While the finding is away the decision waits and applies again as soon as it comes back.", decColNow: "Effect", decNowAll: "Effect: all", decNowHides: "hides", decNowDue: "open again", decNowRests: "waits", decNowQuiet: "not seen for {n} days – still needed?", decNowGone: "object is gone", decNowFilter_hides: "Hides", decNowFilter_due: "Open again", decNowFilter_rests: "Waits", decNowFilter_quiet: "Still needed?", decNowFilter_gone: "Object gone", decLastSeen: "last seen {when}", decOpenObject: "Open object", decRemove: "Remove decision", decRemoveN: "Remove decision ({n})", decRestHead: "Waiting · finding away right now ({n})", decStatusNone: "You haven’t decided anything about a finding yet.",
   decAllStates: "All statuses", decColStatus: "Status", decColUntil: "Until", decChange: "Change status", decColEffect: "Effect",
   decMarksTitle: "Object notes", decMarksHint: "Statements about an object: Should be offline, Seasonal, Spare device, Do not delete or Being replaced. They also apply to future outages, on a device to its entities. Every object note is listed here, also one that hides nothing right now.", decMarksNone: "No object note yet. You set one on a finding or on the page of the object.", decAllMarks: "All kinds",
@@ -2233,10 +2233,14 @@ class ListsMixin {
     return `<div class="filteron" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon><span>${this.t("filterOn")}: ${labels.map(l => `<b>${this.esc(l)}</b>`).join(" · ")}</span><button class="btn quiet" ${resetAttr}>${this.t("filterReset")}</button></div>`;
   }
 
+  // The name of a filter in the notes above a list: its column ("Type: Device"); the text of its empty choice only
+  // for a filter without a name of its own.
+  lfName(f) { return f.label ? this.t(f.label) : f.all; }
+
   // The note of a list with chips: one chip for each chosen value, its ✕ takes off just that value.
   filterChipNote(id, filters, st) {
     const chips = filters.flatMap(f => this.lfList(st.f[f.name]).map(x => {
-      const label = `${f.all}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`;
+      const label = `${this.lfName(f)}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`;
       return `<button type="button" class="chip fchip" data-lf-drop="${this.esc(`${id}|${f.name}|${x}`)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`;
     })).join("");
     return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-lf-set="${id}||">${this.t("filterResetAll")}</button></div>`;
@@ -2272,7 +2276,7 @@ class ListsMixin {
       : selectsOf();
     const desc = st.dir === "desc";
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
-    const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${f.all}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
+    const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${this.lfName(f)}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
     const chipNote = filters.some(f => f.multi) && on.length;
     const noteHtml = !note ? "" : chipNote ? this.filterChipNote(id, filters, st) : this.filterNote(on, `data-lf-set="${id}||"`); // a list with notes of its own leaves this out
     return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
@@ -2458,8 +2462,8 @@ class ListsMixin {
       ...extras.map(x => ({ key: x.key, label: x.label, dir: x.dir || "asc", get: x.get })),
     ];
     const filters = [
-      ...(types.length > 1 ? [{ name: "type", all: this.t("allTypes"), options: types.map(x => [x, this.t(x)]) }] : []),
-      { name: "state", all: this.t("objAllStatus"), options: [...new Map(rows.map(r => [r.state, r.stateLabel])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), this.lang)) },
+      ...(types.length > 1 ? [{ name: "type", label: "sortType", all: this.t("allTypes"), options: types.map(x => [x, this.t(x)]) }] : []),
+      { name: "state", label: "sortStatus", all: this.t("objAllStatus"), options: [...new Map(rows.map(r => [r.state, r.stateLabel])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), this.lang)) },
     ];
     const st = this.lv[id];
     const bar = withBar && (rows.length >= min || st.q) ? this.listBar(id, { table: true, dense: true, sorts, filters }) : "";
@@ -3516,7 +3520,7 @@ class FindingsMixin {
     // The note names the row of the overview it came from: Outages (high) or Further outages (the others).
     if (this.findingOutages) notes.push(["outages", this.t(this.findingOutages === "high" ? "outagesFilterHigh" : this.findingOutages === "medium" ? "outagesFilterMedium" : "outagesFilter", { n: this.formatNumber(this.countedOutages(this.findingOutages === true ? "" : this.findingOutages).length) })]);
     if (st.q?.trim()) notes.push(["q", this.quote(st.q.trim())]);
-    for (const f of filters) for (const x of this.lfList(st.f[f.name])) notes.push([`lf:${f.name}|${x}`, `${f.all}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`]);
+    for (const f of filters) for (const x of this.lfList(st.f[f.name])) notes.push([`lf:${f.name}|${x}`, `${this.lfName(f)}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`]);
     if (!notes.length) return "";
     const chips = notes.map(([key, label]) => `<button type="button" class="chip fchip" data-fclear="${this.esc(key)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`).join("");
     return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-finding-reset>${this.t("filterResetAll")}</button></div>`;
@@ -4230,7 +4234,7 @@ class ChangesMixin {
     const capped = part => part.total > part.items.length ? `<p class="factnote">${this.t("changesCapped", { shown: this.formatNumber(part.items.length), count: this.formatNumber(part.total - part.items.length) })}</p>` : "";
     const allTypes = [...new Set(sections.flatMap(([, , part]) => part.items.map(typeOf)).filter(Boolean))].sort();
     const rating = c.new_rating ? `<p class="factnote">${this.t("changesNewRating")}</p>` : "";
-    const bar = rating + (total ? `${this.listBar("changes", { sorts: [], filters: [{ name: "type", all: this.t("allTypes"), options: allTypes.map(x => [x, this.t(x)]) }] })}<p class="factnote">${this.t("changesBarHint")}</p>` : "");
+    const bar = rating + (total ? `${this.listBar("changes", { sorts: [], filters: [{ name: "type", label: "sortType", all: this.t("allTypes"), options: allTypes.map(x => [x, this.t(x)]) }] })}<p class="factnote">${this.t("changesBarHint")}</p>` : "");
     const paged = (id, items, render) => {
       const shown = items.filter(matches);
       if (items.length && !shown.length) return `<div class="emptymsg">${this.t("changesFiltered", { n: items.length })}</div>`;
@@ -4560,7 +4564,7 @@ class SettingsMixin {
     const sorts = [{ key: "name", label: "hidColObject", dir: "asc", get: objectName }, { key: "finding", label: "hidColFinding", dir: "asc", get: f => this.findingTitle(f) }, { key: "until", label: "decColUntil", dir: "asc", get: f => f.ignore_info?.until || "9999" }];
     const filters = [
       { name: "state", label: "decColStatus", all: this.t("decAllStates"), options: ["known", "snoozed", "hidden", "due"].map(s => [s, this.t(s === "due" ? "dueLabel" : `state_${s}`)]) },
-      { name: "now", all: this.t("decNowAll"), options: ["hides", "due", "rests", "quiet", "gone"].filter(n => list.some(f => now(f) === n)).map(n => [n, this.t(`decNowFilter_${n}`)]) },
+      { name: "now", label: "decColEffect", all: this.t("decNowAll"), options: ["hides", "due", "rests", "quiet", "gone"].filter(n => list.some(f => now(f) === n)).map(n => [n, this.t(`decNowFilter_${n}`)]) },
     ];
     const st = this.lvState("decided", "name", "asc");
     this.setExporter("decided", "finding-status", [this.t("hidColObject"), "ID", this.t("hidColFinding"), this.t("decColStatus"), this.t("decideReason"), this.t("decColUntil"), this.t("decColNow")], () => refined.map(f => [objectName(f), f.object_id, this.findingTitle(f), this.t(state(f) === "due" ? "dueLabel" : `state_${state(f)}`), f.ignore_info?.reason || "", until(f), nowText(f)]));
@@ -4609,11 +4613,16 @@ class SettingsMixin {
     const quiet = o => (!o.mark_due && !hides.get(keyOf(o)) ? this.markQuietDays(o) : null), isQuiet = o => quiet(o) !== null;
     const effect = o => (o.mark_due ? this.t("markEffDue") : o.mark.kind === "keep" ? this.t("markEffKeep") : hides.get(keyOf(o)) ? this.tCount("markEffHides", hides.get(keyOf(o))) : isQuiet(o) ? this.t("markEffQuiet", { n: this.formatNumber(quiet(o)) }) : this.t("markEffNone"));
     const sorts = [{ key: "name", label: "hidColObject", dir: "asc", get: o => o.name || o.object_id }, { key: "kind", label: "markKind", dir: "asc", get: o => this.markName(o.mark) }, { key: "review", label: "markReview", dir: "asc", get: o => o.mark.until || "9999" }];
-    const filters = [{ name: "kind", all: this.t("decAllMarks"), options: [["due", this.t("decReviewDueShort")], ...(list.some(isQuiet) ? [["quiet", this.t("markQuietFilter")]] : []), ...["expected_offline", "seasonal", "spare", "keep", "replaced"].filter(k => list.some(o => o.mark.kind === k)).map(k => [k, this.t(`mark_${k}`)])] }];
+    // One filter for each column it narrows: the kind, the date of the review, the effect.
+    const filters = [
+      { name: "kind", label: "markColKind", all: this.t("decAllMarks"), options: ["expected_offline", "seasonal", "spare", "keep", "replaced"].filter(k => list.some(o => o.mark.kind === k)).map(k => [k, this.t(`mark_${k}`)]) },
+      { name: "review", label: "markColReview", all: this.t("markAllReviews"), options: [["due", this.t("decReviewDueShort")]] },
+      { name: "effect", label: "decColEffect", all: this.t("decNowAll"), options: list.some(isQuiet) ? [["quiet", this.t("markQuietFilter")]] : [] },
+    ];
     const st = this.lvState("marks", "name", "asc");
     this.setExporter("marks", "marks", [this.t("hidColObject"), "ID", this.t("type"), this.t("markKind"), this.t("markReason"), this.t("markReview"), this.t("decColEffect")], () => refined.map(o => [o.name || o.object_id, o.object_id, this.t(o.object_type), this.markName(o.mark), o.mark.reason || "", o.mark.until ? this.formatDate(o.mark.until) : "", effect(o)]));
     const bar = list.length >= 6 || st.q || Object.values(st.f).some(Boolean) ? this.listBar("marks", { sorts, filters }) : "";
-    const sorted = this.refine("marks", this.selOnlyOn("marks", (this.markSel ||= new Set()).size) ? list.filter(o => (this.markSel ||= new Set()).has(keyOf(o))) : list, { text: o => [o.name, o.object_id, o.mark.reason, this.t(`mark_${o.mark.kind}`)].join(" "), filters: { kind: (o, v) => (v === "due" ? Boolean(o.mark_due) : v === "quiet" ? isQuiet(o) : o.mark.kind === v) }, sorts, tie: o => keyOf(o) });
+    const sorted = this.refine("marks", this.selOnlyOn("marks", (this.markSel ||= new Set()).size) ? list.filter(o => (this.markSel ||= new Set()).has(keyOf(o))) : list, { text: o => [o.name, o.object_id, o.mark.reason, this.t(`mark_${o.mark.kind}`)].join(" "), filters: { kind: (o, v) => o.mark.kind === v, review: (o, v) => v === "due" && Boolean(o.mark_due), effect: (o, v) => v === "quiet" && isQuiet(o) }, sorts, tie: o => keyOf(o) });
     const refined = [...sorted.filter(o => o.mark_due), ...sorted.filter(o => !o.mark_due && isQuiet(o)), ...sorted.filter(o => !o.mark_due && !isQuiet(o))];
     const pg = this.paginate("marks", refined);
     st.shown = refined.length;
@@ -5673,7 +5682,9 @@ class CleanupMixin {
     const removal = ["remove_entity", "remove_device", "forget_device"].includes(this.cleanupKind);
     const device = DEVICE_KINDS.includes(this.cleanupKind);
     const filterOptions = removal ? [["ready", this.t("removalReady")], ["waiting", this.t("waitingShort")]] : classes.map(c => [c, this.t(c)]);
-    const filters = provided ? [{ name: "integration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
+    // The reason first, as its column; under "no longer provided" the integration beside it.
+    const reasonFilter = { name: "classification", label: "cleanupColReason", all: this.t("cleanupAllClasses"), options: classes.map(c => [c, this.t(c)]) };
+    const filters = provided ? [...(classes.length > 1 ? [reasonFilter] : []), { name: "integration", label: "sortIntegration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", label: removal ? "sortStatus" : "cleanupColReason", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
     const list = this.refine(listId, all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model, provided && r.item.device_id ? this.findObject(`device:${r.item.device_id}`)?.name : ""].join(" "),
       filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r), integration: (r, v) => integration(r) === v }, sorts, tie: r => r.item.object_id,
@@ -6085,6 +6096,9 @@ class InventoryMixin {
   get statusFilter() { return this.statusList.join(","); }
   set statusFilter(v) { this.invSetFilter("status", v); }
   get labelList() { return this.lfList(this.invState().f.label); }
+  get reasonList() { return this.lfList(this.invState().f.reason); }
+  // The reason of the column "Reason" as a value to filter by: the cause of the state, missing references, or why an entity is off.
+  invReasonKey(item) { return item.reason || (item.missing_reference_count ? "missingReferences" : "") || (item.entity_status && item.entity_status !== "active" && item.entity_reason) || ""; }
   get labelFilter() { return this.labelList.join(","); }
   set labelFilter(v) { this.invSetFilter("label", v); }
   // The origin only means something for integrations: it is dropped with any other type.
@@ -6106,13 +6120,14 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList;
-    return this.memo("inventory", [q, type, status.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
+    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
+        && (!why.length || why.includes(this.invReasonKey(item)))
         && (!label.length || label.some(x => (item.labels || []).includes(x)))
         && (!(type === "helper" && idle) || this.isIdleHelper(item, Number(idle)))
         && (!(type === "helper" && gap.length) || (this.isHelper(item) && gap.some(g => g === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
@@ -6225,6 +6240,7 @@ class InventoryMixin {
     const filters = [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
       { name: "status", label: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
+      { name: "reason", label: "reason", all: this.t("invAllReasons"), multi: true, options: [...new Set(this.invObjects().map(item => this.invReasonKey(item)).filter(Boolean))].map(r => [r, this.t(r)]).sort((a, b) => a[1].localeCompare(b[1])) },
       ...(labels.length ? [{ name: "label", label: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
       ...(integ ? [{ name: "origin", label: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
       ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
@@ -6844,7 +6860,7 @@ class UnusedMixin {
     this.setExporter("orphanstats", "orphaned-statistics", ["ID", this.t("utKind"), this.t("utUnit"), this.t("utFirst"), this.t("utLast"), this.t("utRows"), this.t("inEnergy")], () => rows.map(o => [o.statistic_id, this.t(kind(o)), o.unit || "", firstOf(o) ? new Date(firstOf(o) * 1000).toISOString() : "", lastOf(o) ? new Date(lastOf(o) * 1000).toISOString() : "", rowsOf(o) ?? "", o.in_energy ? "yes" : "no"]));
 
     const refined = this.refine("orphanstats", all, { text: o => [o.statistic_id, o.unit].join(" "), filters: {
-      kind: (o, v) => kind(o) === v, unit: (o, v) => o.unit === v,
+      kind: (o, v) => kind(o) === v, unit: (o, v) => o.unit === v, energy: (o, v) => (v === "yes") === Boolean(o.in_energy),
       ready: (o, v) => (v === "waiting") === (o.settled === false),
       age: (o, v) => { const ts = lastOf(o); return typeof ts === "number" && Date.now() - ts * 1000 > Number(v) * 864e5; },
     }, sorts, tie: o => o.statistic_id });
@@ -6852,6 +6868,7 @@ class UnusedMixin {
       { name: "kind", multi: true, label: "utKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.t(k)]) },
       { name: "unit", multi: true, label: "utUnit", all: this.t("allUnits"), options: units.map(u => [u, u]) },
       { name: "age", label: "utLast", all: this.t("allAges"), options: AGES.map(d => [String(d), this.t(`statAge${d}`)]) },
+      ...(all.some(o => o.in_energy) ? [{ name: "energy", label: "utEnergy", all: this.t("utAllEnergy"), options: [["yes", this.t("inEnergy")], ["no", this.t("notInEnergy")]] }] : []),
       ...(all.some(o => o.settled === false) ? [{ name: "ready", label: "sortStatus", all: this.t("allReadiness"), options: [["counted", this.t("statCounted")], ["waiting", this.t("statWaiting")]] }] : []),
     ], hits: refined.length });
     const rows = this.selOnlyOn("orphanstats", this.purgeSel.size) ? refined.filter(o => this.purgeSel.has(o.statistic_id)) : refined;
@@ -7080,12 +7097,13 @@ class UnusedMixin {
     for (const id of [...sel]) if (!all.some(o => o.object_id === id)) sel.delete(id);
     const rows = this.refine("unreferenced", this.selOnlyOn("unreferenced", sel.size) ? all.filter(o => sel.has(o.object_id)) : all, {
       text: o => [o.name, o.object_id, this.areaName(o), deviceName(o), o.platform].join(" "),
-      filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v }, sorts, tie: o => o.object_id,
+      filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v, stats: (o, v) => (v === "yes") === Boolean(o.has_statistics) }, sorts, tie: o => o.object_id,
     });
     const bar = this.listBar("unreferenced", { table: true, dense: true, columns: pickCols, sorts, filters: [
       { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d, all.filter(o => domainOf(o) === d).length]) },
       { name: "area", multi: true, label: "utArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("allIntegrations"), options: platforms.map(p => [p, p]) },
+      ...(this.data.meta.recorder_available ? [{ name: "stats", label: "utStats", all: this.t("utAllStats"), options: [["yes", this.t("yes")], ["no", this.t("no")]] }] : []),
     ], hits: rows.length });
     const pg = this.paginate("unreferenced", rows);
     const everyUnref = rows.map(o => o.object_id);
@@ -7175,13 +7193,13 @@ class UnusedMixin {
     const gone = all.filter(r => r.unavailable);
     const list = this.refine("batteries", this.batteryFilter === "low" ? low : this.batteryFilter === "unavailable" ? gone : all, {
       text: r => [this.batteryName(r.item).title, r.item.name, r.item.object_id, this.areaName(r.item), r.type].join(" "),
-      filters: { area: (r, v) => this.areaName(r.item) === v, type: (r, v) => r.type === v, soon: (r, v) => (v === "soon" ? r.low || (r.days !== null && r.days <= 30) : !r.type) },
+      filters: { area: (r, v) => this.areaName(r.item) === v, type: (r, v) => (r.type || "") === v, soon: (r, v) => v === "soon" && (r.low || (r.days !== null && r.days <= 30)) },
       sorts: this.batteryTableSorts(), tie: r => r.item.object_id,
     });
     const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
       { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
-      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
-      { name: "soon", multi: true, label: "btFilterNote", all: this.t("btAllNotes"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
+      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: [...types.map(x => [x, x]), ...(all.some(r => !r.type) ? [["", this.t("btFilterUntyped")]] : [])] },
+      { name: "soon", label: "btColLeft", all: this.t("btAllLeft"), options: [["soon", this.t("btFilterSoon")]] },
     ], hits: list.length });
     const lowest = all.filter(r => !r.volt && r.level !== null && r.level !== undefined).sort((x, y) => x.level - y.level)[0];
     const chips = this.sumTiles([
@@ -8201,10 +8219,11 @@ class BackupMixin {
       { key: "protected", label: "bhColProtected", dir: "desc", get: b => (b.protected ? 1 : 0) },
     ];
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "kind", all: this.t("bhAllKinds"), options: ["auto", "manual", "other", "own"].map(k => [k, this.t(`bhKind_${k}`)]) },
+      { name: "kind", label: "bhColKind", all: this.t("bhAllKinds"), options: ["auto", "manual", "other", "own"].map(k => [k, this.t(`bhKind_${k}`)]) },
+      { name: "content", label: "bhColContent", all: this.t("bhAllContent"), options: ["full", "config", "apps"].filter(c => list.some(b => this.bhContent(b) === c)).map(c => [c, this.t(`bhContent_${c}`)]) },
       { name: "protected", label: "bhColProtected", all: this.t("bhAllProtected"), options: [["yes", this.t("bhYes")], ["no", this.t("bhNo")]] },
     ] });
-    const rows = this.refine(id, list, { text: b => [this.formatDate(b.date), b.name, ...(b.agents || [])].join(" "), filters: { kind: (b, v) => this.bhKind(b) === v, protected: (b, v) => Boolean(b.protected) === (v === "yes") }, sorts, tie: b => b.date });
+    const rows = this.refine(id, list, { text: b => [this.formatDate(b.date), b.name, ...(b.agents || [])].join(" "), filters: { kind: (b, v) => this.bhKind(b) === v, content: (b, v) => this.bhContent(b) === v, protected: (b, v) => Boolean(b.protected) === (v === "yes") }, sorts, tie: b => b.date });
     const pg = this.paginate(id, rows, [10, 20]);
     const open = b => (this.bhOpen || []).includes(this.bhKey(b));
     const columns = [
@@ -9344,7 +9363,7 @@ class RunsMixin {
   runsBar(rows = []) {
     this.setExporter("runs", "runs", [this.t("runsColName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), this.t("runsColConditions"), `${this.t("runsColDuration")} (ms, mean)`, `${this.t("runsColDuration")} (ms, max)`], () => rows.map(r => [r.name, r.entity_id, r.runs, r.errors, r.conditions, r.mean_ms ?? "", r.max_ms ?? ""]));
     return this.listBar("runs", { table: true, dense: true, columns: [{ key: "runs", label: "runsColRuns" }, { key: "errors", label: "runsColErrors" }, { key: "conditions", label: "runsColConditions" }, { key: "duration", label: "runsColDuration" }, { key: "trend", label: "runsColTrend" }], sorts: this.runsSorts(), filters: [
-      { name: "type", all: this.t("allTypes"), options: [["automation", this.t("automation")], ["script", this.t("script")]] },
+      { name: "type", label: "sortType", all: this.t("allTypes"), options: [["automation", this.t("automation")], ["script", this.t("script")]] },
       { name: "outcome", all: this.t("runsAllOutcomes"), options: [["errors", this.t("runsOnlyErrors")], ["flagged", this.t("runsOnlyFlagged")], ["never", this.t("ovRunsNever")]] },
     ] });
   }
@@ -12038,7 +12057,7 @@ Object.assign(TEXT.de, {
   levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
   ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
   overviewQuiet: "{n} werden beobachtet", whyOpenLevel: "Befunde dieser Stufe anzeigen",
-  sortImpact: "Stufe", allSeverities: "Alle Stufen", allTopics: "Alle Themen", allCertainties: "Alle Gewissheiten", allFindingKinds: "Alle Befunde", lfGroupObject: "Objekt", viewsClear: "Keine Ansicht", outageFor: "seit {span}", unitMin: "Min.", unitHour: "Std.", unitDay: "Tagen", chip_outage: "Ausfall", reasonProblem: "Automation gestört", allObjectTypes: "Alle Objektarten", followersFilter: "Folgen von Ausfällen", filterRemove: "Filter {name} entfernen", filterResetAll: "Alle Filter zurücksetzen", hintsLabel: "Nächste Schritte", hintOften: "{n} Vorschläge für Objekt-Notizen", hintCorr: "{n} Vorfälle nach Updates", hintOftenShort: "{n} Notiz-Vorschläge", hintCorrShort: "{n} Update-Vorfälle", allReasons: "Alle Gründe", rowMenu: "Aktionen für diese Zeile", 
+  sortImpact: "Stufe", allSeverities: "Alle Stufen", allTopics: "Alle Themen", allCertainties: "Alle Gewissheiten", allFindingKinds: "Alle Befunde", lfGroupObject: "Objekt", invAllReasons: "Alle Begründungen", utAllStats: "Statistik: alle", utAllEnergy: "Energie-Dashboard: alle", notInEnergy: "Nicht im Energie-Dashboard", bhAllContent: "Alle Inhalte", sysAllCardTypes: "Alle Typen", accAllIot: "Alle IoT-Klassen", viewsClear: "Keine Ansicht", outageFor: "seit {span}", unitMin: "Min.", unitHour: "Std.", unitDay: "Tagen", chip_outage: "Ausfall", reasonProblem: "Automation gestört", allObjectTypes: "Alle Objektarten", followersFilter: "Folgen von Ausfällen", filterRemove: "Filter {name} entfernen", filterResetAll: "Alle Filter zurücksetzen", hintsLabel: "Nächste Schritte", hintOften: "{n} Vorschläge für Objekt-Notizen", hintCorr: "{n} Vorfälle nach Updates", hintOftenShort: "{n} Notiz-Vorschläge", hintCorrShort: "{n} Update-Vorfälle", allReasons: "Alle Gründe", rowMenu: "Aktionen für diese Zeile", 
   impactFact_outage_age: "Dauer des Ausfalls", impactFact_followers: "so wichtig wie seine wichtigste Folge",impactFact_critical: "kritisch: {why}", impactFact_target_critical: "fehlendes Ziel {id} ist kritisch", impactFact_controls_critical: "steuert {n} kritische Objekte", impactFact_used_by_active: "von {n} aktiven Automationen oder Skripten genutzt", impactFact_on_dashboards: "auf {n} Dashboards", impactFact_many_dependents: "{n} Abhängige", impactFact_blueprint_shared: "{n} weitere nutzen denselben Blueprint", impactFact_runs_failing: "Läufe schlagen fehl", impactFact_runs_active: "läuft aktiv", impactFact_runs_inactive: "ist deaktiviert",
   reason_critical_object: "Kritisches Objekt (Schloss, Alarm, Wasser- oder Rauchmelder, Label housekeeper_critical): bitte einzeln bestätigen.",
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
@@ -12053,7 +12072,7 @@ Object.assign(TEXT.en, {
   levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
   ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
   overviewQuiet: "{n} being watched", whyOpenLevel: "Show the findings of this level",
-  sortImpact: "Level", allSeverities: "All levels", allTopics: "All topics", allCertainties: "All certainties", allFindingKinds: "All findings", lfGroupObject: "Object", viewsClear: "No view", outageFor: "for {span}", unitMin: "min", unitHour: "h", unitDay: "days", chip_outage: "Outage", reasonProblem: "Automation impaired", allObjectTypes: "All object types", followersFilter: "Follow-ups of outages", filterRemove: "Remove filter {name}", filterResetAll: "Reset all filters", hintsLabel: "Next steps", hintOften: "{n} suggestions for object notes", hintCorr: "{n} incidents after updates", hintOftenShort: "{n} note suggestions", hintCorrShort: "{n} update incidents", allReasons: "All reasons", rowMenu: "Actions for this row", 
+  sortImpact: "Level", allSeverities: "All levels", allTopics: "All topics", allCertainties: "All certainties", allFindingKinds: "All findings", lfGroupObject: "Object", invAllReasons: "All reasons", utAllStats: "Statistics: all", utAllEnergy: "Energy dashboard: all", notInEnergy: "Not in the Energy dashboard", bhAllContent: "All contents", sysAllCardTypes: "All types", accAllIot: "All IoT classes", viewsClear: "No view", outageFor: "for {span}", unitMin: "min", unitHour: "h", unitDay: "days", chip_outage: "Outage", reasonProblem: "Automation impaired", allObjectTypes: "All object types", followersFilter: "Follow-ups of outages", filterRemove: "Remove filter {name}", filterResetAll: "Reset all filters", hintsLabel: "Next steps", hintOften: "{n} suggestions for object notes", hintCorr: "{n} incidents after updates", hintOftenShort: "{n} note suggestions", hintCorrShort: "{n} update incidents", allReasons: "All reasons", rowMenu: "Actions for this row", 
   impactFact_outage_age: "length of the outage", impactFact_followers: "as important as its most important follow-up",impactFact_critical: "critical: {why}", impactFact_target_critical: "the missing target {id} is critical", impactFact_controls_critical: "controls {n} critical objects", impactFact_used_by_active: "used by {n} active automations or scripts", impactFact_on_dashboards: "on {n} dashboards", impactFact_many_dependents: "{n} dependents", impactFact_blueprint_shared: "{n} others use the same blueprint", impactFact_runs_failing: "its runs fail", impactFact_runs_active: "runs actively", impactFact_runs_inactive: "is disabled",
   reason_critical_object: "Critical object (lock, alarm, water or smoke sensor, label housekeeper_critical): confirm it on its own.",
   impactWhy_label: "label", impactWhy_device_label: "label on the device", impactWhy_area_label: "label on the area", impactWhy_kind: "kind of object",
@@ -14040,7 +14059,7 @@ class BatteryCareMixin {
       { label: this.t("remStateOk"), value: this.formatNumber(count("ok")), tone: "ok", lf: ["reminders", "state", "ok"] },
     ]) : "";
     this.setExporter("reminders", "reminders", [this.t("remColName"), this.t("remColEvery"), this.t("remColLast"), this.t("remColDue"), this.t("remFNote")], () => this.refine("reminders", items, { text: r => [r.name, r.note].join(" "), filters: { state: (r, v) => r.state === v }, sorts, tie: r => r.id }).map(r => [r.name, this.t("remEveryN", { n: r.interval_days }), r.last_done || "", r.due, r.note || ""]));
-    const bar = items.length ? this.listBar("reminders", { table: true, dense: true, sorts, filters: [{ name: "state", all: this.t("remAllStates"), options: [["due", this.t("remStateDue")], ["soon", this.t("remStateSoon")], ["ok", this.t("remStateOk")]] }] }) : "";
+    const bar = items.length ? this.listBar("reminders", { table: true, dense: true, sorts, filters: [{ name: "state", label: "remColDue", all: this.t("remAllStates"), options: [["due", this.t("remStateDue")], ["soon", this.t("remStateSoon")], ["ok", this.t("remStateOk")]] }] }) : "";
     const sel = (this.remSel ||= new Set());
     for (const id of [...sel]) if (!items.some(r => r.id === id)) sel.delete(id);
     const rows = this.refine("reminders", this.selOnlyOn("reminders", sel.size) ? items.filter(r => sel.has(r.id)) : items, { text: r => [r.name, r.note].join(" "), filters: { state: (r, v) => r.state === v }, sorts, tie: r => r.id });
@@ -14149,7 +14168,7 @@ Object.assign(TEXT.de, {
   btTitle: "Alle Batterien", btHint: "Stand, Verbrauch und die Prognose, wann eine Batterie die Grenze erreicht (bis 90 Tage).", btLoading: "Prognose wird berechnet …", btNoRecorder: "Ohne Recorder gibt es keine Prognose.",
   remTitle: "Deine Erinnerungen", remHint: "Filter, Entkalken, Batteriewechsel: du trägst Name, Abstand und Fälligkeit ein, Housekeeper sagt, wann es dran ist, und merkt sich, wann du es erledigt hast. Es ändert nichts in Home Assistant.", remEmpty: "Noch keine Erinnerung. Lege zum Beispiel den Wasserfilter oder den Rauchmelder-Test an.",
   remName: "z. B. Wasserfilter", remNote: "z. B. Batterietyp CR2032", remAdd: "Hinzufügen", remSave: "Speichern", remCancel: "Abbrechen", remDone: "Erledigt", remDoneN: "Erledigt ({n})", remDelete: "Löschen", remEdit: "Ändern", remNew: "+ Erinnerung hinzufügen",
-  remFName: "Name", remFEvery: "Abstand in Tagen", remFDue: "Fällig am", remFNote: "Notiz (optional)", remAllStates: "Alle Zustände", remSumAll: "Alle", remStateDue: "Überfällig", remStateSoon: "Bald fällig", remStateOk: "In Ordnung", remColName: "Name", remColEvery: "Abstand", remColLast: "Zuletzt erledigt", remColDue: "Fällig", remColActions: "Aktionen",
+  remFName: "Name", remFEvery: "Abstand in Tagen", remFDue: "Fällig am", remFNote: "Notiz (optional)", remAllStates: "Fällig: alle", remSumAll: "Alle", remStateDue: "Überfällig", remStateSoon: "Bald fällig", remStateOk: "In Ordnung", remColName: "Name", remColEvery: "Abstand", remColLast: "Zuletzt erledigt", remColDue: "Fällig", remColActions: "Aktionen",
   remDialogNew: "Neue Erinnerung", remDialogEdit: "Erinnerung bearbeiten", remEveryN: "alle {n} Tage", remHistory: "Historie · {n}× erledigt", remNoHistory: "Noch nie erledigt.", remHistoryOpen: "Historie aufklappen", remHistoryClose: "Historie zuklappen", remToday: "heute", remOverdue: "{n} Tage überfällig", remIn: "in {n} Tagen", remInvalid: "Nicht gespeichert, bitte prüfen: {field}",
   reminders: "Erinnerungen", remindersSubtitle: "Termine für das, was du regelmäßig erledigst.", actReminders: "Wartung fällig", actRemindersHint: "Eine eigene Erinnerung ist erreicht",
   relAttempts: "Etwa {n} Wiederholungen der Einrichtung, gezählt seit {date}",
@@ -14163,7 +14182,7 @@ Object.assign(TEXT.en, {
   btTitle: "All batteries", btHint: "Level, drain and the forecast of when a battery reaches the limit (up to 90 days).", btLoading: "Calculating the forecast …", btNoRecorder: "There is no forecast without a recorder.",
   remTitle: "Your reminders", remHint: "Filter, descaling, battery change: you enter a name, an interval and the due date, Housekeeper tells you when it is due and keeps when you did it. It changes nothing in Home Assistant.", remEmpty: "No reminder yet. Add the water filter or the smoke detector test, for example.",
   remName: "e.g. water filter", remNote: "e.g. battery type CR2032", remAdd: "Add", remSave: "Save", remCancel: "Cancel", remDone: "Done", remDoneN: "Done ({n})", remDelete: "Delete", remEdit: "Edit", remNew: "+ Add reminder",
-  remFName: "Name", remFEvery: "Interval in days", remFDue: "Due on", remFNote: "Note (optional)", remAllStates: "All states", remSumAll: "All", remStateDue: "Overdue", remStateSoon: "Due soon", remStateOk: "On track", remColName: "Name", remColEvery: "Interval", remColLast: "Last done", remColDue: "Due", remColActions: "Actions",
+  remFName: "Name", remFEvery: "Interval in days", remFDue: "Due on", remFNote: "Note (optional)", remAllStates: "Due: all", remSumAll: "All", remStateDue: "Overdue", remStateSoon: "Due soon", remStateOk: "On track", remColName: "Name", remColEvery: "Interval", remColLast: "Last done", remColDue: "Due", remColActions: "Actions",
   remDialogNew: "New reminder", remDialogEdit: "Edit reminder", remEveryN: "every {n} days", remHistory: "History · done {n}×", remNoHistory: "Never done yet.", remHistoryOpen: "Show history", remHistoryClose: "Hide history", remToday: "today", remOverdue: "{n} days overdue", remIn: "in {n} days", remInvalid: "Not saved, please check: {field}",
   reminders: "Reminders", remindersSubtitle: "Dates for what you do regularly.", actReminders: "Maintenance due", actRemindersHint: "One of your own reminders is reached",
   relAttempts: "About {n} setup retries, counted since {date}",
@@ -19753,7 +19772,7 @@ Object.assign(TEXT.de, {
   secFindT_new: "Neu gespeicherte Zugangsdaten", secFindX_new: "{n} Integrationen speichern seit den letzten 14 Tagen Zugangsdaten.", secFindA_new: "Prüfe, ob du die Integration selbst eingerichtet hast.",
   secListTitle: "Integrationen", secListHint: "Art der Zugangsdaten und ob ein Wert hinterlegt ist",
   secColKind: "Art", secColFields: "Felder", secColState: "Hinterlegt", secColOpen: "In Home Assistant", secColSetCount: "Felder mit Wert", secColEmptyCount: "Felder ohne Wert",
-  secStateGap: "mit leeren Feldern", secState: "{n} von {total}", secStateSet: "alle hinterlegt", secStatePart: "teilweise", secStateEmpty: "nichts hinterlegt", secAllKinds: "Alle Arten", secAllStates: "Alle Zustände",
+  secStateGap: "mit leeren Feldern", secState: "{n} von {total}", secStateSet: "alle hinterlegt", secStatePart: "teilweise", secStateEmpty: "nichts hinterlegt", secAllKinds: "Alle Arten", secAllStates: "Alle Zustände", secAllSet: "Hinterlegt: alle", secAllMfa: "Zwei-Faktor: alle", secAllLogin: "Letzte Anmeldung: alle", secAllAccount: "Konto: alle", secAllAge: "Alter: alle", accAllAccess: "Systemzugriff: alle", lfIntegrationAll: "Integration: alle",
   secKind_password: "Passwort", secKind_token: "Token", secKind_api_key: "API-Schlüssel", secKind_secret: "Secret", secKind_webhook: "Webhook", secKind_pin: "PIN",
   secNone: "Keine Integration mit gespeicherten Zugangsdaten erkannt.", secOpen: "{name} in Home Assistant öffnen",
   secSumDisabled: "Deaktivierte Integrationen", secSumDisabledSub: "Zugangsdaten bleiben gespeichert", secStateDisabled: "deaktiviert, mit Wert",
@@ -19844,7 +19863,7 @@ Object.assign(TEXT.en, {
   secFindT_new: "Newly stored credentials", secFindX_new: "{n} integrations have stored credentials for the last 14 days.", secFindA_new: "Check that you set the integration up yourself.",
   secListTitle: "Integrations", secListHint: "Kind of credentials and whether a value is set",
   secColKind: "Kind", secColFields: "Fields", secColState: "Set", secColOpen: "In Home Assistant", secColSetCount: "Fields with a value", secColEmptyCount: "Fields without a value",
-  secStateGap: "with empty fields", secState: "{n} of {total}", secStateSet: "all set", secStatePart: "partly", secStateEmpty: "nothing set", secAllKinds: "All kinds", secAllStates: "All states",
+  secStateGap: "with empty fields", secState: "{n} of {total}", secStateSet: "all set", secStatePart: "partly", secStateEmpty: "nothing set", secAllKinds: "All kinds", secAllStates: "All states", secAllSet: "Set: all", secAllMfa: "Two-factor: all", secAllLogin: "Last login: all", secAllAccount: "Account: all", secAllAge: "Age: all", accAllAccess: "System access: all", lfIntegrationAll: "Integration: all",
   secKind_password: "Password", secKind_token: "Token", secKind_api_key: "API key", secKind_secret: "Secret", secKind_webhook: "Webhook", secKind_pin: "PIN",
   secNone: "No integration with stored credentials found.", secOpen: "Open {name} in Home Assistant",
   secSumDisabled: "Disabled integrations", secSumDisabledSub: "credentials stay stored", secStateDisabled: "disabled, with a value",
@@ -19879,7 +19898,7 @@ Object.assign(TEXT.de, {
   btNoArea: "kein Bereich",
   btColName: "Gerät", btColArea: "Bereich", btColType: "Typ", btColLevel: "Stand", btColSlope: "Verbrauch", btColLeft: "Leer in", btColAct: "Aktion", btColDate: "Datum", btTypeChange: "Typ ändern", btLevelOk: "in Ordnung",
   btSlopeDay: "{n} %/Tag", btVoltDay: "{n} V/Tag", btSlopeStable: "stabil", btLeftLow: "jetzt", btLeftLowHint: "Schon unter der Grenze", btLeftDays: "{n} Tage", btLeftFar: "> {n} Tage", btLeftStable: "nicht absehbar",
-  btFilterSoon: "Bald leer", btFilterUntyped: "Ohne Typ", btFilterNote: "Hinweis", btAllNotes: "Alle Hinweise", btAllTypes: "Alle Typen",
+  btFilterSoon: "Bald leer", btFilterUntyped: "Ohne Typ", btAllLeft: "Jede Restzeit", btAllTypes: "Alle Typen",
   needNone: "Keine Batterie ist unter ihrer Grenze oder erreicht sie laut Prognose in den nächsten 30 Tagen.", needUntyped: "ohne Typ", needUntypedHint: "Typ in der Tabelle setzen", needNow: "Jetzt niedrig",
   btTableNote: "Prognose nur bis 90 Tage, aus den letzten fünf Wochen: eine Schätzung, keine Zusage. Ohne Prognose: {unknown} (zu wenige Tage oder stabil). Nach einem Wechsel zählt nur der Verlauf danach.",
   btFarMore: "{n} halten laut Prognose länger als 90 Tage.",
@@ -19890,7 +19909,7 @@ Object.assign(TEXT.en, {
   btNoArea: "no area",
   btColName: "Device", btColArea: "Area", btColType: "Type", btColLevel: "Level", btColSlope: "Drain", btColLeft: "Empty in", btColAct: "Action", btColDate: "Date", btTypeChange: "Change type", btLevelOk: "ok",
   btSlopeDay: "{n} %/day", btVoltDay: "{n} V/day", btSlopeStable: "stable", btLeftLow: "now", btLeftLowHint: "Already below the limit", btLeftDays: "{n} days", btLeftFar: "> {n} days", btLeftStable: "no forecast",
-  btFilterSoon: "Empty soon", btFilterUntyped: "No type", btFilterNote: "Note", btAllNotes: "All notes", btAllTypes: "All types",
+  btFilterSoon: "Empty soon", btFilterUntyped: "No type", btAllLeft: "Any time left", btAllTypes: "All types",
   needNone: "No battery is below its limit or forecast to reach it within 30 days.", needUntyped: "no type", needUntypedHint: "set the type in the table", needNow: "Low now",
   btTableNote: "Forecast only up to 90 days, from the last five weeks: an estimate, not a promise. No forecast for {unknown} (too few days or stable). After a change only the time since counts.",
   btFarMore: "{n} last longer than 90 days by the forecast.",
@@ -20312,6 +20331,12 @@ class SystemMixin {
     return this.sysList("syscards", cards, {
       sort: "status", dir: "asc", sorts: [{ key: "status", label: "sysColState", dir: "asc", get: c => ({ missing: 0, unused: 1, used: 2 }[c.status] ?? 3) * 1e12 - (c.bytes || 0) }, ...this.sysBySize(), { key: "name", label: "sysColUrl", dir: "asc", get: file }],
       text: c => `${c.url} ${c.type}`, tie: c => c.url, empty: "sysNoCards",
+      // The type and the status of a card, as the two columns beside the file.
+      filters: [
+        { name: "type", label: "sysColType", all: this.t("sysAllCardTypes"), options: [...new Set(cards.map(c => c.type).filter(Boolean))].sort().map(x => [x, x]) },
+        { name: "status", label: "sysColState", all: this.t("objAllStatus"), options: ["missing", "unused", "used"].filter(s => cards.some(c => c.status === s)).map(s => [s, this.t(`cardStatus_${s}`)]) },
+      ],
+      filterFns: { type: (c, v) => c.type === v, status: (c, v) => c.status === v },
       columns: [{ key: "name", label: "sysColUrl", cell: c => this.nameCell(file(c), c.url) }, { key: "type", label: "sysColType", sortable: false, cell: c => `<span class="pill mute">${this.esc(c.type || "–")}</span>` }, { key: "status", label: "sysColState", sortable: false, cell: c => this.cardStatus(c) }, ...cols],
       exportName: "storage-custom-cards", header: [this.t("sysColUrl"), this.t("sysColType"), this.t("sysColState"), "Bytes"], rows: c => [c.url, c.type, c.status, c.bytes ?? ""],
     });
@@ -20448,8 +20473,8 @@ class SystemMixin {
       const flows = e => e.flows.map(f => this.t(`accFlow_${f}`));
       const base = {
         tie: e => e.entry_id, rowAttrs: e => this.accRowAttrs(e), cls: "acc",
-        filters: [{ name: "risk", all: this.t("accAllRisks"), options: risks }],
-        filterFns: { risk: (e, v) => e.risk === v, state: (e, v) => this.accStateFn(e, v) },
+        filters: [{ name: "risk", label: "accColRisk", all: this.t("accAllRisks"), options: risks }],
+        filterFns: { risk: (e, v) => e.risk === v, state: (e, v) => this.accStateFn(e, v), custom: (e, v) => this.accStateFn(e, v) },
         text: e => `${e.domain} ${e.title} ${this.accAccessLabels(e).join(" ")} ${flows(e).join(" ")}`,
       };
       const sorts = [{ key: "risk", label: "accColRisk", dir: "asc", get: e => riskOrder[e.risk] }, { key: "name", label: "accColIntegration", dir: "asc", get: e => `${e.domain} ${e.title}` }];
@@ -20461,8 +20486,9 @@ class SystemMixin {
       ];
       const sysTable = this.sysList("accsys", sys, {
         ...base, sort: "risk", sorts, empty: "accNoneSys",
-        // The risk is the last column, so its filter comes last as well.
-        filters: [{ name: "state", all: this.t("accAllStates"), options: ["new", "disabled", "custom", "known"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) }, ...base.filters],
+        // In the order of the columns: what stands below the integration, the access, the risk.
+        filters: [{ name: "state", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: ["new", "disabled", "known"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) },
+          { name: "custom", label: "accColAccess", all: this.t("accAllAccess"), options: ["custom"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) }, ...base.filters],
         columns: sysColumns,
         exportName: "system-access", header: [this.t("accColIntegration"), "Domain", this.t("accColAccess"), this.t("accColFlow"), this.t("accColRisk"), this.t("accColState")], rows: e => [e.title, e.domain, this.accAccessLabels(e).join("; "), flows(e).join("; "), this.t(`accRisk_${e.risk}`), [e.change ? this.t(e.change === "new" ? "accNewPill" : "accRaisedPill") : "", e.known ? this.t("accStKnown") : "", e.disabled ? this.t("accDisabled") : ""].filter(Boolean).join("; ")],
       });
@@ -20473,6 +20499,9 @@ class SystemMixin {
       const iot = e => (e.iot_class ? (TEXT[this.lang][`accIot_${e.iot_class}`] ? this.t(`accIot_${e.iot_class}`) : e.iot_class) : "–");
       const cloudTable = this.sysList("acccloud", cloud, {
         ...base, sort: "name", sorts, empty: "accNoneCloud",
+        // The IoT class, then the risk, as the columns stand.
+        filters: [{ name: "iot", label: "accColIot", all: this.t("accAllIot"), options: [...new Set(cloud.map(e => e.iot_class || ""))].map(c => [c, c ? iot({ iot_class: c }) : "–"]).sort((a, b) => a[1].localeCompare(b[1])) }, ...base.filters],
+        filterFns: { ...base.filterFns, iot: (e, v) => (e.iot_class || "") === v },
         columns: [
           { key: "name", label: "accColIntegration", cell: e => this.accNameCell(e) },
           { key: "target", label: "accColTarget", sortable: false, cell: e => this.accPills(target(e)) },
@@ -20568,7 +20597,13 @@ class SystemMixin {
     return this.sysList("accapps", apps, {
       sort: "risk", dir: "asc", cls: "acc",
       sorts: [{ ...riskSort, get: a => order[a.risk] ?? 3 }, { key: "name", label: "accColApp", dir: "asc", get: a => a.name }],
-      filters: [{ name: "risk", all: this.t("accAllRisks"), options: risks }], filterFns: { risk: (a, v) => a.risk === v },
+      // Status, origin and risk, as the columns stand.
+      filters: [
+        { name: "state", label: "sysColState", all: this.t("objAllStatus"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
+        { name: "origin", label: "accColOrigin", all: this.t("allOrigins"), options: [...new Set(apps.map(a => a.origin).filter(Boolean))].map(o => [o, this.t(`accOrigin_${o}`)]) },
+        { name: "risk", label: "accColRisk", all: this.t("accAllRisks"), options: risks },
+      ],
+      filterFns: { state: (a, v) => (v === "on") === running(a), origin: (a, v) => a.origin === v, risk: (a, v) => a.risk === v },
       text: a => `${a.name} ${a.slug} ${a.access.map(x => this.accAppRight(x)).join(" ")}`, tie: a => a.slug, empty: "accNoneApps",
       rowAttrs: a => this.appRowAttrs(a),
       columns: [
@@ -20730,10 +20765,12 @@ class SystemMixin {
         sort: "name", dir: "asc", cls: "acc", tie: e => e.entry_id, bare,
         sorts: [{ key: "name", label: "accColIntegration", dir: "asc", get: e => `${e.domain} ${e.title}` }, { key: "state", label: "secColState", dir: "desc", get: e => (e.reauth ? 3 : ({ empty: 2, part: 1, set: 0 })[state(e)]) }],
         filters: [
-          { name: "kind", all: this.t("secAllKinds"), options: ["password", "token", "api_key", "secret", "webhook", "pin"].map(k => [k, this.t(`secKind_${k}`)]) },
-          { name: "state", all: this.t("secAllStates"), options: [["reauth", this.t("secReauth")], ["disabled", this.t("secStateDisabled")], ["gap", this.t("secStateGap")], ["gapknown", this.t("secStGapKnown")], ["new", this.t("secStNew")], ["reach", this.t("secStReach")], ["set", this.t("secStateSet")], ["part", this.t("secStatePart")], ["empty", this.t("secStateEmpty")]] },
+          { name: "kind", label: "secColKind", all: this.t("secAllKinds"), options: ["password", "token", "api_key", "secret", "webhook", "pin"].map(k => [k, this.t(`secKind_${k}`)]) },
+          // What the column "Set" shows (the count of the fields, a new login), and what stands below the name of the integration.
+          { name: "state", label: "secColState", all: this.t("secAllSet"), options: [["set", this.t("secStateSet")], ["part", this.t("secStatePart")], ["empty", this.t("secStateEmpty")], ["gap", this.t("secStateGap")], ["gapknown", this.t("secStGapKnown")], ["reauth", this.t("secReauth")]] },
+          { name: "note", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: [["new", this.t("secStNew")], ["reach", this.t("secStReach")], ["disabled", this.t("secStateDisabled")]] },
         ],
-        filterFns: { kind: (e, v) => kinds(e).includes(v), state: (e, v) => (v === "reauth" ? Boolean(e.reauth) : v === "disabled" ? kept(e) : v === "gap" ? state(e) !== "set" : v === "gapknown" ? Boolean(e.gap_known) && state(e) !== "set" : v === "new" ? Boolean(e.secret_new) : v === "reach" ? reachOf(e).length > 0 : state(e) === v) },
+        filterFns: { kind: (e, v) => kinds(e).includes(v), state: (e, v) => (v === "reauth" ? Boolean(e.reauth) : v === "disabled" ? kept(e) : v === "gap" ? state(e) !== "set" : v === "gapknown" ? Boolean(e.gap_known) && state(e) !== "set" : v === "new" ? Boolean(e.secret_new) : v === "reach" ? reachOf(e).length > 0 : state(e) === v), note: (e, v) => (v === "reauth" ? Boolean(e.reauth) : v === "disabled" ? kept(e) : v === "gap" ? state(e) !== "set" : v === "gapknown" ? Boolean(e.gap_known) && state(e) !== "set" : v === "new" ? Boolean(e.secret_new) : v === "reach" ? reachOf(e).length > 0 : state(e) === v) },
         text: e => `${e.domain} ${e.title} ${names(e)} ${kindNames(e).join(" ")}`, empty: "secNone",
         rowAttrs: () => 'class="static"', columns: entryColumns,
         exportName: bare ? undefined : "credential-fields", header: [this.t("accColIntegration"), "Domain", this.t("secColKind"), this.t("secColFields"), this.t("secColSetCount"), this.t("secColEmptyCount"), this.t("secStGapKnown"), this.t("secColReach")],
@@ -20764,8 +20801,8 @@ class SystemMixin {
     return this.sysList(id, users, {
       sort: "name", dir: "asc", cls: "acc", tie: u => u.id, bare,
       sorts: [{ key: "name", label: "secColAccount", dir: "asc", get: u => u.name }, { key: "login", label: "secColLogin", dir: "desc", get: u => u.last_login || "" }],
-      filters: [{ name: "state", all: this.t("secAllStates"), options: [["nomfa", this.t("secStateNoMfa")], ["inactive", this.t("secStateInactive")]] }],
-      filterFns: { state: (u, v) => state(u) === v || (v === "inactive" && u.inactive) },
+      filters: [{ name: "mfa", label: "secColMfa", all: this.t("secAllMfa"), options: [["nomfa", this.t("secStateNoMfa")]] }, { name: "login", label: "secColLogin", all: this.t("secAllLogin"), options: [["inactive", this.t("secStateInactive")]] }],
+      filterFns: { mfa: (u, v) => v === "nomfa" && Boolean(u.active && u.admin && !u.mfa), login: (u, v) => v === "inactive" && Boolean(u.inactive) },
       text: u => `${u.name} ${roles(u).join(" ")}`, empty: "secNoAccounts",
       rowAttrs: () => `data-ha-path="/config/users" tabindex="0" role="link" aria-label="${this.esc(this.t("secOpenUsers"))}"`,
       columns: [
@@ -20787,8 +20824,8 @@ class SystemMixin {
     return this.sysList(id, tokens, {
       sort: "age", dir: "desc", cls: "acc", tie: x => `${x.account} ${x.name} ${x.created}`, bare,
       sorts: [{ key: "age", label: "secColAge", dir: "desc", get: x => x.days }, { key: "name", label: "secColToken", dir: "asc", get: x => x.name }, { key: "account", label: "secColAccount", dir: "asc", get: x => x.account }],
-      filters: [{ name: "state", all: this.t("secAllStates"), options: [["old", this.t("secTokOld")], ["dead", this.t("secTokDead")]] }],
-      filterFns: { state: (x, v) => state(x) === v },
+      filters: [{ name: "account", label: "secColAccount", all: this.t("secAllAccount"), options: [["dead", this.t("secTokDead")]] }, { name: "age", label: "secColAge", all: this.t("secAllAge"), options: [["old", this.t("secTokOld")]] }],
+      filterFns: { account: (x, v) => v === "dead" && !x.account_active, age: (x, v) => v === "old" && Boolean(x.old) },
       text: x => `${x.name} ${x.account}`, empty: "secNoTokens",
       columns: [
         { key: "name", label: "secColToken", cell: x => `<strong>${this.esc(x.name)}</strong>` },
@@ -23748,7 +23785,7 @@ Object.assign(TEXT.de, {
   actReplaceMany: "Mehrere Entitäten ersetzen …", actHintReplaceMany: "Diese Entität durch eine neue ersetzen, mit dem Assistenten für mehrere.",
   rwPickTitle: "Welche Entitäten sollen ersetzt werden?", rwPickHint: "Wähle die alten Entitäten. Im nächsten Schritt ordnest du jeder die neue zu; bis zur bestätigten Vorschau wird nichts geändert.",
   rwColEntity: "Entität", rwColStatus: "Status", rwColUsed: "Verwendet", rwNowhere: "nirgends verwendet", rwUsesMore: "{n} weitere", rwPart: "Teil {n} von 2", exUsedOne: "1 Verwendung", rwUsesShow: "Verwendungen anzeigen", rwUsesHide: "Verwendungen ausblenden", rwUseReplaced: "wird ersetzt", rwUseManual: "bleibt, von Hand prüfen", rwUsesNote: "Automatisch umgeschrieben: {auto}. Bleiben unverändert: {manual}.",
-  rwFilterDomain: "Alle Arten", rwFilterPlatform: "Alle Integrationen", rwFilterScope: "Alle", rwFilterUsed: "Nur verwendete", rwFilterGone: "Nur nicht verfügbare",
+  rwFilterDomain: "Alle Arten", rwFilterPlatform: "Alle Integrationen", rwAllUsed: "Verwendet oder nicht", rwFilterScope: "Alle", rwFilterUsed: "Nur verwendete", rwFilterGone: "Nur nicht verfügbare",
   rwSelectFiltered: "Alle {count} gefilterten wählen", rwNext: "Weiter zu „Zuordnen“ ({count})", rwNoEntities: "Keine Entitäten.",
   rwSetupTitle: "Welche neue Entität ersetzt welche?", rwSetupHint: "Housekeeper schlägt vor (Klasse, Einheit, Bereich, Name, ID-Endung). Nichts ist vorausgewählt, was du nicht bestätigst.",
   rwScope: "Vorschläge aus", rwScopeAll: "Allen Entitäten", rwLoad: "Vorschläge laden", rwLoading: "Wird geladen …", rwFailed: "Keine Vorschläge: {reason}", rwUnknown: "Nicht mehr bekannt: {list}",
@@ -23783,7 +23820,7 @@ Object.assign(TEXT.en, {
   actReplaceMany: "Replace several entities …", actHintReplaceMany: "Replace this entity with a new one, using the assistant for several.",
   rwPickTitle: "Which entities should be replaced?", rwPickHint: "Pick the old entities. In the next step you give each one its new entity; nothing changes until you confirm the preview.",
   rwColEntity: "Entity", rwColStatus: "Status", rwColUsed: "Used", rwNowhere: "not used anywhere", rwUsesMore: "{n} more", rwPart: "Part {n} of 2", exUsedOne: "1 use", rwUsesShow: "Show uses", rwUsesHide: "Hide uses", rwUseReplaced: "will be replaced", rwUseManual: "stays, check by hand", rwUsesNote: "Rewritten automatically: {auto}. Left unchanged: {manual}.",
-  rwFilterDomain: "All kinds", rwFilterPlatform: "All integrations", rwFilterScope: "All", rwFilterUsed: "Used only", rwFilterGone: "Unavailable only",
+  rwFilterDomain: "All kinds", rwFilterPlatform: "All integrations", rwAllUsed: "Used or not", rwFilterScope: "All", rwFilterUsed: "Used only", rwFilterGone: "Unavailable only",
   rwSelectFiltered: "Select all {count} filtered", rwNext: "On to \"Set up\" ({count})", rwNoEntities: "No entities.",
   rwSetupTitle: "Which new entity replaces which?", rwSetupHint: "Housekeeper proposes (class, unit, area, name, ID ending). Nothing is preselected that you do not confirm.",
   rwScope: "Proposals from", rwScopeAll: "All entities", rwLoad: "Load proposals", rwLoading: "Loading …", rwFailed: "No proposals: {reason}", rwUnknown: "No longer known: {list}",
@@ -23945,14 +23982,16 @@ class ReplaceWizardMixin {
     const domains = [...new Set(all.map(r => r.item.object_id.split(".")[0]))].sort();
     const platforms = [...new Set(all.map(r => r.item.platform).filter(Boolean))].sort();
     const filters = [
-      { name: "scope", label: "sortStatus", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
+      // The status and the use each under the name of its column; integration and domain stand below the name.
+      { name: "status", label: "rwColStatus", all: this.t("objAllStatus"), options: [["gone", this.t("rwFilterGone")]] },
+      { name: "used", label: "rwColUsed", all: this.t("rwAllUsed"), options: [["used", this.t("rwFilterUsed")]] },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
       { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d]) },
     ];
 
     const list = this.refine("rwpick", all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform].join(" "),
-      filters: { scope: (r, v) => (v === "used" ? r.tags.length > 0 : r.item.status !== "active"), platform: (r, v) => r.item.platform === v, domain: (r, v) => r.item.object_id.startsWith(`${v}.`) },
+      filters: { status: (r, v) => v === "gone" && r.item.status !== "active", used: (r, v) => v === "used" && r.tags.length > 0, platform: (r, v) => r.item.platform === v, domain: (r, v) => r.item.object_id.startsWith(`${v}.`) },
       sorts, tie: r => r.item.object_id,
     });
     const bar = this.listBar("rwpick", { table: true, dense: true, sorts, filters, hits: list.length });
@@ -23962,7 +24001,7 @@ class ReplaceWizardMixin {
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.rwHeadBox(),
         cell: r => `<input type="checkbox" class="selbox" data-rw-sel="${this.esc(r.item.object_id)}" ${rw.sel.has(r.item.object_id) ? "checked" : ""} aria-label="${this.esc(r.item.name)}">` },
-      { key: "name", label: "rwColEntity", dir: "asc", sortKeys: ["id"], cell: r => this.nameCell(r.item.name, r.item.object_id) },
+      { key: "name", label: "rwColEntity", dir: "asc", sortKeys: ["id"], cell: r => `${this.nameCell(r.item.name, r.item.object_id)}${r.item.platform ? `<small class="placeline">${this.esc(r.item.platform)}</small>` : ""}` },
       { key: "status", label: "rwColStatus", sortable: false, cell: r => this.pill(r.item.status) },
       { key: "used", label: "rwColUsed", dir: "desc", cell: r => (r.tags.length ? `<span class="exptags">${r.tags.map(x => `<span class="tag">${this.esc(x)}</span>`).join("")}</span>` : `<small>${this.t("rwNowhere")}</small>`) },
     ];

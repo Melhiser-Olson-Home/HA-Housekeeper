@@ -16,7 +16,7 @@ Object.assign(TEXT.de, {
   actReplaceMany: "Mehrere Entitäten ersetzen …", actHintReplaceMany: "Diese Entität durch eine neue ersetzen, mit dem Assistenten für mehrere.",
   rwPickTitle: "Welche Entitäten sollen ersetzt werden?", rwPickHint: "Wähle die alten Entitäten. Im nächsten Schritt ordnest du jeder die neue zu; bis zur bestätigten Vorschau wird nichts geändert.",
   rwColEntity: "Entität", rwColStatus: "Status", rwColUsed: "Verwendet", rwNowhere: "nirgends verwendet", rwUsesMore: "{n} weitere", rwPart: "Teil {n} von 2", exUsedOne: "1 Verwendung", rwUsesShow: "Verwendungen anzeigen", rwUsesHide: "Verwendungen ausblenden", rwUseReplaced: "wird ersetzt", rwUseManual: "bleibt, von Hand prüfen", rwUsesNote: "Automatisch umgeschrieben: {auto}. Bleiben unverändert: {manual}.",
-  rwFilterDomain: "Alle Arten", rwFilterPlatform: "Alle Integrationen", rwFilterScope: "Alle", rwFilterUsed: "Nur verwendete", rwFilterGone: "Nur nicht verfügbare",
+  rwFilterDomain: "Alle Arten", rwFilterPlatform: "Alle Integrationen", rwAllUsed: "Verwendet oder nicht", rwFilterScope: "Alle", rwFilterUsed: "Nur verwendete", rwFilterGone: "Nur nicht verfügbare",
   rwSelectFiltered: "Alle {count} gefilterten wählen", rwNext: "Weiter zu „Zuordnen“ ({count})", rwNoEntities: "Keine Entitäten.",
   rwSetupTitle: "Welche neue Entität ersetzt welche?", rwSetupHint: "Housekeeper schlägt vor (Klasse, Einheit, Bereich, Name, ID-Endung). Nichts ist vorausgewählt, was du nicht bestätigst.",
   rwScope: "Vorschläge aus", rwScopeAll: "Allen Entitäten", rwLoad: "Vorschläge laden", rwLoading: "Wird geladen …", rwFailed: "Keine Vorschläge: {reason}", rwUnknown: "Nicht mehr bekannt: {list}",
@@ -51,7 +51,7 @@ Object.assign(TEXT.en, {
   actReplaceMany: "Replace several entities …", actHintReplaceMany: "Replace this entity with a new one, using the assistant for several.",
   rwPickTitle: "Which entities should be replaced?", rwPickHint: "Pick the old entities. In the next step you give each one its new entity; nothing changes until you confirm the preview.",
   rwColEntity: "Entity", rwColStatus: "Status", rwColUsed: "Used", rwNowhere: "not used anywhere", rwUsesMore: "{n} more", rwPart: "Part {n} of 2", exUsedOne: "1 use", rwUsesShow: "Show uses", rwUsesHide: "Hide uses", rwUseReplaced: "will be replaced", rwUseManual: "stays, check by hand", rwUsesNote: "Rewritten automatically: {auto}. Left unchanged: {manual}.",
-  rwFilterDomain: "All kinds", rwFilterPlatform: "All integrations", rwFilterScope: "All", rwFilterUsed: "Used only", rwFilterGone: "Unavailable only",
+  rwFilterDomain: "All kinds", rwFilterPlatform: "All integrations", rwAllUsed: "Used or not", rwFilterScope: "All", rwFilterUsed: "Used only", rwFilterGone: "Unavailable only",
   rwSelectFiltered: "Select all {count} filtered", rwNext: "On to \"Set up\" ({count})", rwNoEntities: "No entities.",
   rwSetupTitle: "Which new entity replaces which?", rwSetupHint: "Housekeeper proposes (class, unit, area, name, ID ending). Nothing is preselected that you do not confirm.",
   rwScope: "Proposals from", rwScopeAll: "All entities", rwLoad: "Load proposals", rwLoading: "Loading …", rwFailed: "No proposals: {reason}", rwUnknown: "No longer known: {list}",
@@ -213,14 +213,16 @@ class ReplaceWizardMixin {
     const domains = [...new Set(all.map(r => r.item.object_id.split(".")[0]))].sort();
     const platforms = [...new Set(all.map(r => r.item.platform).filter(Boolean))].sort();
     const filters = [
-      { name: "scope", label: "sortStatus", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
+      // The status and the use each under the name of its column; integration and domain stand below the name.
+      { name: "status", label: "rwColStatus", all: this.t("objAllStatus"), options: [["gone", this.t("rwFilterGone")]] },
+      { name: "used", label: "rwColUsed", all: this.t("rwAllUsed"), options: [["used", this.t("rwFilterUsed")]] },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
       { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d]) },
     ];
 
     const list = this.refine("rwpick", all, {
       text: r => [r.item.name, r.item.object_id, r.item.platform].join(" "),
-      filters: { scope: (r, v) => (v === "used" ? r.tags.length > 0 : r.item.status !== "active"), platform: (r, v) => r.item.platform === v, domain: (r, v) => r.item.object_id.startsWith(`${v}.`) },
+      filters: { status: (r, v) => v === "gone" && r.item.status !== "active", used: (r, v) => v === "used" && r.tags.length > 0, platform: (r, v) => r.item.platform === v, domain: (r, v) => r.item.object_id.startsWith(`${v}.`) },
       sorts, tie: r => r.item.object_id,
     });
     const bar = this.listBar("rwpick", { table: true, dense: true, sorts, filters, hits: list.length });
@@ -230,7 +232,7 @@ class ReplaceWizardMixin {
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.rwHeadBox(),
         cell: r => `<input type="checkbox" class="selbox" data-rw-sel="${this.esc(r.item.object_id)}" ${rw.sel.has(r.item.object_id) ? "checked" : ""} aria-label="${this.esc(r.item.name)}">` },
-      { key: "name", label: "rwColEntity", dir: "asc", sortKeys: ["id"], cell: r => this.nameCell(r.item.name, r.item.object_id) },
+      { key: "name", label: "rwColEntity", dir: "asc", sortKeys: ["id"], cell: r => `${this.nameCell(r.item.name, r.item.object_id)}${r.item.platform ? `<small class="placeline">${this.esc(r.item.platform)}</small>` : ""}` },
       { key: "status", label: "rwColStatus", sortable: false, cell: r => this.pill(r.item.status) },
       { key: "used", label: "rwColUsed", dir: "desc", cell: r => (r.tags.length ? `<span class="exptags">${r.tags.map(x => `<span class="tag">${this.esc(x)}</span>`).join("")}</span>` : `<small>${this.t("rwNowhere")}</small>`) },
     ];

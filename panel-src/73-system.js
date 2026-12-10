@@ -201,6 +201,12 @@ class SystemMixin {
     return this.sysList("syscards", cards, {
       sort: "status", dir: "asc", sorts: [{ key: "status", label: "sysColState", dir: "asc", get: c => ({ missing: 0, unused: 1, used: 2 }[c.status] ?? 3) * 1e12 - (c.bytes || 0) }, ...this.sysBySize(), { key: "name", label: "sysColUrl", dir: "asc", get: file }],
       text: c => `${c.url} ${c.type}`, tie: c => c.url, empty: "sysNoCards",
+      // The type and the status of a card, as the two columns beside the file.
+      filters: [
+        { name: "type", label: "sysColType", all: this.t("sysAllCardTypes"), options: [...new Set(cards.map(c => c.type).filter(Boolean))].sort().map(x => [x, x]) },
+        { name: "status", label: "sysColState", all: this.t("objAllStatus"), options: ["missing", "unused", "used"].filter(s => cards.some(c => c.status === s)).map(s => [s, this.t(`cardStatus_${s}`)]) },
+      ],
+      filterFns: { type: (c, v) => c.type === v, status: (c, v) => c.status === v },
       columns: [{ key: "name", label: "sysColUrl", cell: c => this.nameCell(file(c), c.url) }, { key: "type", label: "sysColType", sortable: false, cell: c => `<span class="pill mute">${this.esc(c.type || "–")}</span>` }, { key: "status", label: "sysColState", sortable: false, cell: c => this.cardStatus(c) }, ...cols],
       exportName: "storage-custom-cards", header: [this.t("sysColUrl"), this.t("sysColType"), this.t("sysColState"), "Bytes"], rows: c => [c.url, c.type, c.status, c.bytes ?? ""],
     });
@@ -337,8 +343,8 @@ class SystemMixin {
       const flows = e => e.flows.map(f => this.t(`accFlow_${f}`));
       const base = {
         tie: e => e.entry_id, rowAttrs: e => this.accRowAttrs(e), cls: "acc",
-        filters: [{ name: "risk", all: this.t("accAllRisks"), options: risks }],
-        filterFns: { risk: (e, v) => e.risk === v, state: (e, v) => this.accStateFn(e, v) },
+        filters: [{ name: "risk", label: "accColRisk", all: this.t("accAllRisks"), options: risks }],
+        filterFns: { risk: (e, v) => e.risk === v, state: (e, v) => this.accStateFn(e, v), custom: (e, v) => this.accStateFn(e, v) },
         text: e => `${e.domain} ${e.title} ${this.accAccessLabels(e).join(" ")} ${flows(e).join(" ")}`,
       };
       const sorts = [{ key: "risk", label: "accColRisk", dir: "asc", get: e => riskOrder[e.risk] }, { key: "name", label: "accColIntegration", dir: "asc", get: e => `${e.domain} ${e.title}` }];
@@ -350,8 +356,9 @@ class SystemMixin {
       ];
       const sysTable = this.sysList("accsys", sys, {
         ...base, sort: "risk", sorts, empty: "accNoneSys",
-        // The risk is the last column, so its filter comes last as well.
-        filters: [{ name: "state", all: this.t("accAllStates"), options: ["new", "disabled", "custom", "known"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) }, ...base.filters],
+        // In the order of the columns: what stands below the integration, the access, the risk.
+        filters: [{ name: "state", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: ["new", "disabled", "known"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) },
+          { name: "custom", label: "accColAccess", all: this.t("accAllAccess"), options: ["custom"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) }, ...base.filters],
         columns: sysColumns,
         exportName: "system-access", header: [this.t("accColIntegration"), "Domain", this.t("accColAccess"), this.t("accColFlow"), this.t("accColRisk"), this.t("accColState")], rows: e => [e.title, e.domain, this.accAccessLabels(e).join("; "), flows(e).join("; "), this.t(`accRisk_${e.risk}`), [e.change ? this.t(e.change === "new" ? "accNewPill" : "accRaisedPill") : "", e.known ? this.t("accStKnown") : "", e.disabled ? this.t("accDisabled") : ""].filter(Boolean).join("; ")],
       });
@@ -362,6 +369,9 @@ class SystemMixin {
       const iot = e => (e.iot_class ? (TEXT[this.lang][`accIot_${e.iot_class}`] ? this.t(`accIot_${e.iot_class}`) : e.iot_class) : "–");
       const cloudTable = this.sysList("acccloud", cloud, {
         ...base, sort: "name", sorts, empty: "accNoneCloud",
+        // The IoT class, then the risk, as the columns stand.
+        filters: [{ name: "iot", label: "accColIot", all: this.t("accAllIot"), options: [...new Set(cloud.map(e => e.iot_class || ""))].map(c => [c, c ? iot({ iot_class: c }) : "–"]).sort((a, b) => a[1].localeCompare(b[1])) }, ...base.filters],
+        filterFns: { ...base.filterFns, iot: (e, v) => (e.iot_class || "") === v },
         columns: [
           { key: "name", label: "accColIntegration", cell: e => this.accNameCell(e) },
           { key: "target", label: "accColTarget", sortable: false, cell: e => this.accPills(target(e)) },
@@ -457,7 +467,13 @@ class SystemMixin {
     return this.sysList("accapps", apps, {
       sort: "risk", dir: "asc", cls: "acc",
       sorts: [{ ...riskSort, get: a => order[a.risk] ?? 3 }, { key: "name", label: "accColApp", dir: "asc", get: a => a.name }],
-      filters: [{ name: "risk", all: this.t("accAllRisks"), options: risks }], filterFns: { risk: (a, v) => a.risk === v },
+      // Status, origin and risk, as the columns stand.
+      filters: [
+        { name: "state", label: "sysColState", all: this.t("objAllStatus"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
+        { name: "origin", label: "accColOrigin", all: this.t("allOrigins"), options: [...new Set(apps.map(a => a.origin).filter(Boolean))].map(o => [o, this.t(`accOrigin_${o}`)]) },
+        { name: "risk", label: "accColRisk", all: this.t("accAllRisks"), options: risks },
+      ],
+      filterFns: { state: (a, v) => (v === "on") === running(a), origin: (a, v) => a.origin === v, risk: (a, v) => a.risk === v },
       text: a => `${a.name} ${a.slug} ${a.access.map(x => this.accAppRight(x)).join(" ")}`, tie: a => a.slug, empty: "accNoneApps",
       rowAttrs: a => this.appRowAttrs(a),
       columns: [
@@ -619,10 +635,12 @@ class SystemMixin {
         sort: "name", dir: "asc", cls: "acc", tie: e => e.entry_id, bare,
         sorts: [{ key: "name", label: "accColIntegration", dir: "asc", get: e => `${e.domain} ${e.title}` }, { key: "state", label: "secColState", dir: "desc", get: e => (e.reauth ? 3 : ({ empty: 2, part: 1, set: 0 })[state(e)]) }],
         filters: [
-          { name: "kind", all: this.t("secAllKinds"), options: ["password", "token", "api_key", "secret", "webhook", "pin"].map(k => [k, this.t(`secKind_${k}`)]) },
-          { name: "state", all: this.t("secAllStates"), options: [["reauth", this.t("secReauth")], ["disabled", this.t("secStateDisabled")], ["gap", this.t("secStateGap")], ["gapknown", this.t("secStGapKnown")], ["new", this.t("secStNew")], ["reach", this.t("secStReach")], ["set", this.t("secStateSet")], ["part", this.t("secStatePart")], ["empty", this.t("secStateEmpty")]] },
+          { name: "kind", label: "secColKind", all: this.t("secAllKinds"), options: ["password", "token", "api_key", "secret", "webhook", "pin"].map(k => [k, this.t(`secKind_${k}`)]) },
+          // What the column "Set" shows (the count of the fields, a new login), and what stands below the name of the integration.
+          { name: "state", label: "secColState", all: this.t("secAllSet"), options: [["set", this.t("secStateSet")], ["part", this.t("secStatePart")], ["empty", this.t("secStateEmpty")], ["gap", this.t("secStateGap")], ["gapknown", this.t("secStGapKnown")], ["reauth", this.t("secReauth")]] },
+          { name: "note", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: [["new", this.t("secStNew")], ["reach", this.t("secStReach")], ["disabled", this.t("secStateDisabled")]] },
         ],
-        filterFns: { kind: (e, v) => kinds(e).includes(v), state: (e, v) => (v === "reauth" ? Boolean(e.reauth) : v === "disabled" ? kept(e) : v === "gap" ? state(e) !== "set" : v === "gapknown" ? Boolean(e.gap_known) && state(e) !== "set" : v === "new" ? Boolean(e.secret_new) : v === "reach" ? reachOf(e).length > 0 : state(e) === v) },
+        filterFns: { kind: (e, v) => kinds(e).includes(v), state: (e, v) => (v === "reauth" ? Boolean(e.reauth) : v === "disabled" ? kept(e) : v === "gap" ? state(e) !== "set" : v === "gapknown" ? Boolean(e.gap_known) && state(e) !== "set" : v === "new" ? Boolean(e.secret_new) : v === "reach" ? reachOf(e).length > 0 : state(e) === v), note: (e, v) => (v === "reauth" ? Boolean(e.reauth) : v === "disabled" ? kept(e) : v === "gap" ? state(e) !== "set" : v === "gapknown" ? Boolean(e.gap_known) && state(e) !== "set" : v === "new" ? Boolean(e.secret_new) : v === "reach" ? reachOf(e).length > 0 : state(e) === v) },
         text: e => `${e.domain} ${e.title} ${names(e)} ${kindNames(e).join(" ")}`, empty: "secNone",
         rowAttrs: () => 'class="static"', columns: entryColumns,
         exportName: bare ? undefined : "credential-fields", header: [this.t("accColIntegration"), "Domain", this.t("secColKind"), this.t("secColFields"), this.t("secColSetCount"), this.t("secColEmptyCount"), this.t("secStGapKnown"), this.t("secColReach")],
@@ -653,8 +671,8 @@ class SystemMixin {
     return this.sysList(id, users, {
       sort: "name", dir: "asc", cls: "acc", tie: u => u.id, bare,
       sorts: [{ key: "name", label: "secColAccount", dir: "asc", get: u => u.name }, { key: "login", label: "secColLogin", dir: "desc", get: u => u.last_login || "" }],
-      filters: [{ name: "state", all: this.t("secAllStates"), options: [["nomfa", this.t("secStateNoMfa")], ["inactive", this.t("secStateInactive")]] }],
-      filterFns: { state: (u, v) => state(u) === v || (v === "inactive" && u.inactive) },
+      filters: [{ name: "mfa", label: "secColMfa", all: this.t("secAllMfa"), options: [["nomfa", this.t("secStateNoMfa")]] }, { name: "login", label: "secColLogin", all: this.t("secAllLogin"), options: [["inactive", this.t("secStateInactive")]] }],
+      filterFns: { mfa: (u, v) => v === "nomfa" && Boolean(u.active && u.admin && !u.mfa), login: (u, v) => v === "inactive" && Boolean(u.inactive) },
       text: u => `${u.name} ${roles(u).join(" ")}`, empty: "secNoAccounts",
       rowAttrs: () => `data-ha-path="/config/users" tabindex="0" role="link" aria-label="${this.esc(this.t("secOpenUsers"))}"`,
       columns: [
@@ -676,8 +694,8 @@ class SystemMixin {
     return this.sysList(id, tokens, {
       sort: "age", dir: "desc", cls: "acc", tie: x => `${x.account} ${x.name} ${x.created}`, bare,
       sorts: [{ key: "age", label: "secColAge", dir: "desc", get: x => x.days }, { key: "name", label: "secColToken", dir: "asc", get: x => x.name }, { key: "account", label: "secColAccount", dir: "asc", get: x => x.account }],
-      filters: [{ name: "state", all: this.t("secAllStates"), options: [["old", this.t("secTokOld")], ["dead", this.t("secTokDead")]] }],
-      filterFns: { state: (x, v) => state(x) === v },
+      filters: [{ name: "account", label: "secColAccount", all: this.t("secAllAccount"), options: [["dead", this.t("secTokDead")]] }, { name: "age", label: "secColAge", all: this.t("secAllAge"), options: [["old", this.t("secTokOld")]] }],
+      filterFns: { account: (x, v) => v === "dead" && !x.account_active, age: (x, v) => v === "old" && Boolean(x.old) },
       text: x => `${x.name} ${x.account}`, empty: "secNoTokens",
       columns: [
         { key: "name", label: "secColToken", cell: x => `<strong>${this.esc(x.name)}</strong>` },

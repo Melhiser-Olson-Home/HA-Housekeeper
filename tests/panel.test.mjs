@@ -9735,6 +9735,14 @@ test("the findings list keeps its filters behind one button that counts them, an
   assert.ok(html.includes('data-lf-chip="findings|type"') && html.includes('data-lf-chip="findings|impact"') && !html.includes("<select data-lf="));
 });
 
+test("a note of a filter names its column, not the text of its empty choice", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1", ignored: false }] };
+  el.lv = {}; el._colOpen = ""; el.findingsView(); el.lv.findings.f.impact = ["now"];
+  const html = el.findingsView();
+  assert.ok(html.includes(`${el.t("sortImpact")}: ${el.t("level_now")}`) && !html.includes(`${el.t("allSeverities")}: ${el.t("level_now")}`));
+});
+
 test("the filters of the findings follow the columns, those of the technical columns only there, the object below its own head", () => {
   const { el } = panel("en");
   el.data = { ...DATA, findings: [{ ...DATA.findings[0], key: "k1", ignored: false, confidence_level: "derived" }] };

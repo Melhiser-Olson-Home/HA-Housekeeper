@@ -214,7 +214,7 @@ class UnusedMixin {
     this.setExporter("orphanstats", "orphaned-statistics", ["ID", this.t("utKind"), this.t("utUnit"), this.t("utFirst"), this.t("utLast"), this.t("utRows"), this.t("inEnergy")], () => rows.map(o => [o.statistic_id, this.t(kind(o)), o.unit || "", firstOf(o) ? new Date(firstOf(o) * 1000).toISOString() : "", lastOf(o) ? new Date(lastOf(o) * 1000).toISOString() : "", rowsOf(o) ?? "", o.in_energy ? "yes" : "no"]));
 
     const refined = this.refine("orphanstats", all, { text: o => [o.statistic_id, o.unit].join(" "), filters: {
-      kind: (o, v) => kind(o) === v, unit: (o, v) => o.unit === v,
+      kind: (o, v) => kind(o) === v, unit: (o, v) => o.unit === v, energy: (o, v) => (v === "yes") === Boolean(o.in_energy),
       ready: (o, v) => (v === "waiting") === (o.settled === false),
       age: (o, v) => { const ts = lastOf(o); return typeof ts === "number" && Date.now() - ts * 1000 > Number(v) * 864e5; },
     }, sorts, tie: o => o.statistic_id });
@@ -222,6 +222,7 @@ class UnusedMixin {
       { name: "kind", multi: true, label: "utKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.t(k)]) },
       { name: "unit", multi: true, label: "utUnit", all: this.t("allUnits"), options: units.map(u => [u, u]) },
       { name: "age", label: "utLast", all: this.t("allAges"), options: AGES.map(d => [String(d), this.t(`statAge${d}`)]) },
+      ...(all.some(o => o.in_energy) ? [{ name: "energy", label: "utEnergy", all: this.t("utAllEnergy"), options: [["yes", this.t("inEnergy")], ["no", this.t("notInEnergy")]] }] : []),
       ...(all.some(o => o.settled === false) ? [{ name: "ready", label: "sortStatus", all: this.t("allReadiness"), options: [["counted", this.t("statCounted")], ["waiting", this.t("statWaiting")]] }] : []),
     ], hits: refined.length });
     const rows = this.selOnlyOn("orphanstats", this.purgeSel.size) ? refined.filter(o => this.purgeSel.has(o.statistic_id)) : refined;
@@ -450,12 +451,13 @@ class UnusedMixin {
     for (const id of [...sel]) if (!all.some(o => o.object_id === id)) sel.delete(id);
     const rows = this.refine("unreferenced", this.selOnlyOn("unreferenced", sel.size) ? all.filter(o => sel.has(o.object_id)) : all, {
       text: o => [o.name, o.object_id, this.areaName(o), deviceName(o), o.platform].join(" "),
-      filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v }, sorts, tie: o => o.object_id,
+      filters: { domain: (o, v) => domainOf(o) === v, area: (o, v) => this.areaName(o) === v, platform: (o, v) => o.platform === v, stats: (o, v) => (v === "yes") === Boolean(o.has_statistics) }, sorts, tie: o => o.object_id,
     });
     const bar = this.listBar("unreferenced", { table: true, dense: true, columns: pickCols, sorts, filters: [
       { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d, all.filter(o => domainOf(o) === d).length]) },
       { name: "area", multi: true, label: "utArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("allIntegrations"), options: platforms.map(p => [p, p]) },
+      ...(this.data.meta.recorder_available ? [{ name: "stats", label: "utStats", all: this.t("utAllStats"), options: [["yes", this.t("yes")], ["no", this.t("no")]] }] : []),
     ], hits: rows.length });
     const pg = this.paginate("unreferenced", rows);
     const everyUnref = rows.map(o => o.object_id);
@@ -545,13 +547,13 @@ class UnusedMixin {
     const gone = all.filter(r => r.unavailable);
     const list = this.refine("batteries", this.batteryFilter === "low" ? low : this.batteryFilter === "unavailable" ? gone : all, {
       text: r => [this.batteryName(r.item).title, r.item.name, r.item.object_id, this.areaName(r.item), r.type].join(" "),
-      filters: { area: (r, v) => this.areaName(r.item) === v, type: (r, v) => r.type === v, soon: (r, v) => (v === "soon" ? r.low || (r.days !== null && r.days <= 30) : !r.type) },
+      filters: { area: (r, v) => this.areaName(r.item) === v, type: (r, v) => (r.type || "") === v, soon: (r, v) => v === "soon" && (r.low || (r.days !== null && r.days <= 30)) },
       sorts: this.batteryTableSorts(), tie: r => r.item.object_id,
     });
     const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
       { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
-      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
-      { name: "soon", multi: true, label: "btFilterNote", all: this.t("btAllNotes"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
+      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: [...types.map(x => [x, x]), ...(all.some(r => !r.type) ? [["", this.t("btFilterUntyped")]] : [])] },
+      { name: "soon", label: "btColLeft", all: this.t("btAllLeft"), options: [["soon", this.t("btFilterSoon")]] },
     ], hits: list.length });
     const lowest = all.filter(r => !r.volt && r.level !== null && r.level !== undefined).sort((x, y) => x.level - y.level)[0];
     const chips = this.sumTiles([
