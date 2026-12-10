@@ -181,3 +181,16 @@ def test_a_device_that_is_off_for_good_with_no_use_is_asked_about_in_stage_2() -
     }
     used = {**off, "key": "gw", "urgency": "now"}
     assert stage_keys({"findings": [off, used], "causes": []})[2] == ["tv"]
+
+
+async def test_a_pass_closed_with_cards_open_is_finished_and_opens_again_with_a_stage(hass) -> None:
+    store = FirstCleanupStore(hass)
+    store.close(NOW)
+    assert store.state()["closed_at"] is None, "nothing begun, nothing to close"
+    store.begin(60, NOW)
+    store.set_stage(1, True, NOW)
+    store.close(NOW)
+    state = store.state()
+    assert state["closed_at"] and state["finished_at"] and state["done"] == [1, 2, 3, 4, 5]
+    store.set_stage(3, False, NOW)
+    assert store.state()["closed_at"] is None, "a stage opened again opens the pass"

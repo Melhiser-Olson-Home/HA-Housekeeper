@@ -6049,7 +6049,6 @@
 "fcPendingPlan": "4e84d1fe",
 "fcPendingGo": "6c72262c",
 "fcNextTip": "421b200e",
-"fcEndNewRound": "0a2c127a",
 "fcEndBack": "00b58d8d",
 "fcEndStart": "796d55a3",
 "fcEndDone": "a4c3ed04",
@@ -7374,7 +7373,18 @@
 "stormTypeEvent": "4e1f49a9",
 "bkcAllDb": "a302e505",
 "lifeAllUndo": "8cd7c887",
-"relStNotLoaded": "9b41ba20"
+"relStNotLoaded": "9b41ba20",
+"fcCloseBtn": "513d1db5",
+"fcCloseTitle": "7e164e2b",
+"fcCloseYes": "7d9eb7ac",
+"fcCloseAsk": "71ee0d32",
+"fcCloseAsk1": "bbd6301f",
+"fcEndSubClosed": "77c805ae",
+"fcKpiLeft": "53296c97",
+"fcKpiLeftNote": "e0e08b88",
+"fcToFindingsAll": "8369a18f",
+"fcNextTipDate": "0e82d0d4",
+"fcEndNewRoundBtn": "5eed7e9f"
 },
 "setup": {
 "title": "644c2647",

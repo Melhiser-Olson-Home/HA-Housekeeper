@@ -30,7 +30,7 @@
   - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
   - Entities their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
-- **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click.
+- **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click. A pass can also be closed with cards still open; they stay as findings and come back in the next pass.
 
 - **Greek:** community translation by arkas80, informal singular address, for the panel, the setup, the cards and the messages.
 - Watched home functions also report automations and scripts that never end well or mostly fail, and scripts that no longer do anything; after the update this can bring notifications.

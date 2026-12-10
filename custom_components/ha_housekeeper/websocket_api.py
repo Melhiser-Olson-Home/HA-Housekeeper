@@ -556,6 +556,7 @@ def websocket_first_cleanup(
                 "short",
                 "dismiss",
                 "reset",
+                "close",
                 "stage",
                 "log_add",
                 "log_remove",
@@ -592,6 +593,8 @@ def websocket_first_cleanup_set(
         store.released_seen()
     elif msg["action"] == "reset":
         store.reset()
+    elif msg["action"] == "close":
+        store.close(now)
     elif msg["action"] == "log_add":
         store.log_add(msg.get("entry"))
     elif msg["action"] == "log_remove" and "entry_id" in msg:

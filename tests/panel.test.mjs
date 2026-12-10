@@ -8920,6 +8920,10 @@ test("the closing page names its state in the title and offers the fitting way o
   html = el.fcFinish();
   assert.ok(html.includes("Almost there") && html.includes("1 fine as is") && html.includes("data-fc-newround") && !html.includes("Start with stage 1"));
   assert.ok(html.includes('class="btn primary" data-fc-goto="3">Go through the open cards') && html.includes("1 card done, 2 cards still open."), "cards still open: not finished, the way leads to them");
+  assert.ok(html.includes("data-fc-close") && html.includes('class="fcfoot"'), "the pass can be closed with cards open, the next one is offered apart");
+  el.fc = { ...el.fc, state: { ...el.fc.state, done: [1, 2, 3, 4, 5], finished_at: "2026-10-24T08:00:00+00:00", closed_at: "2026-10-24T08:00:00+00:00" } };
+  html = el.fcFinish();
+  assert.ok(html.includes("Pass finished") && html.includes("Left for later") && !html.includes("data-fc-close") && !html.includes('class="fcrows"'), "closed by hand: finished, the open cards are left for later");
   el.data = { ...DATA, findings: [], causes: [] }; el.fc = { ...el.fc, stages: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
   assert.ok(el.fcFinish().includes("All looked at"), "nothing left open");
 });
