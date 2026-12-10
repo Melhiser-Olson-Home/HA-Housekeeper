@@ -7749,6 +7749,7 @@
 "fcSkipAsk1": "V tomto stupni je stále otvorená 1. Pokračovať aj tak?",
 "fcPosSkippedOf": "z toho preskočené: {n}",
 "fcPosAgain": "zobraziť znova",
+"fcSkippedShow": "Zobraziť preskočené karty",
 "fcNoteTitle": "Nastaviť poznámku k objektu",
 "plainSince_entity_state_unknown": "Už {span} neprichádza žiadna hodnota.",
 "plain_entity_state_unknown_may_long": "Buď neprichádza, alebo v tomto stave žiadna nie je.",
@@ -7885,12 +7886,19 @@
 "fcNewPill": "Nové od začiatku",
 "fcNewShow": "Zobraziť novú kartu",
 "fcPosCards": {
-"one": "zostáva {n} karta",
-"few": "zostávajú {n} karty",
-"many": "zostáva {n} karty",
-"other": "zostáva {n} kariet"
+"one": "zostáva {n} karta v tomto stupni",
+"few": "zostávajú {n} karty v tomto stupni",
+"many": "zostáva {n} karty v tomto stupni",
+"other": "zostáva {n} kariet v tomto stupni"
 },
-"fcPosCards1": "zostáva {n} karta",
+"fcPosCards1": "zostáva {n} karta v tomto stupni",
+"fcPosCardsStep": {
+"one": "zostáva {n} karta v tomto kroku",
+"few": "zostávajú {n} karty v tomto kroku",
+"many": "zostáva {n} karty v tomto kroku",
+"other": "zostáva {n} kariet v tomto kroku"
+},
+"fcPosCardsStep1": "zostáva {n} karta v tomto kroku",
 "fcRestHead": {
 "one": "{n} zistenie môže počkať",
 "few": "{n} zistenia môžu počkať",

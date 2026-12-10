@@ -8753,6 +8753,20 @@ test("stage 2 can skip a suggestion: it waits behind the others and the stage re
   assert.ok(!el.fcPrevButton(2).includes("disabled"), "the skip can be taken back");
 });
 
+test("the head of the tour counts the whole way and names its skipped cards, the card line only its stage", async () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => el.fc };
+  el.render = () => {};
+  const f = key => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, classification: "unavailable", topic: "down", impact: "low", ignored: false, first_detected_at: "2026-10-01T00:00:00+00:00" });
+  el.data = { ...DATA, objects: [], causes: [], edges: [], findings: [f("c"), f("d")] };
+  el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", stage: 5, done: [], log: [{ id: "s", stage: 3, action: "skip", key: "c", keys: ["c"] }], start_count: 2 }, stages: { 1: [], 2: [], 3: ["c"], 4: [], 5: ["d"] } };
+  el.fcWiz = { step: 5, on: true };
+  const head = el.fcCounterHtml().html;
+  assert.ok(head.includes("2 cards open") && head.includes("1 of them skipped") && el.fcLaterCard(1).includes("1 card left in this stage"));
+  await el.fcShowSkipped();
+  assert.ok(el.fcWiz.step === 3 && !el.fcSkippedCards(3), "the skipped card comes back in its stage");
+});
+
 test("the card of a suggestion says what happens before the two answers, and 'new' leads from one new card to the next", () => {
   const { el } = panel("en");
   el._hass = { language: "en", callWS: async () => el.fc };

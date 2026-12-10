@@ -59,6 +59,7 @@
     - A plan run straight from a card or from the page “Fix” counts as done in the round.
     - In the short way the history names the steps instead of “Stage 3”; “and finish” only shows when nothing important is open; texts with a number have their singular.
     - A finding that comes to a skipped object stays on the same card.
+    - The counter at the top says how many of the open cards are skipped and leads to them; above a card it reads “n cards left in this stage”.
   - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
   - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
   - The lower “Back” button on pages that have two of them (such as the check step) works again.

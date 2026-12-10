@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a00a660c97"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2d0b6bbff3"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fd33c11796"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2ef808643e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"c61fc608c6"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8c479dc46a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"78d95a5472"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6481460dec"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7dd3b2fd9e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9ad84ab812"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6df4924067"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f1e555b76a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d9c892a1cd"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"dd153cc0c6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"29889a0fb0"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"556d72ed0f"}];
 
 const TEXT = {
   de: {
@@ -24601,7 +24601,7 @@ const FC_FINAL_ACTIONS = ["fixed", "limit", "ran"];
 
 Object.assign(TEXT.de, {
   fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
-  fcPosSkipped: "{n} übersprungen", fcPosSkippedOf: "davon {n} übersprungen", fcPosAgain: "wieder zeigen",
+  fcPosSkipped: "{n} übersprungen", fcPosSkippedOf: "davon {n} übersprungen", fcPosAgain: "wieder zeigen", fcSkippedShow: "Die übersprungenen Karten zeigen",
   fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} davon neu", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
   fcFollowsHead1: "Daran hängt {n} Folgebefund", fcFollowsHead: "Daran hängen {n} Folgebefunde", fcFollowsCover: "„Später“ und „Passt so“ gelten auch dafür", fcLogFollows1: "{n} Folge", fcLogFollows: "{n} Folgen",
   fcReleasedEyebrow: "Einmalig, für schon Entschiedenes", fcReleasedHead1: "{n} Folge eines früher entschiedenen Ausfalls ist offen", fcReleasedHead: "{n} Folgen früher entschiedener Ausfälle sind offen", fcReleasedText: "Ihr Ausfall liegt auf „Später“ oder ist als gewollt markiert, sie selbst nicht.",
@@ -24609,7 +24609,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   fcWelAsk: "How do you want to go about it?", fcForFindings1: "for {n} finding.", fcForFindings: "for {n} findings.", fcTogether: "What belongs together is on one card.", fcAllSuggest1: "Plus {n} suggestion for a note.", fcAllSuggest: "Plus {n} suggestions for notes.", fcPauseAny: "Pause at any time.",
-  fcPosSkipped: "{n} skipped", fcPosSkippedOf: "{n} of them skipped", fcPosAgain: "show again",
+  fcPosSkipped: "{n} skipped", fcPosSkippedOf: "{n} of them skipped", fcPosAgain: "show again", fcSkippedShow: "Show the skipped cards",
   fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} of them new", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
   fcFollowsHead1: "{n} follow-up hangs on it", fcFollowsHead: "{n} follow-ups hang on it", fcFollowsCover: "“Later” and “Fine as is” cover them too", fcLogFollows1: "{n} follow-up", fcLogFollows: "{n} follow-ups",
   fcReleasedEyebrow: "Once, for what was decided before", fcReleasedHead1: "{n} follow-up of an outage decided earlier is open", fcReleasedHead: "{n} follow-ups of outages decided earlier are open", fcReleasedText: "Their outage is on “Later” or set to “Fine as is”, they themselves are not.",
@@ -24632,7 +24632,7 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  fcPosCards: "noch {n} Karten", fcPosCards1: "noch {n} Karte",
+  fcPosCards: "noch {n} Karten in dieser Etappe", fcPosCards1: "noch {n} Karte in dieser Etappe", fcPosCardsStep: "noch {n} Karten in diesem Schritt", fcPosCardsStep1: "noch {n} Karte in diesem Schritt",
   fcRestHead: "{n} Befunde eilen nicht", fcRestHead1: "{n} Befund eilt nicht", fcRestAt: "an {n} Objekten", fcRestAt1: "an {n} Objekt",
   fcRestIs: "Housekeeper findet für sie kaum eine Verwendung.", fcRestIsFree: "Housekeeper findet für sie kaum eine Verwendung, und nichts hängt daran.", fcRestHang: "Daran hängen {n} Folgebefunde.", fcRestHang1: "Daran hängt {n} Folgebefund.",
   fcRestSafe: "An Home Assistant ändert sich nichts.", fcRestBackOn: "Kommt am {date} unter „Fällig“ zurück.", fcRestOther: "Andere Frist", fcRestOtherSub: "Selbst wählen, wann es wiederkommt.",
@@ -24645,7 +24645,7 @@ Object.assign(TEXT.de, {
   fcSumMark1: "{n} Objekt-Notiz gesetzt", fcSumSuggest1: "{n} Vorschlag",
 });
 Object.assign(TEXT.en, {
-  fcPosCards: "{n} cards left", fcPosCards1: "{n} card left",
+  fcPosCards: "{n} cards left in this stage", fcPosCards1: "{n} card left in this stage", fcPosCardsStep: "{n} cards left in this step", fcPosCardsStep1: "{n} card left in this step",
   fcRestHead: "{n} findings can wait", fcRestHead1: "{n} finding can wait", fcRestAt: "on {n} objects", fcRestAt1: "on {n} object",
   fcRestIs: "Housekeeper finds little or no use for them.", fcRestIsFree: "Housekeeper finds little or no use for them, and nothing hangs on them.", fcRestHang: "{n} follow-ups hang on them.", fcRestHang1: "{n} follow-up hangs on them.",
   fcRestSafe: "Nothing changes in Home Assistant.", fcRestBackOn: "Comes back under “Due” on {date}.", fcRestOther: "Another time", fcRestOtherSub: "Choose yourself when it comes back.",
@@ -25216,7 +25216,7 @@ class FirstCleanupMixin {
     const skipped = this.fcSkippedCards(n);
     const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
     const short = this.fcShort(), stage = short ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n });
-    return `<span class="fcpos${short ? " short" : ""}"><span><span class="fcposname"><b>${this.t(`fcStage${n}`)}</b>, </span><span class="fcposstage">${stage}</span></span><span>${this.tCount("fcPosCards", left)}${wait}</span></span>`;
+    return `<span class="fcpos${short ? " short" : ""}"><span><span class="fcposname"><b>${this.t(`fcStage${n}`)}</b>, </span><span class="fcposstage">${stage}</span></span><span>${this.tCount(this.fcWord("fcPosCards", "fcPosCardsStep"), left)}${wait}</span></span>`;
   }
 
   // One large answer of a card: its button is the title, the sentence under it describes it.
@@ -25587,6 +25587,17 @@ class FirstCleanupMixin {
     return this.fcSteps().filter(n => n !== 2 && n !== 5).flatMap(n => [...this.fcOpenCards(n)].filter(([card, found]) => card !== "plan" && this.fcIsNew(found)).map(([card, found]) => ({ id: `${n}:${card}`, n, keys: found.map(f => f.key) })));
   }
 
+  // Brings back the skipped cards of the first stage that has some, and goes there.
+  fcShowSkipped() {
+    const n = this.fcSteps().find(x => this.fcSkippedCards(x));
+    if (!n) return;
+    this.fcUnskip([n]);
+    this.decide = null; this.markForm = null; this.fcMarkCtx = null; this._fcScroll = true;
+    if (n !== this.fcWiz.step) return this.fcWizGo(n);
+    this.fcWiz.look = false; this.fcWiz.history = false;
+    this.render();
+  }
+
   // Shows a new card: the first of this stage or of the way, and from a new card the next one. A skipped one comes back.
   fcShowNew() {
     const list = this.fcFreshCards();
@@ -25608,12 +25619,17 @@ class FirstCleanupMixin {
     const steps = this.fcSteps();
     const open = steps.reduce((c, n) => c + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0) + this.fcOpenCards(n).size, 0);
     const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).length;
-    return { open, done, fresh: this.fcFreshCards().length };
+    return { open, done, fresh: this.fcFreshCards().length, skipped: steps.reduce((c, n) => c + this.fcSkippedCards(n), 0) };
   }
 
+  // The head counts the whole way, the line above a card only its stage; the skipped ones say where the difference lies.
   fcCounterHtml() {
-    const { open, done, fresh } = this.fcWayCounts(), n = v => this.formatNumber(v), pct = open ? Math.round((done / (done + open)) * 100) : 100;
-    const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong>${fresh ? ` <em>(<button type="button" class="linkbtn" data-fc-shownew title="${this.esc(this.t("fcNewShow"))}">${this.t("fcCardsNew", { n: n(fresh) })}</button>)</em>` : ""} · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
+    const { open, done, fresh, skipped } = this.fcWayCounts(), n = v => this.formatNumber(v), pct = open ? Math.round((done / (done + open)) * 100) : 100;
+    const notes = [
+      fresh ? `<button type="button" class="linkbtn" data-fc-shownew title="${this.esc(this.t("fcNewShow"))}">${this.t("fcCardsNew", { n: n(fresh) })}</button>` : "",
+      skipped ? `<button type="button" class="linkbtn" data-fc-showskipped title="${this.esc(this.t("fcSkippedShow"))}">${this.t("fcPosSkippedOf", { n: n(skipped) })}</button>` : "",
+    ].filter(Boolean).join(" · ");
+    const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong>${notes ? ` <em>(${notes})</em>` : ""} · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
     return { pct, html: `<span class="fccounter">${text}</span>` };
   }
 
@@ -25722,6 +25738,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-look]").forEach(el => el.onclick = () => this.fcLook(el.dataset.fcLook === "1"));
     root.querySelectorAll("[data-fc-opt]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), el.dataset.fcOpt)));
     root.querySelector("[data-fc-shownew]")?.addEventListener("click", () => this.fcShowNew());
+    root.querySelector("[data-fc-showskipped]")?.addEventListener("click", () => this.fcShowSkipped());
     root.querySelectorAll("[data-fc-normal]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), "keep", Number(el.dataset.fcNormal))));
     root.querySelectorAll("[data-fc-details]").forEach(el => el.addEventListener("toggle", () => { this.fcDetailsOpen = el.open ? el.dataset.fcDetails : this.fcDetailsOpen === el.dataset.fcDetails ? "" : this.fcDetailsOpen; }));
     root.querySelectorAll("[data-fc-moreways]").forEach(el => el.addEventListener("toggle", () => { this.fcMoreOpen = el.open ? el.dataset.fcMoreways : this.fcMoreOpen === el.dataset.fcMoreways ? "" : this.fcMoreOpen; }));
