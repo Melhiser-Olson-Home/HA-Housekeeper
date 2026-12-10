@@ -68,7 +68,7 @@
   - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
   - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“.
   - Auto-Pause: Die Liste der Dienste ist aufgeräumter, die Balken stehen untereinander und nichts steht mehr doppelt; ein Eintrag ohne Namen trägt den Namen der Integration und sagt das; ein wieder laufender Dienst steht nicht mehr als Warnung da.
-  - Knöpfe sitzen ordentlicher: beim Hinweis „Schon entschieden“, beim Nachprüfen, in der Aufräum-Runde und beim Hinweis zur Dringlichkeit auf dem Tablet.
+  - Knöpfe sitzen ordentlicher: beim Hinweis „Schon entschieden“, beim Nachprüfen, in der Aufräum-Runde, beim Hinweis zur Dringlichkeit auf dem Tablet, und „Behandeln“ macht die Auswahlleiste der Befunde nicht mehr höher.
   - Befunde und Aktionen bedienen sich gleichmäßiger: Ein Plan sagt, wenn er nur die ersten 250 nimmt; eine getippte Begründung bleibt beim Reiterwechsel; Hinweise zum Label `housekeeper_ignore` und zum Schutzmodus „Beobachten“; das ⋮-Menü steht in allen Reitern unter „Bereinigen“, deren Zeilen einen Befund haben.
   - Befunde: „Neu“ heißt jetzt „Neu auf der Liste“ (als Badge) und nennt den letzten Besuch; klarere Texte zu nicht verfügbaren Entitäten, zur Auswahl und zu nicht mehr gelieferten Entitäten.
   - Eine ausgefallene, noch aktive Entität bietet im ⋮-Menü kein „Entfernen“ mehr an, das ohnehin blockiert würde, sondern „Deaktivieren“ mit dem Hinweis auf die Quarantäne; ein so blockierter Plan bietet „Stattdessen deaktivieren“ an. Ist die Wartezeit eines beobachteten Ausfalls vorbei, heißt es „Wird gleich eingeordnet“.

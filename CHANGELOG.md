@@ -68,7 +68,7 @@
   - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
   - Lists: compact rows, columns and export sit in one “View” menu.
   - Auto-pause: the list of services is tidier, with the bars lined up and nothing said twice; an entry without a name carries the integration’s name and says so; a service that is running again no longer reads as a warning.
-  - Buttons sit more neatly: with the note “Already decided”, in the check step of Fix, in the cleanup round and with the hint about urgency on a tablet.
+  - Buttons sit more neatly: with the note “Already decided”, in the check step of Fix, in the cleanup round, with the hint about urgency on a tablet, and “Handle” no longer makes the selection bar of the findings taller.
   - Findings and actions work more evenly: a plan says when it takes only the first 250; a typed reason stays when you switch tabs; hints on the label `housekeeper_ignore` and the protection mode “Watch”; the ⋮ menu is on every tab under “Clean up” whose rows have a finding.
   - Findings: “New” now reads “New on the list” (as a badge) and names the last visit; clearer texts on unavailable entities, on selecting and on entities that are no longer provided.
   - An entity that is down but still enabled no longer offers “Remove” in the ⋮ menu, which would be blocked anyway, but “Disable” with a hint on the quarantine; a plan blocked that way offers “Disable instead”. Once the wait of a watched outage is over, it reads “Being rated now”.
