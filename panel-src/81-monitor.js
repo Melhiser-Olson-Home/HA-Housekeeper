@@ -115,7 +115,7 @@ class MonitorMixin {
     const list = this.monitorFunctions().length ? this.sysList("monitor", this.monitorFunctions(), {
       sort: "state", sorts, tie: item => item.name, empty: "monitorEmpty",
       text: item => [item.name, item.description, reasonOf(item)].join(" "),
-      filters: [{ name: "state", all: this.t("monitorAll"), options: [["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["disabled", this.t("monitorDisabled")]] }],
+      filters: [{ name: "state", label: "sysColState", all: this.t("monitorAll"), options: [["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["disabled", this.t("monitorDisabled")]] }],
       filterFns: { state: (item, v) => (v === "disabled" ? item.enabled === false || item.state === "disabled" : item.state === v || (v === "problem" && item.incident_open)) },
       rowAttrs: item => `data-monitor-open="${this.esc(item.id)}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"`,
       columns: [
@@ -224,7 +224,7 @@ class MonitorMixin {
     const list = items.length ? this.sysList("monitor-history", items, {
       sort: "time", dir: "desc", sorts, tie: item => Date.parse(item.entry.at), empty: "monitorHistoryEmpty",
       text: item => [this.formatDate(item.entry.at), item.label, item.details, item.object].join(" "),
-      filters: [{ name: "kind", all: this.t("monitorHistAll"), options: [["state", this.t("monitorHistStates")], ["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["flapping", this.t("monitorHist_flapping")], ["config", this.t("monitorHistConfig")], ["plan", this.t("monitorHist_plan")]] }],
+      filters: [{ name: "kind", label: "monitorColEvent", all: this.t("monitorHistAll"), options: [["state", this.t("monitorHistStates")], ["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["flapping", this.t("monitorHist_flapping")], ["config", this.t("monitorHistConfig")], ["plan", this.t("monitorHist_plan")]] }],
       filterFns: { kind: inKind },
       rowAttrs: item => (item.target ? `data-object="${this.esc(item.target)}" tabindex="0" role="button" aria-label="${this.esc(item.label)}"` : 'class="static"'),
       columns: [

@@ -221,7 +221,7 @@ class CounterMixin {
       const items = s.items.length ? this.sysList("counterfound", s.items, {
         sort: "name", dir: "asc", empty: "counterNone", cls: "counterfound",
         sorts: [{ key: "name", label: "counterColName", dir: "asc", get: i => i.name }, { key: "found", label: "counterColFound", dir: "desc", get: i => i.findings.length }],
-        filters: [{ name: "kind", all: this.t("counterAllKinds"), options: [["counter", this.t("counterKindCounter")], ["measurement", this.t("counterKindMeasurement")]] }],
+        filters: [{ name: "kind", label: "counterColKind", all: this.t("counterAllKinds"), options: [["counter", this.t("counterKindCounter")], ["measurement", this.t("counterKindMeasurement")]] }],
         filterFns: { kind: (i, v) => kindOf(i) === v },
         text: i => `${i.name} ${i.statistic_id}`, tie: i => i.statistic_id,
         columns: [

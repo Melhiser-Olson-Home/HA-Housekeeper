@@ -132,7 +132,7 @@ class McpMixin {
     this.setExporter(id, "ai-access-log", [this.t("mcpColTime"), this.t("mcpColKind"), this.t("mcpColFn"), this.t("mcpExObject"), this.t("mcpExUser"), this.t("mcpExResult"), this.t("mcpExCalls"), this.t("mcpUndone")],
       () => rows.map(e => [e.at, this.t(this.mcpFailed(e) ? "mcpBadgeError" : `mcpKind_${e.kind}`), this.t(`mcpFn_${e.fn}`) || e.fn, [e.params?.object_id, e.params?.key].find(v => typeof v === "string" && v) || "", !e.user ? this.t("mcpUserSystem") : e.user === me ? this.t("mcpUserYou") : this.t("mcpUserOther"), e.result === "ok" ? "ok" : this.t(`mcpResult_${e.result}`), e.n || 1, e.undone ? "x" : ""]));
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "kind", all: this.t("mcpAllKinds"), options: kinds.map(k => [k, this.t(`mcpFilter${k[0].toUpperCase()}${k.slice(1)}`)]) },
+      { name: "kind", label: "mcpColKind", all: this.t("mcpAllKinds"), options: kinds.map(k => [k, this.t(`mcpFilter${k[0].toUpperCase()}${k.slice(1)}`)]) },
     ] });
     const pg = this.paginate(id, rows, [10, 20]);
     const open = e => (this.mcpOpen || []).includes(e.at);

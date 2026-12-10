@@ -134,8 +134,12 @@ class ExchangeMixin {
     return this.sysList("exchangepairs", pairs, {
       sort: "name", dir: "asc", sorts, columns, cls: "pairs", empty: "exNoPairs",
       after: p => this.usesDetail(p, columns.length),
-      filters: [{ name: "pick", all: this.t("exAllPairs"), options: [["suggest", this.t("exFilterSuggest")], ["none", this.t("exFilterNone")], ["chosen", this.t("exFilterChosen")]] }],
-      filterFns: { pick: (p, v) => (v === "suggest" ? p.candidates[0]?.score > 0 : v === "none" ? !p.used && !p.meter : Boolean(ex.choices[p.object_id]?.target)) },
+      // The use and the replacement, as the two columns beside the entity.
+      filters: [
+        { name: "used", label: "exColUsed", all: this.t("exAllUsed"), options: [["none", this.t("exFilterNone")]] },
+        { name: "target", label: "exColTarget", all: this.t("exAllTargets"), options: [["suggest", this.t("exFilterSuggest")], ["chosen", this.t("exFilterChosen")]] },
+      ],
+      filterFns: { used: (p, v) => v === "none" && !p.used && !p.meter, target: (p, v) => (v === "suggest" ? p.candidates[0]?.score > 0 : Boolean(ex.choices[p.object_id]?.target)) },
       text: p => `${p.name} ${p.object_id}`, tie: p => p.object_id,
     });
   }

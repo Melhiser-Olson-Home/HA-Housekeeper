@@ -238,7 +238,7 @@ class SystemMixin {
     return this.sysList("sysbp", items, {
       sort: "size", dir: "desc",
       sorts: [...this.sysBySize(), { key: "name", label: "sysColName", dir: "asc", get: b => b.name }, { key: "author", label: "sysColAuthor", dir: "asc", get: b => b.author }],
-      filters: [{ name: "domain", all: this.t("sysColDomain"), options: [...new Set(items.map(b => b.domain))].sort().map(d => [d, d]) }],
+      filters: [{ name: "domain", label: "sysColDomain", all: this.t("expoAllDomains"), options: [...new Set(items.map(b => b.domain))].sort().map(d => [d, d]) }],
       filterFns: { domain: (b, v) => b.domain === v },
       text: b => `${b.name} ${b.path} ${b.author || ""}`, tie: b => `${b.domain}/${b.path}`, empty: "sysNoBlueprints",
       columns: [

@@ -107,9 +107,9 @@ class DiagnosticsMixin {
         ...DIM_ORDER.map(id => ({ key: id, label: `dim_${id}`, dir: "asc", get: o => rank[o.dimensions[id].level] })),
       ],
       filters: [
-        { name: "state", all: this.t("ovFilterState"), options: [["on", this.t("ovStateOn")], ["off", this.t("ovStateOff")]] },
-        { name: "level", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
-        { name: "runs", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["on", this.t("ovStateOn")], ["off", this.t("ovStateOff")]] },
+        { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "level", label: "ovColWorst", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
       ],
       filterFns: {
         state: (o, v) => off(o) === (v === "off"),
@@ -182,9 +182,9 @@ class DiagnosticsMixin {
         { key: "callers", label: "scColCallers", dir: "asc", get: total },
       ],
       filters: [
-        { name: "level", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
-        { name: "callers", all: this.t("scFilterCallers"), options: [["used", this.t("scWithCallers")], ["none", this.t("scWithoutCallers")]] },
-        { name: "runs", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "level", label: "ovColWorst", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
+        { name: "callers", label: "scColCallers", all: this.t("scFilterCallers"), options: [["used", this.t("scWithCallers")], ["none", this.t("scWithoutCallers")]] },
       ],
       filterFns: {
         level: (o, v) => (v === "problem" ? problem(o) : o.worst !== "ok" && o.worst !== "unknown"),

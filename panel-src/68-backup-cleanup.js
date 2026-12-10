@@ -108,8 +108,12 @@ class BackupCleanupMixin {
         { key: "db", label: "bkcColDb", dir: "desc", get: r => (r.with_database ? 1 : 0) },
         { key: "state", label: "bkcColState", dir: "asc", get: age },
       ],
-      filters: [{ name: "state", all: this.t("bkcAllStates"), options: [["suggested", this.t("bkcSuggested")], ["protected", this.t("bkcFilterProtected")], ["selected", this.t("bkcFilterSelected")]] }],
-      filterFns: { state: (r, v) => (v === "suggested" ? r.suggested : v === "protected" ? Boolean(r.protected) : sel.has(r.backup_id)) },
+      // The protection and the age as their column shows them; the ticked ones as the box in front.
+      filters: [
+        { name: "sel", label: "bkcColSel", all: this.t("bkcAllSel"), options: [["selected", this.t("bkcFilterSelected")]] },
+        { name: "state", label: "bkcColState", all: this.t("bkcAllStates"), options: [["protected", this.t("bkcFilterProtected")], ["suggested", this.t("bkcSuggested")]] },
+      ],
+      filterFns: { sel: (r, v) => v === "selected" && sel.has(r.backup_id), state: (r, v) => (v === "suggested" ? Boolean(r.suggested) : Boolean(r.protected)) },
       text: r => `${r.name} ${r.backup_id}`, tie: r => r.backup_id,
     });
     const bytes = d.rows.filter(r => sel.has(r.backup_id)).reduce((n, r) => n + (r.size || 0), 0);

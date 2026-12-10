@@ -81,8 +81,11 @@ class RunsMixin {
         { key: "stage", label: "cfColStage", dir: "asc", get: item => rank[item.stage] ?? 3 },
         { key: "kind", label: "cfColKind", dir: "asc", get: item => this.t(`cfKind_${item.kind}`) },
       ],
-      filters: [{ name: "kind", all: this.t("cfAllKinds"), options: [["opposing", this.t("cfKind_opposing")], ["loop", this.t("cfKind_loop")]] }],
-      filterFns: { kind: (item, v) => item.kind === v },
+      filters: [
+        { name: "stage", label: "cfColStage", all: this.t("allSeverities"), options: Object.keys(rank).filter(s => c.items.some(item => item.stage === s)).map(s => [s, this.t(`cfStage_${s}`)]) },
+        { name: "kind", label: "cfColKind", all: this.t("cfAllKinds"), options: [["opposing", this.t("cfKind_opposing")], ["loop", this.t("cfKind_loop")]] },
+      ],
+      filterFns: { stage: (item, v) => item.stage === v, kind: (item, v) => item.kind === v },
       text: item => [...item.automations.map(a => a.name), item.entity_id, ...(item.entities || [])].join(" "),
       columns: [
         { key: "stage", label: "cfColStage", dir: "asc", cell: item => `<span class="pill ${tone(item)}">${this.t(`cfStage_${item.stage}`)}</span>` },

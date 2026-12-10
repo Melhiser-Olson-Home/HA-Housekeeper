@@ -108,8 +108,8 @@ class ComponentsMixin {
         ...(hasAvail ? [{ key: "avail", label: "compColAvail", dir: "asc", get: g => g.avail }] : []),
       ],
       filters: [
-        { name: "state", all: this.t("compFilterState"), options: [["problem", this.statusLabel("problem")], ["disabled", this.statusLabel("disabled")], ["active", this.statusLabel("active")]] },
-        ...(items.some(g => g.hacs) ? [{ name: "hacs", all: this.t("compFilterHacs"), options: [["update", this.t("compFilterUpdate")], ["hacs", this.t("compFilterViaHacs")]] }] : []),
+        ...(items.some(g => g.hacs) ? [{ name: "hacs", label: "compFilterHacs", all: this.t("compFilterHacs"), options: [["update", this.t("compFilterUpdate")], ["hacs", this.t("compFilterViaHacs")]] }] : []),
+        { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["problem", this.statusLabel("problem")], ["disabled", this.statusLabel("disabled")], ["active", this.statusLabel("active")]] },
       ],
       filterFns: { state: (g, v) => g.status === v, hacs: (g, v) => (v === "update" ? Boolean(g.hacs?.pending_update) : Boolean(g.hacs)) },
       text: g => `${g.name} ${g.domain}`, tie: g => g.domain, empty: "compNoIntegrations",
@@ -157,8 +157,8 @@ class ComponentsMixin {
         { key: "kind", label: "hacsColKind", dir: "asc", get: r => this.hacsKind(r) },
       ],
       filters: [
-        { name: "kind", all: this.t("hacsFilterKind"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) },
-        { name: "state", all: this.t("hacsFilterState"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")]] },
+        { name: "kind", label: "hacsColKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) },
+        { name: "state", label: "hacsColState", all: this.t("allStatus"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")]] },
       ],
       filterFns: { kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : r.archived) },
       text: r => `${r.name} ${r.full_name}`, tie: r => r.id, empty: "hacsNone",
@@ -195,8 +195,8 @@ class ComponentsMixin {
         ...(hasSize ? [{ key: "size", label: "sysColData", dir: "desc", get: a => use(a)?.size_bytes ?? null }] : []),
       ],
       filters: [
-        { name: "state", all: this.t("sysColState"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
-        ...(apps.some(a => a.update_available) ? [{ name: "update", all: this.t("compUpdate"), options: [["yes", this.t("compFilterUpdate")]] }] : []),
+        { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
+        ...(apps.some(a => a.update_available) ? [{ name: "update", label: "compColVersion", all: this.t("compUpdate"), options: [["yes", this.t("compFilterUpdate")]] }] : []),
       ],
       filterFns: { state: (a, v) => running(a) === (v === "on"), update: a => Boolean(a.update_available) },
       text: a => `${a.name} ${a.object_id}`, tie: a => a.object_id, empty: "compNoApps",

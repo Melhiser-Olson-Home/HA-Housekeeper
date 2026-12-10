@@ -52,8 +52,8 @@ class BlueprintsMixin {
         { key: "domain", label: "bpColDomain", dir: "asc", get: i => this.t(i.domain) },
       ],
       filters: [
-        { name: "kind", all: this.t("bpAllKinds"), options: ["missing", "broken", "unused"].filter(k => items.some(i => i.kind === k)).map(k => [k, this.t(label[k])]) },
-        ...(domains.length > 1 ? [{ name: "domain", all: this.t("bpAllDomains"), options: domains.map(d => [d.domain, this.t(d.domain)]) }] : []),
+        { name: "kind", label: "bpColKind", all: this.t("bpAllKinds"), options: ["missing", "broken", "unused"].filter(k => items.some(i => i.kind === k)).map(k => [k, this.t(label[k])]) },
+        ...(domains.length > 1 ? [{ name: "domain", label: "bpColDomain", all: this.t("bpAllDomains"), options: domains.map(d => [d.domain, this.t(d.domain)]) }] : []),
       ],
       filterFns: { kind: (i, v) => i.kind === v, domain: (i, v) => i.domain === v },
       text: i => `${i.title} ${i.path}`, tie: i => `${i.domain}/${i.path}`,

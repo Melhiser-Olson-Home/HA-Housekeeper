@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"08764c173e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"26e670f240"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0bb1f60512"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"61428160ed"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b23dcc0451"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"97b022d794"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"09d0ca5324"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9faaf33fdf"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"31c3194436"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3fd41e69df"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a92ee51278"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5465ffaa3a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"3a2a9eda00"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"50a0af9e89"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"97c22dbd4c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc361d77aa"}];
 
 const TEXT = {
   de: {
@@ -1983,10 +1983,10 @@ class StylesMixin {
 
 // Texts of the shared table of objects (objectTable); merged into TEXT.
 Object.assign(TEXT.de, {
-  objColState: "Zustand", objAllStatus: "Alle Status", objColEntities: "Entitäten", objColDevices: "Geräte", relColAvail: "Verfügbarkeit", relColObject: "Objekt", relColType: "Typ", relColRelation: "Beziehung", relColKind: "Art", relColStatus: "Zustand", relAllGroups: "Alle Arten", relAvailOk: "Ab 99,5 %", relAvailWarn: "95 bis 99,5 %", cleanupAllClasses: "Alle Gründe", cleanupColReason: "Grund", cleanupColHeld: "In Quarantäne genommen", cleanupColAction: "Aktion", cleanupAllReadiness: "Alle Status", cleanupColRecorder: "Recorder-Daten", recurringColSince: "Vergessen am", recurringColDomains: "Integrationen", recurringPill: "Kehrt zurück", purgeColWhen: "Zeit", purgeColWhat: "Gelöscht", purgeColDetails: "Einzelheiten", bkcColName: "Backup", bkcColDb: "Datenbank", bkcColState: "Schutz / Alter", bkcAllStates: "Alle Backups", bkcFilterProtected: "Geschützt", bkcFilterSelected: "Ausgewählt", bpColFile: "Datei", bpColKind: "Art", bpColDomain: "Domain", bpColUsers: "Verwendet von", bpBack: "Zur Liste", bpTabInputs: "Eingaben", bpDetSize: "Dateigröße", bpDetModified: "Geändert", bpDetMin: "Mindestens Home Assistant", bpNoInputs: "Dieses Blueprint hat keine Eingaben.", bpUsersNone: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpInDefaultIs: "Standard", bpInNoDefault: "Kein Standardwert, muss gesetzt werden", bpInDefault: "Standard", bpInSet: "gesetzt", bpInMissing: "Entität fehlt", bpValueHidden: "Wert ausgeblendet", bpDetPath: "Pfad", bpDetAuthor: "Autor", bpDetSource: "Quelle", bpHint_missing: "Die Datei gibt es nicht mehr. Diese Automationen oder Skripte laufen nicht, solange sie nicht neu zugewiesen werden.", bpHint_broken: "Die Datei lässt sich nicht laden. Die Nutzer unten laufen nicht, bis sie repariert ist.", bpHint_unused: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpAllKinds: "Alle Arten", bpAllDomains: "Alle Domains", lifeColDevice: "Gerät", lifeColKind: "Art", lifeColWhen: "Wann", lifeColNote: "Notiz", lifeAllKinds: "Alle Arten", journalColDate: "Erstellt", journalColActions: "Prüfung", journalColFollow: "Nachkontrolle", journalColAct: "Aktionen", journalAllStatus: "Alle Status", journalAllFollow: "Alle Nachkontrollen", exColEntity: "Entität", exColUsed: "Verwendung", exColTarget: "Ersatz", exColHow: "Art", exAllPairs: "Alle Paare", exFilterSuggest: "Mit Vorschlag", exFilterNone: "Ohne Verwendung", exFilterChosen: "Gewählt", counterColName: "Entität", counterColKind: "Art", counterColFound: "Fund", counterColAction: "Aktion", counterAllKinds: "Alle Arten", counterKindMeasurement: "Messwert", counterKindCounter: "Zähler", relAvailRed: "Unter 95 %",
+  objColState: "Zustand", objAllStatus: "Alle Status", objColEntities: "Entitäten", objColDevices: "Geräte", relColAvail: "Verfügbarkeit", relColObject: "Objekt", relColType: "Typ", relColRelation: "Beziehung", relColKind: "Art", relColStatus: "Zustand", relAllGroups: "Alle Arten", relAvailOk: "Ab 99,5 %", relAvailWarn: "95 bis 99,5 %", cleanupAllClasses: "Alle Gründe", cleanupColReason: "Grund", cleanupColHeld: "In Quarantäne genommen", cleanupColAction: "Aktion", cleanupAllReadiness: "Alle Status", cleanupColRecorder: "Recorder-Daten", recurringColSince: "Vergessen am", recurringColDomains: "Integrationen", recurringPill: "Kehrt zurück", purgeColWhen: "Zeit", purgeColWhat: "Gelöscht", purgeColDetails: "Einzelheiten", bkcColName: "Backup", bkcColDb: "Datenbank", bkcColState: "Schutz / Alter", bkcAllStates: "Alle Backups", bkcFilterProtected: "Geschützt", bkcFilterSelected: "Ausgewählt", bpColFile: "Datei", bpColKind: "Art", bpColDomain: "Domain", bpColUsers: "Verwendet von", bpBack: "Zur Liste", bpTabInputs: "Eingaben", bpDetSize: "Dateigröße", bpDetModified: "Geändert", bpDetMin: "Mindestens Home Assistant", bpNoInputs: "Dieses Blueprint hat keine Eingaben.", bpUsersNone: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpInDefaultIs: "Standard", bpInNoDefault: "Kein Standardwert, muss gesetzt werden", bpInDefault: "Standard", bpInSet: "gesetzt", bpInMissing: "Entität fehlt", bpValueHidden: "Wert ausgeblendet", bpDetPath: "Pfad", bpDetAuthor: "Autor", bpDetSource: "Quelle", bpHint_missing: "Die Datei gibt es nicht mehr. Diese Automationen oder Skripte laufen nicht, solange sie nicht neu zugewiesen werden.", bpHint_broken: "Die Datei lässt sich nicht laden. Die Nutzer unten laufen nicht, bis sie repariert ist.", bpHint_unused: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpAllKinds: "Alle Arten", bpAllDomains: "Alle Domains", lifeColDevice: "Gerät", lifeColKind: "Art", lifeColWhen: "Wann", lifeColNote: "Notiz", lifeAllKinds: "Alle Arten", journalColDate: "Erstellt", journalColActions: "Prüfung", journalColFollow: "Nachkontrolle", journalColAct: "Aktionen", journalAllStatus: "Alle Status", journalAllFollow: "Alle Nachkontrollen", exColEntity: "Entität", exColUsed: "Verwendung", exColTarget: "Ersatz", exColHow: "Art", exAllPairs: "Alle Paare", exAllUsed: "Verwendung: alle", exAllTargets: "Ersatz: alle", bkcAllSel: "Auswahl: alle", bkcColSel: "Auswahl", exFilterSuggest: "Mit Vorschlag", exFilterNone: "Ohne Verwendung", exFilterChosen: "Gewählt", counterColName: "Entität", counterColKind: "Art", counterColFound: "Fund", counterColAction: "Aktion", counterAllKinds: "Alle Arten", counterKindMeasurement: "Messwert", counterKindCounter: "Zähler", relAvailRed: "Unter 95 %",
 });
 Object.assign(TEXT.en, {
-  objColState: "State", objAllStatus: "All states", objColEntities: "Entities", objColDevices: "Devices", relColAvail: "Availability", relColObject: "Object", relColType: "Type", relColRelation: "Relation", relColKind: "Kind", relColStatus: "State", relAllGroups: "All kinds", relAvailOk: "99.5 % and above", relAvailWarn: "95 to 99.5 %", cleanupAllClasses: "All reasons", cleanupColReason: "Reason", cleanupColHeld: "Quarantined", cleanupColAction: "Action", cleanupAllReadiness: "All states", cleanupColRecorder: "Recorder data", recurringColSince: "Forgotten on", recurringColDomains: "Integrations", recurringPill: "Keeps coming back", purgeColWhen: "Time", purgeColWhat: "Deleted", purgeColDetails: "Details", bkcColName: "Backup", bkcColDb: "Database", bkcColState: "Protection / age", bkcAllStates: "All backups", bkcFilterProtected: "Protected", bkcFilterSelected: "Selected", bpColFile: "File", bpColKind: "Kind", bpColDomain: "Domain", bpColUsers: "Used by", bpBack: "Back to list", bpTabInputs: "Inputs", bpDetSize: "File size", bpDetModified: "Changed", bpDetMin: "Home Assistant at least", bpNoInputs: "This blueprint has no inputs.", bpUsersNone: "No automation or script uses this blueprint.", bpInDefaultIs: "Default", bpInNoDefault: "No default, must be set", bpInDefault: "default", bpInSet: "set", bpInMissing: "entity missing", bpValueHidden: "value hidden", bpDetPath: "Path", bpDetAuthor: "Author", bpDetSource: "Source", bpHint_missing: "The file is gone. These automations or scripts do not run until they are pointed at another blueprint.", bpHint_broken: "The file fails to load. The users below do not run until it is repaired.", bpHint_unused: "No automation or script uses this blueprint.", bpAllKinds: "All kinds", bpAllDomains: "All domains", lifeColDevice: "Device", lifeColKind: "Kind", lifeColWhen: "When", lifeColNote: "Note", lifeAllKinds: "All kinds", journalColDate: "Created", journalColActions: "Check", journalColFollow: "Follow-up", journalColAct: "Actions", journalAllStatus: "All states", journalAllFollow: "All follow-ups", exColEntity: "Entity", exColUsed: "Use", exColTarget: "Replacement", exColHow: "How", exAllPairs: "All pairs", exFilterSuggest: "With a proposal", exFilterNone: "Unused", exFilterChosen: "Chosen", counterColName: "Entity", counterColKind: "Kind", counterColFound: "Finding", counterColAction: "Action", counterAllKinds: "All kinds", counterKindMeasurement: "Measurement", counterKindCounter: "Counter", relAvailRed: "Below 95 %",
+  objColState: "State", objAllStatus: "All states", objColEntities: "Entities", objColDevices: "Devices", relColAvail: "Availability", relColObject: "Object", relColType: "Type", relColRelation: "Relation", relColKind: "Kind", relColStatus: "State", relAllGroups: "All kinds", relAvailOk: "99.5 % and above", relAvailWarn: "95 to 99.5 %", cleanupAllClasses: "All reasons", cleanupColReason: "Reason", cleanupColHeld: "Quarantined", cleanupColAction: "Action", cleanupAllReadiness: "All states", cleanupColRecorder: "Recorder data", recurringColSince: "Forgotten on", recurringColDomains: "Integrations", recurringPill: "Keeps coming back", purgeColWhen: "Time", purgeColWhat: "Deleted", purgeColDetails: "Details", bkcColName: "Backup", bkcColDb: "Database", bkcColState: "Protection / age", bkcAllStates: "All backups", bkcFilterProtected: "Protected", bkcFilterSelected: "Selected", bpColFile: "File", bpColKind: "Kind", bpColDomain: "Domain", bpColUsers: "Used by", bpBack: "Back to list", bpTabInputs: "Inputs", bpDetSize: "File size", bpDetModified: "Changed", bpDetMin: "Home Assistant at least", bpNoInputs: "This blueprint has no inputs.", bpUsersNone: "No automation or script uses this blueprint.", bpInDefaultIs: "Default", bpInNoDefault: "No default, must be set", bpInDefault: "default", bpInSet: "set", bpInMissing: "entity missing", bpValueHidden: "value hidden", bpDetPath: "Path", bpDetAuthor: "Author", bpDetSource: "Source", bpHint_missing: "The file is gone. These automations or scripts do not run until they are pointed at another blueprint.", bpHint_broken: "The file fails to load. The users below do not run until it is repaired.", bpHint_unused: "No automation or script uses this blueprint.", bpAllKinds: "All kinds", bpAllDomains: "All domains", lifeColDevice: "Device", lifeColKind: "Kind", lifeColWhen: "When", lifeColNote: "Note", lifeAllKinds: "All kinds", journalColDate: "Created", journalColActions: "Check", journalColFollow: "Follow-up", journalColAct: "Actions", journalAllStatus: "All states", journalAllFollow: "All follow-ups", exColEntity: "Entity", exColUsed: "Use", exColTarget: "Replacement", exColHow: "How", exAllPairs: "All pairs", exAllUsed: "Use: all", exAllTargets: "Replacement: all", bkcAllSel: "Selection: all", bkcColSel: "Selection", exFilterSuggest: "With a proposal", exFilterNone: "Unused", exFilterChosen: "Chosen", counterColName: "Entity", counterColKind: "Kind", counterColFound: "Finding", counterColAction: "Action", counterAllKinds: "All kinds", counterKindMeasurement: "Measurement", counterKindCounter: "Counter", relAvailRed: "Below 95 %",
 });
 
 // Texts for the policies view; merged into TEXT.
@@ -4721,7 +4721,7 @@ class SettingsMixin {
       sort: "group", dir: "asc", cls: "sto", tie: f => f.name, exportName: "stored-files",
       sorts: [{ key: "group", label: "stoColGroup", dir: "asc", get: f => groups.findIndex(([g]) => g === f.group) }, { key: "name", label: "stoColFile", dir: "asc", get: title }, { key: "size", label: "stoColSize", dir: "desc", get: f => f.bytes || 0 }, { key: "changed", label: "stoColChanged", dir: "desc", get: f => f.changed || 0 }],
       text: f => [title(f), f.name, text(f), groupName(f)].join(" "),
-      filters: [{ name: "group", all: this.t("stoAllGroups"), options: groups.filter(([, n]) => n.length).map(([g]) => [g, this.t(`storeGroup_${g}`)]) }],
+      filters: [{ name: "group", label: "stoColGroup", all: this.t("stoAllGroups"), options: groups.filter(([, n]) => n.length).map(([g]) => [g, this.t(`storeGroup_${g}`)]) }],
       filterFns: { group: (f, v) => f.group === v },
       columns: [
         { key: "name", label: "stoColFile", dir: "asc", cell: f => `<strong>${this.esc(title(f))}</strong>${text(f) ? `<small>${text(f)}</small>` : ""}` },
@@ -7862,7 +7862,7 @@ class MaintenanceMixin {
         { key: "share", label: "recorderColShare", dir: "desc", get: e => e.share },
         { key: "name", label: "utName", dir: "asc", get: e => e.name },
       ],
-      filters: [{ name: "state", all: this.t("recorderFilterAll"), options: [["suggest", this.t("recorderSumSuggest")], ["excluded", this.t("recorderSumExcluded")], ["unused", this.t("recorderSumUnused")]] }],
+      filters: [{ name: "state", label: "recorderColMark", all: this.t("recorderFilterAll"), options: [["suggest", this.t("recorderSumSuggest")], ["excluded", this.t("recorderSumExcluded")], ["unused", this.t("recorderSumUnused")]] }],
       filterFns: { state: (e, v) => (v === "suggest" ? sug(e) : v === "excluded" ? e.excluded : !e.used) },
       text: e => `${e.name} ${e.entity_id}`, tie: e => e.entity_id, empty: "recorderNone", columns,
       rowAttrs: e => `${this.findObject(`entity:${e.entity_id}`) ? `data-object="${this.esc(`entity:${e.entity_id}`)}" tabindex="0" role="button" aria-label="${this.esc(e.name)}" ` : ""}class="${[e.excluded ? "exdone" : "", sug(e) ? "exsug" : "", this.findObject(`entity:${e.entity_id}`) ? "" : "static"].filter(Boolean).join(" ")}"`,
@@ -7967,7 +7967,7 @@ class MaintenanceMixin {
       { key: "name", label: "updColName", get: u => u.name },
     ];
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "group", all: this.t("updAllGroups"), options: groups.filter(g => updates.some(u => u.group === g)).map(g => [g, this.t(`updGroup_${g}`)]) },
+      { name: "group", label: "updColGroup", all: this.t("updAllGroups"), options: groups.filter(g => updates.some(u => u.group === g)).map(g => [g, this.t(`updGroup_${g}`)]) },
     ] });
     const rows = this.refine(id, updates, { text: u => [u.name, u.installed, u.latest, u.release_summary].join(" "), filters: { group: (u, v) => u.group === v }, sorts, tie: u => u.name });
     const pg = this.paginate(id, rows, [10, 20]);
@@ -9105,7 +9105,8 @@ class ReliabilityMixin {
         { key: "last", label: "relColLast", dir: "desc", get: e => e.last_disruption?.end ?? null },
         ...(compare ? [{ key: "delta", label: "relColDelta", dir: "asc", get: delta }] : []),
       ],
-      filters: [{ name: "state", all: this.t("relAllStates"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("relOnlyOutages")], ["setup", this.t("relOnlySetup")]] }],
+      // One filter for the tiles above, which switch between each other; its values stand in several columns.
+      filters: [{ name: "state", all: this.t("allIntegrations"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("relOnlyOutages")], ["setup", this.t("relOnlySetup")]] }],
       filterFns: { state: (e, v) => (v === "dead" ? Boolean(e.dead) : v === "outages" ? e.shared_outages > 0 : Boolean(e.setup)) },
       text: e => [e.title, e.domain].join(" "), tie: e => e.title, empty: "relEmpty", columns,
       rowAttrs: e => (this.findObject(`config_entry:${e.entry_id}`) ? `data-object="${this.esc(`config_entry:${e.entry_id}`)}" tabindex="0" role="button" aria-label="${this.esc(e.title)}"` : 'class="static"'),
@@ -9214,7 +9215,7 @@ class ReliabilityMixin {
     const list = this.sysList("relunstable", u.items, {
       sort: "rank", dir: "asc",
       sorts: [...sorts, { key: "pattern", label: "relColPattern", dir: "asc", get: item => item.pattern_hour ?? null }],
-      filters: [{ name: "level", all: this.t("relAllStates"), options: [["flapping", this.t("relOnlyFlapping")], ["unstable", this.t("relOnlyUnstable")]] }],
+      filters: [{ name: "level", label: "relColLevel", all: this.t("ovFilterLevel"), options: [["flapping", this.t("relOnlyFlapping")], ["unstable", this.t("relOnlyUnstable")]] }],
       filterFns: { level: (item, v) => item.level === v },
       text: item => [item.name, item.entity_id, item.entry_title].join(" "), tie: item => item.entity_id, empty: "relUnstableNone",
       rowAttrs: item => `data-object="entity:${this.esc(item.entity_id)}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"`,
@@ -9322,8 +9323,11 @@ class RunsMixin {
         { key: "stage", label: "cfColStage", dir: "asc", get: item => rank[item.stage] ?? 3 },
         { key: "kind", label: "cfColKind", dir: "asc", get: item => this.t(`cfKind_${item.kind}`) },
       ],
-      filters: [{ name: "kind", all: this.t("cfAllKinds"), options: [["opposing", this.t("cfKind_opposing")], ["loop", this.t("cfKind_loop")]] }],
-      filterFns: { kind: (item, v) => item.kind === v },
+      filters: [
+        { name: "stage", label: "cfColStage", all: this.t("allSeverities"), options: Object.keys(rank).filter(s => c.items.some(item => item.stage === s)).map(s => [s, this.t(`cfStage_${s}`)]) },
+        { name: "kind", label: "cfColKind", all: this.t("cfAllKinds"), options: [["opposing", this.t("cfKind_opposing")], ["loop", this.t("cfKind_loop")]] },
+      ],
+      filterFns: { stage: (item, v) => item.stage === v, kind: (item, v) => item.kind === v },
       text: item => [...item.automations.map(a => a.name), item.entity_id, ...(item.entities || [])].join(" "),
       columns: [
         { key: "stage", label: "cfColStage", dir: "asc", cell: item => `<span class="pill ${tone(item)}">${this.t(`cfStage_${item.stage}`)}</span>` },
@@ -9525,7 +9529,7 @@ class StormsMixin {
       ],
       filters: [
         { name: "type", all: this.t("stormFilterAll"), options: [["entities", this.t("stormGroupEntities")], ["integrations", this.t("stormGroupIntegrations")], ["events", this.t("stormGroupEvents")]].filter(([id]) => groups.some(g => g.type === id)) },
-        { name: "kind", all: this.t("stormFilterKind"), options: present.map(k => [k, this.t(`stormKind_${k}`)]) },
+        { name: "kind", label: "stormColKinds", all: this.t("stormFilterKind"), options: present.map(k => [k, this.t(`stormKind_${k}`)]) },
       ],
       filterFns: { type: (g, v) => g.type === v, kind: (g, v) => kindsOf(g).includes(v) },
       text: g => g.items.flatMap(f => [f.name, f.entity_id, f.title, f.event_type]).join(" "), tie: g => g.key, empty: "stormNone", columns,
@@ -10135,6 +10139,7 @@ class ExposureMixin {
     this.lvState(id, "name", "asc");
     const domains = [...new Set(all.map(e => e.domain))].sort();
     const others = [...new Set(all.flatMap(e => e.others))].sort();
+    const areas = [...new Set(all.map(e => e.area).filter(Boolean))].sort();
     const sorts = [
       { key: "name", label: "expoColName", dir: "asc", get: e => e.name },
       { key: "domain", label: "expoColDomain", dir: "asc", get: e => e.domain },
@@ -10142,10 +10147,11 @@ class ExposureMixin {
       { key: "also", label: "expoColAlso", dir: "desc", get: e => e.others.length },
     ];
     const bar = all.length ? this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "domain", all: this.t("expoAllDomains"), options: domains.map(d => [d, d]) },
-      ...(others.length ? [{ name: "also", all: this.t("expoAllAlso"), options: others.map(o => [o, this.expoAssistantName(o)]) }] : []),
+      { name: "domain", label: "expoColDomain", all: this.t("expoAllDomains"), options: domains.map(d => [d, d]) },
+      ...(areas.length ? [{ name: "area", label: "expoColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }] : []),
+      ...(others.length ? [{ name: "also", label: "expoColAlso", all: this.t("expoAllAlso"), options: others.map(o => [o, this.expoAssistantName(o)]) }] : []),
     ] }) : "";
-    const refined = all.length ? this.refine(id, all, { text: e => [e.name, e.entity_id, e.area].join(" "), filters: { domain: (e, v) => e.domain === v, also: (e, v) => e.others.includes(v) }, sorts, tie: e => e.entity_id }) : [];
+    const refined = all.length ? this.refine(id, all, { text: e => [e.name, e.entity_id, e.area].join(" "), filters: { domain: (e, v) => e.domain === v, area: (e, v) => e.area === v, also: (e, v) => e.others.includes(v) }, sorts, tie: e => e.entity_id }) : [];
     const picks = this.expoSelOf(source.id), rows = this.selOnlyOn(`expo:${source.id}`, picks.size) ? refined.filter(e => picks.has(e.entity_id)) : refined;
     const pg = this.paginate(id, rows);
     const editable = EXPO_ASSISTANTS.includes(source.id);
@@ -10619,7 +10625,7 @@ class PoliciesMixin {
       { key: "rule", label: "polColRule", dir: "asc", get: ruleName },
       { key: "status", label: "sortStatus", dir: "asc", get: item => (item.ignored ? 2 : item.resurfaced ? 0 : 1) },
     ];
-    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [{ name: "rule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
+    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [{ name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
     const items = on.flatMap(rule => rule.items.map(item => ({ ...item, rule: rule.id }))).filter(item => this.policyShowHidden || !item.ignored);
     const refined = this.refine(id, items, { text: item => [item.name, item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
@@ -11092,7 +11098,7 @@ class LifecycleMixin {
         { key: "when", label: "lifeColWhen", dir: "desc", get: d => d.at },
         { key: "name", label: "goneColObject", dir: "asc", get: d => d.name || d.object_id },
       ],
-      filters: [{ name: "kind", all: this.t("lifeAllKinds"), options: groups.map(g => [g, this.t(`goneGroup_${g}`)]) }],
+      filters: [{ name: "kind", label: "lifeColKind", all: this.t("lifeAllKinds"), options: groups.map(g => [g, this.t(`goneGroup_${g}`)]) }],
       filterFns: { kind: (d, v) => d.group === v },
       text: d => [d.name, d.object_id].join(" "), tie: d => d.object_id,
       rowAttrs: d => { const n = noteOf(d); return n ? `data-note-edit="${this.esc(n.id)}" tabindex="0" role="button" title="${this.esc(this.t("noteEdit"))}"` : 'class="static"'; },
@@ -11252,8 +11258,8 @@ class BlueprintsMixin {
         { key: "domain", label: "bpColDomain", dir: "asc", get: i => this.t(i.domain) },
       ],
       filters: [
-        { name: "kind", all: this.t("bpAllKinds"), options: ["missing", "broken", "unused"].filter(k => items.some(i => i.kind === k)).map(k => [k, this.t(label[k])]) },
-        ...(domains.length > 1 ? [{ name: "domain", all: this.t("bpAllDomains"), options: domains.map(d => [d.domain, this.t(d.domain)]) }] : []),
+        { name: "kind", label: "bpColKind", all: this.t("bpAllKinds"), options: ["missing", "broken", "unused"].filter(k => items.some(i => i.kind === k)).map(k => [k, this.t(label[k])]) },
+        ...(domains.length > 1 ? [{ name: "domain", label: "bpColDomain", all: this.t("bpAllDomains"), options: domains.map(d => [d.domain, this.t(d.domain)]) }] : []),
       ],
       filterFns: { kind: (i, v) => i.kind === v, domain: (i, v) => i.domain === v },
       text: i => `${i.title} ${i.path}`, tie: i => `${i.domain}/${i.path}`,
@@ -13009,8 +13015,12 @@ class ExchangeMixin {
     return this.sysList("exchangepairs", pairs, {
       sort: "name", dir: "asc", sorts, columns, cls: "pairs", empty: "exNoPairs",
       after: p => this.usesDetail(p, columns.length),
-      filters: [{ name: "pick", all: this.t("exAllPairs"), options: [["suggest", this.t("exFilterSuggest")], ["none", this.t("exFilterNone")], ["chosen", this.t("exFilterChosen")]] }],
-      filterFns: { pick: (p, v) => (v === "suggest" ? p.candidates[0]?.score > 0 : v === "none" ? !p.used && !p.meter : Boolean(ex.choices[p.object_id]?.target)) },
+      // The use and the replacement, as the two columns beside the entity.
+      filters: [
+        { name: "used", label: "exColUsed", all: this.t("exAllUsed"), options: [["none", this.t("exFilterNone")]] },
+        { name: "target", label: "exColTarget", all: this.t("exAllTargets"), options: [["suggest", this.t("exFilterSuggest")], ["chosen", this.t("exFilterChosen")]] },
+      ],
+      filterFns: { used: (p, v) => v === "none" && !p.used && !p.meter, target: (p, v) => (v === "suggest" ? p.candidates[0]?.score > 0 : Boolean(ex.choices[p.object_id]?.target)) },
       text: p => `${p.name} ${p.object_id}`, tie: p => p.object_id,
     });
   }
@@ -13250,9 +13260,9 @@ class DiagnosticsMixin {
         ...DIM_ORDER.map(id => ({ key: id, label: `dim_${id}`, dir: "asc", get: o => rank[o.dimensions[id].level] })),
       ],
       filters: [
-        { name: "state", all: this.t("ovFilterState"), options: [["on", this.t("ovStateOn")], ["off", this.t("ovStateOff")]] },
-        { name: "level", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
-        { name: "runs", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["on", this.t("ovStateOn")], ["off", this.t("ovStateOff")]] },
+        { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "level", label: "ovColWorst", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
       ],
       filterFns: {
         state: (o, v) => off(o) === (v === "off"),
@@ -13325,9 +13335,9 @@ class DiagnosticsMixin {
         { key: "callers", label: "scColCallers", dir: "asc", get: total },
       ],
       filters: [
-        { name: "level", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
-        { name: "callers", all: this.t("scFilterCallers"), options: [["used", this.t("scWithCallers")], ["none", this.t("scWithoutCallers")]] },
-        { name: "runs", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("ovRunsNever")]] },
+        { name: "level", label: "ovColWorst", all: this.t("ovFilterLevel"), options: [["problem", this.t("ovLevelProblem")], ["any", this.t("ovLevelAny")]] },
+        { name: "callers", label: "scColCallers", all: this.t("scFilterCallers"), options: [["used", this.t("scWithCallers")], ["none", this.t("scWithoutCallers")]] },
       ],
       filterFns: {
         level: (o, v) => (v === "problem" ? problem(o) : o.worst !== "ok" && o.worst !== "unknown"),
@@ -14413,7 +14423,7 @@ class CounterMixin {
       const items = s.items.length ? this.sysList("counterfound", s.items, {
         sort: "name", dir: "asc", empty: "counterNone", cls: "counterfound",
         sorts: [{ key: "name", label: "counterColName", dir: "asc", get: i => i.name }, { key: "found", label: "counterColFound", dir: "desc", get: i => i.findings.length }],
-        filters: [{ name: "kind", all: this.t("counterAllKinds"), options: [["counter", this.t("counterKindCounter")], ["measurement", this.t("counterKindMeasurement")]] }],
+        filters: [{ name: "kind", label: "counterColKind", all: this.t("counterAllKinds"), options: [["counter", this.t("counterKindCounter")], ["measurement", this.t("counterKindMeasurement")]] }],
         filterFns: { kind: (i, v) => kindOf(i) === v },
         text: i => `${i.name} ${i.statistic_id}`, tie: i => i.statistic_id,
         columns: [
@@ -16631,7 +16641,7 @@ class EntitySpaceMixin {
       rowAttrs: e => (interim ? 'class="static"' : `data-space-ent="${this.esc(e.entity_id)}" tabindex="0" role="button" aria-expanded="${this.spaceSel === e.entity_id}"`),
       after: e => (!interim && !this.spaceSelTop && this.spaceSel === e.entity_id ? `<tr class="static"><td colspan="6"><div class="spacekeys">${this.spaceAttrsBlock(e.entity_id, e)}</div></td></tr>` : ""),
       bare: interim,
-      filters: [{ name: "state", all: this.t("recorderFilterAll"), options: [["suggest", this.t("exSuggest")], ["marked", this.t("spaceExOn")], ["excluded", this.t("recorderExcluded")]] }],
+      filters: [{ name: "state", label: "recorderColMark", all: this.t("recorderFilterAll"), options: [["suggest", this.t("exSuggest")], ["marked", this.t("spaceExOn")], ["excluded", this.t("recorderExcluded")]] }],
       filterFns: { state: (e, v) => state(e.entity_id) === v },
       ...(interim ? {} : { exportName: "entity-space", header: [this.t("utName"), this.t("entity"), "Bytes", this.t("spaceColRows"), this.t("spaceColVariants")], rows: e => [this.spaceName(e.entity_id), e.entity_id, e.bytes, e.rows, e.variants] }),
     });
@@ -18505,8 +18515,8 @@ class NotesMixin {
       sorts: [{ key: "at", label: "logColWhen", dir: "desc", get: n => n.at }, { key: "title", label: "logColTitle", dir: "asc", get: n => n.title }, { key: "target", label: "logColTarget", dir: "asc", get: n => this.noteTargetName(n.target) }, { key: "source", label: "logColSource", dir: "asc", get: sourceOf }],
       text: n => [n.title, n.note, this.noteTargetName(n.target), n.target].join(" "),
       filters: [
-        { name: "source", all: this.t("logAllSources"), options: [["me", this.t("noteMine")], ["housekeeper", this.t("noteSrcHk")], ["agent", this.t("noteSrcAgent")]] },
-        { name: "object", all: this.t("logAllObjects"), options: targets.map(t => [t, this.noteTargetName(t)]) },
+        { name: "object", label: "logColTarget", all: this.t("logAllObjects"), options: targets.map(t => [t, this.noteTargetName(t)]) },
+        { name: "source", label: "logColSource", all: this.t("logAllSources"), options: [["me", this.t("noteMine")], ["housekeeper", this.t("noteSrcHk")], ["agent", this.t("noteSrcAgent")]] },
       ],
       filterFns: { source: (n, v) => sourceOf(n) === v, object: (n, v) => n.target === v },
       rowAttrs: n => `data-note-edit="${this.esc(n.id)}" tabindex="0" role="button" aria-label="${this.esc(n.title)}" title="${this.esc(this.t("noteEdit"))}"`,
@@ -18745,7 +18755,7 @@ class McpMixin {
     this.setExporter(id, "ai-access-log", [this.t("mcpColTime"), this.t("mcpColKind"), this.t("mcpColFn"), this.t("mcpExObject"), this.t("mcpExUser"), this.t("mcpExResult"), this.t("mcpExCalls"), this.t("mcpUndone")],
       () => rows.map(e => [e.at, this.t(this.mcpFailed(e) ? "mcpBadgeError" : `mcpKind_${e.kind}`), this.t(`mcpFn_${e.fn}`) || e.fn, [e.params?.object_id, e.params?.key].find(v => typeof v === "string" && v) || "", !e.user ? this.t("mcpUserSystem") : e.user === me ? this.t("mcpUserYou") : this.t("mcpUserOther"), e.result === "ok" ? "ok" : this.t(`mcpResult_${e.result}`), e.n || 1, e.undone ? "x" : ""]));
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "kind", all: this.t("mcpAllKinds"), options: kinds.map(k => [k, this.t(`mcpFilter${k[0].toUpperCase()}${k.slice(1)}`)]) },
+      { name: "kind", label: "mcpColKind", all: this.t("mcpAllKinds"), options: kinds.map(k => [k, this.t(`mcpFilter${k[0].toUpperCase()}${k.slice(1)}`)]) },
     ] });
     const pg = this.paginate(id, rows, [10, 20]);
     const open = e => (this.mcpOpen || []).includes(e.at);
@@ -19286,8 +19296,12 @@ class BackupCleanupMixin {
         { key: "db", label: "bkcColDb", dir: "desc", get: r => (r.with_database ? 1 : 0) },
         { key: "state", label: "bkcColState", dir: "asc", get: age },
       ],
-      filters: [{ name: "state", all: this.t("bkcAllStates"), options: [["suggested", this.t("bkcSuggested")], ["protected", this.t("bkcFilterProtected")], ["selected", this.t("bkcFilterSelected")]] }],
-      filterFns: { state: (r, v) => (v === "suggested" ? r.suggested : v === "protected" ? Boolean(r.protected) : sel.has(r.backup_id)) },
+      // The protection and the age as their column shows them; the ticked ones as the box in front.
+      filters: [
+        { name: "sel", label: "bkcColSel", all: this.t("bkcAllSel"), options: [["selected", this.t("bkcFilterSelected")]] },
+        { name: "state", label: "bkcColState", all: this.t("bkcAllStates"), options: [["protected", this.t("bkcFilterProtected")], ["suggested", this.t("bkcSuggested")]] },
+      ],
+      filterFns: { sel: (r, v) => v === "selected" && sel.has(r.backup_id), state: (r, v) => (v === "suggested" ? Boolean(r.suggested) : Boolean(r.protected)) },
       text: r => `${r.name} ${r.backup_id}`, tie: r => r.backup_id,
     });
     const bytes = d.rows.filter(r => sel.has(r.backup_id)).reduce((n, r) => n + (r.size || 0), 0);
@@ -20368,7 +20382,7 @@ class SystemMixin {
     return this.sysList("sysbp", items, {
       sort: "size", dir: "desc",
       sorts: [...this.sysBySize(), { key: "name", label: "sysColName", dir: "asc", get: b => b.name }, { key: "author", label: "sysColAuthor", dir: "asc", get: b => b.author }],
-      filters: [{ name: "domain", all: this.t("sysColDomain"), options: [...new Set(items.map(b => b.domain))].sort().map(d => [d, d]) }],
+      filters: [{ name: "domain", label: "sysColDomain", all: this.t("expoAllDomains"), options: [...new Set(items.map(b => b.domain))].sort().map(d => [d, d]) }],
       filterFns: { domain: (b, v) => b.domain === v },
       text: b => `${b.name} ${b.path} ${b.author || ""}`, tie: b => `${b.domain}/${b.path}`, empty: "sysNoBlueprints",
       columns: [
@@ -21643,8 +21657,8 @@ class ComponentsMixin {
         ...(hasAvail ? [{ key: "avail", label: "compColAvail", dir: "asc", get: g => g.avail }] : []),
       ],
       filters: [
-        { name: "state", all: this.t("compFilterState"), options: [["problem", this.statusLabel("problem")], ["disabled", this.statusLabel("disabled")], ["active", this.statusLabel("active")]] },
-        ...(items.some(g => g.hacs) ? [{ name: "hacs", all: this.t("compFilterHacs"), options: [["update", this.t("compFilterUpdate")], ["hacs", this.t("compFilterViaHacs")]] }] : []),
+        ...(items.some(g => g.hacs) ? [{ name: "hacs", label: "compFilterHacs", all: this.t("compFilterHacs"), options: [["update", this.t("compFilterUpdate")], ["hacs", this.t("compFilterViaHacs")]] }] : []),
+        { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["problem", this.statusLabel("problem")], ["disabled", this.statusLabel("disabled")], ["active", this.statusLabel("active")]] },
       ],
       filterFns: { state: (g, v) => g.status === v, hacs: (g, v) => (v === "update" ? Boolean(g.hacs?.pending_update) : Boolean(g.hacs)) },
       text: g => `${g.name} ${g.domain}`, tie: g => g.domain, empty: "compNoIntegrations",
@@ -21692,8 +21706,8 @@ class ComponentsMixin {
         { key: "kind", label: "hacsColKind", dir: "asc", get: r => this.hacsKind(r) },
       ],
       filters: [
-        { name: "kind", all: this.t("hacsFilterKind"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) },
-        { name: "state", all: this.t("hacsFilterState"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")]] },
+        { name: "kind", label: "hacsColKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) },
+        { name: "state", label: "hacsColState", all: this.t("allStatus"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")]] },
       ],
       filterFns: { kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : r.archived) },
       text: r => `${r.name} ${r.full_name}`, tie: r => r.id, empty: "hacsNone",
@@ -21730,8 +21744,8 @@ class ComponentsMixin {
         ...(hasSize ? [{ key: "size", label: "sysColData", dir: "desc", get: a => use(a)?.size_bytes ?? null }] : []),
       ],
       filters: [
-        { name: "state", all: this.t("sysColState"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
-        ...(apps.some(a => a.update_available) ? [{ name: "update", all: this.t("compUpdate"), options: [["yes", this.t("compFilterUpdate")]] }] : []),
+        { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
+        ...(apps.some(a => a.update_available) ? [{ name: "update", label: "compColVersion", all: this.t("compUpdate"), options: [["yes", this.t("compFilterUpdate")]] }] : []),
       ],
       filterFns: { state: (a, v) => running(a) === (v === "on"), update: a => Boolean(a.update_available) },
       text: a => `${a.name} ${a.object_id}`, tie: a => a.object_id, empty: "compNoApps",
@@ -22366,7 +22380,7 @@ class MonitorMixin {
     const list = this.monitorFunctions().length ? this.sysList("monitor", this.monitorFunctions(), {
       sort: "state", sorts, tie: item => item.name, empty: "monitorEmpty",
       text: item => [item.name, item.description, reasonOf(item)].join(" "),
-      filters: [{ name: "state", all: this.t("monitorAll"), options: [["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["disabled", this.t("monitorDisabled")]] }],
+      filters: [{ name: "state", label: "sysColState", all: this.t("monitorAll"), options: [["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["disabled", this.t("monitorDisabled")]] }],
       filterFns: { state: (item, v) => (v === "disabled" ? item.enabled === false || item.state === "disabled" : item.state === v || (v === "problem" && item.incident_open)) },
       rowAttrs: item => `data-monitor-open="${this.esc(item.id)}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"`,
       columns: [
@@ -22475,7 +22489,7 @@ class MonitorMixin {
     const list = items.length ? this.sysList("monitor-history", items, {
       sort: "time", dir: "desc", sorts, tie: item => Date.parse(item.entry.at), empty: "monitorHistoryEmpty",
       text: item => [this.formatDate(item.entry.at), item.label, item.details, item.object].join(" "),
-      filters: [{ name: "kind", all: this.t("monitorHistAll"), options: [["state", this.t("monitorHistStates")], ["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["flapping", this.t("monitorHist_flapping")], ["config", this.t("monitorHistConfig")], ["plan", this.t("monitorHist_plan")]] }],
+      filters: [{ name: "kind", label: "monitorColEvent", all: this.t("monitorHistAll"), options: [["state", this.t("monitorHistStates")], ["problem", this.t("monitorProblem")], ["unverified", this.t("monitorUnverified")], ["ok", this.t("monitorOk")], ["flapping", this.t("monitorHist_flapping")], ["config", this.t("monitorHistConfig")], ["plan", this.t("monitorHist_plan")]] }],
       filterFns: { kind: inKind },
       rowAttrs: item => (item.target ? `data-object="${this.esc(item.target)}" tabindex="0" role="button" aria-label="${this.esc(item.label)}"` : 'class="static"'),
       columns: [

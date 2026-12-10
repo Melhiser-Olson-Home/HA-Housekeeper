@@ -73,7 +73,7 @@ class MaintenanceMixin {
         { key: "share", label: "recorderColShare", dir: "desc", get: e => e.share },
         { key: "name", label: "utName", dir: "asc", get: e => e.name },
       ],
-      filters: [{ name: "state", all: this.t("recorderFilterAll"), options: [["suggest", this.t("recorderSumSuggest")], ["excluded", this.t("recorderSumExcluded")], ["unused", this.t("recorderSumUnused")]] }],
+      filters: [{ name: "state", label: "recorderColMark", all: this.t("recorderFilterAll"), options: [["suggest", this.t("recorderSumSuggest")], ["excluded", this.t("recorderSumExcluded")], ["unused", this.t("recorderSumUnused")]] }],
       filterFns: { state: (e, v) => (v === "suggest" ? sug(e) : v === "excluded" ? e.excluded : !e.used) },
       text: e => `${e.name} ${e.entity_id}`, tie: e => e.entity_id, empty: "recorderNone", columns,
       rowAttrs: e => `${this.findObject(`entity:${e.entity_id}`) ? `data-object="${this.esc(`entity:${e.entity_id}`)}" tabindex="0" role="button" aria-label="${this.esc(e.name)}" ` : ""}class="${[e.excluded ? "exdone" : "", sug(e) ? "exsug" : "", this.findObject(`entity:${e.entity_id}`) ? "" : "static"].filter(Boolean).join(" ")}"`,
@@ -178,7 +178,7 @@ class MaintenanceMixin {
       { key: "name", label: "updColName", get: u => u.name },
     ];
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
-      { name: "group", all: this.t("updAllGroups"), options: groups.filter(g => updates.some(u => u.group === g)).map(g => [g, this.t(`updGroup_${g}`)]) },
+      { name: "group", label: "updColGroup", all: this.t("updAllGroups"), options: groups.filter(g => updates.some(u => u.group === g)).map(g => [g, this.t(`updGroup_${g}`)]) },
     ] });
     const rows = this.refine(id, updates, { text: u => [u.name, u.installed, u.latest, u.release_summary].join(" "), filters: { group: (u, v) => u.group === v }, sorts, tie: u => u.name });
     const pg = this.paginate(id, rows, [10, 20]);

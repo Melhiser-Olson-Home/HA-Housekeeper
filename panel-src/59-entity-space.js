@@ -119,7 +119,7 @@ class EntitySpaceMixin {
       rowAttrs: e => (interim ? 'class="static"' : `data-space-ent="${this.esc(e.entity_id)}" tabindex="0" role="button" aria-expanded="${this.spaceSel === e.entity_id}"`),
       after: e => (!interim && !this.spaceSelTop && this.spaceSel === e.entity_id ? `<tr class="static"><td colspan="6"><div class="spacekeys">${this.spaceAttrsBlock(e.entity_id, e)}</div></td></tr>` : ""),
       bare: interim,
-      filters: [{ name: "state", all: this.t("recorderFilterAll"), options: [["suggest", this.t("exSuggest")], ["marked", this.t("spaceExOn")], ["excluded", this.t("recorderExcluded")]] }],
+      filters: [{ name: "state", label: "recorderColMark", all: this.t("recorderFilterAll"), options: [["suggest", this.t("exSuggest")], ["marked", this.t("spaceExOn")], ["excluded", this.t("recorderExcluded")]] }],
       filterFns: { state: (e, v) => state(e.entity_id) === v },
       ...(interim ? {} : { exportName: "entity-space", header: [this.t("utName"), this.t("entity"), "Bytes", this.t("spaceColRows"), this.t("spaceColVariants")], rows: e => [this.spaceName(e.entity_id), e.entity_id, e.bytes, e.rows, e.variants] }),
     });

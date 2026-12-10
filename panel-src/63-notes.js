@@ -116,8 +116,8 @@ class NotesMixin {
       sorts: [{ key: "at", label: "logColWhen", dir: "desc", get: n => n.at }, { key: "title", label: "logColTitle", dir: "asc", get: n => n.title }, { key: "target", label: "logColTarget", dir: "asc", get: n => this.noteTargetName(n.target) }, { key: "source", label: "logColSource", dir: "asc", get: sourceOf }],
       text: n => [n.title, n.note, this.noteTargetName(n.target), n.target].join(" "),
       filters: [
-        { name: "source", all: this.t("logAllSources"), options: [["me", this.t("noteMine")], ["housekeeper", this.t("noteSrcHk")], ["agent", this.t("noteSrcAgent")]] },
-        { name: "object", all: this.t("logAllObjects"), options: targets.map(t => [t, this.noteTargetName(t)]) },
+        { name: "object", label: "logColTarget", all: this.t("logAllObjects"), options: targets.map(t => [t, this.noteTargetName(t)]) },
+        { name: "source", label: "logColSource", all: this.t("logAllSources"), options: [["me", this.t("noteMine")], ["housekeeper", this.t("noteSrcHk")], ["agent", this.t("noteSrcAgent")]] },
       ],
       filterFns: { source: (n, v) => sourceOf(n) === v, object: (n, v) => n.target === v },
       rowAttrs: n => `data-note-edit="${this.esc(n.id)}" tabindex="0" role="button" aria-label="${this.esc(n.title)}" title="${this.esc(this.t("noteEdit"))}"`,
