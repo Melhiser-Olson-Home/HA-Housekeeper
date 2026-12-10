@@ -549,9 +549,9 @@ class UnusedMixin {
       sorts: this.batteryTableSorts(), tie: r => r.item.object_id,
     });
     const bar = this.listBar("batteries", { table: true, dense: true, sorts: this.batteryTableSorts(), filters: [
-      { name: "soon", multi: true, label: "sortStatus", all: this.t("batteryAll"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
-      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
       { name: "area", multi: true, label: "sortArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) },
+      { name: "type", multi: true, label: "btTypeSet", all: this.t("btAllTypes"), options: types.map(x => [x, x]) },
+      { name: "soon", multi: true, label: "btFilterNote", all: this.t("btAllNotes"), options: [["soon", this.t("btFilterSoon")], ["untyped", this.t("btFilterUntyped")]] },
     ], hits: list.length });
     const lowest = all.filter(r => !r.volt && r.level !== null && r.level !== undefined).sort((x, y) => x.level - y.level)[0];
     const chips = this.sumTiles([

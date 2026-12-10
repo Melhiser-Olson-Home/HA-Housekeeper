@@ -148,7 +148,7 @@ const TEXT = {
     perPage: "Pro Seite", cleanup: "Bereinigen", cleanupHint: "Hinweise, die einen Blick wert sind",
     unreferenced: "Ohne Verweis", unreferencedSubtitle: "Aktive Entitäten ohne Verwendung in Automationen, Skripten, Szenen, Gruppen, Helfern und Dashboards.",
     unreferencedHint: "Nur ein Hinweis, keine Empfehlung zum Löschen: Entitäten können auch über Sprachassistenten, Apps, das Energie-Dashboard, automatisch erzeugte Dashboards oder externe Systeme genutzt werden. Diagnose- und Konfigurations-Entitäten sind ausgeblendet.",
-    noUnreferenced: "Alle aktiven Entitäten werden irgendwo verwendet.", unrefShown: "{shown} von {total} angezeigt – nach Domäne filtern, um weitere zu sehen.", allDomains: "Alle Domänen",
+    noUnreferenced: "Alle aktiven Entitäten werden irgendwo verwendet.", unrefShown: "{shown} von {total} angezeigt – nach Domäne filtern, um weitere zu sehen.", allDomains: "Alle Domains",
     noBatteries: "Keine Batterie-Entitäten gefunden.", batteryLevel: "Ladestand",
     backTo: "Zurück zu", facts: "Eckdaten", relations: "Beziehungen", showInGraph: "Im Abhängigkeitsdiagramm", noState: "Kein Zustand vorhanden", notExpected: "Nicht erwartet",
     available: "Verfügbar", causeLabel: "Ursache", hintLabel: "Empfehlung", certainty: "Gewissheit", finding: "Befund", noFinding: "Kein Befund",

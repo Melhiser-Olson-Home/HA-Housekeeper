@@ -23,7 +23,7 @@ Object.assign(TEXT.de, {
   clCauseGap: "Abstand {span}", clCauseGapLimit: "Abstand {span} (Grenze {limit})", clCauseRunning: "Backup läuft: {yes}", clCauseSeconds: "Dauer {span}", clCauseDomain: "Integration {domain}",
   clCauseUsed: "belegt {n} %", clCauseUsedLimit: "belegt {n} % (Grenze {limit} %)", clCauseValueLimit: "Wert {value} (Ziel höchstens {limit})", clCauseFailures: "{n} Fehlschläge in Folge", clCauseFailing: "{errors} mit Fehler, {retrying} versuchen es erneut", clCauseAge: "Alter {span}", clCauseAgeLimit: "Alter {span} (Grenze {limit})", clCauseCount: "{name}: {n}", clYes: "ja", clNo: "nein",
   clLasted: "dauerte {span}", clFlaps: "flattert ×{n}",
-  clColEvent: "Ereignis", clColTime: "Zeit", clColArea: "Bereich", clColChange: "Wechsel", clAllAreas: "Alle Bereiche", clAllLevels: "Alle Stufen", clArea_updates: "Updates", clArea_restarts: "Neustarts", clOpenUpdates: "Zu den Updates", clOpenIntegration: "Zur Integration", clAfterStart: "kurz nach einem Neustart", clAfterUpdate: "kurz nach einem Update", clStripFilter: "Nur {area} in der Liste zeigen",
+  clColEvent: "Ereignis", clColTime: "Zeit", clColArea: "Bereich", clColChange: "Wechsel", clAllAreas: "Alle Bereiche", clAllLevels: "Alle Wechsel", clArea_updates: "Updates", clArea_restarts: "Neustarts", clOpenUpdates: "Zu den Updates", clOpenIntegration: "Zur Integration", clAfterStart: "kurz nach einem Neustart", clAfterUpdate: "kurz nach einem Update", clStripFilter: "Nur {area} in der Liste zeigen",
   clUpdate_core: "Home Assistant aktualisiert", clUpdate_os: "Betriebssystem aktualisiert", clUpdate_supervisor: "Supervisor aktualisiert", clUpdate_integration: "Integration {domain} aktualisiert", clUpdateText: "Version {from} auf {to}",
   clStart: "Home Assistant gestartet", clStartUnclean: "Home Assistant gestartet, nicht sauber gestoppt", clGap: "Keine Daten", clGapText: "Von {from} bis {to} ({span}) nicht erreichbar, in dieser Zeit lief keine Prüfung",
   clWhy_restart: "Ordentlich heruntergefahren und wieder gestartet", clWhy_update: "Nach einem Update", clDown: "war {span} aus", clMinShort: "Min.", clFirstCheck: "erste Prüfung nach {span}", clAfterFindings: "danach: {what}", clUpdateRestart: "{title} und neu gestartet", clUpdatesRestart: "{n} Updates, danach Neustart", clUpdName_core: "Home Assistant", clUpdName_os: "Betriebssystem", clUpdName_supervisor: "Supervisor", clUpdName_integration: "{domain}",
@@ -53,7 +53,7 @@ Object.assign(TEXT.en, {
   clCauseGap: "Gap {span}", clCauseGapLimit: "Gap {span} (limit {limit})", clCauseRunning: "Backup running: {yes}", clCauseSeconds: "Took {span}", clCauseDomain: "Integration {domain}",
   clCauseUsed: "{n} % used", clCauseUsedLimit: "{n} % used (limit {limit} %)", clCauseValueLimit: "Value {value} (goal at most {limit})", clCauseFailures: "{n} failures in a row", clCauseFailing: "{errors} with an error, {retrying} retrying", clCauseAge: "Age {span}", clCauseAgeLimit: "Age {span} (limit {limit})", clCauseCount: "{name}: {n}", clYes: "yes", clNo: "no",
   clLasted: "lasted {span}", clFlaps: "flapping ×{n}",
-  clColEvent: "Event", clColTime: "Time", clColArea: "Area", clColChange: "Change", clAllAreas: "All areas", clAllLevels: "All levels", clArea_updates: "Updates", clArea_restarts: "Restarts", clOpenUpdates: "Go to the updates", clOpenIntegration: "Go to the integration", clAfterStart: "shortly after a restart", clAfterUpdate: "shortly after an update", clStripFilter: "Show only {area} in the list",
+  clColEvent: "Event", clColTime: "Time", clColArea: "Area", clColChange: "Change", clAllAreas: "All areas", clAllLevels: "All changes", clArea_updates: "Updates", clArea_restarts: "Restarts", clOpenUpdates: "Go to the updates", clOpenIntegration: "Go to the integration", clAfterStart: "shortly after a restart", clAfterUpdate: "shortly after an update", clStripFilter: "Show only {area} in the list",
   clUpdate_core: "Home Assistant updated", clUpdate_os: "Operating system updated", clUpdate_supervisor: "Supervisor updated", clUpdate_integration: "Integration {domain} updated", clUpdateText: "Version {from} to {to}",
   clStart: "Home Assistant started", clStartUnclean: "Home Assistant started, not stopped cleanly", clGap: "No data", clGapText: "Unreachable from {from} to {to} ({span}), no check ran in that time",
   clWhy_restart: "Shut down cleanly and started again", clWhy_update: "After an update", clDown: "was off for {span}", clMinShort: "min", clFirstCheck: "first check after {span}", clAfterFindings: "afterwards: {what}", clUpdateRestart: "{title} and restarted", clUpdatesRestart: "{n} updates, then restart", clUpdName_core: "Home Assistant", clUpdName_os: "Operating system", clUpdName_supervisor: "Supervisor", clUpdName_integration: "{domain}",
@@ -272,9 +272,9 @@ class CheckLogMixin {
       sorts, tie: r => r.e.at + r.key,
     });
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
+      { name: "since", label: "clColTime", all: this.t("clAllTimes"), options: sinceOptions.map(k => [k, this.t(`clSince_${k}`)]) },
       { name: "area", multi: true, label: "clColArea", all: this.t("clAllAreas"), options: areas.map(a => [a, this.clAreaName(a)]) },
       { name: "level", multi: true, label: "clColChange", all: this.t("clAllLevels"), options: levels.map(l => [l, l === "attention" ? this.t("clOnlyProblems") : this.t(`clLevel_${l}`)]) },
-      { name: "since", label: "clColTime", all: this.t("clAllTimes"), options: sinceOptions.map(k => [k, this.t(`clSince_${k}`)]) },
     ], hits: refined.length });
     const pg = this.paginate(id, refined);
     const menu = r => this.clMenu(r);

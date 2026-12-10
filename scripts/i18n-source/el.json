@@ -1207,7 +1207,7 @@
 "bhAttestAgain": "77e7bf08",
 "bhAttestCancel": "19766ed6",
 "bhListTitle": "d1270cae",
-"bhAllProtected": "1cfe411e",
+"bhAllProtected": "bf3302d3",
 "bhColDate": "99c40ab4",
 "bhColSize": "1af85190",
 "bhColTargets": "27445f6a",
@@ -1588,7 +1588,7 @@
 "decRemoveN": "a925435d",
 "decRestHead": "3ec6a5b1",
 "decStatusNone": "7cefbde2",
-"decAllStates": "a52ace42",
+"decAllStates": "8ee57323",
 "decColStatus": "920e413c",
 "decColUntil": "7caf856e",
 "decChange": "adf6fa87",
@@ -2521,7 +2521,7 @@
 "clColArea": "024dc204",
 "clColChange": "c0bf75bd",
 "clAllAreas": "e278d7e3",
-"clAllLevels": "d9c85efd",
+"clAllLevels": "a0a8c325",
 "clArea_updates": "22e2bada",
 "clArea_restarts": "4fdc8b18",
 "clOpenUpdates": "e758376e",
@@ -7338,7 +7338,9 @@
 "allTopics": "29366ff5",
 "allCertainties": "ac6d3003",
 "allFindingKinds": "8c6fa73d",
-"lfGroupObject": "62a6da87"
+"lfGroupObject": "62a6da87",
+"btFilterNote": "d8da2c49",
+"btAllNotes": "71ecec88"
 },
 "setup": {
 "title": "644c2647",

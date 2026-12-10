@@ -215,7 +215,7 @@ class ReplaceWizardMixin {
     const filters = [
       { name: "scope", label: "sortStatus", all: this.t("rwFilterScope"), options: [["used", this.t("rwFilterUsed")], ["gone", this.t("rwFilterGone")]] },
       { name: "platform", multi: true, label: "utIntegration", all: this.t("rwFilterPlatform"), options: platforms.map(p => [p, p]) },
-      { name: "domain", multi: true, label: "utDomain", all: this.t("rwFilterDomain"), options: domains.map(d => [d, d]) },
+      { name: "domain", multi: true, label: "utDomain", all: this.t("allDomains"), options: domains.map(d => [d, d]) },
     ];
 
     const list = this.refine("rwpick", all, {
