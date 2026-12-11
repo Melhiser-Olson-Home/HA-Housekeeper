@@ -121,15 +121,22 @@ class FcQueueMixin {
     }
   }
 
-  // All cards of the stage are through and some plans are marked: the one card left lists them.
-  fcQueueCard(n, prevBtn) {
-    const q = this.fcQueued(n), t = (k, p) => this.t(k, p);
+  // All cards of the stage are through and some plans are marked: the one card left lists them, built like the cards. Each
+  // marked action is a row with "Remove" in its menu; the foot runs them all as one plan. The way on stands beside it.
+  fcQueueCard(n) {
+    const q = this.fcQueued(n), t = (k, p) => this.t(k, p), esc = v => this.esc(v);
     // In stage 2 the skipped suggestions wait too, not only skipped findings.
     const rest = this.fcSkippedCards(n);
-    const rows = q.map(e => `<li><span class="fcqname"><strong>${this.esc(e.name)}</strong><small>${this.esc(e.label)}</small></span><button type="button" class="btn quiet" data-fc-undo="${this.esc(e.id)}">${t("fcQueueDrop")}</button></li>`).join("");
-    const again = rest ? this.fcAgainBtn() : "";
-    const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
-    return `<section class="panel fccard${this.fcAnim(`${n}:queue`)}"><div class="pad"><small class="fceyebrow">${t(this.fcWord("fcStageOf", "fcShortStep"), { n: this.fcNumber(n) })}</small><h3>${t(q.length === 1 ? "fcQueueTitle1" : "fcQueueTitle", { n: this.formatNumber(q.length) })}</h3><p class="fcfacts">${t(rest ? "fcCardsLeft" : this.fcWord("fcCardsDone", "fcStepCardsDone"), { n: this.formatNumber(rest) })}</p><ul class="fcplanrows fcqueuerows">${rows}</ul><p class="fcfacts">${t("fcQueueHint")}</p>${error}<div class="fcplanbtns"><button type="button" class="btn primary" data-fc-queue-run="${n}"${this.planBusy ? " disabled" : ""}>${t("fcQueueRun")}</button></div>${this.fcFoot(prevBtn, again)}</div></section>`;
+    const rows = q.map(e => { const o = this.findObject(e.key); return `<div class="fcitem fcqitem"><span class="fcii fcii-blue"><ha-icon icon="${this.fcIcon(o?.object_type)}"></ha-icon></span><span><b>${esc(e.name)}</b><small>${esc(e.label)}</small></span>${this.rowMenuHtml([["mdi:close", "fcQueueDrop", `data-fc-undo="${esc(e.id)}"`]])}</div>`; });
+    const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${esc(this.fcPlanError)}</div>` : "";
+    const title = t(q.length === 1 ? "fcQueueTitle1" : "fcQueueTitle", { n: this.formatNumber(q.length) });
+    const said = t(rest ? "fcCardsLeft" : this.fcWord("fcCardsDone", "fcStepCardsDone"), { n: this.formatNumber(rest) });
+    return this.fcPage({
+      anim: `${n}:queue`, card: true, sr: title,
+      head: { icon: "mdi:clipboard-list-outline", question: esc(title), objLine: esc(said), pos: this.fcCardPos(n, 1) },
+      body: `${this.fcRowList(`queue${n}`, rows)}${error}`,
+      foot: { effect: esc(t("fcQueueHint")), more: "<!--fcnext-->", main: `<button type="button" class="btn primary" data-fc-queue-run="${n}"${this.planBusy ? " disabled" : ""}>${t("fcQueueRun")}</button>` },
+    });
   }
 
   // The ways of the finding are asked for as soon as its card shows (they are the answers of the card, not behind a button).

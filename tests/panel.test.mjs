@@ -8973,7 +8973,7 @@ test("the closing page names its state in the title and offers the fitting way o
   html = el.fcFinish();
   assert.ok(html.includes("Almost there") && html.includes("1 fine as is") && html.includes("data-fc-newround") && !html.includes("Start with stage 1"));
   assert.ok(html.includes('class="btn primary" data-fc-goto="3">Go through the open cards') && html.includes("1 card done, 2 cards still open."), "cards still open: not finished, the way leads to them");
-  assert.ok(html.includes("data-fc-close") && html.includes('class="fcnext"'), "the pass can be closed with cards open, the next one is offered apart");
+  assert.ok(html.includes("data-fc-close") && html.includes("data-fc-newround") && html.includes("A new pass is worth it in about 30 days"), "the pass can be closed with cards open, the next one is offered apart");
   el.fc = { ...el.fc, state: { ...el.fc.state, done: [1, 2, 3, 4, 5], finished_at: "2026-10-24T08:00:00+00:00", closed_at: "2026-10-24T08:00:00+00:00" } };
   html = el.fcFinish();
   assert.ok(html.includes("Pass finished") && html.includes("Left for later") && !html.includes("data-fc-close") && !html.includes('class="fcrows"'), "closed by hand: finished, the open cards are left for later");
@@ -10117,6 +10117,8 @@ test("in the mode Observe the cleanup recommends nothing that needs a plan, and 
   assert.equal(el.fcRecRound({ kind: "remove_entity", group: "safe" }).act, "later");
   el.fc = { state: { log: [] }, stages: { 4: ["k1", "k2"] } };
   el.round = { rows: [{ finding_key: "k2", name: "B", kind: "remove_entity", group: "blocked", reasons: ["quarantine_too_short"], quarantine_days_left: 9 }], picked: new Set() };
+  assert.ok(el.fcRoundLocked().includes('data-fc-pop="locked"') && !el.fcRoundLocked().includes("Removal possible in 9 days"), "which ones and why is the list behind a chip");
+  el.fcPop = { card: "", id: "locked" };
   const html = el.fcRoundLocked();
   assert.ok(html.includes("1 finding cannot be removed now") && html.includes("Removal possible in 9 days") && html.includes("1 more finding of this stage"));
 });
@@ -10874,4 +10876,22 @@ test("the cleanup card ends its further ways with the page Fix; a rule from the 
   const dev = { object_type: "device", object_id: "d1", name: "D" };
   const ks = el.fixSortEntries({ ...f, rule_id: "device.down", resurfaced: false }, dev, [{ way: "mark" }]).map(x => x.k).join();
   assert.equal(ks, "snooze,note,ignore", "a device that is down: the note says \"fine as is\", as on the card");
+});
+
+test("the pages of the tour without a question are built like its cards: one head row, the head band, and the way on in the foot", () => {
+  const { el } = panel("en");
+  const f = key => ({ key, rule_id: "entity.unused", object_id: `sensor.${key}`, classification: "unused", impact: "low", ignored: false });
+  el.data = { ...DATA, findings: [f("a"), f("b")], causes: [], objects: [] };
+  el._hass = { language: "en", callWS: async () => el.fc }; el.render = () => {};
+  el.fc = { later_days: 90, state: { started_at: null, done: [], log: [] }, stages: { 1: ["a"], 2: [], 3: ["b"], 4: [], 5: [] } };
+  el.view = "firstcleanup"; el.fcWiz = { step: 0, look: false, on: true };
+  let html = el.wizardView();
+  assert.ok(!el.heading().includes('class="heading') && html.includes('class="tourtop"') && html.includes('data-action="view-back"'), "the welcome has the head row of the tour");
+  assert.ok(/class="fixfoot">[\s\S]*data-fc-begin-short/.test(html) && html.includes('class="fcrows fcstages"'), "the stages are rows, the way in is the button of the foot");
+  el.fc.state = { started_at: "2026-11-01T00:00:00+00:00", stage: 3, done: [1, 2], log: [] };
+  el.fcWizSet(3);
+  el.fcLogAdd({ stage: 3, action: "skip", key: "b", keys: ["b"] });
+  html = el.wizardView();
+  const foot = html.slice(html.indexOf('class="fixfoot"'));
+  assert.ok(foot.includes("data-fc-again") && foot.includes("data-fc-next") && !html.includes('class="panel fcfoot"') && !html.includes("emptymsg"), "a stage without cards is a card, its foot holds the way on");
 });

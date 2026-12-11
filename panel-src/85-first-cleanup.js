@@ -297,13 +297,13 @@ class FirstCleanupMixin {
     this.render();
   }
 
-  // The pass before, as the welcome names it: when it ended, what was done and what was left.
+  // The pass before, as the welcome names it: when it ended, what was done and what was left, and the way to its history.
   fcLastLine() {
     const last = this.fc?.state?.last;
     if (!last) return "";
     const n = v => this.formatNumber(v), date = new Date(last.ended_at).toLocaleDateString(this.lang);
     const parts = [this.tCount("fcCardsDoneN", last.cards_done), last.cards_left ? this.t("fcCardsLeftOver", { n: n(last.cards_left) }) : ""].filter(Boolean).join(", ");
-    return `<div class="fclast"><span class="fcck ok"><ha-icon icon="mdi:check"></ha-icon></span><span class="fclasttx">${this.t(last.closed ? "fcLastClosed" : "fcLastDone", { date })} · ${this.esc(parts)}.</span>${last.log?.length || last.closed ? `<button type="button" class="link" data-fc-lasthist>${this.t("fcLastHistory")}</button>` : ""}</div>`;
+    return `${this.esc(`${this.t(last.closed ? "fcLastClosed" : "fcLastDone", { date })} · ${parts}.`)}${last.log?.length || last.closed ? ` <button type="button" class="linkbtn go" data-fc-lasthist>${this.t("fcLastHistory")}</button>` : ""}`;
   }
 
   // The history of the pass before, to be read: its decisions stay changeable on the findings themselves.
@@ -312,7 +312,12 @@ class FirstCleanupMixin {
     const head = [last.started_at ? this.t("fcLastRange", { from: d(last.started_at), to: d(last.ended_at) }) : d(last.ended_at), this.t("fcEndSubCards", { cards: this.tCount("fcCards", last.cards_done), findings: this.oftenFindings(last.findings) }).replace(/[.。]$/, ""), last.cards_left ? this.t("fcCardsLeftOver", { n: n(last.cards_left) }) : ""].filter(Boolean).join(" · ");
     const closed = last.closed ? `<li class="fchclosed"><span class="fchstage">${this.esc(d(last.ended_at))}</span><span class="fchtext"><b>${this.t("fcLogClosed")}</b>${last.cards_left ? ` · ${this.esc(this.tCount("fcLogClosedLeft", last.cards_left))}` : ""}</span></li>` : "";
     const rows = closed + [...(last.log || [])].reverse().map(e => `<li><span class="fchstage">${this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span></li>`).join("");
-    return `<section class="panel fcpanel"><div class="panelhead"><div><h2>${this.t("fcLastTitle")}</h2><p>${this.esc(head)}</p></div></div>${rows ? `<ul class="fchist">${rows}</ul>` : `<div class="emptymsg">${this.t("fcHistoryNone")}</div>`}<p class="factnote pad">${this.t("fcLastReadOnly")}</p><div class="pad mbtns"><button type="button" class="btn primary" data-fc-history="0">${this.t("fcHistoryBack")}</button></div></section>`;
+    return this.fcPage({
+      anim: "last", sr: this.t("fcLastTitle"),
+      head: { icon: "mdi:history", tone: "mute", question: this.esc(this.t("fcLastTitle")), objLine: this.esc(head) },
+      body: rows ? `<ul class="fchist">${rows}</ul>` : `<p class="factnote">${this.t("fcHistoryNone")}</p>`,
+      foot: { effect: this.esc(this.t("fcLastReadOnly")), main: `<button type="button" class="btn primary" data-fc-history="0">${this.t("fcHistoryBack")}</button>` },
+    });
   }
 
   // "Close the pass": cards still open stay as findings in the list and come back as cards in the next pass.
@@ -361,49 +366,87 @@ class FirstCleanupMixin {
     return this.stepper(items, this.t("fcStepsLabel"));
   }
 
-  // A large answer: icon, what it does and a sentence on it; ``rec`` is filled.
-  fcBigButton(attr, icon, label, hint, rec = false) {
-    return `<button type="button" class="fcgo${rec ? " rec" : ""}" ${attr}><ha-icon icon="${icon}"></ha-icon><span><b>${label}</b><small>${hint}</small></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+  // The menu of a page of the tour: each item its icon, name and, where it helps, a sentence on what it does.
+  // An item is { icon, label (html), attrs, hint }.
+  fcMenu(items) {
+    const list = items.filter(Boolean);
+    if (!list.length) return "";
+    return `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${list.map(i => `<button type="button" class="menuitem" ${i.attrs}><ha-icon icon="${i.icon}"></ha-icon><span>${i.label}${i.hint ? `<small>${this.esc(i.hint)}</small>` : ""}</span></button>`).join("")}</div></details>`;
   }
 
-  // The welcome: first how things stand, in findings as the list counts them, then the two ways through them.
+  // The welcome: how things stand in its head (the levels of the list as chips, what hangs on a cause, the pass before),
+  // the five stages with what each holds, and the two ways in the foot, the recommended one as its button.
   fcWelcome() {
-    const icons = { 1: "mdi:link-variant-off", 2: "mdi:lightbulb-on-outline", 3: "mdi:alert-circle-outline", 4: "mdi:broom", 5: "mdi:bell-sleep-outline" };
-    const stages = [1, 2, 3, 4, 5].map(n => { const c = this.stageCount(n); return `<li class="fcstagetile"><span class="fcicon"><ha-icon icon="${icons[n]}"></ha-icon></span><strong>${this.t("fcStage", { n })} · ${this.t(`fcStage${n}`)}</strong><small>${this.t(`fcStage${n}Hint`)}</small>${c ? `<span class="pill mute">${this.t("fcLeft", { n: this.formatNumber(c) })}</span>` : ""}</li>`; }).join("");
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), n = v => this.formatNumber(v);
     // The devices of stage 2 that are off for good can wait; the suggestions of stage 2 are no findings.
-    const important = this.fcOpenIn(1, 3), suggestions = (this.oftenSuggestions?.() || []).length, n = v => this.formatNumber(v);
-    const cardsIn = steps => steps.reduce((sum, n) => sum + this.fcOpenCards(n).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 2, 3, 4, 5]);
+    const important = this.fcOpenIn(1, 3), suggestions = (this.oftenSuggestions?.() || []).length;
+    const cardsIn = steps => steps.reduce((sum, i) => sum + this.fcOpenCards(i).size, 0), cards = cardsIn([1, 3]), all = cardsIn([1, 2, 3, 4, 5]);
     // The numbers are those of the tabs of the list (a cause with its follow-ups once); the ways name their cards.
     const levels = ["now", "soon", "whenever"].map(l => [l, this.levelCount(l)]), open = this.fcOpenShown();
-    const shortHint = this.t("fcShortWay", { now: this.t("level_now"), soon: this.t("level_soon"), cards: this.tCount("fcCards", cards) });
-    const allHint = [this.t("fcAllWay", { cards: this.tCount("fcCards", all) }), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", this.t("fcPauseAny")].filter(Boolean).join(" ");
+    const shortHint = t("fcShortWay", { now: t("level_now"), soon: t("level_soon"), cards: this.tCount("fcCards", cards) });
+    const allHint = [t("fcAllWay", { cards: this.tCount("fcCards", all) }), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", t("fcPauseAny")].filter(Boolean).join(" ");
     const hint = { now: "fcWelNowHint", soon: "fcWelSoonHint", whenever: "fcWelLaterHint" };
-    const boxes = levels.map(([l, c]) => `<div class="fcnumbox lvl-${l}${c ? "" : " none"}"><strong>${n(c)}</strong><b>${this.t(`level_${l}`)}</b><small>${this.t(hint[l])}</small></div>`).join("");
+    const lvl = levels.map(([l, c]) => `<span title="${esc(t(hint[l]))}" class="fixchip lvl${c ? "" : " none"} lvl-${l}"><strong>${n(c)}</strong>${t(`level_${l}`)}</span>`).join("");
     const watched = this.fcWatched(), following = this.fcFollowing(), gone = this.leftoverCount();
-    const rest = [following ? this.tCount("fcWelFollow", following) : "", gone ? this.tCount("fcWelGone", gone) : "", watched ? this.tCount("fcWelWatched", watched) : ""].filter(Boolean).join(" ");
-    const short = important ? this.fcBigButton("data-fc-begin-short", "mdi:star-outline", this.t("fcOnlyImportant"), shortHint, true) : "";
-    const off = this.fcReadOnly() ? `${this.notice("warn", this.t("fcOffWelcome", { mode: this.modeName() }))}<p><button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : "";
-    return `<section class="panel fcpanel${this.fcAnim("welcome")}"><div class="pad">${this.fcLastLine()}<h2>${this.tCount("fcWelTitle", open)}</h2><div class="fcnums">${boxes}</div>${rest ? `<p class="fcfacts">${rest}</p>` : ""}<p class="fcask">${this.t("fcWelAsk")}</p><div class="fcgos">${short}${this.fcBigButton("data-fc-begin", "mdi:format-list-numbered", this.t("fcAll"), allHint, !important)}</div>${off}<details class="fcfollows"><summary><span>${this.t("fcShowStages")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><p>${this.t("fcIntro")}</p><ol class="fcstagegrid">${stages}</ol></details></div></section>`;
+    const facts = [
+      following ? this.fixChip("link-variant", this.tCount("fcFollowsChip", following), "hint", this.tCount("fcWelFollow", following)) : "",
+      gone ? this.fixChip("archive-outline", t(gone === 1 ? "wzSumEntriesOne" : "wzSumEntries", { n: n(gone) }), "hint", this.tCount("fcWelGone", gone)) : "",
+      watched ? this.fixChip("eye-outline", t("overviewQuiet", { n: n(watched) }), "hint", this.tCount("fcWelWatched", watched)) : "",
+    ].join("");
+    // The stages as rows: what each one is and how much it holds. The two of "only what matters" carry a star.
+    const rows = [1, 2, 3, 4, 5].map(i => {
+      const c = this.stageCount(i), key = [1, 3].includes(i);
+      return `<div class="fcrow" title="${esc(t(`fcStage${i}Hint`))}"><span class="fcnum${c ? "" : " ok"}">${c ? i : '<ha-icon icon="mdi:check"></ha-icon>'}</span><span class="fcrname"><b>${t(`fcStage${i}`)}</b>${key && important ? ` <ha-icon class="fcstar" icon="mdi:star-outline" title="${esc(t("fcOnlyImportant"))}"></ha-icon>` : ""}</span><span class="fcrres">${t(`fcStage${i}Hint`)}</span>${c ? `<span class="pill mute">${t("fcLeft", { n: n(c) })}</span>` : `<span class="pill ok">${t("fcSumNone")}</span>`}<span></span></div>`;
+    }).join("");
+    const off = this.fcReadOnly() ? this.notice("warn", t("fcOffWelcome", { mode: this.modeName() }), { extra: `<button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button>` }) : "";
+    const begin = (attr, label, tip, primary) => `<button type="button" class="btn${primary ? " primary" : ""}" ${attr} title="${esc(tip)}">${t(label)}</button>`;
+    const foot = important
+      ? { effect: esc(`${shortHint} ${t("fcPauseAny")}`), more: begin("data-fc-begin", "fcAll", allHint, false), main: begin("data-fc-begin-short", "fcOnlyImportant", shortHint, true) }
+      : { effect: esc(allHint), main: begin("data-fc-begin", "fcAll", allHint, true) };
+    const title = this.tCount("fcWelTitle", open);
+    return this.fcPage({
+      anim: "welcome", sr: title,
+      head: { icon: "mdi:broom", question: esc(title), objLine: this.fcLastLine(), chips: `${lvl}${facts}` },
+      body: `${off}<div class="fcrows fcstages">${rows}</div>`, foot,
+    });
   }
 
-  // The end after the important ones only: it claims no more than that, names what is left and offers to put the rest off.
+  // The end after the important ones only: it claims no more than that, names what is left as chips and offers to put the
+  // rest off. The recommended way is the button of the foot, going on beside it; the rest is in the menu.
   fcShortEnd() {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), n = v => this.formatNumber(v);
     // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
     // Cards, as the counter above counts them; "the rest to Later" names findings, which is what it puts off.
-    const calm = this.fcOpenIn(4, 5), devices = this.stageOpen(2).length, following = this.fcFollowing(), n = v => this.formatNumber(v);
+    const calm = this.fcOpenIn(4, 5), devices = this.stageOpen(2).length, following = this.fcFollowing();
     // What is marked for a plan has an answer; it only has not run yet.
     const marked = new Set([1, 2, 3].flatMap(s => this.fcQueued(s)).flatMap(e => e.keys));
     const queued = [1, 3].reduce((c, s) => c + new Set(this.stageOpen(s).filter(f => marked.has(f.key)).map(f => (s === 3 ? this.ownerKey(f) : f.key))).size, 0);
     const important = this.fcLeftCards(1) + this.fcLeftCards(3) + queued;
     const waiting = [important - queued ? this.tCount("fcShortLookHint", important - queued) : "", queued ? this.tCount("fcShortQueued", queued) : ""].filter(Boolean).join(" ");
-    const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
-    const lines = [calm ? this.tCount("fcShortCalm", calm) : this.t("fcShortNoCalm"), devices ? this.tCount("fcShortDevices", devices) : "", following ? this.tCount("fcShortFollow", following) : ""].filter(Boolean).join(" ");
-    const buttons = [
-      important ? this.fcBigButton(`data-fc-lookagain="${this.stageCount(1) ? 1 : 3}"`, "mdi:alert-circle-outline", this.t("fcShortLook"), waiting, true) : "",
-      calm ? this.fcBigButton("data-fc-restlater", "mdi:clock-outline", this.t(important ? "fcShortLaterOnly" : "fcShortLater", { n: n(Math.min(FC_BULK_LIMIT, calm)) }), this.t("fcShortLaterHint", { date: until }), !important) : "",
-      this.fcBigButton("data-fc-continue", "mdi:arrow-right", this.t("fcShortOn"), this.t("fcShortOnHint")),
+    const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang), bare = text => text.replace(/[.。]$/, "");
+    const chips = [
+      calm ? this.fixChip("clock-outline", bare(this.tCount("fcShortCalm", calm))) : "",
+      devices ? this.fixChip("devices", this.tCount("outageDevices", devices), "hint", this.tCount("fcShortDevices", devices)) : "",
+      following ? this.fixChip("link-variant", this.tCount("fcFollowsChip", following), "hint", this.tCount("fcShortFollow", following)) : "",
     ].join("");
-    return `<section class="panel fcpanel fcend${this.fcAnim("short")}"><div class="pad"><div class="fchd"><span class="fcck ${important ? "nu" : "ok"}"><ha-icon icon="${important ? "mdi:pause" : "mdi:check-bold"}"></ha-icon></span><div><h2>${important ? this.tCount("fcShortOpen", important) : this.t("fcShortDone")}</h2><p>${lines}</p></div></div><div class="fcgos">${buttons}</div><div class="mbtns"><button type="button" class="btn" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button><button type="button" class="btn quiet" data-fc-reset>${this.t("fcNewRound")}</button></div></div></section>`;
+    const look = `<button type="button" class="btn primary" data-fc-lookagain="${this.stageCount(1) ? 1 : 3}">${t("fcShortLook")}</button>`;
+    const restLabel = t(important ? "fcShortLaterOnly" : "fcShortLater", { n: n(Math.min(FC_BULK_LIMIT, calm)) });
+    const rest = `<button type="button" class="btn primary" data-fc-restlater>${esc(restLabel)}</button>`;
+    const go = primary => `<button type="button" class="btn${primary ? " primary" : ""}" data-fc-continue title="${esc(t("fcShortOnHint"))}">${t("fcShortOn")}</button>`;
+    const main = important ? look : calm ? rest : go(true);
+    const effect = important ? "" : calm ? t("fcShortLaterHint", { date: until }) : t("fcShortOnHint");
+    const menu = this.fcMenu([
+      important && calm ? { icon: "mdi:clock-outline", label: esc(restLabel), attrs: "data-fc-restlater", hint: t("fcShortLaterHint", { date: until }) } : null,
+      { icon: "mdi:format-list-bulleted", label: t("fcToFindings"), attrs: "data-fc-exit" },
+      { icon: "mdi:history", label: t("fcHistory"), attrs: 'data-fc-history="1"' },
+      { icon: "mdi:restart", label: t("fcNewRound"), attrs: "data-fc-reset" },
+    ]);
+    const title = important ? this.tCount("fcShortOpen", important) : t("fcShortDone");
+    return this.fcPage({
+      anim: "short", card: true, cls: "fcend", sr: title,
+      head: { icon: important ? "mdi:pause" : "mdi:check-bold", tone: important ? "mute" : "green", question: esc(title), objLine: esc(important ? waiting : calm ? "" : t("fcShortNoCalm")), chips },
+      foot: { effect: esc(effect), more: main.includes("data-fc-continue") ? "" : go(false), main: `${menu}${main}` },
+    });
   }
 
   // What was done in the tour, one line per decision. The history is kept on the server with the rest of the tour, so it
@@ -446,7 +489,7 @@ class FirstCleanupMixin {
     if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
     this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
-    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast,.toastband")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
+    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".toastband")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
     this._fcToastTimer?.unref?.();
   }
 
@@ -549,53 +592,70 @@ class FirstCleanupMixin {
     return [[sum("keep"), "fcSumKeep"], [sum("later", "later_all"), "fcSumLater"], [sum("hidden"), "fcSumHidden"], [sum("mark"), "fcSumMark"], [sum("nothanks"), "fcSumDeclined"], [sum("pick"), "fcSumPick"]].filter(([c]) => c).map(([c, k]) => this.tCount(k, c));
   }
 
-  // The closing page: how it went in three figures, what is still pending, and one list of the stages with their result and what is left.
+  // The closing page: how it went as chips in its head (cards done, put off, left open, the share of the findings), what is
+  // still pending, one list of the stages with their result and what is left, and in the foot the one way on that fits.
   fcFinish() {
-    const facts = this.fcFacts(), left = facts.left, following = this.fcFollowing(), n = v => this.formatNumber(v);
+    const facts = this.fcFacts(), left = facts.left, following = this.fcFollowing(), n = v => this.formatNumber(v), t = (k, p) => this.t(k, p), esc = v => this.esc(v);
     const mode = !left ? "all" : facts.done ? "done" : "none";
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
-    const parts = [facts.keep ? this.t("fcSumKeep", { n: n(facts.keep) }) : "", facts.later ? this.t("fcSumLater", { n: n(facts.later) }) : "", facts.marks ? this.tCount("fcSumMark", facts.marks) : "", facts.declined ? this.t("fcSumDeclined", { n: n(facts.declined) }) : ""].filter(Boolean).join(" · ");
-    const kpi = (label, value, tone, note = "") => `<div class="fckpi ${tone}"><b>${n(value)}</b><span>${label}</span>${note ? `<small>${this.esc(note)}</small>` : ""}</div>`;
+    const parts = [facts.keep ? t("fcSumKeep", { n: n(facts.keep) }) : "", facts.later ? t("fcSumLater", { n: n(facts.later) }) : "", facts.marks ? this.tCount("fcSumMark", facts.marks) : "", facts.declined ? t("fcSumDeclined", { n: n(facts.declined) }) : ""].filter(Boolean).join(" · ");
     const way = this.fcWayCounts(), bare = text => text.replace(/[.。]$/, "");
     const laterCards = this.fcLogGet().filter(e => ["later", "later_all"].includes(e.action) && e.n !== 0).length;
-    // Cards still open: the page does not say "finished", and its first button leads to the first of them.
+    // Cards still open: the page does not say "finished", and its button leads to the first of them.
     // Closed by hand: the cards left open wait for the next pass, and the page says the pass is over.
     const closedAt = mode === "done" && way.open ? this.fc?.state?.closed_at : null;
     const open = mode === "done" && way.open && !closedAt, firstOpen = open ? this.fcSteps().find(x => this.fcOpenCards(x).size || (x === 2 && (this.oftenSuggestions?.() || []).length)) : 0;
     const sug = this.fcSteps().includes(2) ? (this.oftenSuggestions?.() || []).length : 0;
-    const sub = mode === "all" ? this.t("fcEndSubAll") : closedAt ? this.t("fcEndSubClosed", { date: new Date(closedAt).toLocaleDateString(this.lang), cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.findings) }) : open ? this.t("fcEndSubOpen", { cards: this.tCount("fcCards", way.done), open: this.tCount("fcCards", way.open) }) : mode === "done" ? this.t("fcEndSubCards", { cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.findings) }) : this.tCount("fcEndSubNone", left, { now: n(left) });
+    const sub = mode === "all" ? t("fcEndSubAll") : closedAt ? t("fcEndSubClosed", { date: new Date(closedAt).toLocaleDateString(this.lang), cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.findings) }) : open ? t("fcEndSubOpen", { cards: this.tCount("fcCards", way.done), open: this.tCount("fcCards", way.open) }) : mode === "done" ? t("fcEndSubCards", { cards: this.tCount("fcCards", way.done), findings: this.oftenFindings(facts.findings) }) : this.tCount("fcEndSubNone", left, { now: n(left) });
     const rows = [1, 2, 3, 4, 5].map(stage => {
-      const c = this.stageCount(stage), fresh = c && this.fcIsNew(this.stageOpen(stage)) ? this.t("fcNewPill") : "";
-      const result = mode === "none" ? "" : [...this.fcStageParts(stage), fresh].filter(Boolean).join(" · ") || (c ? "" : this.t("fcSumNone"));
-      const cards = c ? this.fcOpenCards(stage).size : 0, sug = stage === 2 ? (this.oftenSuggestions?.() || []).length : 0;
-      const label = stage === 2 ? [sug ? this.tCount("fcSumSuggest", sug) : "", cards ? this.tCount("fcCardsOpen", cards) : ""].filter(Boolean).join(" · ") : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c);
-      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${label}</span>` : `<span class="pill ok">${this.t("fcEndDone")}</span>`;
+      const c = this.stageCount(stage), fresh = c && this.fcIsNew(this.stageOpen(stage)) ? t("fcNewPill") : "";
+      const result = mode === "none" ? "" : [...this.fcStageParts(stage), fresh].filter(Boolean).join(" · ") || (c ? "" : t("fcSumNone"));
+      const cards = c ? this.fcOpenCards(stage).size : 0, sugs = stage === 2 ? (this.oftenSuggestions?.() || []).length : 0;
+      const label = stage === 2 ? [sugs ? this.tCount("fcSumSuggest", sugs) : "", cards ? this.tCount("fcCardsOpen", cards) : ""].filter(Boolean).join(" · ") : cards ? this.tCount("fcCardsOpen", cards) : this.oftenFindings(c);
+      const pill = c ? `<span class="pill ${stage === 1 && mode === "none" ? "warn" : "mute"}">${label}</span>` : `<span class="pill ok">${t("fcEndDone")}</span>`;
       const num = c ? `<span class="fcnum">${stage}</span>` : `<span class="fcnum ok"><ha-icon icon="mdi:check"></ha-icon></span>`;
-      return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${this.t(`fcStage${stage}`)}</b></span><span class="fcrres">${this.esc(result)}</span>${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-    }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${this.t("fcEndFollow")}</b> <small>${this.t("fcEndFollowSub")}</small></span><span class="fcrres"></span><span class="pill mute">${this.t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
-    const band = facts.pending ? `<div class="fcband"><ha-icon icon="mdi:clipboard-alert-outline"></ha-icon><span>${this.tCount("fcPendingPlan", facts.pending)}</span><button type="button" class="btn" data-fc-goto="4">${this.t("fcPendingGo")}</button></div>` : "";
-    const bar = mode === "done" && facts.start ? `<div class="fcbar" role="img" aria-label="${this.esc(this.t("fcEndBar", { p: Math.min(100, Math.round(facts.findings / facts.start * 100)), start: n(facts.start) }))}"><i style="width:${Math.min(100, Math.round(facts.findings / facts.start * 100))}%"></i></div><small class="fcbarnote">${this.t("fcEndBar", { p: Math.min(100, Math.round(facts.findings / facts.start * 100)), start: n(facts.start) })}${facts.fresh ? ` · ${this.t("fcEndBarFresh", { n: n(facts.fresh) })}` : ""}</small>` : "";
-    const btns = mode === "none"
-      ? `<button type="button" class="btn primary" data-fc-goto="1">${this.t("fcEndStart")}</button><button type="button" class="btn" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button>`
-      : open
-        ? `<button type="button" class="btn primary" data-fc-goto="${firstOpen}">${this.t("fcEndGoOpen")}</button><button type="button" class="btn" data-fc-close>${this.t("fcCloseBtn")}</button><button type="button" class="btn quiet" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button>`
-        : closedAt
-        ? `<button type="button" class="btn primary" data-fc-exit>${this.t("fcToFindingsAll")}</button><button type="button" class="btn quiet" data-fc-history="1">${this.t("fcHistory")}</button>`
-        : `<button type="button" class="btn primary" data-fc-exit>${this.t("fcToFindings")}</button><button type="button" class="btn" data-fc-history="1">${this.t("fcHistory")}</button><button type="button" class="btn quiet" data-fc-goto="5">${this.t("fcEndBack")}</button>`;
-    return `<section class="panel fcpanel fcend${this.fcAnim("finish")}"><div class="pad"><div class="fchd"><span class="fcck ${mode === "none" ? "nu" : "ok"}"><ha-icon icon="${mode === "none" ? "mdi:pause" : "mdi:check-bold"}"></ha-icon></span><div><h2>${this.t(open ? "fcEndTitle_open" : `fcEndTitle_${mode}`)}</h2><p>${sub}</p></div></div>
-      ${mode === "none" ? "" : `<div class="fckpis">${kpi(this.t("fcKpiCards"), way.done, "ok", [bare(this.tCount("fcForFindings", facts.findings)), parts].filter(Boolean).join(": "))}${kpi(this.t("fcKpiLater"), laterCards, "mute", facts.later ? `${bare(this.tCount("fcForFindings", facts.later))}, ${this.t("fcEndLaterBack", { date: until })}` : "")}${(closedAt ? kpi(this.t("fcKpiLeft"), way.open, "mute", [sug ? this.tCount("fcSumSuggest", sug) : "", left ? this.t("fcKpiLeftNote", { findings: this.oftenFindings(left) }) : ""].filter(Boolean).join(" · ")) : kpi(this.t("fcKpiOpenCards"), way.open, way.open ? "warn" : "ok", [sug ? this.tCount("fcSumSuggest", sug) : "", left ? this.oftenFindings(left) : ""].filter(Boolean).join(" · ")))}</div>${bar}`}${band}
-      ${closedAt ? "" : `<div class="fcrows">${rows}</div>`}
-      <div class="mbtns">${btns}</div>
-      ${mode === "none" ? "" : `<div class="fcnext"><span>${closedAt ? this.t("fcNextTipDate", { date: new Date(Date.parse(closedAt) + 30 * 864e5).toLocaleDateString(this.lang) }) : this.t("fcNextTip")}</span><button type="button" class="btn" data-fc-newround>${this.t("fcEndNewRoundBtn")}</button></div>`}</div></section>`;
+      return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${t(`fcStage${stage}`)}</b></span><span class="fcrres">${esc(result)}</span>${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+    }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${t("fcEndFollow")}</b> <small>${t("fcEndFollowSub")}</small></span><span class="fcrres"></span><span class="pill mute">${t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
+    const pending = facts.pending ? this.notice("info", this.tCount("fcPendingPlan", facts.pending), { cls: "fcpending", extra: `<button type="button" class="btn" data-fc-goto="4">${t("fcPendingGo")}</button>` }) : "";
+    // The figures are chips: their note (for how many findings, when they come back) is their tooltip.
+    const kpi = (icon, text, label, note, tone = "") => this.fixChip(icon, text, tone, [label, note].filter(Boolean).join(": "));
+    const pct = facts.start ? Math.min(100, Math.round(facts.findings / facts.start * 100)) : 0;
+    const chips = mode === "none" ? "" : [
+      kpi("check", this.tCount("fcCardsDoneN", way.done), t("fcKpiCards"), [bare(this.tCount("fcForFindings", facts.findings)), parts].filter(Boolean).join(": ")),
+      laterCards ? kpi("clock-outline", t("fcSumLater", { n: n(laterCards) }), t("fcKpiLater"), facts.later ? `${bare(this.tCount("fcForFindings", facts.later))}, ${t("fcEndLaterBack", { date: until })}` : "") : "",
+      closedAt ? kpi("debug-step-over", this.tCount("fcLogClosedLeft", way.open), t("fcKpiLeft"), [sug ? this.tCount("fcSumSuggest", sug) : "", left ? t("fcKpiLeftNote", { findings: this.oftenFindings(left) }) : ""].filter(Boolean).join(" · "), "hint")
+        : way.open ? kpi("cards-outline", this.tCount("fcCardsOpen", way.open), t("fcKpiOpenCards"), [sug ? this.tCount("fcSumSuggest", sug) : "", left ? this.oftenFindings(left) : ""].filter(Boolean).join(" · "), "warn") : "",
+      mode === "done" && facts.start ? this.fixChip("chart-arc", `${t("fcEndBar", { p: pct, start: n(facts.start) })}${facts.fresh ? ` · ${t("fcEndBarFresh", { n: n(facts.fresh) })}` : ""}`, "hint") : "",
+    ].join("");
+    const item = (icon, label, attrs) => ({ icon, label: t(label), attrs });
+    const exit = item("mdi:format-list-bulleted", "fcToFindings", "data-fc-exit"), hist = item("mdi:history", "fcHistory", 'data-fc-history="1"'), again = { ...item("mdi:restart", "fcEndNewRoundBtn", "data-fc-newround"), hint: t("fcNextTip") };
+    const btn = (attrs, label) => `<button type="button" class="btn primary" ${attrs}>${t(label)}</button>`;
+    const foot = mode === "none" ? { menu: [exit, hist], main: btn('data-fc-goto="1"', "fcEndStart") }
+      : open ? { effect: t("fcNextTip"), more: `<button type="button" class="btn" data-fc-close>${t("fcCloseBtn")}</button>`, menu: [exit, hist, again], main: btn(`data-fc-goto="${firstOpen}"`, "fcEndGoOpen") }
+        : closedAt ? { effect: t("fcNextTipDate", { date: new Date(Date.parse(closedAt) + 30 * 864e5).toLocaleDateString(this.lang) }), menu: [hist, again], main: btn("data-fc-exit", "fcToFindingsAll") }
+          : { effect: t("fcNextTip"), menu: [hist, item("mdi:arrow-left", "fcEndBack", 'data-fc-goto="5"'), again], main: btn("data-fc-exit", "fcToFindings") };
+    const title = t(open ? "fcEndTitle_open" : `fcEndTitle_${mode}`);
+    return this.fcPage({
+      anim: "finish", card: true, cls: "fcend", sr: title,
+      head: { icon: mode === "none" ? "mdi:pause" : "mdi:check-bold", tone: mode === "none" ? "mute" : "green", question: esc(title), objLine: esc(sub), chips },
+      body: `${pending}${closedAt ? "" : `<div class="fcrows">${rows}</div>`}`,
+      foot: { effect: esc(foot.effect || ""), more: foot.more || "", main: `${this.fcMenu(foot.menu)}${foot.main}` },
+    });
   }
 
-  // Every decision of the tour, the newest first, each with its way back.
+  // Every decision of the tour, the newest first, each with its way back in the menu of its row.
   fcHistoryPanel() {
     const log = [...this.fcLogGet()].reverse(), st = this.fc?.state || {};
     // The close of the pass stands on top: it is no decision on a card and has no way back here (a stage opened again opens the pass).
     const closed = st.closed_at ? `<li class="fchclosed"><span class="fchstage">${this.esc(new Date(st.closed_at).toLocaleDateString(this.lang))}</span><span class="fchtext"><b>${this.t("fcLogClosed")}</b>${st.closed_open ? ` · ${this.esc(this.tCount("fcLogClosedLeft", st.closed_open))}` : ""}</span></li>` : "";
     const rows = closed + log.map(e => `<li><span class="fchstage">${this.fcShort() ? this.t(`fcStage${e.stage}`) : this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${FC_FINAL_ACTIONS.includes(e.action) ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
-    return `<section class="panel fcpanel"><div class="panelhead"><div><h2>${this.t("fcHistory")}</h2><p>${this.t("fcHistoryHint")}</p></div></div>${rows ? `<ul class="fchist">${rows}</ul>` : `<div class="emptymsg">${this.t("fcHistoryNone")}</div>`}${this.fc?.state?.log_dropped ? `<p class="factnote pad">${this.t("fcHistoryCut", { n: this.formatNumber(this.fc.state.log_dropped) })}</p>` : ""}<div class="pad mbtns"><button type="button" class="btn primary" data-fc-history="0">${this.t("fcHistoryBack")}</button></div></section>`;
+    const cut = this.fc?.state?.log_dropped ? this.t("fcHistoryCut", { n: this.formatNumber(this.fc.state.log_dropped) }) : "";
+    return this.fcPage({
+      anim: "history", card: true, sr: this.t("fcHistory"),
+      head: { icon: "mdi:history", tone: "mute", question: this.esc(this.t("fcHistory")), objLine: this.esc(this.t("fcHistoryHint")) },
+      body: rows ? `<ul class="fchist">${rows}</ul>` : `<p class="factnote">${this.t("fcHistoryNone")}</p>`,
+      foot: { effect: this.esc(cut), main: `<button type="button" class="btn primary" data-fc-history="0">${this.t("fcHistoryBack")}</button>` },
+    });
   }
 
   // The part still open from the end page: the list of the stage, outside the tour.
@@ -611,7 +671,7 @@ class FirstCleanupMixin {
 
   // Stage 5 asks one question; "Look first" shows the list of the stage in the same frame.
   fcLaterCard(count) {
-    if (!count) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div></section>`;
+    if (!count) return this.fcDoneCard(5, this.t("fcNothing"));
     const open = this.stageOpen(5), days = this.fc.later_days || 90, n = this.formatNumber(count), t = (k, p) => this.t(k, p);
     const owners = new Set(open.map(f => this.ownerKey(f))).size, followers = open.reduce((sum, f) => sum + this.fcFollowers(f), 0);
     const date = d => new Date(Date.now() + d * 864e5).toLocaleDateString(this.lang), esc = v => this.esc(v);
@@ -632,7 +692,21 @@ class FirstCleanupMixin {
     return this.fcFrame({ anim: "5:rest", icon: "mdi:clock-outline", question: esc(question), sr: question, objLine, chips, pos: this.fcCardPos(5, 1), body });
   }
 
-  fcEmpty() { return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div></section>`; }
+  fcEmpty() { return this.fcDoneCard(this.fcWiz?.step || 1, this.t("fcNothing")); }
+
+  // A stage without a card to answer, built like a card: what it says in the head, the skipped ones as a chip, and in the
+  // foot "Show the skipped ones again" and the way on, whose button the tour puts in the place of <!--fcnext-->.
+  // "Undo last" is an item of the menu in the head row, as on the cards.
+  fcDoneCard(n, text, skipped = 0) {
+    const again = skipped ? this.fcAgainBtn() : "";
+    const chips = skipped ? this.fixChip("debug-step-over", this.t("fcPosSkipped", { n: this.formatNumber(skipped) })) : "";
+    const where = `${this.t(this.fcWord("fcStageOf", "fcShortStep"), { n: this.fcNumber(n) })} · ${this.t(`fcStage${n}`)}`;
+    return this.fcPage({
+      anim: `${n}:done`, card: true, sr: text,
+      head: { icon: skipped ? "mdi:debug-step-over" : "mdi:check-circle-outline", tone: skipped ? "amber" : "green", question: this.esc(text), objLine: this.esc(where), chips },
+      foot: { more: skipped ? "<!--fcnext-->" : "", main: skipped ? again : "<!--fcnext-->" },
+    });
+  }
 
   fcFollowers(f) { return this.causeList().find(c => c.finding_key === f.key)?.total_followers || 0; }
 
@@ -729,13 +803,12 @@ class FirstCleanupMixin {
   // The cards of stage 1 and 3: one finding at a time with the three answers and what each one does.
   fcCards(n) {
     const units = this.fcUnits(n), queue = units;
-    const prevBtn = this.fcPrevButton(n);
     // The vorgemerkte plan runs in the place of the card; when all cards are through, the queued actions are the one card left.
     if (this.fcQueueRun && this.fcPlanKey) return "";
-    if (!queue.length && this.fcQueued(n).length) return this.fcQueueCard(n, prevBtn);
+    if (!queue.length && this.fcQueued(n).length) return this.fcQueueCard(n);
     if (!queue.length) {
       const rest = this.fcSkippedCards(n);
-      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.fcCardsLeftText(rest, n)}</div><div class="pad">${this.fcFoot(prevBtn, rest ? this.fcAgainBtn() : "")}</div></section>`;
+      return this.fcDoneCard(n, this.fcCardsLeftText(rest, n), rest);
     }
     const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
     // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
@@ -789,10 +862,25 @@ class FirstCleanupMixin {
   // of chips with their lists, and at the right how many cards are left; under it the answers and the foot (``body``).
   // The progress of the way becomes the top edge of the card. "New since the start" stands under the figure, so the
   // chips keep to one line. The heading is for a screen reader and the focus after an answer; the band says it for the eye.
-  fcFrame({ anim, icon, question, sr, objLine = "", chips = "", popover = "", pos = "", fresh = false, body }) {
+  fcFrame({ anim, icon, tone = "blue", question, sr, objLine = "", chips = "", popover = "", pos = "", fresh = false, body }) {
+    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(anim)}"><h3 class="sr-only">${this.esc(sr)}</h3><!--tourbar-->${this.fcHeadBand({ icon, tone, question, objLine, chips, popover, pos, fresh })}${body}</section>`;
+  }
+
+  // The head band of a card or page of the tour: the icon, the title as html, the object line in plain type, one line of
+  // chips with their list, and at the right a figure; "new since the start" stands under the figure.
+  fcHeadBand({ icon, tone = "blue", question, objLine = "", chips = "", popover = "", pos = "", fresh = false }) {
     const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${this.t("fcNewPill")}</span>` : "";
-    const head = `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span><div class="fixchips">${chips}</div>${popover}</div><span class="cardpos"><span>${pos}</span>${isNew}</span></div>`;
-    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(anim)}"><h3 class="sr-only">${this.esc(sr)}</h3><!--tourbar-->${head}${body}</section>`;
+    return `<div class="fixhead"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span>${chips ? `<div class="fixchips">${chips}</div>` : ""}${popover}</div><span class="cardpos"><span>${pos}</span>${isNew}</span></div>`;
+  }
+
+  // A page of the tour that asks no question (the welcome, the end, the history, a stage without cards): the head band,
+  // what it holds (``body``, may be empty) and the foot with what the main button does, the other ways and the one
+  // named button. ``card``: it stands in the place of the cards of a stage, with the progress as its top edge.
+  // ``foot`` is { effect (html), more (buttons left of the main one), main (the menu of the other ways and the button) }.
+  fcPage({ anim = "", card = false, cls = "", sr, head, body = "", foot = null }) {
+    const footHtml = foot ? `<div class="fixfoot">${foot.effect ? `<p class="effectline"><span>${foot.effect}</span></p>` : '<span class="fcprogress"></span>'}${foot.more || ""}${foot.main || ""}</div>` : "";
+    const inner = body ? `<div class="fcpagebody">${body}</div>` : "";
+    return `<section class="panel fixcard fixone fcpage${card ? " fccard fccard2" : ""}${cls ? ` ${cls}` : ""}${anim ? this.fcAnim(anim) : ""}"><h3 class="sr-only">${this.esc(sr)}</h3>${card ? "<!--tourbar-->" : ""}${this.fcHeadBand(head)}${inner}${footHtml}</section>`;
   }
 
   // The answers of a card that has answers of its own (a suggestion of stage 2, an object of the round, the rest): the list
@@ -821,9 +909,6 @@ class FirstCleanupMixin {
   // One card back: the last skip or decision of the stage is taken back, and the card shows once more.
   // The actions of a stage that "Previous" can take back: the answers of the cards, or in stage 2 the marks and refusals.
   fcPrevActions(n) { return n === 2 ? ["mark", "nothanks", "skip", "keep", "later", "hidden", "pick"] : n === 4 ? ["keep", "later", "skip", "pick"] : ["keep", "later", "hidden", "mark", "skip", "pick"]; }
-
-  // The foot of every card: back on the left, the way on at the right.
-  fcFoot(left, right = "") { return `<div class="fcmore fcnav fccardfoot"><span class="fcnavl">${left}</span>${right}</div>`; }
 
   fcAgainBtn() { return `<button type="button" class="btn primary" data-fc-again><ha-icon icon="mdi:refresh"></ha-icon>${this.t("fcCardsAgain")}</button>`; }
 
@@ -856,8 +941,8 @@ class FirstCleanupMixin {
   // Stage 2: one suggestion at a time; the mark is set from the card.
   fcOftenStep(count) {
     const all = this.oftenSuggestions?.() || [], items = this.fcOftenQueue();
-    if (!all.length) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div><div class="pad fcmore">${this.fcPrevButton(2)}</div></section>`;
-    if (!items.length) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.tCount("fcCardsLeft", all.length)}</div><div class="pad">${this.fcFoot(this.fcPrevButton(2), this.fcAgainBtn())}</div></section>`;
+    if (!all.length) return this.fcDoneCard(2, this.t("fcNothing"));
+    if (!items.length) return this.fcDoneCard(2, this.tCount("fcCardsLeft", all.length), all.length);
     const first = (this.fcFocus && items.find(x => x.key === this.fcFocus)) || items[0], r = this.oftenRowOf(first);
     const info = first.often?.info || {}, t = (k, p) => this.t(k, p), esc = v => this.esc(v), when = this.oftenWindow(info);
     const keys = [r.key], kattr = `data-keys="${esc(JSON.stringify(keys))}"`, obj = this.findObject(r.link), group = r.key.startsWith("group:");
@@ -1043,13 +1128,18 @@ class FirstCleanupMixin {
     return groups;
   }
 
-  // Offered once: treat them like their outage, or leave them as cards.
+  // Offered once: treat them like their outage, or leave them as cards. A panel with the head band of the cards; the
+  // recommended answer is the button of its foot, the other one beside it.
   fcReleasedPanel(n) {
     if (!this.fc?.state?.started_at || this.fc.state.released_seen || this.fcWiz.history) return "";
     const count = this.fcReleased().reduce((c, g) => c + g.follows.length, 0);
     if (!count) return "";
-    const tile = (attr, icon, label, hint, rec) => `<button type="button" class="fcgo${rec ? " rec" : ""}" ${attr}><ha-icon icon="${icon}"></ha-icon><span><b>${label}</b><small>${hint}</small></span><ha-icon icon="mdi:arrow-right"></ha-icon></button>`;
-    return `<section class="panel fcpanel fcreleased"><div class="pad"><small class="fceyebrow">${this.t("fcReleasedEyebrow")}</small><h3>${this.tCount("fcReleasedHead", count)}</h3><p class="fcfacts">${this.t("fcReleasedText")}</p><div class="fcgos">${tile(`data-fc-released="like" data-stage="${n}"`, "mdi:clock-outline", this.t("fcReleasedLike"), this.t("fcReleasedLikeHint"), true)}${tile('data-fc-released="keep"', "mdi:format-list-bulleted", this.t("fcReleasedCards"), this.t("fcReleasedCardsHint"), false)}</div></div></section>`;
+    const title = this.tCount("fcReleasedHead", count), t = k => this.t(k);
+    return this.fcPage({
+      cls: "fcreleased", sr: title,
+      head: { icon: "mdi:link-variant", tone: "amber", question: this.esc(title), objLine: this.esc(`${t("fcReleasedEyebrow")} · ${t("fcReleasedText")}`) },
+      foot: { effect: this.esc(t("fcReleasedLikeHint")), more: `<button type="button" class="btn" data-fc-released="keep" title="${this.esc(t("fcReleasedCardsHint"))}">${t("fcReleasedCards")}</button>`, main: `<button type="button" class="btn primary" data-fc-released="like" data-stage="${n}">${t("fcReleasedLike")}</button>` },
+    });
   }
 
   async fcReleasedRun(like, n) {
@@ -1191,26 +1281,33 @@ class FirstCleanupMixin {
     this.ensureFirstCleanup();
     if (this.fc) this.fcEnsureShape();
     const fc = this.fc;
-    if (!fc && this.fcLoadError) return `<div class="stack"><section class="panel"><div class="pad">${this.notice("err", this.fcLoadError)}<button type="button" class="btn" data-fc-retry>${this.t("actRetry")}</button></div></section></div>`;
-    if (!fc) return `<div class="stack"><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`;
+    // Every page of the tour has one head row: the title, the stages, a figure, the way out and the menu.
+    const title = `<h1>${this.t("firstTitle")}</h1>`;
+    if (!fc && this.fcLoadError) return `<div class="stack fcstack"><div class="tourtop">${title}</div><section class="panel"><div class="pad">${this.notice("err", this.fcLoadError)}<button type="button" class="btn" data-fc-retry>${this.t("actRetry")}</button></div></section></div>`;
+    if (!fc) return `<div class="stack fcstack"><div class="tourtop">${title}</div><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`;
     if (this.fcWiz.step === null) {
       // A finished pass is not shown again: opening begins the next one, the finished one is kept as the last pass.
-      if (this.fcResumeStep() === 6 && this.fcArchivedFor !== fc.state?.started_at) { this.fcArchive(); return `<div class="stack"><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`; }
+      if (this.fcResumeStep() === 6 && this.fcArchivedFor !== fc.state?.started_at) { this.fcArchive(); return `<div class="stack fcstack"><div class="tourtop">${title}</div><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`; }
       this.fcWizSet(this.fcResumeStep());
     }
     const n = this.fcWiz.step, error = fc.error ? this.notice("warn", fc.error) : "";
-    if (n === 0 && this.fcWiz.history === "last") return `<div class="stack fcstack">${error}${this.fcLastPanel()}</div>`;
-    if (n === 0) return `<div class="stack fcstack">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
-    // The end page keeps its own head; the stages have one row: title, stages, the figure, Pause and the menu.
+    // "Undo" of the card before is a band over the head row for a while: it takes no room and leaves the foot free.
+    const toast = this.fcToast ? `<div class="toastband over" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
+    const activity = `<button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button>`;
+    // Before the start and at the end the way out is "back" to where the tour was opened from, as the head of a page.
+    const back = () => `<button type="button" class="btn quiet" data-action="view-back">${this.viewBackLabel(this.wizardBackTarget())}</button>`;
+    if (n === 0) {
+      const top = `<div class="tourtop">${title}<span class="tourcount">${this.t("firstSubtitle")}</span>${back()}<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${activity}</div></details></div>`;
+      if (this.fcWiz.history === "last") return `<div class="stack fcstack">${error}${top}${this.fcLastPanel()}</div>`;
+      return `<div class="stack fcstack">${error}${top}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
+    }
     const { html: counter, pct, title: done } = this.fcCounterHtml(n !== 6);
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(done)}" aria-label="${this.esc(this.t("fcProgress"))}" title="${this.esc(done)}"><i style="width:${pct}%"></i></div>`;
     if (n === 6 && !this.fcWiz.history) {
-      const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
-      // The end page has its own figures; the counter of the way would only repeat them.
-      return `<div class="stack fcstack">${error}<div class="fctop">${this.fcStepper(n)}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
+      // The end page has its own figures; the counter of the way would only repeat them. Its progress is the top edge.
+      const end = this.fcShort() ? this.fcShortEnd() : this.fcFinish();
+      return `<div class="stack fcstack">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
     }
-    // "Undo" of the card before is a band over the head row for a while: it takes no room and leaves the foot free.
-    const toast = this.fcToast ? `<div class="toastband over" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
     const count = this.stageCount(n), look = this.fcWiz.look;
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     let body;
@@ -1225,27 +1322,32 @@ class FirstCleanupMixin {
     const seen = this.fcSeen(n), queued = this.fcQueued(n).length;
     // While the cards of a stage are being gone through, leaving it is one item of the menu; the card has its own "Skip".
     // The cards of stage 2, 4 and 5 are built alike: leaving the stage is an item of the menu there too.
-    const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n) || body.includes("<!--tourbar-->")) && !look && count && !seen;
     // A card names its stage and how many are left, so the head and the figure under it are left out.
-    const framed = body.includes("<!--tourbar-->");
+    const framed = !this.fcWiz.history && body.includes("<!--tourbar-->");
+    const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n) || framed) && !look && count && !seen;
     // A stage with nothing left says so in its body; neither a head nor the foot repeats it.
     const done0 = !look && !count && !queued;
-    const next = inCards ? ""
+    // The way on; a card without answers of its own (a stage without cards, the marked plans, the end of the round) holds it
+    // in its foot: <!--fcnext--> beside its main button, <!--fcnext:main--> as the main button.
+    const nextBtn = cls => (inCards ? ""
       : count && !seen || queued
-        ? `<button type="button" class="btn" data-fc-next>${this.t(count && !seen ? this.fcWord("fcSkip", "fcSkipStep") : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`
-        : `<button type="button" class="btn${seen ? "" : " primary"}" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`;
+        ? `<button type="button" class="btn${cls ?? ""}" data-fc-next>${this.t(count && !seen ? this.fcWord("fcSkip", "fcSkipStep") : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`
+        : `<button type="button" class="btn${cls ?? (seen ? "" : " primary")}" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`);
+    const next = nextBtn();
+    const inFoot = /<!--fcnext(:main)?-->/.test(body);
+    if (inFoot) body = body.replace("<!--fcnext:main-->", () => `${lookOff}${nextBtn(" primary")}`).replace("<!--fcnext-->", () => `${lookOff}${nextBtn("")}`);
     // The card has no "Undo last" of its own any more: it is an item of the menu, as the way back to the stage before.
     const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
-    const menuPrev = body.includes("<!--tourbar-->") ? `<button type="button" class="menuitem" data-fc-prev ${last && !locked ? "" : "disabled"} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:undo"></ha-icon>${this.t("fcPrev")}</button>` : "";
+    const menuPrev = framed ? `<button type="button" class="menuitem" data-fc-prev ${last && !locked ? "" : "disabled"} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:undo"></ha-icon>${this.t("fcPrev")}</button>` : "";
     const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
     const menuBack = this.fcBefore(n) ? `<button type="button" class="menuitem" data-fc-goto="${this.fcBefore(n)}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button>` : "";
-    const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuPrev}${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
+    const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuPrev}${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button>${activity}<button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
     // Pause and the menu stand in the head row; the foot holds only the way on.
-    const top = `<div class="tourtop"><h1>${this.t("firstTitle")}</h1>${this.fcTourSteps(n)}${counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
-    if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${bar}${body}</div>`;
+    const top = `<div class="tourtop">${title}${this.fcTourSteps(n)}${counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
+    if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${body.replace("<!--tourbar-->", () => bar)}</div>`;
     const cardsLeft = this.fcLeftCards(n), said = framed || done0 ? "" : cardsLeft ? this.tCount(this.fcWord("fcLeftNow", "fcStepLeftNow"), cardsLeft) : "";
-    const foot = lookOff || next ? `<div class="panel fcfoot"><span class="fcprogress">${said}</span>${lookOff}${next}</div>` : "";
+    const foot = !inFoot && (lookOff || next) ? `<div class="panel fcfoot"><span class="fcprogress">${said}</span>${lookOff}${next}</div>` : "";
     // The progress is the top edge of the card; without a card of that kind it stands under the head row.
     const placed = body.includes("<!--tourbar-->") ? body.replace("<!--tourbar-->", () => bar) : `${bar}${body}`;
     return `<div class="stack${look ? "" : " fcstack"}">${error}${top}${framed || done0 ? "" : head}${this.fcEditPanel()}${placed}${foot}</div>`;

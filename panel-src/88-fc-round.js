@@ -53,9 +53,8 @@ class FcRoundMixin {
     const queue = this.fcRoundQueue(), round = this.round;
     if (queue === null) return `<section class="panel fcpanel"><div class="pad"><small>${this.t("loading")}</small></div></section>`;
     if (round.error) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>`;
-    const prevBtn = this.fcPrevButton(4);
     const picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
-    if (!queue.length) return this.fcRoundEnd(picked, prevBtn);
+    if (!queue.length) return this.fcRoundEnd(picked);
     const safe = this.fcRoundSafe(queue), together = safe.length >= 2 && !round.single;
     // A new card that was asked for shows first.
     const asked = this.fcNewAt?.stage === 4 && queue.find(r => r.finding_key === this.fcNewAt.key);
@@ -131,19 +130,18 @@ class FcRoundMixin {
     return this.fcFrame({ anim: "4:collect", icon: "mdi:playlist-remove", question: esc(question), sr: question, objLine: esc(this.fcRoundKind(safe)), chips, popover, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew(found), body });
   }
 
-  // Everything is answered: the marked ones go into one plan. The card is the last one of the stage; the way on is below it.
-  fcRoundEnd(picked, prevBtn) {
+  // Everything is answered: the marked ones go into one plan. The card is the last one of the stage; the way on is in its foot.
+  fcRoundEnd(picked) {
     const rest = this.stageCount(4) - picked.length, blocked = this.fcRoundOpen().filter(r => r.group === "blocked").length;
-    const locked = this.fcRoundLocked();
     if (!picked.length) {
       const left = this.fcSkippedCards(4) || this.fcRoundOpen().filter(r => r.group !== "blocked").length;
       const text = left ? this.tCount("fcCardsLeft", left) : this.t(this.stageCount(4) ? "fcRoundNothingNow" : "fcCardsDone");
-      return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${text}</div><div class="pad">${this.fcFoot(prevBtn, left ? this.fcAgainBtn() : "")}</div></section>${locked}`;
+      return `${this.fcDoneCard(4, text, left)}${this.fcRoundLocked()}`;
     }
     const n = this.formatNumber(picked.length), t = (k, p) => this.t(k, p), esc = v => this.esc(v), keys = picked.map(r => r.finding_key);
     this.fcCardCtx = { n: 4, keys, f: { key: keys[0], object_id: "" }, key: "" };
     const plan = { id: "plan", rec: true, icon: "mdi:clipboard-list-outline", name: esc(t("roundPlan", { n })), hint: t("fcRoundPlanHint"), effect: t("fcRoundEndMay"), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rplan${this.planBusy ? " disabled" : ""}>${esc(t("roundPlan", { n }))}</button>` };
-    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [plan] }] });
+    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [plan] }], skip: "<!--fcnext-->" });
     // The marked ones are the list behind a chip; what cannot be removed and what stays open are chips beside it.
     const list = { id: "picked", icon: "mdi:playlist-check", text: t("fcRoundEndTitle", { n }), head: t("fcRoundEndTitle", { n }), note: t("fcRoundUndoText"), rows: this.fcRoundList(picked) };
     const { chips, popover } = this.fcChipLists([list], keys.join());
@@ -152,21 +150,29 @@ class FcRoundMixin {
       rest > 0 ? this.fixChip("clock-outline", this.tCount("fcRoundRest", rest, { n: this.formatNumber(rest) }), "hint") : "",
     ].join("");
     const question = this.tCount("fcRoundEndIs", picked.length);
-    return `${this.fcFrame({ anim: "4:end", icon: "mdi:clipboard-list-outline", question: esc(question), sr: question, objLine: esc(this.fcRoundKind(picked)), chips: `${chips}${more}`, popover, pos: this.fcCardPos(4, 1), body })}${locked}`;
+    // The panel of what is locked comes after the card: its list belongs to the same card.
+    return `${this.fcFrame({ anim: "4:end", icon: "mdi:clipboard-list-outline", question: esc(question), sr: question, objLine: esc(this.fcRoundKind(picked)), chips: `${chips}${more}`, popover, pos: this.fcCardPos(4, 1), body })}${this.fcRoundLocked()}`;
   }
 
   // What the round cannot offer: the objects the plan would refuse, each with its reason, and the findings of the stage
-  // that have no row at all (more than the round holds, or a second finding of one object).
+  // that have no row at all (more than the round holds, or a second finding of one object). A panel under the card with
+  // the same head band; which ones and why is the list behind its chip, and its one button puts them off.
   fcRoundLocked() {
     const rows = this.round.rows, open = new Set(this.stageOpen(4).map(f => f.key)), blocked = rows.filter(r => r.group === "blocked" && open.has(r.finding_key));
     const shown = new Set(rows.map(r => r.finding_key)), hidden = this.stageOpen(4).filter(f => !shown.has(f.key)).length;
     if (!blocked.length && !hidden) return "";
     const why = r => [...(r.reasons || []).filter(x => x !== "config_rewrite").map(x => this.t(`reason_${x}`)), r.quarantine_days_left ? this.tCount("fcLockedDays", r.quarantine_days_left) : ""].filter(Boolean).join(" · ");
-    const items = blocked.map(r => `<li><strong>${this.esc(r.name)}</strong> <small>${this.esc(why(r))}</small></li>`).join("");
+    const rest = hidden ? this.tCount("fcNotShown", hidden) : "";
+    if (!blocked.length) return this.fcPage({ cls: "fclocked", sr: rest, head: { icon: "mdi:format-list-bulleted", tone: "mute", question: this.esc(rest) } });
+    const title = this.tCount("fcLocked", blocked.length), days = this.fc?.later_days || 90;
+    const items = blocked.map(r => this.fcRow(`${r.object_type}:${r.object_id}`, FC_USER_ICONS[r.object_type] || "mdi:flash-outline", "mute", r.name, why(r)));
     const keys = this.esc(JSON.stringify(blocked.map(r => r.finding_key)));
-    const list = blocked.length ? `<h3>${this.tCount("fcLocked", blocked.length)}</h3><details class="fcfollows"><summary><span>${this.t("fcLockedWhich")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><ul>${items}</ul></details><div class="fcplanbtns"><button type="button" class="btn" data-fc-rlaterall="${keys}">${this.t("fcLater")} (${this.formatNumber(blocked.length)})</button></div>` : "";
-    const rest = hidden ? `<p class="fcfacts">${this.tCount("fcNotShown", hidden)}</p>` : "";
-    return `<section class="panel fcpanel"><div class="pad">${list}${rest}</div></section>`;
+    const { chips, popover } = this.fcChipLists([{ id: "locked", icon: "mdi:lock-outline", text: this.t("fcLockedWhich"), head: title, note: this.t("fcRoundNotRemovable"), rows: items }], this.fcCardCtx?.keys.join() || "");
+    return this.fcPage({
+      cls: "fclocked", sr: title,
+      head: { icon: "mdi:lock-outline", tone: "amber", question: this.esc(title), objLine: this.esc(rest), chips, popover },
+      foot: { effect: this.esc(this.t("fcRoundLaterHint", { days })), main: `<button type="button" class="btn" data-fc-rlaterall="${keys}">${this.t("fcLater")} (${this.formatNumber(blocked.length)})</button>` },
+    });
   }
 
   async fcRoundLaterAll(keys) {
