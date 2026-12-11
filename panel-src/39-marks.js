@@ -76,8 +76,10 @@ class MarksMixin {
   markUnseenRow(f, key, inline = false) {
     if (!this.markLasting(f.kind, key) || f.wmode) return "";
     const choices = [...new Set([30, 90, 180, 365, Number(f.unseen)])].filter(Boolean).sort((a, b) => a - b);
-    const ask = inline ? `${this.t("markUnseenAsk")}: ` : "";
-    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${ask}${n ? this.t("decideDays", { n }) : this.t("markUnseenNever")}</option>`).join("");
+    // Inline, a short question goes in front of every choice: the long one cut off the value on a phone; it stays the title.
+    const ask = inline ? `${this.t("markUnseenShort")}: ` : "";
+    const never = inline ? this.t("markUnseenShortNever") : this.t("markUnseenNever");
+    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? ask + this.t("decideDays", { n }) : never}</option>`).join("");
     if (inline) return `<select data-mark-unseen aria-label="${this.esc(this.t("markUnseenAsk"))}" title="${this.esc(this.t("markUnseenAsk"))}">${options}</select>`;
     return `<div class="mrow"><label class="mfield"><span>${this.t("markUnseenAsk")}</span><select data-mark-unseen>${options}</select></label></div>`;
   }
@@ -408,5 +410,5 @@ class MarksMixin {
 }
 Object.assign(TEXT.de, { markStaysHint: "Die Objekt-Notiz bleibt auch dann, wenn das Gerät sich wieder meldet. Setze den Haken, wenn du wieder Ausfälle sehen willst, sobald es einmal lief.", markStaysMixed: "Bei Geräten bleibt „Nur zeitweise an“ ohne Prüfdatum, auch wenn sie sich wieder melden.", fcMarkQuickStays: "Die Notiz bleibt, bis du sie entfernst. Solange wird das Objekt auch beim Aufräumen nicht entfernt.", fcMarkQuickDevice: "„Nur zeitweise an“ bleibt, bis du die Notiz entfernst, die anderen Arten werden in einem Jahr neu geprüft. Solange wird das Gerät auch beim Aufräumen nicht entfernt." });
 Object.assign(TEXT.en, { markStaysHint: "The object note stays when the device reports again. Tick the box if you want to see outages again once it has run.", markStaysMixed: "On devices, “Only on at times” stays without a review date, also when they report again.", fcMarkQuickStays: "The note stays until you remove it. Until then the cleanup does not remove the object either.", fcMarkQuickDevice: "“Only on at times” stays until you remove the note, the other kinds are looked at again in a year. Until then the cleanup does not remove the device either." });
-Object.assign(TEXT.de, { markUnseenAsk: "Nachfragen, wenn nicht gesehen seit", markUnseenNever: "nie nachfragen" });
-Object.assign(TEXT.en, { markUnseenAsk: "Ask when not seen for", markUnseenNever: "never ask" });
+Object.assign(TEXT.de, { markUnseenAsk: "Nachfragen, wenn nicht gesehen seit", markUnseenNever: "nie nachfragen", markUnseenShort: "Nachfragen nach", markUnseenShortNever: "Nachfragen: nie" });
+Object.assign(TEXT.en, { markUnseenAsk: "Ask when not seen for", markUnseenNever: "never ask", markUnseenShort: "Ask after", markUnseenShortNever: "Ask: never" });

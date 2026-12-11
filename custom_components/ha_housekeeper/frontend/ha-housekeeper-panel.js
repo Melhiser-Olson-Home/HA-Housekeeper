@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4a8922ab16"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0fb45732d1"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b218e4f1c4"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bd7c20579a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"021b5a91e5"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5f128e9e36"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"979e01e67f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0ce1983075"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b374d2364f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"18975f24d6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"703b272592"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b08c6fd471"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d46de2ce7e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d266631efa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"94022d9042"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"168deff386"}];
 
 const TEXT = {
   de: {
@@ -11436,8 +11436,10 @@ class MarksMixin {
   markUnseenRow(f, key, inline = false) {
     if (!this.markLasting(f.kind, key) || f.wmode) return "";
     const choices = [...new Set([30, 90, 180, 365, Number(f.unseen)])].filter(Boolean).sort((a, b) => a - b);
-    const ask = inline ? `${this.t("markUnseenAsk")}: ` : "";
-    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${ask}${n ? this.t("decideDays", { n }) : this.t("markUnseenNever")}</option>`).join("");
+    // Inline, a short question goes in front of every choice: the long one cut off the value on a phone; it stays the title.
+    const ask = inline ? `${this.t("markUnseenShort")}: ` : "";
+    const never = inline ? this.t("markUnseenShortNever") : this.t("markUnseenNever");
+    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? ask + this.t("decideDays", { n }) : never}</option>`).join("");
     if (inline) return `<select data-mark-unseen aria-label="${this.esc(this.t("markUnseenAsk"))}" title="${this.esc(this.t("markUnseenAsk"))}">${options}</select>`;
     return `<div class="mrow"><label class="mfield"><span>${this.t("markUnseenAsk")}</span><select data-mark-unseen>${options}</select></label></div>`;
   }
@@ -11768,8 +11770,8 @@ class MarksMixin {
 }
 Object.assign(TEXT.de, { markStaysHint: "Die Objekt-Notiz bleibt auch dann, wenn das Gerät sich wieder meldet. Setze den Haken, wenn du wieder Ausfälle sehen willst, sobald es einmal lief.", markStaysMixed: "Bei Geräten bleibt „Nur zeitweise an“ ohne Prüfdatum, auch wenn sie sich wieder melden.", fcMarkQuickStays: "Die Notiz bleibt, bis du sie entfernst. Solange wird das Objekt auch beim Aufräumen nicht entfernt.", fcMarkQuickDevice: "„Nur zeitweise an“ bleibt, bis du die Notiz entfernst, die anderen Arten werden in einem Jahr neu geprüft. Solange wird das Gerät auch beim Aufräumen nicht entfernt." });
 Object.assign(TEXT.en, { markStaysHint: "The object note stays when the device reports again. Tick the box if you want to see outages again once it has run.", markStaysMixed: "On devices, “Only on at times” stays without a review date, also when they report again.", fcMarkQuickStays: "The note stays until you remove it. Until then the cleanup does not remove the object either.", fcMarkQuickDevice: "“Only on at times” stays until you remove the note, the other kinds are looked at again in a year. Until then the cleanup does not remove the device either." });
-Object.assign(TEXT.de, { markUnseenAsk: "Nachfragen, wenn nicht gesehen seit", markUnseenNever: "nie nachfragen" });
-Object.assign(TEXT.en, { markUnseenAsk: "Ask when not seen for", markUnseenNever: "never ask" });
+Object.assign(TEXT.de, { markUnseenAsk: "Nachfragen, wenn nicht gesehen seit", markUnseenNever: "nie nachfragen", markUnseenShort: "Nachfragen nach", markUnseenShortNever: "Nachfragen: nie" });
+Object.assign(TEXT.en, { markUnseenAsk: "Ask when not seen for", markUnseenNever: "never ask", markUnseenShort: "Ask after", markUnseenShortNever: "Ask: never" });
 
 // Devices and entities that fail again and again: the hint "on purpose?" next to the finding, with a mark prepared for it.
 // It only reads what the reliability numbers hold already (see stabilityOf); it never starts the recorder query.

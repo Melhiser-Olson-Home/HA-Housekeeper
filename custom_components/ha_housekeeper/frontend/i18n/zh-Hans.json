@@ -37,6 +37,8 @@
 "watchAfterStart": "最近 {n} 次重启后都自行恢复，最迟在 {span} 后。因此 Housekeeper 会等待更久。",
 "reason_not_provided_returns": "之前重启后它曾自行恢复。请确认该实体确实已消失。",
 "markUnseenNever": "从不询问",
+"markUnseenShort": "多久后询问",
+"markUnseenShortNever": "询问：从不",
 "markUnseenAsk": "超过以下时间未出现时询问",
 "fcMarkQuickDevice": "“仅偶尔开启”会一直保留，直到你移除备注；其他类型一年后复查。在此期间，清理也不会删除该设备。",
 "fcMarkQuickStays": "备注会一直保留，直到你移除它。在此期间，清理也不会删除该对象。",

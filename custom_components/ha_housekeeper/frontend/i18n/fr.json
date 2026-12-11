@@ -37,6 +37,8 @@
 "watchAfterStart": "Revenu tout seul après les {n} derniers redémarrages, au plus tard au bout de {span}. Housekeeper attend donc plus longtemps.",
 "reason_not_provided_returns": "Elle est déjà revenue toute seule après des redémarrages précédents. Confirme que l’entité a vraiment disparu.",
 "markUnseenNever": "ne jamais demander",
+"markUnseenShort": "Demander après",
+"markUnseenShortNever": "Demander : jamais",
 "markUnseenAsk": "Demander s’il n’a pas été vu depuis",
 "fcMarkQuickDevice": "« Allumé par moments » reste jusqu’à ce que tu retires la note, les autres types sont revus dans un an. D’ici là, le nettoyage ne supprime pas non plus l’appareil.",
 "fcMarkQuickStays": "La note reste jusqu’à ce que tu la retires. D’ici là, le nettoyage ne supprime pas non plus l’objet.",
