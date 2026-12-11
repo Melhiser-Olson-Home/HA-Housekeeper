@@ -1,4 +1,11 @@
 {
+"fcPosLeft": {
+"one": "zostáva {n} karta",
+"few": "zostávajú {n} karty",
+"many": "zostáva {n} karty",
+"other": "zostáva {n} kariet"
+},
+"fcPosLeft1": "zostáva {n} karta",
 "fcAskHead": "{name}: {what}",
 "fcUsedBy": "Používa: {name}",
 "fcUsedByN": "Používa {n} objektov",

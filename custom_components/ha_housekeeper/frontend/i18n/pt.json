@@ -1,4 +1,6 @@
 {
+"fcPosLeft": "faltam {n} cartões",
+"fcPosLeft1": "falta {n} cartão",
 "fcAskHead": "{name}: {what}",
 "fcUsedBy": "Usado por: {name}",
 "fcUsedByN": "Usado por {n} objetos",

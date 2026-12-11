@@ -41,7 +41,7 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  fcPosCards: "noch {n} Karten in dieser Etappe", fcPosCards1: "noch {n} Karte in dieser Etappe", fcPosCardsStep: "noch {n} Karten in diesem Schritt", fcPosCardsStep1: "noch {n} Karte in diesem Schritt",
+  fcPosCards: "noch {n} Karten in dieser Etappe", fcPosCards1: "noch {n} Karte in dieser Etappe", fcPosCardsStep: "noch {n} Karten in diesem Schritt", fcPosCardsStep1: "noch {n} Karte in diesem Schritt", fcPosLeft: "noch {n} Karten", fcPosLeft1: "noch {n} Karte",
   fcRestHead: "{n} Befunde eilen nicht", fcRestHead1: "{n} Befund eilt nicht", fcRestAt: "an {n} Objekten", fcRestAt1: "an {n} Objekt",
   fcRestIs: "Housekeeper findet für sie kaum eine Verwendung.", fcRestIsFree: "Housekeeper findet für sie kaum eine Verwendung, und nichts hängt daran.", fcRestHang: "Daran hängen {n} Folgebefunde.", fcRestHang1: "Daran hängt {n} Folgebefund.",
   fcRestSafe: "An Home Assistant ändert sich nichts.", fcRestBackOn: "Kommt am {date} unter „Fällig“ zurück.", fcRestOther: "Andere Frist", fcRestOtherSub: "Selbst wählen, wann es wiederkommt.",
@@ -54,7 +54,7 @@ Object.assign(TEXT.de, {
   fcSumMark1: "{n} Objekt-Notiz gesetzt", fcSumSuggest1: "{n} Vorschlag",
 });
 Object.assign(TEXT.en, {
-  fcPosCards: "{n} cards left in this stage", fcPosCards1: "{n} card left in this stage", fcPosCardsStep: "{n} cards left in this step", fcPosCardsStep1: "{n} card left in this step",
+  fcPosCards: "{n} cards left in this stage", fcPosCards1: "{n} card left in this stage", fcPosCardsStep: "{n} cards left in this step", fcPosCardsStep1: "{n} card left in this step", fcPosLeft: "{n} cards left", fcPosLeft1: "{n} card left",
   fcRestHead: "{n} findings can wait", fcRestHead1: "{n} finding can wait", fcRestAt: "on {n} objects", fcRestAt1: "on {n} object",
   fcRestIs: "Housekeeper finds little or no use for them.", fcRestIsFree: "Housekeeper finds little or no use for them, and nothing hangs on them.", fcRestHang: "{n} follow-ups hang on them.", fcRestHang1: "{n} follow-up hangs on them.",
   fcRestSafe: "Nothing changes in Home Assistant.", fcRestBackOn: "Comes back under “Due” on {date}.", fcRestOther: "Another time", fcRestOtherSub: "Choose yourself when it comes back.",
@@ -678,7 +678,8 @@ class FirstCleanupMixin {
   fcCardPos(n, left) {
     const skipped = this.fcSkippedCards(n);
     const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
-    return `${this.tCount(this.fcWord("fcPosCards", "fcPosCardsStep"), left)}${wait}`;
+    // The head row names the stage or step already, so the figure needs neither word.
+    return `${this.tCount("fcPosLeft", left)}${wait}`;
   }
 
   // An answer of the card is picked: its details show beside the list. The note opens its form; another answer closes the forms.

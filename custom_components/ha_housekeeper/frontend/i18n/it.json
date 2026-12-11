@@ -1,4 +1,6 @@
 {
+"fcPosLeft": "ancora {n} schede",
+"fcPosLeft1": "ancora {n} scheda",
 "fcAskHead": "{name}: {what}",
 "fcUsedBy": "Usato da: {name}",
 "fcUsedByN": "Usato da {n} oggetti",

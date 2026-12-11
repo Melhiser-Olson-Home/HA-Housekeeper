@@ -1,4 +1,6 @@
 {
+"fcPosLeft": "还剩 {n} 张卡片",
+"fcPosLeft1": "还剩 {n} 张卡片",
 "fcAskHead": "{name}：{what}",
 "fcUsedBy": "使用者：{name}",
 "fcUsedByN": "被 {n} 个对象使用",

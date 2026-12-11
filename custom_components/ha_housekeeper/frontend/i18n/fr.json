@@ -1,4 +1,6 @@
 {
+"fcPosLeft": "encore {n} cartes",
+"fcPosLeft1": "encore {n} carte",
 "fcAskHead": "{name} : {what}",
 "fcUsedBy": "Utilisé par : {name}",
 "fcUsedByN": "Utilisé par {n} objets",

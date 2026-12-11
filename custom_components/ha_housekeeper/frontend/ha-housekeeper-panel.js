@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"635994c765"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0f56da761a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c5c1de4735"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cc5b5e5dfb"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d186220317"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ffb556593a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8d49d99ee7"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0f7b5ea719"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4160787f66"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4a4c5560e6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5abc9e4206"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a427ac9159"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f22de58359"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ff2e3cbd33"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"91e9cfb1ca"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d6cf611c40"}];
 
 const TEXT = {
   de: {
@@ -24946,7 +24946,7 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  fcPosCards: "noch {n} Karten in dieser Etappe", fcPosCards1: "noch {n} Karte in dieser Etappe", fcPosCardsStep: "noch {n} Karten in diesem Schritt", fcPosCardsStep1: "noch {n} Karte in diesem Schritt",
+  fcPosCards: "noch {n} Karten in dieser Etappe", fcPosCards1: "noch {n} Karte in dieser Etappe", fcPosCardsStep: "noch {n} Karten in diesem Schritt", fcPosCardsStep1: "noch {n} Karte in diesem Schritt", fcPosLeft: "noch {n} Karten", fcPosLeft1: "noch {n} Karte",
   fcRestHead: "{n} Befunde eilen nicht", fcRestHead1: "{n} Befund eilt nicht", fcRestAt: "an {n} Objekten", fcRestAt1: "an {n} Objekt",
   fcRestIs: "Housekeeper findet für sie kaum eine Verwendung.", fcRestIsFree: "Housekeeper findet für sie kaum eine Verwendung, und nichts hängt daran.", fcRestHang: "Daran hängen {n} Folgebefunde.", fcRestHang1: "Daran hängt {n} Folgebefund.",
   fcRestSafe: "An Home Assistant ändert sich nichts.", fcRestBackOn: "Kommt am {date} unter „Fällig“ zurück.", fcRestOther: "Andere Frist", fcRestOtherSub: "Selbst wählen, wann es wiederkommt.",
@@ -24959,7 +24959,7 @@ Object.assign(TEXT.de, {
   fcSumMark1: "{n} Objekt-Notiz gesetzt", fcSumSuggest1: "{n} Vorschlag",
 });
 Object.assign(TEXT.en, {
-  fcPosCards: "{n} cards left in this stage", fcPosCards1: "{n} card left in this stage", fcPosCardsStep: "{n} cards left in this step", fcPosCardsStep1: "{n} card left in this step",
+  fcPosCards: "{n} cards left in this stage", fcPosCards1: "{n} card left in this stage", fcPosCardsStep: "{n} cards left in this step", fcPosCardsStep1: "{n} card left in this step", fcPosLeft: "{n} cards left", fcPosLeft1: "{n} card left",
   fcRestHead: "{n} findings can wait", fcRestHead1: "{n} finding can wait", fcRestAt: "on {n} objects", fcRestAt1: "on {n} object",
   fcRestIs: "Housekeeper finds little or no use for them.", fcRestIsFree: "Housekeeper finds little or no use for them, and nothing hangs on them.", fcRestHang: "{n} follow-ups hang on them.", fcRestHang1: "{n} follow-up hangs on them.",
   fcRestSafe: "Nothing changes in Home Assistant.", fcRestBackOn: "Comes back under “Due” on {date}.", fcRestOther: "Another time", fcRestOtherSub: "Choose yourself when it comes back.",
@@ -25583,7 +25583,8 @@ class FirstCleanupMixin {
   fcCardPos(n, left) {
     const skipped = this.fcSkippedCards(n);
     const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
-    return `${this.tCount(this.fcWord("fcPosCards", "fcPosCardsStep"), left)}${wait}`;
+    // The head row names the stage or step already, so the figure needs neither word.
+    return `${this.tCount("fcPosLeft", left)}${wait}`;
   }
 
   // An answer of the card is picked: its details show beside the list. The note opens its form; another answer closes the forms.

@@ -1,4 +1,6 @@
 {
+  "fcPosLeft": "{n} κάρτες απομένουν",
+  "fcPosLeft1": "{n} κάρτα απομένει",
   "fcAskHead": "{name}: {what}",
   "fcUsedBy": "Χρησιμοποιείται από: {name}",
   "fcUsedByN": "Χρησιμοποιείται από {n} αντικείμενα",
