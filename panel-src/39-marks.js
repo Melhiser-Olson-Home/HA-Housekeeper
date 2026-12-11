@@ -65,7 +65,9 @@ class MarksMixin {
   // The kinds of a mark as tiles with what each one does; one radio per kind carries the attribute that the handlers look for.
   markKindTiles(kinds, current, attr, name, type = "", lead = "", label = this.t("markKind")) {
     const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:snowflake", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline", replaced: "mdi:swap-horizontal" };
-    const tile = k => `<label class="statusopt green${current === k ? " on" : ""}"><input type="radio" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><i class="stico"><ha-icon icon="${icons[k]}"></ha-icon></i><span><b>${this.markName({ kind: k }, type || "other")}</b><small>${this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`)}</small></span></label>`;
+    const sub = k => this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`);
+    // What a kind does is also its tooltip: the card of the tour has no room for it under the name.
+    const tile = k => `<label class="statusopt green${current === k ? " on" : ""}" title="${this.esc(sub(k))}"><input type="radio" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><i class="stico"><ha-icon icon="${icons[k]}"></ha-icon></i><span><b>${this.markName({ kind: k }, type || "other")}</b><small>${sub(k)}</small></span></label>`;
     return `<div class="mfield"><span>${this.esc(label)}</span><div class="statusopts markkinds" role="radiogroup" aria-label="${this.esc(label)}">${lead}${kinds.map(tile).join("")}</div></div>`;
   }
 

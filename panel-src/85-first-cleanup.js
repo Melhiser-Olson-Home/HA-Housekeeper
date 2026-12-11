@@ -617,7 +617,8 @@ class FirstCleanupMixin {
       return `<button type="button" class="fcrow" data-fc-openlist="${stage}">${num}<span class="fcrname"><b>${t(`fcStage${stage}`)}</b></span><span class="fcrres">${esc(result)}</span>${pill}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
     }).join("") + (following ? `<button type="button" class="fcrow" data-fc-openlist="0"><span class="fcnum"><ha-icon icon="mdi:link-variant"></ha-icon></span><span class="fcrname"><b>${t("fcEndFollow")}</b> <small>${t("fcEndFollowSub")}</small></span><span class="fcrres"></span><span class="pill mute">${t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: n(following) })}</span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
     const pending = facts.pending ? this.notice("info", this.tCount("fcPendingPlan", facts.pending), { cls: "fcpending", extra: `<button type="button" class="btn" data-fc-goto="4">${t("fcPendingGo")}</button>` }) : "";
-    // The figures are chips: their note (for how many findings, when they come back) is their tooltip.
+    // The figures are chips: their note (for how many findings, when they come back) is their tooltip. On a phone the share
+    // of the findings is left out, so that the page fits.
     const kpi = (icon, text, label, note, tone = "") => this.fixChip(icon, text, tone, [label, note].filter(Boolean).join(": "));
     const pct = facts.start ? Math.min(100, Math.round(facts.findings / facts.start * 100)) : 0;
     const chips = mode === "none" ? "" : [
@@ -625,7 +626,7 @@ class FirstCleanupMixin {
       laterCards ? kpi("clock-outline", t("fcSumLater", { n: n(laterCards) }), t("fcKpiLater"), facts.later ? `${bare(this.tCount("fcForFindings", facts.later))}, ${t("fcEndLaterBack", { date: until })}` : "") : "",
       closedAt ? kpi("debug-step-over", this.tCount("fcLogClosedLeft", way.open), t("fcKpiLeft"), [sug ? this.tCount("fcSumSuggest", sug) : "", left ? t("fcKpiLeftNote", { findings: this.oftenFindings(left) }) : ""].filter(Boolean).join(" · "), "hint")
         : way.open ? kpi("cards-outline", this.tCount("fcCardsOpen", way.open), t("fcKpiOpenCards"), [sug ? this.tCount("fcSumSuggest", sug) : "", left ? this.oftenFindings(left) : ""].filter(Boolean).join(" · "), "warn") : "",
-      mode === "done" && facts.start ? this.fixChip("chart-arc", `${t("fcEndBar", { p: pct, start: n(facts.start) })}${facts.fresh ? ` · ${t("fcEndBarFresh", { n: n(facts.fresh) })}` : ""}`, "hint") : "",
+      mode === "done" && facts.start ? this.fixChip("chart-arc", `${t("fcEndBar", { p: pct, start: n(facts.start) })}${facts.fresh ? ` · ${t("fcEndBarFresh", { n: n(facts.fresh) })}` : ""}`, "hint fcpct") : "",
     ].join("");
     const item = (icon, label, attrs) => ({ icon, label: t(label), attrs });
     const exit = item("mdi:format-list-bulleted", "fcToFindings", "data-fc-exit"), hist = item("mdi:history", "fcHistory", 'data-fc-history="1"'), again = { ...item("mdi:restart", "fcEndNewRoundBtn", "data-fc-newround"), hint: t("fcNextTip") };
@@ -870,7 +871,7 @@ class FirstCleanupMixin {
   // chips with their list, and at the right a figure; "new since the start" stands under the figure.
   fcHeadBand({ icon, tone = "blue", question, objLine = "", chips = "", popover = "", pos = "", fresh = false }) {
     const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${this.t("fcNewPill")}</span>` : "";
-    return `<div class="fixhead"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span>${chips ? `<div class="fixchips">${chips}</div>` : ""}${popover}</div><span class="cardpos"><span>${pos}</span>${isNew}</span></div>`;
+    return `<div class="fixhead"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span>${chips ? `<div class="fixchips">${chips}</div>` : ""}${popover}</div>${pos || isNew ? `<span class="cardpos"><span>${pos}</span>${isNew}</span>` : ""}</div>`;
   }
 
   // A page of the tour that asks no question (the welcome, the end, the history, a stage without cards): the head band,
