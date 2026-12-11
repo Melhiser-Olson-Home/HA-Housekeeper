@@ -3,7 +3,7 @@
 A device that runs on a battery and goes quiet has, more often than not, run flat. Home Assistant no
 longer shows the battery then, so the last reading of each battery entity is kept (see
 ``ObservationStore.remember_batteries``): the level of a sensor in percent, and whether a binary sensor
-"battery low" was on. An outage of the device or of one of its entities gets ``battery_hint`` while the
+"battery low" was on or a sensor that reports a word said "low". An outage of the device or of one of its entities gets ``battery_hint`` while the
 lowest level was at or below the threshold of the batteries page (``{level, at}``), or else while a
 "battery low" flag was on (``{level: None, low: True, at}``).
 """
@@ -13,7 +13,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, Final
 
-from .hygiene import battery_level
+from .battery_kind import excluded
+from .hygiene import battery_level, battery_word
 
 RULES: Final = frozenset(
     {"device.down", "entity.state_unavailable", "entity.state_unknown", "entity.stale"}
@@ -24,7 +25,7 @@ Reading = float | bool
 
 
 def battery_sensors(objects: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """Per device: its battery sensors in percent and its binary sensors "battery low"."""
+    """Per device: its battery sensors (in percent or reporting a word) and its binary sensors "battery low"."""
     by_device: dict[str, list[str]] = {}
     for item in objects:
         if (
@@ -42,10 +43,14 @@ def reading(item: dict[str, Any]) -> Reading | None:
     level, flagged = battery_level(item)
     if level is not None:
         return level
-    # A binary sensor that is off says "not low"; one that is unavailable says nothing.
-    if item["object_id"].startswith("binary_sensor.") and item.get("state") in ("on", "off"):
-        return flagged
-    return None
+    if flagged:
+        return True
+    # A binary sensor that is off, or a word like "high", says "not low"; one that is unavailable says nothing.
+    if item.get("status") != "active" or excluded(item):
+        return None
+    if item["object_id"].startswith("binary_sensor.") and item.get("state") == "off":
+        return False
+    return False if battery_word(item) == "ok" else None
 
 
 def apply_battery_hints(
