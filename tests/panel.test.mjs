@@ -9037,6 +9037,17 @@ test("a cleanup card has one recommended answer in its box and the others in one
   assert.ok(el.fcCards(3).includes('data-fc-pop="group"') && el.fcCards(3).includes("2 findings"), "a card of several findings says so in a chip");
 });
 
+test("a card of two broken references of one automation recommends its editor", () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({}) };
+  el.render = () => {};
+  const f = (key, location) => ({ key, rule_id: "automation.missing_entity", object_id: "automation.a", classification: "broken_reference", topic: "broken_references", impact: "medium", affected_object: "sensor.gone", ignored: false, confidence: 0.95, evidence: [{ location }], first_detected_at: new Date().toISOString() });
+  el.data = { ...DATA, objects: [{ object_type: "automation", object_id: "automation.a", name: "Hall light", automation_id: "1" }], causes: [], findings: [f("k1", "actions[0]"), f("k2", "actions[1]")] };
+  el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: [], 3: ["k1", "k2"], 4: [], 5: [] } };
+  el.fcWiz = { step: 3, on: true };
+  assert.ok(el.fcCards(3).includes("There you repair the 2 findings yourself."));
+});
+
 test("a card of the tour has one head row with the stages, Pause and the menu, the progress as its top edge and a chip that opens its list", () => {
   const { el } = panel("en");
   el._hass = { language: "en", callWS: async () => ({}) };

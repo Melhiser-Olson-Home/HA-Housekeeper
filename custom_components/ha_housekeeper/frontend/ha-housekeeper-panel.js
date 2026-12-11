@@ -25666,7 +25666,8 @@ class FirstCleanupMixin {
     const facts = many ? this.fcGroupFacts(unit, key, obj, main) : { ...this.fcPlainParts(f, key, obj), group: null, lists: [] };
     if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj));
     const group = facts.group;
-    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : !main ? this.fcRecMany(unit, key, obj) : null;
+    // Several findings of one kind that is no outage (two broken references of one automation) are recommended as a whole, as without a leading one.
+    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);
     // What is open on the card is what is picked: one form at a time. A note of an entity may stand at its device.
     if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
     if (this.fcMarkCtx && ((this.markForm?.at || this.markForm?.key) !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if ((this.markForm?.at || this.markForm?.key) === key) this.markForm = null; }
