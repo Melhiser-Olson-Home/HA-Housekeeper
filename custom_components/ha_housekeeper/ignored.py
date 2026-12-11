@@ -239,18 +239,27 @@ class IgnoreStore:
     def drop_spent(self, present: set[str], now: datetime) -> None:
         """Forget the decisions that ran out while their finding is away: a new outage starts fresh, not as due.
 
+        A "later" that still holds forgets how bad its finding was: when it comes back, that is a new outage,
+        and ``review`` takes its state as the new start instead of calling it worse than the old one.
         Policy violations and conflicts are not scanned with the findings, so their decisions stay.
         """
-        spent = [
+        away = [
             key
-            for key, entry in self._items.items()
-            if key not in present
-            and due(entry, now)
-            and not key.startswith(("policy.", "conflict."))
+            for key in self._items
+            if key not in present and not key.startswith(("policy.", "conflict."))
         ]
-        for key in spent:
-            del self._items[key]
-        if spent:
+        changed = False
+        for key in away:
+            entry = self._items[key]
+            if due(entry, now):
+                del self._items[key]
+                changed = True
+            elif entry["kind"] == "snooze" and (
+                entry["impact_at"] is not None or entry["followers_at"] is not None
+            ):
+                entry["impact_at"] = entry["followers_at"] = None
+                changed = True
+        if changed:
             self._save()
 
     def review(self, current: dict[str, tuple[str, int]], now: datetime) -> list[str]:

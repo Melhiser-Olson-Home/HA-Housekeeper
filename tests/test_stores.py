@@ -159,6 +159,16 @@ async def test_a_decision_that_runs_out_while_its_finding_is_away_is_forgotten(
     assert store.is_due("rule|here|"), "a finding that is there stays due"
     assert store.entry("rule|holds|") and store.entry("policy.x|b|")
 
+    now = then + timedelta(days=8)
+    store.decide(
+        "rule|back|", "snooze", now, until=now + timedelta(days=30), followers=1, impact="low"
+    )
+    store.drop_spent(set(), now)
+    assert store.review({"rule|back|": ("low", 3)}, now) == [], (
+        "a new outage is not worse than the old one"
+    )
+    assert store.review({"rule|back|": ("low", 4)}, now) == ["rule|back|"], "it can still get worse"
+
 
 async def test_decisions_keep_their_reason_run_out_and_read_old_entries(
     hass: HomeAssistant, hass_storage
