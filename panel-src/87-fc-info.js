@@ -90,21 +90,17 @@ class FcInfoMixin {
     return TEXT.en[`plain_automation_${rule}_is`] ? `automation_${rule}` : "";
   }
 
-  // What is the matter and what may be behind it, with how long and what hangs on it; the exact finding is under "Details".
-  fcPlain(f, key, obj) {
+  // What is the matter and what may be behind it, as two sentences; ``outage`` says that it is an outage of a device or an entity.
+  fcPlainParts(f, key, obj) {
     const id = this.fcPlainId(f);
-    if (!id) return `<p class="fcwhat"><strong>${this.esc(this.findingTitle(f))}</strong></p>`;
-    // An outage of a device or an entity says how long in its heading, once, and lists who uses it.
+    if (!id) return { what: this.findingTitle(f), may: "", outage: false };
+    // An outage of a device or an entity says how long in its sentence, once.
     const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
     const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
     const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
-    const text = `<p class="fcwhat"><strong>${this.esc(named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head)}</strong></p><p class="fcmay">${this.esc(this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }))}</p>`;
-    if (outage) return `${text}${this.fcUsersSection(key, obj)}`;
-    const links = obj ? this.fcInfoRows(f, key, obj).find(r => r.id === "links" && !r.empty)?.text : "";
-    const line = [f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "", links || ""].filter(Boolean).join(" · ");
-    return `${text}${line ? `<p class="fcfacts">${this.esc(line)}</p>` : ""}`;
+    return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
   }
 
   fcSection(label, side, body) { return `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`; }
@@ -174,38 +170,51 @@ class FcInfoMixin {
     return this.t("fcSilentRange", { from: a.length === 2 && a[1] === b[1] ? a[0] : from, to });
   }
 
-  fcSilentBlock(unit, key, obj, g) {
-    const since = g.young === null ? "" : this.t("fcSilentSince", { span: g.alive ? this.fcSpanRange(g.young, g.old) : this.spanText(g.young) });
-    const head = this.t(!g.alive ? "fcSilentDead" : !g.none ? "fcSilentOff" : !g.off ? "fcSilentNone" : "fcSilentMix", { n: this.formatNumber(unit.length), since });
-    const may = g.alive ? this.tCount("fcSilentAlive", g.alive) : this.t("fcSilentDeadMay");
-    const counts = g.off && g.none ? `<p class="fcfacts">${this.t("fcSilentCounts", { off: this.formatNumber(g.off), none: this.formatNumber(g.none) })}</p>` : "";
-    const at = f => Date.parse(f.first_detected_at) || Infinity;
-    const rows = [...unit].sort((a, b) => at(a) - at(b)).map(f => {
-      const k = this.findingKey(f), o = this.findObject(k), domain = f.object_id.split(".")[0], since = Date.parse(f.first_detected_at);
-      const kind = this._hass?.localize?.(`component.${domain}.title`) || this.t("entity");
-      return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || f.object_id, `${kind} · ${this.fcShortSaid(f)}`, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
+  // Who uses the object (for a device also its entities), as the list behind a chip of the head; none is a quiet chip.
+  fcUsersList(key, obj, targets = null) {
+    const users = this.fcUsers(key, targets);
+    const rows = users.map(u => {
+      const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
+      const via = u.targets[0] === key ? (obj?.object_type === "device" ? this.t("fcUsersDevice") : "") : first ? `${this.t("fcUsersVia", { name: first.name || first.object_id })}${u.targets.length > 1 ? ` +${u.targets.length - 1}` : ""}` : "";
+      return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
     });
-    // While the device still delivers, only the use of the silent entities matters.
-    return `<p class="fcwhat"><strong>${this.esc(head)}</strong></p><p class="fcmay">${this.esc(may)}</p>${counts}${this.fcSection(this.t("fcSilentHead", { n: this.formatNumber(unit.length) }), this.t("fcSilentOrder"), this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj, g.alive ? g.keys : null)}`;
+    const one = users.length === 1 ? this.findObject(users[0].source) : null;
+    const text = !users.length ? this.t("fcUsedNone") : one ? this.t("fcUsedBy", { name: one.name || one.object_id }) : this.t("fcUsedByN", { n: this.formatNumber(users.length) });
+    return { id: "users", icon: "mdi:cog-outline", text, head: this.t("fcUsersHead"), note: users.length ? this.tCount("fcUsersCount", users.length) : this.t("fcUsersNone"), rows };
   }
 
-  // A card of several findings: what is the matter, each finding by name, and what uses the object.
-  fcGroupBlock(unit, key, obj, main) {
-    const silent = main ? null : this.fcSilent(unit, key, obj);
-    if (silent) return this.fcSilentBlock(unit, key, obj, silent);
+  // What a card of several findings says: the sentence of what is wrong, what may be behind it, the findings of the card and
+  // who uses the object, each list behind a chip of the head. For the silent entities of a device, how many and since when.
+  fcGroupFacts(unit, key, obj, main) {
+    const n = this.formatNumber(unit.length), since = f => Date.parse(f.first_detected_at);
+    const age = f => (since(f) ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since(f)) / 3600000)) }) : "");
+    const g = main ? null : this.fcSilent(unit, key, obj);
+    if (g) {
+      const when = g.young === null ? "" : this.t("fcSilentSince", { span: g.alive ? this.fcSpanRange(g.young, g.old) : this.spanText(g.young) });
+      const what = this.t(!g.alive ? "fcSilentDead" : !g.none ? "fcSilentOff" : !g.off ? "fcSilentNone" : "fcSilentMix", { n, since: when });
+      const may = g.alive ? this.tCount("fcSilentAlive", g.alive) : this.t("fcSilentDeadMay");
+      const at = f => since(f) || Infinity;
+      const rows = [...unit].sort((a, b) => at(a) - at(b)).map(f => {
+        const k = this.findingKey(f), o = this.findObject(k), domain = f.object_id.split(".")[0];
+        return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || f.object_id, `${this._hass?.localize?.(`component.${domain}.title`) || this.t("entity")} · ${this.fcShortSaid(f)}`, age(f));
+      });
+      const counts = g.off && g.none ? ` · ${this.t("fcSilentCounts", { off: this.formatNumber(g.off), none: this.formatNumber(g.none) })}` : "";
+      // While the device still delivers, only the use of the silent entities matters.
+      return { what, may, group: g, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcSilentHead", { n }), head: this.t("fcSilentHead", { n }), note: `${this.t("fcSilentOrder")}${counts}`, rows }, this.fcUsersList(key, obj, g.alive ? g.keys : null)] };
+    }
     const id = main ? this.fcPlainId(main) : "";
-    const plain = id ? `<p class="fcwhat"><strong>${this.t(`plain_${id}_is`)}</strong></p><p class="fcmay">${this.esc(this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }))}</p>` : "";
+    const same = unit.every(f => f.rule_id === unit[0].rule_id);
+    const what = id ? this.t(`plain_${id}_is`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
+    const may = id ? this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
-      const k = this.findingKey(f), o = this.findObject(k), self = k === key, since = Date.parse(f.first_detected_at);
+      const k = this.findingKey(f), o = this.findObject(k), self = k === key;
       const name = self && obj?.object_type === "device" ? this.t("fcGroupSelf") : o?.name || f.object_id;
       const sub = self || !o ? this.findingTitle(f) : `${this.t(o.object_type)} · ${this.fcShortSaid(f)}`;
-      return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, since ? this.t("fcGroupSince", { span: this.spanText(Math.max(0, (Date.now() - since) / 3600000)) }) : "");
+      return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, age(f));
     });
-    // Without one finding to speak about, the card says how many there are and of how many kinds.
-    const n = this.formatNumber(unit.length), same = unit.every(f => f.rule_id === unit[0].rule_id);
-    const many = main ? "" : `<p class="fcwhat"><strong>${this.t(same ? "fcManySame" : "fcManyMixed", { n })}</strong></p><p class="fcmay">${this.t("fcManyMay")}</p>`;
-    return `${plain || many}${this.fcSection(this.t(main ? "fcGroupHead" : "fcManyHead", { n }), main ? this.t("fcGroupNote") : "", this.fcRowList(`g:${key}`, rows))}${this.fcUsersSection(key, obj)}`;
+    const head = this.t(main ? "fcGroupHead" : "fcManyHead", { n });
+    return { what, may, group: null, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcLogN", { n }), head, note: main ? this.t("fcGroupNote") : "", rows }, this.fcUsersList(key, obj)] };
   }
 
   // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.
@@ -389,4 +398,12 @@ Object.assign(TEXT.en, {
   plain_missing_may: "It looks for {target}. Usually it was removed, replaced or renamed.",
   plain_dead_is: "A part of an automation or script can never take effect.",
   plain_dead_may: "A condition contradicts itself, or something before it always stops.",
+});
+Object.assign(TEXT.de, {
+  fcAskHead: "{name}: {what}", fcUsedBy: "Genutzt von: {name}", fcUsedByN: "Genutzt von {n} Objekten", fcUsedNone: "von nichts genutzt",
+  fcOwnPage: "Auf eigener Seite behandeln",
+});
+Object.assign(TEXT.en, {
+  fcAskHead: "{name}: {what}", fcUsedBy: "Used by: {name}", fcUsedByN: "Used by {n} objects", fcUsedNone: "used by nothing",
+  fcOwnPage: "Handle on its own page",
 });

@@ -8215,7 +8215,7 @@ test("the first cleanup is offered, opens each stage as a list filter and puts t
   let html = el.wizardView();
   assert.equal(el.fcWiz.step, 1, "a begun cleanup goes on at its stage");
   assert.ok(html.includes("Stage 1 of 5") && html.includes("Look now") && html.includes("1 card left"));
-  assert.ok(html.includes('data-fc-opt="keep"') && html.includes('data-fc-opt="snooze"') && html.includes('data-fc-opt="ignore"') && !html.includes(" sel "), "a stage shows one card with the answers, none of them chosen");
+  assert.ok(html.includes('data-fc-pick="keep"') && html.includes('data-fc-pick="snooze"') && html.includes('data-fc-pick="ignore"') && (html.match(/class="fixfoot"/g) || []).length === 1, "a stage shows one card with the answers in a list and one foot");
   el.fcWizSet(3);
   el.fcLook(true);
   assert.equal(el.view, "findingsNav");
@@ -8564,7 +8564,7 @@ test("a card of the cleanup recommends one answer from its facts, never keeping,
   assert.ok(html.includes("fcirec") && html.includes("Recommendation") && html.includes(short.head));
   assert.ok(el.fcActBox([{ items: [{ attr: "data-x", label: "A", icon: "mdi:x", hint: "b", rec: true }] }]).includes("Recommended"));
   const card = el.fcOptions({ f: f("b", "device.down", "unavailable", 30), keys: ["b"], key: "device:d", obj: el.findObject("device:d"), many: false, rec: long, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
-  assert.ok(card.includes("fcrecbox") && card.includes("data-fc-markopen") && card.includes("data-fc-opt=\"snooze\""), "the recommended answer stands in its box, the others in the list");
+  assert.ok(/data-fc-pick="mark"[^>]*checked/.test(card) && card.includes("data-mark-form") && card.includes('data-fc-pick="snooze"'), "the recommended answer is picked with its form beside the list, the others in the list");
   assert.ok(!card.includes("data-fc-object") && !card.includes("data-fc-fix"), "the page of the object is no way of fixing");
 });
 
@@ -9001,7 +9001,7 @@ test("the cards of the cleanup open the answers with their reason and days, for 
   el.data = { ...DATA, findings: [f("a"), f("b")] };
   el.fcOpen(["a", "b"], "keep");
   const open = el.fcCards(3);
-  assert.ok(open.indexOf('data-fc-opt="keep"') < open.indexOf("data-decide-form") && open.indexOf("data-decide-form") < open.indexOf('data-fc-opt="ignore"'), "the form of the open answer stands right under its row");
+  assert.ok(/data-fc-pick="keep"[^>]*checked/.test(open) && open.indexOf('data-fc-pick="ignore"') < open.indexOf("data-decide-form"), "the form of the open answer stands beside the list, its row picked");
   el.fcOpen(["a", "b"], "keep");
   assert.equal(el.decide, null, "a tile that is open closes when clicked again");
   el.fcOpen(["a", "b"], "keep");
@@ -9030,11 +9030,32 @@ test("a cleanup card has one recommended answer in its box and the others in one
   el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: [], 3: ["k1"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
   const html = el.fcCards(3);
-  assert.ok(html.includes("fcrecbox") && html.includes("What should happen?") && html.indexOf("What should happen?") < html.indexOf("fcrecbox") && html.includes("fctag"));
+  assert.ok(html.includes("What should happen?") && html.indexOf("What should happen?") < html.indexOf("data-fc-pick=") && /data-fc-pick="snooze"[^>]*checked/.test(html) && html.includes("recommended"), "the recommended answer is picked in the one list");
   assert.ok((html.match(/class="btn primary"/g) || []).length === 1 && html.includes('data-fc-opt="snooze"') && !html.includes("data-fc-fix"), "one filled button, no tile Fix");
   el.data = { ...el.data, findings: [f("k1"), f("k2")] };
   el.fc.stages[3] = ["k1", "k2"];
-  assert.ok(el.fcCards(3).includes("What is affected (2 findings)"));
+  assert.ok(el.fcCards(3).includes('data-fc-pop="group"') && el.fcCards(3).includes("2 findings"), "a card of several findings says so in a chip");
+});
+
+test("a card of the tour has one head row with the stages, Pause and the menu, the progress as its top edge and a chip that opens its list", () => {
+  const { el } = panel("en");
+  el._hass = { language: "en", callWS: async () => ({}) };
+  el.render = () => {};
+  const f = key => ({ key, rule_id: "device.down", object_id: "d", classification: "unavailable", topic: "down", impact: "low", ignored: false, first_detected_at: new Date(Date.now() - 9 * 3600000).toISOString(), confidence: 0.9 });
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d", name: "Echo" }], causes: [], findings: [f("k1"), f("k2")] };
+  el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", stage: 3, done: [], log: [], start_count: 2 }, stages: { 1: [], 2: [], 3: ["k1", "k2"], 4: [], 5: [] } };
+  el.fcWiz = { step: 3, on: true, look: false, history: false }; el.view = "findingsNav";
+  const html = el.wizardView();
+  const top = html.slice(html.indexOf('class="tourtop"'), html.indexOf("fccard2"));
+  assert.ok(top.includes("data-fc-exit") && top.includes('data-fc-goto="1"') && top.includes('class="rowmenu fcmenu"') && /data-fc-prev [^>]*disabled/.test(top), "title, stages, Pause and the menu with Undo last in one row");
+  assert.ok(html.indexOf("fccard2") < html.indexOf('class="tourbar"') && html.indexOf('class="tourbar"') < html.indexOf('class="fixhead"') && !html.includes("fcheadrow") && !html.includes("data-fc-details"), "the progress is the top edge of the card; no head panel, no Details");
+  assert.ok(html.includes('<span class="objline">') && !html.includes('class="fcid"'), "the object line is plain text");
+  el.fcPopSet("group");
+  assert.ok(el.fcCards(3).includes('data-fc-popover') && el.fcCards(3).includes('aria-expanded="true"'));
+  el.fcPopSet("group");
+  assert.ok(!el.fcCards(3).includes("data-fc-popover"), "a second click closes it");
+  el.fcWiz.step = 3; el.selected = null;
+  assert.ok(!el.heading().includes('class="heading'), "the page has no second heading over the head row");
 });
 
 test("a card of several findings names each one and what uses the device, and a long outage of something in use recommends looking", () => {
@@ -9048,9 +9069,11 @@ test("a card of several findings names each one and what uses the device, and a 
   el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 2 }, stages: { 1: [], 2: [], 3: ["e", "d"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
   const html = el.fcCards(3);
-  assert.ok(html.indexOf("The device itself") < html.indexOf("Button battery") && html.indexOf("Button battery") < html.indexOf("What should happen?"), "the findings by name, above the answers");
-  assert.ok(html.includes("What uses it?") && html.includes("Hall light") && html.includes("uses “Button battery”"));
-  assert.ok(html.includes("fcselfrec") && html.includes("1 object uses it") && html.includes("for all 2 findings"));
+  const pop = id => { el.fcPop = { card: el.fcCardCtx.keys.join(), id }; const out = el.fcCards(3); el.fcPop = null; return out; };
+  const group = pop("group"), users = pop("users");
+  assert.ok(group.indexOf("The device itself") < group.indexOf("Button battery") && group.indexOf("Button battery") < group.indexOf("What should happen?") && group.includes("Your answer applies to all"), "the findings by name behind their chip, above the answers");
+  assert.ok(users.includes("What uses it?") && users.includes("Hall light") && users.includes("uses “Button battery”") && html.includes("Used by: Hall light"));
+  assert.ok(/data-fc-pick="check"[^>]*checked/.test(html) && html.includes("1 object uses it") && html.includes("data-fc-looknow"), "looking is recommended and picked");
   el.data = { ...el.data, edges: [] };
   assert.equal(el.fcRecCard(el.data.findings[1], "device:d").act, "mark", "nothing uses it: the object note");
 });
@@ -9066,10 +9089,15 @@ test("a card of silent entities says what is the matter and since when, and reco
   el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 2 }, stages: { 1: [], 2: [], 3: ["a", "b"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
   let html = el.fcCards(3);
-  assert.ok(html.includes("2 entities are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && html.indexOf("Rest time") < html.indexOf("Start"), "the problem first, the longest outage on top");
-  assert.ok(html.includes("Look now") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
+  el.fcPop = { card: "a,b", id: "group" };
+  const group = el.fcCards(3);
+  el.fcPop = null;
+  assert.ok(html.includes("2 entities are not reachable, for 8 to 27 days.") && html.includes("1 other entity delivers values") && group.indexOf("Rest time") < group.indexOf("Start"), "the problem first, the longest outage on top");
+  assert.ok(html.includes("Check it yourself") && html.includes("nothing uses these entities") && !html.includes("data-fc-looknow") && html.includes("silences all of its outages"));
   assert.equal(el.fcRecMany(el.data.findings, "device:d", device).act, "later");
-  assert.ok(html.includes("For these 2 this is normal") && html.includes('data-fc-normal="0"') && !html.includes('data-fc-opt="keep"') && html.includes("The findings go away"), "its own answer takes the place of Intended");
+  el.fcPick = { card: "a,b", id: "normal" };
+  html = el.fcCards(3);
+  assert.ok(html.includes("For these 2 this is normal") && html.includes('data-fc-normal="0"') && !html.includes('data-fc-pick="keep"') && html.includes("For good"), "its own answer takes the place of Intended");
   const sent = [], all = el.data.findings;
   el._hass.callWS = async msg => { sent.push(msg); return {}; }; el.reloadAfterDecision = async () => {};
   await el.fcDecide(["a", "b"], "keep", 0);
@@ -9096,8 +9124,10 @@ test("an answer on an outage covers its follow-ups, the counter counts cards, an
   el.fcWiz = { step: 3, on: true };
   assert.ok(el.statusFields({ key: "d", kind: "snooze", days: 30, reason: "" }, "one").includes("this finding and 1 follow-up"), "the form of the findings page says so too");
   assert.ok(!el.statusFields({ key: "d", kind: "ignore", days: 0, reason: "" }, "one").includes("follow-up"), "a false alarm is about the one finding");
+  el.fcPop = { card: "d", id: "follows" };
   const card = el.fcCards(3);
-  assert.ok(card.includes("1 follow-up hangs on it") && card.includes("Flow") && card.includes("for all 2 findings"));
+  el.fcPop = null;
+  assert.ok(card.includes("1 follow-up hangs on it") && card.includes("Flow") && card.includes(el.esc(el.t("fcFollowsCover"))), "the follow-ups stand behind their chip");
   await el.fcDecide(["d"], "snooze");
   assert.ok(calls.filter(c => c.type.endsWith("/ignore")).length === 1 && !calls.some(c => c.type.endsWith("/first_cleanup_follow")), "the server gives the follow-ups the answer");
   const entry = el.fcLogGet()[0];
@@ -9123,16 +9153,19 @@ test("an offline device lists what to look at and a look now, and no way of Fix"
   el.fc = { later_days: 90, state: { stage: 3, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: [], 3: ["k1"], 4: [], 5: [] } };
   el.fcWiz = { step: 3, on: true };
   let html = el.fcCards(3);
-  assert.ok(!html.includes('data-fc-opt="keep"') && html.includes('data-fc-opt="snooze"'), "a device that is down says 'intended' by the object note, like the Fix page");
+  assert.ok(!html.includes('data-fc-pick="keep"') && html.includes('data-fc-pick="snooze"'), "a device that is down says 'intended' by the object note, like the Fix page");
+  assert.ok(html.indexOf('data-fc-pick="snooze"') < html.indexOf('data-fc-pick="check"') && /data-fc-pick="snooze"[^>]*checked/.test(html) && !html.includes("data-fc-looknow"), "a row after the recommended Later, not picked");
+  el.fcPick = { card: "k1", id: "check" };
+  html = el.fcCards(3);
   assert.ok(html.includes("data-fc-looknow") && html.includes("Check it yourself") && !html.includes("data-fc-object"));
-  assert.ok(html.indexOf('data-fc-opt="snooze"') < html.indexOf('class="fcself"') && !html.includes('data-fc-self="k1" open') && html.includes('data-ha-path="/config/devices/device/d"') && !html.includes("/config/integrations"), "folded, after the recommended Later; the device page is all there is to open");
+  assert.ok(html.includes('data-ha-path="/config/devices/device/d"') && !html.includes("/config/integrations"), "the device page is all there is to open");
   el.fixKey = "k1"; el.fixWays = [{ way: "wait", kind: "info", recommended: true }, { way: "open_integration", kind: "link", path: "/config/integrations" }];
   html = el.fcCards(3);
   assert.ok(html.includes('data-ha-path="/config/integrations"') && !html.includes("fixWay_wait") && !html.includes("<strong>Wait"), "the page is a button in the tile, waiting is no row");
   await el.fcLookNow("k1");
   assert.ok(calls.some(c => c.type === "ha_housekeeper/fix_check" && c.finding_key === "k1"));
   html = el.fcCards(3);
-  assert.ok(html.includes("Not fixed yet") && html.includes('data-fc-self="k1" open'), "the answer of the look is shown in the open tile");
+  assert.ok(html.includes("Not fixed yet") && /data-fc-pick="check"[^>]*checked/.test(html), "the answer of the look is shown beside its picked row");
 });
 
 test("a device that is down and belongs to one integration offers reloading it as a plan, and the card then offers Fix", () => {
@@ -10101,17 +10134,18 @@ test("the welcome of the cleanup counts in findings and offers only what matters
   assert.equal(JSON.stringify(later.stages), "[4,5]");
 });
 
-test("a card of the cleanup shows at most three large answers, of fixed kinds; every other way is folded", () => {
+test("a card of the cleanup shows at most four ways, of fixed kinds; every other way is in the menu", () => {
   const { el } = panel("en");
   const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", impact: "medium", ignored: false };
   el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", has_statistics: true }] };
   el.ensureAutoPause = () => {};
   const html = el.fcOptions({ f, keys: ["k"], key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
-  const [big, folded] = html.split("fcmoreways");
+  const [big, folded] = html.split('class="rowmenu fixmenu"');
   const at = text => big.indexOf(text);
-  assert.ok(at("data-fc-markopen") < at("fcchange") && at("fcchange") < at('data-fc-opt="snooze"'), "meant to be so, not needed any more, later");
-  assert.ok(big.includes('class="fcself fcnote fcselfrec"') && !big.includes("fcmarkrows"), "the note is a tile of its own, closed until asked");
-  assert.ok(big.includes("Replace with another entity") && big.includes("disable_entity") && big.includes("Switch off") && folded.includes('data-fc-opt="keep"') && folded.includes('data-fc-opt="ignore"'));
+  assert.ok(at('data-fc-pick="mark"') < at('data-fc-pick="snooze"') && at('data-fc-pick="snooze"') < at("Replace with another entity"), "the recommended note first, then later, then the ways");
+  assert.ok(/data-fc-pick="mark"[^>]*checked/.test(big) && html.includes("data-mark-form"), "the recommended note is picked, its form stands beside the list");
+  assert.equal((big.split('id="fxg-fix"')[1].match(/data-fc-pick=/g) || []).length, 4, "at most four ways in view");
+  assert.ok(big.includes("Replace with another entity") && big.includes("disable_entity") && big.includes("Switch off") && folded.includes('data-fc-pick="keep"') && folded.includes('data-fc-pick="ignore"'), "with many ways the answers of sorting from the third on are in the menu too");
   assert.ok(folded.includes("set_entity_state") && folded.includes("Hide from dashboards"), "hiding is marked for the plan like the rest");
   el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d", name: "Box" }, { object_type: "automation", object_id: "automation.a", name: "Alarm" }], edges: [{ source: "device:d", target: "entity:sensor.a", relation: "PROVIDES" }] };
   const links = () => el.fcInfoRows(f, "entity:sensor.a", el.findObject("entity:sensor.a")).find(r => r.id === "links");
@@ -10155,8 +10189,8 @@ test("the recommended answer is always a way with a button: where the integratio
   el.autoPause = { pausable: [{ entry_id: "e1" }] };
   el.fixKey = "k"; el.fixWays = [{ way: "wait", kind: "info", recommended: true }]; el.ensureAutoPause = () => {};
   const html = el.fcOptions({ f, keys: ["k"], key: "config_entry:e1", obj: el.findObject("config_entry:e1"), many: false, rec: { act: "fix", way: "pause", head: "Auto-pause.", body: "why" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
-  const box = html.slice(html.indexOf("fcrecbox"), html.indexOf('class="fcother'));
-  assert.ok(box.includes('data-ap-send="e1"') && box.includes("fctag") && box.includes("why"));
+  const foot = html.slice(html.indexOf('class="fixfoot"'));
+  assert.ok(foot.includes('data-ap-send="e1"') && html.includes("recommended") && html.includes("why"), "the recommended way is picked and its button stands in the foot");
 });
 
 
@@ -10269,8 +10303,10 @@ test("stage 2 asks about a device that is off for good once no suggestion waits"
   el.fc = { later_days: 90, state: { started_at: since, stage: 2, done: [], log: [], start_count: 1 }, stages: { 1: [], 2: ["device.down|tv|"], 3: [], 4: [], 5: [] } };
   el.fcWiz = { step: 2, on: true }; el.view = "firstcleanup";
   assert.equal(el.stageCount(2), 1);
-  const html = el.wizardView();
-  assert.ok(html.includes("Is this normal for you?") && html.includes("Bedroom TV") && html.includes("Can wait") && html.includes("No, it should run"));
+  let html = el.wizardView();
+  assert.ok(html.includes("Is that intended?") && html.includes("Bedroom TV") && html.includes('data-fc-pick="snooze"') && html.includes('data-fc-pick="mark"'), "the card asks whether it is meant so");
+  el.render = () => {}; el.fcPickSet("gone");
+  html = el.wizardView();
   assert.ok(html.includes("Not needed any more") && html.includes("&quot;kind&quot;:&quot;disable_device&quot;"), "the device can be switched off from the card");
   assert.ok(el.fcQueuing(), "and that is marked for the end of the stage, as in stage 1 and 3");
   el.data.findings[0].switch_off = true;
@@ -10781,7 +10817,7 @@ test("the cleanup card ends its further ways with the page Fix; a rule from the 
   el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }] };
   el.ensureAutoPause = () => {};
   const args = { f, key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` };
-  assert.ok(el.fcOptions({ ...args, keys: ["k"] }).split("fcmoreways")[1].includes('data-fix-open="k"'), "one finding: the page for it");
+  assert.ok(el.fcOptions({ ...args, keys: ["k"] }).split('class="rowmenu fixmenu"')[1].includes('data-fix-open="k"'), "one finding: the page for it, in the menu");
   assert.ok(el.fcOptions({ ...args, keys: ["k", "k2"] }).includes("data-fix-many-keys="), "several: the page for all of them");
   el._hass = { language: "en", callWS: async () => ({ rules: [], areas: [], integrations: [] }) };
   el.exc = { rules: [], areas: [], integrations: [], days_max: 365 };

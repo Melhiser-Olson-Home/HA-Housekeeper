@@ -446,7 +446,7 @@ class FirstCleanupMixin {
     if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
     this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
-    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
+    this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".fctoast,.toastband")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
     this._fcToastTimer?.unref?.();
   }
 
@@ -674,6 +674,32 @@ class FirstCleanupMixin {
     return `<span class="fcpos${short ? " short" : ""}"><span><span class="fcposname"><b>${this.t(`fcStage${n}`)}</b>, </span><span class="fcposstage">${stage}</span></span><span>${this.tCount(this.fcWord("fcPosCards", "fcPosCardsStep"), left)}${wait}</span></span>`;
   }
 
+  // The figure at the right of a card: how many are left in its stage, and the skipped ones with the way to them.
+  fcCardPos(n, left) {
+    const skipped = this.fcSkippedCards(n);
+    const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
+    return `${this.tCount(this.fcWord("fcPosCards", "fcPosCardsStep"), left)}${wait}`;
+  }
+
+  // An answer of the card is picked: its details show beside the list. The note opens its form; another answer closes the forms.
+  fcPickSet(id) {
+    const ctx = this.fcCardCtx;
+    if (!ctx) return;
+    this.fcPick = { card: ctx.keys.join(), id };
+    if (id === "mark") { if (!(this.markForm && this.fcMarkCtx)) return this.fcMarkOpen(ctx.key, ctx.keys); this.render(); return; }
+    this.decide = this.decide?.fc && !this.decide.edit ? null : this.decide; this.markForm = null; this.fcMarkCtx = null;
+    if (this.excForm?.here) this.excForm = null;
+    this.render();
+  }
+
+  // Opens the list behind a chip of the card (who uses it, the follow-ups, its findings), or closes it.
+  fcPopSet(id) {
+    const card = this.fcCardCtx?.keys.join() || "";
+    this.fcPop = this.fcPop?.card === card && this.fcPop.id === id ? null : { card, id };
+    this.render();
+    this.shadowRoot?.querySelector?.(`[data-fc-pop="${id}"]`)?.focus?.();
+  }
+
   // One large answer of a card: its button is the title, the sentence under it describes it.
   fcAnswer(id, icon, label, text, attr, rec = false) {
     return this.fixRow(icon, text, `<button type="button" class="btn${rec ? " primary" : ""}" ${attr} aria-describedby="${rec ? `${id}tag ` : ""}${id}">${label}</button>`, rec, false)
@@ -730,22 +756,41 @@ class FirstCleanupMixin {
     }
     const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
     // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
-    const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key), days = this.fc?.later_days || 90;
-    const ownerType = this.findObject(key)?.object_type || this.findingType(f);
+    const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key);
     this.ensureAutoPause();
-    const group = many && !main ? this.fcSilent(unit, key, obj) : null;
+    const facts = many ? this.fcGroupFacts(unit, key, obj, main) : { ...this.fcPlainParts(f, key, obj), group: null, lists: [] };
+    if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj));
+    const group = facts.group;
     const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : !main ? this.fcRecMany(unit, key, obj) : null;
-    // What is open on the card is what is marked: one tile at a time, none at first. A tile that is open closes again when clicked.
+    // What is open on the card is what is picked: one form at a time. A note of an entity may stand at its device.
     if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
-    if (this.fcMarkCtx && (this.markForm?.key !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if (this.markForm?.key === key) this.markForm = null; }
+    if (this.fcMarkCtx && ((this.markForm?.at || this.markForm?.key) !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if ((this.markForm?.at || this.markForm?.key) === key) this.markForm = null; }
     const chosen = this.decide?.fc && !this.decide.edit ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
-    const opt = k => `data-fc-opt="${k}" ${kattr}`;
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
-    const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt, group });
-    const chips = `<span class="fcimpact">${this.impactChip(this.levelOf(unit[0]), true)}${this.fcNewMark(this.fcIsNew(unit))}</span>`;
-    const title = obj ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(key)}">${this.esc(obj.name)}</button>` : this.esc(f.object_id);
-    return `<section class="panel fccard${this.fcAnim(`${n}:${keys.join()}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(n, queue.length)}</small><div class="fctitle">${this.tile(ownerType, this.tone(f.classification))}<div class="fcname"><h3>${title}</h3><small class="fcid" title="${this.esc(obj?.object_id || f.object_id)}">${this.fcObjectLine(obj) || this.esc(f.object_id)}</small></div>${chips}</div>${many ? this.fcGroupBlock(unit, key, obj, main) : this.fcPlain(f, key, obj)}${this.fcFollowList(keys)}${n === 2 ? this.fcOffAsk(obj) : ""}${options}${this.fcDetails(f.key, `${many ? "" : `<p class="fcwhat">${this.esc(this.findingTitle(f))}</p>`}${this.fcInfoBlock(f, key, obj, null)}`)}${this.fcFoot(`${prevBtn}${this.fcQueuedPill(n)}`, this.fcSkipBtn(f.key, kattr))}</div></section>`;
+    const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
+    const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
+    // The head band: the question with the object as its link, the object line in plain type, one line of chips.
+    const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);
+    const since = f.first_detected_at || f.first_seen_at, span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
+    const asked = !many && f.rule_id === "device.down" && obj && since;
+    const question = asked ? this.t("fixDownQuestion", { name: "\u0001", span }) : this.t("fcAskHead", { name: "\u0001", what: facts.what });
+    const plainName = obj ? obj.name || obj.object_id : f.object_id;
+    const objLine = [this.fcObjectLine(obj) || this.esc(f.object_id), !check && facts.may ? this.esc(facts.may) : ""].filter(Boolean).join(" · ");
+    const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
+    if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
+    const pop = this.fcPop?.card === keys.join() ? facts.lists.find(l => l.id === this.fcPop.id && l.rows.length) : null;
+    const chip = l => (l.rows.length
+      ? `<button type="button" class="fixchip pop${pop === l ? " open" : ""}" data-fc-pop="${l.id}" aria-haspopup="dialog" aria-expanded="${pop === l}" title="${this.esc(l.head)}"><ha-icon icon="${l.icon}"></ha-icon>${this.esc(l.text)}</button>`
+      : `<span class="fixchip hint" title="${this.esc(l.note)}"><ha-icon icon="${l.icon}"></ha-icon>${this.esc(l.text)}</span>`);
+    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
+    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: OUTAGE_RULES.includes(f.rule_id) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    // "New since the start" stands under the position, so the chips keep to one line.
+    const chips = `${own}${facts.lists.map(chip).join("")}`, fresh = this.fcIsNew(unit) ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${this.t("fcNewPill")}</span>` : "";
+    const popover = pop ? `<div class="popover" role="dialog" aria-label="${this.esc(pop.head)}" data-fc-popover><div class="pophead"><b>${this.esc(pop.head)}</b>${pop.note ? `<small>${this.esc(pop.note)}</small>` : ""}</div><div class="poplist">${pop.rows.join("")}</div></div>` : "";
+    const head = `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="${FC_USER_ICONS[obj?.object_type] || { device: "mdi:devices", entity: "mdi:flash-outline" }[obj?.object_type] || "mdi:puzzle-outline"}"></ha-icon></span><div><b class="fixheadq">${this.esc(question).replace("\u0001", name)}</b><span class="objline">${objLine}</span><div class="fixchips">${chips}</div>${popover}</div><span class="cardpos"><span>${this.fcCardPos(n, queue.length)}</span>${fresh}</span></div>`;
+    // The heading is for a screen reader and the focus after an answer; the band says it for the eye.
+    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(`${n}:${keys.join()}`)}"><h3 class="sr-only">${this.esc(question.replace("\u0001", plainName))}</h3><!--tourbar-->${head}${options}</section>`;
   }
 
   // The follow-ups an answer to this card covers, each by name.
@@ -1078,17 +1123,24 @@ class FirstCleanupMixin {
   }
 
   // The head counts the whole way, the line above a card only its stage; the skipped ones say where the difference lies.
-  fcCounterHtml() {
+  // ``short``: the figure in the head row of the tour, "10 open · 0 done", the notes as links and what is marked as a pill.
+  fcCounterHtml(short = false) {
     const { open, done, fresh, skipped } = this.fcWayCounts(), n = v => this.formatNumber(v);
     // A pass closed by hand is over: the line says so in the words of the end page, and the bar is full.
-    if (open && this.fc?.state?.closed_at) return { pct: 100, html: `<span class="fccounter"><strong>${this.t("fcLogClosed")}</strong> · ${this.t("fcCardsAnswered", { n: n(done) })} · ${this.t("fcCardsLeftOver", { n: n(open) })}</span>` };
+    if (open && this.fc?.state?.closed_at) return { pct: 100, title: "", html: `<span class="${short ? "tourcount " : ""}fccounter"><strong>${this.t("fcLogClosed")}</strong> · ${this.t("fcCardsAnswered", { n: n(done) })} · ${this.t("fcCardsLeftOver", { n: n(open) })}</span>` };
     const pct = open ? Math.round((done / (done + open)) * 100) : 100;
     const notes = [
       fresh ? `<button type="button" class="linkbtn" data-fc-shownew title="${this.esc(this.t("fcNewShow"))}">${this.t("fcCardsNew", { n: n(fresh) })}</button>` : "",
       skipped ? `<button type="button" class="linkbtn" data-fc-showskipped title="${this.esc(this.t("fcSkippedShow"))}">${this.t("fcPosSkippedOf", { n: n(skipped) })}</button>` : "",
     ].filter(Boolean).join(" · ");
+    const title = `${this.t("fcCardsAnswered", { n: n(done) })} · ${this.t("fcLeft", { n: n(open) })}`;
+    if (short) {
+      const queued = this.fcWiz?.step ? this.fcQueuedPill(this.fcWiz.step) : "";
+      const brief = open ? `<b>${this.t("fcLeft", { n: n(open) })}</b> · ${this.t("fcCardsAnswered", { n: n(done) })}${notes ? ` · ${notes}` : ""}${queued ? ` ${queued}` : ""}` : `<b>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</b>`;
+      return { pct, title, html: `<span class="tourcount fccounter">${brief}</span>` };
+    }
     const text = open ? `<strong>${this.t(open === 1 ? "fcCardsOpen1" : "fcCardsOpen", { n: n(open) })}</strong>${notes ? ` <em>(${notes})</em>` : ""} · ${this.t("fcCardsAnswered", { n: n(done) })}` : `<strong>${this.t(this.fcShort() ? "fcImportantDone" : "fcAllDone")}</strong> · ${this.t(done === 1 ? "fcCardsTotal1" : "fcCardsTotal", { n: n(done) })}`;
-    return { pct, html: `<span class="fccounter">${text}</span>` };
+    return { pct, title, html: `<span class="fccounter">${text}</span>` };
   }
 
   // ``normal``: the time of "for these it is normal" in days, 0 for good.
@@ -1144,19 +1196,21 @@ class FirstCleanupMixin {
     const n = this.fcWiz.step, error = fc.error ? this.notice("warn", fc.error) : "";
     if (n === 0 && this.fcWiz.history === "last") return `<div class="stack fcstack">${error}${this.fcLastPanel()}</div>`;
     if (n === 0) return `<div class="stack fcstack">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
-    const { html: counter, pct } = this.fcCounterHtml();
-    const head0 = `<div class="fctop">${this.fcStepper(n)}<div class="fccounterrow">${counter}<!--tools--></div></div>`;
-    const bar = `${head0}<div class="fcbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
-    const top = `${bar}${this.fcReleasedPanel(n)}`;
-    if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${this.fcHistoryPanel()}</div>`;
-    const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
-    // The end page has its own figures; the counter of the way would only repeat them.
-    if (n === 6) return `<div class="stack fcstack">${error}<div class="fctop">${this.fcStepper(n)}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
-    const count = this.stageCount(n);
+    // The end page keeps its own head; the stages have one row: title, stages, the figure, Pause and the menu.
+    const { html: counter, pct, title: done } = this.fcCounterHtml(n !== 6);
+    const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(done)}" aria-label="${this.esc(this.t("fcProgress"))}" title="${this.esc(done)}"><i style="width:${pct}%"></i></div>`;
+    if (n === 6 && !this.fcWiz.history) {
+      const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
+      // The end page has its own figures; the counter of the way would only repeat them.
+      return `<div class="stack fcstack">${error}<div class="fctop">${this.fcStepper(n)}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
+    }
+    // "Undo" of the card before is a band over the head row for a while: it takes no room and leaves the foot free.
+    const toast = this.fcToast ? `<div class="toastband over" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
+    const count = this.stageCount(n), look = this.fcWiz.look;
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
-    const look = this.fcWiz.look;
     let body;
-    if (n === 4 && look) body = this.findingsView();
+    if (this.fcWiz.history) body = this.fcHistoryPanel();
+    else if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
     // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".
     else if (n === 2) body = look ? `${this.oftenCard() || ""}${this.stageOpen(2).length ? this.findingsView() : ""}` || this.fcEmpty() : !this.fcOftenQueue().length && (this.stageOpen(2).length || this.fcPlanKey || this.fcQueued(2).length) ? this.fcPlanBlock() + this.fcCards(2) : this.fcOftenStep(count);
@@ -1167,22 +1221,43 @@ class FirstCleanupMixin {
     // While the cards of a stage are being gone through, leaving it is one item of the menu; the card has its own "Skip".
     const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n)) && !look && count && !seen;
     // A card names its stage and how many are left, so the head and the figure under it are left out.
-    const framed = body.includes('class="fcposline"');
+    const framed = body.includes('class="fcposline"') || body.includes("<!--tourbar-->");
     // A stage with nothing left says so in its body; neither a head nor the foot repeats it.
-    const done = !look && !count && !queued;
+    const done0 = !look && !count && !queued;
     const next = inCards ? ""
       : count && !seen || queued
         ? `<button type="button" class="btn" data-fc-next>${this.t(count && !seen ? this.fcWord("fcSkip", "fcSkipStep") : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`
         : `<button type="button" class="btn${seen ? "" : " primary"}" data-fc-next>${this.t(this.fcAfter(n) === 6 ? "fcFinish" : this.fcWord("fcNextStage", "fcNextStep"), { n: this.fcNumber(this.fcAfter(n)) })}</button>`;
+    // The card has no "Undo last" of its own any more: it is an item of the menu, as the way back to the stage before.
+    const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
+    const menuPrev = body.includes("<!--tourbar-->") ? `<button type="button" class="menuitem" data-fc-prev ${last && !locked ? "" : "disabled"} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:undo"></ha-icon>${this.t("fcPrev")}</button>` : "";
     const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
     const menuBack = this.fcBefore(n) ? `<button type="button" class="menuitem" data-fc-goto="${this.fcBefore(n)}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button>` : "";
-    const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
-    // Pause and the rest of the menu stand at the top; the foot holds only the way on.
-    const tools = `<div class="fctools"><button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}</div>`;
-    const cardsLeft = this.fcLeftCards(n), said = framed || done ? "" : cardsLeft ? this.tCount(this.fcWord("fcLeftNow", "fcStepLeftNow"), cardsLeft) : "";
+    const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuPrev}${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button><button type="button" class="menuitem" data-jump="journal" data-jump-tab="activity"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcAllActivity")}</button><button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
+    // Pause and the menu stand in the head row; the foot holds only the way on.
+    const top = `<div class="tourtop"><h1>${this.t("firstTitle")}</h1>${this.fcTourSteps(n)}${counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
+    if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${bar}${body}</div>`;
+    const cardsLeft = this.fcLeftCards(n), said = framed || done0 ? "" : cardsLeft ? this.tCount(this.fcWord("fcLeftNow", "fcStepLeftNow"), cardsLeft) : "";
     const foot = lookOff || next ? `<div class="panel fcfoot"><span class="fcprogress">${said}</span>${lookOff}${next}</div>` : "";
-    return `<div class="stack${look ? "" : " fcstack"}">${error}${top.replace("<!--tools-->", () => tools)}${framed || done ? "" : head}${this.fcEditPanel()}${body}${toast}${foot}</div>`;
+    // The progress is the top edge of the card; without a card of that kind it stands under the head row.
+    const placed = body.includes("<!--tourbar-->") ? body.replace("<!--tourbar-->", () => bar) : `${bar}${body}`;
+    return `<div class="stack${look ? "" : " fcstack"}">${error}${top}${framed || done0 ? "" : head}${this.fcEditPanel()}${placed}${foot}</div>`;
+  }
+
+  // The stages as small pills in the head row: the current one with its name, the others as a number or a tick with
+  // their name as a tooltip; on the short way both have their names. A stage before the current one can be gone back to.
+  fcTourSteps(n) {
+    const done = this.fc?.state?.done || [], closed = Boolean(this.fc?.state?.closed_at), short = this.fcShort();
+    const items = this.fcSteps().map((i, idx) => {
+      const left = this.stageCount(i), isDone = done.includes(i) && (!left || closed), cur = i === n, named = cur || short;
+      const label = this.t(`fcStage${i}`), num = this.fcNumber(i), tip = this.esc(`${this.t(this.fcWord("fcStageOf", "fcShortStep"), { n: num })} · ${label}`);
+      const cls = `fixstep${cur ? " on" : isDone ? " done" : " off"}${named ? "" : " num"}`;
+      const inner = `<b aria-hidden="true">${isDone && !cur ? "✓" : num}</b>${named ? `<span>${this.esc(label)}</span>` : ""}`;
+      const el = i < n && n <= 5 ? `<button type="button" class="${cls}" data-fc-goto="${i}" title="${tip}" aria-label="${tip}">${inner}</button>` : `<span class="${cls}" title="${tip}" aria-label="${tip}"${cur ? ' aria-current="step"' : ""}>${inner}</span>`;
+      return `${idx ? '<li class="sep" aria-hidden="true"></li>' : ""}<li>${el}</li>`;
+    });
+    return `<ol class="fixsteps fcsteps" aria-label="${this.esc(this.t("fcStepsLabel"))}">${items.join("")}</ol>`;
   }
 
   bindFirstCleanup(root) {
@@ -1238,7 +1313,20 @@ class FirstCleanupMixin {
     root.querySelector("[data-fc-newround]")?.addEventListener("click", () => this.fcNewRound());
     root.querySelector("[data-fc-close]")?.addEventListener("click", () => this.fcClose());
     root.querySelector("[data-fc-lasthist]")?.addEventListener("click", () => { this.fcWiz.history = "last"; this.render(); });
-    root.querySelector("[data-fc-prev]")?.addEventListener("click", () => this.fcPrev());
+    root.querySelectorAll("[data-fc-prev]").forEach(el => el.onclick = () => this.fcPrev());
+    // The answers of a card: a click picks one (the note opens its form), the button of the foot saves it.
+    root.querySelectorAll("[data-fc-pick]").forEach(el => el.onclick = ev => { ev.stopPropagation?.(); el.closest("details")?.removeAttribute("open"); this.fcPickSet(el.dataset.fcPick); });
+    root.querySelectorAll("[data-fc-optform]").forEach(el => el.onclick = () => this.fcOpen(this.fcKeysOf(el), el.dataset.fcOptform));
+    // A chip with a list opens it over the card; a second click, Escape or a click elsewhere closes it.
+    root.querySelectorAll("[data-fc-pop]").forEach(el => el.onclick = ev => { ev.stopPropagation?.(); this.fcPopSet(el.dataset.fcPop); });
+    const pop = root.querySelector?.("[data-fc-popover]");
+    if (pop) {
+      const close = () => { this.fcPop = null; this.render(); this.shadowRoot?.querySelector?.(".fixchip.pop[aria-expanded]")?.focus?.(); };
+      pop.addEventListener?.("keydown", ev => { if (ev.key === "Escape") close(); });
+      root.querySelector(".fixchip.pop.open")?.addEventListener?.("keydown", ev => { if (ev.key === "Escape") close(); });
+      pop.addEventListener?.("click", ev => ev.stopPropagation?.());
+      root.querySelector(".fccard2")?.addEventListener?.("click", () => { if (this.fcPop) close(); });
+    }
     root.querySelector("[data-fc-reset]")?.addEventListener("click", () => this.fcReset());
     root.querySelectorAll("[data-fc-take]").forEach(el => el.onclick = () => this.fcTake([el.dataset.fcTake]));
     root.querySelectorAll("[data-fc-oskip]").forEach(el => el.onclick = () => this.fcNoThanks(el.dataset.fcOskip));

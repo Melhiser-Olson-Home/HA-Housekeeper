@@ -476,22 +476,13 @@ class FixMixin {
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
     if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
     const more = [...over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fix-way="${this.esc(e.id)}"` })), ...menu];
-    let order = 0;
-    const ord = () => ` style="order:${(order += 2)}"`;
-    const plain = html => String(html).replace(/<[^>]*>/g, "");
-    const row = e => {
-      const isOn = picked === e.id, attr = e.k ? `data-fix-sort="${e.k}"` : `data-fix-way="${this.esc(e.id)}"`, short = e.short ?? this.fixShort(e.hint);
-      e.order = order + 2;
-      return `<label class="fixopt${isOn ? " on" : ""}"${ord()} title="${this.esc(plain(e.hint))}"><input type="radio" name="fix-pick" value="${this.esc(e.id)}" ${attr}${isOn ? " checked" : ""}><span class="fcii fcii-${e.tone || (e.rec ? "blue" : "mute")}"><ha-icon icon="${this.esc(e.icon)}"></ha-icon></span><span class="t"><b>${e.name}</b>${e.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${short ? ` <i>${this.esc(short)}</i>` : ""}</span></label>`;
-    };
-    const menuRow = () => more.length ? `<details class="rowmenu fixmenu"${ord()}><summary class="fixopt more" aria-label="${this.esc(this.t("fixMoreWays"))}" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${this.t("fixMoreWays")} <i>· ${this.esc(more.length > 2 ? String(more.length) : more.map(m => plain(m.name)).join(", "))}</i></span><span class="kebab"><ha-icon icon="mdi:dots-vertical"></ha-icon></span></summary><div class="menupop">${more.map(m => `<button type="button" class="menuitem" ${m.attrs}><ha-icon icon="${this.esc(m.icon)}"></ha-icon><span>${m.name}<small>${this.esc(m.hint)}</small></span></button>`).join("")}</div></details>` : "";
-    const head = (name, sub, id) => `<div class="fixgrp"${ord()}><b class="eb" id="${id}">${this.t(name)}</b><small>${this.t(sub)}</small></div>`;
-    const group = (id, name, sub, body) => { const top = head(name, sub, id); return `<div class="fixgrpbox" role="group" aria-labelledby="${id}">${top}${body()}</div>`; };
-    const sortPart = () => (sorts.length ? group("fxg-sort", "fixGroupSort", "fixGroupSortSub", () => sorts.map(row).join("")) : "");
-    const fixPart = () => group("fxg-fix", "fixGroupFix", "fixGroupFixShort", () => `${visible.map(row).join("")}${menuRow()}${note ? `<div class="fixnote"${ord()}>${note}</div>` : ""}`);
-    const lists = fixFirst ? [fixPart(), sortPart()] : [sortPart(), fixPart()];
+    const rows = list => list.map(e => ({ ...e, attr: e.k ? `data-fix-sort="${e.k}"` : `data-fix-way="${this.esc(e.id)}"` }));
+    const sortRows = rows(sorts), wayRows = rows(visible);
+    const sortPart = sortRows.length ? { id: "fxg-sort", name: this.t("fixGroupSort"), sub: this.t("fixGroupSortSub"), rows: sortRows } : null;
+    const fixPart = { id: "fxg-fix", name: this.t("fixGroupFix"), sub: this.t("fixGroupFixShort"), rows: wayRows, more, note, always: true };
+    const groups = (fixFirst ? [fixPart, sortPart] : [sortPart, fixPart]).filter(Boolean);
     // The details of the picked entry: its name, what it does, why it is recommended; then its fields. The buttons go to the foot.
-    const sel = [...sorts, ...visible].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
+    const sel = [...sortRows, ...wayRows].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
     let body = "", foot = "";
     if (sel?.k) {
       this._effLine = true;
@@ -505,12 +496,39 @@ class FixMixin {
       foot = `<div class="fixfoot">${effect ? `<p class="effectline"><span>${this.esc(effect)}</span></p>` : '<span class="fcprogress"></span>'}<button type="button" class="btn quiet" data-action="view-back">${this.t("cancelRun")}</button>${sel.action ? this.fixFootBtn(sel.action, sel.effect === "preview" ? this.t("fixFootPreview", { way: this.fixLabel(sel.action) }) : this.fixLabel(sel.action)) : ""}</div>`;
     }
     const lines = sel && !sel.k ? [sel.id === lead?.id && why ? `<span class="fixwhy">${this.esc(this.t("fixWhy", { text: why }))}</span>` : "", sel.leaves && sel.effect !== "tab" ? `<span class="fcleaves">${this.esc(sel.leaves)}</span>` : "", sel.off ? `<span class="fcoff">${this.t("fcOffRow")}</span>` : ""].join("") : "";
-    const tone = sel?.tone || (sel?.rec ? "blue" : "");
-    const paneHead = sel ? `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.hint ? `<p>${this.esc(sel.hint)}</p>` : ""}${lines}</div></div>` : "";
+    return `${this.choiceGrid({ groups, picked, sel, pane: () => (sel ? `${this.fixPaneHead(sel, lines)}${body}` : `<p class="factnote">${this.t("fixPaneEmpty")}</p>`) })}${foot}`;
+  }
+
+  // The head of the details of the picked answer: its icon, name, what it does, and the lines under it (why, a new tab).
+  fixPaneHead(sel, lines = "") {
+    const tone = sel.tone || (sel.rec ? "blue" : "");
+    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.hint ? `<p>${this.esc(sel.hint)}</p>` : ""}${lines}</div></div>`;
+  }
+
+  // The list of answers with the details of the picked one beside it, shared by the page Fix and the cards of the cleanup:
+  // one radio group in groups, each row its icon, name and first sentence; what does not fit is in the menu "More ways".
+  // ``groups``: [{ id, name, sub, rows, more, note, always }], a row { id, attr, icon, tone, name (html), rec, short, hint },
+  // an entry of the menu { icon, name, hint, attrs }. ``pane()`` gives the details; it runs after the rows, which know their place.
+  // ``ask``: the question above the list, ``askSr`` keeps it for a screen reader only.
+  choiceGrid({ groups, picked, sel = null, pane, ask = this.t("fixStepDecide"), askSr = false, name = "fix-pick" }) {
+    let order = 0;
+    const ord = () => ` style="order:${(order += 2)}"`;
+    const plain = html => String(html).replace(/<[^>]*>/g, "");
+    const row = e => {
+      const isOn = picked === e.id, short = e.short ?? this.fixShort(e.hint);
+      e.order = order + 2;
+      return `<label class="fixopt${isOn ? " on" : ""}"${ord()} title="${this.esc(plain(e.hint))}"><input type="radio" name="${name}" value="${this.esc(e.id)}" ${e.attr}${isOn ? " checked" : ""}><span class="fcii fcii-${e.tone || (e.rec ? "blue" : "mute")}"><ha-icon icon="${this.esc(e.icon)}"></ha-icon></span><span class="t"><b>${e.name}</b>${e.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${short ? ` <i>${this.esc(short)}</i>` : ""}</span></label>`;
+    };
+    const menuRow = more => more?.length ? `<details class="rowmenu fixmenu"${ord()}><summary class="fixopt more" aria-label="${this.esc(this.t("fixMoreWays"))}" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${this.t("fixMoreWays")} <i>· ${this.esc(more.length > 2 ? String(more.length) : more.map(m => plain(m.name)).join(", "))}</i></span><span class="kebab"><ha-icon icon="mdi:dots-vertical"></ha-icon></span></summary><div class="menupop">${more.map(m => `<button type="button" class="menuitem" ${m.attrs}><ha-icon icon="${this.esc(m.icon)}"></ha-icon><span>${m.name}<small>${this.esc(m.hint)}</small></span></button>`).join("")}</div></details>` : "";
+    const lists = groups.filter(g => g.always || g.rows.length || g.more?.length).map(g => {
+      const top = `<div class="fixgrp"${ord()}><b class="eb" id="${g.id}">${g.name}</b><small>${g.sub}</small></div>`;
+      return `<div class="fixgrpbox" role="group" aria-labelledby="${g.id}">${top}${g.rows.map(row).join("")}${menuRow(g.more)}${g.note ? `<div class="fixnote"${ord()}>${g.note}</div>` : ""}</div>`;
+    });
+    sel ||= groups.flatMap(g => g.rows).find(e => e.id === picked) || null;
     // In one column (a phone) the details stand right below the picked row: the order of the grid puts them there.
     const paneOrder = sel?.order ? sel.order + 1 : order + 1;
-    const pane = `<div class="fixpane" aria-live="polite"${sel ? ' aria-labelledby="fxpane"' : ""} style="order:${paneOrder}">${sel ? `${paneHead}${body}` : `<p class="factnote">${this.t("fixPaneEmpty")}</p>`}</div>`;
-    return `<div class="fixgrid"><div class="fixopts" role="radiogroup" aria-labelledby="fxq"><h4 class="fixq" id="fxq" style="order:1">${this.t("fixStepDecide")}</h4>${lists.join("")}</div>${pane}</div>${foot}`;
+    const html = pane(sel);
+    return `<div class="fixgrid"><div class="fixopts" role="radiogroup" aria-labelledby="fxq"><h4 class="fixq${askSr ? " sr-only" : ""}" id="fxq" style="order:1">${ask}</h4>${lists.join("")}</div><div class="fixpane" aria-live="polite"${sel ? ' aria-labelledby="fxpane"' : ""} style="order:${paneOrder}">${html}</div></div>`;
   }
 
   // The text of a button without its icon: the name the foot gives it.

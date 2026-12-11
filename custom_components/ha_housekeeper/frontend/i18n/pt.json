@@ -1,4 +1,9 @@
 {
+"fcAskHead": "{name}: {what}",
+"fcUsedBy": "Usado por: {name}",
+"fcUsedByN": "Usado por {n} objetos",
+"fcUsedNone": "não é usado por nada",
+"fcOwnPage": "Tratar na sua própria página",
 "fixMoreWays": "Mais formas",
 "fixFootPreview": "Pré-visualização: {way}",
 "fixFootDone": "Feito – verificar",

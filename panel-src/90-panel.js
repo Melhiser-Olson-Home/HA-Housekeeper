@@ -960,6 +960,9 @@ class HAHousekeeperPanel extends HTMLElement {
     const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
     const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
+    // The stages of the cleanup have their own head row (title, stages, figure, Pause, menu): "Pause" is the way back.
+    const step = this.fcWizOn() ? this.fcWiz.step ?? this.fcResumeStep() : 0;
+    if (step > 0 && (step < 6 || this.fcWiz.history)) return `${this.warmupBanner()}${this.healthBanner()}`;
     // The page Fix has one row: back, title, its three steps and the scan, whose time is its tooltip.
     if (this.view === "fix") {
       const scanTitle = scanned ? `${this.t("lastScanAgo", { ago: this.agoText(scanned) })} (${this.formatDate(scanned)})` : this.t("scanHint");

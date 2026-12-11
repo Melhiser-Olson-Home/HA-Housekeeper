@@ -59,6 +59,7 @@
     - A plan run straight from a card or from the page “Fix” counts as done in the round.
     - In the short way the history names the steps instead of “Stage 3”; “and finish” only shows when nothing important is open; texts with a number have their singular.
     - All pages share one somewhat wider width; paragraphs stay easy to read.
+    - The card fits on one screen without scrolling and is built like “Handle a finding”: title, stages, counter and Pause share one line, the progress is a strip on the card, the question names the object as a link, follow-up findings and “Used by” open behind chips, the answers are on the left with their details on the right, and one button below says what it does. “Undo last” is in the ⋮ menu, and Undo shows as a band at the top. The object line is no longer in a typewriter font.
     - A finding that comes to a skipped object stays on the same card.
     - The counter at the top says how many of the open cards are skipped and leads to them; above a card it reads “n cards left in this stage”.
     - The end page says “Almost there” while cards are open, and its main button leads to them; its figures agree, the open tile tells suggestions and findings apart, and the results of the stages line up.

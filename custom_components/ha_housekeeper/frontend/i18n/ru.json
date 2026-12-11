@@ -1,4 +1,9 @@
 {
+"fcAskHead": "{name}: {what}",
+"fcUsedBy": "Использует: {name}",
+"fcUsedByN": "Используют {n} объектов",
+"fcUsedNone": "ничем не используется",
+"fcOwnPage": "Разобрать на отдельной странице",
 "fixMoreWays": "Другие способы",
 "fixFootPreview": "Предпросмотр: {way}",
 "fixFootDone": "Готово – проверить",

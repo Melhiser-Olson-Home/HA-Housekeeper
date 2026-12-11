@@ -1,4 +1,9 @@
 {
+"fcAskHead": "{name}: {what}",
+"fcUsedBy": "Používa: {name}",
+"fcUsedByN": "Používa {n} objektov",
+"fcUsedNone": "nič to nepoužíva",
+"fcOwnPage": "Vyriešiť na vlastnej stránke",
 "fixMoreWays": "Ďalšie spôsoby",
 "fixFootPreview": "Náhľad: {way}",
 "fixFootDone": "Hotovo – skontrolovať",

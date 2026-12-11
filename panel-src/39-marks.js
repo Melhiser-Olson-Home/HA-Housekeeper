@@ -190,7 +190,8 @@ class MarksMixin {
 
   // ``prefer``: a new note for an entity that is out while its device delivers nothing either opens on the device, "Only at
   // times on" chosen, since "do not delete" on the entity would hide nothing; the entity stays one click away.
-  openMark(key, typed = "", at = "", prefer = true) {
+  // ``quiet``: the form is set up while the page is drawn (the recommended answer of a card of the cleanup), so nothing is drawn or focused.
+  openMark(key, typed = "", at = "", prefer = true, quiet = false) {
     if (prefer && !at && String(key).startsWith("entity:")) {
       const entity = this.findObject(key), device = this.markDeviceOf(key);
       const out = (this.data?.findings || []).some(f => !f.ignored && this.findingKey(f) === key && this.markQuiet(f));
@@ -204,6 +205,7 @@ class MarksMixin {
     if (!mark && typed) this.markForm.reason = typed;
     this.markForm.entry = mark ? null : this.markEntryOf(item);
     this.markForm.linked = mark ? [] : this.markLinkedOf(item);
+    if (quiet) return;
     this.render();
     this.shadowRoot?.querySelector?.("[data-mark-kind]")?.focus?.();
   }

@@ -1,4 +1,9 @@
 {
+  "fcAskHead": "{name}: {what}",
+  "fcUsedBy": "Χρησιμοποιείται από: {name}",
+  "fcUsedByN": "Χρησιμοποιείται από {n} αντικείμενα",
+  "fcUsedNone": "δεν χρησιμοποιείται από τίποτα",
+  "fcOwnPage": "Χειρισμός στη δική του σελίδα",
   "fixMoreWays": "Περισσότεροι τρόποι",
   "fixFootPreview": "Προεπισκόπηση: {way}",
   "fixFootDone": "Έγινε – επαλήθευση",

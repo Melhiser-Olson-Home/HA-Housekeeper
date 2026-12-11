@@ -166,98 +166,169 @@ class FcQueueMixin {
     this.loadFixWays(f.key);
   }
 
-  // What a card offers, as rows of icon, sentence and button: the one recommended answer in a box of its own, the others in one list.
-  // The form of an answer that is open (reason and days, the object note) stands right under its row.
-  fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, opt, group = null }) {
-    const t = k => this.t(k);
+  // What a card offers, as the list of the page Fix: the answers in two groups ("Fix" and "Sort it out") with the recommended one
+  // picked, the details of the picked one beside them, and the foot with what it does, "Skip" and the one button that does it.
+  // Nothing saves on a click in the list: the button of the foot does. A plan is only marked for the end of the stage.
+  // ``may``: what may be behind it, said in the details of "Check it yourself".
+  fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
     const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
     const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!fixable || entity)));
-    const covered = keys.length + this.fcFollowerKeys(keys, "snooze").length;
-    const later_days = this.fc?.later_days || 90, date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
-    const words = { fcLaterHint: { date: date(later_days) }, fcLaterHintAll: { date: date(later_days), n: this.formatNumber(covered) }, fcKeepHint: { date: date(this.keepDays(critical) || 365) }, fcKeepHintMany: { date: date(this.keepDays(critical) || 365), n: this.formatNumber(keys.length) } };
-    // A large answer is its button as the title and a sentence; in the folded list it is a row with a title and a short verb.
-    const row = (id, attr, label, icon, hint, isRec) => ({ id, rec: isRec, html: this.fixRow(icon, this.t(hint, words[hint]), `<button type="button" class="btn${isRec ? " primary" : ""}" ${attr}>${label}</button>`, isRec, false), list: this.fcTitledRow(icon, label, this.esc(this.t(hint, words[hint])), attr, this.t(id === "mark" ? "fcVerbPick" : "fcVerbApply")) });
-    // The same as on the page "Fix": for a device that is down, "intended" is said by the object note, which also covers what follows.
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
-    // The silent entities of a device that answers get an answer of their own, which takes the place of "Intended".
-    const normal = group?.alive ? { id: "normal", html: this.fcNormalTile(key, keys, kattr, critical) } : null;
-    const stale = f.rule_id === "entity.stale" && obj && (f.evidence?.[0]?.idle_hours || 0) < 8760 ? { id: "limit", rec: rec?.act === "limit", tiled: true, html: this.fcStaleTile(f, rec?.act === "limit" ? rec : null, false, many ? keys : null) } : null;
-    const status = [
-      stale,
-      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? row("unknown", `data-exc-unknown="${this.esc(f.key)}" ${kattr}`, t("excUnknownFor"), FSEL_ICONS.exc, "fcUnknownHint", rec?.act === "unknown") : null,
-      this.fcCanMark(obj) ? row("mark", `data-fc-markopen="${this.esc(key)}" ${kattr} aria-expanded="${chosen === "mark"}"`, t("fcNoteTitle"), FSEL_ICONS.mark, group ? "fcMarkHintDevice" : "fcMarkHint", rec?.act === "mark") : null,
-      row("snooze", opt("snooze"), t("fcLater"), STATUS_TONES.snooze.icon, covered > 1 ? "fcLaterHintAll" : "fcLaterHint", rec?.act === "later"),
-      outageNote || normal ? null : row("keep", opt("keep"), t("fcKeep"), STATUS_TONES.keep.icon, many ? "fcKeepHintMany" : "fcKeepHint", false),
-      row("ignore", opt("ignore"), t("decideKind_ignore"), STATUS_TONES.ignore.icon, many ? "fcIgnoreHintMany" : "fcIgnoreHint", false),
-    ].filter(Boolean);
-    const ways = fixable || check ? this.fcWayEntries(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
-    // An outage Housekeeper cannot repair: looking at it oneself is an answer of its own; what the tile does not hold stays an option.
-    const extra = check && !fixable ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [];
-    const all = [...(fixable ? ways.entries : []), ...status, ...extra];
-    // "Check it yourself" can be the recommended answer itself; it is not one of the rows.
-    const selfRec = check && rec?.act === "check";
-    const replace = entity ? ways.entries.find(e => e.replace)?.replace || "" : "";
-    const self = check ? { id: "check", rec: selfRec, html: this.fcCheckTile(ways.finding || f, ways.list, obj, selfRec ? rec : null, selfRec ? replace : "", group) } : null;
-    const recEntry = selfRec ? self : all.find(e => e.rec) || null;
-    // At most three large answers, of fixed kinds: the recommended one, "Later" and one other; the rest stays folded.
-    const later = status.find(e => e.id === "snooze");
-    const broken = this.fixEditable(f);
-    const wanted = [stale, broken ? all.find(e => e.way === "open_editor") : null, status.find(e => e.id === "mark"), status.find(e => e.id === "keep"), fixable ? ways.entries[0] : null, ...(fixable ? ways.entries : [])];
-    const other = wanted.find(e => e && e !== recEntry && e !== later) || null;
-    const beside = [later, status.find(e => e.id === "mark"), status.find(e => e.id === "keep")].filter(e => e && e !== recEntry).slice(0, recEntry && !selfRec ? 1 : 2);
-    let big = self ? [...(selfRec ? [] : [self]), ...beside] : [later, other].filter(e => e && e !== recEntry);
-    let taken = [];
-    if (entity) {
-      // One answer for each intention: it is meant to be so, it is not needed any more, or later; where something uses it, looking comes first.
-      const mark = status.find(e => e.id === "mark"), changes = ways.entries.filter(e => e.change);
-      const change = changes.length ? { id: "change", html: this.fcChangeTile(f.key, changes) } : null;
-      const young = recEntry?.id === "snooze";
-      big = (selfRec || recEntry?.id === "unknown" ? [mark, later] : young ? [self, mark] : [change, later]).filter(e => e && e !== recEntry);
-      if (big.includes(change)) taken = changes;
-    }
-    if (normal) big = selfRec ? [later, normal] : [normal, self];
-    // Stage 2 asks whether the device is still needed: "Not needed any more" is one answer of its own beside the others.
-    if (this.fcCardCtx?.n === 2 && obj?.object_type === "device" && obj.status !== "disabled") big = [...big, { id: "gone", html: this.fcGoneTile(key, obj) }];
-    const others = all.filter(e => e !== recEntry && !big.includes(e) && !taken.includes(e));
-    // Among the large answers the object note is a fold of its own; in the folded list it stays a row.
-    const noteAttrs = `${kattr} aria-expanded="${chosen === "mark"}"`;
-    const asTile = e => (e?.id === "mark" ? { ...e, tiled: true, html: this.fcNoteTile(key, noteAttrs, chosen === "mark", e === recEntry, e === recEntry ? rec.body : group ? t("fcMarkHintDevice") : "") } : e);
-    const recShown = asTile(recEntry);
-    big = big.map(asTile);
+    const ways = fixable || check ? this.fcWayChoices(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
     // "Wait" has no button: while "Later" is recommended, its reason says it.
     if (check && !group && rec?.act === "later" && ways.list.some(w => w.way === "wait")) rec = { ...rec, body: `${rec.body} ${t("fixWayHint_wait")}` };
-    const form = this.fcOptBlock(f, keys, key, obj);
-    let placed = !form;
-    // The sentence of an answer (and its "recommended" mark) describes its button: a screen reader hears what the click does.
-    let described = 0;
-    const describe = html => {
-      if (!html.includes('<span class="fctxt">') || !/<button\b/.test(html)) return html;
-      const id = `fcdesc${++described}`, ids = html.includes('<em class="fctag">') ? `${id}tag ${id}` : id;
-      return html.replace('<em class="fctag">', `<em class="fctag" id="${id}tag">`).replace('<span class="fctxt">', `<span class="fctxt" id="${id}">`).replace(/<button\b[^>]*/, m => `${m.replace(/ aria-describedby="[^"]*"/, "")} aria-describedby="${ids}"`);
-    };
+    const fix = [...(fixable ? ways.entries : check ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [])];
+    // An outage Housekeeper cannot repair is looked at by the person: three questions, the pages to open, a look by Housekeeper.
+    if (check) {
+      const body = this.fcCheckBody(ways.finding || f, ways.list, obj, rec?.act === "check" && entity ? ways.entries.find(e => e.replace)?.replace || "" : "", group);
+      const look = body.match(/<button[^>]*data-fc-looknow[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
+      fix.unshift({ id: "check", rec: rec?.act === "check", icon: "mdi:magnify", name: esc(t("fcCheckHead")), hint: may || t(group?.alive ? "fcCheckPartSub" : "fcCheckSub"), short: this.fixShort(t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")), body: body.replace(look, ""), action: look, effect: look ? "check" : "" });
+    }
+    if (f.rule_id === "entity.stale" && obj && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
+      fix.push({ id: "limit", rec: rec?.act === "limit", icon: "mdi:timer-cog-outline", name: esc(t("fcStaleHead")), hint: t("fcStaleSub"), body: this.fcStaleForm(f, many ? keys : null, "fcstaleform"), action: `<button type="submit" form="fcstaleform" class="btn"${this.busy ? " disabled" : ""}>${t("staleSet")}</button>`, effect: "" });
+    }
+    // Stage 2 asks whether the device is still needed: "Not needed any more" is one answer of its own.
+    if (this.fcCardCtx?.n === 2 && obj?.object_type === "device" && obj.status !== "disabled") fix.push(this.fcGoneChoice(key, obj));
+    // "Sort it out": the same answers as on the page Fix, each saved by the button of the foot.
+    const status = k => ({ id: k, kind: k, icon: STATUS_TONES[k].icon, tone: STATUS_TONES[k].tone || "", name: esc(t(k === "snooze" ? "fcLater" : k === "keep" ? "fcKeep" : "decideKind_ignore")), hint: t(`decideKindHint_${k}`), rec: (k === "snooze" && rec?.act === "later") });
+    const sort = [
+      f.rule_id === "entity.state_unknown" && obj && this.excTargetOf(obj) ? { id: "unknown", rec: rec?.act === "unknown", icon: FSEL_ICONS.exc, tone: "green", name: esc(t("unknownNormal")), hint: t("fcUnknownHint"), action: `<button type="button" class="btn" data-exc-unknown="${esc(f.key)}" ${kattr}>${t("excUnknownFor")}</button>` } : null,
+      // The silent entities of a device that answers: "for these it is normal" takes the place of "Fine as is".
+      group?.alive ? { id: "normal", rec: false, icon: STATUS_TONES.keep.icon, tone: "green", name: esc(t("fcNormalTitle", { n: this.formatNumber(keys.length) })), hint: t("fcNormalSub"), body: this.fcNormalBody(key, keys, kattr, critical) } : null,
+      status("snooze"),
+      this.fcCanMark(obj) ? { id: "mark", rec: rec?.act === "mark", icon: FSEL_ICONS.mark, name: esc(t(outageNote ? "fixSortNoteDown" : "fixWay_mark")), hint: outageNote ? t("fixKeepMoved", { name: t("fcNoteTitle") }) : t(group ? "fcMarkHintDevice" : "fixWayHint_mark") } : null,
+      outageNote || group?.alive ? null : status("keep"),
+      status("ignore"),
+    ].filter(Boolean);
+    const all = [...fix, ...sort];
+    const recEntry = all.find(e => e.rec) || null;
+    // What is open is what is picked: a form of this card, else the answer picked last, else the recommended one.
     const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
-    const place = e => { if (!placed && e.id === (ruleOpen ? "unknown" : chosen)) { placed = true; return e.tiled ? e.html : describe(e.html) + form; } return describe(e.html); };
-    // The recommended answer is one tile: its mark on top, its button as the title and the reason as its sentence.
-    const tile = e => {
-      if (!rec || e === self || e.tiled) return e.html;
-      const html = e.html.replace('<span class="fctxt">', `<em class="fctag">${t("fcRecTag")}</em><span class="fctxt"><span class="fcrecwhy">${this.esc(rec.body)}</span>`);
-      return html;
+    const formOn = ruleOpen ? "unknown" : chosen === "mark" ? "mark" : ["snooze", "keep", "ignore"].includes(chosen) ? chosen : "";
+    let picked = formOn || (this.fcPick?.card === card && all.some(e => e.id === this.fcPick.id) ? this.fcPick.id : recEntry?.id || "");
+    // The note is its form: picked (or recommended), it opens at once, as on the page Fix.
+    if (picked === "mark" && !formOn) {
+      this.fcMarkCtx = { keys, stage: this.fcWiz?.step, name: obj?.name || obj?.object_id || key };
+      this.openMark(key, "", "", true, true);
+      if (!this.markForm) picked = "";
+    }
+    // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
+    // Two ways of the same name (an object item and a way of Fix) are one answer.
+    const fixList = [...fix].sort((a, b) => Number(b.rec) - Number(a.rec)).filter((e, i, a) => a.findIndex(x => x.name === e.name) === i), sortList = [...sort].sort((a, b) => Number(b.rec) - Number(a.rec));
+    const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
+    if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
+    // A long list keeps the card on one screen: with many ways, the answers of sorting from the third on go into the menu too.
+    const sortShown = visible.length + sortList.length > 6 ? sortList.filter((e, i) => i < 2 || e.id === picked) : sortList;
+    over.push(...sortList.filter(e => !sortShown.includes(e)));
+    const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
+    if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
+    if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
+    menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
+    const rows = list => list.map(e => ({ ...e, attr: `data-fc-pick="${esc(e.id)}"` }));
+    const fixRows = rows(visible), sortRows = rows(sortShown);
+    const fixGroup = fixRows.length ? { id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fixRows } : null;
+    const sortGroup = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sortRows };
+    const groups = (recEntry && fix.includes(recEntry) ? [fixGroup, sortGroup] : [sortGroup, fixGroup]).filter(Boolean);
+    // The menu stands after the ways it holds, else at the end of the list.
+    (over.some(e => fix.includes(e)) && fixGroup ? fixGroup : groups[groups.length - 1]).more = menu;
+    const sel = [...fixRows, ...sortRows].find(e => e.id === picked) || null;
+    const { body, foot, lines } = this.fcPickedParts(sel, { f, keys, key, kattr, many, critical, rec, recEntry });
+    const empty = rec && !recEntry ? `<p class="fixwhy fixrecline"><b>${esc(t("fcRecLabel"))}: ${esc(rec.head)}</b> ${esc(rec.body)}</p>` : `<p class="factnote">${t("fixPaneEmpty")}</p>`;
+    return `${this.choiceGrid({ groups, picked, sel, name: "fc-pick", ask: t("fcAsk"), askSr: true, pane: () => (sel ? `${this.fixPaneHead(sel, lines)}${body}` : empty) })}${foot}`;
+  }
+
+  // The details of the picked answer and the foot of the card: what it does, "Skip", and the button named after the answer.
+  // A form (the status with reason and time, the note) gives its button to the foot, as on the page Fix.
+  fcPickedParts(sel, { f, keys, key, kattr, many, critical, rec, recEntry }) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v);
+    const skip = `<button type="button" class="btn quiet" data-fc-skipcard="${esc(f.key)}" ${kattr}>${t("fcSkipCard")}</button>`;
+    const footOf = (effect, button = "") => `<div class="fixfoot">${effect || '<span class="fcprogress"></span>'}${skip}${button}</div>`;
+    const line = text => (text ? `<p class="effectline"><span>${esc(text)}</span></p>` : "");
+    if (!sel) return { body: "", foot: footOf(""), lines: "" };
+    const why = sel.id === recEntry?.id && rec?.body && rec.body !== sel.hint ? `<span class="fixwhy">${esc(t("fixWhy", { text: rec.body }))}</span>` : "";
+    const lines = [why, sel.leaves && sel.effect !== "tab" ? `<span class="fcleaves">${esc(sel.leaves)}</span>` : "", sel.off ? `<span class="fcoff">${t("fcOffRow")}</span>` : ""].join("");
+    // A form that is open: its fields in the details, its button in the foot instead of "Cancel".
+    const take = html => {
+      this._fixFoot = "";
+      const body = this.fixFootTake(html), taken = this._fixFoot;
+      if (!taken) return { body, foot: footOf("") };
+      return { body, foot: taken.replace(/<button[^>]*data-(?:decide|mark)-cancel[^>]*>[\s\S]*?<\/button>/, "").replace(/(<button[^>]*type="submit")/, `${skip}$1`) };
     };
-    const why = rec && !recEntry ? `<p class="fcrecwhy"><strong>${this.esc(rec.head)}</strong> ${this.esc(rec.body)}</p>` : "";
-    const recBox = rec || recEntry ? `<div class="fcrecbox fcanswers${recEntry ? "" : " bare"}">${recShown ? place({ ...recShown, html: tile(recShown) }) : `<small class="fceyebrow">${t("fcRecTag")}</small>`}${why}</div>` : "";
-    const second = big.length ? `<div class="fcother fcanswers">${big.map(place).join("")}</div>` : "";
-    const ask = recBox || second ? `<p class="fcask">${t("fcAsk")}</p>` : "";
-    const open = !placed && others.some(e => e.id === chosen);
-    // The last of the further options is the page Fix for the same findings: everything at one place.
-    const page = this.fcTitledRow("mdi:wrench-outline", t("fcAllWays"), t("fcAllWaysText"), keys?.length > 1 ? `data-fix-many-keys="${this.esc(JSON.stringify(keys))}"` : `data-fix-open="${this.esc(f.key)}"`, t("actOpen"));
-    const list = others.map(e => place({ ...e, html: e.list || e.html })).join("") + page;
-    const rest = placed ? "" : form;
-    // The note on marking stands where the first such button is: below the answers, or inside the folded list when only that one has them.
-    // "Replace or switch off" and "Not needed any more" carry the note on marking themselves.
-    const hasPlan = html => html.includes("data-fc-plan="), shown = hasPlan(`${recBox}${big.filter(e => e.id !== "change" && e.id !== "gone").map(e => e.html).join("")}${rest}`);
-    const note = !shown && !hasPlan(list) ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${t(this.fcWord("fcQueueNote", "fcStepQueueNote"))}</p>`;
-    const fold = `<details class="fcfollows fcmoreways"${open || this.fcMoreOpen === f.key ? " open" : ""} data-fc-moreways="${this.esc(f.key)}"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(others.length + 1) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${list}</div>${shown ? "" : note}</details>`;
-    return `${ask}${recBox}${second}${rest}${fold}${shown ? note : ""}${this.fcRecheckRow(f)}`;
+    if (sel.kind && this.decide?.fc && !this.decide.edit && keys.includes(this.decide.key) && this.decide.kind === sel.kind) {
+      this._effLine = true;
+      let eff = "";
+      try { eff = this.statusEffect(this.decide, sel.kind, many); } finally { this._effLine = false; }
+      const form = this.fcDecideForm(f.key, this.decide, t("fcOptSave"));
+      return { ...take(form.replace('<div class="mbtns">', `${eff}<div class="mbtns">`)), lines };
+    }
+    if (sel.kind) {
+      // One click in the foot with the usual time and reason; both can be set first.
+      const days = sel.kind === "snooze" ? this.fc?.later_days || 90 : sel.kind === "keep" ? this.keepDays(critical) : 0;
+      this._effLine = true;
+      let eff = "";
+      try { eff = this.statusEffect({ key: f.key, days }, sel.kind, many); } finally { this._effLine = false; }
+      const label = sel.kind === "ignore" ? t("decideKind_ignore") : `${t(sel.kind === "snooze" ? "fcLater" : "fcKeep")} · ${days ? t("decideDays", { n: days }) : t("decideForever")}`;
+      const body = `<p class="factnote"><button type="button" class="link" data-fc-optform="${sel.kind}" ${kattr}>${t("fcEdit")} …</button></p>`;
+      return { body, foot: footOf(eff, `<button type="button" class="btn primary" data-fc-opt="${sel.kind}" ${kattr}>${esc(label)}</button>`), lines };
+    }
+    if (sel.id === "mark" && this.markForm && this.fcMarkCtx) {
+      this._effLine = true;
+      let form = "";
+      try { form = this.markFormHtml(this.markForm, this.markForm.key, "", { pane: true }); } finally { this._effLine = false; }
+      return { ...take(form), lines };
+    }
+    if (sel.id === "unknown" && this.excForm?.here && keys.includes(this.excForm.fcKey)) return { body: this.excFormHtml(this.excForm), foot: footOf(""), lines };
+    const plan = /data-fc-plan=/.test(sel.action || "");
+    const effect = plan ? (this.fcReadOnly() ? t("fcOffNote", { mode: this.modeName() }) : t(this.fcWord("fcQueueNote", "fcStepQueueNote"))) : sel.effect === "preview" ? t("fixEffPreview") : sel.effect === "tab" ? sel.leaves || t("fcNewTabHint") : sel.effect === "page" ? sel.leaves || t("fixEffPage") : sel.effect === "check" ? t("fixEffCheck") : "";
+    const name = String(sel.name).replace(/<[^>]*>/g, "");
+    const label = plan ? t("fcQueueBtn", { label: name }) : sel.effect === "preview" ? t("fixFootPreview", { way: this.fixLabel(sel.action) }) : this.fixLabel(sel.action || "");
+    return { body: sel.body || "", foot: footOf(line(effect), sel.action ? this.fixFootBtn(sel.action, esc(label)) : ""), lines };
+  }
+
+  // The ways of "Fix" for one object as answers of the card, in the form of the page Fix: what Housekeeper can do for it
+  // and the ways of the finding itself. ``wantRec`` names the one that is recommended (see fcWayEntries).
+  fcWayChoices(f, key, obj, wantRec) {
+    const t = k => this.t(k), esc = v => this.esc(v), items = this.fixItems(obj, key).items;
+    const finding = this.findingKey(f) === key || this.ownerKey(f) === key ? f : null;
+    const list = finding && this.fixKey === f.key && this.fixWays ? this.fixWays.filter(w => !FIX_OBJECT_WAYS.includes(w.way) && w.way !== "mark") : [];
+    const twin = finding?.rule_id === "entity.possible_duplicate" || wantRec === "merge" ? items.find(it => it.plan?.kind === "replace_references") : null;
+    const editor = wantRec === "editor", pause = wantRec === "pause" ? items.find(it => it.ap) || null : null;
+    const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
+    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
+    const own = items.map((it, i) => {
+      const words = this.fcWayWords(it), plan = this.fcWayPlan(it), name = words?.title || it.label;
+      const action = plan
+        ? `<button type="button" class="btn" data-fc-plan="${esc(JSON.stringify(plan))}" data-key="${esc(key)}" data-label="${esc(name)}"${this.planBusy ? " disabled" : ""}>${esc(name)}</button>`
+        : `<button type="button" class="btn" ${it.attr}${it.ap && this.fcReadOnly() ? " disabled" : ""}>${esc(name)}</button>`;
+      return { id: `obj:${plan ? `${plan.kind}:${plan.object_id || ""}:${plan.target || ""}` : i}`, rec: it === recItem, icon: it.icon, name: esc(name), hint: words?.text || t(it.hint), body: "", action, effect: plan ? "queue" : it.ap ? "" : "page", leaves: plan || it.ap ? "" : t("fcLeaves"), off: Boolean(plan || it.ap) && this.fcReadOnly(), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" };
+    });
+    const theirs = list.map(w => {
+      const e = this.fixWayEntry({ ...w, recommended: w === recWay }, finding);
+      // A way that is only advice (wait, restart) has no button here: what the person does is checked by the card.
+      if (/data-fix-self-done/.test(e.action)) e.action = "";
+      const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(w.way) || (w.way === "replace_target" && !w.target_kind);
+      return { ...e, effect: /data-fc-plan=/.test(e.action) ? "queue" : e.effect, leaves: e.leaves || (out ? t("fcLeaves") : "") };
+    });
+    return { entries: [...own, ...theirs], finding, list };
+  }
+
+  // The rows of "for these it is normal": for good or a year, a critical object only for a time.
+  fcNormalBody(key, keys, kattr, critical) {
+    const t = (k, p) => this.t(k, p);
+    const until = days => t("fcNormalUntil", { date: new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang) });
+    const row = (label, hint, days) => this.fcTitledRow(days ? "mdi:calendar-clock" : "mdi:all-inclusive", label, this.esc(hint), `data-fc-normal="${days}" ${kattr}`, t("fcVerbApply"));
+    const short = this.keepDays(true), rows = critical ? row(t("fcNormalDays", { n: short }), until(short), short) : `${row(t("fcNormalForever"), t("fcNormalForeverHint"), 0)}${row(t("fcNormalYear"), until(KEEP_DAYS), KEEP_DAYS)}`;
+    return `<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.esc(t("fcNormalNote", { tab: t("state_known") }))}${critical ? ` ${t("fcNormalCritical")}` : ""}</p>`;
+  }
+
+  // "Not needed any more" as an answer: Housekeeper switches the device off (marked like any plan), else the way to Home Assistant.
+  fcGoneChoice(key, obj) {
+    const t = (k, p) => this.t(k, p), plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff"), used = this.fcUsers(key).length, offer = this.fcGoneOffer(obj);
+    const action = offer ? `<button type="button" class="btn" data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}>${this.esc(label)}</button>` : "";
+    const path = this.haPath?.(obj), ha = path ? `<div class="fcplanbtns"><button type="button" class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcGoneHa")}</button></div>` : "";
+    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : used ? `<p class="fcfacts">${this.tCount("fcGoneUsed", used)}</p>` : offer ? `<p class="fcfacts">${this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS }))}</p>` : "";
+    return { id: "gone", rec: false, icon: "mdi:delete-clock-outline", name: this.esc(t("fcGoneHead")), hint: t(offer ? "fcGoneSub" : "fcGoneSubHa"), body: `${ha}${note}`, action, effect: offer ? "queue" : "" };
   }
 }

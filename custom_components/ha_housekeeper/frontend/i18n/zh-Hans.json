@@ -1,4 +1,9 @@
 {
+"fcAskHead": "{name}：{what}",
+"fcUsedBy": "使用者：{name}",
+"fcUsedByN": "被 {n} 个对象使用",
+"fcUsedNone": "没有被使用",
+"fcOwnPage": "在单独页面中处理",
 "fixMoreWays": "更多方式",
 "fixFootPreview": "预览：{way}",
 "fixFootDone": "已完成 – 检查",
