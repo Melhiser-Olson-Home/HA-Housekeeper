@@ -24,7 +24,7 @@
   - Die Erklärung unter dem Ring sagt, welche Stufe oben unter Dringend und Offen steht, und nennt nur noch Punkte, die es gibt.
   - Was ein Sprachassistent (Assist, Alexa, Google) verwenden darf, zählt als genutzt, wie ein Dashboard.
   - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine, was der Router nur zeitweise sieht), wartet Housekeeper einen Tag ab, sie rufen nie „Jetzt ansehen“, und wenn nichts sie verwendet, fragt der Rundgang in Etappe 2, ob das bei dir normal ist.
-  - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach oder meldete es „Batterie schwach“, sagt die Zeile das und rät, sie zu tauschen.
+  - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach oder meldete es „Batterie schwach“ (auch als Wort wie „low“), sagt die Zeile das und rät, sie zu tauschen.
   - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und nennt den Weg. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
   - Ablagen: „Passt so“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Später“, „Fehlalarm“ und „Erledigt“; „Nicht gezeigt“ entfällt.
   - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
