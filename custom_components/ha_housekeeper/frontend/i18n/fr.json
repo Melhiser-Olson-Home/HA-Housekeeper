@@ -129,6 +129,8 @@
 "fcRecBattery": "La batterie était en dernier à {level} %. Elle est probablement vide : change-la, et l’appareil se signale à nouveau.",
 "batteryChange": "Changer la batterie",
 "batteryHint": "La batterie était en dernier à {level} %, elle est probablement vide.",
+"batteryHintLow": "L’appareil a signalé en dernier « batterie faible », elle est probablement vide.",
+"fcRecBatteryLow": "L’appareil a signalé en dernier « batterie faible ». Elle est probablement vide : change-la, et l’appareil se signale à nouveau.",
 "reach_voice": "Il est exposé à un assistant vocal.",
 "impactFact_voice": "exposé à {n} assistants vocaux",
 "fcShortDevices1": "1 appareil éteint que rien n’utilise attend ta réponse quand tu continues.",

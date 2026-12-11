@@ -129,6 +129,8 @@
 "fcRecBattery": "La batteria era per ultimo al {level} %. Probabilmente è scarica: cambiala e il dispositivo tornerà a segnalarsi.",
 "batteryChange": "Cambiare la batteria",
 "batteryHint": "La batteria era per ultimo al {level} %, probabilmente è scarica.",
+"batteryHintLow": "Il dispositivo ha segnalato per ultimo «batteria scarica», probabilmente è vuota.",
+"fcRecBatteryLow": "Il dispositivo ha segnalato per ultimo «batteria scarica». Probabilmente è vuota: cambiala e il dispositivo tornerà a segnalarsi.",
 "reach_voice": "È esposto a un assistente vocale.",
 "impactFact_voice": "esposto a {n} assistenti vocali",
 "fcShortDevices1": "1 dispositivo spento che nulla usa aspetta la tua risposta quando prosegui.",

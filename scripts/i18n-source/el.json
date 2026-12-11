@@ -7384,7 +7384,9 @@
 "fcLastTitle": "5aaab44d",
 "fcLastRange": "ba318cc1",
 "fcLastReadOnly": "3fd3c89b",
-"fixTitleN": "63a80c07"
+"fixTitleN": "63a80c07",
+"batteryHintLow": "8f2be274",
+"fcRecBatteryLow": "1b95d264"
 },
 "setup": {
 "title": "644c2647",

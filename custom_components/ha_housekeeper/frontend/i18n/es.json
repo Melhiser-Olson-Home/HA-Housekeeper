@@ -129,6 +129,8 @@
 "fcRecBattery": "La batería estaba por última vez al {level} %. Probablemente esté vacía: cámbiala y el dispositivo volverá a informar.",
 "batteryChange": "Cambiar la batería",
 "batteryHint": "La batería estaba por última vez al {level} %, probablemente esté vacía.",
+"batteryHintLow": "El dispositivo informó por última vez «batería baja», probablemente esté vacía.",
+"fcRecBatteryLow": "El dispositivo informó por última vez «batería baja». Probablemente esté vacía: cámbiala y el dispositivo volverá a informar.",
 "reach_voice": "Está expuesto a un asistente de voz.",
 "impactFact_voice": "expuesto a {n} asistentes de voz",
 "fcShortDevices1": "1 dispositivo apagado que nada usa espera tu respuesta cuando sigas.",

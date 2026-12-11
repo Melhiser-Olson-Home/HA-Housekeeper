@@ -308,8 +308,8 @@ class FcRecommendMixin {
     // A leftover beside its working twin has two findings; both say the same: merge it.
     const copy = this.fcEntityOutage(f, key) && this.data.findings.some(x => x.rule_id === "entity.possible_duplicate" && x.object_id === f.object_id && !x.ignored) && this.findObject(key).duplicate_of;
     if (copy) return { act: "fix", way: "merge", head: t("fcRecMerge"), body: t("fcRecMergeText", { name: copy }) };
-    // The last battery level was low: most likely it is empty, which only a person can change.
-    if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };
+    // The last battery level was low, or the device said "battery low": most likely it is empty, which only a person can change.
+    if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: f.battery_hint.level == null ? t("fcRecBatteryLow") : t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };
     // "Fix" is only recommended where Housekeeper has a way to fix it; an outage it cannot repair gets the mark instead.
     const fixable = this.fcFixable(f, key), obj = this.findObject(key);
     // Where the only way is the auto-pause, the answer names it instead of a plain "Fix".

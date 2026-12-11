@@ -134,6 +134,8 @@
 "fcRecBattery": "Batéria mala naposledy {level} %. Pravdepodobne je vybitá: vymeň ju a zariadenie sa znova ozve.",
 "batteryChange": "Vymeniť batériu",
 "batteryHint": "Batéria mala naposledy {level} %, pravdepodobne je vybitá.",
+"batteryHintLow": "Zariadenie naposledy hlásilo „slabá batéria“, pravdepodobne je vybitá.",
+"fcRecBatteryLow": "Zariadenie naposledy hlásilo „slabá batéria“. Pravdepodobne je vybitá: vymeň ju a zariadenie sa znova ozve.",
 "reach_voice": "Je sprístupnené hlasovému asistentovi.",
 "impactFact_voice": "sprístupnené {n} hlasovým asistentom",
 "fcShortDevices1": "1 vypnuté zariadenie, ktoré nič nepoužíva, čaká na tvoju odpoveď, keď budeš pokračovať.",

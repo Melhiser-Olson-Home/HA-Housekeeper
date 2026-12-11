@@ -173,6 +173,19 @@ def test_a_silent_device_with_a_low_last_battery_gets_a_hint() -> None:
     assert "battery_hint" not in down
 
 
+def test_a_silent_device_whose_battery_low_flag_was_on_gets_a_hint() -> None:
+    from custom_components.ha_housekeeper.battery_hint import apply_battery_hints
+
+    flag = _entity("binary_sensor.door_battery", device_id="d1", device_class="battery")
+    down = _down("d1", 30, rule="device.down")
+    kept: dict = {"binary_sensor.door_battery": (True, "2026-12-01T10:00:00+00:00")}
+    apply_battery_hints([flag], [down], kept.get, 20)
+    assert down["battery_hint"] == {"level": None, "low": True, "at": "2026-12-01T10:00:00+00:00"}
+    kept["binary_sensor.door_battery"] = (False, "2026-12-01T10:00:00+00:00")
+    apply_battery_hints([flag], [down], kept.get, 20)
+    assert "battery_hint" not in down
+
+
 def test_a_device_people_switch_off_waits_a_day_and_is_asked_about_in_stage_2() -> None:
     from custom_components.ha_housekeeper.first_cleanup import stage_keys
 

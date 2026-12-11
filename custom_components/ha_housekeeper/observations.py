@@ -15,7 +15,7 @@ SAVE_DELAY = 10  # seconds; coalesces writes and is flushed when Home Assistant 
 # classifications leaves them alone.
 GROUP_PREFIXES = ("orphan_stat:", "attrs:", "battery:")
 BATTERY_KEY = (
-    "battery:"  # per battery sensor: its last level in percent, kept while the sensor is gone
+    "battery:"  # per battery entity: its last level in percent or "low" flag, kept while it is gone
 )
 START_BACK_KEPT = 3  # how many returns after a restart are remembered per object
 ATTRS_KEY = (
@@ -153,23 +153,26 @@ class ObservationStore:
             self._store.async_delay_save(lambda: {"items": self._items}, SAVE_DELAY)
 
     def remember_batteries(
-        self, levels: dict[str, float], present: set[str], observed_at: datetime
+        self, levels: dict[str, float | bool], present: set[str], observed_at: datetime
     ) -> None:
-        """Keep the last level each battery sensor reported, so it is known once the device is silent.
+        """Keep the last reading of each battery entity, so it is known once the device is silent.
 
-        ``levels`` holds the sensors that report a level now, ``present`` every battery sensor there is; one
-        that is gone from the registry is forgotten.
+        ``levels`` holds the entities that report now: a level in percent, or for a binary sensor
+        "battery low" whether it is on. ``present`` is every battery entity there is; one that is gone
+        from the registry is forgotten.
         """
         timestamp = observed_at.isoformat()
         changed = False
         for entity_id, level in levels.items():
             key = f"{BATTERY_KEY}{entity_id}"
             item = self._items.get(key)
-            if item is None or item.get("level") != level:
+            # A flag is kept as "low", apart from "level": True would otherwise read as 1 %.
+            field = "low" if isinstance(level, bool) else "level"
+            if item is None or field not in item or item[field] != level:
                 self._items[key] = {
                     "classification": "seen",
                     "since": timestamp,
-                    "level": level,
+                    field: level,
                     "at": timestamp,
                 }
                 changed = True
@@ -180,12 +183,18 @@ class ObservationStore:
         if changed:
             self._store.async_delay_save(lambda: {"items": self._items}, SAVE_DELAY)
 
-    def last_battery(self, entity_id: str) -> tuple[float, str] | None:
-        """The last level a battery sensor reported and when; None if never seen."""
+    def last_battery(self, entity_id: str) -> tuple[float | bool, str] | None:
+        """The last reading of a battery entity (level or "low" flag) and when; None if never seen."""
         item = self._items.get(f"{BATTERY_KEY}{entity_id}")
-        if not item or not isinstance(item.get("level"), int | float):
+        if not item:
             return None
-        return float(item["level"]), str(item.get("at") or item.get("since") or "")
+        at = str(item.get("at") or item.get("since") or "")
+        if isinstance(item.get("low"), bool):
+            return item["low"], at
+        level = item.get("level")
+        if isinstance(level, bool) or not isinstance(level, int | float):
+            return None
+        return float(level), at
 
     def attributes_seen(self, entity_id: str) -> tuple[set[str], str | None]:
         """The attribute names the entity has shown, and since when it is watched (None: not yet)."""

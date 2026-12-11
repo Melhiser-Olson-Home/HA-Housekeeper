@@ -10362,6 +10362,8 @@ test("a row names a voice assistant as its use, and an empty battery with the ti
   const flat = { key: "b", rule_id: "device.down", object_id: "d1", urgency: "whenever", reach: "none", battery_hint: { level: 8, at: null } };
   el.data = { ...DATA, findings: [flat], causes: [] };
   assert.ok(el.reachLine(flat).includes("The battery was last at 8 %") && el.rowAdvice(flat) === "Tip: Change the battery");
+  const flagged = { ...flat, battery_hint: { level: null, low: true, at: null } };
+  assert.ok(el.reachLine(flagged).includes("last reported “battery low”") && el.rowAdvice(flagged) === "Tip: Change the battery");
 });
 
 test("a level tab shows only what is under it, and a watched outage is no empty row under All open", () => {

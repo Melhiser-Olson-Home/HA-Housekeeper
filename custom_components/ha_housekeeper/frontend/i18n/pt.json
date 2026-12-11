@@ -129,6 +129,8 @@
 "fcRecBattery": "A bateria estava por último a {level} %. Provavelmente está vazia: troca-a e o dispositivo volta a reportar.",
 "batteryChange": "Trocar a bateria",
 "batteryHint": "A bateria estava por último a {level} %, provavelmente está vazia.",
+"batteryHintLow": "O dispositivo reportou por último «bateria fraca», provavelmente está vazia.",
+"fcRecBatteryLow": "O dispositivo reportou por último «bateria fraca». Provavelmente está vazia: troca-a e o dispositivo volta a reportar.",
 "reach_voice": "Está exposto a um assistente de voz.",
 "impactFact_voice": "exposto a {n} assistentes de voz",
 "fcShortDevices1": "1 dispositivo desligado que nada usa espera a tua resposta quando continuares.",
