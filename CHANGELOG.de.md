@@ -62,7 +62,7 @@
     - Kommt an einem übersprungenen Objekt ein Befund dazu, bleibt es eine Karte.
     - Der Zähler oben nennt, wie viele der offenen Karten übersprungen sind, und führt zu ihnen; über der Karte steht „noch n Karten in dieser Etappe“.
     - Die Endseite heißt „Fast geschafft“, solange Karten offen sind, und ihr Hauptknopf führt zu ihnen; ihre Zahlen passen zueinander, die offene Kachel trennt Vorschläge und Befunde, und die Ergebnisse der Etappen stehen bündig.
-  - **Befund behandeln** ist kompakter: Frage, Objekt und der Grund für „Fällig“ stehen zusammen oben, die Wirkung einer Entscheidung ist eine Zeile, und Abbrechen und Speichern stehen fest unten, der Knopf sagt, was gespeichert wird (etwa „Später · 30 Tage“). Die Begründung von früher steht nur noch als Hinweis im Feld.
+  - **Befund behandeln** passt ohne Scrollen auf eine Seite: Die Schritte stehen im Seitenkopf, die Frage nennt das Objekt als Link mit Chips darunter, die Antworten stehen als Liste links und die Einzelheiten der gewählten rechts, höchstens vier Wege sind sichtbar (der Rest unter ⋮ „Weitere Wege“), und der Fuß zeigt die Wirkung neben einem Knopf, der sagt, was er tut (etwa „Später · 30 Tage“ oder „Vorschau: Ziel ersetzen“). Die Begründung von früher steht nur noch als Hinweis im Feld.
   - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
   - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
   - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.

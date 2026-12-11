@@ -446,6 +446,13 @@ class FcRecommendMixin {
   // ``group``: the silent entities of a device (see fcSilent). A look at one of them would not answer for all, so there
   // is no "check again"; while the device delivers, the questions are about the missing functions.
   fcCheckTile(finding, ways, obj, rec = null, replace = "", group = null) {
+    const t = k => this.t(k);
+    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${this.fcCheckBody(finding, ways, obj, replace, group)}</div></details>`;
+  }
+
+  // What the tile holds when it is open: the three questions, the pages to open, the look by Housekeeper. The page Fix shows it
+  // beside its list, without the fold.
+  fcCheckBody(finding, ways, obj, replace = "", group = null) {
     const t = k => this.t(k), seen = this.fcCheck?.key === finding.key ? this.fcCheck.result : null;
     const verdict = !seen ? "" : seen.result === "fixed" ? this.notice("info", t("fixLooksFixed")) : seen.result === "open" ? this.notice("warn", this.t("fixLiveOpen", { detail: seen.detail || "" })) : seen.result === "error" ? this.notice("warn", t("fixLiveError")) : this.notice("info", t("fixLiveUnknown"));
     const page = ways.find(w => w.way === "open_integration" && w.path);
@@ -453,7 +460,7 @@ class FcRecommendMixin {
     const own = obj && (obj.object_type === "device" || (obj.object_type === "entity" && obj.device_id)) ? this.haPath(obj) : "";
     const device = own ? `<button type="button" class="btn" data-ha-path="${this.esc(own)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenDevice")}</button>` : "";
     const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
-    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
+    return `<ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p>`;
   }
 
   async fcLookNow(key) {

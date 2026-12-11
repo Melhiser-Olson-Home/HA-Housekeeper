@@ -5558,7 +5558,7 @@ test("the Fix page names the ways, keeps the exits, collects what hangs on a cau
   assert.equal(el.view, "fix"); assert.equal(calls[0].type, "ha_housekeeper/fix_ways");
   await new Promise(resolve => setTimeout(resolve, 0));
   let html = el.fixView();
-  assert.ok(["Understand and decide", "Carry out", "Check"].every(x => html.includes(x)), "three steps");
+  assert.ok(["Understand and decide", "Carry out", "Check"].every(x => el.heading().includes(x)) && el.heading().includes('class="fixsteps"'), "three steps, in the head of the page");
   html = el.fixView();
   assert.ok(html.includes('data-ha-path="/config/integrations/integration/hue"') && html.indexOf("Look at the integration") < html.indexOf("Wait"), "the recommended way comes first");
   assert.ok(html.includes('data-fix-sort="keep"') && html.includes('data-fix-sort="snooze"') && html.includes('data-fix-sort="ignore"') && html.includes("Sort it out"), "the three decisions are entries of \"Sort it out\"");
@@ -8258,7 +8258,9 @@ test("a missing target has Fix all n in its menu, and its page replaces or remov
   assert.equal(el.fixKey, "k1", "an automation stands for the page");
   await new Promise(r => setTimeout(r, 0));
   const html = el.fixView();
-  assert.ok(html.includes("3 places refer to it") && html.includes("2 automations, 1 script") && html.includes("Remove from 2 automations") && html.includes("data-fix-replace") && !html.includes("Open in Home Assistant"));
+  assert.ok(html.includes("3 places refer to it") && html.includes("2 automations, 1 script") && html.includes('data-fix-way="way:remove_reference"') && html.includes("data-fix-replace") && !html.includes("Open in Home Assistant"));
+  el.fixPick = "way:remove_reference";
+  assert.ok(el.fixView().includes("Remove from 2 automations"), "the way picked has its button in the foot");
   let plan = null;
   el.fcPlanStart = async (key, requests) => { plan = { requests }; };
   const root = { querySelectorAll: sel => sel === "[data-fix-remove-all]" ? [{ dataset: { fixRemoveAll: "sensor.gone" }, set onclick(fn) { this._fn = fn; fn.__el = this; plan = { fn }; } }] : [], querySelector: () => null };
@@ -8278,9 +8280,12 @@ test("the ways of an unused automation stay in view, deleting is the last and so
   await new Promise(r => setTimeout(r, 0));
   const html = el.fixView();
   assert.ok(!html.includes("Other ways"));
-  assert.ok(html.indexOf("disable_entity") < html.indexOf("delete_automation") && html.includes("btn dangersoft\" data-fc-plan"), "disabling first, deleting last and soft red; both start their plan in the page");
-  assert.ok(html.includes("fixroundlink") && html.includes("data-fix-round") && !html.includes("fixWay_cleanup_round"));
-  assert.ok(html.includes("</ha-icon>Disable the automation</button>") && html.includes("</ha-icon>Delete the automation</button>") && !html.includes("<strong>Disable the automation") && html.includes("Sort it out") && html.includes("Not triggered for 112 days") && html.includes("fixhead"));
+  assert.ok(html.indexOf('data-fix-way="way:disable_automation"') < html.indexOf('data-fix-way="way:delete_automation"') && html.includes("disable_entity"), "disabling first, deleting last; the recommended one starts its plan from the foot");
+  el.fixPick = "way:delete_automation";
+  const del = el.fixView();
+  assert.ok(del.includes("btn dangersoft\" data-fc-plan") && del.includes("delete_automation") && del.includes("</ha-icon>Preview: Delete the automation</button>"), "deleting is soft red and starts its plan in the page");
+  assert.ok(html.includes("fixmenu") && html.includes("data-fix-round") && !html.includes("fixWay_cleanup_round"), "the round is an entry of the menu");
+  assert.ok(html.includes("</ha-icon>Preview: Disable the automation</button>") && html.includes("<b>Delete the automation</b>") && !html.includes("<strong>Disable the automation") && html.includes("Sort it out") && html.includes("Not triggered for 112 days") && html.includes("fixhead"));
 });
 
 test("an entity that is down is disabled first and removed after its quarantine, a device cannot be removed from the selection", () => {
@@ -8350,15 +8355,17 @@ test("the page Fix recommends what the cleanup recommends for a rule, a long sil
   el.autoPause = { pausable: [{ entry_id: "e1" }], paused: [] };
   el.excTargetOf = () => ({});
   el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
-  const seg = (html, attr) => html.split('<div class="fcway">').find(x => x.includes(attr)) || "";
-  const tile = (html, k) => html.split('<label class="statusopt').find(x => x.includes(`data-fix-sort="${k}"`)) || "";
+  const seg = (html, attr) => html.split('<label class="fixopt').find(x => x.includes(attr)) || "";
+  const foot = html => html.split('<div class="fixfoot">')[1] || "";
+  const tile = (html, k) => html.split('<label class="fixopt').find(x => x.includes(`data-fix-sort="${k}"`)) || "";
   assert.ok(tile(el.fixDecide(unk), "unknown").includes("pill ok"), "the rule for unknown is the recommended entry of \"Sort it out\"");
   el.openFix("k2"); await new Promise(r => setTimeout(r, 0));
   assert.ok(!/btn primary"[^>]*data-watch-mark/.test(el.fixDecide(stale)), "a long silence is looked at, not noted");
   el.openFix("k3"); await new Promise(r => setTimeout(r, 0));
-  assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("pill ok"), "the recommended pause has its label");
+  assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("pill ok") && foot(el.fixDecide(down)).includes('data-ap-send="e1"'), "the recommended pause has its label and is the button of the foot");
   el.data.meta = { ...(el.data.meta || {}), protection: "read_only" };
-  assert.ok(seg(el.fixDecide(down), "data-ap-send").includes("disabled"), "no pause in the mode that changes nothing");
+  el.fixPick = 'obj:data-ap-send="e1"';
+  assert.ok(/data-ap-send="e1" disabled/.test(foot(el.fixDecide(down))), "no pause in the mode that changes nothing");
 });
 
 test("a note on a device people switch off, or 'only on at times' on any device, stays when it reports again", () => {
@@ -8426,11 +8433,11 @@ test("the head of an outage and of a failing automation is the object and chips;
   el.openFix("k3");
   await new Promise(r => setTimeout(r, 0));
   let html = el.fixView();
-  assert.ok(html.includes("fixhead") && html.includes("fixchip bad") && html.includes("90 % sure") && html.includes("Washer has been down"));
+  assert.ok(html.includes("fixhead") && html.includes("fixchip bad") && html.includes("90 % sure") && /data-object="device:d1"[^>]*>Washer<\/button> has been down/.test(html), "the name is the link inside the question");
   assert.ok(!html.includes("fcirow"));
   el.fixFailure = { failure: { step: "3", error: "boom" } };
   html = el.fixUnderstand(down);
-  assert.ok(html.includes("fixhead") && html.includes("fcirow") && html.includes("boom"));
+  assert.ok(html.includes("fixhead") && html.includes('class="fixline"') && html.includes("boom"), "the last failure is a line of its own in the head");
 });
 
 test("the own ways of a finding keep their cards when its object exists, and only the object's plans are grouped", async () => {
@@ -8442,7 +8449,9 @@ test("the own ways of a finding keep their cards when its object exists, and onl
   el.openFix("k1");
   await new Promise(r => setTimeout(r, 0));
   const html = el.fixView();
-  assert.ok(html.includes("data-fix-replace") && html.includes("More ways for this object") && !html.includes("Other ways"));
+  assert.ok(html.includes('data-fix-way="way:replace_target"') && html.includes("More ways for this object") && !html.includes("Other ways"));
+  el.fixPick = "way:replace_target";
+  assert.ok(el.fixView().includes("data-fix-replace"), "the way picked has its button in the foot");
 });
 
 test("a possible duplicate with a working twin recommends replacing it, and the round loses its badge", async () => {
@@ -8453,10 +8462,10 @@ test("a possible duplicate with a working twin recommends replacing it, and the 
   el.render = () => {};
   el.openFix("entity:sensor.a");
   await new Promise(r => setTimeout(r, 0));
-  const html = el.fixView();
-  assert.equal((html.match(/pill ok/g) || []).length, 1);
+  const html = el.fixView(), rows = html.split('<div class="fixpane"')[0];
+  assert.equal((rows.match(/pill ok/g) || []).length, 1);
   assert.equal((html.match(/btn primary/g) || []).filter(x => x).length, 1);
-  assert.ok(html.indexOf("data-fc-plan") < html.indexOf("data-fix-round"));
+  assert.ok(rows.indexOf('data-fix-way="obj:data-act-replace') < rows.indexOf("data-fix-round") && html.split('<div class="fixfoot">')[1].includes("replace_references"), "replacing it is the recommended row and the button of the foot; the round is in the menu");
 });
 
 test("a failed load of the exception rules is no empty list: nothing is saved over the real rules", async () => {
@@ -9178,8 +9187,10 @@ test("the page Fix has the check list for an outage Housekeeper cannot repair, w
   el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [], findings: [f] };
   el.openFix("k1");
   await new Promise(r => setTimeout(r, 0));
+  assert.ok(el.fixDecide(f).includes('data-fix-way="check"'), "looking yourself is a row of the list");
+  el.fixPick = "check";
   const html = el.fixDecide(f);
-  assert.ok(html.includes("fcchecklist") && html.includes("data-fc-looknow"));
+  assert.ok(html.includes("fcchecklist") && html.includes("data-fc-looknow"), "picked, its questions stand beside the list");
   assert.equal((html.match(/data-ha-path="\/config\/integrations"/g) || []).length, 1);
 });
 
@@ -10502,10 +10513,10 @@ test("the page Fix recommends what the cleanup recommends, says why, and looks a
   el.fixKey = "k"; el.fixItems = () => ({ items: [] }); el.findObject = () => ({ object_type: "device", object_id: "d1", name: "TV" });
   el.fixWays = [{ way: "reload", kind: "panel", recommended: true }, { way: "mark", kind: "panel" }];
   el.fcRecCard = () => ({ act: "mark", head: "Take it.", body: "Off most of the time." });
-  const tile = (html, k) => html.split('<label class="statusopt').find(x => x.includes(`data-fix-sort="${k}"`)) || "";
+  const tile = (html, k) => html.split('<label class="fixopt').find(x => x.includes(`data-fix-sort="${k}"`)) || "";
   let html = el.fixDecide(f);
   assert.ok(tile(html, "note").includes("pill ok") && tile(html, "note").includes("Off most of the time.") && tile(html, "note").includes("Often off: object note"), "the note is the recommended entry, with its reason and a name that fits the outage");
-  assert.ok(html.indexOf("Sort it out") < html.indexOf("<b>Fix</b>") && !html.includes("data-watch-mark"), "its group comes first, and the note is no way of \"Fix\" any more");
+  assert.ok(html.indexOf('id="fxg-sort"') < html.indexOf('id="fxg-fix"') && !html.includes("data-watch-mark"), "its group comes first, and the note is no way of \"Fix\" any more");
   el.fcRecCard = () => ({ act: "later", head: "Later.", body: "It was down a short time." });
   html = el.fixDecide(f);
   assert.ok(tile(html, "snooze").includes("pill ok") && tile(html, "snooze").includes("It was down a short time.") && !html.includes("fixrecline"), "\"later\" is an entry here, no line above the list");
@@ -10515,6 +10526,26 @@ test("the page Fix recommends what the cleanup recommends, says why, and looks a
   el.fcRecCard = () => ({ act: "fix", head: "Fix.", body: "The target is gone." });
   html = el.fixDecide(g);
   assert.ok(html.includes("data-fix-self-done") && html.includes("Check") && html.includes("Opens Home Assistant in a new tab"), "a broken reference offers the look again and says that it opens a tab");
+});
+
+test("the page Fix puts the action of the picked way into the foot, and leaves the ways past four to the menu", async () => {
+  const { el } = panel("en");
+  const f = { key: "k1", rule_id: "automation.missing_entity", object_id: "automation.a", topic: "broken_references", classification: "broken_reference", affected_object: "sensor.gone", impact: "medium", ignored: false };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "automation", object_id: "automation.a", name: "Auto A" }, { object_type: "entity", object_id: "sensor.new", name: "New" }] };
+  el._hass = { language: "en", callWS: async () => ({ ways: [{ way: "remove_reference", kind: "panel", target: "sensor.gone", enabled: true }, { way: "replace_target", kind: "panel", target: "sensor.gone", target_kind: "entity", recommended: true }, { way: "open_editor", kind: "panel" }, { way: "disable_automation", kind: "panel" }, { way: "delete_automation", kind: "panel" }] }) };
+  el.render = () => {};
+  el.fcRecCard = () => ({ act: "fix", head: "Fix.", body: "A similar one is there." });
+  el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
+  const foot = html => html.split('<div class="fixfoot">')[1] || "";
+  let html = el.fixView();
+  const rows = html.split('<details class="rowmenu fixmenu"')[0], menu = html.split('<div class="menupop">')[1] || "";
+  assert.deepEqual([...rows.matchAll(/<input type="radio" name="fix-pick" value="[^"]*" data-fix-way="([^"]+)"/g)].map(m => m[1]), ["way:replace_target", "way:remove_reference", "way:open_editor", "way:disable_automation"], "four ways in view, the recommended one first");
+  assert.ok(menu.includes('data-fix-way="way:delete_automation"') && menu.includes("data-fix-self-done") && !menu.includes("way:replace_target"), "the fifth way and the look again are in the menu, the recommended one never");
+  assert.ok(html.includes('aria-label="More ways"') && html.includes('role="radiogroup"'));
+  assert.ok(foot(html).includes('data-fix-id-replace="sensor.gone"') && foot(html).includes("Preview: Replace the target") && html.includes("data-fix-id-new"), "the picked way: its select beside the list, its action as the button of the foot");
+  el.fixWayPick("way:delete_automation");
+  html = el.fixView();
+  assert.ok(foot(html).includes("delete_automation") && foot(html).includes("data-fc-plan") && html.includes('value="way:delete_automation" data-fix-way="way:delete_automation" checked'), "picked from the menu, the way stands in the list and its plan is the button of the foot");
 });
 
 test("the page Fix keeps one description on a button, puts its lines in every kind of row, and keeps the look-again row beside a failed load", () => {

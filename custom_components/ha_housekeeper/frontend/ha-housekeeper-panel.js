@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"92f1663eba"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ff0c106f9e"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d08cf956af"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e77ddcd9ef"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"55d2990699"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"956ef8248c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"49b8ffbcf6"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"906a7b8b4b"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"abd1c76140"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"6ef86e0728"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"28836c8971"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f52e141dcd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9a1b8e30ae"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c17fb326ac"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b1308ad7cc"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a74edef95e"}];
 
 const TEXT = {
   de: {
@@ -1982,6 +1982,11 @@ class StylesMixin {
 .filterpop{flex:1 1 100%;order:20;position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-soft)}.filterfield{display:grid;gap:4px;min-width:0}.filterfield span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600}.filterfield select{flex:none;width:100%;min-width:0}.filterfield.on select{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterreset{justify-self:start}.relcell{display:flex;justify-content:flex-end;align-items:center;gap:8px}.ratinglead{margin:0 0 10px}.ratingmore{margin-top:10px}.ratingmore summary{color:var(--hk-blue-text);font-weight:600;cursor:pointer}.ratingmore .rrow{margin-top:8px}.link.namelink{display:block;width:100%;min-width:0;padding:0;text-align:left;font:inherit;color:inherit}.link.namelink .namecell{display:block}.link.namelink:hover strong,.link.namelink:focus-visible strong{color:var(--hk-blue-text);text-decoration:underline}.statdb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline}.statdb .num,.statrows .num{text-align:right;font-variant-numeric:tabular-nums}.statrows{display:grid;gap:4px 16px;align-items:baseline;margin-top:8px}.statrows.loading{opacity:.6}.bhgrid .statdb+.factnote{padding:8px 0 0;border:0}
       .menupop,.colpop,.navpop,.quicklist,.viewform,.tip,.top.compact.open .topnav{background:linear-gradient(var(--hk-surface),var(--hk-surface)),var(--hk-pop-base,#fff);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
       .fixgroup+.fixgroup{margin-top:20px}.fixgrouphead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px}.fixgrouphead small{color:var(--hk-muted)}.fixsorts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.fixsortform{padding:4px 2px 8px 46px}.fixsortform form.markform:not(.actionarea){padding:0}.fixsortform form.actionarea{margin:8px 0 4px}.fixsortall{margin:0}.fixsorts .statusopt b .pill{display:inline-block;margin-left:6px;vertical-align:1px}.fixself{display:flex;margin-top:10px}@media(max-width:600px){.fixsortform{padding-left:0}}
+      .heading.fixheading{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}.fixheading h1{margin:0;font-size:calc(19px*var(--hk-fs,1));white-space:nowrap}.fixheading>.btn{min-height:32px;padding:4px 12px}.fixheading>[data-action="scan"]{margin-left:auto}.fixsteps{display:flex;align-items:center;gap:6px;margin:0 0 0 6px;padding:0;list-style:none;flex:1 1 auto;min-width:0}.fixsteps>li{display:flex;min-width:0}.fixsteps>.sep{flex:0 1 18px;min-width:6px;height:2px;border-radius:2px;background:var(--hk-border)}.fixsteps .fixstep{gap:7px;padding:4px 11px 4px 5px;font-size:calc(13px*var(--hk-fs,1));white-space:nowrap}.fixsteps .fixstep span{overflow:hidden;text-overflow:ellipsis}@media(max-width:860px){.heading.fixheading{flex-direction:row;align-items:center}.fixsteps{order:3;flex:1 1 100%;margin:0}}@media(max-width:640px){.fixsteps .fixstep:not(.on) span{display:none}.fixsteps .fixstep:not(.on){padding:4px 5px}}
+      .panel.fixcard.fixone{overflow:visible}.fixone>.fixhead{padding:12px 18px;border-bottom:1px solid var(--hk-border);border-radius:14px 14px 0 0}.fixone>.fixhead>.fcii{width:32px;height:32px}.fixone .fixheadq{font-size:calc(16px*var(--hk-fs,1));font-weight:700}.fixheadq .link{display:inline;padding:0;font-size:inherit;font-weight:inherit;text-align:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--hk-blue) 35%,transparent);text-underline-offset:3px}.fixheadq small{display:inline;margin-left:6px;font-weight:400;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.fixone .fixchips{margin-top:7px}.fixchip.due{border-color:color-mix(in srgb,var(--hk-amber) 45%,var(--hk-border));background:color-mix(in srgb,var(--hk-amber) 9%,var(--hk-surface))}.fixchip.due,.fixchip.due ha-icon{color:color-mix(in srgb,var(--hk-amber) 70%,var(--hk-text))}.fixline{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;font-size:calc(13px*var(--hk-fs,1))}.fixline ha-icon{--mdc-icon-size:16px;flex:none;margin-top:1px;color:var(--hk-muted)}.fixline .exptags{display:inline-flex;flex-wrap:wrap;gap:4px}.fixone>.fixfacts{padding:12px 18px 0}.fixone>.error,.fixone>.fixexits,.fixone>.notice,.fixone>.fixrecline{margin:12px 18px 0}.fixone>.fixexits{padding:0}
+      .fixgrid{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}.fixopts{min-width:0;padding:12px 14px 12px 18px;border-right:1px solid var(--hk-border)}.fixq{margin:0 0 6px;font-size:calc(14px*var(--hk-fs,1));font-weight:700}.fixgrp{display:flex;align-items:baseline;gap:8px;min-width:0;margin:8px 0 4px}.fixgrpbox:first-of-type>.fixgrp{margin-top:4px}.fixgrp .eb{flex:none;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(11px*var(--hk-fs,1));font-weight:700}.fixgrp small{min-width:0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fixopt{display:grid;grid-template-columns:16px 24px minmax(0,1fr);gap:8px;align-items:center;box-sizing:border-box;min-height:38px;margin-bottom:4px;padding:0 10px 0 9px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);cursor:pointer}.fixopt input{margin:0;accent-color:var(--hk-blue-solid)}.fixopt:has(input:focus-visible){outline:2px solid var(--hk-blue);outline-offset:1px}.fixopt .t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:calc(13px*var(--hk-fs,1))}.fixopt .t b{font-weight:600}.fixopt .t i{font-style:normal;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fixopt .t .pill{display:inline;padding:1px 7px;vertical-align:1px}.fixopt.on{border-color:var(--hk-blue-solid);box-shadow:0 0 0 1px var(--hk-blue-solid);background:color-mix(in srgb,var(--hk-blue) 5%,var(--hk-surface))}.rowmenu.fixmenu{margin:0 0 4px}.rowmenu.fixmenu>summary.fixopt{grid-template-columns:24px minmax(0,1fr) auto;width:auto;height:auto;min-height:38px;place-items:center stretch;padding:0 6px 0 9px;border:1px dashed var(--hk-border);border-radius:10px;background:none;color:var(--hk-muted)}.fixmenu .kebab{display:grid;place-items:center;width:28px;height:28px;border-radius:50%}.fixmenu .kebab ha-icon{--mdc-icon-size:18px}.rowmenu.fixmenu[open]>summary .kebab,.rowmenu.fixmenu>summary:hover .kebab{background:var(--hk-soft);color:var(--hk-text)}.fixmenu>.menupop{top:4px;left:calc(100% - 40px);right:auto;min-width:min(340px,86vw);padding:6px}.fixmenu .menuitem{align-items:flex-start;border-radius:8px;white-space:normal}.fixmenu .menuitem:hover{background:var(--hk-soft)}.fixmenu .menuitem ha-icon{margin-top:1px}.fixmenu .menuitem small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:400}.fixnote{margin-top:6px}.fixnote .factnote{margin:0 0 6px}
+      .fixpane{display:grid;gap:12px;align-content:start;min-width:0;padding:14px 20px}.panehead{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}.panehead .stico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--hk-soft);color:var(--hk-muted);font-style:normal}.panehead .stico.amber{background:color-mix(in srgb,var(--hk-amber) 15%,var(--hk-surface));color:var(--hk-amber)}.panehead .stico.green{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:var(--hk-green)}.panehead .stico.blue{background:color-mix(in srgb,var(--hk-blue) 13%,var(--hk-surface));color:var(--hk-blue)}.panehead b{font-size:calc(15px*var(--hk-fs,1))}.panehead p{max-width:62ch;margin:2px 0 0;font-size:calc(13.5px*var(--hk-fs,1))}.panehead .fixwhy{color:var(--hk-blue-text);font-size:calc(12.5px*var(--hk-fs,1))}.panehead .fcleaves,.panehead .fcoff{margin-top:3px}.fixpane form.markform,.fixpane form.statusform,.fixpane form.polform{margin:0;padding:0}.fixpane .markform{gap:10px}.fixpane .markkinds{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}.fixpane .markkinds .statusopt{gap:7px;padding:7px 8px}.fixpane .markkinds .statusopt b{font-size:calc(13px*var(--hk-fs,1))}.fixpane .markkinds .statusopt small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:calc(11.5px*var(--hk-fs,1));line-height:1.35}.fixpane .markform .statusrow input{flex:1 1 140px}.fixpane .markkinds .stico{display:none}.fixpane .markform .mrow{gap:6px 12px;align-items:center}.fixpane .markform .mfield.wide{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;gap:6px 14px}.fixpane .markform .statusrow select{flex:0 1 auto;min-width:0}.fixpane .markform small.factnote{margin:0}.fixpane .fixpick{display:grid;max-width:420px}.fixpane .fixpick select{width:100%}.fixpane .fcchecklist{margin:0}.fixpane .fcplanbtns{margin-top:0}.fixpane>p.factnote{margin:0}
+      .fixone>.fixfoot{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--hk-border);border-radius:0 0 14px 14px;background:color-mix(in srgb,var(--hk-soft) 70%,var(--hk-surface))}.fixfoot>.effectline{flex:1 1 260px;min-width:0;margin:0;gap:2px 16px;font-size:calc(12.5px*var(--hk-fs,1))}.fixfoot>.btn{white-space:nowrap}@media(max-width:860px){.fixgrid{display:flex;flex-direction:column}.fixopts,.fixgrpbox{display:contents}.fixgrid .fixq,.fixgrid .fixgrp,.fixgrid .fixopt,.fixgrid .fixmenu,.fixgrid .fixnote{margin-left:14px;margin-right:14px}.fixgrid .fixq{margin-top:12px}.fixopt{min-height:44px}.fixopt .t{white-space:normal}.fixmenu>.menupop{top:100%;left:auto;right:0}.fixpane{margin:-2px 14px 10px;padding:12px;border:1px solid var(--hk-blue-solid);border-radius:0 0 10px 10px}.fixpane:has(>p.factnote:only-child){border:0;padding:0 2px}.fixone>.fixfoot{position:sticky;bottom:0;z-index:3;border-radius:0 0 14px 14px;box-shadow:0 -4px 12px rgba(0,0,0,.06)}.fixone>.fixhead{padding:12px 14px}}
     </style>`;
   }
 }
@@ -11421,15 +11426,19 @@ class MarksMixin {
   }
 
   // After how long without the device Housekeeper asks about it: only where it watches for that (see markLasting).
-  markUnseenRow(f, key) {
+  // ``inline``: the select alone, its question in front of every choice, for the row of reason and review (the page Fix).
+  markUnseenRow(f, key, inline = false) {
     if (!this.markLasting(f.kind, key) || f.wmode) return "";
     const choices = [...new Set([30, 90, 180, 365, Number(f.unseen)])].filter(Boolean).sort((a, b) => a - b);
-    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("markUnseenNever")}</option>`).join("");
+    const ask = inline ? `${this.t("markUnseenAsk")}: ` : "";
+    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${ask}${n ? this.t("decideDays", { n }) : this.t("markUnseenNever")}</option>`).join("");
+    if (inline) return `<select data-mark-unseen aria-label="${this.esc(this.t("markUnseenAsk"))}" title="${this.esc(this.t("markUnseenAsk"))}">${options}</select>`;
     return `<div class="mrow"><label class="mfield"><span>${this.t("markUnseenAsk")}</span><select data-mark-unseen>${options}</select></label></div>`;
   }
 
   // The form to set or change a mark: labelled fields in two rows (what and why, then when it applies and when to review).
-  markFormHtml(f, key, lead = "") {
+  // ``opts.pane``: the form stands beside the list of the page Fix: what asks after a while joins the row of reason and review.
+  markFormHtml(f, key, lead = "", opts = {}) {
     const type = key.split(":")[0], home = f.at || key, dev = this.markDeviceOf(home);
     // The kinds the object takes, and a kind it carries already or was opened with; for an entity the kinds of what is off stand at its device.
     const allowed = this.markKindsOf(home);
@@ -11440,11 +11449,11 @@ class MarksMixin {
       : this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead);
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
     const when = this.markWhen(f, "mark");
-    const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select></div>`;
+    const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>${opts.pane ? this.markUnseenRow(f, key, true) : ""}</div>`;
     this.ensurePolicies();
     const broken = (this.policies?.rules || []).filter(rule => rule.enabled).flatMap(rule => rule.items).filter(i => !i.ignored && `${i.object_type}:${i.object_id}` === key).length;
     const rules = broken ? this.notice("warn", this.t("polNoteHint", { n: this.formatNumber(broken) }), { cls: "decided", extra: `<button type="button" class="btn" data-polex-object="${this.esc(key)}">${this.t("polNoteGo")}</button>` }) : "";
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${opts.pane ? "" : this.markUnseenRow(f, key)}
         ${when.hints}
         ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
@@ -23004,7 +23013,7 @@ class ObjectGroupsMixin {
 // existing steps (plan with preview, links into Home Assistant, marks, exits); it changes nothing by itself.
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
-const FIX_FOLD_FROM = 7; // the ways of a finding fold from this many on
+const FIX_SHOWN = 4; // the ways of a finding in view; the rest is in the menu "More ways"
 const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
@@ -23039,7 +23048,7 @@ class FixMixin {
     this.findSel = new Set();
     this.fixAll = all;
     this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
-    this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all);
+    this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all); this.fixPick = "";
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
     this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false;  // the entries of the page open their own forms
     this.render();
@@ -23100,27 +23109,43 @@ class FixMixin {
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
     const object = this.findObject(this.findingKey(f));
     const outage = OUTAGE_RULES.includes(f.rule_id) && Boolean(since), lead = !allCause && object;
+    const span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
+    // The question names the object once, as the link to its page (a placeholder stands for it until the name is set in).
+    const question = f.rule_id === "device.down" && object && since ? this.t("fixDownQuestion", { name: "\u0001", span }) : "";
+    if (lead) {
+      // The object and one line of chips lead; what asks for a step of its own (work in progress, the cause, a pattern) is a chip too,
+      // the last failure and its hint one line each below them.
+      const work = f.in_work ? this.t("fixWorkSince", { date: this.formatDate(f.in_work.started_at) }) : f.work_expired ? this.t("workExpired", { date: this.formatDate(f.work_expired.started_at) }) : "";
+      const extra = [
+        work ? this.fixChip("progress-wrench", `${this.t("freshInwork")}: ${work}`, "warn") : "",
+        cause && !own ? this.fixChip("link-variant", `${this.t("causeLabel")}: ${this.t(`cause_${cause.kind}`, { name: cause.name })}`) : "",
+        pattern ? this.fixChip("chart-timeline-variant", this.t("fixPatternAt", { hour: pattern.hour }), "warn") : "",
+      ].join("");
+      const line = (icon, label, body) => `<p class="fixline"><ha-icon icon="mdi:${icon}"></ha-icon><span><b>${label}:</b> ${body}</span></p>`;
+      const lines = [
+        this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
+        this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
+        f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
+      ].join("");
+      return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question) }) + extra, question, lines);
+    }
     const rows = [
-      allCause || !object ? null : [this.t("fixObject"), `<button type="button" class="link strong" data-object="${this.esc(this.findingKey(f))}">${this.esc(object.name || object.object_id)}</button>${object.object_type === "config_entry" ? "" : `<small class="factnote">${this.esc(object.object_id)}</small>`}`, "puzzle-outline:blue"],
       allCause ? [this.t("fixWhat"), this.esc(this.t(`cause_${allCause.kind}`, { name: allCause.name })), R] : null,
       allCause ? [this.t("fixAffects"), this.esc(`${this.tCount("fixAllPlaces", all.length)}${kinds ? ` (${kinds})` : ""}`), M] : null,
       allCause ? null : [this.t("fixWhat"), this.esc(this.findingTitle(f)), R],
-      f.in_work ? [this.t("freshInwork"), this.esc(this.t("fixWorkSince", { date: this.formatDate(f.in_work.started_at) })), A, 1] : f.work_expired ? [this.t("freshInwork"), this.esc(this.t("workExpired", { date: this.formatDate(f.work_expired.started_at) })), A, 1] : null,
-      since ? [this.t("sortSince"), this.esc(outage ? `${this.formatDate(since)} · ${this.t("outageFor", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) })}` : this.formatDate(since)), B] : null,
+      f.in_work ? [this.t("freshInwork"), this.esc(this.t("fixWorkSince", { date: this.formatDate(f.in_work.started_at) })), A] : f.work_expired ? [this.t("freshInwork"), this.esc(this.t("workExpired", { date: this.formatDate(f.work_expired.started_at) })), A] : null,
+      since ? [this.t("sortSince"), this.esc(outage ? `${this.formatDate(since)} · ${this.t("outageFor", { span })}` : this.formatDate(since)), B] : null,
       f.impact ? [this.t(outage ? "ratingUrgency" : "sortImpact"), `${this.esc(this.impactLine(f))}${outage ? `<small class="factnote">${this.t("sortCertainty")}: ${Math.round((f.confidence || 0) * 100)} %</small>` : ""}`, G] : null,
-      cause && !own && !allCause ? [this.t("causeLabel"), this.esc(this.t(`cause_${cause.kind}`, { name: cause.name })), M, 1] : null,
+      cause && !own && !allCause ? [this.t("causeLabel"), this.esc(this.t(`cause_${cause.kind}`, { name: cause.name })), M] : null,
       cause && own && cause.kind === "device_down" ? [this.t("fixAffects"), this.esc(this.causeDeviceLine(cause)), M] : cause && own && cause.total_followers ? [this.t("fixAffects"), this.esc(this.tCount("fixFollowers", cause.total_followers)), M] : null,
-      this.fixFailure?.failure ? [this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure)), A, 1] : null,
-      this.fixFailure?.hint ? [this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="btn quiet" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`, "lightbulb-on-outline:blue", 1] : null,
-      pattern ? [this.t("fixPattern"), this.esc(this.t("fixPatternAt", { hour: pattern.hour })), "chart-timeline-variant:amber", 1] : null,
+      this.fixFailure?.failure ? [this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure)), A] : null,
+      this.fixFailure?.hint ? [this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="btn quiet" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`, "lightbulb-on-outline:blue"] : null,
+      pattern ? [this.t("fixPattern"), this.esc(this.t("fixPatternAt", { hour: pattern.hour })), "chart-timeline-variant:amber"] : null,
       f.rule_id === "config_entry.missing_attribute" ? [this.t("fixAttrSeen"), this.fixAttrSeen(f), "eye-outline:blue"] : null,
       f.confidence_level && !outage ? [this.t("sortCertainty"), `<strong>${Math.round(f.confidence * 100)} %</strong>${certainty ? `<small class="factnote">${certainty}</small>` : ""}`, "shield-check-outline:green"] : null,
     ].filter(Boolean);
-    const question = f.rule_id === "device.down" && object && since ? this.t("fixDownQuestion", { name: object.name || object.object_id, span: this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) }) : "";
-    // The object and one line of chips lead; only what asks for a step of its own (work in progress, the cause, the last failure, a pattern) stays a row.
-    const shown = lead ? rows.filter(r => r[3]) : rows;
-    const head = lead ? this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own }), question) : question ? `<p class="fixquestion"><b>${this.esc(question)}</b></p>` : "";
-    return `${head}${shown.length ? `<div class="fcinfo hasrec fixinfo" role="group">${shown.map(([label, value, look]) => { const [icon, tone] = look.split(":"); return `<div class="fcirow static"><span class="fcii fcii-${tone}"><ha-icon icon="mdi:${icon}"></ha-icon></span><span>${label}</span><span>${value}</span><i></i></div>`; }).join("")}</div>` : ""}`;
+    const head = question ? `<p class="fixquestion"><b>${this.esc(question).replace("\u0001", this.esc(object.name || object.object_id))}</b></p>` : "";
+    return `${head}<div class="fcinfo hasrec fixinfo" role="group">${rows.map(([label, value, look]) => { const [icon, tone] = look.split(":"); return `<div class="fcirow static"><span class="fcii fcii-${tone}"><ha-icon icon="mdi:${icon}"></ha-icon></span><span>${label}</span><span>${value}</span><i></i></div>`; }).join("")}</div>`;
   }
 
   // What the entity of a template has shown so far, and the attribute that never came; says when the hint starts to count.
@@ -23133,13 +23158,17 @@ class FixMixin {
     return `<span class="exptags">${seen}${missing}</span><small class="factnote">${this.esc(note + wait)}</small>`;
   }
 
+  // One chip of the head: an icon and a short text; a longer explanation is its tooltip.
+  fixChip(icon, text, cls = "", title = "") { return `<span class="fixchip ${cls}"${title ? ` title="${this.esc(title)}"` : ""}><ha-icon icon="mdi:${icon}"></ha-icon>${this.esc(text)}</span>`; }
+
   // The chips of the head: what is wrong (how long idle, how long down), what it affects, impact, how sure.
-  fixChips(f, object, { since, outage, cause, own }) {
-    const chip = (icon, text, cls = "", title = "") => `<span class="fixchip ${cls}"${title ? ` title="${this.esc(title)}"` : ""}><ha-icon icon="mdi:${icon}"></ha-icon>${this.esc(text)}</span>`;
+  // ``asked``: a question above them says how long it is down already, so the first chip does not say it again.
+  fixChips(f, object, { since, outage, cause, own, asked = false }) {
+    const chip = (...args) => this.fixChip(...args);
     const unneeded = this.findingTopic(f) === "unneeded", span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     const first = unneeded
       ? chip("clock-outline", f.rule_id === "automation.stale" && object.last_triggered ? this.tCount("fixIdleDays", this.daysSince(object.last_triggered)) : f.rule_id === "automation.never_triggered" ? this.t("fixNeverTriggered") : this.findingTitle(f), "warn")
-      : chip("alert-circle-outline", outage ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad", outage && f.confidence_level ? this.t("fixSure", { n: Math.round(f.confidence * 100) }) : "");
+      : chip("alert-circle-outline", outage && !asked ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad", outage && f.confidence_level ? this.t("fixSure", { n: Math.round(f.confidence * 100) }) : "");
     const when = !unneeded && !outage && since ? chip("clock-outline", this.t("fixChipSince", { date: this.formatDate(since) })) : "";
     const affects = cause && own && cause.kind === "device_down" ? this.causeDeviceLine(cause) : cause && own && cause.total_followers ? this.tCount("fixFollowers", cause.total_followers) : "";
     const impact = f.impact ? chip("eye-off-outline", this.impactLine(f)) : "";
@@ -23150,19 +23179,20 @@ class FixMixin {
     const call = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0] : null;
     const where = call?.place ? chip("view-dashboard-outline", this.placeParts(call.place).join(" · ")) : "";
     const calls = call?.calls > 1 ? chip("link-variant", this.tCount("fixCalls", call.calls)) : "";
-    return [first, when, where, calls, affects ? chip("link-variant", affects) : "", impact, sure].join("");
+    // A finding due again: a chip in amber, the whole line (what was decided, since when, why it is back) as its tooltip.
+    const kind = f.due_info?.kind ? this.t(`decideKind_${f.due_info.kind}`) : "";
+    const due = f.resurfaced ? chip("restore", kind ? this.t("dueChip", { kind }) : this.t("dueLabel"), "due", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
+    return [first, when, where, calls, affects ? chip("link-variant", affects) : "", impact, sure, due].join("");
   }
 
-  // The object and the chips below it, instead of a row for each fact.
-  // With a question (a device that is down) the question leads and the object is the line below it; a long id (device, entry)
-  // is only a hint on the name. A finding due again says in the head what was decided before.
-  fixHead(f, object, chips, question = "") {
+  // The object and the chips below it, instead of a row for each fact: one band at the top of the card.
+  // With a question (a device that is down) the name is the link inside the question; a long id (device, entry) is only a hint on the name.
+  fixHead(f, object, chips, question = "", lines = "") {
     const plainId = !["config_entry", "device"].includes(object.object_type);
-    const name = `<button type="button" class="link${question ? "" : " strong"}" data-object="${this.esc(this.findingKey(f))}"${plainId ? "" : ` title="${this.esc(object.object_id)}"`}>${this.esc(object.name || object.object_id)}</button>`;
-    const id = plainId ? `<small class="factnote">${this.esc(object.object_id)}</small>` : "";
-    const due = f.resurfaced ? `<span class="fixdue"><ha-icon icon="mdi:alert-outline"></ha-icon>${this.esc(`${this.t("dueLabel")}: ${this.dueLine(f)}`)}</span>` : "";
-    const top = question ? `<b class="fixheadq">${this.esc(question)}</b><span class="fixheadobj">${name}${id}</span>` : `${name}${id}`;
-    return `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="mdi:puzzle-outline"></ha-icon></span><span>${top}<span class="fixchips">${chips}</span>${due}</span></div>`;
+    const name = `<button type="button" class="link" data-object="${this.esc(this.findingKey(f))}"${plainId ? "" : ` title="${this.esc(`${object.object_type} · ${object.object_id}`)}"`}>${this.esc(object.name || object.object_id)}</button>`;
+    const id = plainId ? `<small>${this.esc(object.object_id)}</small>` : "";
+    const top = question ? this.esc(question).replace("\u0001", name) : `${name}${id}`;
+    return `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="mdi:puzzle-outline"></ha-icon></span><div><b class="fixheadq">${top}</b><div class="fixchips">${chips}</div>${lines}</div></div>`;
   }
 
   fixFailureText(failure) {
@@ -23208,15 +23238,22 @@ class FixMixin {
     return list.some(w => w.recommended) ? list : list.map(w => (w.way === "open_editor" ? { ...w, recommended: true } : w));
   }
 
-  // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
-  // ``opts.queue``: the plans of the way are marked for the end of the stage (the cleanup); ``opts.badge`` false leaves the "recommended" badge out.
-  fixWayCard(w, f, list = false, opts = {}) {
+  // The choice of a "replace the target" way: the select of what it can switch to, and the button that plans the switch.
+  fixReplacePick(w, name) {
+    const options = this.fixReplaceOptions(w);
+    if (!options.length) return { none: `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`, select: "", button: "" };
+    const select = `<select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select>`;
+    return { none: "", select, button: `<button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>` };
+  }
+
+  // What starts a way: the button (or the note why there is none), its name and the slug of its texts.
+  // ``opts.queue``: the plans of the way are marked for the end of the stage (the cleanup).
+  fixWayAction(w, f, opts = {}) {
     const key = this.findingKey(f), object = this.findObject(key);
     let action = "";
     // Replacing a called action is the way "replace the target" with a name and a sentence of its own.
     const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : w.way;
     const name = this.t(`fixWay_${slug}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
-    const badge = opts.badge ?? w.recommended;
     if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${name}</button>`;
     else if (w.way === "catch_error") {
       const step = this.fixFailure?.failure?.step;
@@ -23228,8 +23265,8 @@ class FixMixin {
       if (cause?.finding_key) action = `<button type="button" class="btn" data-fix-open="${this.esc(cause.finding_key)}"><ha-icon icon="mdi:arrow-right"></ha-icon>${name}</button>`;
     } else if (w.way === "cleanup_round") action = `<button type="button" class="btn" data-fix-round><ha-icon icon="mdi:broom"></ha-icon>${name}</button>`;
     else if (w.way === "replace_target" && w.target_kind) {
-      const options = this.fixReplaceOptions(w);
-      action = options.length ? `<span class="fixpick"><select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select><button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button></span>` : `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`;
+      const pick = this.fixReplacePick(w, name);
+      action = pick.select ? `<span class="fixpick">${pick.select}${pick.button}</span>` : pick.none;
     } else if (w.way === "replace_target") action = `<button type="button" class="btn" data-fix-replace="${this.esc(w.target)}" data-fix-new="${this.esc(w.suggestion || "")}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>`;
     else if (w.way === "remove_reference" && this.fixAll) action = w.enabled
       ? `<button type="button" class="btn" data-fix-remove-all="${this.esc(w.target)}"><ha-icon icon="mdi:link-variant-minus"></ha-icon>${this.tCount("fixRemoveAll", this.fixAllFindings().filter(x => x.rule_id.startsWith("automation.")).length)}</button>`
@@ -23245,8 +23282,16 @@ class FixMixin {
     // On the page Fix the note is the field "objects" of the dialog below the ways, as in the menu of a row.
     else if (w.way === "mark" && object && MARK_TYPES.includes(object.object_type)) action = `<button type="button" class="btn" ${this.view === "fix" && f?.key ? this.dsegAttrs([f.key], "object", "note") : `data-watch-mark="${this.esc(key)}"`}><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${name}</button>`;
     else if (w.kind === "panel" && object) action = `<button type="button" class="btn" data-fix-object="${this.esc(key)}"><ha-icon icon="mdi:tools"></ha-icon>${name}</button>`;
+    return { action, name, slug };
+  }
+
+  // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
+  // ``opts.queue``: the plans of the way are marked for the end of the stage (the cleanup); ``opts.badge`` false leaves the "recommended" badge out.
+  fixWayCard(w, f, list = false, opts = {}) {
+    const { action, name, slug } = this.fixWayAction(w, f, opts);
+    const badge = opts.badge ?? w.recommended;
     // A way with a button says what it does once, on the button; the explanation stands beside it. One without (wait, restart) keeps its name as the title.
-    // On the page Fix every way is one row: icon, what it does, and the button; only the recommended button is filled.
+    // In the cleanup every way is one row: icon, what it does, and the button; only the recommended button is filled.
     if (list) {
       if (!action) return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:information-outline"></ha-icon></span><span class="fctxt"><strong>${this.esc(name)}${badge ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${slug}`))}</small></span></div>`;
       const icon = FIX_WAY_ICONS[w.way] || "mdi:wrench-outline";
@@ -23279,94 +23324,110 @@ class FixMixin {
     return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
-  // The plans of the object itself (disable, remove, replace the twin) as rows, each with its preview here, and one row to the rest of the object's actions.
-  // ``wayOff``: the finding has the way "disable the automation" itself, so the row of the object for the same plan is left out (it would stand there twice).
-  fixObjectRows(object, key, rec, wayOff = false) {
-    const items = this.fixItems(object, key).items, own = items.filter(it => it.plan && !(wayOff && it.plan.kind === "disable_entity"));
-    const more = items.length > items.filter(it => it.plan || it.ap).length || !items.length;
-    // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
-    const pauses = items.filter(it => it.ap).map(it => ({ rec: rec?.attr === it.attr, html: this.fcWayRow(it, key, rec?.attr === it.attr, { gate: true }) }));
-    const rows = [...pauses, ...own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }))];
-    const rest = more ? { rec: false, html: this.fixRow("mdi:tools", this.t("fixMoreActionsHint"), `<button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("fixOpenActions")}</button>`, false) } : null;
-    return { rows, rest, own };
+  // The first sentence of a text, for a row that has room for one line; the whole text stands beside it once the row is picked.
+  fixShort(text) { return (String(text || "").split(/(?<=[^\s.]{3}[.!?])\s+|(?<=[。！？])/)[0] || "").replace(/[.。]$/, ""); }
+
+  // One way of the finding as an entry of the choice: the row (icon, name, its first sentence), the details beside it
+  // (what it does, a select it needs) and the button of the foot that starts it.
+  fixWayEntry(w, f) {
+    const found = this.fixWayAction(w, f), { name, slug } = found;
+    let body = "", action = found.action;
+    if (w.way === "replace_target" && w.target_kind) {
+      const pick = this.fixReplacePick(w, name);
+      body = pick.select ? `<label class="mfield fixpick"><span>${this.t("fixReplaceWith")}</span>${pick.select}</label>` : pick.none;
+      action = pick.button;
+    } else if (action && !action.startsWith("<button")) { body = action; action = ""; }
+    // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
+    if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
+    const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint: this.t(`fixWayHint_${slug}`), body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
-  // Step 2: the recommended way first and large, the others folded, and the three exits as one line.
+  // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
+  fixItemEntry(it, key, rec) {
+    const action = it.plan
+      ? `<button type="button" class="btn" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`
+      : `<button type="button" class="btn" ${it.attr}${it.ap && this.fcReadOnly() ? " disabled" : ""}>${it.label}</button>`;
+    return { id: `obj:${it.attr}`, rec, icon: it.icon, name: it.label, hint: this.t(it.hint), body: "", action, effect: it.plan ? "preview" : "", off: Boolean(it.plan || it.ap) && this.fcReadOnly() };
+  }
+
+  // Step 1, the choice: every answer of both groups as one row of one radio group, the details of the picked one beside them,
+  // and the foot with what it does and the button that does it. The ways of the object, the round and the check after a repair
+  // by hand go into the menu "More ways" where more than four would stand.
   fixDecide(f) {
     const ways = this.fixWays, key = this.findingKey(f), object = this.findObject(key);
     const shown = ways && this.fixAll ? ways.filter(w => ["replace_target", "remove_reference"].includes(w.way)) : ways;
     const error = this.fcPlanError && !this.fcPlanKey ? `<div class="error">${this.esc(this.fcPlanError)}</div>` : "";
     const sorted0 = ws => [...ws].sort((a, b) => Number(b.recommended) - Number(a.recommended));
-    let list, recLine = "", recheck = "", rec = null, asked = "", lead = null;
+    let rec = null, asked = "", recLine = "", note = "", lead = null, whyText = "";
+    const entries = [], menu = [];
     // "Sort it out" holds what changes only Housekeeper: later, fine as is, the note, "unknown is normal", false alarm (W5).
     // A finding the person decided keeps the same entries to change it; one hidden by a note, a rule or a label is changed there.
     const sorting = !this.fixAll && (!f.ignored || f.ignored_by === "user"), sortEntries = sorting ? this.fixSortEntries(f, object, shown) : [];
-    if (shown === null) list = `<p class="factnote">${this.t("loading")}</p>`;
+    if (shown === null) note = `<p class="factnote">${this.t("loading")}</p>`;
     else {
-      // The round is a tool for many objects: next to an automation's own steps it is a link below, not a row.
-      const roundLink = f.topic === "unneeded" && sorted0(shown).some(w => ["disable_automation", "delete_automation"].includes(w.way)) && sorted0(shown).some(w => w.way === "cleanup_round");
-      const ways = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
-      const group = object && !this.fixAll ? this.fixObjectRows(object, key, null) : null, items0 = object ? this.fixItems(object, key).items : [];
+      // The round is a tool for many objects: next to an automation's own steps it is an entry of the menu, not a row.
+      const roundLink = f.topic === "unneeded" && shown.some(w => ["disable_automation", "delete_automation"].includes(w.way)) && shown.some(w => w.way === "cleanup_round");
+      const list = sorted0(shown).filter(w => !(roundLink && w.way === "cleanup_round"));
+      const items = object && !this.fixAll ? this.fixItems(object, key).items : [];
+      const own = items.filter(it => it.plan && !(list.some(w => w.way === "disable_automation") && it.plan.kind === "disable_entity"));
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
       rec = object ? this.fcRecCard(f, key) : null; asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
       const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
-      const twin = asked === "fix" && group?.own.find(it => it.plan?.kind === "replace_references") && (f.rule_id === "entity.possible_duplicate" || rec?.way === "merge") ? group.own.find(it => it.plan?.kind === "replace_references") : null;
-      const objectRec = twin || (rec?.way === "pause" ? items0.find(it => it.ap) : null) || (asked === "fix" && ways.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? group?.own[0] : null) || null;
-      const objectRows = object && !this.fixAll ? this.fixObjectRows(object, key, objectRec, ways.some(w => w.way === "disable_automation")) : { rows: [], rest: null };
-      const entries = [...objectRows.rows];
-      // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same tile as in the cleanup holds the questions, the page of the integration and the look afterwards.
+      const twinItem = own.find(it => it.plan?.kind === "replace_references");
+      const twin = asked === "fix" && twinItem && (f.rule_id === "entity.possible_duplicate" || rec?.way === "merge") ? twinItem : null;
+      const objectRec = twin || (rec?.way === "pause" ? items.find(it => it.ap) : null) || (asked === "fix" && list.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? own[0] : null) || null;
+      // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
+      items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
+      own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
+      // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same questions as in the cleanup, the page of the integration and the look afterwards.
       const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && OUTAGE_RULES.includes(f.rule_id) && (!fixable || this.fcEntityOutage(f, key)));
-      for (const w of ways) {
+      for (const w of list) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;
         if (sorting && w.way === "mark") continue;  // the note is an entry of "Sort it out"
-        const way = { ...w, recommended: pick(w) && !twin };
-        entries.push({ rec: way.recommended, html: this.fixNewTab(this.fcMarkOff(this.fixWayCard(way, f, true), FC_PLAN_WAYS.includes(w.way)), w, f) });
+        const entry = this.fixWayEntry({ ...w, recommended: pick(w) && !twin }, f);
+        // A round that is not the answer is a tool for many objects: an entry of the menu.
+        if (w.way === "cleanup_round" && !entry.rec) menu.push({ icon: entry.icon, name: entry.name, hint: entry.hint, attrs: "data-fix-round" });
+        else entries.push(entry);
       }
-      // A sensor that reports rarely on purpose: a longer limit, the same tile as in the cleanup.
-      if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) entries.push({ rec: asked === "limit", html: this.fcStaleTile(f, asked === "limit" ? rec : null) });
-      if (lookTile) entries.push({ rec: asked === "check", html: asked === "check" ? this.fcCheckTile(f, shown, object, rec).replace("<details ", "<details open ") : this.fcCheckTile(f, shown, object) });
+      // A sensor that reports rarely on purpose: a longer limit, the same form as in the cleanup.
+      if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
+        const hours = Math.min(8760, Math.max(FC_STALE_HOURS, (f.evidence?.[0]?.idle_hours || 0) + 24));
+        entries.push({ id: "stale", rec: asked === "limit", icon: "mdi:timer-cog-outline", name: this.t("fcStaleHead"), hint: asked === "limit" && rec?.body ? rec.body : this.t("fcStaleSub"),
+          body: `<form class="polform" id="fixwayform" data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span></form>`,
+          action: `<button type="submit" form="fixwayform" class="btn"${this.busy ? " disabled" : ""}>${this.t("staleSet")}</button>`, effect: "" });
+      }
+      if (lookTile) entries.push({ id: "check", rec: asked === "check", icon: "mdi:magnify", name: this.t("fcCheckHead"), hint: asked === "check" && rec?.body ? rec.body : this.t("fcCheckSub"), body: this.fcCheckBody(f, shown, object),
+        action: `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`, effect: "check" });
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
-      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ rec: asked === "unknown", html: this.fixRow(FSEL_ICONS.exc, this.t("fcUnknownHint"), `<button type="button" class="btn${asked === "unknown" ? " primary" : ""}" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, asked === "unknown") });
-      if (objectRows.rest) entries.push(objectRows.rest);
-      entries.sort((a, b) => Number(b.rec) - Number(a.rec));
-      // The reason stands under the recommended way; an answer that is no way here (later, look yourself) stands as a line above the list.
+      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ id: "unknown", rec: asked === "unknown", icon: FSEL_ICONS.exc, name: this.t("unknownNormal"), hint: this.t("fcUnknownHint"), body: "", action: `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, effect: "" });
+      // The rest of the object's actions has a page of its own: an entry of the menu.
+      if (object && !this.fixAll && (items.length > items.filter(it => it.plan || it.ap).length || !items.length)) menu.push({ icon: "mdi:tools", name: this.t("fixOpenActions"), hint: this.t("fixMoreActionsHint"), attrs: `data-fix-object="${this.esc(key)}"` });
+      // The reason stands with the recommended way; an answer that is no way here (later, look yourself) stands as a line above the choice.
       lead = entries.find(e => e.rec);
-      if (lead) lead.html = this.fixWhy(lead.html, whyOk ? rec?.body : "");
-      else if (rec?.body && asked !== "fix" && !this.fixSortRec(asked, sortEntries)) recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
-      // After a reference was repaired by hand, Housekeeper looks again: its own row below the list, which stays whatever the list does.
-      if (!this.fixAll && f.topic === "broken_references") recheck = `<div class="fixlist">${this.fixRow("mdi:check", this.t("fcRecheckAsk"), `<button type="button" class="btn" data-fix-self-done>${this.t("fcRecheckBtn")}</button>`, false)}</div>`;
-      if (!entries.length) list = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
-      else {
-        // Up to six ways stay in view; the folding starts with seven.
-        list = entries.length < FIX_FOLD_FROM ? `<div class="fixlist">${entries.map(e => e.html).join("")}</div>` : `<div class="fixlist">${entries[0].html}</div><details class="fixmore"><summary>${this.t("fcMoreWays", { n: entries.length - 1 })}</summary><div class="fixlist">${entries.slice(1).map(e => e.html).join("")}</div></details>`;
-      }
-      list += recheck;
-      if (roundLink && !this.fixAll) list += `<p class="fixroundlink">${this.t("fixRoundMore")} <button type="button" class="link" data-fix-round>${this.t("fixRoundLink")}</button></p>`;
+      if (lead && whyOk && rec?.body && !["stale", "check"].includes(lead.id)) whyText = rec.body;
+      else if (!lead && rec?.body && asked !== "fix" && !this.fixSortRec(asked, sortEntries)) recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
+      // After a reference was repaired by hand, Housekeeper looks again: an entry of the menu, which stays whatever the list does.
+      if (!this.fixAll && f.topic === "broken_references") menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
+      if (roundLink && !this.fixAll) menu.push({ icon: "mdi:broom", name: this.t("fixRoundLink"), hint: this.t("fixRoundMore"), attrs: "data-fix-round" });
+      if (!entries.length) note = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
     }
     // Why Housekeeper leaves a call of a dashboard to the person.
     const byHand = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0]?.by_hand : "";
-    if (byHand && shown && !(this.fixAll && f.evidence[0].rewritable)) list += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
-    // The exits decide one finding; for a missing target the selection below decides several.
-    if (this.fixAll) return `${error}${list}`;
-    const group = (name, body) => `<div class="fixgroup"><div class="fixgrouphead"><b>${this.t(name)}</b><small>${this.t(`${name}Sub`)}</small></div>${body}</div>`;
-    // Decided already: say so with the way back, then the same two groups as for an open finding; changing the decision is picking another entry.
-    if (f.ignored) {
-      const decided = `<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f).replace(/<button[^>]*data-decide-open[^>]*>.*?<\/button>/, "") })}</div>`;
-      const sortPart = sorting ? group("fixGroupSort", this.fixSortList(f, sortEntries, "", "")) : this.fixRuleForm(f);
-      return `${error}${decided}${sortPart}${group("fixGroupFix", list)}`;
-    }
+    if (byHand && shown && !(this.fixAll && f.evidence[0].rewritable)) note += `<p class="factnote">${this.t(`fixByHand_${byHand}`)}</p>`;
     // A way that is only advice (wait, restart, start the app) sets no "in work" mark: the check after it stays reachable all the same.
-    const self = (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references" ? `<div class="mbtns fixself"><button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixSelfDone")}</button></div>` : "";
-    const sort = group("fixGroupSort", this.fixSortList(f, sortEntries, this.fixSortRec(asked, sortEntries), rec?.body || ""));
-    const fix = group("fixGroupFix", `${list}${self}`);
-    // A finding due again says what was decided before and since when, above the choice.
-    const due = f.resurfaced && !(object && !this.fixAll) ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
+    if (!this.fixAll && !f.ignored && (f.in_work || (ways || []).some(w => w.kind === "info")) && f.topic !== "broken_references") menu.push({ icon: "mdi:check", name: this.t("fixSelfDone"), hint: this.t("fixCheckHint"), attrs: "data-fix-self-done" });
+    // Decided already: say so with the way back; changing the decision is picking another entry.
+    const decided = f.ignored && !this.fixAll ? `<div class="fixexits">${this.notice("info", this.t("fixDecided", { what: f.mark ? this.markLine(f.mark) : this.decisionLabel(f) }), { cls: "decided", extra: this.decidedButtons(f).replace(/<button[^>]*data-decide-open[^>]*>.*?<\/button>/, "") })}</div>` : "";
+    // A finding due again without the head of its object says what was decided before and since when, above the choice.
+    const due = f.resurfaced && !this.fixAll && !object ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
+    const sortRec = f.ignored ? "" : this.fixSortRec(asked, sortEntries);
     // The group with the recommendation comes first; without one, sorting it out does.
-    return `${error}${due}${recLine}${lead ? fix + sort : sort + fix}`;
+    return `${error}${decided}${due}${recLine}${this.fixChoice(f, { sort: sorting ? sortEntries : null, sortRec, recBody: f.ignored ? "" : rec?.body || "", ways: entries, menu, note, why: whyText, fixFirst: Boolean(lead) })}`;
   }
 
   // The entries of "Sort it out": each one says what it does, and its fields open below it when it is picked.
@@ -23408,24 +23469,73 @@ class FixMixin {
       const all = on === "keep" && this.decisionFields([f.key]).kind ? `<p class="fixsortall"><button type="button" class="link" ${this.dsegAttrs([f.key], "kind")}>${this.t("fixSortAllKind")}</button></p>` : "";
       return this.decideForm(f, { fix: true, extra: all });
     }
-    if (on === "note") return this.markFormHtml(this.markForm, this.markForm.key);
+    if (on === "note") return this.markFormHtml(this.markForm, this.markForm.key, "", { pane: true });
     return this.fixRuleForm(f);
   }
 
-  // The buttons of the open form leave it for the foot of the page (fixFoot), where they stay in one place whatever is open.
-  fixSortList(f, entries, recK, recBody) {
-    const on = this.fixSortOn(f);
-    let form = "";
-    if (on) {
+  // The choice of step 1. ``sort``: the entries of "Sort it out" (null where the finding is changed elsewhere), ``ways``: the
+  // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
+  // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
+  fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
+    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: this.fixShort(e.sub) }));
+    const lead = ways.find(e => e.rec);
+    // Without anything to sort out (the page for all places of a missing target) the first way is picked.
+    const picked = on ? `sort:${on}` : ways.some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
+    // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
+    const fixList = [...ways].sort((a, b) => Number(b.rec) - Number(a.rec));
+    const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
+    if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
+    const more = [...over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fix-way="${this.esc(e.id)}"` })), ...menu];
+    let order = 0;
+    const ord = () => ` style="order:${(order += 2)}"`;
+    const plain = html => String(html).replace(/<[^>]*>/g, "");
+    const row = e => {
+      const isOn = picked === e.id, attr = e.k ? `data-fix-sort="${e.k}"` : `data-fix-way="${this.esc(e.id)}"`, short = e.short ?? this.fixShort(e.hint);
+      e.order = order + 2;
+      return `<label class="fixopt${isOn ? " on" : ""}"${ord()} title="${this.esc(plain(e.hint))}"><input type="radio" name="fix-pick" value="${this.esc(e.id)}" ${attr}${isOn ? " checked" : ""}><span class="fcii fcii-${e.tone || (e.rec ? "blue" : "mute")}"><ha-icon icon="${this.esc(e.icon)}"></ha-icon></span><span class="t"><b>${e.name}</b>${e.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${short ? ` <i>${this.esc(short)}</i>` : ""}</span></label>`;
+    };
+    const menuRow = () => more.length ? `<details class="rowmenu fixmenu"${ord()}><summary class="fixopt more" aria-label="${this.esc(this.t("fixMoreWays"))}" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${this.t("fixMoreWays")} <i>· ${this.esc(more.length > 2 ? String(more.length) : more.map(m => plain(m.name)).join(", "))}</i></span><span class="kebab"><ha-icon icon="mdi:dots-vertical"></ha-icon></span></summary><div class="menupop">${more.map(m => `<button type="button" class="menuitem" ${m.attrs}><ha-icon icon="${this.esc(m.icon)}"></ha-icon><span>${m.name}<small>${this.esc(m.hint)}</small></span></button>`).join("")}</div></details>` : "";
+    const head = (name, sub, id) => `<div class="fixgrp"${ord()}><b class="eb" id="${id}">${this.t(name)}</b><small>${this.t(sub)}</small></div>`;
+    const group = (id, name, sub, body) => { const top = head(name, sub, id); return `<div class="fixgrpbox" role="group" aria-labelledby="${id}">${top}${body()}</div>`; };
+    const sortPart = () => (sorts.length ? group("fxg-sort", "fixGroupSort", "fixGroupSortSub", () => sorts.map(row).join("")) : "");
+    const fixPart = () => group("fxg-fix", "fixGroupFix", "fixGroupFixShort", () => `${visible.map(row).join("")}${menuRow()}${note ? `<div class="fixnote"${ord()}>${note}</div>` : ""}`);
+    const lists = fixFirst ? [fixPart(), sortPart()] : [sortPart(), fixPart()];
+    // The details of the picked entry: its name, what it does, why it is recommended; then its fields. The buttons go to the foot.
+    const sel = [...sorts, ...visible].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
+    let body = "", foot = "";
+    if (sel?.k) {
       this._effLine = true;
-      try { form = this.fixSortBody(f, on); } finally { this._effLine = false; }
-      form = this.fixFootTake(form);
+      try { body = this.fixSortBody(f, on); } finally { this._effLine = false; }
+      this._fixFoot = "";
+      body = this.fixFootTake(body);
+      foot = this._fixFoot;
+    } else if (sel) {
+      body = sel.body || "";
+      const effect = sel.effect === "preview" ? this.t("fixEffPreview") : sel.effect === "tab" ? sel.leaves || this.t("fcNewTabHint") : sel.effect === "page" ? this.t("fixEffPage") : sel.effect === "check" ? this.t("fixEffCheck") : "";
+      foot = `<div class="fixfoot">${effect ? `<p class="effectline"><span>${this.esc(effect)}</span></p>` : '<span class="fcprogress"></span>'}<button type="button" class="btn quiet" data-action="view-back">${this.t("cancelRun")}</button>${sel.action ? this.fixFootBtn(sel.action, sel.effect === "preview" ? this.t("fixFootPreview", { way: this.fixLabel(sel.action) }) : this.fixLabel(sel.action)) : ""}</div>`;
     }
-    return this.fixSortTiles(entries, { on, rec: recK, recBody, body: on ? `<div class="fixsortform">${form}</div>` : "" });
+    const lines = sel && !sel.k ? [sel.id === lead?.id && why ? `<span class="fixwhy">${this.esc(this.t("fixWhy", { text: why }))}</span>` : "", sel.leaves && sel.effect !== "tab" ? `<span class="fcleaves">${this.esc(sel.leaves)}</span>` : "", sel.off ? `<span class="fcoff">${this.t("fcOffRow")}</span>` : ""].join("") : "";
+    const tone = sel?.tone || (sel?.rec ? "blue" : "");
+    const paneHead = sel ? `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.hint ? `<p>${this.esc(sel.hint)}</p>` : ""}${lines}</div></div>` : "";
+    // In one column (a phone) the details stand right below the picked row: the order of the grid puts them there.
+    const paneOrder = sel?.order ? sel.order + 1 : order + 1;
+    const pane = `<div class="fixpane" aria-live="polite"${sel ? ' aria-labelledby="fxpane"' : ""} style="order:${paneOrder}">${sel ? `${paneHead}${body}` : `<p class="factnote">${this.t("fixPaneEmpty")}</p>`}</div>`;
+    return `<div class="fixgrid"><div class="fixopts" role="radiogroup" aria-labelledby="fxq"><h4 class="fixq" id="fxq" style="order:1">${this.t("fixStepDecide")}</h4>${lists.join("")}</div>${pane}</div>${foot}`;
+  }
+
+  // The text of a button without its icon: the name the foot gives it.
+  fixLabel(button) { return button.replace(/^<button[^>]*>/, "").replace(/<\/button>\s*$/, "").replace(/<ha-icon[^>]*><\/ha-icon>/g, "").trim(); }
+
+  // The button of a way as the main button of the foot: the same attributes, filled, and a label that says what happens.
+  fixFootBtn(button, label) {
+    const open = button.match(/^<button[^>]*>/)?.[0] || "<button type=\"button\">", icon = button.match(/<ha-icon[^>]*><\/ha-icon>/)?.[0] || "";
+    const cls = /class="[^"]*dangersoft/.test(open) ? "btn dangersoft" : "btn primary";
+    return `${open.replace(/class="[^"]*"/, `class="${cls}"`)}${icon}${label}</button>`;
   }
 
   // Takes the row of buttons out of a form and keeps it for the foot; the submit button names the form it belongs to.
-  // A form of the status says on its button what it saves: the kind and for how long.
+  // The line of what it does goes along to the foot, beside the buttons. A form of the status says on its button what
+  // it saves (the kind and for how long), the note says that it is the note.
   fixFootTake(html) {
     const btns = html.match(/<div class="mbtns">(?:(?!<div)[\s\S])*?type="submit"[\s\S]*?<\/div>/);
     if (!btns || !/^<form /.test(html.trim())) return html;
@@ -23435,9 +23545,10 @@ class FixMixin {
       const n = Number(d.days) || (d.kind === "snooze" ? 30 : 0);
       const label = `${this.t(`decideKind_${d.kind}`)} · ${n ? this.t("decideDays", { n }) : this.t("decideForever")}`;
       row = row.replace(/(type="submit" form="fixsortform"[^>]*>)[^<]*/, `$1${this.esc(label)}`);
-    }
-    this._fixFoot = row.replace('<div class="mbtns">', '<div class="panel fcfoot fixfoot"><span class="fcprogress"></span>');
-    return html.replace(btns[0], "").replace(/^(\s*)<form /, '$1<form id="fixsortform" ');
+    } else if (/data-mark-form/.test(html)) row = row.replace(/(type="submit" form="fixsortform"[^>]*>)[^<]*/, `$1${this.esc(this.t("fixFootNote"))}`);
+    const effect = html.match(/<p class="effectline">[\s\S]*?<\/p>/)?.[0] || "";
+    this._fixFoot = row.replace('<div class="mbtns">', `<div class="fixfoot">${effect || '<span class="fcprogress"></span>'}`);
+    return html.replace(btns[0], "").replace(effect, "").replace(/^(\s*)<form /, '$1<form id="fixsortform" ');
   }
 
   // The entries as one choice; the open one has its fields right below it. ``attr`` and ``name`` keep two lists on one page apart.
@@ -23453,6 +23564,7 @@ class FixMixin {
     if (this.fixMany) return this.fixManyPick(k);
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     if (!f || this.fixSortOn(f) === k && (this.decide || k !== "keep")) return;
+    this.fixPick = "";
     if (k === "keepon") { await this.keepOn(f.key); return f.ignored ? this.fixOneDone() : undefined; }
     if (["keep", "snooze", "ignore"].includes(k)) {
       if (this.decide?.key === f.key) return this.decideKindSet(k);
@@ -23465,6 +23577,23 @@ class FixMixin {
       return;
     }
     await this.switchDecision("object", [f.key], "row", k);
+  }
+
+  // Picking a way shows its details and puts its button into the foot; an open form of "Sort it out" closes.
+  fixWayPick(id) {
+    if (this.fixPick === id && !this.decide && !this.markForm && !this.excForm) return;
+    this.fixPick = id; this.decide = null; this.markForm = null; this.excForm = null;
+    this.render();
+  }
+
+  // The three steps as small pills in the head of the page; a step reached once can be gone back to.
+  fixSteps() {
+    const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
+    const items = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"].map((name, i) => {
+      const n = i + 1, label = this.t(name);
+      return `${i ? '<li class="sep" aria-hidden="true"></li>' : ""}<li><button type="button" class="fixstep${n === cur ? " on" : n < cur ? " past" : ""}" data-fix-step="${n}" aria-label="${this.esc(`${this.t("stepNOfM", { n, total: 3 })} · ${label}`)}"${n === cur ? ' aria-current="step"' : ""}${n > max ? " disabled" : ""}><b aria-hidden="true">${n < cur ? "✓" : n}</b><span>${this.esc(label)}</span></button></li>`;
+    });
+    return `<ol class="fixsteps" aria-label="${this.esc(this.t(this.fixMany ? "fixTitleN" : "fixTitle"))}">${items.join("")}</ol>`;
   }
 
   // W3: the recommendation is picked when the page opens, where it is an entry of "Sort it out"; the focus stays at the heading.
@@ -23489,7 +23618,7 @@ class FixMixin {
     if (this.view !== "fix") this.fixFc = this.fcWizOn() && !this.selected;
     this._fixManyOwn = !opts.back;
     this.view = "fix"; this.fixMany = true; this.fixKey = ""; this.fixAll = ""; this.fixWays = []; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
-    this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false;
+    this.fixStep = 1; this.fixMax = 1; this.fixPreselect = false; this.fixPick = "";
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
     this.decide = null; this.markForm = null; this.excForm = null; this._pickedOpen = undefined;
     this.bulk = opts.label ? { kind: "label", reason: "", days: 30, markKind: "", error: "", from: "fix" } : null;
@@ -23599,9 +23728,7 @@ class FixMixin {
     const back = `<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div>`;
     // Only before anything ran: a plan that removed all of them empties the picks, and the page goes on to check.
     if (!keys.length && !planOpen && (this.fixMax || 1) < 2) return `<div class="stack">${step(1, "fixStepUnderstand", this.notice("info", this.t("fixManyNone")))}${back}</div>`;
-    const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
-    const names = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"];
-    const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
+    const cur = Math.min(this.fixStep || 1, this.fixMax || 1);
     const nav = back1 => `<div class="panel fcfoot"><button type="button" class="btn" data-fix-step="${back1}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button><span class="fcprogress"></span></div>`;
     let body;
     if (cur === 1) {
@@ -23617,7 +23744,7 @@ class FixMixin {
       const verdict = !scanned ? "" : left ? this.notice("warn", this.tCount("fixManyLeft", left)) : this.notice("info", this.t("fixManyGone"));
       body = `${step(3, "fixStepCheck", `<p class="factnote">${this.t("fixManyCheckHint")}</p><div class="mbtns"><button type="button" class="btn primary" data-fix-check ${this.busy ? "disabled" : ""}><ha-icon icon="mdi:magnify-scan"></ha-icon>${this.t("fixCheckNow")}</button></div>${verdict}`)}${nav(1)}`;
     }
-    return `<div class="stack">${bar}${body}</div>`;
+    return `<div class="stack">${body}</div>`;
   }
 
   // A rule opened from the dialog of this finding ("unknown is normal here", all of this kind) stands below the ways, like the status and the note.
@@ -23680,16 +23807,18 @@ class FixMixin {
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
     if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
-    const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1, planOpen = Boolean(this.fcPlanKey && this.plan);
-    const names = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"];
-    const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
+    const cur = Math.min(this.fixStep || 1, this.fixMax || 1), planOpen = Boolean(this.fcPlanKey && this.plan);
     const nav = (back, next) => !back && !next ? "" : `<div class="panel fcfoot"><button type="button" class="btn" ${back ? `data-fix-step="${back}"` : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button><span class="fcprogress"></span>${next ? `<button type="button" class="btn primary" data-fix-step="${next}">${this.t("fixNext")}</button>` : ""}</div>`;
     let body;
-    this._fixFoot = "";
-    if (cur === 1) { const card = step(1, "fixStepUnderstand", `${this.fixUnderstand(f)}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${this.fixDecide(f)}`); body = `${card}${this.fixCollect(f)}${this._fixFoot || nav(0, 0)}`; }
+    // Step 1 is one card: the band of the object at the top, the choice with its details, the foot with the button.
+    // Its heading is there for a screen reader and the focus; the steps in the head of the page say it for the eye.
+    if (cur === 1) {
+      const facts = this.fixUnderstand(f);
+      body = `<section class="panel fixcard fixone"><h3 class="sr-only">${this.t("fixStepUnderstand")}</h3>${facts.startsWith('<div class="fixhead">') ? facts : `<div class="pad fixfacts">${facts}</div>`}${this.fixDecide(f)}</section>${this.fixCollect(f)}`;
+    }
     else if (cur === 2) body = planOpen ? this.fcPlanBlock() : `${step(2, "fixStepRun", `<p class="factnote">${this.t("fixRunNone")}</p>`)}${nav(1, 0)}`;
     else body = `${step(3, "fixStepCheck", this.fixCheck(f))}${nav(1, 0)}`;
-    return `<div class="stack">${bar}${body}</div>`;
+    return `<div class="stack">${body}</div>`;
   }
 
   bindFix(root) {
@@ -23701,7 +23830,8 @@ class FixMixin {
     root.querySelectorAll("[data-fix-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fixObject); if (obj) { this._pendingTab = "actions"; this.openObject(obj); } });
     root.querySelectorAll("[data-fix-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fixReplace; this.replNew = el.dataset.fixNew || ""; }));
     root.querySelectorAll("[data-fix-id-replace]").forEach(el => el.onclick = async () => {
-      const target = el.closest(".fixpick")?.querySelector("[data-fix-id-new]")?.value;
+      // The select stands in the details of the way, the button in the foot of the card.
+      const target = (el.closest(".fixpick") || root).querySelector("[data-fix-id-new]")?.value;
       if (!target) return this.toast(this.t("fixPickFirst"), true);
       await this.fixPlan([{ kind: "replace_references", object_id: el.dataset.fixIdReplace, target, target_kind: el.dataset.fixIdKind }]);
     });
@@ -23726,6 +23856,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
+    root.querySelectorAll("[data-fix-way]").forEach(el => el.onclick = () => this.fixWayPick(el.dataset.fixWay));
     // A card of the cleanup with several findings opens the page for them; the picks of the list wait for the way back.
     root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany({ back }); });
     root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
@@ -23840,6 +23971,16 @@ Object.assign(TEXT.en, {
   fixCalls: "{n} places in the dashboard",
   fixByHand_yaml: "This dashboard lives in a YAML file. Housekeeper does not rewrite it.",
   fixByHand_popup: "Housekeeper does not rewrite calls inside the data that is sent, in a popup for example. Adjust them in the editor.",
+});
+Object.assign(TEXT.de, {
+  fixMoreWays: "Weitere Wege", fixFootPreview: "Vorschau: {way}", fixFootDone: "Erledigt – nachprüfen", fixFootNote: "Objekt-Notiz speichern",
+  fixEffPreview: "Erst eine Vorschau; geändert wird erst, wenn du bestätigst.", fixEffPage: "Öffnet eine eigene Seite; „Zurück“ führt wieder hierher.", fixEffCheck: "Danach schaut Housekeeper nach, ob es behoben ist.",
+  dueChip: "Wieder fällig: {kind}", fixPaneEmpty: "Wähle eine Antwort, dann stehen hier ihre Einzelheiten.", fixGroupFixShort: "in Home Assistant, erst Vorschau",
+});
+Object.assign(TEXT.en, {
+  fixMoreWays: "More ways", fixFootPreview: "Preview: {way}", fixFootDone: "Done – check", fixFootNote: "Save object note",
+  fixEffPreview: "A preview first; nothing changes until you confirm.", fixEffPage: "Opens a page of its own; “Back” leads here again.", fixEffCheck: "Afterwards Housekeeper looks whether it is fixed.",
+  dueChip: "Due again: {kind}", fixPaneEmpty: "Choose an answer, and its details show here.", fixGroupFixShort: "in Home Assistant, preview first",
 });
 
 // The assistant "Replace entities": choose several old entities, give each its new one, then one plan (see device_pairs.py suggest_entities, cleanup.py _mark_target_clashes); mixed into the panel in 99-register.js.
@@ -27553,6 +27694,13 @@ class FcRecommendMixin {
   // ``group``: the silent entities of a device (see fcSilent). A look at one of them would not answer for all, so there
   // is no "check again"; while the device delivers, the questions are about the missing functions.
   fcCheckTile(finding, ways, obj, rec = null, replace = "", group = null) {
+    const t = k => this.t(k);
+    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${this.fcCheckBody(finding, ways, obj, replace, group)}</div></details>`;
+  }
+
+  // What the tile holds when it is open: the three questions, the pages to open, the look by Housekeeper. The page Fix shows it
+  // beside its list, without the fold.
+  fcCheckBody(finding, ways, obj, replace = "", group = null) {
     const t = k => this.t(k), seen = this.fcCheck?.key === finding.key ? this.fcCheck.result : null;
     const verdict = !seen ? "" : seen.result === "fixed" ? this.notice("info", t("fixLooksFixed")) : seen.result === "open" ? this.notice("warn", this.t("fixLiveOpen", { detail: seen.detail || "" })) : seen.result === "error" ? this.notice("warn", t("fixLiveError")) : this.notice("info", t("fixLiveUnknown"));
     const page = ways.find(w => w.way === "open_integration" && w.path);
@@ -27560,7 +27708,7 @@ class FcRecommendMixin {
     const own = obj && (obj.object_type === "device" || (obj.object_type === "entity" && obj.device_id)) ? this.haPath(obj) : "";
     const device = own ? `<button type="button" class="btn" data-ha-path="${this.esc(own)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenDevice")}</button>` : "";
     const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
-    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p></div></details>`;
+    return `<ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p>`;
   }
 
   async fcLookNow(key) {
@@ -28721,6 +28869,11 @@ class HAHousekeeperPanel extends HTMLElement {
     const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
     const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
+    // The page Fix has one row: back, title, its three steps and the scan, whose time is its tooltip.
+    if (this.view === "fix") {
+      const scanTitle = scanned ? `${this.t("lastScanAgo", { ago: this.agoText(scanned) })} (${this.formatDate(scanned)})` : this.t("scanHint");
+      return `<div class="heading fixheading">${viewBack}<h1>${title}</h1>${this.fixSteps()}<button class="btn" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(scanTitle)}">${this.scanButtonInner()}</button></div>${this.warmupBanner()}${this.healthBanner()}`;
+    }
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) || touring ? "" : `<span class="sub">${sub}</span>`}</div>
       ${touring ? "" : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
