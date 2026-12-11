@@ -3908,6 +3908,8 @@
 "dueExpired": "el tiempo se agotó el {date}",
 "dueWorse": "ha empeorado",
 "dueWorseFollowers": "más consecuencias",
+"dueWorseFollowersN": "más consecuencias que entonces ({n})",
+"decideReasonBefore": "Antes: {reason}",
 "dueKeepOn": "Sigue bien así",
 "actEdit": "Tratar …",
 "actEditSub": "Arreglar o clasificar",

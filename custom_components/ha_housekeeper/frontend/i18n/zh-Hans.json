@@ -3908,6 +3908,8 @@
 "dueExpired": "已于 {date} 到期",
 "dueWorse": "已恶化",
 "dueWorseFollowers": "更多后续项",
+"dueWorseFollowersN": "后续项比当时更多（{n}）",
+"decideReasonBefore": "之前：{reason}",
 "dueKeepOn": "仍然这样就好",
 "actEdit": "处理 …",
 "actEditSub": "修复或归类",

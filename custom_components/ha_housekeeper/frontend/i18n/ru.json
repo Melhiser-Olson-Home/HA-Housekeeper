@@ -4833,6 +4833,8 @@
 "dueExpired": "время истекло {date}",
 "dueWorse": "стало хуже",
 "dueWorseFollowers": "больше зависимых",
+"dueWorseFollowersN": "больше зависимых, чем тогда ({n})",
+"decideReasonBefore": "Раньше: {reason}",
 "dueKeepOn": "По-прежнему всё в порядке",
 "actEdit": "Обработать …",
 "actEditSub": "Исправить или оценить",

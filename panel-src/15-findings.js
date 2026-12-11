@@ -32,7 +32,7 @@ class FindingsMixin {
   impactLine(f, withFacts = true) {
     if (!f.impact) return "";
     const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
-    const level = this.levelOf(f);
+    const level = this.rowLevel(f);
     return `${level ? this.t(`level_${level}`) : ""}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
   }
 
@@ -573,10 +573,10 @@ class FindingsMixin {
     if (!info) return this.t("dueLabel");
     const parts = [this.t(`decideKind_${info.kind}`)];
     if (info.at) parts[0] += ` · ${this.t("dueSince", { date: this.formatDate(info.at) })}`;
+    // Why it came back early, said once: more use, or more follow-ups than when it was put off (with the number then).
     if (info.worse) {
-      parts.push(this.t("dueWorse"));
-      if (info.impact_at && f.impact && info.impact_at !== f.impact) parts.push(this.t("dueWorseUse"));
-      else parts.push(this.t("dueWorseFollowers"));
+      const why = info.impact_at && f.impact && info.impact_at !== f.impact ? this.t("dueWorseUse") : Number.isInteger(info.followers_at) ? this.t("dueWorseFollowersN", { n: this.formatNumber(info.followers_at) }) : this.t("dueWorseFollowers");
+      parts.push(`${this.t("dueWorse")}: ${why}`);
     } else if (info.until) parts.push(this.t("dueExpired", { date: this.formatDate(info.until) }));
     return parts.join(" · ");
   }
@@ -589,7 +589,7 @@ class FindingsMixin {
     const opt = k => `<label class="statusopt${STATUS_TONES[k].tone ? ` ${STATUS_TONES[k].tone}` : ""}${kind === k ? " on" : ""}"><input type="radio" name="${p}-kind" value="${k}" data-${p}-kind ${kind === k ? "checked" : ""}><i class="stico"><ha-icon icon="${STATUS_TONES[k].icon}"></ha-icon></i><span><b>${this.t(`decideKind_${k}`)}</b><small>${this.t(`decideKindHint_${k}`)}</small></span></label>`;
     const days = [...(kind === "snooze" || (kind === "keep" && d.critical) ? [] : [0]), 7, 30, 90, 365].map(n => `<option value="${n}" ${Number(d.days) === n ? "selected" : ""}>${this.t("decideHow")}: ${n ? this.t("decideDays", { n }) : this.t("decideForever")}</option>`).join("");
     return `${tiles ? `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideKind"))}">${["keep", "snooze", "ignore"].map(opt).join("")}</div>` : ""}
-      <div class="statusrow"><input data-${p}-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(this.t(kind === "keep" ? "decideReasonNeeded" : "decideReason"))}">
+      <div class="statusrow"><input data-${p}-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(d.before ? this.t("decideReasonBefore", { reason: d.before }) : this.t(kind === "keep" ? "decideReasonNeeded" : "decideReason"))}">
       <select data-${p}-days aria-label="${this.esc(this.t("decideHow"))}">${days}</select></div>
       ${this.reasonChips(kind)}
       ${kind === "keep" ? this.keepHint(d, p === "bulk") : ""}

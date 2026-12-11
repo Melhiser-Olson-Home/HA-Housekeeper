@@ -62,6 +62,7 @@
     - A finding that comes to a skipped object stays on the same card.
     - The counter at the top says how many of the open cards are skipped and leads to them; above a card it reads “n cards left in this stage”.
     - The end page says “Almost there” while cards are open, and its main button leads to them; its figures agree, the open tile tells suggestions and findings apart, and the results of the stages line up.
+  - **Handle a finding** is more compact: the question, the object and why it is due stand together at the top, the effect of a decision is one line, and Cancel and Save stay at the bottom, with a button that says what it saves (such as “Later · 30 days”). The reason from before is only a hint in the field.
   - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
   - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
   - The lower “Back” button on pages that have two of them (such as the check step) works again.

@@ -4014,6 +4014,8 @@
   "dueExpired": "η προθεσμία έληξε στις {date}",
   "dueWorse": "επιδεινώθηκε",
   "dueWorseFollowers": "περισσότερα επακόλουθα",
+  "dueWorseFollowersN": "περισσότερα επακόλουθα από τότε ({n})",
+  "decideReasonBefore": "Πριν: {reason}",
   "dueKeepOn": "Ακόμα εντάξει έτσι",
   "actEdit": "Αντιμετώπιση …",
   "actEditSub": "Διόρθωση ή κατάταξη",

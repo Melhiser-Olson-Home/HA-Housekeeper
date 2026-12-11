@@ -115,11 +115,11 @@ class FixMixin {
       f.rule_id === "config_entry.missing_attribute" ? [this.t("fixAttrSeen"), this.fixAttrSeen(f), "eye-outline:blue"] : null,
       f.confidence_level && !outage ? [this.t("sortCertainty"), `<strong>${Math.round(f.confidence * 100)} %</strong>${certainty ? `<small class="factnote">${certainty}</small>` : ""}`, "shield-check-outline:green"] : null,
     ].filter(Boolean);
-    const question = f.rule_id === "device.down" && object && since ? `<p class="fixquestion"><b>${this.esc(this.t("fixDownQuestion", { name: object.name || object.object_id, span: this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) }))}</b></p>` : "";
+    const question = f.rule_id === "device.down" && object && since ? this.t("fixDownQuestion", { name: object.name || object.object_id, span: this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) }) : "";
     // The object and one line of chips lead; only what asks for a step of its own (work in progress, the cause, the last failure, a pattern) stays a row.
     const shown = lead ? rows.filter(r => r[3]) : rows;
-    const head = lead ? this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own })) : "";
-    return `${question}${head}${shown.length ? `<div class="fcinfo hasrec fixinfo" role="group">${shown.map(([label, value, look]) => { const [icon, tone] = look.split(":"); return `<div class="fcirow static"><span class="fcii fcii-${tone}"><ha-icon icon="mdi:${icon}"></ha-icon></span><span>${label}</span><span>${value}</span><i></i></div>`; }).join("")}</div>` : ""}`;
+    const head = lead ? this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own }), question) : question ? `<p class="fixquestion"><b>${this.esc(question)}</b></p>` : "";
+    return `${head}${shown.length ? `<div class="fcinfo hasrec fixinfo" role="group">${shown.map(([label, value, look]) => { const [icon, tone] = look.split(":"); return `<div class="fcirow static"><span class="fcii fcii-${tone}"><ha-icon icon="mdi:${icon}"></ha-icon></span><span>${label}</span><span>${value}</span><i></i></div>`; }).join("")}</div>` : ""}`;
   }
 
   // What the entity of a template has shown so far, and the attribute that never came; says when the hint starts to count.
@@ -138,13 +138,13 @@ class FixMixin {
     const unneeded = this.findingTopic(f) === "unneeded", span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     const first = unneeded
       ? chip("clock-outline", f.rule_id === "automation.stale" && object.last_triggered ? this.tCount("fixIdleDays", this.daysSince(object.last_triggered)) : f.rule_id === "automation.never_triggered" ? this.t("fixNeverTriggered") : this.findingTitle(f), "warn")
-      : chip("alert-circle-outline", outage ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad");
+      : chip("alert-circle-outline", outage ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad", outage && f.confidence_level ? this.t("fixSure", { n: Math.round(f.confidence * 100) }) : "");
     const when = !unneeded && !outage && since ? chip("clock-outline", this.t("fixChipSince", { date: this.formatDate(since) })) : "";
     const affects = cause && own && cause.kind === "device_down" ? this.causeDeviceLine(cause) : cause && own && cause.total_followers ? this.tCount("fixFollowers", cause.total_followers) : "";
     const impact = f.impact ? chip("eye-off-outline", this.impactLine(f)) : "";
     // How the certainty comes about is a hint on the chip, not a chip of its own.
     const hint = f.confidence_level && !outage ? this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "") : "";
-    const sure = f.confidence_level ? chip("shield-check-outline", this.t("fixSure", { n: Math.round(f.confidence * 100) }), "", hint) : "";
+    const sure = f.confidence_level && !outage ? chip("shield-check-outline", this.t("fixSure", { n: Math.round(f.confidence * 100) }), "", hint) : "";
     // A card that calls a missing action: which tab and card, and how many places of the dashboard call it.
     const call = f.rule_id === "dashboard.missing_service" ? f.evidence?.[0] : null;
     const where = call?.place ? chip("view-dashboard-outline", this.placeParts(call.place).join(" · ")) : "";
@@ -153,8 +153,15 @@ class FixMixin {
   }
 
   // The object and the chips below it, instead of a row for each fact.
-  fixHead(f, object, chips) {
-    return `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="mdi:puzzle-outline"></ha-icon></span><span><button type="button" class="link strong" data-object="${this.esc(this.findingKey(f))}">${this.esc(object.name || object.object_id)}</button>${object.object_type === "config_entry" ? "" : `<small class="factnote">${this.esc(object.object_id)}</small>`}<span class="fixchips">${chips}</span></span></div>`;
+  // With a question (a device that is down) the question leads and the object is the line below it; a long id (device, entry)
+  // is only a hint on the name. A finding due again says in the head what was decided before.
+  fixHead(f, object, chips, question = "") {
+    const plainId = !["config_entry", "device"].includes(object.object_type);
+    const name = `<button type="button" class="link${question ? "" : " strong"}" data-object="${this.esc(this.findingKey(f))}"${plainId ? "" : ` title="${this.esc(object.object_id)}"`}>${this.esc(object.name || object.object_id)}</button>`;
+    const id = plainId ? `<small class="factnote">${this.esc(object.object_id)}</small>` : "";
+    const due = f.resurfaced ? `<span class="fixdue"><ha-icon icon="mdi:alert-outline"></ha-icon>${this.esc(`${this.t("dueLabel")}: ${this.dueLine(f)}`)}</span>` : "";
+    const top = question ? `<b class="fixheadq">${this.esc(question)}</b><span class="fixheadobj">${name}${id}</span>` : `${name}${id}`;
+    return `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="mdi:puzzle-outline"></ha-icon></span><span>${top}<span class="fixchips">${chips}</span>${due}</span></div>`;
   }
 
   fixFailureText(failure) {
@@ -279,7 +286,7 @@ class FixMixin {
     // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
     const pauses = items.filter(it => it.ap).map(it => ({ rec: rec?.attr === it.attr, html: this.fcWayRow(it, key, rec?.attr === it.attr, { gate: true }) }));
     const rows = [...pauses, ...own.map((it, i) => ({ rec: rec?.attr === it.attr, html: this.fcMarkOff(this.fixRow(it.icon, this.t(it.hint), `<button type="button" class="btn${rec?.attr === it.attr ? " primary" : ""}" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`, rec?.attr === it.attr), true) }))];
-    const rest = more ? { rec: false, html: `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:tools"></ha-icon></span><span class="fctxt"><strong>${this.t("fixOpenActions")}</strong><small>${this.t("fixMoreActionsHint")}</small></span><button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("actOpen")}</button></div>` } : null;
+    const rest = more ? { rec: false, html: this.fixRow("mdi:tools", this.t("fixMoreActionsHint"), `<button type="button" class="btn" data-fix-object="${this.esc(key)}">${this.t("fixOpenActions")}</button>`, false) } : null;
     return { rows, rest, own };
   }
 
@@ -356,7 +363,7 @@ class FixMixin {
     const sort = group("fixGroupSort", this.fixSortList(f, sortEntries, this.fixSortRec(asked, sortEntries), rec?.body || ""));
     const fix = group("fixGroupFix", `${list}${self}`);
     // A finding due again says what was decided before and since when, above the choice.
-    const due = f.resurfaced ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
+    const due = f.resurfaced && !(object && !this.fixAll) ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
     // The group with the recommendation comes first; without one, sorting it out does.
     return `${error}${due}${recLine}${lead ? fix + sort : sort + fix}`;
   }
@@ -404,9 +411,32 @@ class FixMixin {
     return this.fixRuleForm(f);
   }
 
+  // The buttons of the open form leave it for the foot of the page (fixFoot), where they stay in one place whatever is open.
   fixSortList(f, entries, recK, recBody) {
     const on = this.fixSortOn(f);
-    return this.fixSortTiles(entries, { on, rec: recK, recBody, body: on ? `<div class="fixsortform">${this.fixSortBody(f, on)}</div>` : "" });
+    let form = "";
+    if (on) {
+      this._effLine = true;
+      try { form = this.fixSortBody(f, on); } finally { this._effLine = false; }
+      form = this.fixFootTake(form);
+    }
+    return this.fixSortTiles(entries, { on, rec: recK, recBody, body: on ? `<div class="fixsortform">${form}</div>` : "" });
+  }
+
+  // Takes the row of buttons out of a form and keeps it for the foot; the submit button names the form it belongs to.
+  // A form of the status says on its button what it saves: the kind and for how long.
+  fixFootTake(html) {
+    const btns = html.match(/<div class="mbtns">(?:(?!<div)[\s\S])*?type="submit"[\s\S]*?<\/div>/);
+    if (!btns || !/^<form /.test(html.trim())) return html;
+    let row = btns[0].replace('type="submit"', 'type="submit" form="fixsortform"');
+    const d = this.decide;
+    if (d && /data-decide-form/.test(html)) {
+      const n = Number(d.days) || (d.kind === "snooze" ? 30 : 0);
+      const label = `${this.t(`decideKind_${d.kind}`)} · ${n ? this.t("decideDays", { n }) : this.t("decideForever")}`;
+      row = row.replace(/(type="submit" form="fixsortform"[^>]*>)[^<]*/, `$1${this.esc(label)}`);
+    }
+    this._fixFoot = row.replace('<div class="mbtns">', '<div class="panel fcfoot fixfoot"><span class="fcprogress"></span>');
+    return html.replace(btns[0], "").replace(/^(\s*)<form /, '$1<form id="fixsortform" ');
   }
 
   // The entries as one choice; the open one has its fields right below it. ``attr`` and ``name`` keep two lists on one page apart.
@@ -426,10 +456,11 @@ class FixMixin {
     if (["keep", "snooze", "ignore"].includes(k)) {
       if (this.decide?.key === f.key) return this.decideKindSet(k);
       // A finding due again brings the reason it had.
-      const reason = this.markForm?.reason || this.excForm?.note || (f.resurfaced ? f.due_info?.reason || "" : "");
+      // The reason of the decision before is shown in the empty field, not taken over: saved again, it would be stale.
+      const reason = this.markForm?.reason || this.excForm?.note || "", before = f.resurfaced ? f.due_info?.reason || "" : "";
       this.markForm = null; this.excForm = null;
       this.openDecide(f.key, k);
-      if (reason && this.decide) { this.decide.reason = reason; this.render(); }
+      if ((reason || before) && this.decide) { if (reason) this.decide.reason = reason; if (before) this.decide.before = before; this.render(); }
       return;
     }
     await this.switchDecision("object", [f.key], "row", k);
@@ -653,7 +684,8 @@ class FixMixin {
     const bar = `<div class="fctop">${this.stepper(names.map((n, i) => ({ label: this.t(n), state: i + 1 < cur ? "done" : i + 1 === cur ? "cur" : "todo", attrs: `data-fix-step="${i + 1}"`, disabled: i + 1 > max })), this.t("fixTitle"))}</div>`;
     const nav = (back, next) => !back && !next ? "" : `<div class="panel fcfoot"><button type="button" class="btn" ${back ? `data-fix-step="${back}"` : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button><span class="fcprogress"></span>${next ? `<button type="button" class="btn primary" data-fix-step="${next}">${this.t("fixNext")}</button>` : ""}</div>`;
     let body;
-    if (cur === 1) body = `${step(1, "fixStepUnderstand", `${this.fixUnderstand(f)}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${this.fixDecide(f)}`)}${this.fixCollect(f)}${nav(0, 0)}`;
+    this._fixFoot = "";
+    if (cur === 1) { const card = step(1, "fixStepUnderstand", `${this.fixUnderstand(f)}<h4 class="fixsub">${this.t("fixStepDecide")}</h4>${this.fixDecide(f)}`); body = `${card}${this.fixCollect(f)}${this._fixFoot || nav(0, 0)}`; }
     else if (cur === 2) body = planOpen ? this.fcPlanBlock() : `${step(2, "fixStepRun", `<p class="factnote">${this.t("fixRunNone")}</p>`)}${nav(1, 0)}`;
     else body = `${step(3, "fixStepCheck", this.fixCheck(f))}${nav(1, 0)}`;
     return `<div class="stack">${bar}${body}</div>`;

@@ -3994,6 +3994,8 @@
 "dueExpired": "il tempo è scaduto il {date}",
 "dueWorse": "peggiorato",
 "dueWorseFollowers": "più conseguenze",
+"dueWorseFollowersN": "più conseguenze di allora ({n})",
+"decideReasonBefore": "Prima: {reason}",
 "dueKeepOn": "Va ancora bene così",
 "actEdit": "Gestisci …",
 "actEditSub": "Risolvi o classifica",

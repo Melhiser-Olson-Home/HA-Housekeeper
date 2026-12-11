@@ -4255,6 +4255,8 @@
 "dueExpired": "čas vypršal {date}",
 "dueWorse": "zhoršilo sa",
 "dueWorseFollowers": "viac súvisiacich nálezov",
+"dueWorseFollowersN": "viac súvisiacich nálezov ako vtedy ({n})",
+"decideReasonBefore": "Predtým: {reason}",
 "dueKeepOn": "Stále je to v poriadku",
 "actEdit": "Riešiť …",
 "actEditSub": "Opraviť alebo zaradiť",
