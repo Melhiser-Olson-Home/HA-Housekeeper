@@ -485,6 +485,13 @@ class CausesMixin {
     return level === "watch" ? own.urgency || "whenever" : level;
   }
 
+  // The level a row shows: a watched finding that is open anyway (due again, in work) shows its urgency, as it is counted.
+  rowLevel(f) {
+    const level = this.levelOf(f);
+    if (level !== "watch" || f.ignored || !(f.resurfaced || this.inWork(f))) return level;
+    return f.urgency && f.urgency !== "none" ? f.urgency : "whenever";
+  }
+
   // The entries of "Open": a chain once, at the finding of its cause.
   entryTotal() { return this.openFindings().filter(f => !this.isFollowerEntry(f)).length; }
 

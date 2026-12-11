@@ -4,7 +4,8 @@ Stored by Housekeeper only; Home Assistant objects stay untouched. Each entry sa
 (``kind``), why (``reason``), until when (``until``, optional) and by whom. An entry whose time has
 passed no longer hides the finding; it stays so the finding can be shown as due again.
 A decision outlives its finding: when the object works again, the entry rests and holds again the
-next time. ``seen`` is when a full scan last found the finding, so a resting entry can say how long
+next time, unless its time runs out meanwhile: then it is forgotten, so the finding comes back new
+and not as due. ``seen`` is when a full scan last found the finding, so a resting entry can say how long
 its finding has been away.
 A "later" remembers how bad its finding was (``impact_at``, ``followers_at``); when the scan finds it
 worse, the decision is lifted (``worse``) and the finding comes back as due.
@@ -233,6 +234,23 @@ class IgnoreStore:
                 entry["seen"] = now.isoformat()
                 changed = True
         if changed:
+            self._save()
+
+    def drop_spent(self, present: set[str], now: datetime) -> None:
+        """Forget the decisions that ran out while their finding is away: a new outage starts fresh, not as due.
+
+        Policy violations and conflicts are not scanned with the findings, so their decisions stay.
+        """
+        spent = [
+            key
+            for key, entry in self._items.items()
+            if key not in present
+            and due(entry, now)
+            and not key.startswith(("policy.", "conflict."))
+        ]
+        for key in spent:
+            del self._items[key]
+        if spent:
             self._save()
 
     def review(self, current: dict[str, tuple[str, int]], now: datetime) -> list[str]:

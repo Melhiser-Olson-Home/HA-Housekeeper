@@ -121,6 +121,8 @@
   - Beim Überbleibsel eines Duplikats wird auch am Ausfall das Zusammenführen empfohlen.
   - Befunde zu fehlschlagenden Läufen und verfehlten Zielen werten nach einer Änderung nur die Läufe ab dem Tag danach.
   - Eine Entscheidung bleibt bestehen, wenn aus „nicht verfügbar“ „nicht mehr geliefert“ wird.
+  - Eine Entscheidung, deren Zeit abläuft, während ihr Befund weg ist, wird vergessen: Ein späterer neuer Ausfall wird erst beobachtet statt gleich „Fällig“.
+  - Ein fälliger Befund oder einer in Arbeit zeigt in der Liste seine Stufe statt „Wird beobachtet“, so wie er gezählt wird.
   - Ein Messwert, der oft von selbst wieder einen Wert bekommt (etwa die Windböen eines Wetterdienstes), gilt als „hat nur zeitweise einen Wert“: Er wird nicht mehr laut, und empfohlen ist die Regel, die nur „unbekannt“ ausblendet.
   - Eine Objekt-Notiz wird für eine Entität ohne Wert nur noch empfohlen, wenn sie etwas ausblendet: Liefert das Gerät andere Werte, nicht mehr; ist das ganze Gerät still, öffnet sie sich am Gerät mit „Nur zeitweise an“ statt mit „Nicht löschen“.
 - **Absicherung:**

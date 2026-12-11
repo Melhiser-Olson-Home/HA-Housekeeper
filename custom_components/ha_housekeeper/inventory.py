@@ -2278,7 +2278,9 @@ class InventoryScanner:
         step("mark_ignored_blocked")
         # A preliminary scan misses findings: it says nothing about what is away.
         if not preliminary:
-            self.ignored.note_seen({f["key"] for f in findings}, datetime.now(UTC))
+            found, seen_at = {f["key"] for f in findings}, datetime.now(UTC)
+            self.ignored.note_seen(found, seen_at)
+            self.ignored.drop_spent(found, seen_at)
         # A blocked or dead automation may be switched off by a plan, though its entity is "working".
         stuck = {
             f["object_id"]

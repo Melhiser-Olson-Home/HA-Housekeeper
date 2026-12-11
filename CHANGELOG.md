@@ -121,6 +121,8 @@
   - For the leftover of a duplicate, merging is advised at the outage, too.
   - After a change, findings about failing runs and missed goals judge only the runs from the day after.
   - A decision stays when “not available” turns into “no longer provided”.
+  - A decision whose time runs out while its finding is away is forgotten: a later new outage is watched first instead of being “Due” right away.
+  - A finding that is due or in work shows its level in the list instead of “Being watched”, as it is counted.
   - A measurement that often gets a value again by itself (such as the wind gusts of a weather service) counts as one that has a value only at times: it no longer grows loud, and the rule that hides only “unknown” is advised.
   - An object note is advised for an entity without a value only where it hides something: no longer when the device delivers other values; when the whole device is silent, it opens on the device with “Only at times on” instead of “Do not delete”.
 - **Safeguards:**

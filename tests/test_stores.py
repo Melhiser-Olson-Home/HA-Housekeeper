@@ -145,6 +145,21 @@ async def test_a_decision_rests_while_its_finding_is_away_and_knows_when_it_was_
     )
 
 
+async def test_a_decision_that_runs_out_while_its_finding_is_away_is_forgotten(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = IgnoreStore(hass)
+    await store.async_load()
+    then = datetime(2026, 9, 1, tzinfo=UTC)
+    for key in ("rule|away|", "rule|here|", "rule|holds|", "policy.x|b|"):
+        store.decide(key, "snooze", then, until=then + timedelta(days=7))
+    store.decide("rule|holds|", "snooze", then, until=then + timedelta(days=30))
+    store.drop_spent({"rule|here|"}, then + timedelta(days=8))
+    assert store.entry("rule|away|") is None, "a new outage starts fresh, not as due"
+    assert store.is_due("rule|here|"), "a finding that is there stays due"
+    assert store.entry("rule|holds|") and store.entry("policy.x|b|")
+
+
 async def test_decisions_keep_their_reason_run_out_and_read_old_entries(
     hass: HomeAssistant, hass_storage
 ) -> None:
