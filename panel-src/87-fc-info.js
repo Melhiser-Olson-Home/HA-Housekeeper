@@ -217,11 +217,6 @@ class FcInfoMixin {
     return { what, may, group: null, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcLogN", { n }), head, note: main ? this.t("fcGroupNote") : "", rows }, this.fcUsersList(key, obj)] };
   }
 
-  // The facts and the exact words of the finding, folded; an opened fold stays open when the page is drawn again.
-  fcDetails(id, body) {
-    return `<details class="fcfollows fcdetails"${this.fcDetailsOpen === id ? " open" : ""} data-fc-details="${this.esc(id)}"><summary><span>${this.t("fcDetailsHead")}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary>${body}</details>`;
-  }
-
   // The reasons behind the impact; the level itself is the chip above and is not said twice.
   fcImpactWhy(f) {
     return (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");

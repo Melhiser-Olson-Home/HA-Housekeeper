@@ -47,23 +47,6 @@ Object.assign(TEXT.en, {
 });
 
 class FcQueueMixin {
-  // "For these it is normal": the entities of a device that still answers are kept as they are, for good or for a time.
-  // It decides these findings only, so the device itself stays watched.
-  fcNormalTile(key, keys, kattr, critical) {
-    const t = (k, p) => this.t(k, p), id = `normal:${key}`, open = this.fcSelfOpen === id ? " open" : "";
-    const until = days => t("fcNormalUntil", { date: new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang) });
-    const row = (label, hint, days) => this.fcTitledRow(days ? "mdi:calendar-clock" : "mdi:all-inclusive", label, this.esc(hint), `data-fc-normal="${days}" ${kattr}`, t("fcVerbApply"));
-    const short = this.keepDays(true), rows = critical ? row(t("fcNormalDays", { n: short }), until(short), short) : `${row(t("fcNormalForever"), t("fcNormalForeverHint"), 0)}${row(t("fcNormalYear"), until(KEEP_DAYS), KEEP_DAYS)}`;
-    return `<details class="fcself fcnote fcnormal" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="${STATUS_TONES.keep.icon}"></ha-icon></span><span><b>${t("fcNormalTitle", { n: this.formatNumber(keys.length) })}</b><small>${t("fcNormalSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.esc(t("fcNormalNote", { tab: t("state_known") }))}${critical ? ` ${t("fcNormalCritical")}` : ""}</p></div></details>`;
-  }
-
-  // "Replace or switch off": the ways that get rid of an entity, folded into one answer.
-  fcChangeTile(id, entries) {
-    const open = this.fcSelfOpen === `change:${id}` ? " open" : "", rows = entries.map(e => e.list).join("");
-    const note = !rows.includes("data-fc-plan=") ? "" : this.fcReadOnly() ? `<p class="fcfacts">${this.t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></p>` : `<p class="fcfacts">${this.t(this.fcWord("fcQueueNote", "fcStepQueueNote"))}</p>`;
-    return `<details class="fcself fcchange" data-fc-self="change:${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:swap-horizontal"></ha-icon></span><span><b>${this.t("fcChangeHead")}</b><small>${this.t("fcChangeSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${rows}${note}</div></details>`;
-  }
-
   // The plans marked on the cards of a stage, from the history (it is kept on the server, so they survive a reload); one that ran loses its plan.
   fcQueued(n) {
     return this.fcLogGet().filter(e => e.stage === n && e.action === "pick" && e.plan && e.object).map(e => ({ id: e.id, stage: n, key: e.object, keys: e.keys || [e.key], req: e.plan, name: e.name || "", label: e.label || "" }));
@@ -81,15 +64,6 @@ class FcQueueMixin {
     const members = all.filter(o => o.object_type === "entity" && o.device_id === id);
     return Boolean(kept(obj) || obj.device_kind === "child" || members.some(o => kept(o) || (o.status && !["orphaned", "unavailable", "unknown", "disabled"].includes(o.status)))
       || all.some(o => o.object_type === "device" && (o.via_device_id === id || o.parent_device_id === id)));
-  }
-
-  fcGoneTile(key, obj) {
-    const t = (k, p) => this.t(k, p), id = `gone:${key}`, open = this.fcSelfOpen === id ? " open" : "";
-    const plan = { kind: "disable_device", object_id: obj.object_id }, label = t("fcGoneOff"), used = this.fcUsers(key).length;
-    const row = !this.fcGoneOffer(obj) ? "" : this.fcTitledRow("mdi:cancel", this.esc(label), this.esc(t("fcGoneOffText", { days: FC_QUARANTINE_DAYS })), `data-fc-plan="${this.esc(JSON.stringify(plan))}" data-key="${this.esc(key)}" data-label="${this.esc(label)}"${this.planBusy ? " disabled" : ""}`, t("fcVerbQueue"));
-    const path = this.haPath?.(obj), ha = path ? `<div class="fcplanbtns"><button type="button" class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcGoneHa")}</button></div>` : "";
-    const note = this.fcReadOnly() ? `<p class="fcfacts">${t("fcOffNote", { mode: this.modeName() })} <button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button></p>` : used ? `<p class="fcfacts">${this.tCount("fcGoneUsed", used)}</p>` : `<p class="fcfacts">${t(this.fcWord("fcQueueNote", "fcStepQueueNote"))}</p>`;
-    return `<details class="fcself fcgone" data-fc-self="${this.esc(id)}"${open}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:delete-clock-outline"></ha-icon></span><span><b>${t("fcGoneHead")}</b><small>${t(row ? "fcGoneSub" : "fcGoneSubHa")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${row}${ha}${note}</div></details>`;
   }
 
   // The buttons of the plans on the cards of stage 1, 2 and 3 mark; on every other page they open the preview at once.

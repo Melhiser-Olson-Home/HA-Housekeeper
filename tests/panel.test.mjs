@@ -8418,9 +8418,9 @@ test("the cleanup round and the suggestions of stage 2 use the same tiles, each 
   el.data = { ...DATA, findings: [], objects: [] };
   el.round = { rows: [row("a"), row("b")], picked: new Set(["a"]), error: "" };
   const end = el.fcRoundEnd([row("a")], "", "");
-  assert.ok(end.includes("fcrecbox fcanswers") && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
+  assert.ok(end.includes('class="fixgrid"') && end.includes("data-fc-rplan") && end.includes("Shows every change as a preview") && !/class="fcact[ "]/.test(end));
   const collect = el.fcRoundCollect([row("a"), row("b")], [row("a")], "", "");
-  assert.ok(collect.includes("Mark all 2 for removal") && collect.includes("data-fc-rsingle") && collect.includes("fcrecbox fcanswers") && collect.includes('<span class="fctxt"'));
+  assert.ok(collect.includes("Mark all 2 for removal") && collect.includes('data-fc-pick="single"') && collect.includes('class="fixgrid"') && collect.includes('<label class="fixopt'));
   assert.equal(el.t("fcTake"), "Set an object note");
 });
 
@@ -8771,7 +8771,7 @@ test("the head of the tour counts the whole way and names its skipped cards, the
   el.fc = { later_days: 90, state: { started_at: "2026-11-01T00:00:00+00:00", stage: 5, done: [], log: [{ id: "s", stage: 3, action: "skip", key: "c", keys: ["c"] }], start_count: 2 }, stages: { 1: [], 2: [], 3: ["c"], 4: [], 5: ["d"] } };
   el.fcWiz = { step: 5, on: true };
   const head = el.fcCounterHtml().html;
-  assert.ok(head.includes("2 cards open") && head.includes("1 of them skipped") && el.fcLaterCard(1).includes("1 card left in this stage"));
+  assert.ok(head.includes("2 cards open") && head.includes("1 of them skipped") && el.fcLaterCard(1).includes("1 card left"));
   await el.fcShowSkipped();
   assert.ok(el.fcWiz.step === 3 && !el.fcSkippedCards(3), "the skipped card comes back in its stage");
 });
@@ -8794,7 +8794,7 @@ test("the card of a suggestion says what happens before the two answers, and 'ne
   el.oftenSuggestions = () => [{ key: "entity:a", hides: 3, often: { days: 30, info: { episodes: 18, mean_seconds: 25200, pattern_hour: 22 } } }];
   el.fcWiz = { step: 2, on: true };
   const html = el.fcOftenStep(1);
-  assert.ok(html.includes("This entity often drops out between 22:00 and 00:00: 18 outages in 30 days, 7 h on average.") && !html.includes("..<") && html.includes("The 3 findings are hidden") && html.indexOf("data-fc-take") < html.indexOf("data-fc-oskip") && html.indexOf("data-fc-oskip") < html.indexOf("data-fc-details"));
+  assert.ok(html.includes("This entity often drops out between 22:00 and 00:00.") && html.includes("18 outages in 30 days") && html.includes("7 h per outage on average") && !html.includes("..<") && html.includes("The 3 findings are hidden") && html.indexOf('data-fc-pick="take"') < html.indexOf('data-fc-pick="no"') && html.indexOf('data-fc-pick="no"') < html.indexOf("data-fc-take="));
 });
 
 test("an outage with a chain is looked at first, the recommended note says why, and one is one", () => {
@@ -8861,12 +8861,39 @@ test("stage 5 and stage 2 use the same frame: facts in fixed rows, the days of t
   const f = (key, impact) => ({ key, rule_id: "entity.unused", object_id: `sensor.${key}`, classification: "unused", impact, ignored: false });
   el.data = { ...DATA, findings: [f("a", "low"), f("b", "info")] };
   const html = el.fcLaterCard(2);
-  assert.ok(html.includes("2 findings can wait") && html.includes("Can wait") && html.includes("on 2 objects") && html.includes('data-fc-restdays="30"') && !html.includes('type="number"'));
-  assert.ok(html.includes('data-fc-restdays="365"') && !html.includes('data-fc-restdays="90"') && html.includes("data-fc-later"));
+  assert.ok(html.includes("2 findings can wait") && html.includes("Can wait") && html.includes("on 2 objects") && html.includes('data-fc-pick="d30"') && !html.includes('type="number"'));
+  assert.ok(html.includes('data-fc-pick="d365"') && !html.includes('data-fc-restdays="90"') && html.includes("data-fc-later"));
   const item = { key: "entity:sensor.x", hides: 3, often: { days: 30, info: { episodes: 12, mean_seconds: 7200, pattern_hour: 3 } } };
   const block = el.fcOftenInfo(item, { link: "entity:sensor.x", pattern: "Usually fails between 03:00 and 05:00" });
   assert.equal(block.split("fcirow").length - 1 >= 4, true);
   assert.ok(block.includes("12 outages in 30 days") && block.includes("2 h per outage on average") && block.includes("The object note hides 3 findings"));
+});
+
+test("the cards of stage 2, 4 and 5 are built like those of stage 1 and 3: a head band, the answers as a list, the button of the foot does the picked one", () => {
+  const { el } = panel("en");
+  el.render = () => {};
+  el._hass = { language: "en", callWS: async () => el.fc };
+  const f = (key, impact) => ({ key, rule_id: "entity.unused", object_id: `sensor.${key}`, classification: "unused", topic: "unneeded", impact, ignored: false });
+  el.data = { ...DATA, objects: [], causes: [], edges: [], findings: [f("a", "low"), f("b", "info"), f("c", "low")] };
+  el.fc = { later_days: 90, state: { started_at: "2026-10-23T08:00:00+00:00", stage: 5, done: [], log: [] }, stages: { 1: [], 2: [], 3: [], 4: ["c"], 5: ["a", "b"] } };
+  el.fcWiz = { step: 5, on: true };
+  const frame = html => html.includes("<!--tourbar-->") && html.includes('class="fixhead"') && html.includes('class="cardpos"') && html.includes('class="fixgrid"') && html.includes('class="fixfoot"') && !html.includes("fcposline") && !html.includes("fcdetails");
+  assert.ok(frame(el.fcLaterCard(2)) && el.fcLaterCard(2).includes("data-fc-later"));
+  el.fcPickSet("d30");
+  assert.ok(el.fcLaterCard(2).includes('data-fc-restdays="30"') && !el.fcLaterCard(2).includes("data-fc-later"), "a click in the list only picks");
+  assert.ok(!el.wizardView().includes('class="panel fcfoot"'), "leaving the stage is an item of the menu");
+  el.oftenSuggestions = () => [{ key: "entity:a", hides: 2, often: { days: 30, info: { episodes: 5 } } }, { key: "entity:b", hides: 1, often: { days: 30, info: {} } }];
+  el.fcWiz = { step: 2, on: true };
+  const sug = el.fcOftenStep(2);
+  assert.ok(frame(sug) && sug.includes("data-fc-take=") && sug.includes("data-fc-takeall") && sug.includes("data-fc-skipcard"));
+  el.fcPickSet("no");
+  assert.ok(el.fcOftenStep(2).includes("data-fc-oskip=") && !el.fcOftenStep(2).includes("data-fc-take="));
+  el.fcWiz = { step: 4, on: true };
+  el.round = { rows: [{ finding_key: "c", object_type: "entity", object_id: "sensor.c", name: "C", kind: "remove_entity", group: "look", reasons: ["used_certain"] }], picked: new Set(), error: "", single: false };
+  const one = el.fcRoundCards();
+  assert.ok(frame(one) && one.includes("data-fc-rlater") && one.includes("data-fix-open"));
+  el.fcPickSet("keep");
+  assert.ok(el.fcRoundCards().includes("data-fc-rkeep"));
 });
 
 test("stage 4 of the cleanup is a card per object: the safe ones first as one card, marking is kept in the history, the marked ones go into one plan", async () => {
@@ -8881,12 +8908,12 @@ test("stage 4 of the cleanup is a card per object: the safe ones first as one ca
   const row = (key, group) => ({ finding_key: key, object_type: "entity", object_id: `sensor.${key}`, name: key.toUpperCase(), kind: "remove_entity", group, reasons: group === "look" ? ["used_certain"] : [] });
   el.round = { rows: [row("a", "safe"), row("b", "safe"), row("c", "look")], picked: new Set(), error: "", single: false };
   let html = el.fcRoundCards();
-  assert.ok(html.includes("2 objects without use") && html.includes("data-fc-rpick") && html.includes("Mark all 2") && html.includes("data-fc-rsingle"), "the safe ones come first as one card");
+  assert.ok(html.includes("2 objects without use") && html.includes("data-fc-rpick") && html.includes("Mark all 2") && html.includes('data-fc-pick="single"'), "the safe ones come first as one card");
   await el.fcRoundPick(["a", "b"], "2 findings");
   assert.equal(calls.find(c => c.action === "log_add").entry.action, "pick", "marking is kept in the history on the server");
   assert.ok(el.round.picked.has("a") && el.round.picked.has("b") && el.fcLogGet().length === 1);
   html = el.fcRoundCards();
-  assert.ok(html.includes("data-fc-rkeep") && html.includes("data-fc-rlater") && html.includes("data-fc-skipcard") && html.includes("C"), "then one card per object");
+  assert.ok(html.includes('data-fc-pick="keep"') && html.includes("data-fc-rlater") && html.includes("data-fc-skipcard") && html.includes("C"), "then one card per object");
   assert.ok(!el.fcSeen(4), "an open card is left");
   el.fcLogAdd({ stage: 4, action: "skip", key: "c", keys: ["c"] });
   assert.ok(el.fcSeen(4), "only marked and skipped ones left: on to the next stage");

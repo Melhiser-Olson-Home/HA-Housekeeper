@@ -195,13 +195,6 @@ class FcRecommendMixin {
     return f.delete_advised ? "fcRecFixLoneAdvised" : f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
 
-  // Under the answers of a broken reference: the person did it themselves (in Home Assistant), so Housekeeper scans again.
-  fcRecheckRow(f) {
-    if (f.topic !== "broken_references") return "";
-    const open = this.fcRecheckState?.key === f.key;
-    return `<div class="fcrecheck"><span>${this.t(open ? "fcRecheckOpen" : "fcRecheckAsk")}</span><button type="button" class="btn" data-fc-recheck="${this.esc(f.key)}"${this.busy ? " disabled" : ""}>${this.t(open ? "fcRecheckAgain" : "fcRecheckBtn")}</button></div>`;
-  }
-
   async fcRecheck(key) {
     if (this.busy) return;
     this.fcRecheckState = null;
@@ -448,17 +441,8 @@ class FcRecommendMixin {
     return { entries, finding, list };
   }
 
-  // What the person can do for an outage Housekeeper cannot repair, folded as one answer: three questions, the page of the
-  // integration where it has one, and a look by Housekeeper afterwards.
-  // ``group``: the silent entities of a device (see fcSilent). A look at one of them would not answer for all, so there
-  // is no "check again"; while the device delivers, the questions are about the missing functions.
-  fcCheckTile(finding, ways, obj, rec = null, replace = "", group = null) {
-    const t = k => this.t(k);
-    return `<details class="fcself${rec ? " fcselfrec" : ""}" data-fc-self="${this.esc(finding.key)}"${this.fcSelfOpen === finding.key ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:magnify"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcCheckHead")}</b><small>${rec ? this.esc(rec.body) : t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${this.fcCheckBody(finding, ways, obj, replace, group)}</div></details>`;
-  }
-
-  // What the tile holds when it is open: the three questions, the pages to open, the look by Housekeeper. The page Fix shows it
-  // beside its list, without the fold.
+  // What the person can do for an outage Housekeeper cannot repair: the three questions, the pages to open, the look by
+  // Housekeeper. The cards of the cleanup and the page Fix show it beside their list.
   fcCheckBody(finding, ways, obj, replace = "", group = null) {
     const t = k => this.t(k), seen = this.fcCheck?.key === finding.key ? this.fcCheck.result : null;
     const verdict = !seen ? "" : seen.result === "fixed" ? this.notice("info", t("fixLooksFixed")) : seen.result === "open" ? this.notice("warn", this.t("fixLiveOpen", { detail: seen.detail || "" })) : seen.result === "error" ? this.notice("warn", t("fixLiveError")) : this.notice("info", t("fixLiveUnknown"));

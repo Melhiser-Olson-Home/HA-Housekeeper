@@ -614,17 +614,22 @@ class FirstCleanupMixin {
     if (!count) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div></section>`;
     const open = this.stageOpen(5), days = this.fc.later_days || 90, n = this.formatNumber(count), t = (k, p) => this.t(k, p);
     const owners = new Set(open.map(f => this.ownerKey(f))).size, followers = open.reduce((sum, f) => sum + this.fcFollowers(f), 0);
-    const date = d => new Date(Date.now() + d * 864e5).toLocaleDateString(this.lang);
-    const info = [
-      [t("fcInfoImpact"), t("level_whenever")],
-      [t("fcRestObjects"), t(owners === 1 ? "fcRestObjects1" : "fcRestObjectsN", { n: this.formatNumber(owners) })],
-      [t("fcInfoLinks"), followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing")],
-    ].map(([label, text]) => `<div class="fcirow static"><span></span><span>${this.esc(label)}</span><span>${this.esc(text)}</span><i></i></div>`).join("");
-    const rows = [30, 90, 180, 365].filter(d => d !== days).map(d => this.fcTitledRow("mdi:clock-outline", t("decideDays", { n: d }), this.esc(t("fcRestBackOn", { date: date(d) })), `data-fc-restdays="${d}"`, t("fcVerbApply"))).join("");
-    const other = `<details class="fcself fcnote" data-fc-self="rest"${this.fcSelfOpen === "rest" ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:calendar-clock"></ha-icon></span><span><b>${t("fcRestOther")}</b><small>${t("fcRestOtherSub")}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody"><div class="fcmarkrows">${rows}</div></div></details>`;
-    const go = this.fcAnswer("fcrestgo", "mdi:clock-outline", this.tCount("fcLaterGo", count), t("fcRestBackOn", { date: date(days) }), "data-fc-later", true);
+    const date = d => new Date(Date.now() + d * 864e5).toLocaleDateString(this.lang), esc = v => this.esc(v);
+    this.fcCardCtx = { n: 5, keys: ["rest:5"], f: { key: "", object_id: "" }, key: "" };
     const is = followers ? `${t("fcRestIs")} ${this.tCount("fcRestHang", followers)}` : t("fcRestIsFree");
-    return `<section class="panel fccard"><div class="pad"><small class="fcposline">${this.fcPosition(5, 1)}</small><div class="fctitle">${this.tile("entity", "mute")}<div><h3>${this.tCount("fcRestHead", count)}</h3><small class="fcid">${this.tCount("fcRestAt", owners)}</small></div></div><p class="fcwhat"><strong>${is}</strong></p><p class="fcmay">${t("fcRestSafe")}</p>${this.fcAnswers([[go, true], [other, false]])}${this.fcDetails("rest", `<div class="fcinfo">${info}</div>`)}${this.fcFoot(this.fcPrevButton(5))}</div></section>`;
+    const question = t("fcAskHead", { name: this.tCount("fcRestHead", count), what: is });
+    // The facts of "Details" are the object line (level, how many objects) and a chip (what hangs on them).
+    const objLine = esc([t("level_whenever"), this.tCount("fcRestAt", owners)].join(" · "));
+    const chips = this.fixChip("link-variant", followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing"), followers ? "" : "hint", t("fcInfoLinks"));
+    // The usual time is recommended; the other times are answers beside it, each saved by the button of the foot.
+    const label = d => `${this.tCount("fcLaterGo", count)} · ${t("decideDays", { n: d })}`;
+    const rows = [days, ...[30, 90, 180, 365].filter(d => d !== days)].slice(0, FIX_SHOWN).map(d => ({
+      id: `d${d}`, rec: d === days, icon: d === days ? "mdi:clock-outline" : "mdi:calendar-clock", name: esc(t("decideDays", { n: d })), hint: t("fcRestBackOn", { date: date(d) }), effect: t("fcRestSafe"), label: label(d),
+      action: d === days ? `<button type="button" class="btn" data-fc-later>${esc(label(d))}</button>` : `<button type="button" class="btn" data-fc-restdays="${d}">${esc(label(d))}</button>`,
+    }));
+    const skip = `<button type="button" class="btn quiet" data-fc-next>${t(this.fcWord("fcSkip", "fcSkipStep"))}</button>`;
+    const body = this.fcChoices({ card: "rest:5", groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows }], skip });
+    return this.fcFrame({ anim: "5:rest", icon: "mdi:clock-outline", question: esc(question), sr: question, objLine, chips, pos: this.fcCardPos(5, 1), body });
   }
 
   fcEmpty() { return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div></section>`; }
@@ -663,17 +668,6 @@ class FirstCleanupMixin {
   // "All cards are looked at, n skipped ones stay open", or that the stage is through.
   fcCardsLeftText(skipped, n) { return skipped ? this.tCount("fcCardsLeft", skipped) : this.t("fcStageSeen", { name: this.t(`fcStage${n}`) }); }
 
-  // Above a card: how many are left in this stage, and how many wait because they were skipped.
-  // "New since the start", beside the impact of a card.
-  fcNewMark(fresh) { return fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : ""; }
-
-  fcPosition(n, left) {
-    const skipped = this.fcSkippedCards(n);
-    const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
-    const short = this.fcShort(), stage = short ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n });
-    return `<span class="fcpos${short ? " short" : ""}"><span><span class="fcposname"><b>${this.t(`fcStage${n}`)}</b>, </span><span class="fcposstage">${stage}</span></span><span>${this.tCount(this.fcWord("fcPosCards", "fcPosCardsStep"), left)}${wait}</span></span>`;
-  }
-
   // The figure at the right of a card: how many are left in its stage, and the skipped ones with the way to them.
   fcCardPos(n, left) {
     const skipped = this.fcSkippedCards(n);
@@ -699,18 +693,6 @@ class FirstCleanupMixin {
     this.fcPop = this.fcPop?.card === card && this.fcPop.id === id ? null : { card, id };
     this.render();
     this.shadowRoot?.querySelector?.(`[data-fc-pop="${id}"]`)?.focus?.();
-  }
-
-  // One large answer of a card: its button is the title, the sentence under it describes it.
-  fcAnswer(id, icon, label, text, attr, rec = false) {
-    return this.fixRow(icon, text, `<button type="button" class="btn${rec ? " primary" : ""}" ${attr} aria-describedby="${rec ? `${id}tag ` : ""}${id}">${label}</button>`, rec, false)
-      .replace('<span class="fctxt">', `${rec ? `<em class="fctag" id="${id}tag">${this.t("fcRecTag")}</em>` : ""}<span class="fctxt" id="${id}">`);
-  }
-
-  // "What is to happen?": the recommended answer filled, the others under it; ``list`` is [[html, recommended]].
-  fcAnswers(list) {
-    const rec = list.filter(x => x[1]).map(x => x[0]).join(""), others = list.filter(x => !x[1]).map(x => x[0]).join("");
-    return `<p class="fcask">${this.t("fcAsk")}</p>${rec ? `<div class="fcrecbox fcanswers">${rec}</div>` : ""}${others ? `<div class="fcother fcanswers">${others}</div>` : ""}`;
   }
 
   // The actions of a card as tiles, in groups that say what they apply to: icon, name and a sentence on what it does.
@@ -781,33 +763,60 @@ class FirstCleanupMixin {
     const objLine = [this.fcObjectLine(obj) || this.esc(f.object_id), !check && facts.may ? this.esc(facts.may) : ""].filter(Boolean).join(" · ");
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
-    const pop = this.fcPop?.card === keys.join() ? facts.lists.find(l => l.id === this.fcPop.id && l.rows.length) : null;
+    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
+    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: OUTAGE_RULES.includes(f.rule_id) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
+    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", name), sr: question.replace("\u0001", plainName), objLine, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
+  }
+
+  // The icon of the head band of a card for the kind of its object.
+  fcIcon(type) { return FC_USER_ICONS[type] || { device: "mdi:devices", entity: "mdi:flash-outline" }[type] || "mdi:puzzle-outline"; }
+
+  // The lists of a card behind chips of its head (who uses it, the follow-ups, its findings): a chip with rows opens its
+  // list as a popover over the card, one without rows is a quiet chip. ``card`` names the card the open list belongs to.
+  // A list is { id, icon, text, head, note, rows }.
+  fcChipLists(lists, card) {
+    const pop = this.fcPop?.card === card ? lists.find(l => l.id === this.fcPop.id && l.rows.length) : null;
     const chip = l => (l.rows.length
       ? `<button type="button" class="fixchip pop${pop === l ? " open" : ""}" data-fc-pop="${l.id}" aria-haspopup="dialog" aria-expanded="${pop === l}" title="${this.esc(l.head)}"><ha-icon icon="${l.icon}"></ha-icon>${this.esc(l.text)}</button>`
       : `<span class="fixchip hint" title="${this.esc(l.note)}"><ha-icon icon="${l.icon}"></ha-icon>${this.esc(l.text)}</span>`);
-    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
-    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: OUTAGE_RULES.includes(f.rule_id) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
-    // "New since the start" stands under the position, so the chips keep to one line.
-    const chips = `${own}${facts.lists.map(chip).join("")}`, fresh = this.fcIsNew(unit) ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${this.t("fcNewPill")}</span>` : "";
     const popover = pop ? `<div class="popover" role="dialog" aria-label="${this.esc(pop.head)}" data-fc-popover><div class="pophead"><b>${this.esc(pop.head)}</b>${pop.note ? `<small>${this.esc(pop.note)}</small>` : ""}</div><div class="poplist">${pop.rows.join("")}</div></div>` : "";
-    const head = `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="${FC_USER_ICONS[obj?.object_type] || { device: "mdi:devices", entity: "mdi:flash-outline" }[obj?.object_type] || "mdi:puzzle-outline"}"></ha-icon></span><div><b class="fixheadq">${this.esc(question).replace("\u0001", name)}</b><span class="objline">${objLine}</span><div class="fixchips">${chips}</div>${popover}</div><span class="cardpos"><span>${this.fcCardPos(n, queue.length)}</span>${fresh}</span></div>`;
-    // The heading is for a screen reader and the focus after an answer; the band says it for the eye.
-    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(`${n}:${keys.join()}`)}"><h3 class="sr-only">${this.esc(question.replace("\u0001", plainName))}</h3><!--tourbar-->${head}${options}</section>`;
+    return { chips: lists.map(chip).join(""), popover };
   }
 
-  // The follow-ups an answer to this card covers, each by name.
-  // Stage 2 asks about a device that has been off for long: the question, and what each answer means.
-  fcOffAsk(obj) {
-    const gone = this.fcGoneOffer(obj) ? ` ${this.esc(this.t("fcOffGone"))}` : "";
-    return `<div class="fcsec"><p class="fcseclab"><strong>${this.t("fcStage2")}</strong></p><p class="fcfacts">${this.esc(this.t("fcOffAskYes"))} ${this.esc(this.t("fcOffAskNo"))}${gone}</p></div>`;
+  // The frame of every card of the tour, built like the page to handle a finding: the head band with the question
+  // (``question`` as html, the object its link; ``sr`` the same in plain words), the object line in plain type, one line
+  // of chips with their lists, and at the right how many cards are left; under it the answers and the foot (``body``).
+  // The progress of the way becomes the top edge of the card. "New since the start" stands under the figure, so the
+  // chips keep to one line. The heading is for a screen reader and the focus after an answer; the band says it for the eye.
+  fcFrame({ anim, icon, question, sr, objLine = "", chips = "", popover = "", pos = "", fresh = false, body }) {
+    const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${this.t("fcNewPill")}</span>` : "";
+    const head = `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span><div class="fixchips">${chips}</div>${popover}</div><span class="cardpos"><span>${pos}</span>${isNew}</span></div>`;
+    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(anim)}"><h3 class="sr-only">${this.esc(sr)}</h3><!--tourbar-->${head}${body}</section>`;
   }
 
-  fcFollowList(keys) {
-    const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
-    if (!follows.length) return "";
-    const rows = follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); });
-    return `<div class="fcsec"><p class="fcseclab"><strong>${this.tCount("fcFollowsHead", follows.length)}</strong><span>${this.t("fcFollowsCover")}</span></p>${this.fcRowList(`f:${keys[0]}`, rows)}</div>`;
+  // The answers of a card that has answers of its own (a suggestion of stage 2, an object of the round, the rest): the list
+  // of the page Fix with the recommended one picked, the details of the picked one beside it, and the foot with what it
+  // does, "Skip" and the one button named after it. Nothing is done by a click in the list: the button of the foot does it.
+  // An answer is { id, icon, tone, name (html), hint, short, rec, action (its button), label, effect, body }; a group is
+  // as in ``choiceGrid``. ``card`` names the card the picked answer belongs to (as ``fcPickSet`` keeps it).
+  fcChoices({ card, groups, skip = "", rec = null }) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v);
+    const shown = groups.filter(Boolean).map(g => ({ ...g, rows: g.rows.filter(Boolean).map(e => ({ ...e, attr: `data-fc-pick="${esc(e.id)}"` })) }));
+    const all = shown.flatMap(g => g.rows), recEntry = all.find(e => e.rec) || null;
+    const picked = this.fcPick?.card === card && all.some(e => e.id === this.fcPick.id) ? this.fcPick.id : recEntry?.id || "";
+    const sel = all.find(e => e.id === picked) || null;
+    const why = sel?.rec && rec?.body && rec.body !== sel.hint ? `<span class="fixwhy">${esc(t("fixWhy", { text: rec.body }))}</span>` : "";
+    // Without a recommended answer the details say why none is (Housekeeper runs no plans in this mode).
+    const empty = rec && !recEntry ? `<p class="fixwhy fixrecline"><b>${esc(t("fcRecLabel"))}: ${esc(rec.head)}</b> ${esc(rec.body)}</p>` : `<p class="factnote">${t("fixPaneEmpty")}</p>`;
+    const effect = sel?.effect ? `<p class="effectline"><span>${esc(sel.effect)}</span></p>` : '<span class="fcprogress"></span>';
+    const button = sel?.action ? this.fixFootBtn(sel.action, esc(sel.label || this.fixLabel(sel.action))) : "";
+    const grid = this.choiceGrid({ groups: shown, picked, sel, name: "fc-pick", ask: t("fcAsk"), askSr: true, pane: () => (sel ? `${this.fixPaneHead(sel, why)}${sel.body || ""}` : empty) });
+    return `${grid}<div class="fixfoot">${effect}${skip}${button}</div>`;
   }
+
+  // The quiet "Skip for now" of the foot of a card.
+  fcSkipQuiet(key, attrs) { return `<button type="button" class="btn quiet" data-fc-skipcard="${this.esc(key)}" ${attrs}>${this.t("fcSkipCard")}</button>`; }
 
   // One card back: the last skip or decision of the stage is taken back, and the card shows once more.
   // The actions of a stage that "Previous" can take back: the answers of the cards, or in stage 2 the marks and refusals.
@@ -815,8 +824,6 @@ class FirstCleanupMixin {
 
   // The foot of every card: back on the left, the way on at the right.
   fcFoot(left, right = "") { return `<div class="fcmore fcnav fccardfoot"><span class="fcnavl">${left}</span>${right}</div>`; }
-
-  fcSkipBtn(key, attrs) { return `<button type="button" class="btn" data-fc-skipcard="${this.esc(key)}" ${attrs}>${this.t("fcSkipCard")}<ha-icon icon="mdi:arrow-right"></ha-icon></button>`; }
 
   fcAgainBtn() { return `<button type="button" class="btn primary" data-fc-again><ha-icon icon="mdi:refresh"></ha-icon>${this.t("fcCardsAgain")}</button>`; }
 
@@ -852,18 +859,30 @@ class FirstCleanupMixin {
     if (!all.length) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("fcNothing")}</div><div class="pad fcmore">${this.fcPrevButton(2)}</div></section>`;
     if (!items.length) return `<section class="panel fcpanel"><div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.tCount("fcCardsLeft", all.length)}</div><div class="pad">${this.fcFoot(this.fcPrevButton(2), this.fcAgainBtn())}</div></section>`;
     const first = (this.fcFocus && items.find(x => x.key === this.fcFocus)) || items[0], r = this.oftenRowOf(first);
+    const info = first.often?.info || {}, t = (k, p) => this.t(k, p), esc = v => this.esc(v), when = this.oftenWindow(info);
+    const keys = [r.key], kattr = `data-keys="${esc(JSON.stringify(keys))}"`, obj = this.findObject(r.link), group = r.key.startsWith("group:");
+    this.fcCardCtx = { n: 2, keys, f: { key: r.key, object_id: r.title }, key: r.link || r.key };
+    // The pattern is the question; how often, how long and what the note hides are chips (they were the rows of "Details").
+    const is = t(group ? "fcSugGroup" : r.type === "device" ? "fcSugDevice" : "fcSugEntity", { when: when ? t("fcSugWhen", when) : "", facts: "" });
+    const name = obj ? `<button type="button" class="link" data-object="${esc(r.link)}">${esc(r.title)}</button>` : esc(r.title);
+    const question = t("fcAskHead", { name: "\u0001", what: is });
+    const note = r.note ? esc(`${r.note.charAt(0).toLocaleUpperCase(this.lang)}${r.note.slice(1)}`) : "";
+    const objLine = [obj && !group ? this.fcObjectLine(obj) : esc(r.id), note].filter(Boolean).join(" · ");
+    // "How often" opens the reliability of the object, as its row under "Details" did.
+    const tab = obj && info.episodes ? this.fcTabFor(obj, r.link, ["reliability", "overview"]) : "";
+    const episodes = info.episodes ? t("fcInfoEpisodes", { n: this.formatNumber(info.episodes), days: first.often.days || "" }) : "";
+    const chips = [
+      when ? "" : this.fixChip("clock-outline", r.pattern),
+      episodes ? (tab ? `<button type="button" class="fixchip go" data-fc-info="${esc(`${r.link}|${tab}`)}" title="${esc(t("fcInfoOften"))}"><ha-icon icon="mdi:chart-timeline-variant"></ha-icon>${esc(episodes)}</button>` : this.fixChip("chart-timeline-variant", episodes)) : "",
+      info.mean_seconds ? this.fixChip("timer-outline", t("fcInfoMean", { span: this.spanText(info.mean_seconds / 3600) })) : "",
+      r.hides ? this.fixChip("eye-off-outline", this.oftenFindings(r.hides), "", t(r.hides === 1 ? "fcInfoHides1" : "fcInfoHides", { n: this.formatNumber(r.hides) })) : "",
+    ].join("");
+    const take = { id: "take", rec: true, icon: FSEL_ICONS.mark, name: esc(t("fcTake")), hint: t(when ? "fcSugMayWhen" : "fcSugMay"), short: "", action: `<button type="button" class="btn" data-fc-take="${esc(r.key)}">${esc(t("fcTake"))}</button>`, effect: t(r.hides === 1 ? "fcSugTake1" : r.hides ? "fcSugTake" : "fcSugTake0", { n: this.formatNumber(r.hides) }) };
+    const decline = { id: "no", icon: "mdi:close-circle-outline", name: esc(t("fcNoThanks")), hint: t("fcSugNo"), action: `<button type="button" class="btn" data-fc-oskip="${esc(r.key)}">${esc(t("fcNoThanks"))}</button>` };
     // All suggestions at once is a further way of the card, not a way through the stage.
-    const takeAll = all.length > 1 ? `<details class="fcfollows fcmoreways"${this.fcMoreOpen === "often" ? " open" : ""} data-fc-moreways="often"><summary><span>${this.t("fcMoreWays", { n: this.formatNumber(1) })}</span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcother">${this.fcTitledRow("mdi:bookmark-multiple-outline", this.t("fcTakeAll", { n: this.formatNumber(all.length) }), this.t("fcTakeAllText"), "data-fc-takeall", this.t("fcVerbApply"))}</div></details>` : "";
-    const info = first.often?.info || {}, t = (k, p) => this.t(k, p), when = this.oftenWindow(info);
-    const mean = info.mean_seconds ? t("fcSugMean", { span: this.spanText(info.mean_seconds / 3600) }) : "";
-    const facts = info.episodes ? t("fcSugFacts", { n: this.formatNumber(info.episodes), days: first.often.days || "", mean }) : "";
-    const is = t(r.key.startsWith("group:") ? "fcSugGroup" : r.type === "device" ? "fcSugDevice" : "fcSugEntity", { when: when ? t("fcSugWhen", when) : "", facts }).replace(/\.\.$/, ".");  // a span such as "7 Std." ends the sentence itself
-    const rest = r.note ? `<p class="fcfacts">${this.esc(`${r.note.charAt(0).toLocaleUpperCase(this.lang)}${r.note.slice(1)}.`)}</p>` : "";
-    const take = this.fcAnswer("fcsugtake", FSEL_ICONS.mark, t("fcTake"), t(r.hides === 1 ? "fcSugTake1" : r.hides ? "fcSugTake" : "fcSugTake0", { n: this.formatNumber(r.hides) }), `data-fc-take="${this.esc(r.key)}"`, true);
-    const decline = this.fcAnswer("fcsugno", "mdi:close-circle-outline", t("fcNoThanks"), t("fcSugNo"), `data-fc-oskip="${this.esc(r.key)}"`);
-    const title = this.findObject(r.link) ? `<button type="button" class="linkbtn fclink" data-object="${this.esc(r.link)}">${this.esc(r.title)}</button>` : this.esc(r.title);
-    const pill = r.hides ? `<span class="fcimpact"><span class="pill mute">${this.oftenFindings(r.hides)}</span></span>` : "";
-    return `<section class="panel fccard${this.fcAnim(`2:${r.key}`)}"><div class="pad"><small class="fcposline">${this.fcPosition(2, items.length + this.fcUnits(2).length)}</small><div class="fctitle">${this.tile(r.type, "warn")}<div><h3>${title}</h3><small class="fcid" title="${this.esc(r.id)}">${this.esc(r.id)}</small></div>${pill}</div><p class="fcwhat"><strong>${this.esc(is)}</strong></p><p class="fcmay">${t(when ? "fcSugMayWhen" : "fcSugMay")}</p>${rest}${this.fcAnswers([[take, true], [decline, false]])}${takeAll}${this.fcDetails(r.key, this.fcOftenInfo(first, r))}${this.fcFoot(this.fcPrevButton(2), this.fcSkipBtn(r.key, `data-keys="${this.esc(JSON.stringify([r.key]))}"`))}</div></section>`;
+    const more = all.length > 1 ? [{ icon: "mdi:bookmark-multiple-outline", name: esc(t("fcTakeAll", { n: this.formatNumber(all.length) })), hint: t("fcTakeAllText"), attrs: "data-fc-takeall" }] : [];
+    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: [take, decline], more }], skip: this.fcSkipQuiet(r.key, kattr) });
+    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", name), sr: question.replace("\u0001", r.title), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
   }
 
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
@@ -962,12 +981,6 @@ class FirstCleanupMixin {
     return `${where}<div class="fcmarkrows">${rows}</div><p class="fcfacts">${this.t(m.switchOff ? "fcMarkQuickStays" : type === "device" ? "fcMarkQuickDevice" : "fcMarkQuickNote")}</p>${m.error ? this.notice("err", m.error) : ""}<button type="button" class="linkbtn" data-fc-markmore>${this.t("fcMarkMore")}</button>`;
   }
 
-  // "It is meant to be like this" as a large answer: it unfolds in its own tile, like the others.
-  fcNoteTile(key, attrs, open, rec, hint = "") {
-    const m = this.markForm, body = open && m ? `<div class="fcselfbody">${this.fcMarkBody(m)}</div>` : "";
-    return `<details class="fcself fcnote${rec ? " fcselfrec" : ""}"${body ? " open" : ""}><summary data-fc-markopen="${this.esc(key)}" ${attrs}><span class="fcii fcii-blue"><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon></span><span>${rec ? `<em class="fctag">${this.t("fcRecTag")}</em>` : ""}<b>${this.t("fcNoteTitle")}</b><small>${this.esc(hint || this.t("fcMarkHint"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary>${body}</details>`;
-  }
-
   fcCanMark(obj) { return Boolean(obj && MARK_TYPES.includes(obj.object_type) && !obj.mark); }
 
   // The mark of the object opens in the card, with the tab back to the status.
@@ -978,16 +991,6 @@ class FirstCleanupMixin {
     const typed = this.decide && this.decide.reason !== this.fcReason(this.decide.kind) ? this.decide.reason : ""; this.decide = null;
     this.fcMarkCtx = { keys, stage: this.fcWiz?.step, name: obj.name || obj.object_id };
     this.openMark(key, typed);
-  }
-
-  // The options of the tile that is open: reason and days of a status, or the note. The ways of "Fix" have their own box.
-  fcOptBlock(f, keys, key, obj) {
-    if (this.excForm?.here && this.exc && keys.includes(this.excForm.fcKey)) return `<div class="fcopt">${this.excFormHtml(this.excForm)}</div>`;
-    const d = this.decide, m = this.markForm;
-    const status = Boolean(d?.fc && !d.edit && keys.includes(d.key)), mark = Boolean(m && (m.at || m.key) === key && this.fcMarkCtx);
-    if (!status && !mark) return "";
-    if (mark) return this.fcMarkBlock(m);
-    return `<div class="fcopt">${this.fcDecideForm(f.key, d, this.t("fcOptSave"))}</div>`;
   }
 
   // One click on "Later", "Intended" or "False alarm": saved at once with the usual time and reason; both can be changed
@@ -1221,9 +1224,10 @@ class FirstCleanupMixin {
     const lookOff = look ? `<button type="button" class="btn quiet" data-fc-look="0">${this.t(n === 5 ? "fcLookOff" : n === 4 ? "fcToRound" : "fcToCards")}</button>` : "";
     const seen = this.fcSeen(n), queued = this.fcQueued(n).length;
     // While the cards of a stage are being gone through, leaving it is one item of the menu; the card has its own "Skip".
-    const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n)) && !look && count && !seen;
+    // The cards of stage 2, 4 and 5 are built alike: leaving the stage is an item of the menu there too.
+    const inCards = ([1, 3].includes(n) || this.fcDeviceCards(n) || body.includes("<!--tourbar-->")) && !look && count && !seen;
     // A card names its stage and how many are left, so the head and the figure under it are left out.
-    const framed = body.includes('class="fcposline"') || body.includes("<!--tourbar-->");
+    const framed = body.includes("<!--tourbar-->");
     // A stage with nothing left says so in its body; neither a head nor the foot repeats it.
     const done0 = !look && !count && !queued;
     const next = inCards ? ""
@@ -1281,8 +1285,6 @@ class FirstCleanupMixin {
     root.querySelector("[data-fc-shownew]")?.addEventListener("click", () => this.fcShowNew());
     root.querySelector("[data-fc-showskipped]")?.addEventListener("click", () => this.fcShowSkipped());
     root.querySelectorAll("[data-fc-normal]").forEach(el => el.onclick = () => this.onlyOnce("fcDecide", () => this.fcDecide(this.fcKeysOf(el), "keep", Number(el.dataset.fcNormal))));
-    root.querySelectorAll("[data-fc-details]").forEach(el => el.addEventListener("toggle", () => { this.fcDetailsOpen = el.open ? el.dataset.fcDetails : this.fcDetailsOpen === el.dataset.fcDetails ? "" : this.fcDetailsOpen; }));
-    root.querySelectorAll("[data-fc-moreways]").forEach(el => el.addEventListener("toggle", () => { this.fcMoreOpen = el.open ? el.dataset.fcMoreways : this.fcMoreOpen === el.dataset.fcMoreways ? "" : this.fcMoreOpen; }));
     root.querySelectorAll("[data-fc-edit]").forEach(el => el.onclick = () => this.fcEditOpen(el.dataset.fcEdit));
     root.querySelectorAll("[data-fc-markkind]").forEach(el => el.onclick = () => {
       const dev = el.dataset.fcMarkdev, m = this.markForm;
@@ -1294,8 +1296,6 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-rows]").forEach(el => el.addEventListener("toggle", () => { this.fcRowsOpen = el.open ? el.dataset.fcRows : this.fcRowsOpen === el.dataset.fcRows ? "" : this.fcRowsOpen; }));
     root.querySelectorAll("[data-fc-self]").forEach(el => el.addEventListener("toggle", () => { this.fcSelfOpen = el.open ? el.dataset.fcSelf : this.fcSelfOpen === el.dataset.fcSelf ? "" : this.fcSelfOpen; }));
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
-    // The tile of the note is a fold: whether it stands open is the state of the card, not the browser's.
-    root.querySelectorAll("[data-fc-markopen]").forEach(el => el.onclick = e => { e?.preventDefault?.(); this.fcMarkOpen(el.dataset.fcMarkopen, this.fcKeysOf(el)); });
     this.bindFcInfo(root);
     this.bindFcRound(root);
     this.bindFcPlan(root);
