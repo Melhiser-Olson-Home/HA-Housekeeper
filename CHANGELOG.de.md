@@ -58,7 +58,7 @@
     - Die Endseite zeigt einen Fortschrittsbalken statt zwei und zählt Selbst-Erledigtes, geänderte Limits und ausgeführte Pläne als entschieden.
     - Ein Plan, der direkt aus einer Karte oder von der Seite „Beheben“ läuft, zählt im Rundgang als erledigt.
     - Im Kurzweg nennt der Verlauf die Schritte beim Namen statt „Etappe 3“; „und fertig“ steht nur noch, wenn nichts Wichtiges offen ist; Texte mit einer Zahl haben ihre Einzahl.
-    - Die Startseite nutzt die Breite besser; die Karten bleiben schmal.
+    - Alle Seiten nutzen dieselbe, etwas größere Breite; Absätze bleiben gut lesbar.
     - Kommt an einem übersprungenen Objekt ein Befund dazu, bleibt es eine Karte.
     - Der Zähler oben nennt, wie viele der offenen Karten übersprungen sind, und führt zu ihnen; über der Karte steht „noch n Karten in dieser Etappe“.
     - Die Endseite heißt „Fast geschafft“, solange Karten offen sind, und ihr Hauptknopf führt zu ihnen; ihre Zahlen passen zueinander, die offene Kachel trennt Vorschläge und Befunde, und die Ergebnisse der Etappen stehen bündig.

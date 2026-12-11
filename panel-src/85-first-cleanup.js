@@ -1142,13 +1142,13 @@ class FirstCleanupMixin {
       this.fcWizSet(this.fcResumeStep());
     }
     const n = this.fcWiz.step, error = fc.error ? this.notice("warn", fc.error) : "";
-    if (n === 0 && this.fcWiz.history === "last") return `<div class="stack">${error}${this.fcLastPanel()}</div>`;
-    if (n === 0) return `<div class="stack fcstack fcwide">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
+    if (n === 0 && this.fcWiz.history === "last") return `<div class="stack fcstack">${error}${this.fcLastPanel()}</div>`;
+    if (n === 0) return `<div class="stack fcstack">${error}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
     const { html: counter, pct } = this.fcCounterHtml();
     const head0 = `<div class="fctop">${this.fcStepper(n)}<div class="fccounterrow">${counter}<!--tools--></div></div>`;
     const bar = `${head0}<div class="fcbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     const top = `${bar}${this.fcReleasedPanel(n)}`;
-    if (this.fcWiz.history) return `<div class="stack">${error}${top}${this.fcHistoryPanel()}</div>`;
+    if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${this.fcHistoryPanel()}</div>`;
     const toast = this.fcToast ? `<div class="fctoast" role="status"><span>✓ ${this.esc(this.fcToast.text)}</span><button type="button" class="btn" data-fc-undo="${this.esc(this.fcToast.id)}">${this.t("fcUndo")}</button>${this.fcToast.edit ? `<button type="button" class="btn quiet" data-fc-edit="${this.esc(this.fcToast.id)}">${this.t("fcEdit")}</button>` : ""}</div>` : "";
     // The end page has its own figures; the counter of the way would only repeat them.
     if (n === 6) return `<div class="stack fcstack">${error}<div class="fctop">${this.fcStepper(n)}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${this.fcShort() ? this.fcShortEnd() : this.fcFinish()}${toast}</div>`;
