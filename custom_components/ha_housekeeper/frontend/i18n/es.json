@@ -37,7 +37,7 @@
 "watchAfterStart": "Volvió por sí sola tras los últimos {n} reinicios, a más tardar después de {span}. Por eso Housekeeper espera más.",
 "reason_not_provided_returns": "Ya volvió por sí sola tras reinicios anteriores. Confirma que la entidad realmente ha desaparecido.",
 "markUnseenNever": "no preguntar nunca",
-"markUnseenShort": "Preguntar tras",
+"markUnseenShort": "Preguntar tras: {days}",
 "markUnseenShortNever": "Preguntar: nunca",
 "markUnseenAsk": "Preguntar si no se ha visto en",
 "fcMarkQuickDevice": "«Solo encendido a ratos» se mantiene hasta que quites la nota; los demás tipos se revisan dentro de un año. Mientras tanto, la limpieza tampoco elimina el dispositivo.",

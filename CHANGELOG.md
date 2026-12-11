@@ -126,7 +126,7 @@
   - After a change, findings about failing runs and missed goals judge only the runs from the day after.
   - A decision stays when “not available” turns into “no longer provided”.
   - A decision whose time runs out while its finding is away is forgotten: a later new outage is watched first instead of being “Due” right away.
-  - “Later” is no longer lifted because a new outage has more follow-ups than the old one: when the finding was away in between, the new outage is a fresh start.
+  - “Later” is no longer lifted because a new outage has more follow-ups or a higher impact than the old one: when the finding was away in between, the new outage is a fresh start.
   - A finding that is due or in work shows its level in the list instead of “Being watched”, as it is counted.
   - A card of the tour with several findings of one kind that is no outage (such as two broken references of one automation) recommends an answer again: “Open in the editor”.
   - A measurement that often gets a value again by itself (such as the wind gusts of a weather service) counts as one that has a value only at times: it no longer grows loud, and the rule that hides only “unknown” is advised.

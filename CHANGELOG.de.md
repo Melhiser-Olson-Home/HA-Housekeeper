@@ -126,7 +126,7 @@
   - Befunde zu fehlschlagenden Läufen und verfehlten Zielen werten nach einer Änderung nur die Läufe ab dem Tag danach.
   - Eine Entscheidung bleibt bestehen, wenn aus „nicht verfügbar“ „nicht mehr geliefert“ wird.
   - Eine Entscheidung, deren Zeit abläuft, während ihr Befund weg ist, wird vergessen: Ein späterer neuer Ausfall wird erst beobachtet statt gleich „Fällig“.
-  - „Später“ hebt sich nicht mehr auf, weil ein neuer Ausfall mehr Folgen hat als der alte: War der Befund zwischendurch weg, zählt der neue Ausfall als neuer Anfang.
+  - „Später“ hebt sich nicht mehr auf, weil ein neuer Ausfall mehr Folgen oder eine höhere Wirkung hat als der alte: War der Befund zwischendurch weg, zählt der neue Ausfall als neuer Anfang.
   - Ein fälliger Befund oder einer in Arbeit zeigt in der Liste seine Stufe statt „Wird beobachtet“, so wie er gezählt wird.
   - Eine Karte im Rundgang mit mehreren gleichen Befunden, die kein Ausfall sind (etwa zwei kaputte Verweise einer Automation), empfiehlt wieder eine Antwort: „Im Editor öffnen“.
   - Ein Messwert, der oft von selbst wieder einen Wert bekommt (etwa die Windböen eines Wetterdienstes), gilt als „hat nur zeitweise einen Wert“: Er wird nicht mehr laut, und empfohlen ist die Regel, die nur „unbekannt“ ausblendet.
