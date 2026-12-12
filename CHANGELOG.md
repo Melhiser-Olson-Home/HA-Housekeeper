@@ -59,6 +59,7 @@ Most of this only matters if you use Housekeeper's values in automations, templa
 - **State ring:** new weights by level, and the explanation shows the total deduction; the trend jumps once.
 - **Step-by-step cleanup:**
   - The stages follow the levels. Each card says in everyday words what is the matter and what uses it, and several findings of an object stand on one card.
+  - The title of a card names the device of an entity too.
   - The card and the page of a finding are built alike and more compact: answers on the left, details on the right, one button that says what it does; clearer on phones too.
   - Only what really helps is recommended: switching off is no longer recommended for an entity without a value, and for a helper the card leads straight to it.
   - The offer shows from 10 open findings.

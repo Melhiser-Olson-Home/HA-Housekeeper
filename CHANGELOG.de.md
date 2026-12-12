@@ -59,6 +59,7 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
 - **Zustandsring:** neue Gewichte nach Stufe, und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
 - **Schritt für Schritt aufräumen:**
   - Die Etappen folgen den Stufen. Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und mehrere Befunde eines Objekts stehen auf einer Karte.
+  - Der Titel einer Karte nennt bei einer Entität auch ihr Gerät.
   - Karte und Befund-Seite sind gleich aufgebaut und kompakter: Antworten links, Einzelheiten rechts, ein Knopf, der sagt, was er tut; auch am Handy übersichtlicher.
   - Empfohlen wird nur, was wirklich hilft: Eine Entität ohne Wert wird nicht mehr zum Abschalten empfohlen, und bei einem Helfer führt die Karte direkt zu ihm.
   - Das Angebot erscheint schon ab 10 offenen Befunden.
