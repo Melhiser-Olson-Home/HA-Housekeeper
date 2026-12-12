@@ -95,6 +95,7 @@ Most of this only matters if you use Housekeeper's values in automations, templa
   - Quick answers on one card after another are no longer lost, and a plan that changed nothing keeps the marks.
   - “Undo” takes back an object note on linked devices as well.
   - A run that stopped part-way no longer reads “Done and checked”, and what did not run stays marked.
+  - A plan for several findings records only those it really carried out.
   - “Keep” no longer puts a finding aside without its lock, and a step that cannot be saved no longer moves on to the next one.
   - More than 250 marked steps: the plan takes the first 250 instead of failing.
 - **Rules** report less by mistake (such as “Helper reads itself” and for blueprint automations) and find unused templates, batteries without an automation and unused recorder entities again.
