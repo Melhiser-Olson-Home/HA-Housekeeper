@@ -384,6 +384,7 @@ class StylesMixin {
       .markmorebody{display:grid;gap:12px;padding:14px}.markmorebody .mrow{display:contents}.markmorebody .mfield,.markmorebody .mfield.wide{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px 16px;align-items:center;flex:none}.markmorebody .mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}.markmorebody .mfield select,.markmorebody .mfield input[type=time]{width:auto;min-width:min(180px,100%);max-width:100%;justify-self:start}.markmorebody .mfield label.nw{white-space:normal;font-weight:400;color:var(--hk-text)}.markpane .markmorebody>.factnote{margin:0 0 0 216px}.markmorebody>.notice{margin:0}
       @container (max-width:480px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}}
       @media(max-width:600px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}.markmore>summary{flex-wrap:wrap}.markmore>summary span{flex:1 1 100%;order:3;white-space:normal}}
+      .stormtable .namecell{max-width:none}.stormtable .namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}@media(min-width:861px){.tablewrap th.numcol,.tablewrap td.numcol{text-align:right;font-variant-numeric:tabular-nums}}
     </style>`;
   }
 }

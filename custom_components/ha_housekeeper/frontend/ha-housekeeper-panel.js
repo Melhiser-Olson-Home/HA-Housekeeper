@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"23f1b09cb7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"02b0e7b8af"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"64fa141502"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ef347a63b7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"cfd0b9c061"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2b7598622c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3d69d4140d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8516cd9c86"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3e001cab82"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"60eb5f0979"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3a159ba79c"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5b1e713aa7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"8593d5ca60"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f597273ad5"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3cf33c51ea"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e946bac496"}];
 
 const TEXT = {
   de: {
@@ -1338,7 +1338,7 @@ Object.assign(TEXT.de, {
   stormTitle: "Schreiblast", stormLoading: "Der Recorder wird ausgewertet. Das kann bei einer großen Datenbank einige Sekunden dauern …",
   stormNone: "Nichts schreibt auffällig viel.", stormStatRows: "Zeilen", stormStatEntities: "Entitäten", stormStatEvents: "Ereignisse", stormSubRowsDay: "in den letzten 24 Stunden", stormSubRowsDays: "in den letzten {days} Tagen · {perDay} pro Tag", stormSubEntities: "haben geschrieben", stormSubEvents: "in der Ereignistabelle", stormExclTip: "Diese Entitäten fließen nicht in die Auswertung ein. Ausgeblendet: auf deiner Ignorierliste. Deaktiviert: in Home Assistant abgeschaltet. Dauerhaft ausgefallen: seit langem ohne Zustand.",
   stormKind_storm: "Sturm", stormKind_attribute_flood: "Große Zeilen", stormKind_no_new_state: "Nur Attribute", stormKind_integration_share: "Großer Anteil", stormKind_event_burst: "Ereignisflut",
-  stormColKinds: "Markierungen", stormColPerDay: "Zeilen/Tag", stormColPeak: "Lauteste Stunde", stormColNoNew: "Ohne neuen Zustand", stormColAction: "Aktion", stormColSelect: "Auswahl", stormColHint: "Einordnung", stormColRows: "Zeilen", stormColAttr: "Attribute (KB)", stormFilterKind: "Alle Markierungen",
+  stormColKinds: "Markierungen", stormColPerDay: "Zeilen/Tag", stormColPeak: "Lauteste Stunde", stormColNoNew: "Ohne neuen Zustand", stormColUsed: "Verwendet in", stormColAction: "Aktion", stormColSelect: "Auswahl", stormColHint: "Einordnung", stormColRows: "Zeilen", stormColAttr: "Attribute (KB)", stormFilterKind: "Alle Markierungen",
   stormGroupHint: "Hier steht, was die Datenbank ungewöhnlich stark füllt. Eine Entität steht nur einmal da, auch wenn mehrere Gründe zutreffen.", stormLegendTitle: "Was bedeuten die Markierungen?",
   stormLegStorm: "Sehr viele Zeilen: ab {peak} in einer Stunde oder ab {day} an einem Tag.", stormLegFlood: "Jede Zeile trägt viele Attribute mit (im Mittel ab {kb} KB), bei mindestens {min} Zeilen pro Tag.",
   stormLegNoNew: "Der Wert bleibt gleich, nur Attribute ändern sich: bei mindestens {share} % der Zeilen und {min} Zeilen pro Tag.", stormLegShare: "Eine Integration verursacht mindestens {share} % aller Zeilen (ab {min} pro Tag).", stormLegBurst: "Ein Ereignistyp (außer state_changed) kommt mindestens {count} Mal vor.",
@@ -1346,7 +1346,7 @@ Object.assign(TEXT.de, {
   stormWhatToDo: "Was kann ich tun? Ausschließen (Text für die configuration.yaml, Housekeeper schreibt nichts), die Aktualisierung der Quelle selten stellen oder den Verlauf kürzen. „Für Ausschluss vormerken“ hakt die Entität unter „Lauteste Entitäten“ an.",
   stormStorm: "{perDay} Zeilen pro Tag, in der lautesten Stunde {peak}.", stormFlood: "{perDay} Zeilen am letzten Tag, im Mittel {kb} KB Attribute je Zeile.",
   stormNoNew: "{share} % der Zeilen sind Updates ohne neuen Zustand ({perDay} pro Tag): nur Attribute ändern sich.", stormShare: "Etwa {share} % der Last im Recorder ({perDay} Zeilen pro Tag).",
-  stormEvent: "{count} Ereignisse vom Typ {type} im Zeitraum.", stormFollowers: "Daran hängen: {list}.",
+  stormEvent: "{count} Ereignisse vom Typ {type} im Zeitraum.",
   stormRows: "{rows} Zeilen ({perDay} pro Tag)", stormNoNewShort: "{share} % ohne neuen Zustand", stormAttr: "Attribute im Mittel {kb} KB", stormPeak: "lauteste Stunde {n} Zeilen", stormPerDay: "pro Tag",
   stormLoudest: "Lauteste Entitäten", stormLoudestHint: "Nach geschriebenen Zeilen. Klick öffnet die Detailseite.",
   stormColEntities: "Entitäten", stormColRowShare: "Anteil Zeilen", stormColLoad: "Anteil Last", stormColEvent: "Ereignis", stormColCount: "Anzahl", stormColShare: "Anteil",
@@ -1365,7 +1365,7 @@ Object.assign(TEXT.en, {
   stormTitle: "Write load", stormLoading: "Evaluating the recorder. On a large database this can take a few seconds …",
   stormNone: "Nothing writes unusually much.", stormStatRows: "Rows", stormStatEntities: "Entities", stormStatEvents: "Events", stormSubRowsDay: "in the last 24 hours", stormSubRowsDays: "in the last {days} days · {perDay} a day", stormSubEntities: "have written", stormSubEvents: "in the events table", stormExclTip: "These entities are left out of the analysis. Hidden: on your ignore list. Disabled: switched off in Home Assistant. Permanently down: without a state for a long time.",
   stormKind_storm: "Storm", stormKind_attribute_flood: "Large rows", stormKind_no_new_state: "Attributes only", stormKind_integration_share: "Large share", stormKind_event_burst: "Event flood",
-  stormColKinds: "Markers", stormColPerDay: "Rows/day", stormColPeak: "Loudest hour", stormColNoNew: "No new state", stormColAction: "Action", stormColSelect: "Select", stormColHint: "Assessment", stormColRows: "Rows", stormColAttr: "Attributes (KB)", stormFilterKind: "All markers",
+  stormColKinds: "Markers", stormColPerDay: "Rows/day", stormColPeak: "Loudest hour", stormColNoNew: "No new state", stormColUsed: "Used in", stormColAction: "Action", stormColSelect: "Select", stormColHint: "Assessment", stormColRows: "Rows", stormColAttr: "Attributes (KB)", stormFilterKind: "All markers",
   stormGroupHint: "This is what fills the database unusually fast. An entity appears only once, even when several reasons apply.", stormLegendTitle: "What do the marks mean?",
   stormLegStorm: "Very many rows: from {peak} in one hour or from {day} on one day.", stormLegFlood: "Each row carries many attributes (on average from {kb} KB), at {min} rows a day or more.",
   stormLegNoNew: "The value stays the same, only attributes change: in at least {share} % of the rows and {min} rows a day.", stormLegShare: "One integration causes at least {share} % of all rows (from {min} a day).", stormLegBurst: "An event type (other than state_changed) occurs at least {count} times.",
@@ -1373,7 +1373,7 @@ Object.assign(TEXT.en, {
   stormWhatToDo: "What can I do? Exclude (text for configuration.yaml, Housekeeper writes nothing), set the source to update less often, or trim the history. “Mark for exclusion” ticks the entity under “Loudest entities”.",
   stormStorm: "{perDay} rows a day, {peak} in the busiest hour.", stormFlood: "{perDay} rows on the last day, {kb} KB of attributes per row on average.",
   stormNoNew: "{share} % of the rows are updates without a new state ({perDay} a day): only attributes change.", stormShare: "About {share} % of the recorder load ({perDay} rows a day).",
-  stormEvent: "{count} events of type {type} in the period.", stormFollowers: "Depending on it: {list}.",
+  stormEvent: "{count} events of type {type} in the period.",
   stormRows: "{rows} rows ({perDay} a day)", stormNoNewShort: "{share} % without a new state", stormAttr: "attributes {kb} KB on average", stormPeak: "busiest hour {n} rows", stormPerDay: "a day",
   stormLoudest: "Loudest entities", stormLoudestHint: "By rows written. A click opens the detail page.",
   stormColEntities: "Entities", stormColRowShare: "Row share", stormColLoad: "Load share", stormColEvent: "Event", stormColCount: "Count", stormColShare: "Share",
@@ -2012,6 +2012,7 @@ class StylesMixin {
       .markmorebody{display:grid;gap:12px;padding:14px}.markmorebody .mrow{display:contents}.markmorebody .mfield,.markmorebody .mfield.wide{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px 16px;align-items:center;flex:none}.markmorebody .mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}.markmorebody .mfield select,.markmorebody .mfield input[type=time]{width:auto;min-width:min(180px,100%);max-width:100%;justify-self:start}.markmorebody .mfield label.nw{white-space:normal;font-weight:400;color:var(--hk-text)}.markpane .markmorebody>.factnote{margin:0 0 0 216px}.markmorebody>.notice{margin:0}
       @container (max-width:480px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}}
       @media(max-width:600px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}.markmore>summary{flex-wrap:wrap}.markmore>summary span{flex:1 1 100%;order:3;white-space:normal}}
+      .stormtable .namecell{max-width:none}.stormtable .namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}@media(min-width:861px){.tablewrap th.numcol,.tablewrap td.numcol{text-align:right;font-variant-numeric:tabular-nums}}
     </style>`;
   }
 }
@@ -9514,10 +9515,9 @@ class StormsMixin {
     setTimeout(() => this.loadStorms(), 0);
   }
 
-  // "2 automations, 1 script": what hangs on the loud entity, by type.
-  stormFollowers(followers) {
-    const parts = Object.entries(followers || {}).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type === "config_entry" ? "config_entry" : type)}`);
-    return parts.length ? this.t("stormFollowers", { list: parts.join(", ") }) : "";
+  // "2 automations, 1 script": what uses the loud entity, by type.
+  stormUsedText(followers) {
+    return Object.entries(followers || {}).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
   }
 
   stormFindingText(f) {
@@ -9547,32 +9547,41 @@ class StormsMixin {
     return group.items.find(f => f.kind === kind)?.[field] ?? null;
   }
 
+  // The busiest hour of the entity; every finding of an entity carries it.
+  stormGroupPeak(group) {
+    return group.items.find(f => f.peak_hour !== undefined && f.peak_hour !== null)?.peak_hour ?? null;
+  }
+
   stormGroupsList(groups) {
     const num = v => (v === null || v === undefined ? "–" : this.esc(this.formatNumber(v)));
     const tone = f => (f.kind === "storm" ? "red" : f.kind === "integration_share" || f.kind === "event_burst" ? "blue" : "warn");
     const title = g => (g.type === "events" ? g.items[0].event_type : g.type === "integrations" ? g.items[0].title : g.items[0].name || g.items[0].entity_id);
     const perDay = g => g.items.map(f => f.per_day ?? f.count).find(v => v !== undefined) ?? null;
-    const peak = g => this.stormGroupFact(g, "storm", "peak_hour");
+    const peak = g => this.stormGroupPeak(g);
+    const followers = g => g.items.find(f => f.followers)?.followers;
+    const used = g => Object.values(followers(g) || {}).reduce((sum, n) => sum + n, 0);
     const share = g => this.stormGroupFact(g, "no_new_state", "share");
     const target = g => (g.type === "entities" ? `entity:${g.items[0].entity_id}` : g.type === "integrations" && g.items[0].entry_id && this.findObject(`config_entry:${g.items[0].entry_id}`) ? `config_entry:${g.items[0].entry_id}` : "");
     const kindsOf = g => g.items.map(f => f.kind);
     const present = ["storm", "attribute_flood", "no_new_state", "integration_share", "event_burst"].filter(k => groups.some(g => kindsOf(g).includes(k)));
     const columns = [
       { key: "sel", label: "stormColSelect", sortable: false, narrow: true, allBox: rows => this.excludeAllBox(rows.filter(g => g.type === "entities").map(g => g.items[0].entity_id)), cell: g => (g.type === "entities" ? this.excludeBox(g.items[0].entity_id) : `<input type="checkbox" class="selbox" disabled title="${this.esc(this.t(g.type === "integrations" ? "stormSelIntegration" : "stormSelEvent", { button: this.t("stormShowEntities") }))}" aria-label="${this.esc(this.t(g.type === "integrations" ? "stormSelIntegration" : "stormSelEvent", { button: this.t("stormShowEntities") }))}">`) }, // only entities can be excluded; a greyed box says why
-      { key: "name", label: "utName", cell: g => { const chain = g.items.map(f => this.stormFollowers(f.followers)).find(Boolean); return `${this.nameCell(title(g), g.type === "entities" && g.items[0].entity_id !== title(g) ? g.items[0].entity_id : "")}<small class="placeline">${this.t(STORM_TYPE_LABEL[g.type] || g.type)}</small>${chain ? `<small class="muted">${this.esc(chain)}</small>` : ""}`; } },
+      { key: "name", label: "utName", cell: g => `${this.nameCell(title(g), g.type === "entities" && g.items[0].entity_id !== title(g) ? g.items[0].entity_id : "")}${g.type === "entities" ? "" : `<small class="placeline">${this.t(STORM_TYPE_LABEL[g.type] || g.type)}</small>`}` },
       { key: "kinds", label: "stormColKinds", sortable: false, cell: g => g.items.map(f => `<span class="pill ${tone(f)}">${this.t(`stormKind_${f.kind}`)}</span>`).join(" ") },
-      { key: "perDay", label: "stormColPerDay", dir: "desc", cell: g => num(perDay(g)) },
-      { key: "peak", label: "stormColPeak", dir: "desc", cell: g => num(peak(g)) },
-      { key: "share", label: "stormColNoNew", dir: "desc", cell: g => (share(g) === null ? "–" : `${this.esc(this.formatNumber(share(g)))} %`) },
+      { key: "used", label: "stormColUsed", dir: "desc", cell: g => this.esc(this.stormUsedText(followers(g)) || "–") },
+      { key: "perDay", label: "stormColPerDay", dir: "desc", num: true, cell: g => num(perDay(g)) },
+      { key: "peak", label: "stormColPeak", dir: "desc", num: true, cell: g => num(peak(g)) },
+      { key: "share", label: "stormColNoNew", dir: "desc", num: true, cell: g => (share(g) === null ? "–" : `${this.esc(this.formatNumber(share(g)))} %`) },
       { key: "mark", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: g => (g.type === "integrations" && g.items[0].entry_id ? this.stormEntryButton(g.items[0].entry_id) : "") },
     ];
     return this.sysList("stormfind", groups, {
-      sort: "perDay", dir: "desc",
+      sort: "perDay", dir: "desc", cls: "stormtable",
       sorts: [
         { key: "perDay", label: "stormColPerDay", dir: "desc", get: perDay },
         { key: "name", label: "utName", dir: "asc", get: title },
         { key: "peak", label: "stormColPeak", dir: "desc", get: peak },
         { key: "share", label: "stormColNoNew", dir: "desc", get: share },
+        { key: "used", label: "stormColUsed", dir: "desc", get: used },
       ],
       filters: [
         { name: "type", multi: true, label: "sortType", all: this.t("allTypes"), options: ["entities", "integrations", "events"].map(id => [id, this.t(STORM_TYPE_LABEL[id])]).filter(([id]) => groups.some(g => g.type === id)) },
@@ -9717,7 +9726,7 @@ class StormsMixin {
     const name = g => (g.type === "events" ? g.items[0].event_type : g.type === "integrations" ? g.items[0].title : g.items[0].name || g.items[0].entity_id);
     this.setPageExporter("recload", `recorder-load-${days}d`, `${this.t("recorder")} · ${this.t("stormTitle")}`, [
       { name: "findings", title: this.t("stormTabFindings"), header: [this.t("utName"), "ID", this.t("stormColKinds"), this.t("stormColPerDay"), this.t("stormColPeak"), this.t("stormColNoNew"), this.t("expColText")],
-        rows: () => this.stormGroups(r).map(g => [name(g), g.type === "entities" ? g.items[0].entity_id : "", g.items.map(f => this.t(`stormKind_${f.kind}`)).join(", "), g.items.map(f => f.per_day ?? f.count).find(v => v !== undefined) ?? "", this.stormGroupFact(g, "storm", "peak_hour") ?? "", this.stormGroupFact(g, "no_new_state", "share") ?? "", g.items.map(f => this.plainText(this.stormFindingText(f))).join(" ")]) },
+        rows: () => this.stormGroups(r).map(g => [name(g), g.type === "entities" ? g.items[0].entity_id : "", g.items.map(f => this.t(`stormKind_${f.kind}`)).join(", "), g.items.map(f => f.per_day ?? f.count).find(v => v !== undefined) ?? "", this.stormGroupPeak(g) ?? "", this.stormGroupFact(g, "no_new_state", "share") ?? "", g.items.map(f => this.plainText(this.stormFindingText(f))).join(" ")]) },
       { name: "entities", title: this.t("stormTabEntities"), header: [this.t("utName"), "ID", this.t("stormColRows"), this.t("stormColPerDay"), this.t("stormColNoNew"), this.t("stormColAttr"), this.t("stormColPeak")],
         rows: () => (r.entities || []).map(e => [e.name || "", e.entity_id, e.rows ?? "", e.per_day ?? "", e.no_new_state === null || e.no_new_state === undefined ? "" : Math.round(e.no_new_state * 100), kb(e), e.peak_hour ?? ""]) },
       { name: "integrations", title: this.t("stormTabIntegrations"), header: [this.t("utName"), "Domain", this.t("stormColEntities"), this.t("stormColPerDay"), this.t("stormColRowShare"), this.t("stormColLoad")],
@@ -9745,7 +9754,7 @@ class StormsMixin {
       { label: this.t("stormFilterAll"), value: this.formatNumber(groups.length), tone: "mute", lf: ["stormfind", "", ""] },
       ...["storm", "no_new_state", "attribute_flood", "integration_share", "event_burst"].map(k => ({ k, n: groups.filter(g => g.items.some(f => f.kind === k)).length })).filter(x => x.n).map(x => ({ label: this.t(`stormKind_${x.k}`), value: this.formatNumber(x.n), tone: x.k === "storm" || x.k === "integration_share" ? "red" : "warn", lf: ["stormfind", "kind", x.k] })),
     ]) : "";
-    const attention = groups.length ? `<p class="factnote">${this.t("stormGroupHint")}</p>${this.stormLegend(r)}${this.excludeCard([])}${this.stormGroupsList(groups)}<p class="factnote">${this.t("stormWhatToDo")}</p>` : `<div class="emptymsg">${this.t("stormNone")}</div>`;
+    const attention = groups.length ? `<p class="factnote">${this.t("stormGroupHint")}</p>${this.stormLegend(r)}${this.excludeCard([], { rule: false })}${this.stormGroupsList(groups)}<p class="factnote">${this.t("stormWhatToDo")}</p>` : `<div class="emptymsg">${this.t("stormNone")}</div>`;
     const days = r.window_days || 1, f = n => this.formatNumber(n);
     const stats = this.sumTiles([
       { label: this.t("stormStatRows"), value: f(r.total_rows), sub: this.esc(days > 1 ? this.t("stormSubRowsDays", { days, perDay: f(r.per_day) }) : this.t("stormSubRowsDay")), tone: "mute" },
@@ -17136,16 +17145,17 @@ class ExcludeMixin {
 
   // One bar over the list: what is picked and what can be done with it. The block and the steps open once something is
   // to be excluded, the trim block once anything is picked. `suggested` are the entity ids of the list in view that the Suggest button ticks.
-  excludeCard(suggested, { only = true } = {}) {
+  excludeCard(suggested, { only = true, rule: withRule = true } = {}) {
     this._exSuggested = suggested;
     const n = this.excludeChosen().length, trim = this.excludeSel.size - n, sug = suggested.length, left = this.excludeLeft();
     const label = [n ? this.t("exCount", { count: n }) : "", trim ? this.t("exTrimCount", { count: trim }) : ""].filter(Boolean).join(" · ") || (sug ? this.t("exSugCount", { count: sug }) : ""); // nothing picked: only the suggestions, if any
     const leftNote = left.ids.length && left.ids.some(id => !this.excludeSel.has(id))
       ? `<span class="date">${this.t("exLeft", { count: this.formatNumber(left.ids.length), rows: this.formatNumber(left.rows) })}</span><button class="btn quiet" data-ex-left>${this.t("exLeftPick")}</button>` : "";
     const any = n || trim;
-    const bar = `<div class="toolbar exbar${any ? "" : " nosel"}">${only && (sug || this.exOnlySug) ? `<button type="button" class="chip${this.exOnlySug ? " active" : ""}" data-ex-only aria-pressed="${Boolean(this.exOnlySug)}">${this.t("exOnlySug")}</button>` : ""}${sug ? `<button type="button" class="chip" data-ex-suggested>${this.t("exPickSuggested")}</button>` : ""}${any ? `<button type="button" class="chip" data-ex-clear>${this.t("clearSelection")}</button>` : ""}${label ? `<span class="selcount" role="status" title="${this.esc(this.t("exclHint"))}">${label}</span>` : ""}<span class="toolgap"></span>${n ? `<button class="btn primary" data-copy-snippet title="${this.esc(this.t("exclHint"))}">${this.snippetCopied ? this.t("recorderCopied") : this.t("exCopy")}</button>` : ""}${leftNote}</div>`;
+    const tools = `${only && (sug || this.exOnlySug) ? `<button type="button" class="chip${this.exOnlySug ? " active" : ""}" data-ex-only aria-pressed="${Boolean(this.exOnlySug)}">${this.t("exOnlySug")}</button>` : ""}${sug ? `<button type="button" class="chip" data-ex-suggested>${this.t("exPickSuggested")}</button>` : ""}${any ? `<button type="button" class="chip" data-ex-clear>${this.t("clearSelection")}</button>` : ""}${label ? `<span class="selcount" role="status" title="${this.esc(this.t("exclHint"))}">${label}</span>` : ""}<span class="toolgap"></span>${n ? `<button class="btn primary" data-copy-snippet title="${this.esc(this.t("exclHint"))}">${this.snippetCopied ? this.t("recorderCopied") : this.t("exCopy")}</button>` : ""}${leftNote}`;
+    const bar = tools === `<span class="toolgap"></span>` ? "" : `<div class="toolbar exbar${any ? "" : " nosel"}">${tools}</div>`; // nothing to offer: no empty strip
     const steps = `<div class="exsteps"><strong>${this.t("exStepsTitle")}</strong><ol><li>${this.t("exStep1")}</li><li>${this.t("exStep2")}</li><li>${this.t("exStep3")}</li></ol></div>`;
-    const rule = `<p class="factnote exrule">${this.t("exRule", { min: EXCLUDE_MIN_PER_DAY })}</p>`;
+    const rule = withRule ? `<p class="factnote exrule">${this.t("exRule", { min: EXCLUDE_MIN_PER_DAY })}</p>` : "";
     return `${bar}${rule}${n ? `<pre class="code exblock">${this.esc(this.excludeSnippet())}</pre>${steps}` : ""}${this.trimPart(n, trim)}`;
   }
 

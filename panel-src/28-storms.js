@@ -15,10 +15,9 @@ class StormsMixin {
     setTimeout(() => this.loadStorms(), 0);
   }
 
-  // "2 automations, 1 script": what hangs on the loud entity, by type.
-  stormFollowers(followers) {
-    const parts = Object.entries(followers || {}).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type === "config_entry" ? "config_entry" : type)}`);
-    return parts.length ? this.t("stormFollowers", { list: parts.join(", ") }) : "";
+  // "2 automations, 1 script": what uses the loud entity, by type.
+  stormUsedText(followers) {
+    return Object.entries(followers || {}).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
   }
 
   stormFindingText(f) {
@@ -48,32 +47,41 @@ class StormsMixin {
     return group.items.find(f => f.kind === kind)?.[field] ?? null;
   }
 
+  // The busiest hour of the entity; every finding of an entity carries it.
+  stormGroupPeak(group) {
+    return group.items.find(f => f.peak_hour !== undefined && f.peak_hour !== null)?.peak_hour ?? null;
+  }
+
   stormGroupsList(groups) {
     const num = v => (v === null || v === undefined ? "–" : this.esc(this.formatNumber(v)));
     const tone = f => (f.kind === "storm" ? "red" : f.kind === "integration_share" || f.kind === "event_burst" ? "blue" : "warn");
     const title = g => (g.type === "events" ? g.items[0].event_type : g.type === "integrations" ? g.items[0].title : g.items[0].name || g.items[0].entity_id);
     const perDay = g => g.items.map(f => f.per_day ?? f.count).find(v => v !== undefined) ?? null;
-    const peak = g => this.stormGroupFact(g, "storm", "peak_hour");
+    const peak = g => this.stormGroupPeak(g);
+    const followers = g => g.items.find(f => f.followers)?.followers;
+    const used = g => Object.values(followers(g) || {}).reduce((sum, n) => sum + n, 0);
     const share = g => this.stormGroupFact(g, "no_new_state", "share");
     const target = g => (g.type === "entities" ? `entity:${g.items[0].entity_id}` : g.type === "integrations" && g.items[0].entry_id && this.findObject(`config_entry:${g.items[0].entry_id}`) ? `config_entry:${g.items[0].entry_id}` : "");
     const kindsOf = g => g.items.map(f => f.kind);
     const present = ["storm", "attribute_flood", "no_new_state", "integration_share", "event_burst"].filter(k => groups.some(g => kindsOf(g).includes(k)));
     const columns = [
       { key: "sel", label: "stormColSelect", sortable: false, narrow: true, allBox: rows => this.excludeAllBox(rows.filter(g => g.type === "entities").map(g => g.items[0].entity_id)), cell: g => (g.type === "entities" ? this.excludeBox(g.items[0].entity_id) : `<input type="checkbox" class="selbox" disabled title="${this.esc(this.t(g.type === "integrations" ? "stormSelIntegration" : "stormSelEvent", { button: this.t("stormShowEntities") }))}" aria-label="${this.esc(this.t(g.type === "integrations" ? "stormSelIntegration" : "stormSelEvent", { button: this.t("stormShowEntities") }))}">`) }, // only entities can be excluded; a greyed box says why
-      { key: "name", label: "utName", cell: g => { const chain = g.items.map(f => this.stormFollowers(f.followers)).find(Boolean); return `${this.nameCell(title(g), g.type === "entities" && g.items[0].entity_id !== title(g) ? g.items[0].entity_id : "")}<small class="placeline">${this.t(STORM_TYPE_LABEL[g.type] || g.type)}</small>${chain ? `<small class="muted">${this.esc(chain)}</small>` : ""}`; } },
+      { key: "name", label: "utName", cell: g => `${this.nameCell(title(g), g.type === "entities" && g.items[0].entity_id !== title(g) ? g.items[0].entity_id : "")}${g.type === "entities" ? "" : `<small class="placeline">${this.t(STORM_TYPE_LABEL[g.type] || g.type)}</small>`}` },
       { key: "kinds", label: "stormColKinds", sortable: false, cell: g => g.items.map(f => `<span class="pill ${tone(f)}">${this.t(`stormKind_${f.kind}`)}</span>`).join(" ") },
-      { key: "perDay", label: "stormColPerDay", dir: "desc", cell: g => num(perDay(g)) },
-      { key: "peak", label: "stormColPeak", dir: "desc", cell: g => num(peak(g)) },
-      { key: "share", label: "stormColNoNew", dir: "desc", cell: g => (share(g) === null ? "–" : `${this.esc(this.formatNumber(share(g)))} %`) },
+      { key: "used", label: "stormColUsed", dir: "desc", cell: g => this.esc(this.stormUsedText(followers(g)) || "–") },
+      { key: "perDay", label: "stormColPerDay", dir: "desc", num: true, cell: g => num(perDay(g)) },
+      { key: "peak", label: "stormColPeak", dir: "desc", num: true, cell: g => num(peak(g)) },
+      { key: "share", label: "stormColNoNew", dir: "desc", num: true, cell: g => (share(g) === null ? "–" : `${this.esc(this.formatNumber(share(g)))} %`) },
       { key: "mark", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: g => (g.type === "integrations" && g.items[0].entry_id ? this.stormEntryButton(g.items[0].entry_id) : "") },
     ];
     return this.sysList("stormfind", groups, {
-      sort: "perDay", dir: "desc",
+      sort: "perDay", dir: "desc", cls: "stormtable",
       sorts: [
         { key: "perDay", label: "stormColPerDay", dir: "desc", get: perDay },
         { key: "name", label: "utName", dir: "asc", get: title },
         { key: "peak", label: "stormColPeak", dir: "desc", get: peak },
         { key: "share", label: "stormColNoNew", dir: "desc", get: share },
+        { key: "used", label: "stormColUsed", dir: "desc", get: used },
       ],
       filters: [
         { name: "type", multi: true, label: "sortType", all: this.t("allTypes"), options: ["entities", "integrations", "events"].map(id => [id, this.t(STORM_TYPE_LABEL[id])]).filter(([id]) => groups.some(g => g.type === id)) },
@@ -218,7 +226,7 @@ class StormsMixin {
     const name = g => (g.type === "events" ? g.items[0].event_type : g.type === "integrations" ? g.items[0].title : g.items[0].name || g.items[0].entity_id);
     this.setPageExporter("recload", `recorder-load-${days}d`, `${this.t("recorder")} · ${this.t("stormTitle")}`, [
       { name: "findings", title: this.t("stormTabFindings"), header: [this.t("utName"), "ID", this.t("stormColKinds"), this.t("stormColPerDay"), this.t("stormColPeak"), this.t("stormColNoNew"), this.t("expColText")],
-        rows: () => this.stormGroups(r).map(g => [name(g), g.type === "entities" ? g.items[0].entity_id : "", g.items.map(f => this.t(`stormKind_${f.kind}`)).join(", "), g.items.map(f => f.per_day ?? f.count).find(v => v !== undefined) ?? "", this.stormGroupFact(g, "storm", "peak_hour") ?? "", this.stormGroupFact(g, "no_new_state", "share") ?? "", g.items.map(f => this.plainText(this.stormFindingText(f))).join(" ")]) },
+        rows: () => this.stormGroups(r).map(g => [name(g), g.type === "entities" ? g.items[0].entity_id : "", g.items.map(f => this.t(`stormKind_${f.kind}`)).join(", "), g.items.map(f => f.per_day ?? f.count).find(v => v !== undefined) ?? "", this.stormGroupPeak(g) ?? "", this.stormGroupFact(g, "no_new_state", "share") ?? "", g.items.map(f => this.plainText(this.stormFindingText(f))).join(" ")]) },
       { name: "entities", title: this.t("stormTabEntities"), header: [this.t("utName"), "ID", this.t("stormColRows"), this.t("stormColPerDay"), this.t("stormColNoNew"), this.t("stormColAttr"), this.t("stormColPeak")],
         rows: () => (r.entities || []).map(e => [e.name || "", e.entity_id, e.rows ?? "", e.per_day ?? "", e.no_new_state === null || e.no_new_state === undefined ? "" : Math.round(e.no_new_state * 100), kb(e), e.peak_hour ?? ""]) },
       { name: "integrations", title: this.t("stormTabIntegrations"), header: [this.t("utName"), "Domain", this.t("stormColEntities"), this.t("stormColPerDay"), this.t("stormColRowShare"), this.t("stormColLoad")],
@@ -246,7 +254,7 @@ class StormsMixin {
       { label: this.t("stormFilterAll"), value: this.formatNumber(groups.length), tone: "mute", lf: ["stormfind", "", ""] },
       ...["storm", "no_new_state", "attribute_flood", "integration_share", "event_burst"].map(k => ({ k, n: groups.filter(g => g.items.some(f => f.kind === k)).length })).filter(x => x.n).map(x => ({ label: this.t(`stormKind_${x.k}`), value: this.formatNumber(x.n), tone: x.k === "storm" || x.k === "integration_share" ? "red" : "warn", lf: ["stormfind", "kind", x.k] })),
     ]) : "";
-    const attention = groups.length ? `<p class="factnote">${this.t("stormGroupHint")}</p>${this.stormLegend(r)}${this.excludeCard([])}${this.stormGroupsList(groups)}<p class="factnote">${this.t("stormWhatToDo")}</p>` : `<div class="emptymsg">${this.t("stormNone")}</div>`;
+    const attention = groups.length ? `<p class="factnote">${this.t("stormGroupHint")}</p>${this.stormLegend(r)}${this.excludeCard([], { rule: false })}${this.stormGroupsList(groups)}<p class="factnote">${this.t("stormWhatToDo")}</p>` : `<div class="emptymsg">${this.t("stormNone")}</div>`;
     const days = r.window_days || 1, f = n => this.formatNumber(n);
     const stats = this.sumTiles([
       { label: this.t("stormStatRows"), value: f(r.total_rows), sub: this.esc(days > 1 ? this.t("stormSubRowsDays", { days, perDay: f(r.per_day) }) : this.t("stormSubRowsDay")), tone: "mute" },

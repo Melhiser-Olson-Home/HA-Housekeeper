@@ -2266,6 +2266,7 @@
 "stormColPerDay": "Строк/день",
 "stormColPeak": "Пиковый час",
 "stormColNoNew": "Без смены состояния",
+"stormColUsed": "Где используется",
 "stormColAction": "Действие",
 "stormColSelect": "Выбор",
 "stormColHint": "Оценка",
@@ -2307,7 +2308,6 @@
 "many": "{count} событий типа {type} за период.",
 "other": "{count} события типа {type} за период."
 },
-"stormFollowers": "От неё зависят: {list}.",
 "stormRows": "{rows} строк ({perDay} в день)",
 "stormNoNewShort": "{share} % без смены состояния",
 "stormAttr": "атрибуты в среднем {kb} КБ",

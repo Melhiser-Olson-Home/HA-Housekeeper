@@ -1728,7 +1728,6 @@
 "stormNoNew": "3942ee4d",
 "stormShare": "eaed54f5",
 "stormEvent": "d3a710d4",
-"stormFollowers": "35f441d6",
 "stormRows": "4ffeba50",
 "stormNoNewShort": "b85eac51",
 "stormAttr": "cc5b5387",
@@ -7418,7 +7417,8 @@
 "staleHeard": "140d7568",
 "fcStalePause": "f1a8a2f5",
 "fcPlanPartial": "e7563d68",
-"fcQueueTaken": "4d8d4ae1"
+"fcQueueTaken": "4d8d4ae1",
+"stormColUsed": "a02dadd1"
 },
 "setup": {
 "title": "644c2647",
