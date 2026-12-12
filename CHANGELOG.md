@@ -153,6 +153,7 @@
   - A finding that is due again shows on the “Fix” page what was decided before and offers “Still fine as is” with the old reason.
   - On the “Fix” page “Still fine as is” saves only with its button and can be undone; after a detour the picks of the page apply again, not those of the list.
   - “Back” after “Fix the cause first” leads to the finding you started from; inputs stay while the result is checked; the settings of an object note fit narrow windows too.
+  - A cancelled plan leads back to the answers instead of the check, a double click saves once, and when the last run cannot be read the page says so with “Try again”; plus smaller improvements for keyboard and screen readers.
 - **Fewer false alarms:**
   - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
   - The time window of an object note counts an outage of devices and entities from the end of the window, too.
@@ -185,6 +186,7 @@
   - “Undo” takes back an object note or a “No thanks” on linked devices and the integration as well.
   - Quick answers on one card after another are no longer lost; an error in stage 4 keeps the card and offers “Try again”.
   - A detour through the cleanup round no longer marks anything unasked, and “View as list” keeps the stage.
+  - After a pause the short way shows its end page again; putting the rest off to “Later” asks first, “Unknown is normal here” is recorded in the history, and “Keep” names the right period.
 - Drop-down menus stay readable with translucent themes (such as Frosted Glass or Liquid Glass).
 - A finding that is due again offers “Postpone again …” (was “Later still”) and “Still fine as is” on the object page, each with a short explanation.
 

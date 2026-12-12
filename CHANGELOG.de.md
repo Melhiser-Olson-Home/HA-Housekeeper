@@ -153,6 +153,7 @@
   - Ein wieder fälliger Befund zeigt auf der Seite „Beheben“, was zuvor entschieden war, und bietet „Passt weiter so“ mit dem alten Grund.
   - Auf der Seite „Beheben“ speichert „Passt weiter so“ erst mit seinem Knopf und lässt sich rückgängig machen; nach einem Abstecher gilt wieder die Auswahl der Seite, nicht die der Liste.
   - „Zurück“ nach „Erst die Ursache beheben“ führt zum Ausgangsbefund; Eingaben bleiben während der Nachprüfung stehen; die Einstellungen der Objekt-Notiz passen auch in schmale Fenster.
+  - Ein abgebrochener Plan führt zurück zu den Antworten statt zur Nachprüfung, ein Doppelklick speichert nur einmal, und scheitert die Abfrage des letzten Laufs, heißt es das mit „Erneut versuchen“; dazu kleinere Verbesserungen für Tastatur und Screenreader.
 - **Weniger falscher Alarm:**
   - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
   - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.
@@ -185,6 +186,7 @@
   - „Rückgängig“ nimmt eine Objekt-Notiz oder ein „Nein danke“ auch an verknüpften Geräten und an der Integration zurück.
   - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren; ein Fehler in Etappe 4 lässt die Karte stehen und bietet „Erneut versuchen“.
   - Ein Abstecher über die Aufräum-Runde merkt nichts mehr ungefragt vor, und „Als Liste ansehen“ behält die Etappe.
+  - Der kurze Weg zeigt nach einer Pause wieder seine Schlussseite; wer den Rest auf „Später“ legt, wird vorher gefragt, „Unbekannt ist hier normal“ steht im Verlauf, und „Behalten“ nennt die richtige Frist.
 - Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
 - Ein fälliger Befund bietet auf der Objektseite „Wieder verschieben …“ (bisher „Noch später“) und „Passt weiter so“ jeweils mit kurzer Erklärung.
 
