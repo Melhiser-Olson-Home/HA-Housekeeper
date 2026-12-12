@@ -7436,5 +7436,8 @@
 "markBackLabel": "Cuando vuelva a responder",
 "markSwitchOffShort": "Sin la casilla se mantiene, porque el dispositivo se enciende y apaga a menudo de todos modos.",
 "markStaysShort": "Sin la casilla la nota se mantiene, también cuando el dispositivo vuelve a funcionar.",
-"markReasonPh": "p. ej. solo encendido cuando duermen invitados"
+"markReasonPh": "p. ej. solo encendido cuando duermen invitados",
+"effMarkOneShort": "fallos, también futuros",
+"effAutoEndShort": "cuando vuelva a responder",
+"effBackOr": "{a} o {b}"
 }

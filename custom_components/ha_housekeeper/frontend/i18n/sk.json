@@ -8108,5 +8108,8 @@
 "markBackLabel": "Keď sa znova ozve",
 "markSwitchOffShort": "Bez zaškrtnutia zostane, lebo sa zariadenie aj tak často zapína a vypína.",
 "markStaysShort": "Bez zaškrtnutia poznámka zostane, aj keď zariadenie opäť beží.",
-"markReasonPh": "napr. zapnuté len vtedy, keď prespávajú hostia"
+"markReasonPh": "napr. zapnuté len vtedy, keď prespávajú hostia",
+"effMarkOneShort": "výpadky, aj budúce",
+"effAutoEndShort": "keď sa znova ozve",
+"effBackOr": "{a} alebo {b}"
 }

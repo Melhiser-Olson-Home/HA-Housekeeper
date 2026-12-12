@@ -7436,5 +7436,8 @@
 "markBackLabel": "Quando voltar a responder",
 "markSwitchOffShort": "Sem a caixa mantém-se, porque o dispositivo liga e desliga muitas vezes de qualquer forma.",
 "markStaysShort": "Sem a caixa a nota mantém-se, também quando o dispositivo volta a funcionar.",
-"markReasonPh": "p. ex. só ligado quando há hóspedes a dormir"
+"markReasonPh": "p. ex. só ligado quando há hóspedes a dormir",
+"effMarkOneShort": "falhas, também futuras",
+"effAutoEndShort": "quando voltar a responder",
+"effBackOr": "{a} ou {b}"
 }

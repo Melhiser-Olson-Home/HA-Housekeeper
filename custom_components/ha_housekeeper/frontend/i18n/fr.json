@@ -7436,5 +7436,8 @@
 "markBackLabel": "Quand il se signale de nouveau",
 "markSwitchOffShort": "Sans la case, elle reste, car l’appareil s’allume et s’éteint souvent de toute façon.",
 "markStaysShort": "Sans la case, la note reste, même quand l’appareil fonctionne de nouveau.",
-"markReasonPh": "p. ex. allumé seulement quand des invités dorment ici"
+"markReasonPh": "p. ex. allumé seulement quand des invités dorment ici",
+"effMarkOneShort": "pannes, futures comprises",
+"effAutoEndShort": "quand il se signale de nouveau",
+"effBackOr": "{a} ou {b}"
 }

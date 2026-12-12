@@ -7408,7 +7408,10 @@
 "markBackLabel": "3efbc792",
 "markSwitchOffShort": "3852d27e",
 "markStaysShort": "691943ed",
-"markReasonPh": "bee5bf2b"
+"markReasonPh": "bee5bf2b",
+"effMarkOneShort": "ef38e6bf",
+"effAutoEndShort": "cf5045c5",
+"effBackOr": "8705becf"
 },
 "setup": {
 "title": "644c2647",

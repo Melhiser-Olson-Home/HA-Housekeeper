@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"888323910e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d5b20ebd67"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"41ec22b94f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d41bd6b62f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f553c7dc13"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d7443dac3d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0314f640c0"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fb864c9a37"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a17d89784f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ce2212beea"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"30a0faa123"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8a291908eb"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"45ddcb9986"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"1d0b07f0ef"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"595a0cca1e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4c6c9a981a"}];
 
 const TEXT = {
   de: {
@@ -2007,6 +2007,7 @@ class StylesMixin {
       .statusrow>.fieldlab{display:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab{display:block;flex:1 1 100%;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab small{display:block;margin-top:2px;font-weight:400;color:var(--hk-muted)}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status{margin-top:10px;font-size:calc(13px*var(--hk-fs,1));color:color-mix(in srgb,var(--hk-amber) 70%,var(--hk-text))}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status ha-icon{color:inherit}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>input::placeholder{color:transparent}
+      .fixpane>form.markpane{min-width:0;padding:0}.markmore{min-width:0}@media(min-width:861px){.fccard2 .fixgrid{grid-template-columns:minmax(340px,46%) minmax(0,1fr)}}
       .markpane .markkindchips{flex:1 1 100%}.markpane .markkindchips>.factnote{margin:0;font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}.markpane .markkindchips .chip ha-icon{color:inherit}.markpane>.mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}
       .markmore{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface)}.markmore>summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 14px;cursor:pointer;list-style:none}.markmore>summary b{flex:none;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.markmore>summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.markmore[open]>summary{border-bottom:1px solid var(--hk-border)}.markmore[open]>summary span{display:none}.markmore>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px;border-radius:12px}
       .markmorebody{display:grid;gap:12px;padding:14px}.markmorebody .mrow{display:contents}.markmorebody .mfield,.markmorebody .mfield.wide{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px 16px;align-items:center;flex:none}.markmorebody .mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}.markmorebody .mfield select,.markmorebody .mfield input[type=time]{width:auto;min-width:180px;max-width:100%;justify-self:start}.markmorebody .mfield label.nw{white-space:normal;font-weight:400;color:var(--hk-text)}.markpane .markmorebody>.factnote{margin:0 0 0 216px}.markmorebody>.notice{margin:0}
@@ -14724,10 +14725,14 @@ class FindingStatusMixin {
   // state "unknown" when what the note quiets is a missing value: the line names it (see markState).
   markEffectLine(f, many, state = "") {
     const n = Number(f.days) || 0, keep = f.kind === "keep", unknown = state === "unknown" ? "Unknown" : "";
-    const what = this.t(`${keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne"}${unknown}`);
+    // In the foot of the page Fix and of the cleanup card the object is named above: the line says it shorter, to fit beside the buttons.
+    const short = this._effLine && !keep && !many && !unknown;
+    const what = this.t(short ? "effMarkOneShort" : `${keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne"}${unknown}`);
     const clean = this.effectClean(f.kind === "replaced" ? "later" : "locked");
+    const auto = !f.wmode && f.autoClear;
     const back = keep ? this.t(n ? "effMarkKeepDays" : "effMarkKeepNever", { n })
-      : [n ? this.t("effDays", { n }) : "", f.wmode ? this.t("effOutside") : "", !f.wmode && f.autoClear ? this.t("effAutoEnd") : ""].filter(Boolean).join(" · ") || this.t("effNever");
+      : this._effLine && auto ? (n ? this.t("effBackOr", { a: this.t("effDays", { n }), b: this.t("effAutoEndShort") }) : this.t("effAutoEndShort"))
+      : [n ? this.t("effDays", { n }) : "", f.wmode ? this.t("effOutside") : "", auto ? this.t("effAutoEnd") : ""].filter(Boolean).join(" · ") || this.t("effNever");
     return this.effectLine(what, clean, back);
   }
 
@@ -15467,6 +15472,8 @@ Object.assign(TEXT.en, {
   fselMarkClear: "Remove object note", fselMarksCleared: "{n} object notes removed", fselNothing: "No bulk action fits this selection.", hiddenMarkOpen: "View object note", hiddenRuleOpen: "Open exception rule", hiddenObjectOpen: "Open object", markOnDevice: "on devices that are down completely, on the device instead of each entity", fselLabel: "Add label", state_label: "Add label", labelChoose: "Label", labelNone: "There is no label yet. Create one in Home Assistant (Settings → Areas, labels & zones → Labels).", labelNoEntities: "The selection holds no entities, automations, scripts or scenes.", confirmedSummaryLabel: "{count} entities get a label (in Home Assistant only, undo takes it off again).", reason_label_missing: "The label no longer exists.", reason_already_labelled: "Already has this label.", result_labeled: "Label added", undo_unlabelled: "label taken off again",
   notDuplicate: "Not a duplicate", notDuplicateReason: "Not a duplicate (confirmed)", openTwin: "Open the working entity",
 });
+Object.assign(TEXT.de, { effMarkOneShort: "Ausfälle, auch künftige", effAutoEndShort: "wenn es sich wieder meldet", effBackOr: "{a} oder {b}" });
+Object.assign(TEXT.en, { effMarkOneShort: "outages, future ones too", effAutoEndShort: "when it reports again", effBackOr: "{a} or {b}" });
 
 // DetailActionsMixin: the card "What you can do" on the overview of an object. It collects what the other views
 // already offer for this one object: decide its findings, and start a plan (replace, disable, label) that opens under
@@ -27473,7 +27480,7 @@ class FcQueueMixin {
       // The silent entities of a device that answers: "for these it is normal" takes the place of "Fine as is".
       group?.alive ? { id: "normal", rec: false, icon: STATUS_TONES.keep.icon, tone: "green", name: esc(t("fcNormalTitle", { n: this.formatNumber(keys.length) })), hint: t("fcNormalSub"), body: this.fcNormalBody(key, keys, kattr, critical) } : null,
       status("snooze"),
-      this.fcCanMark(obj) ? { id: "mark", rec: rec?.act === "mark", icon: FSEL_ICONS.mark, name: esc(t(outageNote ? "fixSortNoteDown" : "fixWay_mark")), hint: outageNote ? t("fixKeepMoved", { name: t("fcNoteTitle") }) : t(group ? "fcMarkHintDevice" : "fixWayHint_mark") } : null,
+      this.fcCanMark(obj) ? { id: "mark", rec: rec?.act === "mark", icon: FSEL_ICONS.mark, name: esc(t(outageNote ? "fixSortNoteDown" : "fixWay_mark")), hint: outageNote ? t("fixKeepMoved", { name: t("fcNoteTitle") }) : t(group ? "fcMarkHintDevice" : "fixWayHint_mark"), paneName: esc(t("markTitle")) } : null,
       outageNote || group?.alive ? null : status("keep"),
       status("ignore"),
     ].filter(Boolean);

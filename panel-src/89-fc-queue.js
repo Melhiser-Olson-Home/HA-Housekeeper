@@ -179,7 +179,7 @@ class FcQueueMixin {
       // The silent entities of a device that answers: "for these it is normal" takes the place of "Fine as is".
       group?.alive ? { id: "normal", rec: false, icon: STATUS_TONES.keep.icon, tone: "green", name: esc(t("fcNormalTitle", { n: this.formatNumber(keys.length) })), hint: t("fcNormalSub"), body: this.fcNormalBody(key, keys, kattr, critical) } : null,
       status("snooze"),
-      this.fcCanMark(obj) ? { id: "mark", rec: rec?.act === "mark", icon: FSEL_ICONS.mark, name: esc(t(outageNote ? "fixSortNoteDown" : "fixWay_mark")), hint: outageNote ? t("fixKeepMoved", { name: t("fcNoteTitle") }) : t(group ? "fcMarkHintDevice" : "fixWayHint_mark") } : null,
+      this.fcCanMark(obj) ? { id: "mark", rec: rec?.act === "mark", icon: FSEL_ICONS.mark, name: esc(t(outageNote ? "fixSortNoteDown" : "fixWay_mark")), hint: outageNote ? t("fixKeepMoved", { name: t("fcNoteTitle") }) : t(group ? "fcMarkHintDevice" : "fixWayHint_mark"), paneName: esc(t("markTitle")) } : null,
       outageNote || group?.alive ? null : status("keep"),
       status("ignore"),
     ].filter(Boolean);

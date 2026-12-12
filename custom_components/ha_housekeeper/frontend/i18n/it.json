@@ -7436,5 +7436,8 @@
 "markBackLabel": "Quando torna a segnalare",
 "markSwitchOffShort": "Senza la spunta resta, perché il dispositivo si accende e spegne spesso comunque.",
 "markStaysShort": "Senza la spunta la nota resta, anche quando il dispositivo torna a funzionare.",
-"markReasonPh": "ad es. acceso solo quando dormono ospiti"
+"markReasonPh": "ad es. acceso solo quando dormono ospiti",
+"effMarkOneShort": "guasti, anche futuri",
+"effAutoEndShort": "quando torna a segnalare",
+"effBackOr": "{a} o {b}"
 }

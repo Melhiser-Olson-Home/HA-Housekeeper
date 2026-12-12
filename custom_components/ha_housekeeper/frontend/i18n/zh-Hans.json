@@ -7433,5 +7433,8 @@
 "markBackLabel": "重新上报时",
 "markSwitchOffShort": "不勾选则保留，因为该设备本来就经常开关。",
 "markStaysShort": "不勾选则备注保留，即使设备重新运行。",
-"markReasonPh": "例如：只有客人留宿时才开"
+"markReasonPh": "例如：只有客人留宿时才开",
+"effMarkOneShort": "故障，包括以后的",
+"effAutoEndShort": "重新上报时",
+"effBackOr": "{a}或{b}"
 }

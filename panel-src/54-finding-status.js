@@ -70,10 +70,14 @@ class FindingStatusMixin {
   // state "unknown" when what the note quiets is a missing value: the line names it (see markState).
   markEffectLine(f, many, state = "") {
     const n = Number(f.days) || 0, keep = f.kind === "keep", unknown = state === "unknown" ? "Unknown" : "";
-    const what = this.t(`${keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne"}${unknown}`);
+    // In the foot of the page Fix and of the cleanup card the object is named above: the line says it shorter, to fit beside the buttons.
+    const short = this._effLine && !keep && !many && !unknown;
+    const what = this.t(short ? "effMarkOneShort" : `${keep ? "effMarkKeep" : many ? "effMarkMany" : "effMarkOne"}${unknown}`);
     const clean = this.effectClean(f.kind === "replaced" ? "later" : "locked");
+    const auto = !f.wmode && f.autoClear;
     const back = keep ? this.t(n ? "effMarkKeepDays" : "effMarkKeepNever", { n })
-      : [n ? this.t("effDays", { n }) : "", f.wmode ? this.t("effOutside") : "", !f.wmode && f.autoClear ? this.t("effAutoEnd") : ""].filter(Boolean).join(" · ") || this.t("effNever");
+      : this._effLine && auto ? (n ? this.t("effBackOr", { a: this.t("effDays", { n }), b: this.t("effAutoEndShort") }) : this.t("effAutoEndShort"))
+      : [n ? this.t("effDays", { n }) : "", f.wmode ? this.t("effOutside") : "", auto ? this.t("effAutoEnd") : ""].filter(Boolean).join(" · ") || this.t("effNever");
     return this.effectLine(what, clean, back);
   }
 
@@ -813,3 +817,5 @@ Object.assign(TEXT.en, {
   fselMarkClear: "Remove object note", fselMarksCleared: "{n} object notes removed", fselNothing: "No bulk action fits this selection.", hiddenMarkOpen: "View object note", hiddenRuleOpen: "Open exception rule", hiddenObjectOpen: "Open object", markOnDevice: "on devices that are down completely, on the device instead of each entity", fselLabel: "Add label", state_label: "Add label", labelChoose: "Label", labelNone: "There is no label yet. Create one in Home Assistant (Settings → Areas, labels & zones → Labels).", labelNoEntities: "The selection holds no entities, automations, scripts or scenes.", confirmedSummaryLabel: "{count} entities get a label (in Home Assistant only, undo takes it off again).", reason_label_missing: "The label no longer exists.", reason_already_labelled: "Already has this label.", result_labeled: "Label added", undo_unlabelled: "label taken off again",
   notDuplicate: "Not a duplicate", notDuplicateReason: "Not a duplicate (confirmed)", openTwin: "Open the working entity",
 });
+Object.assign(TEXT.de, { effMarkOneShort: "Ausfälle, auch künftige", effAutoEndShort: "wenn es sich wieder meldet", effBackOr: "{a} oder {b}" });
+Object.assign(TEXT.en, { effMarkOneShort: "outages, future ones too", effAutoEndShort: "when it reports again", effBackOr: "{a} or {b}" });
