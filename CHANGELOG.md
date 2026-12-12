@@ -47,6 +47,7 @@ Most of this only matters if you use Housekeeper's values in automations, templa
 - **Batteries:** when the battery of a device that went silent was low last, the finding says so and suggests changing it.
 - **Home functions** also report automations and scripts that never end well, mostly fail or no longer do anything.
 - **Greek:** community translation by arkas80.
+- **Apps:** the details of an app show which folders its data is in.
 
 ### Changed
 

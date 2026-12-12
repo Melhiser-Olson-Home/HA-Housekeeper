@@ -47,6 +47,7 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
 - **Akkus:** War die Batterie eines verstummten Geräts zuletzt schwach, sagt der Befund das und rät, sie zu tauschen.
 - **Hausfunktionen** melden auch Automationen und Skripte, die nie erfolgreich enden, meist fehlschlagen oder nichts mehr bewirken.
 - **Griechisch:** Übersetzung aus der Community von arkas80.
+- **Apps:** Die Details einer App zeigen, in welchen Ordnern ihre Daten liegen.
 
 ### Geändert
 
