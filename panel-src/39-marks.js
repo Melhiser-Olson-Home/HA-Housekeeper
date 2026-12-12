@@ -310,8 +310,9 @@ class MarksMixin {
   }
 
   async refreshData() {
-    const key = this.selected ? this.objectKey(this.selected) : null;
+    const key = this.selected ? this.objectKey(this.selected) : null, seq = (this._refreshSeq = (this._refreshSeq || 0) + 1);
     const data = await this._hass.callWS({ type: "ha_housekeeper/inventory" });
+    if (seq !== this._refreshSeq) return;  // a later reload is under way: an older answer must not undo what it shows
     // The effect of each rule ("effect now") comes from the last scan; a loaded list is renewed with it.
     if (this.exc) { try { this.exc = await this._hass.callWS({ type: "ha_housekeeper/exceptions" }); } catch (_) { /* keeps the list on screen */ } }
     if (!Array.isArray(data?.findings)) return; // an answer without a scan keeps what is on screen
@@ -340,13 +341,15 @@ class MarksMixin {
     }
     try {
       await this._hass.callWS(msg);
-      if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id });
-      for (const twin of ["keep", "replaced"].includes(f.kind) ? [] : f.linked || []) if (twin.on) await this._hass.callWS({ ...msg, object_id: twin.id });
+      // Every object that got the note, so taking it back in the cleanup clears them all.
+      const set = [f.key];
+      if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) { await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id }); set.push(`config_entry:${f.entry.id}`); }
+      for (const twin of ["keep", "replaced"].includes(f.kind) ? [] : f.linked || []) if (twin.on) { await this._hass.callWS({ ...msg, object_id: twin.id }); set.push(`${msg.object_type}:${twin.id}`); }
       this.markForm = null;
       // On the page Fix opened from a card of the cleanup the note goes into its history as well.
       const ctx = this.fcMarkCtx || (this.view === "fix" && this.fixFc && !this.fixMany && this.fixKey ? { stage: this.fcWiz?.step, keys: [this.fixKey], name: this.findObject(f.key)?.name || f.key } : null);
       this.fcMarkCtx = null;
-      if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: [f.key], n: ctx.keys.length, action: "mark", name: ctx.name }));
+      if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: set, n: ctx.keys.length, action: "mark", name: ctx.name }));
       await this.refreshData();
       this.render();
       return this.fixOneDone();

@@ -17,6 +17,31 @@ class FcRoundMixin {
     return (this.round?.rows || []).filter(r => !decided.has(r.finding_key));
   }
 
+  // The round of stage 4, judged anew; ``fc`` keeps it from marking anything on its own.
+  fcRoundFresh(keepSingle = false) {
+    this.round = { rows: null, picked: new Set(), error: "", single: Boolean(keepSingle && this.round?.fc && this.round.single), fc: true };
+    this.loadRound();
+  }
+
+  // The plan of stage 4 has run: what it removed is carried out (its marks become "ran", as in the other stages) and the
+  // round is judged anew, so the card does not offer a plan for what is gone.
+  fcRoundPlanRan(plan) {
+    if (!plan || !this.fcRoundPlanId || plan.plan_id !== this.fcRoundPlanId) return;
+    this.fcRoundPlanId = "";
+    const done = new Set((plan.actions || []).filter(a => a.result?.state === "done").map(a => a.object_id));
+    if (!done.size || !this.round?.fc) return;
+    const gone = new Set((this.round.rows || []).filter(r => done.has(r.object_id)).map(r => r.finding_key)), log = this.fcLogGet();
+    for (const e of log.filter(x => x.stage === 4 && x.action === "pick")) {
+      const keys = e.keys || [e.key], ran = keys.filter(k => gone.has(k)), rest = keys.filter(k => !gone.has(k));
+      if (!ran.length) continue;
+      log.splice(log.indexOf(e), 1); this.fcLogCall({ action: "log_remove", entry_id: e.id });
+      const { id: _id, at: _at, ...base } = e;
+      this.fcLogAdd({ ...base, action: "ran", key: ran[0], keys: ran, n: ran.length });
+      if (rest.length) this.fcLogAdd({ ...base, key: rest[0], keys: rest, n: rest.length });
+    }
+    this.fcRoundFresh(true);
+  }
+
   // What of stage 4 has no card: marked for the plan, or locked for the plan.
   fcRoundAway() { return [...this.fcLogGet().filter(e => e.stage === 4 && e.action === "pick").flatMap(e => e.keys || [e.key]), ...(this.fcShape?.blocked || [])]; }
 
@@ -52,8 +77,14 @@ class FcRoundMixin {
   fcRoundCards() {
     const queue = this.fcRoundQueue(), round = this.round;
     if (queue === null) return `<section class="panel fcpanel"><div class="pad"><small>${this.t("loading")}</small></div></section>`;
-    if (round.error) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>`;
-    const picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
+    // The round could not be judged: the reason and a way to ask again. A plan that could not be made: the card stays, the reason above it.
+    if (round.loadFailed) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}<div class="mbtns"><button type="button" class="btn" data-fc-rretry><ha-icon icon="mdi:refresh"></ha-icon>${this.t("actRetry")}</button></div></div></section>`;
+    const error = round.error ? `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>` : "";
+    return `${error}${this.fcRoundCard(queue)}`;
+  }
+
+  fcRoundCard(queue) {
+    const round = this.round, picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
     if (!queue.length) return this.fcRoundEnd(picked);
     const safe = this.fcRoundSafe(queue), together = safe.length >= 2 && !round.single;
     // A new card that was asked for shows first.
@@ -210,6 +241,7 @@ class FcRoundMixin {
     root.querySelectorAll("[data-fc-rkeep]").forEach(el => el.onclick = () => this.fcRoundKeep(el.dataset.fcRkeep, el.dataset.link, el.dataset.name));
     root.querySelectorAll("[data-fc-rlater]").forEach(el => el.onclick = () => this.fcRoundLater(el.dataset.fcRlater));
     root.querySelector("[data-fc-rlaterall]")?.addEventListener("click", ev => this.onlyOnce("fcRoundLaterAll", () => this.fcRoundLaterAll(JSON.parse(ev.currentTarget.dataset.fcRlaterall))));
+    root.querySelector("[data-fc-rretry]")?.addEventListener("click", () => this.fcRoundFresh(true));
     root.querySelector("[data-fc-rsingle]")?.addEventListener("click", () => { this.round.single = true; this.render(); });
     root.querySelectorAll("[data-fc-rmerge]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fcRmerge; this.replNew = el.dataset.into; }));
     root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.fcRoundOpen().filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));

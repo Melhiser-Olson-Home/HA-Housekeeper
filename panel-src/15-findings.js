@@ -286,6 +286,8 @@ class FindingsMixin {
     this.findingFilter = ""; this.findingLevel = ""; this.findingFollowers = false; this.findingAfter = false; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = "";
     const st = this.lvState("findings", "impact", "desc");
     st.q = ""; st.f = {}; this.persistLv("findings");
+    // In the cleanup "as a list" shows the findings of its stage: resetting the filters keeps that one.
+    if (this.fcWiz?.look && this.fcWizOn?.() && [1, 2, 3, 4, 5].includes(this.fcWiz.step)) this.findingStage = this.fcWiz.step;
   }
 
   // Opens or closes every head of the grouped list at once, the ones below a closed head too.

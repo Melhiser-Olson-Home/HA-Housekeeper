@@ -471,7 +471,7 @@ class FcRecommendMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: Array.isArray(req) ? req : [req] });
       this.openNewPlan(plan, "card"); this.planChanges = null; this.cleanupError = "";
-      this.fcPlanKey = key; this.fcPlanReq = req; this.fcPlanId = plan.plan_id;
+      this.fcPlanKey = key; this.fcPlanReq = req; this.fcPlanId = plan.plan_id; this.fcPlanFound = this.fcPlanFindings(key);
       if (this.view === "fix") this.fixGo(2);
     } catch (err) { this.fcPlanError = this.errText(err); }
     this.planBusy = false; this.render();
@@ -492,22 +492,31 @@ class FcRecommendMixin {
   }
 
   async fcPlanDrop() {
-    const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun, key = this.fcPlanKey;
-    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
+    const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun, key = this.fcPlanKey, found = this.fcPlanFound;
+    this.fcPlanFound = null; this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
     if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     // A plan run straight from a card or from the page Fix of the tour is an answer too: it is recorded as carried out.
-    else if (!open && key) this.fcLogRanPlan(key, this.plan?.actions || []);
+    else if (!open && key) this.fcLogRanPlan(found || [], this.plan?.actions || []);
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }
 
-  fcLogRanPlan(key, actions) {
+  // The findings a plan of a card or of the page Fix answers, taken when it starts: by the time it has run they may be gone,
+  // and the picks of the page may be pruned. ``key`` is a finding, an object (the page Fix plans for its object) or "many".
+  fcPlanFindings(key) {
+    const keys = key === "many" ? [...this.findSel] : this.findingByKey(key) ? [key]
+      : this.view === "fix" && this.fixKey ? [this.fixKey] : (this.fcCardCtx?.keys || []);
+    const known = keys.filter(k => this.findingByKey(k));
+    if (!known.length) return null;
+    return { keys: known, name: this.findObject(this.findingKey(this.findingByKey(known[0])))?.name || known[0] };
+  }
+
+  fcLogRanPlan(found, actions) {
     const stage = this.fcWiz?.step;
     if (!(this.fcWizOn() || this.fixFc) || !(stage >= 1 && stage <= 5) || !actions.some(a => a.result?.state === "done")) return;
-    const keys = (key === "many" ? [...this.findSel] : [key]).filter(k => this.findingByKey(k));
+    const { keys = [], name = "" } = found || {};
     if (!keys.length) return;
-    const name = this.findObject(this.findingKey(this.findingByKey(keys[0])))?.name || keys[0];
-    this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "ran", name });
+    this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "ran", name: name || keys[0] });
   }
 
   // The card shows only its own plan. Closed on the plan page, or another plan opened, it lets go: the marks are back,

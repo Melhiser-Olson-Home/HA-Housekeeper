@@ -30,14 +30,19 @@ class FixMixin {
   fixDays(kind) { return this.fixFc ? this.fcStatusDays(kind) : this.defaultDays(kind); }
   fixReason(kind, reason) { return this.fixFc && (!reason || [this.fcReason("keep"), this.fcReason("snooze")].includes(reason)) ? this.fcReason(kind) : reason; }
 
-  openFix(key, all = "") {
+  // ``back``: the way back to a finding this page showed before (it lays no new way back).
+  openFix(key, all = "", { back = false } = {}) {
+    // From one finding to another on this page (its cause, say): "back" leads to the one before, with its picks.
+    if (!back && this.view === "fix" && !this.fixMany && !this.selected && this.fixKey && key !== this.fixKey) {
+      this.viewTrail.push({ view: "fix", fixKey: this.fixKey, fixAll: this.fixAll, fixSel: new Set(this.findSel), scroll: this.rememberScroll() });
+    }
     this.noteJump("fix");
     // The page decides on its own selection; the one of the list waits for the way back.
     // The picks of the list wait until the page is left; the picks of one Fix page do not ride along to the next.
     if (this.view !== "fix") { this._findSelBack = this.findSel; this.fixFc = this.fcWizOn() && !this.selected; }
     this.findSel = new Set();
     this.fixAll = all;
-    this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
+    this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {}; this.fixIdNew = null;
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all); this.fixPick = "";
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
     this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false;  // the entries of the page open their own forms
@@ -235,7 +240,9 @@ class FixMixin {
   fixReplacePick(w, name) {
     const options = this.fixReplaceOptions(w);
     if (!options.length) return { none: `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`, select: "", button: "" };
-    const select = `<select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select>`;
+    // What was picked stays picked when the page draws anew (the quick look, a scan).
+    const chosen = this.fixIdNew?.[w.target] || "";
+    const select = `<select data-fix-id-new="${this.esc(w.target)}" aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}"${o.object_id === chosen ? " selected" : ""}>${this.esc(o.name || o.object_id)}</option>`).join("")}</select>`;
     return { none: "", select, button: `<button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>` };
   }
 
@@ -435,10 +442,16 @@ class FixMixin {
       // As on the card of the cleanup: for a device that is down, "fine as is" is said by the object note, which also covers what follows.
       keepOn, tone("snooze"), down && note ? null : tone("keep"),
       // A device that is down: the row says briefly what the note covers, the details are headed "Object note" and say what it does.
-      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark"), ...(down ? { short: this.t("fixNoteDownShort"), paneName: this.t("markTitle"), paneHint: this.t("fixNoteDownPane") } : {}) } : null,
+      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark"), ...(down ? { short: this.t("fixNoteDownShort"), paneName: this.t("markTitle"), ...this.fixNoteDownHint() } : {}) } : null,
       unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
       tone("ignore"),
     ].filter(Boolean);
+  }
+
+  // What the note of a device that is down does: it hides its outages, unless the kind picked is "do not delete", which hides
+  // nothing (its chip says so; the head then says nothing at all rather than the opposite).
+  fixNoteDownHint() {
+    return this.markForm?.kind === "keep" ? { paneHint: "", noHint: true } : { paneHint: this.t("fixNoteDownPane") };
   }
 
   // The entry of "Sort it out" that the recommendation of the page names, where there is one.
@@ -471,10 +484,10 @@ class FixMixin {
   // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
   // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
-    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "" }));
+    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "", noHint: Boolean(e.noHint) && !(e.k === sortRec && recBody) }));
     const lead = ways.find(e => e.rec);
     // Without anything to sort out (the page for all places of a missing target) the first way is picked.
-    const picked = on ? `sort:${on}` : ways.some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
+    const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
     const fixList = [...ways].sort((a, b) => Number(b.rec) - Number(a.rec));
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
@@ -488,7 +501,8 @@ class FixMixin {
     // The details of the picked entry: its name, what it does, why it is recommended; then its fields. The buttons go to the foot.
     const sel = [...sortRows, ...wayRows].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
     let body = "", foot = "";
-    if (sel?.k) {
+    if (sel?.k === "keepon") foot = `<div class="fixfoot"><span class="fcprogress"></span><button type="button" class="btn quiet" data-action="view-back">${this.t("cancelRun")}</button><button type="button" class="btn primary" data-fix-keepon>${this.t("dueKeepOn")}</button></div>`;
+    else if (sel?.k) {
       this._effLine = true;
       try { body = this.fixSortBody(f, on); } finally { this._effLine = false; }
       this._fixFoot = "";
@@ -506,7 +520,7 @@ class FixMixin {
   // The head of the details of the picked answer: its icon, name, what it does, and the lines under it (why, a new tab).
   fixPaneHead(sel, lines = "") {
     const tone = sel.tone || (sel.rec ? "blue" : "");
-    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.paneName || sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.paneHint || sel.hint ? `<p>${this.esc(sel.paneHint || sel.hint)}</p>` : ""}${lines}</div></div>`;
+    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.paneName || sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${!sel.noHint && (sel.paneHint || sel.hint) ? `<p>${this.esc(sel.paneHint || sel.hint)}</p>` : ""}${lines}</div></div>`;
   }
 
   // The list of answers with the details of the picked one beside it, shared by the page Fix and the cards of the cleanup:
@@ -578,7 +592,8 @@ class FixMixin {
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     if (!f || this.fixSortOn(f) === k && (this.decide || k !== "keep")) return;
     this.fixPick = "";
-    if (k === "keepon") { await this.keepOn(f.key); return f.ignored ? this.fixOneDone() : undefined; }
+    // "Still fine as is" is picked like the others (arrow keys only pick); it is saved by its button in the foot.
+    if (k === "keepon") { this.fixPick = "sort:keepon"; this.decide = null; this.markForm = null; this.excForm = null; this.render(); return; }
     if (["keep", "snooze", "ignore"].includes(k)) {
       if (this.decide?.key === f.key) return this.decideKindSet(k);
       // A finding due again brings the reason it had.
@@ -796,15 +811,18 @@ class FixMixin {
     try {
       this.fixLive = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key });
     } catch (_) { this.fixLive = { result: "error", detail: "" }; }
-    if (this.view === "fix" && this.fixKey === key) this.render();
+    if (this.fixWatchShown(key)) this.render();
   }
+
+  // The look only draws while its step is in view: elsewhere a new drawing would undo picks and fields not yet saved.
+  fixWatchShown(key = this.fixKey) { return this.view === "fix" && this.fixKey === key && this.fixStep === 3 && !this.selected; }
 
   startFixWatch() {
     this.stopFixWatch();
     if (this.fixMany) return;  // several findings have the new scan, not the quick look
     this.fixWatchUntil = Date.now() + FIX_WATCH_MS;
     this._fixTimer = window.setInterval(() => {
-      if (this.view !== "fix" || Date.now() >= this.fixWatchUntil || this.fixLive?.result === "fixed") { this.stopFixWatch(); if (this.view === "fix") this.render(); return; }
+      if (this.view !== "fix" || Date.now() >= this.fixWatchUntil || this.fixLive?.result === "fixed") { this.stopFixWatch(); if (this.fixWatchShown()) this.render(); return; }
       this.fixLook();
     }, FIX_WATCH_STEP_MS);
     this.fixLook();
@@ -842,6 +860,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-open]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFix(el.dataset.fixOpen); });
     root.querySelectorAll("[data-fix-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fixObject); if (obj) { this._pendingTab = "actions"; this.openObject(obj); } });
     root.querySelectorAll("[data-fix-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fixReplace; this.replNew = el.dataset.fixNew || ""; }));
+    root.querySelectorAll("[data-fix-id-new]").forEach(el => el.onchange = () => { this.fixIdNew = { ...(this.fixIdNew || {}), [el.dataset.fixIdNew]: el.value }; });
     root.querySelectorAll("[data-fix-id-replace]").forEach(el => el.onclick = async () => {
       // The select stands in the details of the way, the button in the foot of the card.
       const target = (el.closest(".fixpick") || root).querySelector("[data-fix-id-new]")?.value;
@@ -869,6 +888,11 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
+    root.querySelectorAll("[data-fix-keepon]").forEach(el => el.onclick = () => this.onlyOnce("fixKeepOn", async () => {
+      const key = this.fixKey;
+      await this.keepOn(key);
+      if (this.findingByKey(key)?.ignored || !this.findingByKey(key)) this.fixOneDone();
+    }));
     root.querySelectorAll("[data-fix-way]").forEach(el => el.onclick = () => this.fixWayPick(el.dataset.fixWay));
     // A card of the cleanup with several findings opens the page for them; the picks of the list wait for the way back.
     root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany({ back }); });

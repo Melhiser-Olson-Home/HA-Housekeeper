@@ -229,9 +229,11 @@ class OftenMixin {
 
   // Set the suggested mark: offline on purpose. A regular failure gets its window and is asked again after 90 days; a
   // device people switch off keeps its note without a date.
+  // Returns the objects that got the note ("type:id").
   async takeOften(keys) {
     const items = new Map(this.oftenSuggestions().map(s => [s.key, s]));
     let failed = 0, last = null;
+    const set = [];
     for (const key of this.oftenExpand(keys)) {
       const s = items.get(key);
       if (!s) continue;
@@ -242,12 +244,13 @@ class OftenMixin {
         const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t(s.off ? "oftenReasonOff" : "oftenReason"), source: "cleanup" };
         if (!s.off) msg.days = OFTEN_MARK_DAYS;
         if (w) msg.window = { mode: "time", from: w.from, to: w.to };
-        try { await this._hass.callWS(msg); } catch (err) { failed += 1; last = err; }
+        try { await this._hass.callWS(msg); set.push(target); } catch (err) { failed += 1; last = err; }
       }
     }
     if (failed) this.failed(last);
     try { await this.refreshData(); } catch (err) { this.failed(err); }
     this.render();
+    return set;
   }
 
   // One note is set at once, several after a question that names the notes and findings.
@@ -282,12 +285,17 @@ class OftenMixin {
   }
 
   // "Do not ask again" holds for the entities of a group, not for the device: another entity that fails later is asked about.
+  // The objects a "no thanks" quiets: every member of a device that is off, every entity of a group.
+  oftenSkipKeys(picked) {
+    const off = this.oftenSwitchedOff();
+    return this.oftenExpand(picked).flatMap(key => (off.has(key) ? off.get(key).members.map(id => `device:${id}`) : key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+  }
+
   skipOften(key, source = "list") { this.skipOftenMany([key], source); }
 
   // Several at once: one answer to the server and one drawing, not one of each per key.
   skipOftenMany(picked, source = "list") {
-    const off = this.oftenSwitchedOff();
-    const keys = this.oftenExpand(picked).flatMap(key => (off.has(key) ? off.get(key).members.map(id => `device:${id}`) : key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+    const keys = this.oftenSkipKeys(picked);
     for (const k of keys) (this._oftenSkip ||= {})[k] = Date.now();
     this.oftenSend(true, keys, source);
     this.render();

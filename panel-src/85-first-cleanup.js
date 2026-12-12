@@ -188,6 +188,10 @@ class FirstCleanupMixin {
     this.selected = null; this.trail = []; this.pages = {}; this.fixFormsClose();
     this.fcWiz.on = true;
     this.view = this.fcWiz.step === 4 ? "round" : "findingsNav";
+    // A round opened on its own meanwhile (from the page Fix) marks on its own; stage 4 takes only what its cards marked.
+    if (this.fcWiz.step === 4 && !this.round?.fc) this.fcRoundFresh();
+    // Back to the stage seen "as a list": the list of that stage again, not of all findings.
+    if (this.fcWiz.look) this.findingStage = [1, 2, 3, 4, 5].includes(this.fcWiz.step) ? this.fcWiz.step : 0;
     this.render();
   }
 
@@ -212,7 +216,7 @@ class FirstCleanupMixin {
     this.selected = null; this.pages = {};
     this.clearFindingFilters(); this.findingStatus = "";
     this.view = n === 4 ? "round" : n === 0 || n === 6 ? "firstcleanup" : "findingsNav";
-    if (n === 4) { this.round = { rows: null, picked: new Set(), error: "", single: false }; this.loadRound(); }
+    if (n === 4) this.fcRoundFresh();
     else if (n === 2) (this.folds ||= {}).often = true;
   }
 
@@ -529,7 +533,7 @@ class FirstCleanupMixin {
       else if (entry.action === "nothanks") this.fcUnskipOften(entry.key, entry.keys);
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
-    if (entry.stage === 4 && this.round && ["keep", "later"].includes(entry.action)) { this.round = { rows: null, picked: this.round.picked, error: "", single: this.round.single }; this.loadRound(); }
+    if (entry.stage === 4 && this.round && ["keep", "later"].includes(entry.action)) { this.round = { rows: null, picked: this.round.picked, error: "", single: this.round.single, fc: this.round.fc }; this.loadRound(); }
     if (entry.key) this.fcFocus = entry.key;
     if (this.fcToast?.id === id) this.fcToast = null;
     this.render();
@@ -974,10 +978,11 @@ class FirstCleanupMixin {
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
 
   async fcTakeRun(keys) {
-    const targets = keys.flatMap(k => (k.startsWith("group:") ? this.oftenMembers(k).map(e => `entity:${e}`) : [k]));
     const rows = new Map((this.oftenSuggestions?.() || []).map(x => [x.key, this.oftenRowOf(x)]));
-    await this.takeOften(keys);
+    // Only what got the note goes into the history, all of it (a device that is off has its members too).
+    const targets = await this.takeOften(keys) || [];
     if (this.fcFocus && keys.includes(this.fcFocus)) this.fcFocus = "";
+    if (!targets.length) { this.render(); return; }
     const entry = this.fcLogAdd({ stage: 2, action: "mark", key: keys.length === 1 ? keys[0] : "", keys, targets, n: targets.length, name: keys.length === 1 ? rows.get(keys[0])?.title || "" : this.t("fcLogSeveral", { n: keys.length }) });
     this.fcNotify(entry);
     this.render();
@@ -985,7 +990,7 @@ class FirstCleanupMixin {
 
   fcNoThanks(key) {
     const row = (this.oftenSuggestions?.() || []).filter(x => x.key === key).map(x => this.oftenRowOf(x))[0];
-    const keys = key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key];
+    const keys = this.oftenSkipKeys([key]);  // all it quiets, so taking it back brings all of them back
     this.skipOften(key, "cleanup");
     if (this.fcFocus === key) this.fcFocus = "";
     this.fcNotify(this.fcLogAdd({ stage: 2, action: "nothanks", key, keys, name: row?.title || "" }));
@@ -1160,7 +1165,9 @@ class FirstCleanupMixin {
 
   // The open cards of a stage with their findings, skipped ones included: stage 3 has one per object, stage 5 one for the rest.
   fcOpenCards(n) {
-    const queued = new Set([1, 2, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
+    // What a plan of the tour carried out has no card any more, even while its finding is still open (as the queue keeps it away).
+    const ran = [1, 2, 3, 4].includes(n) ? this.fcLogGet().filter(e => e.stage === n && e.action === "ran").flatMap(e => e.keys || [e.key]) : [];
+    const queued = new Set([...([1, 2, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), ...ran]), cards = new Map();
     const open = this.stageOpen(n).filter(f => !queued.has(f.key)), safe = n === 4 && !this.round?.single ? open.filter(f => this.fcShape?.safe.has(f.key)) : [];
     const together = new Set(safe.length >= 2 ? safe.map(f => f.key) : []);
     for (const f of open) {
@@ -1264,7 +1271,8 @@ class FirstCleanupMixin {
       }
       record();
       this.render();
-      await this.reloadAfterDecision();
+      // The next card is already on screen: its answer must not wait for the reload (the guard of the click would drop it).
+      this.reloadAfterDecision();
       return;
     } catch (err) { record(); this.failed(err); }
     this.render();

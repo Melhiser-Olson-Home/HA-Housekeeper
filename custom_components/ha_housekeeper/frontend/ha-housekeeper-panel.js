@@ -2009,8 +2009,9 @@ class StylesMixin {
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>input::placeholder{color:transparent}
       .fixpane>form.markpane{min-width:0;padding:0}.markmore{min-width:0}@media(min-width:861px){.fccard2 .fixgrid{grid-template-columns:minmax(340px,46%) minmax(0,1fr)}}
       .markpane .markkindchips{flex:1 1 100%}.markpane .markkindchips>.factnote{margin:0;font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}.markpane .markkindchips .chip ha-icon{color:inherit}.markpane>.mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}
-      .markmore{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface)}.markmore>summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 14px;cursor:pointer;list-style:none}.markmore>summary b{flex:none;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.markmore>summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.markmore[open]>summary{border-bottom:1px solid var(--hk-border)}.markmore[open]>summary span{display:none}.markmore>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px;border-radius:12px}
-      .markmorebody{display:grid;gap:12px;padding:14px}.markmorebody .mrow{display:contents}.markmorebody .mfield,.markmorebody .mfield.wide{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px 16px;align-items:center;flex:none}.markmorebody .mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}.markmorebody .mfield select,.markmorebody .mfield input[type=time]{width:auto;min-width:180px;max-width:100%;justify-self:start}.markmorebody .mfield label.nw{white-space:normal;font-weight:400;color:var(--hk-text)}.markpane .markmorebody>.factnote{margin:0 0 0 216px}.markmorebody>.notice{margin:0}
+      .markmore{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);container-type:inline-size}.markmore>summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 14px;cursor:pointer;list-style:none}.markmore>summary b{flex:none;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.markmore>summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.markmore[open]>summary{border-bottom:1px solid var(--hk-border)}.markmore[open]>summary span{display:none}.markmore>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px;border-radius:12px}
+      .markmorebody{display:grid;gap:12px;padding:14px}.markmorebody .mrow{display:contents}.markmorebody .mfield,.markmorebody .mfield.wide{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px 16px;align-items:center;flex:none}.markmorebody .mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}.markmorebody .mfield select,.markmorebody .mfield input[type=time]{width:auto;min-width:min(180px,100%);max-width:100%;justify-self:start}.markmorebody .mfield label.nw{white-space:normal;font-weight:400;color:var(--hk-text)}.markpane .markmorebody>.factnote{margin:0 0 0 216px}.markmorebody>.notice{margin:0}
+      @container (max-width:480px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}}
       @media(max-width:600px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}.markmore>summary{flex-wrap:wrap}.markmore>summary span{flex:1 1 100%;order:3;white-space:normal}}
     </style>`;
   }
@@ -3566,6 +3567,8 @@ class FindingsMixin {
     this.findingFilter = ""; this.findingLevel = ""; this.findingFollowers = false; this.findingAfter = false; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = "";
     const st = this.lvState("findings", "impact", "desc");
     st.q = ""; st.f = {}; this.persistLv("findings");
+    // In the cleanup "as a list" shows the findings of its stage: resetting the filters keeps that one.
+    if (this.fcWiz?.look && this.fcWizOn?.() && [1, 2, 3, 4, 5].includes(this.fcWiz.step)) this.findingStage = this.fcWiz.step;
   }
 
   // Opens or closes every head of the grouped list at once, the ones below a closed head too.
@@ -5353,6 +5356,7 @@ class CleanupMixin {
     this._polling = null; this.planProgress = null;
     if (this.plan?.plan_id === planId && ["verified", "executed", "partial", "aborted"].includes(this.plan.status)) this.toast(this.t(`toast_${this.plan.status}`));
     if (this.data) this.load(false);
+    if (this.plan?.plan_id === planId) this.fcRoundPlanRan?.(this.plan);
     // Chosen in the move view: the plan that deletes the old statistics opens by itself once the move is verified; it still asks.
     const after = this.purgeOldAfter === planId; if (after) this.purgeOldAfter = null;
     if (after && this.plan?.plan_id === planId && this.purgeOldIds(this.plan).length) { this.purgeOld(); return; }
@@ -11691,8 +11695,9 @@ class MarksMixin {
   }
 
   async refreshData() {
-    const key = this.selected ? this.objectKey(this.selected) : null;
+    const key = this.selected ? this.objectKey(this.selected) : null, seq = (this._refreshSeq = (this._refreshSeq || 0) + 1);
     const data = await this._hass.callWS({ type: "ha_housekeeper/inventory" });
+    if (seq !== this._refreshSeq) return;  // a later reload is under way: an older answer must not undo what it shows
     // The effect of each rule ("effect now") comes from the last scan; a loaded list is renewed with it.
     if (this.exc) { try { this.exc = await this._hass.callWS({ type: "ha_housekeeper/exceptions" }); } catch (_) { /* keeps the list on screen */ } }
     if (!Array.isArray(data?.findings)) return; // an answer without a scan keeps what is on screen
@@ -11721,13 +11726,15 @@ class MarksMixin {
     }
     try {
       await this._hass.callWS(msg);
-      if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id });
-      for (const twin of ["keep", "replaced"].includes(f.kind) ? [] : f.linked || []) if (twin.on) await this._hass.callWS({ ...msg, object_id: twin.id });
+      // Every object that got the note, so taking it back in the cleanup clears them all.
+      const set = [f.key];
+      if (f.entry?.on && !["keep", "replaced"].includes(f.kind)) { await this._hass.callWS({ ...msg, object_type: "config_entry", object_id: f.entry.id }); set.push(`config_entry:${f.entry.id}`); }
+      for (const twin of ["keep", "replaced"].includes(f.kind) ? [] : f.linked || []) if (twin.on) { await this._hass.callWS({ ...msg, object_id: twin.id }); set.push(`${msg.object_type}:${twin.id}`); }
       this.markForm = null;
       // On the page Fix opened from a card of the cleanup the note goes into its history as well.
       const ctx = this.fcMarkCtx || (this.view === "fix" && this.fixFc && !this.fixMany && this.fixKey ? { stage: this.fcWiz?.step, keys: [this.fixKey], name: this.findObject(f.key)?.name || f.key } : null);
       this.fcMarkCtx = null;
-      if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: [f.key], n: ctx.keys.length, action: "mark", name: ctx.name }));
+      if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: set, n: ctx.keys.length, action: "mark", name: ctx.name }));
       await this.refreshData();
       this.render();
       return this.fixOneDone();
@@ -12064,9 +12071,11 @@ class OftenMixin {
 
   // Set the suggested mark: offline on purpose. A regular failure gets its window and is asked again after 90 days; a
   // device people switch off keeps its note without a date.
+  // Returns the objects that got the note ("type:id").
   async takeOften(keys) {
     const items = new Map(this.oftenSuggestions().map(s => [s.key, s]));
     let failed = 0, last = null;
+    const set = [];
     for (const key of this.oftenExpand(keys)) {
       const s = items.get(key);
       if (!s) continue;
@@ -12077,12 +12086,13 @@ class OftenMixin {
         const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: "expected_offline", reason: this.t(s.off ? "oftenReasonOff" : "oftenReason"), source: "cleanup" };
         if (!s.off) msg.days = OFTEN_MARK_DAYS;
         if (w) msg.window = { mode: "time", from: w.from, to: w.to };
-        try { await this._hass.callWS(msg); } catch (err) { failed += 1; last = err; }
+        try { await this._hass.callWS(msg); set.push(target); } catch (err) { failed += 1; last = err; }
       }
     }
     if (failed) this.failed(last);
     try { await this.refreshData(); } catch (err) { this.failed(err); }
     this.render();
+    return set;
   }
 
   // One note is set at once, several after a question that names the notes and findings.
@@ -12117,12 +12127,17 @@ class OftenMixin {
   }
 
   // "Do not ask again" holds for the entities of a group, not for the device: another entity that fails later is asked about.
+  // The objects a "no thanks" quiets: every member of a device that is off, every entity of a group.
+  oftenSkipKeys(picked) {
+    const off = this.oftenSwitchedOff();
+    return this.oftenExpand(picked).flatMap(key => (off.has(key) ? off.get(key).members.map(id => `device:${id}`) : key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+  }
+
   skipOften(key, source = "list") { this.skipOftenMany([key], source); }
 
   // Several at once: one answer to the server and one drawing, not one of each per key.
   skipOftenMany(picked, source = "list") {
-    const off = this.oftenSwitchedOff();
-    const keys = this.oftenExpand(picked).flatMap(key => (off.has(key) ? off.get(key).members.map(id => `device:${id}`) : key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key]));
+    const keys = this.oftenSkipKeys(picked);
     for (const k of keys) (this._oftenSkip ||= {})[k] = Date.now();
     this.oftenSend(true, keys, source);
     this.render();
@@ -15293,12 +15308,13 @@ class FindingStatusMixin {
     const span = info.until && info.at ? Math.round((Date.parse(info.until) - Date.parse(info.at)) / 864e5) : 0;
     const days = Math.min(3650, Math.max(1, span || this.defaultDays("keep")));
     try {
-      await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: info.reason || this.t("dueKeepReason"), days });
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: info.reason || this.t("dueKeepReason"), days });
       finding.ignored = true; finding.ignored_by = "user"; finding.resurfaced = false; finding.due_info = null;
       finding.ignore_info = { kind: "keep", reason: info.reason, until: new Date(Date.now() + days * 864e5).toISOString(), at: new Date().toISOString() };
       this._rev++;
       this.render();
       await this.reloadAfterDecision();
+      this.decisionToast(reply?.undo ? [reply.undo] : [], "keep");
     } catch (err) { this.failed(err); this.render(); }
   }
 
@@ -23116,14 +23132,19 @@ class FixMixin {
   fixDays(kind) { return this.fixFc ? this.fcStatusDays(kind) : this.defaultDays(kind); }
   fixReason(kind, reason) { return this.fixFc && (!reason || [this.fcReason("keep"), this.fcReason("snooze")].includes(reason)) ? this.fcReason(kind) : reason; }
 
-  openFix(key, all = "") {
+  // ``back``: the way back to a finding this page showed before (it lays no new way back).
+  openFix(key, all = "", { back = false } = {}) {
+    // From one finding to another on this page (its cause, say): "back" leads to the one before, with its picks.
+    if (!back && this.view === "fix" && !this.fixMany && !this.selected && this.fixKey && key !== this.fixKey) {
+      this.viewTrail.push({ view: "fix", fixKey: this.fixKey, fixAll: this.fixAll, fixSel: new Set(this.findSel), scroll: this.rememberScroll() });
+    }
     this.noteJump("fix");
     // The page decides on its own selection; the one of the list waits for the way back.
     // The picks of the list wait until the page is left; the picks of one Fix page do not ride along to the next.
     if (this.view !== "fix") { this._findSelBack = this.findSel; this.fixFc = this.fcWizOn() && !this.selected; }
     this.findSel = new Set();
     this.fixAll = all;
-    this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {};
+    this.view = "fix"; this.fixKey = key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null; this.fixCheckedFrom = null; this.fixLive = null; this.fixWatchUntil = 0; this.stopFixWatch(); this.selected = null; this.pages = {}; this.fixIdNew = null;
     this.fixStep = 1; this.fixMax = 1; this.fixPreselect = Boolean(all); this.fixPick = "";
     this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = "";
     this.decide = null; this.markForm = null; this.excForm = null; this.bulk = null; this.fixMany = false;  // the entries of the page open their own forms
@@ -23321,7 +23342,9 @@ class FixMixin {
   fixReplacePick(w, name) {
     const options = this.fixReplaceOptions(w);
     if (!options.length) return { none: `<small class="factnote">${this.t(w.target_kind === "action" ? "fixActionNone" : "fixReplaceNone")}</small>`, select: "", button: "" };
-    const select = `<select data-fix-id-new aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}">${this.esc(o.name || o.object_id)}</option>`).join("")}</select>`;
+    // What was picked stays picked when the page draws anew (the quick look, a scan).
+    const chosen = this.fixIdNew?.[w.target] || "";
+    const select = `<select data-fix-id-new="${this.esc(w.target)}" aria-label="${this.esc(this.t("fixReplaceWith"))}">${w.target_kind === "action" && !options[0].similar ? `<option value="">${this.esc(this.t("rwCallChoose"))}</option>` : ""}${options.map(o => `<option value="${this.esc(o.object_id)}"${o.object_id === chosen ? " selected" : ""}>${this.esc(o.name || o.object_id)}</option>`).join("")}</select>`;
     return { none: "", select, button: `<button type="button" class="btn" data-fix-id-replace="${this.esc(w.target)}" data-fix-id-kind="${this.esc(w.target_kind)}"><ha-icon icon="mdi:swap-horizontal"></ha-icon>${name}</button>` };
   }
 
@@ -23521,10 +23544,16 @@ class FixMixin {
       // As on the card of the cleanup: for a device that is down, "fine as is" is said by the object note, which also covers what follows.
       keepOn, tone("snooze"), down && note ? null : tone("keep"),
       // A device that is down: the row says briefly what the note covers, the details are headed "Object note" and say what it does.
-      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark"), ...(down ? { short: this.t("fixNoteDownShort"), paneName: this.t("markTitle"), paneHint: this.t("fixNoteDownPane") } : {}) } : null,
+      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark"), ...(down ? { short: this.t("fixNoteDownShort"), paneName: this.t("markTitle"), ...this.fixNoteDownHint() } : {}) } : null,
       unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
       tone("ignore"),
     ].filter(Boolean);
+  }
+
+  // What the note of a device that is down does: it hides its outages, unless the kind picked is "do not delete", which hides
+  // nothing (its chip says so; the head then says nothing at all rather than the opposite).
+  fixNoteDownHint() {
+    return this.markForm?.kind === "keep" ? { paneHint: "", noHint: true } : { paneHint: this.t("fixNoteDownPane") };
   }
 
   // The entry of "Sort it out" that the recommendation of the page names, where there is one.
@@ -23557,10 +23586,10 @@ class FixMixin {
   // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
   // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
-    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "" }));
+    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "", noHint: Boolean(e.noHint) && !(e.k === sortRec && recBody) }));
     const lead = ways.find(e => e.rec);
     // Without anything to sort out (the page for all places of a missing target) the first way is picked.
-    const picked = on ? `sort:${on}` : ways.some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
+    const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
     const fixList = [...ways].sort((a, b) => Number(b.rec) - Number(a.rec));
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
@@ -23574,7 +23603,8 @@ class FixMixin {
     // The details of the picked entry: its name, what it does, why it is recommended; then its fields. The buttons go to the foot.
     const sel = [...sortRows, ...wayRows].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
     let body = "", foot = "";
-    if (sel?.k) {
+    if (sel?.k === "keepon") foot = `<div class="fixfoot"><span class="fcprogress"></span><button type="button" class="btn quiet" data-action="view-back">${this.t("cancelRun")}</button><button type="button" class="btn primary" data-fix-keepon>${this.t("dueKeepOn")}</button></div>`;
+    else if (sel?.k) {
       this._effLine = true;
       try { body = this.fixSortBody(f, on); } finally { this._effLine = false; }
       this._fixFoot = "";
@@ -23592,7 +23622,7 @@ class FixMixin {
   // The head of the details of the picked answer: its icon, name, what it does, and the lines under it (why, a new tab).
   fixPaneHead(sel, lines = "") {
     const tone = sel.tone || (sel.rec ? "blue" : "");
-    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.paneName || sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.paneHint || sel.hint ? `<p>${this.esc(sel.paneHint || sel.hint)}</p>` : ""}${lines}</div></div>`;
+    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.paneName || sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${!sel.noHint && (sel.paneHint || sel.hint) ? `<p>${this.esc(sel.paneHint || sel.hint)}</p>` : ""}${lines}</div></div>`;
   }
 
   // The list of answers with the details of the picked one beside it, shared by the page Fix and the cards of the cleanup:
@@ -23664,7 +23694,8 @@ class FixMixin {
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     if (!f || this.fixSortOn(f) === k && (this.decide || k !== "keep")) return;
     this.fixPick = "";
-    if (k === "keepon") { await this.keepOn(f.key); return f.ignored ? this.fixOneDone() : undefined; }
+    // "Still fine as is" is picked like the others (arrow keys only pick); it is saved by its button in the foot.
+    if (k === "keepon") { this.fixPick = "sort:keepon"; this.decide = null; this.markForm = null; this.excForm = null; this.render(); return; }
     if (["keep", "snooze", "ignore"].includes(k)) {
       if (this.decide?.key === f.key) return this.decideKindSet(k);
       // A finding due again brings the reason it had.
@@ -23882,15 +23913,18 @@ class FixMixin {
     try {
       this.fixLive = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key });
     } catch (_) { this.fixLive = { result: "error", detail: "" }; }
-    if (this.view === "fix" && this.fixKey === key) this.render();
+    if (this.fixWatchShown(key)) this.render();
   }
+
+  // The look only draws while its step is in view: elsewhere a new drawing would undo picks and fields not yet saved.
+  fixWatchShown(key = this.fixKey) { return this.view === "fix" && this.fixKey === key && this.fixStep === 3 && !this.selected; }
 
   startFixWatch() {
     this.stopFixWatch();
     if (this.fixMany) return;  // several findings have the new scan, not the quick look
     this.fixWatchUntil = Date.now() + FIX_WATCH_MS;
     this._fixTimer = window.setInterval(() => {
-      if (this.view !== "fix" || Date.now() >= this.fixWatchUntil || this.fixLive?.result === "fixed") { this.stopFixWatch(); if (this.view === "fix") this.render(); return; }
+      if (this.view !== "fix" || Date.now() >= this.fixWatchUntil || this.fixLive?.result === "fixed") { this.stopFixWatch(); if (this.fixWatchShown()) this.render(); return; }
       this.fixLook();
     }, FIX_WATCH_STEP_MS);
     this.fixLook();
@@ -23928,6 +23962,7 @@ class FixMixin {
     root.querySelectorAll("[data-fix-open]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFix(el.dataset.fixOpen); });
     root.querySelectorAll("[data-fix-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fixObject); if (obj) { this._pendingTab = "actions"; this.openObject(obj); } });
     root.querySelectorAll("[data-fix-replace]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fixReplace; this.replNew = el.dataset.fixNew || ""; }));
+    root.querySelectorAll("[data-fix-id-new]").forEach(el => el.onchange = () => { this.fixIdNew = { ...(this.fixIdNew || {}), [el.dataset.fixIdNew]: el.value }; });
     root.querySelectorAll("[data-fix-id-replace]").forEach(el => el.onclick = async () => {
       // The select stands in the details of the way, the button in the foot of the card.
       const target = (el.closest(".fixpick") || root).querySelector("[data-fix-id-new]")?.value;
@@ -23955,6 +23990,11 @@ class FixMixin {
     root.querySelectorAll("[data-fix-pick]").forEach(el => el.onchange = () => { if (el.checked) this.findSel.add(el.dataset.fixPick); else this.findSel.delete(el.dataset.fixPick); this.render(); });
     root.querySelectorAll("[data-fix-pick-all]").forEach(el => el.onclick = () => { JSON.parse(el.dataset.fixPickAll).forEach(k => this.findSel.add(k)); this.render(); });
     root.querySelectorAll("[data-fix-sort]").forEach(el => el.onclick = () => this.fixSortPick(el.dataset.fixSort));
+    root.querySelectorAll("[data-fix-keepon]").forEach(el => el.onclick = () => this.onlyOnce("fixKeepOn", async () => {
+      const key = this.fixKey;
+      await this.keepOn(key);
+      if (this.findingByKey(key)?.ignored || !this.findingByKey(key)) this.fixOneDone();
+    }));
     root.querySelectorAll("[data-fix-way]").forEach(el => el.onclick = () => this.fixWayPick(el.dataset.fixWay));
     // A card of the cleanup with several findings opens the page for them; the picks of the list wait for the way back.
     root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany({ back }); });
@@ -24880,13 +24920,13 @@ class RoundMixin {
       if (this.round !== round) return;
       round.rows = reply?.rows || [];
       round.limited = Boolean(reply?.limited); round.total = reply?.total || round.rows.length;
-      if (this.fcWizOn()) {
+      if (round.fc || this.fcWizOn()) {
         // In the cleanup nothing is marked on its own: what was marked on a card stays marked (the history knows).
         const marked = new Set(this.fcLogGet().filter(e => e.stage === 4 && e.action === "pick").flatMap(e => e.keys || [e.key]));
         round.rows.filter(r => marked.has(r.finding_key)).forEach(r => round.picked.add(r.finding_key));
         this.fcShapeFrom(round.rows);
       } else round.rows.filter(r => r.group === "safe").forEach(r => round.picked.add(r.finding_key));
-    } catch (err) { if (this.round === round) { round.rows = []; round.error = this.errText(err); } }
+    } catch (err) { if (this.round === round) { round.rows = []; round.error = this.errText(err); round.loadFailed = true; } }
     if (this.view === "round") this.render();
   }
 
@@ -24939,7 +24979,11 @@ class RoundMixin {
   async roundPlan(keys) {
     const round = this.round, rows = round.rows.filter(r => keys.includes(r.finding_key));
     round.error = "";
-    try { await this.newPlan(rows.map(r => ({ kind: r.kind, object_id: r.object_id })), "cleanup"); }
+    try {
+      const plan = await this.newPlan(rows.map(r => ({ kind: r.kind, object_id: r.object_id })), "cleanup");
+      // The plan of stage 4: once it ran, what it removed counts as carried out in the cleanup.
+      if (round.fc && plan) this.fcRoundPlanId = plan.plan_id;
+    }
     catch (err) { round.error = this.errText(err); this.render(); }
   }
 
@@ -25169,6 +25213,10 @@ class FirstCleanupMixin {
     this.selected = null; this.trail = []; this.pages = {}; this.fixFormsClose();
     this.fcWiz.on = true;
     this.view = this.fcWiz.step === 4 ? "round" : "findingsNav";
+    // A round opened on its own meanwhile (from the page Fix) marks on its own; stage 4 takes only what its cards marked.
+    if (this.fcWiz.step === 4 && !this.round?.fc) this.fcRoundFresh();
+    // Back to the stage seen "as a list": the list of that stage again, not of all findings.
+    if (this.fcWiz.look) this.findingStage = [1, 2, 3, 4, 5].includes(this.fcWiz.step) ? this.fcWiz.step : 0;
     this.render();
   }
 
@@ -25193,7 +25241,7 @@ class FirstCleanupMixin {
     this.selected = null; this.pages = {};
     this.clearFindingFilters(); this.findingStatus = "";
     this.view = n === 4 ? "round" : n === 0 || n === 6 ? "firstcleanup" : "findingsNav";
-    if (n === 4) { this.round = { rows: null, picked: new Set(), error: "", single: false }; this.loadRound(); }
+    if (n === 4) this.fcRoundFresh();
     else if (n === 2) (this.folds ||= {}).often = true;
   }
 
@@ -25510,7 +25558,7 @@ class FirstCleanupMixin {
       else if (entry.action === "nothanks") this.fcUnskipOften(entry.key, entry.keys);
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
-    if (entry.stage === 4 && this.round && ["keep", "later"].includes(entry.action)) { this.round = { rows: null, picked: this.round.picked, error: "", single: this.round.single }; this.loadRound(); }
+    if (entry.stage === 4 && this.round && ["keep", "later"].includes(entry.action)) { this.round = { rows: null, picked: this.round.picked, error: "", single: this.round.single, fc: this.round.fc }; this.loadRound(); }
     if (entry.key) this.fcFocus = entry.key;
     if (this.fcToast?.id === id) this.fcToast = null;
     this.render();
@@ -25955,10 +26003,11 @@ class FirstCleanupMixin {
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
 
   async fcTakeRun(keys) {
-    const targets = keys.flatMap(k => (k.startsWith("group:") ? this.oftenMembers(k).map(e => `entity:${e}`) : [k]));
     const rows = new Map((this.oftenSuggestions?.() || []).map(x => [x.key, this.oftenRowOf(x)]));
-    await this.takeOften(keys);
+    // Only what got the note goes into the history, all of it (a device that is off has its members too).
+    const targets = await this.takeOften(keys) || [];
     if (this.fcFocus && keys.includes(this.fcFocus)) this.fcFocus = "";
+    if (!targets.length) { this.render(); return; }
     const entry = this.fcLogAdd({ stage: 2, action: "mark", key: keys.length === 1 ? keys[0] : "", keys, targets, n: targets.length, name: keys.length === 1 ? rows.get(keys[0])?.title || "" : this.t("fcLogSeveral", { n: keys.length }) });
     this.fcNotify(entry);
     this.render();
@@ -25966,7 +26015,7 @@ class FirstCleanupMixin {
 
   fcNoThanks(key) {
     const row = (this.oftenSuggestions?.() || []).filter(x => x.key === key).map(x => this.oftenRowOf(x))[0];
-    const keys = key.startsWith("group:") ? this.oftenMembers(key).map(e => `entity:${e}`) : [key];
+    const keys = this.oftenSkipKeys([key]);  // all it quiets, so taking it back brings all of them back
     this.skipOften(key, "cleanup");
     if (this.fcFocus === key) this.fcFocus = "";
     this.fcNotify(this.fcLogAdd({ stage: 2, action: "nothanks", key, keys, name: row?.title || "" }));
@@ -26141,7 +26190,9 @@ class FirstCleanupMixin {
 
   // The open cards of a stage with their findings, skipped ones included: stage 3 has one per object, stage 5 one for the rest.
   fcOpenCards(n) {
-    const queued = new Set([1, 2, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), cards = new Map();
+    // What a plan of the tour carried out has no card any more, even while its finding is still open (as the queue keeps it away).
+    const ran = [1, 2, 3, 4].includes(n) ? this.fcLogGet().filter(e => e.stage === n && e.action === "ran").flatMap(e => e.keys || [e.key]) : [];
+    const queued = new Set([...([1, 2, 3].includes(n) ? this.fcQueued(n).flatMap(q => q.keys) : n === 4 ? this.fcRoundAway() : []), ...ran]), cards = new Map();
     const open = this.stageOpen(n).filter(f => !queued.has(f.key)), safe = n === 4 && !this.round?.single ? open.filter(f => this.fcShape?.safe.has(f.key)) : [];
     const together = new Set(safe.length >= 2 ? safe.map(f => f.key) : []);
     for (const f of open) {
@@ -26245,7 +26296,8 @@ class FirstCleanupMixin {
       }
       record();
       this.render();
-      await this.reloadAfterDecision();
+      // The next card is already on screen: its answer must not wait for the reload (the guard of the click would drop it).
+      this.reloadAfterDecision();
       return;
     } catch (err) { record(); this.failed(err); }
     this.render();
@@ -27074,6 +27126,31 @@ class FcRoundMixin {
     return (this.round?.rows || []).filter(r => !decided.has(r.finding_key));
   }
 
+  // The round of stage 4, judged anew; ``fc`` keeps it from marking anything on its own.
+  fcRoundFresh(keepSingle = false) {
+    this.round = { rows: null, picked: new Set(), error: "", single: Boolean(keepSingle && this.round?.fc && this.round.single), fc: true };
+    this.loadRound();
+  }
+
+  // The plan of stage 4 has run: what it removed is carried out (its marks become "ran", as in the other stages) and the
+  // round is judged anew, so the card does not offer a plan for what is gone.
+  fcRoundPlanRan(plan) {
+    if (!plan || !this.fcRoundPlanId || plan.plan_id !== this.fcRoundPlanId) return;
+    this.fcRoundPlanId = "";
+    const done = new Set((plan.actions || []).filter(a => a.result?.state === "done").map(a => a.object_id));
+    if (!done.size || !this.round?.fc) return;
+    const gone = new Set((this.round.rows || []).filter(r => done.has(r.object_id)).map(r => r.finding_key)), log = this.fcLogGet();
+    for (const e of log.filter(x => x.stage === 4 && x.action === "pick")) {
+      const keys = e.keys || [e.key], ran = keys.filter(k => gone.has(k)), rest = keys.filter(k => !gone.has(k));
+      if (!ran.length) continue;
+      log.splice(log.indexOf(e), 1); this.fcLogCall({ action: "log_remove", entry_id: e.id });
+      const { id: _id, at: _at, ...base } = e;
+      this.fcLogAdd({ ...base, action: "ran", key: ran[0], keys: ran, n: ran.length });
+      if (rest.length) this.fcLogAdd({ ...base, key: rest[0], keys: rest, n: rest.length });
+    }
+    this.fcRoundFresh(true);
+  }
+
   // What of stage 4 has no card: marked for the plan, or locked for the plan.
   fcRoundAway() { return [...this.fcLogGet().filter(e => e.stage === 4 && e.action === "pick").flatMap(e => e.keys || [e.key]), ...(this.fcShape?.blocked || [])]; }
 
@@ -27109,8 +27186,14 @@ class FcRoundMixin {
   fcRoundCards() {
     const queue = this.fcRoundQueue(), round = this.round;
     if (queue === null) return `<section class="panel fcpanel"><div class="pad"><small>${this.t("loading")}</small></div></section>`;
-    if (round.error) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>`;
-    const picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
+    // The round could not be judged: the reason and a way to ask again. A plan that could not be made: the card stays, the reason above it.
+    if (round.loadFailed) return `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}<div class="mbtns"><button type="button" class="btn" data-fc-rretry><ha-icon icon="mdi:refresh"></ha-icon>${this.t("actRetry")}</button></div></div></section>`;
+    const error = round.error ? `<section class="panel fcpanel"><div class="pad">${this.notice("warn", round.error)}</div></section>` : "";
+    return `${error}${this.fcRoundCard(queue)}`;
+  }
+
+  fcRoundCard(queue) {
+    const round = this.round, picked = this.fcRoundOpen().filter(r => round.picked.has(r.finding_key));
     if (!queue.length) return this.fcRoundEnd(picked);
     const safe = this.fcRoundSafe(queue), together = safe.length >= 2 && !round.single;
     // A new card that was asked for shows first.
@@ -27267,6 +27350,7 @@ class FcRoundMixin {
     root.querySelectorAll("[data-fc-rkeep]").forEach(el => el.onclick = () => this.fcRoundKeep(el.dataset.fcRkeep, el.dataset.link, el.dataset.name));
     root.querySelectorAll("[data-fc-rlater]").forEach(el => el.onclick = () => this.fcRoundLater(el.dataset.fcRlater));
     root.querySelector("[data-fc-rlaterall]")?.addEventListener("click", ev => this.onlyOnce("fcRoundLaterAll", () => this.fcRoundLaterAll(JSON.parse(ev.currentTarget.dataset.fcRlaterall))));
+    root.querySelector("[data-fc-rretry]")?.addEventListener("click", () => this.fcRoundFresh(true));
     root.querySelector("[data-fc-rsingle]")?.addEventListener("click", () => { this.round.single = true; this.render(); });
     root.querySelectorAll("[data-fc-rmerge]").forEach(el => el.onclick = () => this.startCleanup("replace_references", () => { this.replOld = el.dataset.fcRmerge; this.replNew = el.dataset.into; }));
     root.querySelector("[data-fc-rplan]")?.addEventListener("click", () => this.roundPlan(this.fcRoundOpen().filter(r => this.round.picked.has(r.finding_key)).map(r => r.finding_key)));
@@ -28088,7 +28172,7 @@ class FcRecommendMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: Array.isArray(req) ? req : [req] });
       this.openNewPlan(plan, "card"); this.planChanges = null; this.cleanupError = "";
-      this.fcPlanKey = key; this.fcPlanReq = req; this.fcPlanId = plan.plan_id;
+      this.fcPlanKey = key; this.fcPlanReq = req; this.fcPlanId = plan.plan_id; this.fcPlanFound = this.fcPlanFindings(key);
       if (this.view === "fix") this.fixGo(2);
     } catch (err) { this.fcPlanError = this.errText(err); }
     this.planBusy = false; this.render();
@@ -28109,22 +28193,31 @@ class FcRecommendMixin {
   }
 
   async fcPlanDrop() {
-    const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun, key = this.fcPlanKey;
-    this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
+    const open = this.plan && this.isOpenPreview(this.plan), ran = !open && this.fcQueueRun, key = this.fcPlanKey, found = this.fcPlanFound;
+    this.fcPlanFound = null; this.fcPlanKey = ""; this.fcPlanReq = null; this.fcPlanError = ""; this.fcQueueRun = null; this.fcPlanId = "";
     if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     // A plan run straight from a card or from the page Fix of the tour is an answer too: it is recorded as carried out.
-    else if (!open && key) this.fcLogRanPlan(key, this.plan?.actions || []);
+    else if (!open && key) this.fcLogRanPlan(found || [], this.plan?.actions || []);
     if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }
 
-  fcLogRanPlan(key, actions) {
+  // The findings a plan of a card or of the page Fix answers, taken when it starts: by the time it has run they may be gone,
+  // and the picks of the page may be pruned. ``key`` is a finding, an object (the page Fix plans for its object) or "many".
+  fcPlanFindings(key) {
+    const keys = key === "many" ? [...this.findSel] : this.findingByKey(key) ? [key]
+      : this.view === "fix" && this.fixKey ? [this.fixKey] : (this.fcCardCtx?.keys || []);
+    const known = keys.filter(k => this.findingByKey(k));
+    if (!known.length) return null;
+    return { keys: known, name: this.findObject(this.findingKey(this.findingByKey(known[0])))?.name || known[0] };
+  }
+
+  fcLogRanPlan(found, actions) {
     const stage = this.fcWiz?.step;
     if (!(this.fcWizOn() || this.fixFc) || !(stage >= 1 && stage <= 5) || !actions.some(a => a.result?.state === "done")) return;
-    const keys = (key === "many" ? [...this.findSel] : [key]).filter(k => this.findingByKey(k));
+    const { keys = [], name = "" } = found || {};
     if (!keys.length) return;
-    const name = this.findObject(this.findingKey(this.findingByKey(keys[0])))?.name || keys[0];
-    this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "ran", name });
+    this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "ran", name: name || keys[0] });
   }
 
   // The card shows only its own plan. Closed on the plan page, or another plan opened, it lets go: the marks are back,
@@ -28647,6 +28740,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (view === this.view) return;
     const entry = { view: this.view, scroll: this.rememberScroll() };
     if (this.selected) Object.assign(entry, { selected: this.selected, trail: [...this.trail], tab: this.detailTab });
+    // The page Fix decides on its own picks; they wait in the trail while the list has its selection back.
+    if (this.view === "fix") entry.fixSel = new Set(this.findSel);
     this.viewTrail.push(entry);
   }
 
@@ -28682,6 +28777,10 @@ class HAHousekeeperPanel extends HTMLElement {
   // What "back" names: the object it opens again, the cleanup that still stands (as its band says), or the page.
   viewBackLabel(from = this.viewTrail[this.viewTrail.length - 1]) {
     if (!from) return this.t("fixBack");
+    if (from.fixKey) {
+      const f = this.findingByKey(from.fixKey), name = f ? this.findObject(this.findingKey(f))?.name || f.object_id : "";
+      if (name) return this.t("backToName", { name: this.esc(name) });
+    }
     if (from.selected) return this.t("backToName", { name: this.esc(from.selected.name) });
     if (this.fcWiz?.on && !this.fcWizOn() && ["findingsNav", "round", "firstcleanup"].includes(from.view)) return this.t("fcBandBack");  // inside the cleanup "back" leaves it
     return this.t("backToName", { name: this.t(from.view) });
@@ -28693,9 +28792,20 @@ class HAHousekeeperPanel extends HTMLElement {
     const from = inWizard ? this.wizardBackTarget(true) : this.viewTrail.pop();
     if (!from) return;
     if (inWizard) this.fcWizLeave();
+    // Back to a finding the page Fix showed before: that finding again, with the picks it had.
+    if (from.fixKey) {
+      if (this.view === "fix") this.fixFormsClose();
+      this.openFix(from.fixKey, from.fixAll || "", { back: true });
+      this.findSel = new Set([...(from.fixSel || [])].filter(k => this.findingByKey(k))); this.fixPreselect = false;
+      this.render();
+      this.restoreScroll(from.scroll);
+      return;
+    }
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
     if (this.view === "fix") this.fixFormsClose();  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
+    // Back on the page Fix: its own picks again, the selection of the list waits once more.
+    if (from.fixSel) { this._findSelBack = this.findSel; this.findSel = new Set([...from.fixSel].filter(k => this.findingByKey(k))); }
     // A scan in between made new objects: the page opens the current one of the same key.
     const fresh = obj => (obj && this.findObject(this.objectKey(obj))) || obj;
     this.selected = fresh(from.selected) || null; this.trail = (from.trail || []).map(fresh).filter(Boolean); if (from.selected) this.detailTab = from.tab || "overview";

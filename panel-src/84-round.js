@@ -18,13 +18,13 @@ class RoundMixin {
       if (this.round !== round) return;
       round.rows = reply?.rows || [];
       round.limited = Boolean(reply?.limited); round.total = reply?.total || round.rows.length;
-      if (this.fcWizOn()) {
+      if (round.fc || this.fcWizOn()) {
         // In the cleanup nothing is marked on its own: what was marked on a card stays marked (the history knows).
         const marked = new Set(this.fcLogGet().filter(e => e.stage === 4 && e.action === "pick").flatMap(e => e.keys || [e.key]));
         round.rows.filter(r => marked.has(r.finding_key)).forEach(r => round.picked.add(r.finding_key));
         this.fcShapeFrom(round.rows);
       } else round.rows.filter(r => r.group === "safe").forEach(r => round.picked.add(r.finding_key));
-    } catch (err) { if (this.round === round) { round.rows = []; round.error = this.errText(err); } }
+    } catch (err) { if (this.round === round) { round.rows = []; round.error = this.errText(err); round.loadFailed = true; } }
     if (this.view === "round") this.render();
   }
 
@@ -77,7 +77,11 @@ class RoundMixin {
   async roundPlan(keys) {
     const round = this.round, rows = round.rows.filter(r => keys.includes(r.finding_key));
     round.error = "";
-    try { await this.newPlan(rows.map(r => ({ kind: r.kind, object_id: r.object_id })), "cleanup"); }
+    try {
+      const plan = await this.newPlan(rows.map(r => ({ kind: r.kind, object_id: r.object_id })), "cleanup");
+      // The plan of stage 4: once it ran, what it removed counts as carried out in the cleanup.
+      if (round.fc && plan) this.fcRoundPlanId = plan.plan_id;
+    }
     catch (err) { round.error = this.errText(err); this.render(); }
   }
 

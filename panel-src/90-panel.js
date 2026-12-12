@@ -378,6 +378,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (view === this.view) return;
     const entry = { view: this.view, scroll: this.rememberScroll() };
     if (this.selected) Object.assign(entry, { selected: this.selected, trail: [...this.trail], tab: this.detailTab });
+    // The page Fix decides on its own picks; they wait in the trail while the list has its selection back.
+    if (this.view === "fix") entry.fixSel = new Set(this.findSel);
     this.viewTrail.push(entry);
   }
 
@@ -413,6 +415,10 @@ class HAHousekeeperPanel extends HTMLElement {
   // What "back" names: the object it opens again, the cleanup that still stands (as its band says), or the page.
   viewBackLabel(from = this.viewTrail[this.viewTrail.length - 1]) {
     if (!from) return this.t("fixBack");
+    if (from.fixKey) {
+      const f = this.findingByKey(from.fixKey), name = f ? this.findObject(this.findingKey(f))?.name || f.object_id : "";
+      if (name) return this.t("backToName", { name: this.esc(name) });
+    }
     if (from.selected) return this.t("backToName", { name: this.esc(from.selected.name) });
     if (this.fcWiz?.on && !this.fcWizOn() && ["findingsNav", "round", "firstcleanup"].includes(from.view)) return this.t("fcBandBack");  // inside the cleanup "back" leaves it
     return this.t("backToName", { name: this.t(from.view) });
@@ -424,9 +430,20 @@ class HAHousekeeperPanel extends HTMLElement {
     const from = inWizard ? this.wizardBackTarget(true) : this.viewTrail.pop();
     if (!from) return;
     if (inWizard) this.fcWizLeave();
+    // Back to a finding the page Fix showed before: that finding again, with the picks it had.
+    if (from.fixKey) {
+      if (this.view === "fix") this.fixFormsClose();
+      this.openFix(from.fixKey, from.fixAll || "", { back: true });
+      this.findSel = new Set([...(from.fixSel || [])].filter(k => this.findingByKey(k))); this.fixPreselect = false;
+      this.render();
+      this.restoreScroll(from.scroll);
+      return;
+    }
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
     if (this.view === "fix") this.fixFormsClose();  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
+    // Back on the page Fix: its own picks again, the selection of the list waits once more.
+    if (from.fixSel) { this._findSelBack = this.findSel; this.findSel = new Set([...from.fixSel].filter(k => this.findingByKey(k))); }
     // A scan in between made new objects: the page opens the current one of the same key.
     const fresh = obj => (obj && this.findObject(this.objectKey(obj))) || obj;
     this.selected = fresh(from.selected) || null; this.trail = (from.trail || []).map(fresh).filter(Boolean); if (from.selected) this.detailTab = from.tab || "overview";

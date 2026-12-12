@@ -638,12 +638,13 @@ class FindingStatusMixin {
     const span = info.until && info.at ? Math.round((Date.parse(info.until) - Date.parse(info.at)) / 864e5) : 0;
     const days = Math.min(3650, Math.max(1, span || this.defaultDays("keep")));
     try {
-      await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: info.reason || this.t("dueKeepReason"), days });
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: info.reason || this.t("dueKeepReason"), days });
       finding.ignored = true; finding.ignored_by = "user"; finding.resurfaced = false; finding.due_info = null;
       finding.ignore_info = { kind: "keep", reason: info.reason, until: new Date(Date.now() + days * 864e5).toISOString(), at: new Date().toISOString() };
       this._rev++;
       this.render();
       await this.reloadAfterDecision();
+      this.decisionToast(reply?.undo ? [reply.undo] : [], "keep");
     } catch (err) { this.failed(err); this.render(); }
   }
 

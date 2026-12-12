@@ -8680,8 +8680,27 @@ test("the tour: a finding that comes to a skipped object later is skipped with i
   el.fcWiz = { step: 3, look: false, on: true }; el.fixFc = true;
   el.fcLogAdd({ stage: 3, action: "skip", key: "e|sensor.a", keys: ["e|sensor.a"] });
   assert.ok(el.fcSkipped(3).has("p|sensor.b") && el.fcUnits(3).length === 0 && el.fcSkippedCards(3) === 1, "one skipped card, not two");
-  el.fcLogRanPlan("p|sensor.b", [{ kind: "disable_entity", object_id: "sensor.b", result: { state: "done" } }]);
+  // As the page Fix starts it: the plan is for the object; the finding is taken when it starts.
+  el.view = "fix"; el.fixKey = "p|sensor.b";
+  el.fcLogRanPlan(el.fcPlanFindings("entity:sensor.b"), [{ kind: "disable_entity", object_id: "sensor.b", result: { state: "done" } }]);
   assert.ok(el.fcLogGet().some(e => e.action === "ran" && e.key === "p|sensor.b" && e.stage === 3), "the plan is an answer of the tour");
+});
+
+test("the tour: the plan of stage 4 carries out what it removed, and the round is judged anew", () => {
+  const { el } = panel("en");
+  el.fc = { state: { started_at: "2026-10-23T08:00:00+00:00", start_count: 10, stage: 4, done: [], finished_at: null, log: [] }, offered: false, open: 2, later_days: 90, stages: { 1: [], 2: [], 3: [], 4: ["u|sensor.a", "u|sensor.b"], 5: [] } };
+  let asked = 0;
+  el._hass = { language: "en", callWS: async msg => { if (msg.type === "ha_housekeeper/cleanup_round") asked += 1; return { rows: [] }; } };
+  el.data = { ...DATA, findings: [] }; el.render = () => {};
+  el.fcWiz = { step: 4, look: false, on: true };
+  el.round = { rows: [{ finding_key: "u|sensor.a", object_id: "sensor.a", kind: "remove_entity", group: "safe" }, { finding_key: "u|sensor.b", object_id: "sensor.b", kind: "remove_entity", group: "safe" }], picked: new Set(["u|sensor.a", "u|sensor.b"]), error: "", fc: true };
+  el.fcLogAdd({ stage: 4, action: "pick", key: "u|sensor.a", keys: ["u|sensor.a", "u|sensor.b"], n: 2 });
+  el.fcRoundPlanId = "p1";
+  el.fcRoundPlanRan({ plan_id: "p1", actions: [{ kind: "remove_entity", object_id: "sensor.a", result: { state: "done" } }, { kind: "remove_entity", object_id: "sensor.b", result: { state: "failed" } }] });
+  const log = el.fcLogGet();
+  assert.deepEqual(log.filter(e => e.action === "ran").flatMap(e => e.keys), ["u|sensor.a"], "what was removed is carried out");
+  assert.deepEqual(log.filter(e => e.action === "pick").flatMap(e => e.keys), ["u|sensor.b"], "what failed stays marked");
+  assert.ok(el.round.fc && el.round.rows === null && asked === 1, "the round is asked anew and still marks nothing on its own");
 });
 
 test("the tour: a plan that ran counts as carried out, cannot be taken back, and the skipped cards come back from the short end", () => {
