@@ -7427,5 +7427,14 @@
 "comesGoesHint": "Un sensore senza valore che ne ha già riavuto uno più volte non è un rilievo e compare in «Noto». Disattivato: viene segnalato come qualsiasi altro sensore senza valore.",
 "pickedFindings1": "1 rilievo interessato",
 "pickedOfObjects1": "di 1 oggetto",
-"pickedObjects1": "1 oggetto interessato"
+"pickedObjects1": "1 oggetto interessato",
+"fixNoteDownShort": "Vale per il dispositivo e le sue entità",
+"fixNoteDownPane": "Housekeeper non segnala più i guasti di questo dispositivo e delle sue entità.",
+"markMore": "Altre impostazioni",
+"markMoreAlways": "Vale sempre",
+"markStaysLine": "resta quando torna a segnalare",
+"markBackLabel": "Quando torna a segnalare",
+"markSwitchOffShort": "Senza la spunta resta, perché il dispositivo si accende e spegne spesso comunque.",
+"markStaysShort": "Senza la spunta la nota resta, anche quando il dispositivo torna a funzionare.",
+"markReasonPh": "ad es. acceso solo quando dormono ospiti"
 }

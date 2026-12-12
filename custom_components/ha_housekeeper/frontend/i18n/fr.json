@@ -7427,5 +7427,14 @@
 "comesGoesHint": "Un capteur sans valeur qui en a déjà retrouvé une plusieurs fois n’est pas un constat, il figure sous « Connu ». Désactivé : il est signalé comme n’importe quel autre capteur sans valeur.",
 "pickedFindings1": "1 constat concerné",
 "pickedOfObjects1": "sur 1 objet",
-"pickedObjects1": "1 objet concerné"
+"pickedObjects1": "1 objet concerné",
+"fixNoteDownShort": "Couvre l’appareil et ses entités",
+"fixNoteDownPane": "Housekeeper ne signale plus les pannes de cet appareil et de ses entités.",
+"markMore": "Autres réglages",
+"markMoreAlways": "S’applique toujours",
+"markStaysLine": "reste quand il se signale",
+"markBackLabel": "Quand il se signale de nouveau",
+"markSwitchOffShort": "Sans la case, elle reste, car l’appareil s’allume et s’éteint souvent de toute façon.",
+"markStaysShort": "Sans la case, la note reste, même quand l’appareil fonctionne de nouveau.",
+"markReasonPh": "p. ex. allumé seulement quand des invités dorment ici"
 }

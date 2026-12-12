@@ -7399,7 +7399,16 @@
 "batteryHintLow": "8f2be274",
 "fcRecBatteryLow": "1b95d264",
 "markUnseenShort": "bb1c70bf",
-"markUnseenShortNever": "0008e7c0"
+"markUnseenShortNever": "0008e7c0",
+"fixNoteDownShort": "69118d65",
+"fixNoteDownPane": "85466865",
+"markMore": "fb39125d",
+"markMoreAlways": "0e0ea822",
+"markStaysLine": "1e70c570",
+"markBackLabel": "3efbc792",
+"markSwitchOffShort": "3852d27e",
+"markStaysShort": "691943ed",
+"markReasonPh": "bee5bf2b"
 },
 "setup": {
 "title": "644c2647",

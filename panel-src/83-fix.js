@@ -163,7 +163,8 @@ class FixMixin {
       : chip("alert-circle-outline", outage && !asked ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad", outage && f.confidence_level ? this.t("fixSure", { n: Math.round(f.confidence * 100) }) : "");
     const when = !unneeded && !outage && since ? chip("clock-outline", this.t("fixChipSince", { date: this.formatDate(since) })) : "";
     const affects = cause && own && cause.kind === "device_down" ? this.causeDeviceLine(cause) : cause && own && cause.total_followers ? this.tCount("fixFollowers", cause.total_followers) : "";
-    const impact = f.impact ? chip("eye-off-outline", this.impactLine(f)) : "";
+    // Impact as its level alone, quiet; the facts behind it are the tooltip.
+    const impact = f.impact ? chip("eye-off-outline", this.impactLine(f, false) || this.impactLine(f), "hint", this.impactLine(f)) : "";
     // How the certainty comes about is a hint on the chip, not a chip of its own.
     const hint = f.confidence_level && !outage ? this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "") : "";
     const sure = f.confidence_level && !outage ? chip("shield-check-outline", this.t("fixSure", { n: Math.round(f.confidence * 100) }), "", hint) : "";
@@ -433,7 +434,8 @@ class FixMixin {
     return [
       // As on the card of the cleanup: for a device that is down, "fine as is" is said by the object note, which also covers what follows.
       keepOn, tone("snooze"), down && note ? null : tone("keep"),
-      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark") } : null,
+      // A device that is down: the row says briefly what the note covers, the details are headed "Object note" and say what it does.
+      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark"), ...(down ? { short: this.t("fixNoteDownShort"), paneName: this.t("markTitle"), paneHint: this.t("fixNoteDownPane") } : {}) } : null,
       unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
       tone("ignore"),
     ].filter(Boolean);
@@ -469,7 +471,7 @@ class FixMixin {
   // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
   // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
-    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: this.fixShort(e.sub) }));
+    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "" }));
     const lead = ways.find(e => e.rec);
     // Without anything to sort out (the page for all places of a missing target) the first way is picked.
     const picked = on ? `sort:${on}` : ways.some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
@@ -504,7 +506,7 @@ class FixMixin {
   // The head of the details of the picked answer: its icon, name, what it does, and the lines under it (why, a new tab).
   fixPaneHead(sel, lines = "") {
     const tone = sel.tone || (sel.rec ? "blue" : "");
-    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.hint ? `<p>${this.esc(sel.hint)}</p>` : ""}${lines}</div></div>`;
+    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.paneName || sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.paneHint || sel.hint ? `<p>${this.esc(sel.paneHint || sel.hint)}</p>` : ""}${lines}</div></div>`;
   }
 
   // The list of answers with the details of the picked one beside it, shared by the page Fix and the cards of the cleanup:
@@ -912,7 +914,7 @@ Object.assign(TEXT.de, {
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
   fcAllWays: "Anders vorgehen", fcAllWaysText: "Auf einer Seite einordnen oder beheben, mit Vorschau. Von dort führt „Zurück“ wieder zur Bereinigung.",
-  fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
+  fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixNoteDownShort: "Gilt für Gerät und Entitäten", fixNoteDownPane: "Housekeeper meldet Ausfälle dieses Geräts und seiner Entitäten nicht mehr.", fixSortAllKind: "Für alle dieser Art …",
   fixManyDisableHint: "Schaltet die Objekte aus; sie bleiben erhalten und lassen sich wieder einschalten. Zuerst eine Vorschau.", fixManyRemoveHint: "Entfernt die Objekte aus Home Assistant. Zuerst eine Vorschau; entfernt wird erst, wenn du bestätigst.", fixManyLabelHint: "Setzt ein Label an die Objekte; ändert Home Assistant, mit Vorschau.", fixManyNoWays: "Für diese Auswahl gibt es keinen gemeinsamen Weg. Öffne einen Befund einzeln, um seine Wege zu sehen.", fixManyNone: "Es ist kein Befund mehr gewählt.",
   fixManyCheckHint: "Ein neuer Scan zeigt, welche der gewählten Befunde noch da sind.", fixManyLeft: "{n} der gewählten Befunde sind im neuen Scan noch da.", fixManyLeft1: "1 der gewählten Befunde ist im neuen Scan noch da.", fixManyGone: "Behoben: keiner der gewählten Befunde ist im neuen Scan noch da.", fselEditPage: "Behandeln …",
   fixWay_start_app: "App starten", fixWayHint_start_app: "Die App ist gestoppt, ihre Integration hängt vermutlich daran. In Home Assistant unter Einstellungen → Apps starten.",
@@ -948,7 +950,7 @@ Object.assign(TEXT.en, {
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
   fcAllWays: "Another way", fcAllWaysText: "Sort it out or fix it on one page, with a preview. From there “Back” leads to the cleanup again.",
-  fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
+  fixSortNoteDown: "Often off: object note", fixNoteDownShort: "Covers the device and its entities", fixNoteDownPane: "Housekeeper no longer reports outages of this device and its entities.", fixSortAllKind: "For all of this kind …",
   fixManyDisableHint: "Switches the objects off; they are kept and can be switched on again. A preview first.", fixManyRemoveHint: "Removes the objects from Home Assistant. A preview first; nothing is removed until you confirm.", fixManyLabelHint: "Adds a label to the objects; changes Home Assistant, with a preview.", fixManyNoWays: "There is no shared way for this selection. Open a finding on its own to see its ways.", fixManyNone: "No finding is picked any more.",
   fixManyCheckHint: "A new scan shows which of the picked findings are still there.", fixManyLeft: "{n} of the picked findings are still there in the new scan.", fixManyLeft1: "1 of the picked findings is still there in the new scan.", fixManyGone: "Fixed: none of the picked findings is still there in the new scan.", fselEditPage: "Handle …",
   fixWay_start_app: "Start the app", fixWayHint_start_app: "The app is stopped, its integration probably hangs on it. Start it in Home Assistant under Settings → Apps.",

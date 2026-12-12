@@ -7427,5 +7427,14 @@
 "comesGoesHint": "Um sensor sem valor que já voltou a ter um várias vezes não é uma ocorrência e fica em «Conhecido». Desligado: é assinalado como qualquer outro sensor sem valor.",
 "pickedFindings1": "1 ocorrência afetada",
 "pickedOfObjects1": "de 1 objeto",
-"pickedObjects1": "1 objeto afetado"
+"pickedObjects1": "1 objeto afetado",
+"fixNoteDownShort": "Abrange o dispositivo e as suas entidades",
+"fixNoteDownPane": "O Housekeeper deixa de comunicar falhas deste dispositivo e das suas entidades.",
+"markMore": "Mais definições",
+"markMoreAlways": "Aplica-se sempre",
+"markStaysLine": "mantém-se quando volta a responder",
+"markBackLabel": "Quando voltar a responder",
+"markSwitchOffShort": "Sem a caixa mantém-se, porque o dispositivo liga e desliga muitas vezes de qualquer forma.",
+"markStaysShort": "Sem a caixa a nota mantém-se, também quando o dispositivo volta a funcionar.",
+"markReasonPh": "p. ex. só ligado quando há hóspedes a dormir"
 }

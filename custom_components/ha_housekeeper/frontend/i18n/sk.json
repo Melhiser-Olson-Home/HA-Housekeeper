@@ -8099,5 +8099,14 @@
 "comesGoesHint": "Senzor bez hodnoty, ktorý už viackrát znova dostal hodnotu, nie je nález a je uvedený v časti „Známe“. Vypnuté: hlási sa ako každý iný senzor bez hodnoty.",
 "pickedFindings1": "Dotknutý nález: 1",
 "pickedOfObjects1": "z 1 objektu",
-"pickedObjects1": "Dotknutý objekt: 1"
+"pickedObjects1": "Dotknutý objekt: 1",
+"fixNoteDownShort": "Platí pre zariadenie a jeho entity",
+"fixNoteDownPane": "Housekeeper už nehlási výpadky tohto zariadenia a jeho entít.",
+"markMore": "Ďalšie nastavenia",
+"markMoreAlways": "Platí vždy",
+"markStaysLine": "zostane, keď sa ozve",
+"markBackLabel": "Keď sa znova ozve",
+"markSwitchOffShort": "Bez zaškrtnutia zostane, lebo sa zariadenie aj tak často zapína a vypína.",
+"markStaysShort": "Bez zaškrtnutia poznámka zostane, aj keď zariadenie opäť beží.",
+"markReasonPh": "napr. zapnuté len vtedy, keď prespávajú hostia"
 }

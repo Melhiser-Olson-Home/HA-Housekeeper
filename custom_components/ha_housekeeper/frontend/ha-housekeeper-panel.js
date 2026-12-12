@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"9cf7416e73"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e3fa2f3e28"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f6afb47cfd"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f8ab7b7db3"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0c34ae7519"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5a11b3ec4a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"6f74fc8b41"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"52dd74bc89"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"888323910e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d5b20ebd67"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"41ec22b94f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d41bd6b62f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f553c7dc13"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d7443dac3d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0314f640c0"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fb864c9a37"}];
 
 const TEXT = {
   de: {
@@ -2002,11 +2002,15 @@ class StylesMixin {
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt .t>i{flex:1 1 100%;overflow:visible;text-overflow:clip;white-space:normal;line-height:1.4}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt.more .t>i{flex:none}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .rowmenu.fixmenu>summary.fixopt{padding:10px 8px 10px 11px;place-items:center stretch}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane{gap:16px;padding:20px 28px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane>.panehead p{max-width:68ch;line-height:1.5}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .markform{gap:14px}
-      .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:14px 24px;gap:10px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:column;gap:4px;margin:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline+.btn{margin-left:auto}
-      @media(max-width:860px){.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrid{grid-template-columns:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopts{padding:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead{padding:14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:10px 14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:row;gap:2px 16px}}
+      .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:14px 24px;gap:10px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:row;gap:2px 0;margin:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline>span+span::before{content:"·";margin:0 8px;color:var(--hk-muted)}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline+.btn{margin-left:auto}
+      @media(max-width:860px){.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrid{grid-template-columns:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopts{padding:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead{padding:14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:10px 14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{gap:2px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline>span+span::before{content:none}}
       .statusrow>.fieldlab{display:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab{display:block;flex:1 1 100%;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab small{display:block;margin-top:2px;font-weight:400;color:var(--hk-muted)}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status{margin-top:10px;font-size:calc(13px*var(--hk-fs,1));color:color-mix(in srgb,var(--hk-amber) 70%,var(--hk-text))}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status ha-icon{color:inherit}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>input::placeholder{color:transparent}
+      .markpane .markkindchips{flex:1 1 100%}.markpane .markkindchips>.factnote{margin:0;font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}.markpane .markkindchips .chip ha-icon{color:inherit}.markpane>.mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}
+      .markmore{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface)}.markmore>summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 14px;cursor:pointer;list-style:none}.markmore>summary b{flex:none;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.markmore>summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.markmore[open]>summary{border-bottom:1px solid var(--hk-border)}.markmore[open]>summary span{display:none}.markmore>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px;border-radius:12px}
+      .markmorebody{display:grid;gap:12px;padding:14px}.markmorebody .mrow{display:contents}.markmorebody .mfield,.markmorebody .mfield.wide{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:6px 16px;align-items:center;flex:none}.markmorebody .mfield>span{font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-text)}.markmorebody .mfield select,.markmorebody .mfield input[type=time]{width:auto;min-width:180px;max-width:100%;justify-self:start}.markmorebody .mfield label.nw{white-space:normal;font-weight:400;color:var(--hk-text)}.markpane .markmorebody>.factnote{margin:0 0 0 216px}.markmorebody>.notice{margin:0}
+      @media(max-width:600px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}.markmore>summary{flex-wrap:wrap}.markmore>summary span{flex:1 1 100%;order:3;white-space:normal}}
     </style>`;
   }
 }
@@ -11447,37 +11451,73 @@ class MarksMixin {
     return `<div class="mfield"><span>${this.esc(label)}</span><div class="statusopts markkinds" role="radiogroup" aria-label="${this.esc(label)}">${lead}${kinds.map(tile).join("")}</div></div>`;
   }
 
+  // The same kinds as one row of chips, what the picked one does below it: the details beside the list of the page Fix have no room for tiles.
+  markKindChips(kinds, current, attr, name, type = "", label = this.t("markKind")) {
+    const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:snowflake", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline", replaced: "mdi:swap-horizontal" };
+    const sub = k => this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`);
+    const chip = k => `<label class="chip${current === k ? " active" : ""}" title="${this.esc(sub(k))}"><input type="radio" class="sr-only" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><ha-icon icon="${icons[k]}"></ha-icon>${this.markName({ kind: k }, type || "other")}</label>`;
+    return `<div class="mfield markkindchips"><span>${this.esc(label)}</span><div class="chips bare" role="radiogroup" aria-label="${this.esc(label)}">${kinds.map(chip).join("")}</div>${kinds.includes(current) ? `<small class="factnote">${sub(current)}</small>` : ""}</div>`;
+  }
+
+  // What the folded settings of the pane hold now, as one line on their summary.
+  markMoreLine(f, key) {
+    const when = f.kind === "keep" ? "" : f.wmode === "time" ? this.t("markWindowTimeLine", { from: f.from || "21:00", to: f.to || "06:00" }) : f.wmode === "sun" ? this.t("markWindowSunLine") : this.t("markMoreAlways");
+    const days = `${this.t("markReview")}: ${Number(f.days) ? this.t("decideDays", { n: Number(f.days) }) : this.t("markNever")}`;
+    const unseen = this.markLasting(f.kind, key) && !f.wmode ? (Number(f.unseen) ? this.t("markUnseenShort", { days: this.t("decideDays", { n: Number(f.unseen) }) }) : this.t("markUnseenShortNever")) : "";
+    const back = f.kind === "keep" || f.wmode ? "" : f.autoClear ? this.t("markAutoClearLine") : this.t("markStaysLine");
+    return [when, days, unseen, back].filter(Boolean).join(" · ");
+  }
+
   // After how long without the device Housekeeper asks about it: only where it watches for that (see markLasting).
-  // ``inline``: the select alone, its question in front of every choice, for the row of reason and review (the page Fix).
-  markUnseenRow(f, key, inline = false) {
+  markUnseenRow(f, key) {
     if (!this.markLasting(f.kind, key) || f.wmode) return "";
     const choices = [...new Set([30, 90, 180, 365, Number(f.unseen)])].filter(Boolean).sort((a, b) => a - b);
-    // Inline, every choice carries a short question (colon and word order are the translation's): the long one cut off the value on a phone; it stays the title.
-    const never = inline ? this.t("markUnseenShortNever") : this.t("markUnseenNever");
-    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? (inline ? this.t("markUnseenShort", { days: this.t("decideDays", { n }) }) : this.t("decideDays", { n })) : never}</option>`).join("");
-    if (inline) return `<select data-mark-unseen aria-label="${this.esc(this.t("markUnseenAsk"))}" title="${this.esc(this.t("markUnseenAsk"))}">${options}</select>`;
+    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("markUnseenNever")}</option>`).join("");
     return `<div class="mrow"><label class="mfield"><span>${this.t("markUnseenAsk")}</span><select data-mark-unseen>${options}</select></label></div>`;
   }
 
   // The form to set or change a mark: labelled fields in two rows (what and why, then when it applies and when to review).
-  // ``opts.pane``: the form stands beside the list of the page Fix: what asks after a while joins the row of reason and review.
+  // ``opts.pane``: the form stands beside the list of the page Fix (see markPaneForm).
   markFormHtml(f, key, lead = "", opts = {}) {
     const type = key.split(":")[0], home = f.at || key, dev = this.markDeviceOf(home);
     // The kinds the object takes, and a kind it carries already or was opened with; for an entity the kinds of what is off stand at its device.
     const allowed = this.markKindsOf(home);
     if (!f.at && f.kind && !allowed.includes(f.kind)) allowed.push(f.kind);
     const devName = dev ? this.findObject(dev)?.name || dev.slice(7) : "";
+    const tiles = opts.pane ? (kinds, cur, attr, name, t, ld, label) => this.markKindChips(kinds, cur, attr, name, t, label) : this.markKindTiles.bind(this);
     const kindTiles = dev
-      ? `${this.markKindTiles(allowed, f.at ? "" : f.kind, "data-mark-kind", "mark-kind", home.split(":")[0], lead, this.t("markForEntity"))}${this.markKindTiles(MARK_DEVICE_KINDS, f.at ? f.kind : "", `data-mark-devkind="${this.esc(dev)}"`, "mark-devkind", "device", "", this.t("markForDevice", { name: devName }))}`
-      : this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead);
+      ? `${tiles(allowed, f.at ? "" : f.kind, "data-mark-kind", "mark-kind", home.split(":")[0], lead, this.t("markForEntity"))}${tiles(MARK_DEVICE_KINDS, f.at ? f.kind : "", `data-mark-devkind="${this.esc(dev)}"`, "mark-devkind", "device", "", this.t("markForDevice", { name: devName }))}`
+      : tiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead, this.t("markKind"));
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
     const when = this.markWhen(f, "mark");
-    const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>${opts.pane ? this.markUnseenRow(f, key, true) : ""}</div>`;
+    const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select></div>`;
     this.ensurePolicies();
     const broken = (this.policies?.rules || []).filter(rule => rule.enabled).flatMap(rule => rule.items).filter(i => !i.ignored && `${i.object_type}:${i.object_id}` === key).length;
     const rules = broken ? this.notice("warn", this.t("polNoteHint", { n: this.formatNumber(broken) }), { cls: "decided", extra: `<button type="button" class="btn" data-polex-object="${this.esc(key)}">${this.t("polNoteGo")}</button>` }) : "";
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${opts.pane ? "" : this.markUnseenRow(f, key)}
+    if (opts.pane) return this.markPaneForm(f, key, kindTiles, when, rules);
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
         ${when.hints}
+        ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
+        ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
+        ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}
+        ${this.markEffectLine(f, false, this.markState(f.at || key))}
+        ${f.error ? `${this.notice("err", f.error)}` : ""}
+        <div class="mbtns"><button type="button" class="btn quiet" data-mark-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div></form>`;
+  }
+
+  // The form beside the list of the page Fix: the kind, the reason in a row of its own, and what rarely changes (when it applies,
+  // reminders, what happens when it reports again) folded, its values on the summary line. Open stays open while the form lives.
+  markPaneForm(f, key, kindTiles, when, rules) {
+    const field = (label, body) => `<label class="mfield"><span>${label}</span>${body}</label>`;
+    const target = f.kind === "replaced" ? field(this.esc(this.t("markTarget")), `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}">`) : "";
+    const reason = field(this.esc(this.t("markReason")), `<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" placeholder="${this.esc(this.t("markReasonPh"))}">`);
+    const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
+    const review = field(this.esc(this.t("markReview")), `<select data-mark-days>${days}</select>`);
+    const back = when.autoBox ? `<div class="mfield"><span>${this.t("markBackLabel")}</span>${when.autoBox}</div>` : "";
+    // The label of the box says when; the hint under it needs only one sentence.
+    const hints = when.hints.replace(this.t("markSwitchOffHint"), this.t("markSwitchOffShort")).replace(this.t("markStaysHint"), this.t("markStaysShort"));
+    const more = `<details class="markmore" data-mark-more${f.more ? " open" : ""}><summary><b>${this.t("markMore")}</b><span>${this.esc(this.markMoreLine(f, key))}</span></summary><div class="markmorebody">${when.window}${review}${this.markUnseenRow(f, key)}${back}${when.graceBack}${hints}</div></details>`;
+    return `<form class="pad markform markpane" data-mark-form="${this.esc(key)}">${rules}${kindTiles}${target}${reason}${more}
         ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
         ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}
@@ -11775,6 +11815,8 @@ class MarksMixin {
       if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.markForm.setAuto = true; this.render(); };
       const unseen = form.querySelector("[data-mark-unseen]");
       if (unseen) unseen.onchange = ev => { this.markForm.unseen = Number(ev.target.value); };
+      const more = form.querySelector("[data-mark-more]");
+      if (more) more.ontoggle = () => { this.markForm.more = more.open; };
       const grace = form.querySelector("[data-mark-grace]");
       if (grace) grace.onchange = ev => { this.markForm.grace = Number(ev.target.value); };
       const target = form.querySelector("[data-mark-target]");
@@ -11787,6 +11829,8 @@ Object.assign(TEXT.de, { markStaysHint: "Die Objekt-Notiz bleibt auch dann, wenn
 Object.assign(TEXT.en, { markStaysHint: "The object note stays when the device reports again. Tick the box if you want to see outages again once it has run.", markStaysMixed: "On devices, “Only on at times” stays without a review date, also when they report again.", fcMarkQuickStays: "The note stays until you remove it. Until then the cleanup does not remove the object either.", fcMarkQuickDevice: "“Only on at times” stays until you remove the note, the other kinds are looked at again in a year. Until then the cleanup does not remove the device either." });
 Object.assign(TEXT.de, { markUnseenAsk: "Nachfragen, wenn nicht gesehen seit", markUnseenNever: "nie nachfragen", markUnseenShort: "Nachfragen nach: {days}", markUnseenShortNever: "Nachfragen: nie" });
 Object.assign(TEXT.en, { markUnseenAsk: "Ask when not seen for", markUnseenNever: "never ask", markUnseenShort: "Ask after: {days}", markUnseenShortNever: "Ask: never" });
+Object.assign(TEXT.de, { markMore: "Weitere Einstellungen", markMoreAlways: "Gilt immer", markStaysLine: "bleibt, wenn es sich meldet", markBackLabel: "Wenn es sich wieder meldet", markSwitchOffShort: "Ohne Haken bleibt sie, weil das Gerät ohnehin oft an- und ausgeht.", markStaysShort: "Ohne Haken bleibt die Notiz, auch wenn das Gerät wieder läuft.", markReasonPh: "z. B. nur an, wenn Gäste übernachten" });
+Object.assign(TEXT.en, { markMore: "More settings", markMoreAlways: "Applies always", markStaysLine: "stays when it reports", markBackLabel: "When it reports again", markSwitchOffShort: "Without the tick it stays, as the device goes on and off often anyway.", markStaysShort: "Without the tick the note stays, also when the device runs again.", markReasonPh: "e.g. only on when guests stay over" });
 
 // Devices and entities that fail again and again: the hint "on purpose?" next to the finding, with a mark prepared for it.
 // It only reads what the reliability numbers hold already (see stabilityOf); it never starts the recorder query.
@@ -23198,7 +23242,8 @@ class FixMixin {
       : chip("alert-circle-outline", outage && !asked ? `${this.findingTitle(f)} · ${this.t("outageFor", { span })}` : this.findingTitle(f), "bad", outage && f.confidence_level ? this.t("fixSure", { n: Math.round(f.confidence * 100) }) : "");
     const when = !unneeded && !outage && since ? chip("clock-outline", this.t("fixChipSince", { date: this.formatDate(since) })) : "";
     const affects = cause && own && cause.kind === "device_down" ? this.causeDeviceLine(cause) : cause && own && cause.total_followers ? this.tCount("fixFollowers", cause.total_followers) : "";
-    const impact = f.impact ? chip("eye-off-outline", this.impactLine(f)) : "";
+    // Impact as its level alone, quiet; the facts behind it are the tooltip.
+    const impact = f.impact ? chip("eye-off-outline", this.impactLine(f, false) || this.impactLine(f), "hint", this.impactLine(f)) : "";
     // How the certainty comes about is a hint on the chip, not a chip of its own.
     const hint = f.confidence_level && !outage ? this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "") : "";
     const sure = f.confidence_level && !outage ? chip("shield-check-outline", this.t("fixSure", { n: Math.round(f.confidence * 100) }), "", hint) : "";
@@ -23468,7 +23513,8 @@ class FixMixin {
     return [
       // As on the card of the cleanup: for a device that is down, "fine as is" is said by the object note, which also covers what follows.
       keepOn, tone("snooze"), down && note ? null : tone("keep"),
-      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark") } : null,
+      // A device that is down: the row says briefly what the note covers, the details are headed "Object note" and say what it does.
+      note ? { k: "note", icon: FSEL_ICONS.mark, tone: "", name: this.t(down ? "fixSortNoteDown" : "fixWay_mark"), sub: down ? this.t("fixKeepMoved", { name: this.t("fcNoteTitle") }) : this.t("fixWayHint_mark"), ...(down ? { short: this.t("fixNoteDownShort"), paneName: this.t("markTitle"), paneHint: this.t("fixNoteDownPane") } : {}) } : null,
       unknown ? { k: "unknown", icon: FSEL_ICONS.exc, tone: "green", name: this.t("unknownNormal"), sub: this.t("fcUnknownHint") } : null,
       tone("ignore"),
     ].filter(Boolean);
@@ -23504,7 +23550,7 @@ class FixMixin {
   // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
   // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
-    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: this.fixShort(e.sub) }));
+    const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "" }));
     const lead = ways.find(e => e.rec);
     // Without anything to sort out (the page for all places of a missing target) the first way is picked.
     const picked = on ? `sort:${on}` : ways.some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
@@ -23539,7 +23585,7 @@ class FixMixin {
   // The head of the details of the picked answer: its icon, name, what it does, and the lines under it (why, a new tab).
   fixPaneHead(sel, lines = "") {
     const tone = sel.tone || (sel.rec ? "blue" : "");
-    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.hint ? `<p>${this.esc(sel.hint)}</p>` : ""}${lines}</div></div>`;
+    return `<div class="panehead"><i class="stico${tone ? ` ${tone}` : ""}"><ha-icon icon="${this.esc(sel.icon)}"></ha-icon></i><div><b id="fxpane">${sel.paneName || sel.name}</b>${sel.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${sel.paneHint || sel.hint ? `<p>${this.esc(sel.paneHint || sel.hint)}</p>` : ""}${lines}</div></div>`;
   }
 
   // The list of answers with the details of the picked one beside it, shared by the page Fix and the cards of the cleanup:
@@ -23947,7 +23993,7 @@ Object.assign(TEXT.de, {
   fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
   fcAllWays: "Anders vorgehen", fcAllWaysText: "Auf einer Seite einordnen oder beheben, mit Vorschau. Von dort führt „Zurück“ wieder zur Bereinigung.",
-  fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixSortAllKind: "Für alle dieser Art …",
+  fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixNoteDownShort: "Gilt für Gerät und Entitäten", fixNoteDownPane: "Housekeeper meldet Ausfälle dieses Geräts und seiner Entitäten nicht mehr.", fixSortAllKind: "Für alle dieser Art …",
   fixManyDisableHint: "Schaltet die Objekte aus; sie bleiben erhalten und lassen sich wieder einschalten. Zuerst eine Vorschau.", fixManyRemoveHint: "Entfernt die Objekte aus Home Assistant. Zuerst eine Vorschau; entfernt wird erst, wenn du bestätigst.", fixManyLabelHint: "Setzt ein Label an die Objekte; ändert Home Assistant, mit Vorschau.", fixManyNoWays: "Für diese Auswahl gibt es keinen gemeinsamen Weg. Öffne einen Befund einzeln, um seine Wege zu sehen.", fixManyNone: "Es ist kein Befund mehr gewählt.",
   fixManyCheckHint: "Ein neuer Scan zeigt, welche der gewählten Befunde noch da sind.", fixManyLeft: "{n} der gewählten Befunde sind im neuen Scan noch da.", fixManyLeft1: "1 der gewählten Befunde ist im neuen Scan noch da.", fixManyGone: "Behoben: keiner der gewählten Befunde ist im neuen Scan noch da.", fselEditPage: "Behandeln …",
   fixWay_start_app: "App starten", fixWayHint_start_app: "Die App ist gestoppt, ihre Integration hängt vermutlich daran. In Home Assistant unter Einstellungen → Apps starten.",
@@ -23983,7 +24029,7 @@ Object.assign(TEXT.en, {
   fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
   fcAllWays: "Another way", fcAllWaysText: "Sort it out or fix it on one page, with a preview. From there “Back” leads to the cleanup again.",
-  fixSortNoteDown: "Often off: object note", fixSortAllKind: "For all of this kind …",
+  fixSortNoteDown: "Often off: object note", fixNoteDownShort: "Covers the device and its entities", fixNoteDownPane: "Housekeeper no longer reports outages of this device and its entities.", fixSortAllKind: "For all of this kind …",
   fixManyDisableHint: "Switches the objects off; they are kept and can be switched on again. A preview first.", fixManyRemoveHint: "Removes the objects from Home Assistant. A preview first; nothing is removed until you confirm.", fixManyLabelHint: "Adds a label to the objects; changes Home Assistant, with a preview.", fixManyNoWays: "There is no shared way for this selection. Open a finding on its own to see its ways.", fixManyNone: "No finding is picked any more.",
   fixManyCheckHint: "A new scan shows which of the picked findings are still there.", fixManyLeft: "{n} of the picked findings are still there in the new scan.", fixManyLeft1: "1 of the picked findings is still there in the new scan.", fixManyGone: "Fixed: none of the picked findings is still there in the new scan.", fselEditPage: "Handle …",
   fixWay_start_app: "Start the app", fixWayHint_start_app: "The app is stopped, its integration probably hangs on it. Start it in Home Assistant under Settings → Apps.",

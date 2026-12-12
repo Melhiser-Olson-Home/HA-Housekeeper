@@ -7427,5 +7427,14 @@
 "comesGoesHint": "Un sensor sin valor que ya ha vuelto a tener uno varias veces no es un hallazgo y figura en «Conocido». Desactivado: se avisa como cualquier otro sensor sin valor.",
 "pickedFindings1": "1 hallazgo afectado",
 "pickedOfObjects1": "de 1 objeto",
-"pickedObjects1": "1 objeto afectado"
+"pickedObjects1": "1 objeto afectado",
+"fixNoteDownShort": "Cubre el dispositivo y sus entidades",
+"fixNoteDownPane": "Housekeeper deja de avisar de los fallos de este dispositivo y sus entidades.",
+"markMore": "Más ajustes",
+"markMoreAlways": "Se aplica siempre",
+"markStaysLine": "se mantiene cuando vuelve a responder",
+"markBackLabel": "Cuando vuelva a responder",
+"markSwitchOffShort": "Sin la casilla se mantiene, porque el dispositivo se enciende y apaga a menudo de todos modos.",
+"markStaysShort": "Sin la casilla la nota se mantiene, también cuando el dispositivo vuelve a funcionar.",
+"markReasonPh": "p. ej. solo encendido cuando duermen invitados"
 }

@@ -71,37 +71,73 @@ class MarksMixin {
     return `<div class="mfield"><span>${this.esc(label)}</span><div class="statusopts markkinds" role="radiogroup" aria-label="${this.esc(label)}">${lead}${kinds.map(tile).join("")}</div></div>`;
   }
 
+  // The same kinds as one row of chips, what the picked one does below it: the details beside the list of the page Fix have no room for tiles.
+  markKindChips(kinds, current, attr, name, type = "", label = this.t("markKind")) {
+    const icons = { expected_offline: "mdi:power-plug-off-outline", seasonal: "mdi:snowflake", spare: "mdi:package-variant-closed", keep: "mdi:shield-check-outline", replaced: "mdi:swap-horizontal" };
+    const sub = k => this.t(k === "expected_offline" && type === "device" ? "markKindSub_expected_offline_device" : `markKindSub_${k}`);
+    const chip = k => `<label class="chip${current === k ? " active" : ""}" title="${this.esc(sub(k))}"><input type="radio" class="sr-only" name="${name}" value="${k}" ${attr} ${current === k ? "checked" : ""}><ha-icon icon="${icons[k]}"></ha-icon>${this.markName({ kind: k }, type || "other")}</label>`;
+    return `<div class="mfield markkindchips"><span>${this.esc(label)}</span><div class="chips bare" role="radiogroup" aria-label="${this.esc(label)}">${kinds.map(chip).join("")}</div>${kinds.includes(current) ? `<small class="factnote">${sub(current)}</small>` : ""}</div>`;
+  }
+
+  // What the folded settings of the pane hold now, as one line on their summary.
+  markMoreLine(f, key) {
+    const when = f.kind === "keep" ? "" : f.wmode === "time" ? this.t("markWindowTimeLine", { from: f.from || "21:00", to: f.to || "06:00" }) : f.wmode === "sun" ? this.t("markWindowSunLine") : this.t("markMoreAlways");
+    const days = `${this.t("markReview")}: ${Number(f.days) ? this.t("decideDays", { n: Number(f.days) }) : this.t("markNever")}`;
+    const unseen = this.markLasting(f.kind, key) && !f.wmode ? (Number(f.unseen) ? this.t("markUnseenShort", { days: this.t("decideDays", { n: Number(f.unseen) }) }) : this.t("markUnseenShortNever")) : "";
+    const back = f.kind === "keep" || f.wmode ? "" : f.autoClear ? this.t("markAutoClearLine") : this.t("markStaysLine");
+    return [when, days, unseen, back].filter(Boolean).join(" · ");
+  }
+
   // After how long without the device Housekeeper asks about it: only where it watches for that (see markLasting).
-  // ``inline``: the select alone, its question in front of every choice, for the row of reason and review (the page Fix).
-  markUnseenRow(f, key, inline = false) {
+  markUnseenRow(f, key) {
     if (!this.markLasting(f.kind, key) || f.wmode) return "";
     const choices = [...new Set([30, 90, 180, 365, Number(f.unseen)])].filter(Boolean).sort((a, b) => a - b);
-    // Inline, every choice carries a short question (colon and word order are the translation's): the long one cut off the value on a phone; it stays the title.
-    const never = inline ? this.t("markUnseenShortNever") : this.t("markUnseenNever");
-    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? (inline ? this.t("markUnseenShort", { days: this.t("decideDays", { n }) }) : this.t("decideDays", { n })) : never}</option>`).join("");
-    if (inline) return `<select data-mark-unseen aria-label="${this.esc(this.t("markUnseenAsk"))}" title="${this.esc(this.t("markUnseenAsk"))}">${options}</select>`;
+    const options = [...choices, 0].map(n => `<option value="${n}" ${Number(f.unseen) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("markUnseenNever")}</option>`).join("");
     return `<div class="mrow"><label class="mfield"><span>${this.t("markUnseenAsk")}</span><select data-mark-unseen>${options}</select></label></div>`;
   }
 
   // The form to set or change a mark: labelled fields in two rows (what and why, then when it applies and when to review).
-  // ``opts.pane``: the form stands beside the list of the page Fix: what asks after a while joins the row of reason and review.
+  // ``opts.pane``: the form stands beside the list of the page Fix (see markPaneForm).
   markFormHtml(f, key, lead = "", opts = {}) {
     const type = key.split(":")[0], home = f.at || key, dev = this.markDeviceOf(home);
     // The kinds the object takes, and a kind it carries already or was opened with; for an entity the kinds of what is off stand at its device.
     const allowed = this.markKindsOf(home);
     if (!f.at && f.kind && !allowed.includes(f.kind)) allowed.push(f.kind);
     const devName = dev ? this.findObject(dev)?.name || dev.slice(7) : "";
+    const tiles = opts.pane ? (kinds, cur, attr, name, t, ld, label) => this.markKindChips(kinds, cur, attr, name, t, label) : this.markKindTiles.bind(this);
     const kindTiles = dev
-      ? `${this.markKindTiles(allowed, f.at ? "" : f.kind, "data-mark-kind", "mark-kind", home.split(":")[0], lead, this.t("markForEntity"))}${this.markKindTiles(MARK_DEVICE_KINDS, f.at ? f.kind : "", `data-mark-devkind="${this.esc(dev)}"`, "mark-devkind", "device", "", this.t("markForDevice", { name: devName }))}`
-      : this.markKindTiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead);
+      ? `${tiles(allowed, f.at ? "" : f.kind, "data-mark-kind", "mark-kind", home.split(":")[0], lead, this.t("markForEntity"))}${tiles(MARK_DEVICE_KINDS, f.at ? f.kind : "", `data-mark-devkind="${this.esc(dev)}"`, "mark-devkind", "device", "", this.t("markForDevice", { name: devName }))}`
+      : tiles(allowed, f.kind, "data-mark-kind", "mark-kind", type, lead, this.t("markKind"));
     const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${this.t("markReview")}: ${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
     const when = this.markWhen(f, "mark");
-    const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select>${opts.pane ? this.markUnseenRow(f, key, true) : ""}</div>`;
+    const details = `<div class="statusrow">${f.kind === "replaced" ? `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}" aria-label="${this.esc(this.t("markTarget"))}" placeholder="${this.esc(this.t("markTarget"))}">` : ""}<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" aria-label="${this.esc(this.t("markReason"))}" placeholder="${this.esc(this.t("markReason"))}"><select data-mark-days aria-label="${this.esc(this.t("markReview"))}" title="${this.esc(this.t("markReview"))}">${days}</select></div>`;
     this.ensurePolicies();
     const broken = (this.policies?.rules || []).filter(rule => rule.enabled).flatMap(rule => rule.items).filter(i => !i.ignored && `${i.object_type}:${i.object_id}` === key).length;
     const rules = broken ? this.notice("warn", this.t("polNoteHint", { n: this.formatNumber(broken) }), { cls: "decided", extra: `<button type="button" class="btn" data-polex-object="${this.esc(key)}">${this.t("polNoteGo")}</button>` }) : "";
-    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${opts.pane ? "" : this.markUnseenRow(f, key)}
+    if (opts.pane) return this.markPaneForm(f, key, kindTiles, when, rules);
+    return `<form class="pad markform" data-mark-form="${this.esc(key)}">${rules}${kindTiles}<div class="mrow">${when.window}</div>${details}${when.autoBox}${when.graceBack}${this.markUnseenRow(f, key)}
         ${when.hints}
+        ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
+        ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
+        ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}
+        ${this.markEffectLine(f, false, this.markState(f.at || key))}
+        ${f.error ? `${this.notice("err", f.error)}` : ""}
+        <div class="mbtns"><button type="button" class="btn quiet" data-mark-cancel>${this.t("cancelRun")}</button><button type="submit" class="btn primary">${this.t("saveOptions")}</button></div></form>`;
+  }
+
+  // The form beside the list of the page Fix: the kind, the reason in a row of its own, and what rarely changes (when it applies,
+  // reminders, what happens when it reports again) folded, its values on the summary line. Open stays open while the form lives.
+  markPaneForm(f, key, kindTiles, when, rules) {
+    const field = (label, body) => `<label class="mfield"><span>${label}</span>${body}</label>`;
+    const target = f.kind === "replaced" ? field(this.esc(this.t("markTarget")), `<input data-mark-target maxlength="255" autocomplete="off" value="${this.esc(f.target)}">`) : "";
+    const reason = field(this.esc(this.t("markReason")), `<input data-mark-reason maxlength="200" autocomplete="off" value="${this.esc(f.reason)}" placeholder="${this.esc(this.t("markReasonPh"))}">`);
+    const days = [0, 30, 90, 180, 365].map(n => `<option value="${n}" ${Number(f.days) === n ? "selected" : ""}>${n ? this.t("decideDays", { n }) : this.t("markNever")}</option>`).join("");
+    const review = field(this.esc(this.t("markReview")), `<select data-mark-days>${days}</select>`);
+    const back = when.autoBox ? `<div class="mfield"><span>${this.t("markBackLabel")}</span>${when.autoBox}</div>` : "";
+    // The label of the box says when; the hint under it needs only one sentence.
+    const hints = when.hints.replace(this.t("markSwitchOffHint"), this.t("markSwitchOffShort")).replace(this.t("markStaysHint"), this.t("markStaysShort"));
+    const more = `<details class="markmore" data-mark-more${f.more ? " open" : ""}><summary><b>${this.t("markMore")}</b><span>${this.esc(this.markMoreLine(f, key))}</span></summary><div class="markmorebody">${when.window}${review}${this.markUnseenRow(f, key)}${back}${when.graceBack}${hints}</div></details>`;
+    return `<form class="pad markform markpane" data-mark-form="${this.esc(key)}">${rules}${kindTiles}${target}${reason}${more}
         ${f.entry && !["keep", "replaced"].includes(f.kind) ? `<div class="mrow"><label><input type="checkbox" data-mark-entry ${f.entry.on ? "checked" : ""}> ${this.esc(this.t("markEntryToo", { name: f.entry.name }))}</label></div>` : ""}
         ${f.linked?.length && !["keep", "replaced"].includes(f.kind) ? `<div class="mfield"><span>${this.t("markLinked")}</span>${f.linked.map(t => `<div class="mrow"><label><input type="checkbox" data-mark-linked="${this.esc(t.id)}" ${t.on ? "checked" : ""}> ${this.esc(t.name)} <small class="muted">${this.esc(t.about)}</small></label></div>`).join("")}</div>` : ""}
         ${this.coverHint(this.data.findings.filter(x => this.findingKey(x) === key), ["user", "label", "rule"])}
@@ -399,6 +435,8 @@ class MarksMixin {
       if (auto) auto.onchange = ev => { this.markForm.autoClear = ev.target.checked; this.markForm.setAuto = true; this.render(); };
       const unseen = form.querySelector("[data-mark-unseen]");
       if (unseen) unseen.onchange = ev => { this.markForm.unseen = Number(ev.target.value); };
+      const more = form.querySelector("[data-mark-more]");
+      if (more) more.ontoggle = () => { this.markForm.more = more.open; };
       const grace = form.querySelector("[data-mark-grace]");
       if (grace) grace.onchange = ev => { this.markForm.grace = Number(ev.target.value); };
       const target = form.querySelector("[data-mark-target]");
@@ -411,3 +449,5 @@ Object.assign(TEXT.de, { markStaysHint: "Die Objekt-Notiz bleibt auch dann, wenn
 Object.assign(TEXT.en, { markStaysHint: "The object note stays when the device reports again. Tick the box if you want to see outages again once it has run.", markStaysMixed: "On devices, “Only on at times” stays without a review date, also when they report again.", fcMarkQuickStays: "The note stays until you remove it. Until then the cleanup does not remove the object either.", fcMarkQuickDevice: "“Only on at times” stays until you remove the note, the other kinds are looked at again in a year. Until then the cleanup does not remove the device either." });
 Object.assign(TEXT.de, { markUnseenAsk: "Nachfragen, wenn nicht gesehen seit", markUnseenNever: "nie nachfragen", markUnseenShort: "Nachfragen nach: {days}", markUnseenShortNever: "Nachfragen: nie" });
 Object.assign(TEXT.en, { markUnseenAsk: "Ask when not seen for", markUnseenNever: "never ask", markUnseenShort: "Ask after: {days}", markUnseenShortNever: "Ask: never" });
+Object.assign(TEXT.de, { markMore: "Weitere Einstellungen", markMoreAlways: "Gilt immer", markStaysLine: "bleibt, wenn es sich meldet", markBackLabel: "Wenn es sich wieder meldet", markSwitchOffShort: "Ohne Haken bleibt sie, weil das Gerät ohnehin oft an- und ausgeht.", markStaysShort: "Ohne Haken bleibt die Notiz, auch wenn das Gerät wieder läuft.", markReasonPh: "z. B. nur an, wenn Gäste übernachten" });
+Object.assign(TEXT.en, { markMore: "More settings", markMoreAlways: "Applies always", markStaysLine: "stays when it reports", markBackLabel: "When it reports again", markSwitchOffShort: "Without the tick it stays, as the device goes on and off often anyway.", markStaysShort: "Without the tick the note stays, also when the device runs again.", markReasonPh: "e.g. only on when guests stay over" });
