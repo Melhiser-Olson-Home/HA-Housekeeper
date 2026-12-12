@@ -4396,6 +4396,7 @@
 "staleStateOff": "No vigilado (desactivado)",
 "staleStateNone": "No vigilado: no es un sensor de medición. Actívalo con un límite propio.",
 "staleLast": "Última actividad: {date}",
+"staleHeard": "Dispositivo oído por última vez: {date}, cuenta como señal de vida",
 "staleSet": "Fijar límite",
 "staleOff": "Desactivar",
 "staleDefault": "Usar el valor por defecto",

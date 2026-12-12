@@ -386,6 +386,7 @@ def _entity_item(
         "unique_id": entry.unique_id,
         "platform": entry.platform,
         "original_name": entry.original_name,
+        "translation_key": getattr(entry, "translation_key", None),
         "icon": entry.icon or entry.original_icon,
         "aliases": alias_texts(
             entry.aliases,

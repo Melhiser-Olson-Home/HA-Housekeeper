@@ -75,3 +75,22 @@ def test_downtime_does_not_count_and_unavailable_sensors_are_forgotten():
     assert store.anchors["sensor.t"] == (STARTED - timedelta(hours=4)).isoformat()
     assert "sensor.gone" not in store.anchors
     assert store.findings([_item(reported=STARTED)], NOW, 48) == []
+
+
+@pytest.mark.parametrize(("heard_from", "findings"), [("eltako", 0), ("router", 1)])
+def test_a_device_that_is_still_heard_has_no_silent_sensors(heard_from, findings):
+    store = _store()
+    old = NOW - timedelta(hours=60)
+    store.anchors = {"sensor.t": old.isoformat()}
+    meter = _item(reported=old, device_id="dev", config_entry_id="eltako")
+    seen = _item(
+        "sensor.seen",
+        state_class=None,
+        device_id="dev",
+        config_entry_id=heard_from,
+        translation_key="last_seen",
+        device_class="timestamp",
+        state=NOW.isoformat(),
+    )
+    store.observe([meter, seen], NOW, STARTED, CUTOFF, 48)
+    assert len(store.findings([meter, seen], NOW, 48)) == findings

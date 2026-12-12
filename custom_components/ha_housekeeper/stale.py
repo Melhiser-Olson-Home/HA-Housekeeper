@@ -5,6 +5,10 @@ the start of Home Assistant; a restart resets every ``last_reported``, so a rest
 activity. The time Home Assistant was down does not count against a sensor. By default only
 numeric sensors with a ``state_class`` are watched (they report regularly); anything else, such as
 door contacts, is watched only when a limit is set for it. A limit of 0 switches one sensor off.
+
+A device that says when it was last heard ("last seen") is alive even while its values stay the
+same, and some integrations do not write an unchanged value again. That time counts as activity for
+the sensors of the same device and integration.
 """
 
 from __future__ import annotations
@@ -30,6 +34,36 @@ def _parse(value: Any) -> datetime | None:
     except ValueError:
         return None
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _device_key(item: dict[str, Any]) -> tuple[str, str] | None:
+    device, entry = item.get("device_id"), item.get("config_entry_id")
+    return (device, entry) if device and entry else None
+
+
+def _alive(heard: dict[tuple[str, str], datetime], item: dict[str, Any]) -> datetime | None:
+    key = _device_key(item)
+    return heard.get(key) if key else None
+
+
+def _heard(entities: list[dict[str, Any]], now: datetime) -> dict[tuple[str, str], datetime]:
+    """When each device was last heard, from its "last seen" sensor, per integration."""
+    heard: dict[tuple[str, str], datetime] = {}
+    for item in entities:
+        key = _device_key(item)
+        if (
+            key is None
+            or item.get("translation_key") != "last_seen"
+            or item.get("device_class") != "timestamp"
+            or item["status"] != "active"
+        ):
+            continue
+        moment = _parse(item.get("state"))
+        if moment is None:
+            continue
+        moment = min(moment, now)
+        heard[key] = max(moment, heard.get(key, moment))
+    return heard
 
 
 class StaleStore:
@@ -129,8 +163,12 @@ class StaleStore:
         }
         for entity_id in set(self.anchors) - set(watched):
             del self.anchors[entity_id]
+        heard = _heard(entities, now)
         for entity_id, item in watched.items():
             seen = _parse(item.get("last_reported")) or _parse(item.get("last_updated"))
+            alive = _alive(heard, item)
+            if alive is not None and (seen is None or alive > seen):
+                seen = alive
             anchor = _parse(self.anchors.get(entity_id))
             fresh = seen if seen is not None and seen > cutoff else None
             if anchor is None:
@@ -142,6 +180,7 @@ class StaleStore:
 
     def annotate(self, entities: list[dict[str, Any]], now: datetime, default_hours: int) -> None:
         """Tell each entity item its limit, the override and the time since its last report."""
+        heard = _heard(entities, now)
         for item in entities:
             override = self.limits.get(item["object_id"])
             hours = self.limit_hours(item, default_hours)
@@ -149,6 +188,8 @@ class StaleStore:
             item["stale_limit_hours"] = hours
             anchor = _parse(self.anchors.get(item["object_id"]))
             item["stale_last_activity"] = anchor.isoformat() if anchor and hours else None
+            alive = _alive(heard, item) if hours else None
+            item["stale_heard"] = alive.isoformat() if alive else None
 
     def findings(
         self, entities: list[dict[str, Any]], now: datetime, default_hours: int

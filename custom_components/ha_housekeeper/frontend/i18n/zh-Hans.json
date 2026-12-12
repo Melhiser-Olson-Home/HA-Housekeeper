@@ -4396,6 +4396,7 @@
 "staleStateOff": "未监控（已关闭）",
 "staleStateNone": "未监控：不是测量型传感器。请使用自身上限开启。",
 "staleLast": "最后活动：{date}",
+"staleHeard": "设备最后一次通信：{date}，视为仍在运行",
 "staleSet": "设置上限",
 "staleOff": "关闭",
 "staleDefault": "使用默认值",

@@ -4396,6 +4396,7 @@
 "staleStateOff": "Non surveillé (désactivé)",
 "staleStateNone": "Non surveillé : pas un capteur de mesure. Active-le avec une limite propre.",
 "staleLast": "Dernière activité : {date}",
+"staleHeard": "Dernier contact avec l’appareil : {date}, ce qui compte comme signe de vie",
 "staleSet": "Définir la limite",
 "staleOff": "Désactiver",
 "staleDefault": "Utiliser la valeur par défaut",
