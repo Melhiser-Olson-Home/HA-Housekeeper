@@ -66,6 +66,7 @@
     - Der Zähler oben nennt, wie viele der offenen Karten übersprungen sind, und führt zu ihnen; neben der Karte steht „noch n Karten“, ohne „Schritt“ oder „Etappe“, weil die Kopfzeile das schon sagt.
     - Die Endseite heißt „Fast geschafft“, solange Karten offen sind, und ihr Hauptknopf führt zu ihnen; ihre Zahlen passen zueinander, die offene Kachel trennt Vorschläge und Befunde, und die Ergebnisse der Etappen stehen bündig.
   - **Befund behandeln** passt ohne Scrollen auf eine Seite: Die Schritte stehen im Seitenkopf, die Frage nennt das Objekt als Link mit Chips darunter, die Antworten stehen als Liste links und die Einzelheiten der gewählten rechts, höchstens vier Wege sind sichtbar (der Rest unter ⋮ „Weitere Wege“), und der Fuß zeigt die Wirkung neben einem Knopf, der sagt, was er tut (etwa „Später · 30 Tage“ oder „Vorschau: Ziel ersetzen“). Die Begründung von früher steht nur noch als Hinweis im Feld.
+  - „Befund behandeln“ ist luftiger: die Etappen stehen in einer eigenen Zeile, die Antworten haben zwei Zeilen und werden nicht mehr abgeschnitten, der Kopf zeigt nur noch, was los ist, als Chips („In Arbeit“ und „Wiedervorlage“ als ruhige Zeile), und die Begründung hat eine sichtbare Beschriftung.
   - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
   - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
   - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.

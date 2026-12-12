@@ -66,6 +66,7 @@
     - The counter at the top says how many of the open cards are skipped and leads to them; beside a card it reads “n cards left”, without “step” or “stage”, as the head row already says it.
     - The end page says “Almost there” while cards are open, and its main button leads to them; its figures agree, the open tile tells suggestions and findings apart, and the results of the stages line up.
   - **Handle a finding** fits on one screen without scrolling: the steps sit in the page head, the question names the object as a link with chips below, the answers are a list on the left with the details of the picked one on the right, at most four ways are shown (the rest under ⋮ “More ways”), and the foot shows the effect next to one button that says what it does (such as “Later · 30 days” or “Preview: Replace target”). The reason from before is only a hint in the field.
+  - “Handle finding” has more room: the stages sit in a row of their own, the answers take two lines and are no longer cut off, the head shows only what is wrong as chips (“In work” and “Due again” as a quiet line), and the reason has a visible label.
   - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
   - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
   - The lower “Back” button on pages that have two of them (such as the check step) works again.
