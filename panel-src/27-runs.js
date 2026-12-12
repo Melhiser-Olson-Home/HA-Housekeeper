@@ -111,23 +111,20 @@ class RunsMixin {
     ];
   }
 
-  // Search text and the two filters of the runs view; they cut the table and the list of what stands out alike.
-  runsMatch(row) {
-    const st = this.lv.runs, q = st.q.trim().toLowerCase();
-    if (q && ![row.name, row.entity_id].join(" ").toLowerCase().includes(q)) return false;
-    if (st.f.type && row.object_type !== st.f.type) return false;
-    if (st.f.outcome === "errors" && !row.errors) return false;
-    if (st.f.outcome === "flagged" && !row.findings.length) return false;
-    if (st.f.outcome === "never" && !row.findings.some(f => f.kind === "never_ok")) return false;
-    return true;
+  // The two filters of the runs view; with the search they cut the table and the list of what stands out alike.
+  runsFilters() {
+    return {
+      type: (row, v) => row.object_type === v,
+      outcome: (row, v) => (v === "errors" ? Boolean(row.errors) : v === "flagged" ? row.findings.length > 0 : row.findings.some(f => f.kind === "never_ok")),
+    };
   }
 
   runsBar(rows = []) {
     this.setExporter("runs", "runs", [this.t("runsColName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), this.t("runsColConditions"), `${this.t("runsColDuration")} (ms, mean)`, `${this.t("runsColDuration")} (ms, max)`], () => rows.map(r => [r.name, r.entity_id, r.runs, r.errors, r.conditions, r.mean_ms ?? "", r.max_ms ?? ""]));
     return this.listBar("runs", { table: true, dense: true, columns: [{ key: "runs", label: "runsColRuns" }, { key: "errors", label: "runsColErrors" }, { key: "conditions", label: "runsColConditions" }, { key: "duration", label: "runsColDuration" }, { key: "trend", label: "runsColTrend" }], sorts: this.runsSorts(), filters: [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [["automation", this.t("automation")], ["script", this.t("script")]] },
-      { name: "outcome", all: this.t("runsAllOutcomes"), options: [["errors", this.t("runsOnlyErrors")], ["flagged", this.t("runsOnlyFlagged")], ["never", this.t("ovRunsNever")]] },
-    ] });
+      { name: "outcome", label: "mcpExResult", all: this.t("runsAllOutcomes"), options: [["errors", this.t("runsOnlyErrors")], ["flagged", this.t("runsOnlyFlagged")], ["never", this.t("ovRunsNever")]] },
+    ], hits: rows.length });
   }
 
   runsTable(rows) {
@@ -191,7 +188,7 @@ class RunsMixin {
     const lower = r.items.filter(row => row.lower_bound).length;
     const coverage = this.coverageNote(this.t(lower ? (lower === 1 ? "runsCoverageLower1" : "runsCoverageLower") : "runsCoverageFull", { n: this.formatNumber(lower), days: r.window_days }) + ` ${this.excludedText(r.excluded)}`.trimEnd());
     const everyCounted = r.items.filter(row => row.runs);
-    const counted = this.refine("runs", everyCounted.filter(row => this.runsMatch(row)), { text: row => [row.name, row.entity_id].join(" "), sorts: this.runsSorts(), tie: row => row.entity_id });
+    const counted = this.refine("runs", everyCounted, { text: row => [row.name, row.entity_id].join(" "), filters: this.runsFilters(), sorts: this.runsSorts(), tie: row => row.entity_id });
     const bar = everyCounted.length > 5 || this.lv.runs.q ? this.runsBar(counted) : "";
     const more = r.total > r.items.length ? `<p class="factnote">${this.t("runsMore", { shown: r.items.length, total: r.total })}</p>` : "";
     const all = everyCounted.length ? `<div class="panel"><div class="panelhead"><div><h2>${this.t("runsAll")}</h2></div></div>${bar}${counted.length ? this.runsTable(counted) : `<div class="emptymsg">${this.t("noMatches")}</div>`}${more}${this.howCounted("runsFootnote", this.runsLimits(r))}</div>` : "";

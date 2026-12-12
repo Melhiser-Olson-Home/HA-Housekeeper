@@ -357,8 +357,8 @@ class SystemMixin {
       const sysTable = this.sysList("accsys", sys, {
         ...base, sort: "risk", sorts, empty: "accNoneSys",
         // In the order of the columns: what stands below the integration, the access, the risk.
-        filters: [{ name: "state", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: ["new", "disabled", "known"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) },
-          { name: "custom", label: "accColAccess", all: this.t("accAllAccess"), options: ["custom"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) }, ...base.filters],
+        filters: [{ name: "state", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: ["new", "disabled", "known"].map(v => [v, this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])]) },
+          { name: "custom", label: "accColAccess", all: this.t("accAllAccess"), options: ["custom"].map(v => [v, this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])]) }, ...base.filters],
         columns: sysColumns,
         exportName: "system-access", header: [this.t("accColIntegration"), "Domain", this.t("accColAccess"), this.t("accColFlow"), this.t("accColRisk"), this.t("accColState")], rows: e => [e.title, e.domain, this.accAccessLabels(e).join("; "), flows(e).join("; "), this.t(`accRisk_${e.risk}`), [e.change ? this.t(e.change === "new" ? "accNewPill" : "accRaisedPill") : "", e.known ? this.t("accStKnown") : "", e.disabled ? this.t("accDisabled") : ""].filter(Boolean).join("; ")],
       });

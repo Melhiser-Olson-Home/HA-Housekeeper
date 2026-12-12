@@ -213,12 +213,12 @@ class ExposureMixin {
       { key: "area", label: "expoColArea", dir: "asc", get: e => e.area },
       { key: "also", label: "expoColAlso", dir: "desc", get: e => e.others.length },
     ];
+    const refined = all.length ? this.refine(id, all, { text: e => [e.name, e.entity_id, e.area].join(" "), filters: { domain: (e, v) => e.domain === v, area: (e, v) => e.area === v, also: (e, v) => e.others.includes(v) }, sorts, tie: e => e.entity_id }) : [];
     const bar = all.length ? this.listBar(id, { table: true, dense: true, sorts, filters: [
       { name: "domain", label: "expoColDomain", all: this.t("expoAllDomains"), options: domains.map(d => [d, d]) },
       ...(areas.length ? [{ name: "area", label: "expoColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }] : []),
       ...(others.length ? [{ name: "also", label: "expoColAlso", all: this.t("expoAllAlso"), options: others.map(o => [o, this.expoAssistantName(o)]) }] : []),
-    ] }) : "";
-    const refined = all.length ? this.refine(id, all, { text: e => [e.name, e.entity_id, e.area].join(" "), filters: { domain: (e, v) => e.domain === v, area: (e, v) => e.area === v, also: (e, v) => e.others.includes(v) }, sorts, tie: e => e.entity_id }) : [];
+    ], hits: refined.length }) : "";
     const picks = this.expoSelOf(source.id), rows = this.selOnlyOn(`expo:${source.id}`, picks.size) ? refined.filter(e => picks.has(e.entity_id)) : refined;
     const pg = this.paginate(id, rows);
     const editable = EXPO_ASSISTANTS.includes(source.id);

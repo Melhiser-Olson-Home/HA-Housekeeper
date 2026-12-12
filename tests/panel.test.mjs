@@ -6013,9 +6013,9 @@ test("the credential overview shows kind and set or empty, links to Home Assista
   assert.ok(!/reveal|credential_reveal/i.test(html), "nothing to reveal");
   assert.ok(!html.includes('class="sumtiles'), "the cards are the tabs, there is no second row of key figures");
   assert.ok(html.includes("<summary>Felder (") && !html.includes('class="muted">password'), "the field names are folded away");
-  assert.ok(!html.includes('class="filteron"'), "no filter note by default");
+  assert.ok(!html.includes('class="filteron'), "no filter note by default");
   el.lvState("seclist", "name", "asc").f.state = "gap"; el.render();
-  assert.ok(shadow.innerHTML.includes('class="filteron"') && shadow.innerHTML.includes('data-lf-set="seclist||"'), "the filter shows once, as the shared note of the list");
+  assert.ok(shadow.innerHTML.includes('class="filteron fnotes"') && shadow.innerHTML.includes('data-lf-set="seclist||"'), "the filter shows once, as the shared note of the list");
 });
 
 test("the credential page opens with what to check, and every fold names its entries, accounts or tokens", () => {

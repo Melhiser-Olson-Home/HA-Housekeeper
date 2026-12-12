@@ -194,7 +194,7 @@ class NotesMixin {
   }
 
   bindNotes(root) {
-    root.querySelectorAll("[data-note-add]").forEach(el => el.onclick = () => { this.noteOpen(null, this.lv?.logbook?.f?.object || ""); this.render(); });
+    root.querySelectorAll("[data-note-add]").forEach(el => el.onclick = () => { this.noteOpen(null, this.lfList(this.lv?.logbook?.f?.object)[0] || ""); this.render(); });
     root.querySelectorAll("[data-finding-note]").forEach(el => el.onclick = () => {
       const f = (this.data.findings || []).find(x => x.key === el.dataset.findingNote);
       if (f) this.noteForObject(this.findingKey(f));

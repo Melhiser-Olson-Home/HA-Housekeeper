@@ -1979,7 +1979,6 @@ class StylesMixin {
 .lfchip i{font-style:normal;color:var(--hk-muted);background:var(--hk-soft);border-radius:99px;padding:0 8px;font-weight:500;font-size:calc(12px*var(--hk-fs,1))}.lfchip.on i{background:rgba(255,255,255,.22);color:inherit}
 .lffoot{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--hk-soft)}.lffoot strong{font-size:calc(15px*var(--hk-fs,1))}
 @media(max-width:600px){.lfgroup{grid-template-columns:1fr;gap:6px}.lfname{padding-top:0}}
-.filterpop{flex:1 1 100%;order:20;position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-soft)}.filterfield{display:grid;gap:4px;min-width:0}.filterfield span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600}.filterfield select{flex:none;width:100%;min-width:0}.filterfield.on select{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-surface));font-weight:600}.filterreset{justify-self:start}.relcell{display:flex;justify-content:flex-end;align-items:center;gap:8px}.ratinglead{margin:0 0 10px}.ratingmore{margin-top:10px}.ratingmore summary{color:var(--hk-blue-text);font-weight:600;cursor:pointer}.ratingmore .rrow{margin-top:8px}.link.namelink{display:block;width:100%;min-width:0;padding:0;text-align:left;font:inherit;color:inherit}.link.namelink .namecell{display:block}.link.namelink:hover strong,.link.namelink:focus-visible strong{color:var(--hk-blue-text);text-decoration:underline}.statdb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline}.statdb .num,.statrows .num{text-align:right;font-variant-numeric:tabular-nums}.statrows{display:grid;gap:4px 16px;align-items:baseline;margin-top:8px}.statrows.loading{opacity:.6}.bhgrid .statdb+.factnote{padding:8px 0 0;border:0}
       .menupop,.colpop,.navpop,.quicklist,.viewform,.tip,.top.compact.open .topnav{background:linear-gradient(var(--hk-surface),var(--hk-surface)),var(--hk-pop-base,#fff);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
       .fixgroup+.fixgroup{margin-top:20px}.fixgrouphead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px}.fixgrouphead small{color:var(--hk-muted)}.fixsorts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.fixsortform{padding:4px 2px 8px 46px}.fixsortform form.markform:not(.actionarea){padding:0}.fixsortform form.actionarea{margin:8px 0 4px}.fixsortall{margin:0}.fixsorts .statusopt b .pill{display:inline-block;margin-left:6px;vertical-align:1px}.fixself{display:flex;margin-top:10px}@media(max-width:600px){.fixsortform{padding-left:0}}
       .heading.fixheading{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}.fixheading h1{margin:0;font-size:calc(19px*var(--hk-fs,1));white-space:nowrap}.fixheading>.btn{min-height:32px;padding:4px 12px}.fixheading>[data-action="scan"]{margin-left:auto}.fixsteps{display:flex;align-items:center;gap:6px;margin:0 0 0 6px;padding:0;list-style:none;flex:1 1 auto;min-width:0}.fixsteps>li{display:flex;min-width:0}.fixsteps>.sep{flex:0 1 18px;min-width:6px;height:2px;border-radius:2px;background:var(--hk-border)}.fixsteps .fixstep{gap:7px;padding:4px 11px 4px 5px;font-size:calc(13px*var(--hk-fs,1));white-space:nowrap}.fixsteps .fixstep span{overflow:hidden;text-overflow:ellipsis}@media(max-width:860px){.heading.fixheading{flex-direction:row;align-items:center}.fixsteps{order:3;flex:1 1 100%;margin:0}}@media(max-width:640px){.fixsteps .fixstep:not(.on) span{display:none}.fixsteps .fixstep{min-width:0;max-width:100%}.fixsteps .fixstep b{flex:none}.fixsteps>li:not(:has(.on)){flex:none}.fixsteps .fixstep:not(.on){padding:4px 5px}}
@@ -2295,6 +2294,8 @@ class ListsMixin {
 
   listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {}, hits = null }) {
     const st = this.lv[id];
+    // Two filters and more are chips that can be combined, behind one button; a filter alone stays a field.
+    if (filters.length >= 2 && !filters.some(f => f.multi)) filters = filters.map(f => ({ ...f, multi: true }));
     let pruned = false;
     for (const f of filters) { // a kept value this list no longer offers
       const kept = this.lfList(st.f[f.name]).filter(x => f.options.some(([v]) => v === x));
@@ -2304,18 +2305,18 @@ class ListsMixin {
     // The rows were filtered before the value went: show them once more with the filter as it is now.
     if (pruned) this.scheduleRender();
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
-    const selectsOf = (inMenu = false) => filters.map(f => (inMenu ? (html => `<label class="filterfield${st.f[f.name] ? " on" : ""}">${f.label ? `<span>${this.t(f.label)}</span>` : ""}${html}</label>`) : (html => html))(`<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`)).join("");
-    // Three fields or more go behind one button that counts the filters that are on, and the notes below say which.
-    const folded = filters.length >= 3 || filters.some(f => f.multi), active = filters.reduce((n, f) => n + this.lfList(st.f[f.name]).length, 0), fkey = `${id}:filter`, fopen = this._colOpen === fkey;
-    const selects = folded
-      ? `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="${fkey}" aria-expanded="${fopen}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>${fopen ? (filters.some(f => f.multi) ? this.filterChips(id, filters, st, active, hits) : `<span class="colwrap filterpop" role="group" aria-label="${this.esc(this.t("filterMenu"))}">${selectsOf(true)}${active ? `<button type="button" class="btn quiet filterreset" data-lf-set="${id}||">${this.t("filterReset")}</button>` : ""}</span>`) : ""}`
-      : selectsOf();
+    const selects = () => filters.map(f => `<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`).join("");
+    // Filters that can be combined go behind one button that counts the ones that are on, and the notes above say which.
+    const folded = filters.some(f => f.multi), active = filters.reduce((n, f) => n + this.lfList(st.f[f.name]).length, 0), fkey = `${id}:filter`, fopen = this._colOpen === fkey;
+    const fields = folded
+      ? `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="${fkey}" aria-expanded="${fopen}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>${fopen ? this.filterChips(id, filters, st, active, hits) : ""}`
+      : selects();
     const desc = st.dir === "desc";
     const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
     const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${this.lfName(f)}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
     const chipNote = filters.some(f => f.multi) && on.length;
     const noteHtml = !note ? "" : chipNote ? this.filterChipNote(id, filters, st) : this.filterNote(on, `data-lf-set="${id}||"`); // a list with notes of its own leaves this out
-    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
+    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${fields}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
   }
 
   // How many rows a value of a filter would show: the search and the other groups apply, the group itself does not (a count to pick by).
@@ -2468,10 +2469,10 @@ class ListsMixin {
     const head = columns.map(c => {
       const on = st.sort === c.key, sortedHere = on || c.sortKeys?.includes(st.sort);
       const inner = c.allBox ? c.allBox(rows) : c.menu ? `<span class="sr-only">${this.t(c.label)}</span>` : c.narrow ? `<ha-icon icon="mdi:checkbox-marked-outline" title="${this.esc(this.t(c.label))}"></ha-icon><span class="sr-only">${this.t(c.label)}</span>` : c.sortable === false ? this.t(c.label) : `<button type="button" class="thbtn" data-lsort="${id}|${c.key}|${c.dir || "asc"}">${this.t(c.label)}${on ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`;
-      return `<th scope="col"${c.narrow ? ' class="selcol"' : ""} aria-sort="${sortedHere ? (st.dir === "desc" ? "descending" : "ascending") : "none"}">${c.headPrefix ? `<span class="headsel">${c.headPrefix()}${inner}</span>` : inner}${c.headSuffix ? c.headSuffix() : ""}</th>`;
+      return `<th scope="col"${c.narrow ? ' class="selcol"' : c.num ? ' class="numcol"' : ""} aria-sort="${sortedHere ? (st.dir === "desc" ? "descending" : "ascending") : "none"}">${c.headPrefix ? `<span class="headsel">${c.headPrefix()}${inner}</span>` : inner}${c.headSuffix ? c.headSuffix() : ""}</th>`;
     }).join("");
     const body = rows.map(item => {
-      const cells = columns.map((c, i) => { const html = c.cell(item); return `<td${c.narrow ? ' class="selcol"' : ""}${i && !c.narrow && String(html ?? "").trim() ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${html}</td>`; }).join("");
+      const cells = columns.map((c, i) => { const html = c.cell(item); return `<td${c.narrow ? ' class="selcol"' : c.num ? ' class="numcol"' : ""}${i && !c.narrow && String(html ?? "").trim() ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${html}</td>`; }).join("");
       // A row that opens its object is a button for the keyboard (tabindex) but not for a screen reader when it holds controls of its own
       // (checkbox, menu, link): a button must not contain other interactive elements. aria-expanded goes with the role (a plain row cannot carry it).
       const attrs = /<(input|button|summary|select|a)[\s>]/.test(cells) ? rowAttrs(item).replace(' role="button"', "").replace(/ aria-expanded="[^"]*"/, "") : rowAttrs(item);
@@ -2502,8 +2503,8 @@ class ListsMixin {
       { name: "state", label: "sortStatus", all: this.t("objAllStatus"), options: [...new Map(rows.map(r => [r.state, r.stateLabel])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), this.lang)) },
     ];
     const st = this.lv[id];
-    const bar = withBar && (rows.length >= min || st.q) ? this.listBar(id, { table: true, dense: true, sorts, filters }) : "";
     const shown = this.refine(id, rows, { text: r => [r.name, r.sub, ...extras.map(x => String(x.get(r) ?? ""))].join(" "), filters: { type: (r, v) => r.type === v, state: (r, v) => r.state === v }, sorts, tie: r => (sort === "status" ? `${r.name}\u0000${r.key}` : r.key) });
+    const bar = withBar && (rows.length >= min || st.q) ? this.listBar(id, { table: true, dense: true, sorts, filters, hits: shown.length }) : "";
     const pg = this.paginate(id, shown);
     const stateCol = { key: "status", label: "sortStatus", dir: "asc", cell: r => r.pill };
     const columns = [
@@ -4610,8 +4611,8 @@ class SettingsMixin {
     ];
     const st = this.lvState("decided", "name", "asc");
     this.setExporter("decided", "finding-status", [this.t("hidColObject"), "ID", this.t("hidColFinding"), this.t("decColStatus"), this.t("decideReason"), this.t("decColUntil"), this.t("decColNow")], () => refined.map(f => [objectName(f), f.object_id, this.findingTitle(f), this.t(state(f) === "due" ? "dueLabel" : `state_${state(f)}`), f.ignore_info?.reason || "", until(f), nowText(f)]));
-    const bar = list.length >= 6 || st.q || Object.values(st.f).some(Boolean) ? this.listBar("decided", { sorts, filters }) : "";
     const sorted = this.refine("decided", this.selOnlyOn("decided", sel.size) ? list.filter(f => sel.has(f.key)) : list, { text: f => [objectName(f), f.object_id, this.findingTitle(f), f.ignore_info?.reason].join(" "), filters: { state: (f, v) => state(f) === v, now: (f, v) => now(f) === v }, sorts, tie: f => f.key });
+    const bar = list.length >= 6 || st.q || Object.values(st.f).some(Boolean) ? this.listBar("decided", { sorts, filters, hits: sorted.length }) : "";
     const refined = [...sorted.filter(f => !f.ignored), ...sorted.filter(f => f.ignored && !f.resting), ...sorted.filter(f => f.resting)];
     const pg = this.paginate("decided", refined);
     st.shown = refined.length;
@@ -4663,8 +4664,8 @@ class SettingsMixin {
     ];
     const st = this.lvState("marks", "name", "asc");
     this.setExporter("marks", "marks", [this.t("hidColObject"), "ID", this.t("type"), this.t("markKind"), this.t("markReason"), this.t("markReview"), this.t("decColEffect")], () => refined.map(o => [o.name || o.object_id, o.object_id, this.t(o.object_type), this.markName(o.mark), o.mark.reason || "", o.mark.until ? this.formatDate(o.mark.until) : "", effect(o)]));
-    const bar = list.length >= 6 || st.q || Object.values(st.f).some(Boolean) ? this.listBar("marks", { sorts, filters }) : "";
     const sorted = this.refine("marks", this.selOnlyOn("marks", (this.markSel ||= new Set()).size) ? list.filter(o => (this.markSel ||= new Set()).has(keyOf(o))) : list, { text: o => [o.name, o.object_id, o.mark.reason, this.t(`mark_${o.mark.kind}`)].join(" "), filters: { kind: (o, v) => o.mark.kind === v, review: (o, v) => v === "due" && Boolean(o.mark_due), effect: (o, v) => v === "quiet" && isQuiet(o) }, sorts, tie: o => keyOf(o) });
+    const bar = list.length >= 6 || st.q || Object.values(st.f).some(Boolean) ? this.listBar("marks", { sorts, filters, hits: sorted.length }) : "";
     const refined = [...sorted.filter(o => o.mark_due), ...sorted.filter(o => !o.mark_due && isQuiet(o)), ...sorted.filter(o => !o.mark_due && !isQuiet(o))];
     const pg = this.paginate("marks", refined);
     st.shown = refined.length;
@@ -8263,12 +8264,12 @@ class BackupMixin {
       { key: "size", label: "bhColSize", dir: "desc", get: b => b.size },
       { key: "protected", label: "bhColProtected", dir: "desc", get: b => (b.protected ? 1 : 0) },
     ];
+    const rows = this.refine(id, list, { text: b => [this.formatDate(b.date), b.name, ...(b.agents || [])].join(" "), filters: { kind: (b, v) => this.bhKind(b) === v, content: (b, v) => this.bhContent(b) === v, protected: (b, v) => Boolean(b.protected) === (v === "yes") }, sorts, tie: b => b.date });
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [
       { name: "kind", label: "bhColKind", all: this.t("bhAllKinds"), options: ["auto", "manual", "other", "own"].map(k => [k, this.t(`bhKind_${k}`)]) },
       { name: "content", label: "bhColContent", all: this.t("bhAllContent"), options: ["full", "config", "apps"].filter(c => list.some(b => this.bhContent(b) === c)).map(c => [c, this.t(`bhContent_${c}`)]) },
       { name: "protected", label: "bhColProtected", all: this.t("bhAllProtected"), options: [["yes", this.t("bhYes")], ["no", this.t("bhNo")]] },
-    ] });
-    const rows = this.refine(id, list, { text: b => [this.formatDate(b.date), b.name, ...(b.agents || [])].join(" "), filters: { kind: (b, v) => this.bhKind(b) === v, content: (b, v) => this.bhContent(b) === v, protected: (b, v) => Boolean(b.protected) === (v === "yes") }, sorts, tie: b => b.date });
+    ], hits: rows.length });
     const pg = this.paginate(id, rows, [10, 20]);
     const open = b => (this.bhOpen || []).includes(this.bhKey(b));
     const columns = [
@@ -9402,23 +9403,20 @@ class RunsMixin {
     ];
   }
 
-  // Search text and the two filters of the runs view; they cut the table and the list of what stands out alike.
-  runsMatch(row) {
-    const st = this.lv.runs, q = st.q.trim().toLowerCase();
-    if (q && ![row.name, row.entity_id].join(" ").toLowerCase().includes(q)) return false;
-    if (st.f.type && row.object_type !== st.f.type) return false;
-    if (st.f.outcome === "errors" && !row.errors) return false;
-    if (st.f.outcome === "flagged" && !row.findings.length) return false;
-    if (st.f.outcome === "never" && !row.findings.some(f => f.kind === "never_ok")) return false;
-    return true;
+  // The two filters of the runs view; with the search they cut the table and the list of what stands out alike.
+  runsFilters() {
+    return {
+      type: (row, v) => row.object_type === v,
+      outcome: (row, v) => (v === "errors" ? Boolean(row.errors) : v === "flagged" ? row.findings.length > 0 : row.findings.some(f => f.kind === "never_ok")),
+    };
   }
 
   runsBar(rows = []) {
     this.setExporter("runs", "runs", [this.t("runsColName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), this.t("runsColConditions"), `${this.t("runsColDuration")} (ms, mean)`, `${this.t("runsColDuration")} (ms, max)`], () => rows.map(r => [r.name, r.entity_id, r.runs, r.errors, r.conditions, r.mean_ms ?? "", r.max_ms ?? ""]));
     return this.listBar("runs", { table: true, dense: true, columns: [{ key: "runs", label: "runsColRuns" }, { key: "errors", label: "runsColErrors" }, { key: "conditions", label: "runsColConditions" }, { key: "duration", label: "runsColDuration" }, { key: "trend", label: "runsColTrend" }], sorts: this.runsSorts(), filters: [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [["automation", this.t("automation")], ["script", this.t("script")]] },
-      { name: "outcome", all: this.t("runsAllOutcomes"), options: [["errors", this.t("runsOnlyErrors")], ["flagged", this.t("runsOnlyFlagged")], ["never", this.t("ovRunsNever")]] },
-    ] });
+      { name: "outcome", label: "mcpExResult", all: this.t("runsAllOutcomes"), options: [["errors", this.t("runsOnlyErrors")], ["flagged", this.t("runsOnlyFlagged")], ["never", this.t("ovRunsNever")]] },
+    ], hits: rows.length });
   }
 
   runsTable(rows) {
@@ -9482,7 +9480,7 @@ class RunsMixin {
     const lower = r.items.filter(row => row.lower_bound).length;
     const coverage = this.coverageNote(this.t(lower ? (lower === 1 ? "runsCoverageLower1" : "runsCoverageLower") : "runsCoverageFull", { n: this.formatNumber(lower), days: r.window_days }) + ` ${this.excludedText(r.excluded)}`.trimEnd());
     const everyCounted = r.items.filter(row => row.runs);
-    const counted = this.refine("runs", everyCounted.filter(row => this.runsMatch(row)), { text: row => [row.name, row.entity_id].join(" "), sorts: this.runsSorts(), tie: row => row.entity_id });
+    const counted = this.refine("runs", everyCounted, { text: row => [row.name, row.entity_id].join(" "), filters: this.runsFilters(), sorts: this.runsSorts(), tie: row => row.entity_id });
     const bar = everyCounted.length > 5 || this.lv.runs.q ? this.runsBar(counted) : "";
     const more = r.total > r.items.length ? `<p class="factnote">${this.t("runsMore", { shown: r.items.length, total: r.total })}</p>` : "";
     const all = everyCounted.length ? `<div class="panel"><div class="panelhead"><div><h2>${this.t("runsAll")}</h2></div></div>${bar}${counted.length ? this.runsTable(counted) : `<div class="emptymsg">${this.t("noMatches")}</div>`}${more}${this.howCounted("runsFootnote", this.runsLimits(r))}</div>` : "";
@@ -10195,12 +10193,12 @@ class ExposureMixin {
       { key: "area", label: "expoColArea", dir: "asc", get: e => e.area },
       { key: "also", label: "expoColAlso", dir: "desc", get: e => e.others.length },
     ];
+    const refined = all.length ? this.refine(id, all, { text: e => [e.name, e.entity_id, e.area].join(" "), filters: { domain: (e, v) => e.domain === v, area: (e, v) => e.area === v, also: (e, v) => e.others.includes(v) }, sorts, tie: e => e.entity_id }) : [];
     const bar = all.length ? this.listBar(id, { table: true, dense: true, sorts, filters: [
       { name: "domain", label: "expoColDomain", all: this.t("expoAllDomains"), options: domains.map(d => [d, d]) },
       ...(areas.length ? [{ name: "area", label: "expoColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }] : []),
       ...(others.length ? [{ name: "also", label: "expoColAlso", all: this.t("expoAllAlso"), options: others.map(o => [o, this.expoAssistantName(o)]) }] : []),
-    ] }) : "";
-    const refined = all.length ? this.refine(id, all, { text: e => [e.name, e.entity_id, e.area].join(" "), filters: { domain: (e, v) => e.domain === v, area: (e, v) => e.area === v, also: (e, v) => e.others.includes(v) }, sorts, tie: e => e.entity_id }) : [];
+    ], hits: refined.length }) : "";
     const picks = this.expoSelOf(source.id), rows = this.selOnlyOn(`expo:${source.id}`, picks.size) ? refined.filter(e => picks.has(e.entity_id)) : refined;
     const pg = this.paginate(id, rows);
     const editable = EXPO_ASSISTANTS.includes(source.id);
@@ -18741,7 +18739,7 @@ class NotesMixin {
   }
 
   bindNotes(root) {
-    root.querySelectorAll("[data-note-add]").forEach(el => el.onclick = () => { this.noteOpen(null, this.lv?.logbook?.f?.object || ""); this.render(); });
+    root.querySelectorAll("[data-note-add]").forEach(el => el.onclick = () => { this.noteOpen(null, this.lfList(this.lv?.logbook?.f?.object)[0] || ""); this.render(); });
     root.querySelectorAll("[data-finding-note]").forEach(el => el.onclick = () => {
       const f = (this.data.findings || []).find(x => x.key === el.dataset.findingNote);
       if (f) this.noteForObject(this.findingKey(f));
@@ -20650,8 +20648,8 @@ class SystemMixin {
       const sysTable = this.sysList("accsys", sys, {
         ...base, sort: "risk", sorts, empty: "accNoneSys",
         // In the order of the columns: what stands below the integration, the access, the risk.
-        filters: [{ name: "state", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: ["new", "disabled", "known"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) },
-          { name: "custom", label: "accColAccess", all: this.t("accAllAccess"), options: ["custom"].map(v => [v, `${this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])} (${this.formatNumber(sys.filter(e => this.accStateFn(e, v)).length)})`]) }, ...base.filters],
+        filters: [{ name: "state", label: "accColIntegration", all: this.t("lfIntegrationAll"), options: ["new", "disabled", "known"].map(v => [v, this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])]) },
+          { name: "custom", label: "accColAccess", all: this.t("accAllAccess"), options: ["custom"].map(v => [v, this.t({ new: "accStNew", disabled: "accStDisabled", custom: "accKind_custom_code", known: "accStKnown" }[v])]) }, ...base.filters],
         columns: sysColumns,
         exportName: "system-access", header: [this.t("accColIntegration"), "Domain", this.t("accColAccess"), this.t("accColFlow"), this.t("accColRisk"), this.t("accColState")], rows: e => [e.title, e.domain, this.accAccessLabels(e).join("; "), flows(e).join("; "), this.t(`accRisk_${e.risk}`), [e.change ? this.t(e.change === "new" ? "accNewPill" : "accRaisedPill") : "", e.known ? this.t("accStKnown") : "", e.disabled ? this.t("accDisabled") : ""].filter(Boolean).join("; ")],
       });
