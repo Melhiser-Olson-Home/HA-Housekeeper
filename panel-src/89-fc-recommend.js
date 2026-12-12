@@ -558,15 +558,22 @@ class FcRecommendMixin {
       : this.view === "fix" && this.fixKey ? [this.fixKey] : (this.fcCardCtx?.keys || []);
     const known = keys.filter(k => this.findingByKey(k));
     if (!known.length) return null;
-    return { keys: known, name: this.findObject(this.findingKey(this.findingByKey(known[0])))?.name || known[0] };
+    const items = known.map(k => {
+      const f = this.findingByKey(k), owner = this.findingKey(f);
+      return { key: k, objects: [f.object_id, owner.slice(owner.indexOf(":") + 1)], name: this.findObject(owner)?.name || k };
+    });
+    return { items, many: key === "many" };
   }
 
   fcLogRanPlan(found, actions) {
     const stage = this.fcWiz?.step;
     if (!(this.fcWizOn() || this.fixFc) || !(stage >= 1 && stage <= 5) || !actions.some(a => a.result?.state === "done")) return;
-    const { keys = [], name = "" } = found || {};
-    if (!keys.length) return;
-    this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "ran", name: name || keys[0] });
+    // A card's plan that ran in full answers all its findings. Of several picks, and of a plan that ran only in part,
+    // only the findings whose object a step was carried out on: the others stay as cards.
+    const { items = [], many } = found || {}, done = new Set(actions.filter(a => a.result?.state === "done").map(a => a.object_id));
+    const ran = !many && actions.every(a => done.has(a.object_id)) ? items : items.filter(i => i.objects.some(id => done.has(id)));
+    if (!ran.length) return;
+    this.fcLogAdd({ stage, key: ran[0].key, keys: ran.map(i => i.key), n: ran.length, action: "ran", name: ran[0].name });
   }
 
   // The card shows only its own plan. Closed on the plan page, or another plan opened, it lets go: the marks are back,

@@ -10977,3 +10977,14 @@ test("keep sets no decision without its note, a large round takes the first 250,
   await Promise.all([first, second]);
   assert.equal(el.fixLive.result, "open");
 });
+
+test("a plan for several picks records only the findings it carried out", () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  el.data = { ...DATA, findings: ["a", "b", "c"].map(x => ({ key: x, rule_id: "entity.state_unavailable", object_id: `sensor.${x}` })) };
+  el.fc = { state: { log: [] }, stages: {} }; el.render = () => {}; el.fcWiz = { step: 3, on: true }; el.fcWizOn = () => true;
+  el.findSel = new Set(["a", "b", "c"]);
+  const found = el.fcPlanFindings("many");
+  el.data.findings = [];  // gone by the time the plan has run
+  el.fcLogRanPlan(found, [{ kind: "disable_entity", object_id: "sensor.b", result: { state: "done" } }, { kind: "disable_entity", object_id: "sensor.c", result: { state: "not_run" } }]);
+  assert.deepEqual([...el.fcLogGet()[0].keys], ["b"]);
+});
