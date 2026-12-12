@@ -35,6 +35,7 @@ Most of this only matters if you use Housekeeper's values in automations, templa
   - Devices people switch off (TVs, computers, printers, washing machines) never call for “Look now” and are suggested for the object note “Only on at times”. Each note can say after how many days without the device Housekeeper asks about it.
   - A sensor that has no value now and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off.
   - Linked devices (same hardware, several entries) are suggested and noted together.
+  - While a device still reports as “last seen”, its sensors with unchanged values no longer count as “Stops reporting”.
 - **Replacing actions:**
   - A missing action (such as the `notify` of an old phone) can be replaced with an existing one at its finding or in the assistant “Replace references”, also several in one plan.
   - Calls on dashboard cards and in template helpers are checked too.
