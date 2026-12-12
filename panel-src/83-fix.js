@@ -107,17 +107,19 @@ class FixMixin {
       // the last failure and its hint one line each below them.
       const work = f.in_work ? this.t("fixWorkSince", { date: this.formatDate(f.in_work.started_at) }) : f.work_expired ? this.t("workExpired", { date: this.formatDate(f.work_expired.started_at) }) : "";
       const extra = [
-        work ? this.fixChip("progress-wrench", `${this.t("freshInwork")}: ${work}`, "warn") : "",
         cause && !own ? this.fixChip("link-variant", `${this.t("causeLabel")}: ${this.t(`cause_${cause.kind}`, { name: cause.name })}`) : "",
         pattern ? this.fixChip("chart-timeline-variant", this.t("fixPatternAt", { hour: pattern.hour }), "warn") : "",
       ].join("");
       const line = (icon, label, body) => `<p class="fixline"><ha-icon icon="mdi:${icon}"></ha-icon><span><b>${label}:</b> ${body}</span></p>`;
+      // Where it stands (work in progress, due again) is a quiet line, not a chip: the chips say what is wrong.
       const lines = [
+        work ? line("progress-wrench", this.t("freshInwork"), this.esc(work)).replace('class="fixline"', 'class="fixline status warn"') : "",
+        f.resurfaced ? line("restore", this.t("dueLabel"), this.esc(this.dueLine(f))).replace('class="fixline"', 'class="fixline status warn"') : "",
         this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
       ].join("");
-      return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question) }) + extra, question, lines);
+      return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question), quiet: true }) + extra, question, lines);
     }
     const rows = [
       allCause ? [this.t("fixWhat"), this.esc(this.t(`cause_${allCause.kind}`, { name: allCause.name })), R] : null,
@@ -153,7 +155,7 @@ class FixMixin {
 
   // The chips of the head: what is wrong (how long idle, how long down), what it affects, impact, how sure.
   // ``asked``: a question above them says how long it is down already, so the first chip does not say it again.
-  fixChips(f, object, { since, outage, cause, own, asked = false }) {
+  fixChips(f, object, { since, outage, cause, own, asked = false, quiet = false }) {
     const chip = (...args) => this.fixChip(...args);
     const unneeded = this.findingTopic(f) === "unneeded", span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     const first = unneeded
@@ -171,7 +173,7 @@ class FixMixin {
     const calls = call?.calls > 1 ? chip("link-variant", this.tCount("fixCalls", call.calls)) : "";
     // A finding due again: a chip in amber, the whole line (what was decided, since when, why it is back) as its tooltip.
     const kind = f.due_info?.kind ? this.t(`decideKind_${f.due_info.kind}`) : "";
-    const due = f.resurfaced ? chip("restore", kind ? this.t("dueChip", { kind }) : this.t("dueLabel"), "due", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
+    const due = f.resurfaced && !quiet ? chip("restore", kind ? this.t("dueChip", { kind }) : this.t("dueLabel"), "due", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
     return [first, when, where, calls, affects ? chip("link-variant", affects) : "", impact, sure, due].join("");
   }
 

@@ -376,6 +376,9 @@ class StylesMixin {
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane{gap:16px;padding:20px 28px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane>.panehead p{max-width:68ch;line-height:1.5}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .markform{gap:14px}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:14px 24px;gap:10px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:column;gap:4px;margin:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline+.btn{margin-left:auto}
       @media(max-width:860px){.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrid{grid-template-columns:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopts{padding:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead{padding:14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:10px 14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:row;gap:2px 16px}}
+      .statusrow>.fieldlab{display:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab{display:block;flex:1 1 100%;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab small{display:block;margin-top:2px;font-weight:400;color:var(--hk-muted)}
+      .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status{margin-top:10px;font-size:calc(13px*var(--hk-fs,1));color:color-mix(in srgb,var(--hk-amber) 70%,var(--hk-text))}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status ha-icon{color:inherit}
+      .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>input::placeholder{color:transparent}
     </style>`;
   }
 }

@@ -2004,6 +2004,9 @@ class StylesMixin {
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane{gap:16px;padding:20px 28px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane>.panehead p{max-width:68ch;line-height:1.5}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .markform{gap:14px}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:14px 24px;gap:10px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:column;gap:4px;margin:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline+.btn{margin-left:auto}
       @media(max-width:860px){.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrid{grid-template-columns:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopts{padding:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead{padding:14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:10px 14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:row;gap:2px 16px}}
+      .statusrow>.fieldlab{display:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab{display:block;flex:1 1 100%;font-size:calc(13px*var(--hk-fs,1));font-weight:600}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>.fieldlab small{display:block;margin-top:2px;font-weight:400;color:var(--hk-muted)}
+      .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status{margin-top:10px;font-size:calc(13px*var(--hk-fs,1));color:color-mix(in srgb,var(--hk-amber) 70%,var(--hk-text))}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline.status ha-icon{color:inherit}
+      .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .statusrow>input::placeholder{color:transparent}
     </style>`;
   }
 }
@@ -3861,7 +3864,7 @@ class FindingsMixin {
     const opt = k => `<label class="statusopt${STATUS_TONES[k].tone ? ` ${STATUS_TONES[k].tone}` : ""}${kind === k ? " on" : ""}"><input type="radio" name="${p}-kind" value="${k}" data-${p}-kind ${kind === k ? "checked" : ""}><i class="stico"><ha-icon icon="${STATUS_TONES[k].icon}"></ha-icon></i><span><b>${this.t(`decideKind_${k}`)}</b><small>${this.t(`decideKindHint_${k}`)}</small></span></label>`;
     const days = [...(kind === "snooze" || (kind === "keep" && d.critical) ? [] : [0]), 7, 30, 90, 365].map(n => `<option value="${n}" ${Number(d.days) === n ? "selected" : ""}>${this.t("decideHow")}: ${n ? this.t("decideDays", { n }) : this.t("decideForever")}</option>`).join("");
     return `${tiles ? `<div class="statusopts" role="radiogroup" aria-label="${this.esc(this.t("decideKind"))}">${["keep", "snooze", "ignore"].map(opt).join("")}</div>` : ""}
-      <div class="statusrow"><input data-${p}-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(d.before ? this.t("decideReasonBefore", { reason: d.before }) : this.t(kind === "keep" ? "decideReasonNeeded" : "decideReason"))}">
+      <div class="statusrow"><span class="fieldlab">${this.t(kind === "keep" ? "decideReasonNeeded" : "decideReason")}${d.before ? `<small>${this.esc(this.t("decideReasonBefore", { reason: d.before }))}</small>` : ""}</span><input data-${p}-reason maxlength="200" autocomplete="off" value="${this.esc(d.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(d.before ? this.t("decideReasonBefore", { reason: d.before }) : this.t(kind === "keep" ? "decideReasonNeeded" : "decideReason"))}">
       <select data-${p}-days aria-label="${this.esc(this.t("decideHow"))}">${days}</select></div>
       ${this.reasonChips(kind)}
       ${kind === "keep" ? this.keepHint(d, p === "bulk") : ""}
@@ -23139,17 +23142,19 @@ class FixMixin {
       // the last failure and its hint one line each below them.
       const work = f.in_work ? this.t("fixWorkSince", { date: this.formatDate(f.in_work.started_at) }) : f.work_expired ? this.t("workExpired", { date: this.formatDate(f.work_expired.started_at) }) : "";
       const extra = [
-        work ? this.fixChip("progress-wrench", `${this.t("freshInwork")}: ${work}`, "warn") : "",
         cause && !own ? this.fixChip("link-variant", `${this.t("causeLabel")}: ${this.t(`cause_${cause.kind}`, { name: cause.name })}`) : "",
         pattern ? this.fixChip("chart-timeline-variant", this.t("fixPatternAt", { hour: pattern.hour }), "warn") : "",
       ].join("");
       const line = (icon, label, body) => `<p class="fixline"><ha-icon icon="mdi:${icon}"></ha-icon><span><b>${label}:</b> ${body}</span></p>`;
+      // Where it stands (work in progress, due again) is a quiet line, not a chip: the chips say what is wrong.
       const lines = [
+        work ? line("progress-wrench", this.t("freshInwork"), this.esc(work)).replace('class="fixline"', 'class="fixline status warn"') : "",
+        f.resurfaced ? line("restore", this.t("dueLabel"), this.esc(this.dueLine(f))).replace('class="fixline"', 'class="fixline status warn"') : "",
         this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
       ].join("");
-      return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question) }) + extra, question, lines);
+      return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question), quiet: true }) + extra, question, lines);
     }
     const rows = [
       allCause ? [this.t("fixWhat"), this.esc(this.t(`cause_${allCause.kind}`, { name: allCause.name })), R] : null,
@@ -23185,7 +23190,7 @@ class FixMixin {
 
   // The chips of the head: what is wrong (how long idle, how long down), what it affects, impact, how sure.
   // ``asked``: a question above them says how long it is down already, so the first chip does not say it again.
-  fixChips(f, object, { since, outage, cause, own, asked = false }) {
+  fixChips(f, object, { since, outage, cause, own, asked = false, quiet = false }) {
     const chip = (...args) => this.fixChip(...args);
     const unneeded = this.findingTopic(f) === "unneeded", span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     const first = unneeded
@@ -23203,7 +23208,7 @@ class FixMixin {
     const calls = call?.calls > 1 ? chip("link-variant", this.tCount("fixCalls", call.calls)) : "";
     // A finding due again: a chip in amber, the whole line (what was decided, since when, why it is back) as its tooltip.
     const kind = f.due_info?.kind ? this.t(`decideKind_${f.due_info.kind}`) : "";
-    const due = f.resurfaced ? chip("restore", kind ? this.t("dueChip", { kind }) : this.t("dueLabel"), "due", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
+    const due = f.resurfaced && !quiet ? chip("restore", kind ? this.t("dueChip", { kind }) : this.t("dueLabel"), "due", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
     return [first, when, where, calls, affects ? chip("link-variant", affects) : "", impact, sure, due].join("");
   }
 
