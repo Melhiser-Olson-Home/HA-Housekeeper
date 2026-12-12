@@ -70,6 +70,7 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
 - **Objekt-Notizen** bieten nur noch die Arten an, die zum Objekt passen.
 - **Oberfläche:**
   - Kürzere Menüs an den Zeilen, ein Menü „Ansicht“ für Zeilenhöhe, Spalten und Export, und Filter in der Reihenfolge der Spalten.
+  - Die Liste der Auffälligkeiten beim Recorder zeigt in einer eigenen Spalte, wo ein Eintrag verwendet wird.
   - Viele Korrekturen und kleine Verbesserungen an Listen, Dialogen, Knöpfen und Texten, besonders am Handy, bei Tastatur und Screenreader.
 
 ### Behoben

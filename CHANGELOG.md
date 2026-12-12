@@ -70,6 +70,7 @@ Most of this only matters if you use Housekeeper's values in automations, templa
 - **Object notes** offer only the kinds that fit the object.
 - **Interface:**
   - Shorter row menus, one “View” menu for row height, columns and export, and filters in the order of the columns.
+  - The list of outliers under Recorder shows in a column of its own where each entry is used.
   - Many corrections and small improvements to lists, dialogs, buttons and texts, especially on phones, for keyboard and screen readers.
 
 ### Fixed
