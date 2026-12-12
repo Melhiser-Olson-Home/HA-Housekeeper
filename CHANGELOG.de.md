@@ -2,7 +2,7 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unreleased
+## 2.5.0 - 2026-12-12
 
 ### Vor dem Update lesen
 
