@@ -36,6 +36,7 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
   - Ein Sensor, der immer wieder einmal keinen Wert hat (etwa „Zuletzt online“), steht unter „Bekannt“ statt als Befund; in den Einstellungen abschaltbar.
   - Verknüpfte Geräte (gleiche Hardware, mehrere Einträge) werden zusammen vorgeschlagen und notiert.
   - Meldet sich ein Gerät laut „Zuletzt gesehen“ noch, gelten seine Sensoren mit unveränderten Werten nicht mehr als „Meldet nicht mehr“.
+  - „Limit ändern“ schlägt bei Sensoren mit langen Pausen ein Limit vor, das zur längsten bisherigen Pause passt.
 - **Aktionen ersetzen:**
   - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich am Befund oder im Assistenten „Verweise ersetzen“ durch eine vorhandene ersetzen, auch mehrere in einem Plan.
   - Aufrufe auf Dashboard-Karten und in Template-Helfern werden mit geprüft.
