@@ -151,6 +151,8 @@
   - Nach dem Speichern auf der Seite „Beheben“ geht es zurück, woher du kamst; aus der Aufräumhilfe geöffnet, zählt die Entscheidung dort mit.
   - „Label ergänzen“ zeigt seine Vorschau auf der Seite „Beheben“, die Auswahl der Liste bleibt dabei erhalten; die Aufräum-Runde öffnet sich von dort auch während der Aufräumhilfe.
   - Ein wieder fälliger Befund zeigt auf der Seite „Beheben“, was zuvor entschieden war, und bietet „Passt weiter so“ mit dem alten Grund.
+  - Auf der Seite „Beheben“ speichert „Passt weiter so“ erst mit seinem Knopf und lässt sich rückgängig machen; nach einem Abstecher gilt wieder die Auswahl der Seite, nicht die der Liste.
+  - „Zurück“ nach „Erst die Ursache beheben“ führt zum Ausgangsbefund; Eingaben bleiben während der Nachprüfung stehen; die Einstellungen der Objekt-Notiz passen auch in schmale Fenster.
 - **Weniger falscher Alarm:**
   - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
   - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.
@@ -179,6 +181,10 @@
   - „Wer verwendet das“ zählt nur echte Nutzung, und die Zahlen passen zueinander.
   - Ein Plan, der nichts geändert hat, lässt die Vormerkungen stehen; schlägt „Später“ in Etappe 4 fehl, bleibt die Zeile.
   - Die Karte zeigt nur ihren eigenen Plan, und was unterwegs entschieden wurde, kommt in Etappe 4 nicht in den Entfernen-Plan.
+  - Nach dem Plan in Etappe 4 wird kein Plan mehr für schon Entferntes angeboten; was ein Plan ausgeführt hat, zählt als erledigt und nicht mehr als offen.
+  - „Rückgängig“ nimmt eine Objekt-Notiz oder ein „Nein danke“ auch an verknüpften Geräten und an der Integration zurück.
+  - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren; ein Fehler in Etappe 4 lässt die Karte stehen und bietet „Erneut versuchen“.
+  - Ein Abstecher über die Aufräum-Runde merkt nichts mehr ungefragt vor, und „Als Liste ansehen“ behält die Etappe.
 - Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
 - Ein fälliger Befund bietet auf der Objektseite „Wieder verschieben …“ (bisher „Noch später“) und „Passt weiter so“ jeweils mit kurzer Erklärung.
 
