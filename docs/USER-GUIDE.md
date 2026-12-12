@@ -639,7 +639,7 @@ actions:
       message: "Reason: {{ trigger.event.data.reason }}"
 ```
 
-**Scan every Monday morning and report the numbers.** With `wait: true` the action returns `status`, `findings`, `high`, `scanned_at` and `preliminary`. A scan right after another one is not repeated (`status: recent`); during a plan or while Home Assistant starts the action is refused.
+**Scan every Monday morning and report the numbers.** With `wait: true` the action returns `status`, `findings`, `high`, `scanned_at` and `preliminary`; `high` counts the findings under “Look now”. A scan right after another one is not repeated (`status: recent`); during a plan or while Home Assistant starts the action is refused.
 
 ```yaml
 alias: "Housekeeper: weekly report"
@@ -657,7 +657,7 @@ actions:
   - action: persistent_notification.create
     data:
       title: "Housekeeper"
-      message: "{{ result.findings }} findings, {{ result.high }} of them high."
+      message: "{{ result.findings }} findings, {{ result.high }} of them “Look now”."
 ```
 
 **Warn about broken references.** The sensors count from the level medium on and stay unknown while Home Assistant starts.

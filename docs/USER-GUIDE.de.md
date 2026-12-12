@@ -641,7 +641,7 @@ actions:
       message: "Grund: {{ trigger.event.data.reason }}"
 ```
 
-**Jeden Montagmorgen scannen und die Zahlen melden.** Mit `wait: true` liefert die Aktion `status`, `findings`, `high`, `scanned_at` und `preliminary`. Ein Scan direkt nach einem anderen wird nicht wiederholt (`status: recent`); während eines Plans oder beim Start von Home Assistant wird die Aktion abgelehnt.
+**Jeden Montagmorgen scannen und die Zahlen melden.** Mit `wait: true` liefert die Aktion `status`, `findings`, `high`, `scanned_at` und `preliminary`; `high` zählt die Befunde unter „Jetzt ansehen“. Ein Scan direkt nach einem anderen wird nicht wiederholt (`status: recent`); während eines Plans oder beim Start von Home Assistant wird die Aktion abgelehnt.
 
 ```yaml
 alias: "Housekeeper: Wochenbericht"
@@ -659,7 +659,7 @@ actions:
   - action: persistent_notification.create
     data:
       title: "Housekeeper"
-      message: "{{ result.findings }} Befunde, davon {{ result.high }} hoch."
+      message: "{{ result.findings }} Befunde, davon {{ result.high }} unter „Jetzt ansehen“."
 ```
 
 **Vor defekten Verweisen warnen.** Die Sensoren zählen ab der Stufe mittel und bleiben beim Start von Home Assistant unbekannt.
