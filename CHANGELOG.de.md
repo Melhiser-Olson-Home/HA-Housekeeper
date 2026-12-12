@@ -6,190 +6,86 @@
 
 ### Neu
 
-- Je Objekt-Notiz „Nur zeitweise an“ lässt sich einstellen, nach wie vielen Tagen ohne das Gerät nachgefragt wird, auch nie.
-- **Aktionen ersetzen:**
-  - Dashboard-Karten, die eine fehlende Aktion aufrufen, sind jetzt ein Befund; nach dem Update können dadurch neue Befunde erscheinen.
-  - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich direkt am Befund durch eine vorhandene ersetzen.
-  - Der Assistent „Verweise ersetzen“ (bisher „Entitäten ersetzen“) stellt aufgerufene Aktionen um, auch auf Dashboard-Karten, die den Aufruf als solchen angeben.
-  - Auch Aktionen in Template-Helfern (etwa unter „Drücken“ eines Tasters) werden gefunden, gemeldet und ersetzt.
-  - Mehrere Aktionen lassen sich in einem Plan ersetzen.
-- **Befunde:**
-  - Ein Sensor, der zeitweise keinen Wert hat und immer wieder einen bekam (etwa „Zuletzt online“), steht unter „Bekannt“ statt als Befund; in den Einstellungen abschaltbar. Das gilt auch für einen nicht verfügbaren Sensor, solange das Gerät sonst liefert (etwa die Programm-Sensoren einer Waschmaschine).
-  - Geräte, die nur zeitweise an sind: Die Vorschläge für Objekt-Notizen bieten sie mit „Nur zeitweise an“ an; auch 3D-Drucker und weitere Haushaltsgeräte zählen dazu. War ein so notiertes Gerät 90 Tage nicht da, meldet sich ein leiser Hinweis.
-  - Verknüpfte Geräte (gleiche Hardware, mehrere Einträge) werden zusammen vorgeschlagen und notiert; der Router-Zwilling eines Sensors oder Servers gilt nicht mehr als Gerät zum Ausschalten.
+- **Befunde nach Dringlichkeit:**
   - Drei Stufen nach dem, was daran hängt: „Jetzt ansehen“, „Bei Gelegenheit“, „Kann warten“. Die Dauer eines Ausfalls macht nichts mehr dringender.
-  - Ansicht „Wird beobachtet“ für frische Ausfälle, jeweils mit der Uhrzeit, bis zu der Housekeeper abwartet.
-  - Entitäten, die nach einem Neustart erst mit dem ersten Ereignis wiederkommen (etwa bei Kameras), werden erst abgewartet statt gleich gemeldet. Kamen sie nach zwei Neustarts von selbst zurück, wartet Housekeeper länger (höchstens 7 Tage); gelernt wird ab diesem Update.
-  - Sensor „Jetzt ansehen“.
-  - Die Erklärung unter dem Ring sagt, welche Stufe oben unter Dringend und Offen steht, und nennt nur noch Punkte, die es gibt.
-  - Was ein Sprachassistent (Assist, Alexa, Google) verwenden darf, zählt als genutzt, wie ein Dashboard.
-  - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine, was der Router nur zeitweise sieht), wartet Housekeeper einen Tag ab, sie rufen nie „Jetzt ansehen“, und wenn nichts sie verwendet, fragt der Rundgang in Etappe 2, ob das bei dir normal ist.
-  - War die Batterie eines Geräts, das sich nicht mehr meldet, zuletzt schwach oder meldete es „Batterie schwach“ (auch als Wort wie „low“), sagt die Zeile das und rät, sie zu tauschen.
-  - Die Befundliste hat Reiter nach Stufe, die eine Ursache samt Folgen einmal zählen; jede Zeile sagt, was daran hängt, und nennt den Weg. Was seit deinem letzten Besuch neu ist, steht als Band über der Liste. „Einfach · Technik“ blendet Thema, Gewissheit, Regel und IDs ein.
-  - Ablagen: „Passt so“ (auch durch Objekt-Notiz, Regel oder Label), dahinter unter „Mehr“ „Später“, „Fehlalarm“ und „Erledigt“; „Nicht gezeigt“ entfällt.
-  - Etappe 2 heißt „Ist das bei dir normal?“ und fragt auch nach Geräten, die schon lange aus sind und die nichts verwendet; die Karte sagt, was Ja und Nein bedeuten, und kann ein Gerät, das nichts verwendet, mit „Brauche ich nicht mehr“ deaktivieren (vorgemerkt bis zum Ende der Etappe, mit Vorschau und Backup).
-  - Entitäten, die ihre Integration nicht mehr liefert, haben unter „Bereinigen“ einen eigenen Reiter, nach Integration gruppiert; die Entitäten eines Geräts sind eingeklappt und lassen sich gemeinsam auswählen.
+  - Frische Ausfälle stehen erst unter „Wird beobachtet“, mit der Uhrzeit, bis zu der Housekeeper abwartet. Was nach einem Neustart erst mit dem ersten Ereignis wiederkommt, wird ebenfalls abgewartet.
+  - Die Liste hat Reiter nach Stufe und zählt eine Ursache samt Folgen einmal; was seit deinem letzten Besuch neu ist, steht als Band darüber. „Einfach · Technik“ blendet Einzelheiten ein.
+  - Neuer Sensor „Jetzt ansehen“.
+- **Befund behandeln:** Eine Seite für alle Entscheidungen, auch für mehrere Befunde auf einmal: „Einordnen“ ändert nur Housekeeper, „Beheben“ ändert Home Assistant mit Vorschau. Die Empfehlung ist vorgewählt.
+- **Schritt für Schritt aufräumen** (bisher „Aufräumen“):
+  - Ein kurzer Weg führt nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“.
+  - Ein Durchgang lässt sich auch mit offenen Karten abschließen; sie kommen im nächsten wieder, der letzte bleibt zum Nachlesen.
+  - Etappe 2 fragt „Ist das bei dir normal?“, auch bei Geräten, die schon lange aus sind; was du nicht mehr brauchst, lässt sich dort deaktivieren.
+  - Was Housekeeper nicht beheben kann, lässt sich mit „Selbst nachsehen“ prüfen.
+- **Geräte und Sensoren, die nur zeitweise da sind:**
+  - Geräte, die man ausschaltet (Fernseher, Computer, Drucker, Waschmaschine), rufen nie „Jetzt ansehen“ und werden für die Objekt-Notiz „Nur zeitweise an“ vorgeschlagen. Je Notiz ist einstellbar, nach wie vielen Tagen ohne das Gerät nachgefragt wird.
+  - Ein Sensor, der immer wieder einmal keinen Wert hat (etwa „Zuletzt online“), steht unter „Bekannt“ statt als Befund; in den Einstellungen abschaltbar.
+  - Verknüpfte Geräte (gleiche Hardware, mehrere Einträge) werden zusammen vorgeschlagen und notiert.
+- **Aktionen ersetzen:**
+  - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich am Befund oder im Assistenten „Verweise ersetzen“ durch eine vorhandene ersetzen, auch mehrere in einem Plan.
+  - Aufrufe auf Dashboard-Karten und in Template-Helfern werden mit geprüft; nach dem Update können dadurch neue Befunde erscheinen.
+  - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen.
+- **Nicht mehr gelieferte Entitäten** haben unter „Bereinigen“ einen eigenen Reiter, nach Integration und Gerät gruppiert.
+- **Filter:** In den Befunden und vielen anderen Listen (etwa Inventar, Akkus, ungenutzte Entitäten) sind die Filter Chips, die man kombinieren kann, mit der Zahl der Treffer.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
-- **Schritt für Schritt aufräumen** (bisher „Aufräumen“): ein kurzer Weg nur durch das Wichtige, der Rest geht mit einem Klick auf „Später“. Ein Durchgang lässt sich auch mit offenen Karten abschließen; sie bleiben als Befunde stehen und kommen im nächsten Durchgang wieder. Wer das Aufräumen danach wieder öffnet, ist gleich im neuen Durchgang; der letzte bleibt mit Zahlen und Verlauf zum Nachlesen.
-
-- **Griechisch:** Übersetzung aus der Community von arkas80, vertraute Anrede, für Panel, Einrichtung, Karten und Meldungen.
-- Überwachte Hausfunktionen melden auch Automationen und Skripte, die nie erfolgreich enden oder meist fehlschlagen, und Skripte, die nichts mehr bewirken; nach dem Update können dadurch Benachrichtigungen kommen.
+- **Akkus:** War die Batterie eines verstummten Geräts zuletzt schwach, sagt der Befund das und rät, sie zu tauschen.
+- **Hausfunktionen** melden auch Automationen und Skripte, die nie erfolgreich enden, meist fehlschlagen oder nichts mehr bewirken; nach dem Update können dadurch Benachrichtigungen kommen.
+- **Griechisch:** Übersetzung aus der Community von arkas80.
 
 ### Geändert
 
-- **Regeln:**
-  - Verstöße werden mit einem kurzen Formular ausgenommen (Begründung und Dauer), einzeln oder mehrere auf einmal.
-  - Die Grenzen der Regeln sind einstellbar (Auslöser, Karten, Änderungen pro Tag, Aufbewahrung, Tage bei Konten und Handys).
-  - Die Objekt-Notiz sagt, dass sie auf Regeln nicht wirkt.
-  - Die Regel „Freigabe ohne Verwendung“ entfällt: Die Sprachsteuerung ist die Verwendung.
-- **Zustandsring:** neue Gewichte je Objekt („Jetzt ansehen“ 5, „Bei Gelegenheit“ 2, „Kann warten“ 1, „Wird beobachtet“ 0,5), und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
-- **Einheitliche Namen** für Entscheidungen und Aktionen:
-  - „Später“ und „Fehlalarm“ heißen überall so.
-  - „Ist so gewollt“ heißt jetzt „Passt so“; die Objekt-Notiz steht im Menü mit „Für das Objekt, auch künftig“.
-  - „Auch künftig so gewollt“ heißt „Objekt-Notiz setzen“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“.
-  - Bei Ausfällen und Überflüssigem heißt der Knopf am Befund „Was tun?“ statt „Beheben“.
-- **Oberfläche:**
-  - **Aufräum-Runde:**
-    - „Wichtiges noch einmal ansehen“ zeigt die übersprungenen Karten wieder, statt auf eine leere Seite zu führen.
-    - Sind nur noch übersprungene Karten offen, ist „Übersprungene noch einmal zeigen“ der Hauptknopf, und „Abschließen“ fragt vorher nach.
-    - Ein ausgeführter vorgemerkter Plan steht im Verlauf als „Ausgeführt“ und zählt als erledigt.
-    - „Letzte rückgängig“ nimmt nicht mehr still eine ältere Antwort zurück, wenn die letzte Home Assistant geändert hat.
-    - Alle Zahlen zählen Karten statt Befunde: Kopf, „Alle Karten sind durchgesehen“, Fußzeile, Rückfrage und Kurz-Ende passen zum Zähler oben; eine übersprungene Karte heißt nicht mehr zugleich „offen“ und „übersprungen“, und übersprungene Karten zeigen sich in allen Etappen.
-    - Die Endseite zeigt einen Fortschrittsbalken statt zwei und zählt Selbst-Erledigtes, geänderte Limits und ausgeführte Pläne als entschieden.
-    - Ein Plan, der direkt aus einer Karte oder von der Seite „Beheben“ läuft, zählt im Rundgang als erledigt.
-    - Im Kurzweg nennt der Verlauf die Schritte beim Namen statt „Etappe 3“; „und fertig“ steht nur noch, wenn nichts Wichtiges offen ist; Texte mit einer Zahl haben ihre Einzahl.
-    - Alle Seiten nutzen dieselbe, etwas größere Breite; Absätze bleiben gut lesbar.
-    - Die Karte passt ohne Scrollen auf eine Seite und ist aufgebaut wie „Befund behandeln“: Titel, Etappen, Zähler und Pause stehen in einer Zeile, der Fortschritt ist ein Streifen an der Karte, die Frage nennt das Objekt als Link, Folgebefunde und „Genutzt von“ öffnen sich hinter Chips, links stehen die Antworten, rechts ihre Einzelheiten, und unten ein Knopf, der sagt, was er tut. „Letzte rückgängig“ steht im ⋮, Rückgängig erscheint als Band oben. Die Objektzeile steht nicht mehr in Schreibmaschinenschrift. Das gilt für alle Etappen, auch für die Vorschläge in Etappe 2, die Aufräum-Runde in Etappe 4 und den Rest in Etappe 5; „Etappe überspringen“ steht dort im ⋮.
-    - Willkommen, Endseite, Verlauf, die Liste der vorgemerkten Aktionen, die gesperrten Objekte in Etappe 4 und leere Etappen sind genauso aufgebaut und passen ohne Scrollen auf eine Seite: Zahlen und Stufen als Chips, ein Hauptknopf, seltene Aktionen im ⋮. Der Scan-Knopf steht dort nicht mehr. Am Handy passen auch die Endseite und Etappe 4 mit gesperrten Objekten ohne Scrollen, und über den Etappen bleibt keine leere Zeile mehr. Außerdem läuft die Karte mit der Objekt-Notiz und dem Rückgängig-Band am Handy nicht mehr seitlich hinaus, die Knöpfe am kurzen Ende und in leeren Etappen sind lesbar, und das ⋮-Menü der Endseite wird nicht mehr abgeschnitten. Die Auswahl „Nachfragen nach“ der Objekt-Notiz ist kürzer und zeigt am Handy ihren Wert ganz. Die Etappenleiste ragt am Handy in keiner Sprache mehr über den Rand; eine lange Etappe wird gekürzt.
-    - Auf der Karte stehen die Arten der Objekt-Notiz mit vollem Namen (was sie tun, zeigt der Tooltip), der Hinweis darunter ganz, „empfohlen“ wird nicht mehr abgeschnitten, und „Weitere Wege“ wiederholt seinen Eintrag nicht mehr.
-    - Bei einer Entität ohne Wert, die etwas nutzt, empfiehlt die Karte „Selbst nachsehen“ statt „Abschalten“. „Abschalten“ sagt, wo dann der Wert fehlt, und bei einem Helfer, dass er bleibt; „Selbst nachsehen“ stellt dort eigene Fragen und führt direkt zum Helfer. Auch ungenutzt wird „Abschalten“ für eine Entität ohne Wert nur noch angeboten, nicht empfohlen. Dasselbe gilt auf „Befund behandeln“. „Weitere Wege“ klappt in der Liste auf statt als Popup, „Helfer löschen“ steht zuletzt, und „Passt so“ und „Fehlalarm“ bleiben unter „Einordnen“.
-    - Kommt an einem übersprungenen Objekt ein Befund dazu, bleibt es eine Karte.
-    - Der Zähler oben nennt, wie viele der offenen Karten übersprungen sind, und führt zu ihnen; neben der Karte steht „noch n Karten“, ohne „Schritt“ oder „Etappe“, weil die Kopfzeile das schon sagt.
-    - Die Endseite heißt „Fast geschafft“, solange Karten offen sind, und ihr Hauptknopf führt zu ihnen; ihre Zahlen passen zueinander, die offene Kachel trennt Vorschläge und Befunde, und die Ergebnisse der Etappen stehen bündig.
-  - **Befund behandeln** passt ohne Scrollen auf eine Seite: Die Schritte stehen im Seitenkopf, die Frage nennt das Objekt als Link mit Chips darunter, die Antworten stehen als Liste links und die Einzelheiten der gewählten rechts, höchstens vier Wege sind sichtbar (der Rest unter ⋮ „Weitere Wege“), und der Fuß zeigt die Wirkung neben einem Knopf, der sagt, was er tut (etwa „Später · 30 Tage“ oder „Vorschau: Ziel ersetzen“). Die Begründung von früher steht nur noch als Hinweis im Feld.
-  - „Befund behandeln“ ist luftiger: die Etappen stehen in einer eigenen Zeile, die Antworten haben zwei Zeilen und werden nicht mehr abgeschnitten, der Kopf zeigt nur noch, was los ist, als Chips („In Arbeit“ und „Wiedervorlage“ als ruhige Zeile), und die Begründung hat eine sichtbare Beschriftung.
-  - Die Objekt-Notiz auf „Befund behandeln“ ist ruhiger: die Arten stehen als Chips in einer Zeile, darunter was die gewählte tut, die Begründung hat eine eigene Zeile, und wann sie gilt, Erinnerungen und was beim Wiedermelden passiert sind unter „Weitere Einstellungen“ eingeklappt, ihre Werte in einer Zeile. Die Auswirkung im Kopf ist ein kurzer Chip, nichts steht doppelt, und die Wirkung unten ist eine Zeile.
-  - Auf der Karte von „Schritt für Schritt aufräumen“ ragt die Objekt-Notiz nicht mehr rechts hinaus, die Antworten haben mehr Platz und werden nicht mehr nach den ersten Wörtern abgeschnitten, rechts steht „Objekt-Notiz“ als Titel, und die Wirkung unten ist kürzer („nach 365 Tagen oder wenn es sich wieder meldet“), auch auf „Befund behandeln“.
-  - In der Aufräum-Runde bietet eine Karte mit mehreren stummen Sensoren eines Objekts „Limit ändern“ für alle auf einmal.
-  - Die Seite „Beheben“ für mehrere stumme Sensoren („Meldet nicht mehr“) setzt ein längeres Limit für alle auf einmal.
-  - Der untere „Zurück“-Knopf auf Seiten mit zwei davon (etwa beim Nachprüfen) funktioniert wieder.
-  - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
-  - Unter „Bereinigen“ ist der Kopf der Kandidatenliste ruhiger: Auswahl und Vorschau erscheinen mit dem ersten Häkchen, die Trefferzahl nur beim Suchen oder Filtern.
-  - Listen: Kompakte Zeilen, Spalten und Export stehen in einem Menü „Ansicht“; die Filter der Befunde und anderer Listen folgen den Spalten in Name und Reihenfolge, mehrere Listen haben Filter für ihre Spalten dazubekommen, Bereich und Integration stehen unter dem Namen eines Befunds.
-  - Auto-Pause: Die Liste der Dienste ist aufgeräumter, die Balken stehen untereinander und nichts steht mehr doppelt; ein Eintrag ohne Namen trägt den Namen der Integration und sagt das; ein wieder laufender Dienst steht nicht mehr als Warnung da.
-  - Knöpfe sitzen ordentlicher: beim Hinweis „Schon entschieden“, beim Nachprüfen, in der Aufräum-Runde, beim Hinweis zur Dringlichkeit auf dem Tablet, und „Behandeln“ macht die Auswahlleiste der Befunde nicht mehr höher.
-  - Befunde und Aktionen bedienen sich gleichmäßiger: Ein Plan sagt, wenn er nur die ersten 250 nimmt; eine getippte Begründung bleibt beim Reiterwechsel; Hinweise zum Label `housekeeper_ignore` und zum Schutzmodus „Beobachten“; das ⋮-Menü steht in allen Reitern unter „Bereinigen“, deren Zeilen einen Befund haben.
-  - Befunde: „Neu“ heißt jetzt „Neu auf der Liste“ (als Badge) und nennt den letzten Besuch; klarere Texte zu nicht verfügbaren Entitäten, zur Auswahl und zu nicht mehr gelieferten Entitäten.
-  - Eine ausgefallene, noch aktive Entität bietet im ⋮-Menü kein „Entfernen“ mehr an, das ohnehin blockiert würde, sondern „Deaktivieren“ mit dem Hinweis auf die Quarantäne; ein so blockierter Plan bietet „Stattdessen deaktivieren“ an. Ist die Wartezeit eines beobachteten Ausfalls vorbei, heißt es „Wird gleich eingeordnet“.
-  - Befundliste ruhiger: Was die Kopfzeile schon sagt (Thema, Stufe, Gewissheit, Erkannt), ist in den Zeilen darunter abgeschwächt; das Symbol hat die Farbe der Stufe; die Regel-ID steht als Tooltip am Befund statt als eigene Zeile.
-  - Kürzeres Menü für Befunde: Eine Zeile bietet „Behandeln …“ (führt auf die Seite „Befund behandeln“; Seitentitel und Knöpfe auf der Objektseite heißen ebenso) und „Später (30 Tage)“ als einen Klick, dazu Label, Logbuch und Öffnen; der Knopf der Auswahl heißt „Behandeln (n) …“ und öffnet dieselbe Seite für alle gewählten Befunde, mit dem, was sie gemeinsam haben (Einordnen, Deaktivieren, Entfernen, Label, jeweils mit Vorschau); danach geht es zurück zur Liste. Die Liste öffnet keine Formulare mehr unter einer Zeile oder über sich: Status ändern, Label und der Kopf eines Objekts führen ebenfalls auf die Seite. „Objekt-Notiz setzen“ und „„Unbekannt“ ist hier normal“ gibt es jetzt auch für eine Auswahl.
-  - Ein Dialog zum Entscheiden: Er fragt zuerst „Wofür gilt es?“ (Nur diese Befunde · Diese Objekte · Alle dieser Art) und behält beim Wechsel die Begründung; Objekt-Notiz und „„Unbekannt“ ist hier normal“ sind darin Felder statt eigener Menüpunkte; bei Befunden, die nur „unbekannt“ melden, weist „Nur diese Befunde“ auf diese Regel hin.
-  - Objekt-Notizen passen zum Objekt: Eine Entität bekommt „Nicht löschen“ und „Wird ersetzt“, „Nur zeitweise an“, „Saisonal“ und „Reservegerät“ stehen daneben am Gerät; bei „unbekannt“ nennt das Formular, was die Notiz ausblendet.
-  - Die Seite „Befund behandeln“ fragt „Was soll passieren?“ in zwei Gruppen: „Einordnen“ (ändert nur Housekeeper: Später, Passt so, Objekt-Notiz, „„Unbekannt“ ist hier normal“, Fehlalarm; unter dem gewählten Eintrag stehen nur seine Felder, „Für alle dieser Art …“ unter „Passt so“) und „Beheben“ (die Wege, die Home Assistant ändern). Die Empfehlung steht oben und ist vorgewählt; die Knöpfe „Oder ausblenden“ entfallen. Bei einer Ursache werden die gewählten Folgen mit denselben Einträgen eingeordnet. Die Aufräumhilfe bietet bei einer Entität dieselben Notiz-Arten. Auch Objektseite und Aufräumhilfe führen dorthin: Ein Befund auf der Objektseite bietet „Behandeln …“ statt eigener Schritte, die Aufräumhilfe schließt ihre weiteren Möglichkeiten mit „Alle Wege auf einer Seite“, und „Aktionen des Objekts“ heißt jetzt „Alle Aktionen des Objekts“. Ein entschiedener Befund wird dort mit denselben Einträgen geändert; eine dort angelegte Regel wird nach 180 Tagen geprüft.
+- **Sensoren und Ereignisse zählen anders:** „Befunde“ zählt nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal. Der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `ha_housekeeper_critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.
 - **Befunde:**
-  - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen; Löschen wird empfohlen, wenn dieser Aufruf ihre einzige Aktion ist und nichts sie verwendet. Eine Zeile „Selbst erledigt?“ scannt erneut.
-  - Ruhigere Seite: ein einziger Knopf zum Aufräumen, Darstellung und Export hinter „Ansicht“.
-  - „unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut; die Nutzung durch Automationen zählt weiter.
-  - „Offen“ und die Übersicht zählen beobachtete Befunde und nicht mehr gelieferte Entitäten nicht mehr mit; dort führt ein Link zu ihnen. Die Zahl im Menü zählt nur „Jetzt ansehen“.
-  - **Sensoren und Ereignisse zählen anders:** „Befunde“ und „Jetzt ansehen“ zählen nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal, der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.
-  - Die vier Schwellen für Ausfälle sind jetzt Wartezeiten: melden nach, abwarten bei aktiver Nutzung (neu 4 statt 1 Stunde), abwarten sonst, dauerhaft aus.
-  - Die Texte zu „unbekannt“ sprechen von einem fehlenden Wert statt von etwas, das aus ist.
-  - Die Gewissheit steigt nicht mehr, nur weil ein Zustand lange dauert.
-  - Ein ausgefallenes Gerät, eine nicht geladene Integration oder eine gestoppte App ist mindestens so dringend wie die Ausfälle, die daran hängen; eine Ursache ist so dringend wie das Dringendste darunter.
-  - Wortlaut: Spalten und Sätze setzen „seit“ oder „Stand“ nicht mehr vor „vor 3 Tagen“ („Erkannt“, „Beobachtet“, „In Quarantäne genommen“), in allen Sprachen.
+  - Die vier Schwellen für Ausfälle sind jetzt Wartezeiten; bei aktiver Nutzung wird 4 Stunden statt 1 Stunde abgewartet.
+  - Was ein Sprachassistent verwenden darf, zählt als genutzt. Die Regel „Freigabe ohne Verwendung“ entfällt deshalb.
+  - „Unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut.
+  - Eine Ursache ist mindestens so dringend wie das Dringendste, das an ihr hängt.
+  - Die Zahl im Menü zählt alle offenen Einträge; ihre Farbe zeigt, ob etwas eilt.
+- **Zustandsring:** neue Gewichte nach Stufe, und die Erklärung zeigt den Abzug gesamt; der Verlauf springt einmal.
 - **Schritt für Schritt aufräumen:**
-  - Weniger Beiwerk: der Start zeigt die drei Stufen mit den Zahlen der Liste, die Karten stehen ohne Scan-Knopf, „Pause“ und ⋮ neben der Zählzeile.
-  - Die Etappen folgen den Stufen: zuerst „Jetzt ansehen“, zuletzt der Rest, der warten kann; was beobachtet wird, kommt nicht vor, und das Willkommen nennt die Zahl.
-  - Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und bietet höchstens drei große Antworten.
-  - „Später“, „Passt so“, „Fehlalarm“ und die Objekt-Notiz brauchen nur noch wenige Klicks.
-  - Was Housekeeper nicht beheben kann, lässt sich unter „Selbst nachsehen“ prüfen.
-  - Sind bei einem Gerät, das sich meldet, Entitäten ausgefallen, lässt sich das auch dauerhaft als normal übernehmen.
-  - Startseite und Zählzeile zählen Karten, mehrere Befunde eines Objekts stehen auf einer Karte, die zuerst sagt, was los ist.
-  - Übersichtlicheres Aussehen in allen Etappen, auch am Handy; jede Karte nennt oben ihre Etappe.
-  - „davon neu“ in der Zählzeile führt zu den neuen Karten.
-  - Das Angebot erscheint schon ab 10 offenen Befunden und kommt nach „Nicht jetzt“ wieder, wenn 10 weitere offen sind.
+  - Die Etappen folgen den Stufen. Jede Karte sagt in Alltagssprache, was los ist und wer das verwendet, und mehrere Befunde eines Objekts stehen auf einer Karte.
+  - Karte und Befund-Seite sind gleich aufgebaut und kompakter: Antworten links, Einzelheiten rechts, ein Knopf, der sagt, was er tut; auch am Handy übersichtlicher.
+  - Empfohlen wird nur, was wirklich hilft: Eine Entität ohne Wert wird nicht mehr zum Abschalten empfohlen, und bei einem Helfer führt die Karte direkt zu ihm.
+  - Das Angebot erscheint schon ab 10 offenen Befunden.
+- **Einheitliche Namen:**
+  - „Ist so gewollt“ heißt „Passt so“, „Künftige Befunde ausblenden …“ heißt „Ausnahmeregel anlegen …“; „Später“ und „Fehlalarm“ heißen überall so.
+  - Was bisher „Dienst“ hieß, heißt wie in Home Assistant „Aktion“.
+- **Regeln:** Verstöße werden mit einem kurzen Formular ausgenommen, auch mehrere auf einmal, und die Grenzen der Regeln sind einstellbar.
+- **Objekt-Notizen** bieten nur noch die Arten an, die zum Objekt passen.
+- **Oberfläche:**
+  - Kürzere Menüs an den Zeilen, ein Menü „Ansicht“ für Zeilenhöhe, Spalten und Export, und Filter in der Reihenfolge der Spalten.
+  - Viele Korrekturen und kleine Verbesserungen an Listen, Dialogen, Knöpfen und Texten, besonders am Handy, bei Tastatur und Screenreader.
 
 ### Behoben
 
-- Einen Befund zu ignorieren oder zu behalten blendet die Läufe der Automation nicht mehr aus („Nie gelaufen“); nur das Label „Ignorieren“ nimmt sie aus der Laufstatistik.
-- Eine `device_id`, die kein Home-Assistant-Gerät ist (etwa der Lautsprechername bei SpotifyPlus-Aktionen), wird nicht mehr als fehlendes Gerät gemeldet.
-- **Regeln melden weniger falsch und dort wieder, wo sie stumm waren:**
-  - „Helfer liest sich selbst“ listet nicht mehr fast jeden Helfer.
-  - Blueprint-Automationen werden nicht mehr danach beurteilt, wie das Blueprint gebaut ist.
-  - Ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten werden wieder gefunden; es können neue Verstöße erscheinen.
-  - Weniger Fehlalarme bei doppelten Namen, nur geschriebenen Helfern, Selbstauslösen, nur Einschalten und Gruppenmitgliedern.
-  - Ausnehmen wirkt auch bei Template-Entitäten ohne `unique_id`.
-- Ein Gerät, bei dem nur einzelne Entitäten keinen Wert haben, steht in seinen Details nicht mehr ganz grün da: Diagnose und „Bekannt über dieses Gerät“ nennen sie und zählen dieselben Entitäten wie die Liste.
-- Ein Integrationseintrag mit leerem Titel heißt nach seiner Integration: in Listen, auf seiner Seite, auf der Dashboard-Karte und in Meldungen.
-- Die Notiz „Nur zeitweise an“ bleibt: Sie hob sich bei manchen Geräten selbst auf, sobald das Gerät wieder lief.
-- Ein fehlender Name, der nur im Text eines Templates steht, gilt als vermutet statt als belegt.
-- Der Reparaturhinweis „verwaiste Entitäten“ zählt wie das Panel und nennt auch nicht mehr gelieferte Entitäten.
-- **Einordnung der Befunde:**
-  - Ausnahmeregeln einer Integration greifen auch bei „Neu anmelden“ und beim Hinweis auf ein fehlendes Attribut.
-  - Beim Überbleibsel eines Duplikats wird auch am Ausfall das Zusammenführen empfohlen.
-  - Befunde zu fehlschlagenden Läufen und verfehlten Zielen werten nach einer Änderung nur die Läufe ab dem Tag danach.
+- **Befunde:**
+  - Eine `device_id`, die kein Home-Assistant-Gerät ist (etwa bei SpotifyPlus), wird nicht mehr als fehlendes Gerät gemeldet, eine `notify`-Aktion nicht mehr als fehlend, solange ihre Integration nicht geladen ist.
+  - Szenen, die eine Automation selbst anlegt, gelten nicht mehr als sicher kaputt, und eine Automation, die nur wegen eines Ausfalls nichts tut, nicht mehr als unbenutzt.
+  - Nach einer Änderung an einer Automation zählen nur noch die Läufe ab dem Tag danach.
+  - Ein Gerät, bei dem nur einzelne Entitäten keinen Wert haben, steht in seinen Details nicht mehr ganz grün da.
+  - Ein Integrationseintrag mit leerem Titel heißt nach seiner Integration.
+- **Entscheidungen:**
+  - „Später“ und „Passt so“ gelten auch für die Folgebefunde eines Ausfalls, die bisher als neue Befunde auftauchten.
   - Eine Entscheidung bleibt bestehen, wenn aus „nicht verfügbar“ „nicht mehr geliefert“ wird.
-  - Eine Entscheidung, deren Zeit abläuft, während ihr Befund weg ist, wird vergessen: Ein späterer neuer Ausfall wird erst beobachtet statt gleich „Fällig“.
-  - „Später“ hebt sich nicht mehr auf, weil ein neuer Ausfall mehr Folgen oder eine höhere Wirkung hat als der alte: War der Befund zwischendurch weg, zählt der neue Ausfall als neuer Anfang.
-  - Ein fälliger Befund oder einer in Arbeit zeigt in der Liste seine Stufe statt „Wird beobachtet“, so wie er gezählt wird.
-  - Eine Karte im Rundgang mit mehreren gleichen Befunden, die kein Ausfall sind (etwa zwei kaputte Verweise einer Automation), empfiehlt wieder eine Antwort: „Im Editor öffnen“.
-  - Ein Messwert, der oft von selbst wieder einen Wert bekommt (etwa die Windböen eines Wetterdienstes), gilt als „hat nur zeitweise einen Wert“: Er wird nicht mehr laut, und empfohlen ist die Regel, die nur „unbekannt“ ausblendet.
-  - Eine Objekt-Notiz wird für eine Entität ohne Wert nur noch empfohlen, wenn sie etwas ausblendet: Liefert das Gerät andere Werte, nicht mehr; ist das ganze Gerät still, öffnet sie sich am Gerät mit „Nur zeitweise an“ statt mit „Nicht löschen“.
-- **Absicherung:**
-  - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei; eigene Skripte mit langlebigem Token werden abgewiesen.
-  - Nach teilweisem Rückgängig werden die übrigen Schritte eines Plans weiter beobachtet.
-  - Während alte Backups automatisch gelöscht werden, startet kein Plan.
-  - Das Handbuch sagt richtig, dass sich auch bei Plänen an der Recorder-Datenbank das Backup abwählen lässt.
-- **Aktionen und Aufräum-Runde:**
-  - Auf der Seite eines Objekts führen „Deaktivieren“ und „Entfernen“ wie im Zeilenmenü direkt zur Vorschau; eine unbenutzte Automation lässt sich dort auch löschen.
-  - „Nächster Schritt“ sagt dasselbe wie die Empfehlung unter „Beheben“.
-  - Ein inzwischen geänderter oder verschwundener Eintrag wird ausgelassen und bricht nicht mehr die ganze Runde ab.
-- **Befunde entscheiden:**
-  - Nach „Später“, „Passt so“ oder „Fehlalarm“ sagt eine Meldung, was passiert ist, mit „Rückgängig“; die Seite „Beheben“ zeigt die Entscheidung.
-  - Auf der Seite eines Objekts lässt sich eine Entscheidung auch ändern; „Wieder einblenden“ steht nicht mehr da, wo es nichts bewirkt.
-  - Der Hinweis zu „Passt so“ nennt das Prüfdatum.
-  - „Zurück“ von der Seite „Beheben“ führt wieder auf die Seite des Objekts, von der du kamst.
-  - Nach dem Speichern auf der Seite „Beheben“ geht es zurück, woher du kamst; aus der Aufräumhilfe geöffnet, zählt die Entscheidung dort mit.
-  - „Label ergänzen“ zeigt seine Vorschau auf der Seite „Beheben“, die Auswahl der Liste bleibt dabei erhalten; die Aufräum-Runde öffnet sich von dort auch während der Aufräumhilfe.
-  - Ein wieder fälliger Befund zeigt auf der Seite „Beheben“, was zuvor entschieden war, und bietet „Passt weiter so“ mit dem alten Grund.
-  - Auf der Seite „Beheben“ speichert „Passt weiter so“ erst mit seinem Knopf und lässt sich rückgängig machen; nach einem Abstecher gilt wieder die Auswahl der Seite, nicht die der Liste.
-  - „Zurück“ nach „Erst die Ursache beheben“ führt zum Ausgangsbefund; Eingaben bleiben während der Nachprüfung stehen; die Einstellungen der Objekt-Notiz passen auch in schmale Fenster.
-  - Ein abgebrochener Plan führt zurück zu den Antworten statt zur Nachprüfung, ein Doppelklick speichert nur einmal, und scheitert die Abfrage des letzten Laufs, heißt es das mit „Erneut versuchen“; dazu kleinere Verbesserungen für Tastatur und Screenreader.
-- **Weniger falscher Alarm:**
-  - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
-  - Ein Zeitfenster einer Objekt-Notiz zählt den Ausfall auch bei Geräten und Entitäten erst ab dem Ende des Fensters.
-  - Szenen, die eine Automation selbst anlegt, gelten nicht mehr als sicher kaputt und benachrichtigen nicht.
-  - Eine Ausfallkette löst nur ein Ereignis `ha_housekeeper_critical_finding` aus; der KI-Zugriff nennt zusätzlich die Zahl, die auch der Sensor zeigt, und fasst nach Dringlichkeit zusammen.
-- **Automationen und Ausfälle:**
-  - Eine Automation, die wegen eines Ausfalls nichts tut, wartet so lange mit, wie der Ausfall noch beobachtet wird, und wird nicht zusätzlich als unbenutzt gemeldet.
-  - Objekt-Notizen und „erst melden nach“-Regeln gelten auch für Entitäten, die ihre Integration nicht mehr liefert.
-- **Rückgängig und Schutz:**
-  - „Rückgängig“ nach dem Entfernen einer Entität oder eines Geräts lässt in Ruhe, was inzwischen wieder angelegt wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
-  - Eine Objekt-Notiz schützt auch nach ihrem Prüfdatum vor dem Aufräumen.
-  - Beim Ersetzen wird eine geschützte alte Entität nicht mehr nebenbei deaktiviert.
-  - Das Zurücknehmen von KI-Änderungen überschreibt nicht, was du danach selbst geändert hast.
-  - Eine gelöschte Automation lässt sich auch dann zurückholen, wenn die Datei seither gespeichert wurde.
-- **Befunde:** eine `notify`-Aktion wird nicht mehr als fehlend gemeldet, solange ihre Integration (etwa die Companion App) nicht geladen ist.
-- **Beheben:** „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
-- **Beheben:** Eine fehlende Aktion, für die es nichts zum Ersetzen gibt, wird nicht mehr als „Ziel ersetzen“ empfohlen, sondern der Editor.
-- **Neu:** Die Filter der Befundliste sind Chips, die man kombinieren kann (mehrere Werte je Filter), mit der Zahl der Treffer; was aktiv ist, lässt sich einzeln abwählen.
-- **Beheben:** Ein Sensor, der nichts Neues meldet, bekommt nicht mehr „Beheben“ ohne Knopf; die Karte sagt, was los ist, und empfiehlt ein längeres Limit (direkt in der Karte einstellbar) oder, wenn er weit länger still ist, die Quelle anzusehen.
-- **Beheben:** Eine Automation oder ein Skript, die wegen eines Ausfalls darunter nichts mehr tun, nennen die Ursache (oder den Editor) als Weg statt der Wege einer Entität; die Automation lässt sich am Befund deaktivieren.
-- **Pläne:** Beim Umschreiben einer Automation bleibt `service:` erhalten und wird nicht mehr zu `action:`.
-- **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet beim Umschalten keinen Fehler mehr.
-- **Ausfälle:** „Später“ und „Passt so“ gelten im Panel auch für die Folgebefunde, die bisher als neue Befunde auftauchten; schon freigegebene lassen sich beim Aufräumen einmalig mitentscheiden.
+  - Nach einer Entscheidung sagt eine Meldung, was passiert ist, mit „Rückgängig“.
+  - Einen Befund auszublenden, nimmt die Automation nicht mehr aus der Laufstatistik.
+  - Ausnahmeregeln einer Integration greifen auch bei „Neu anmelden“, Zeitfenster von Objekt-Notizen auch bei Geräten.
+- **Beheben:**
+  - „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
+  - Ein Sensor, der nichts Neues meldet, bietet jetzt ein längeres Limit an statt „Beheben“ ohne Knopf.
+  - Beim Umschreiben einer Automation bleibt `service:` erhalten.
 - **Schritt für Schritt aufräumen:**
-  - Empfehlungen versprechen nur, was geht, auch im Schutzmodus „Beobachten“; „Auto-Pause“ hat ihren Knopf.
-  - „Wer verwendet das“ zählt nur echte Nutzung, und die Zahlen passen zueinander.
-  - Ein Plan, der nichts geändert hat, lässt die Vormerkungen stehen; schlägt „Später“ in Etappe 4 fehl, bleibt die Zeile.
-  - Die Karte zeigt nur ihren eigenen Plan, und was unterwegs entschieden wurde, kommt in Etappe 4 nicht in den Entfernen-Plan.
-  - Nach dem Plan in Etappe 4 wird kein Plan mehr für schon Entferntes angeboten; was ein Plan ausgeführt hat, zählt als erledigt und nicht mehr als offen.
-  - „Rückgängig“ nimmt eine Objekt-Notiz oder ein „Nein danke“ auch an verknüpften Geräten und an der Integration zurück.
-  - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren; ein Fehler in Etappe 4 lässt die Karte stehen und bietet „Erneut versuchen“.
-  - Ein Abstecher über die Aufräum-Runde merkt nichts mehr ungefragt vor, und „Als Liste ansehen“ behält die Etappe.
-  - Der kurze Weg zeigt nach einer Pause wieder seine Schlussseite; wer den Rest auf „Später“ legt, wird vorher gefragt, „Unbekannt ist hier normal“ steht im Verlauf, und „Behalten“ nennt die richtige Frist.
-- Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
-- Ein fälliger Befund bietet auf der Objektseite „Wieder verschieben …“ (bisher „Noch später“) und „Passt weiter so“ jeweils mit kurzer Erklärung.
+  - Automationen und Skripte, die ein fehlendes Ziel aufrufen, standen in keiner Etappe.
+  - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren, und ein Plan ohne Wirkung lässt die Vormerkungen stehen.
+  - „Rückgängig“ nimmt eine Objekt-Notiz auch an verknüpften Geräten zurück.
+- **Regeln** melden weniger falsch (etwa „Helfer liest sich selbst“ und bei Blueprint-Automationen) und finden ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten wieder; es können neue Verstöße erscheinen.
+- **Rückgängig und Schutz:**
+  - „Rückgängig“ lässt in Ruhe, was inzwischen wieder angelegt oder von dir geändert wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
+  - Eine Objekt-Notiz schützt auch nach ihrem Prüfdatum und beim Ersetzen.
+  - Während alte Backups automatisch gelöscht werden, startet kein Plan; ein geänderter Eintrag bricht nicht mehr die ganze Aufräum-Runde ab.
+  - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei; eigene Skripte mit langlebigem Token werden abgewiesen.
+- **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet keinen Fehler mehr.
+- **Themes:** Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
 
 ## 2.4.2 - 2026-12-01
 

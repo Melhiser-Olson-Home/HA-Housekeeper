@@ -6,190 +6,86 @@
 
 ### New
 
-- Each note “Only on at times” says after how many days without the device Housekeeper asks about it, or never.
-- **Replacing actions:**
-  - Dashboard cards that call a missing action are a finding now, so new findings can appear after the update.
-  - A missing action (such as the `notify` of an old phone) can be replaced with an existing one right at its finding.
-  - The assistant “Replace references” (so far “Replace entities”) moves called actions, also on dashboard cards that state the call as one.
-  - Actions inside template helpers (under “press” of a button, say) are found, reported and replaced as well.
-  - Several actions can be replaced in one plan.
-- **Findings:**
-  - A sensor that has no value at times and got one back again and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off. This also holds for an unavailable sensor while the rest of its device delivers (such as the program sensors of a washing machine).
-  - Devices that are only on at times: the suggested object notes offer them as “Only on at times”; 3D printers and more household appliances count among them. A device noted so that was not there for 90 days gets a quiet hint.
-  - Linked devices (same hardware, several entries) are suggested and noted together; the router twin of a sensor or server is no longer taken for a device to switch off.
+- **Findings by urgency:**
   - Three levels by what hangs on a finding: “Look now”, “When you get to it”, “Can wait”. How long an outage lasts no longer makes it more urgent.
-  - A view “Being watched” for fresh outages, each with the time Housekeeper waits until.
-  - Entities that come back only with the first event after a restart (on cameras, say) are waited out instead of being reported at once. When they came back by themselves after two restarts, Housekeeper waits longer (7 days at most); it learns from this update on.
-  - Sensor “Look now”.
-  - The explanation under the ring says which level stands under Urgent and Open above, and names only items that exist.
-  - What a voice assistant (Assist, Alexa, Google) may use counts as used, like a dashboard.
-  - Devices people switch off (TVs, computers, printers, washing machines, what the router sees only at times) are waited out for a day, never call for “Look now”, and if nothing uses them, the cleanup asks in stage 2 whether that is normal for you.
-  - When the battery of a device that went silent was low last, or it reported “battery low” (also as a word like “low”), the row says so and suggests changing it.
-  - The findings list has tabs by level, which count a cause with its follow-ups once; each row says what hangs on it and names the way. What is new since your last visit is a band above the list. “Simple · Technical” shows topic, certainty, rule and IDs.
-  - Shelves: “Fine as is” (also by an object note, a rule or a label), behind “More” “Later”, “False alarm” and “Done”; “Not shown” is gone.
-  - Stage 2 is called “Is this normal for you?” and also asks about devices that have been off for long and that nothing uses; the card says what yes and no mean and can disable a device nothing uses with “Not needed any more” (in the plan until the end of the stage, with a preview and a backup).
-  - Entities their integration no longer provides have a tab of their own under “Clean up”, grouped by integration; the entities of a device are folded and can be picked together.
+  - Fresh outages are “Being watched” first, with the time Housekeeper waits until. What comes back only with the first event after a restart is waited out as well.
+  - The list has tabs by level and counts a cause with its follow-ups once; what is new since your last visit is a band above it. “Simple · Technical” shows the details.
+  - New sensor “Look now”.
+- **Handle finding:** one page for all decisions, also for several findings at once: “Sort it out” changes only Housekeeper, “Fix” changes Home Assistant with a preview. The recommendation is picked.
+- **Step-by-step cleanup** (so far “Cleanup”):
+  - A short way leads through only what matters, the rest goes to “Later” in one click.
+  - A pass can also be closed with cards still open; they come back in the next one, and the last one stays to be read.
+  - Stage 2 asks “Is this normal for you?”, also about devices that have been off for long; what you no longer need can be disabled there.
+  - What Housekeeper cannot repair can be looked at with “Check it yourself”.
+- **Devices and sensors that are only there at times:**
+  - Devices people switch off (TVs, computers, printers, washing machines) never call for “Look now” and are suggested for the object note “Only on at times”. Each note can say after how many days without the device Housekeeper asks about it.
+  - A sensor that has no value now and again (such as “last online”) is listed as known instead of being reported; a switch in the settings turns this off.
+  - Linked devices (same hardware, several entries) are suggested and noted together.
+- **Replacing actions:**
+  - A missing action (such as the `notify` of an old phone) can be replaced with an existing one at its finding or in the assistant “Replace references”, also several in one plan.
+  - Calls on dashboard cards and in template helpers are checked too, so new findings can appear after the update.
+  - An automation that calls a missing action can be disabled or deleted at its finding.
+- **Entities no longer provided** have a tab of their own under “Clean up”, grouped by integration and device.
+- **Filters:** in the findings and many other lists (such as inventory, batteries, unused entities) the filters are chips you can combine, shown with the number of matches.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
-- **Step-by-step cleanup** (so far “Cleanup”): a short way through only what matters, with the rest put off to “Later” in one click. A pass can also be closed with cards still open; they stay as findings and come back in the next pass. Opening the cleanup again starts the next pass right away; the last one stays to be read, with its figures and history.
-
-- **Greek:** community translation by arkas80, informal singular address, for the panel, the setup, the cards and the messages.
-- Watched home functions also report automations and scripts that never end well or mostly fail, and scripts that no longer do anything; after the update this can bring notifications.
+- **Batteries:** when the battery of a device that went silent was low last, the finding says so and suggests changing it.
+- **Home functions** also report automations and scripts that never end well, mostly fail or no longer do anything; after the update this can bring notifications.
+- **Greek:** community translation by arkas80.
 
 ### Changed
 
-- **Rules:**
-  - Violations are left out with a short form (reason and duration), one by one or several at once.
-  - The limits of rules can be set (triggers, cards, changes per day, retention, days of accounts and phones).
-  - An object note says that it has no effect on rules.
-  - The rule “Exposure without use” is gone: voice control is the use.
-- **State ring:** new weights per object (“Look now” 5, “When you get to it” 2, “Can wait” 1, “Being watched” 0.5), and the explanation shows the total deduction; the trend jumps once.
-- **One name each** for decisions and actions:
-  - “Later” and “False alarm” are called that everywhere.
-  - “Intended” is now “Fine as is”; the object note reads “For the object, from now on” in the menu.
-  - “Intended from now on” is now “Set an object note”, “Hide future findings …” is now “Create an exception rule …”.
-  - For outages and for what is unneeded the button on a finding reads “What to do?” instead of “Fix”.
-- **Interface:**
-  - **Cleanup round:**
-    - “Look at the important ones again” shows the skipped cards again instead of an empty page.
-    - When only skipped cards are left, “Show the skipped ones again” is the main button, and “Finish” asks first.
-    - A marked plan that ran shows as “Carried out” in the history and counts as done.
-    - “Undo last” no longer quietly takes back an older answer when the last one changed Home Assistant.
-    - All figures count cards instead of findings: the head, “All cards are looked at”, the foot, the question and the short end match the counter above; a skipped card is no longer “open” and “skipped” at once, and skipped cards show in every stage.
-    - The end page shows one progress bar instead of two and counts what you did yourself, changed limits and plans that ran as decided.
-    - A plan run straight from a card or from the page “Fix” counts as done in the round.
-    - In the short way the history names the steps instead of “Stage 3”; “and finish” only shows when nothing important is open; texts with a number have their singular.
-    - All pages share one somewhat wider width; paragraphs stay easy to read.
-    - The card fits on one screen without scrolling and is built like “Handle a finding”: title, stages, counter and Pause share one line, the progress is a strip on the card, the question names the object as a link, follow-up findings and “Used by” open behind chips, the answers are on the left with their details on the right, and one button below says what it does. “Undo last” is in the ⋮ menu, and Undo shows as a band at the top. The object line is no longer in a typewriter font. This holds for all stages, including the suggestions of stage 2, the cleanup round of stage 4 and the rest in stage 5; “Skip stage” is in the ⋮ menu there.
-    - The welcome, the end page, the history, the list of actions in the plan, the locked objects in stage 4 and empty stages are built the same way and fit on one screen: figures and levels as chips, one main button, rare actions in the ⋮ menu. The scan button is no longer there. On a phone the end page and stage 4 with locked objects fit without scrolling too, and no empty row is left above the stages. The card with an object note and the undo bar no longer run off the side of a phone screen, the buttons of the short end and of empty stages are readable, and the ⋮ menu of the end page is no longer cut off. The "Ask after" choice of an object note is shorter and shows its value in full on a phone. On a phone the row of stages no longer runs past the edge in any language; a long stage name is shortened.
-    - On the card the kinds of an object note show their full name (what each does is its tooltip), the hint below shows in full, “recommended” is no longer cut off, and “More ways” no longer repeats its entry.
-    - For an entity without a value that something uses, the card recommends “Check it yourself” instead of “Switch off”. “Switch off” says where the value then goes missing and, for a helper, that the helper stays; “Check it yourself” asks questions of its own there and leads straight to the helper. “Switch off” is only offered, no longer recommended, for an entity without a value, also when nothing uses it. The same goes for “Handle finding”. “More ways” folds open in the list instead of a popup, “Delete the helper” comes last, and “Fine as is” and “False alarm” stay under “Sort it out”.
-    - A finding that comes to a skipped object stays on the same card.
-    - The counter at the top says how many of the open cards are skipped and leads to them; beside a card it reads “n cards left”, without “step” or “stage”, as the head row already says it.
-    - The end page says “Almost there” while cards are open, and its main button leads to them; its figures agree, the open tile tells suggestions and findings apart, and the results of the stages line up.
-  - **Handle a finding** fits on one screen without scrolling: the steps sit in the page head, the question names the object as a link with chips below, the answers are a list on the left with the details of the picked one on the right, at most four ways are shown (the rest under ⋮ “More ways”), and the foot shows the effect next to one button that says what it does (such as “Later · 30 days” or “Preview: Replace target”). The reason from before is only a hint in the field.
-  - “Handle finding” has more room: the stages sit in a row of their own, the answers take two lines and are no longer cut off, the head shows only what is wrong as chips (“In work” and “Due again” as a quiet line), and the reason has a visible label.
-  - On “Handle finding” the object note is calmer: its kinds are a row of chips with what the picked one does below, the reason has a row of its own, and when it applies, reminders and what happens when it reports again are folded under “More settings” with their values on one line. The impact in the head is one short chip, nothing is said twice, and what it does is one line in the foot.
-  - On the card of the step-by-step cleanup the object note no longer runs past the right edge, the answers have more room and are no longer cut off after their first words, the details are headed “Object note”, and the effect below says it shorter (“after 365 days or when it reports again”), on “Handle finding” as well.
-  - In the cleanup round, a card with several silent sensors of one object offers “Change the limit” for all of them at once.
-  - The page “Fix” for several silent sensors (“Stopped reporting”) sets a longer limit for all of them at once.
-  - The lower “Back” button on pages that have two of them (such as the check step) works again.
-  - What was called “service” is called “action”, as in Home Assistant.
-  - Under “Clean up” the head of the candidate list is calmer: selection and preview appear with the first tick, the count only while searching or filtering.
-  - Lists: compact rows, columns and export sit in one “View” menu; the filters of the findings and other lists follow the columns in name and order, several lists gained filters for their columns, and area and integration show below the name of a finding.
-  - Auto-pause: the list of services is tidier, with the bars lined up and nothing said twice; an entry without a name carries the integration’s name and says so; a service that is running again no longer reads as a warning.
-  - Buttons sit more neatly: with the note “Already decided”, in the check step of Fix, in the cleanup round, with the hint about urgency on a tablet, and “Handle” no longer makes the selection bar of the findings taller.
-  - Findings and actions work more evenly: a plan says when it takes only the first 250; a typed reason stays when you switch tabs; hints on the label `housekeeper_ignore` and the protection mode “Watch”; the ⋮ menu is on every tab under “Clean up” whose rows have a finding.
-  - Findings: “New” now reads “New on the list” (as a badge) and names the last visit; clearer texts on unavailable entities, on selecting and on entities that are no longer provided.
-  - An entity that is down but still enabled no longer offers “Remove” in the ⋮ menu, which would be blocked anyway, but “Disable” with a hint on the quarantine; a plan blocked that way offers “Disable instead”. Once the wait of a watched outage is over, it reads “Being rated now”.
-  - A calmer findings list: what the head row says already (topic, level, certainty, detected) is dimmed in the rows below it; the symbol has the colour of the level; the rule ID is a tooltip on the finding instead of a line of its own.
-  - Shorter menu for findings: a row offers “Handle …” (leads to the “Handle finding” page; its title and the buttons on the object page say the same) and “Later (30 days)” as one click, plus label, logbook and open; the button of the selection is called “Handle (n) …” and opens the same page for all picked findings, with what they share (sort it out, disable, remove, label, each with a preview); afterwards you are back in the list. The list no longer opens forms below a row or above itself: changing a status, a label and the head of an object lead to the page as well. “Set an object note” and ““Unknown” is normal here” are now there for a selection too.
-  - One dialog to decide: it first asks “What does it apply to?” (Only these findings · These objects · All of this kind) and keeps the reason when switching; the object note and ““Unknown” is normal here” are fields in it instead of menu entries of their own; for findings that only report “unknown”, “Only these findings” points to that rule.
-  - Object notes fit the object: an entity gets “Do not delete” and “Being replaced”, while “Only on at times”, “Seasonal” and “Spare device” stand next to them on the device; for “unknown” the form says what the note hides.
-  - The “Handle finding” page asks “What should happen?” in two groups: “Sort it out” (changes only Housekeeper: later, fine as is, object note, ““Unknown” is normal here”, false alarm; the picked entry shows only its own fields, “For all of this kind …” sits under “Fine as is”) and “Fix” (the ways that change Home Assistant). The recommendation comes first and is picked; the buttons “Or hide it” are gone. Below a cause, the picked follow-ups are sorted out with the same entries. The cleanup offers the same note kinds for an entity. The object page and the cleanup lead there as well: a finding on the object page offers “Handle …” instead of its own steps, the cleanup ends its further ways with “All ways on one page”, and “Actions of the object” is now called “All actions of this object”. A decided finding is changed there with the same entries; a rule set there is reviewed after 180 days.
+- **Sensors and events count differently:** “Findings” counts only “Look now” and “When you get to it”, a cause with its follow-ups once. The house status is urgent only with “Look now”, and `ha_housekeeper_critical_finding` fires only for it. Automations built on these values may react differently.
 - **Findings:**
-  - An automation that calls a missing action can be switched off or deleted right at its finding; deleting is recommended when that call is all it does and nothing uses it. A row “Did it yourself?” scans again.
-  - A calmer page: one button to the cleanup, display and export behind “View”.
-  - “unknown” on a device that delivers other values no longer grows loud just by lasting; use by automations still counts.
-  - “Open” and the overview no longer count watched findings and entities no longer provided; they are linked there. The menu number counts “Look now” only.
-  - **Sensors and events count differently:** “Findings” and “Look now” count only “Look now” and “When you get to it”, a cause with its follow-ups once, the house status is urgent only with “Look now”, and `critical_finding` fires only for it. Automations built on these values may react differently.
-  - The four outage thresholds are now waiting times: report after, wait when in active use (now 4 instead of 1 hour), wait otherwise, off for good.
-  - The texts for “unknown” speak of a missing value, not of something that is off.
-  - Certainty no longer rises just because a state lasts long.
-  - A device that is down, an integration that is not loaded or an app that is stopped is at least as urgent as the outages that hang on it; a dead automation below it raises the cause too.
-  - Wording: columns and sentences no longer put “since”, “from” or “state” in front of “3 days ago” (“Detected”, “Observed”, “Quarantined”, “Updated …”), in all languages.
+  - The four outage thresholds are now waiting times; with active use Housekeeper waits 4 hours instead of 1.
+  - What a voice assistant may use counts as used. The rule “Exposure without use” is gone for that reason.
+  - “Unknown” on a device that delivers other values no longer grows loud just by lasting.
+  - A cause is at least as urgent as the most urgent thing that hangs on it.
+  - The number in the menu counts all open entries; its colour shows whether something is pressing.
+- **State ring:** new weights by level, and the explanation shows the total deduction; the trend jumps once.
 - **Step-by-step cleanup:**
-  - Less around it: the start shows the three levels with the numbers of the list, the cards stand without the scan button, “Pause” and ⋮ beside the counter.
-  - The stages follow the levels: “Look now” first, the rest that can wait last; what is being watched is left out, and the welcome names how much that is.
-  - Each card says in everyday words what is the matter and what uses it, and offers at most three large answers.
-  - “Later”, “Fine as is”, “False alarm” and the object note take only a few clicks.
-  - What Housekeeper cannot repair can be looked at under “Check it yourself”.
-  - Where entities of a device that still answers are down, this can be taken as normal, also for good.
-  - The start page and the counter line count cards; several findings of an object stand on one card, which says first what is the matter.
-  - A clearer look in all stages, also on phones; each card names its stage on top.
-  - “of them new” in the counter line leads to the new cards.
-  - The offer shows from 10 open findings and, after “Not now”, comes back once 10 more are open.
+  - The stages follow the levels. Each card says in everyday words what is the matter and what uses it, and several findings of an object stand on one card.
+  - The card and the page of a finding are built alike and more compact: answers on the left, details on the right, one button that says what it does; clearer on phones too.
+  - Only what really helps is recommended: switching off is no longer recommended for an entity without a value, and for a helper the card leads straight to it.
+  - The offer shows from 10 open findings.
+- **One name each:**
+  - “Intended” is now “Fine as is”, “Hide future findings …” is now “Create an exception rule …”; “Later” and “False alarm” are called that everywhere.
+  - What was called “service” is called “action”, as in Home Assistant.
+- **Rules:** violations are left out with a short form, also several at once, and the limits of rules can be set.
+- **Object notes** offer only the kinds that fit the object.
+- **Interface:**
+  - Shorter row menus, one “View” menu for row height, columns and export, and filters in the order of the columns.
+  - Many corrections and small improvements to lists, dialogs, buttons and texts, especially on phones, for keyboard and screen readers.
 
 ### Fixed
 
-- Ignoring or keeping a finding no longer hides the automation's runs (“Never ran”); only the “ignore” label leaves it out of the run statistics.
-- A `device_id` that is not a Home Assistant device (such as the speaker name of SpotifyPlus actions) is no longer reported as a missing device.
-- **Rules report less by mistake and more where they were silent:**
-  - “Helper reads itself” no longer lists nearly every helper.
-  - Blueprint automations are no longer judged by how the blueprint is built.
-  - Unused templates, batteries without an automation and unused recorder entities are found again, so new violations can appear.
-  - Fewer false alarms for duplicate names, write-only helpers, self-triggering, turn-on-only and group members.
-  - Leaving out also works for template entities without a `unique_id`.
-- A device where only some entities have no value is no longer shown as all green in its details: the diagnosis and “Known about this device” name them, and count the same entities as the list.
-- An integration entry with an empty title is called by its integration, in lists, on its page, on the dashboard card and in messages.
-- The note “Only on at times” stays: on some devices it ended by itself as soon as the device ran again.
-- A missing name that only stands in the text of a template counts as guessed instead of proven.
-- The repair hint “orphaned entities” counts like the panel and also names entities that are no longer provided.
-- **How findings are judged:**
-  - Exception rules for an integration also apply to “sign in again” and to the hint about a missing attribute.
-  - For the leftover of a duplicate, merging is advised at the outage, too.
-  - After a change, findings about failing runs and missed goals judge only the runs from the day after.
+- **Findings:**
+  - A `device_id` that is not a Home Assistant device (with SpotifyPlus, say) is no longer reported as a missing device, nor a `notify` action as missing while its integration is not loaded.
+  - Scenes an automation creates itself are no longer taken for certainly broken, and an automation that does nothing only because of an outage no longer for unused.
+  - After a change to an automation only the runs from the day after count.
+  - A device where only some entities have no value is no longer shown as all green in its details.
+  - An integration entry with an empty title is called by its integration.
+- **Decisions:**
+  - “Later” and “Fine as is” also cover the follow-ups of an outage, which used to come up as new findings.
   - A decision stays when “not available” turns into “no longer provided”.
-  - A decision whose time runs out while its finding is away is forgotten: a later new outage is watched first instead of being “Due” right away.
-  - “Later” is no longer lifted because a new outage has more follow-ups or a higher impact than the old one: when the finding was away in between, the new outage is a fresh start.
-  - A finding that is due or in work shows its level in the list instead of “Being watched”, as it is counted.
-  - A card of the tour with several findings of one kind that is no outage (such as two broken references of one automation) recommends an answer again: “Open in the editor”.
-  - A measurement that often gets a value again by itself (such as the wind gusts of a weather service) counts as one that has a value only at times: it no longer grows loud, and the rule that hides only “unknown” is advised.
-  - An object note is advised for an entity without a value only where it hides something: no longer when the device delivers other values; when the whole device is silent, it opens on the device with “Only at times on” instead of “Do not delete”.
-- **Safeguards:**
-  - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches; your own scripts with a long-lived token are refused.
-  - After a partial undo the remaining steps of a plan are watched on.
-  - No plan starts while old backups are deleted automatically.
-  - The guide now says correctly that the backup can also be switched off for plans that write into the recorder database.
-- **Actions and cleanup round:**
-  - On the page of an object “Disable” and “Remove” lead straight to the preview, as in the row menu; an unused automation can also be deleted there.
-  - “Next step” says the same as the recommendation under “Fix”.
-  - An entry that changed or went away since the preview is left out and no longer stops the whole round.
-- **Deciding about findings:**
-  - After “Later”, “Fine as is” or “False alarm” a message says what happened, with “Undo”; the “Fix” page shows the decision.
-  - On the page of an object a decision can also be changed; “Show again” no longer appears where it did nothing.
-  - The hint of “Fine as is” mentions the review date.
-  - “Back” from the “Fix” page leads to the page of the object you came from again.
-  - After saving on the “Fix” page you go back to where you came from; opened from the step-by-step cleanup, the decision counts there.
-  - “Add label” shows its preview on the “Fix” page and keeps the picks of the list; the cleanup round also opens from there during the step-by-step cleanup.
-  - A finding that is due again shows on the “Fix” page what was decided before and offers “Still fine as is” with the old reason.
-  - On the “Fix” page “Still fine as is” saves only with its button and can be undone; after a detour the picks of the page apply again, not those of the list.
-  - “Back” after “Fix the cause first” leads to the finding you started from; inputs stay while the result is checked; the settings of an object note fit narrow windows too.
-  - A cancelled plan leads back to the answers instead of the check, a double click saves once, and when the last run cannot be read the page says so with “Try again”; plus smaller improvements for keyboard and screen readers.
-- **Fewer false alarms:**
-  - “Wait” is no longer advised when auto-pause has given up or an integration has been retrying in vain for days.
-  - The time window of an object note counts an outage of devices and entities from the end of the window, too.
-  - Scenes an automation creates itself are no longer taken for certainly broken and send no notification.
-  - A chain of outages fires one `ha_housekeeper_critical_finding` event; AI access also reports the number the sensor shows and sums up by urgency.
-- **Automations and outages:**
-  - An automation that does nothing because of an outage waits as long as the outage is still watched, and is no longer reported as unused on top.
-  - Object notes and “report only after” rules also apply to entities their integration no longer provides.
-- **Undo and protection:**
-  - “Undo” after removing an entity or a device leaves alone what has been created again since; before, a renamed entity could be deleted by it.
-  - An object note keeps protecting from cleanup after its review date.
-  - A replacement no longer disables a protected old entity on the side.
-  - Taking back AI changes does not overwrite what you changed yourself afterwards.
-  - A deleted automation can be brought back even when the file was saved since.
-- **Findings:** a `notify` action is no longer reported as missing while its integration (the companion app, say) is not loaded.
-- **Fix:** “Replace the target” for a missing area, floor or label did nothing when clicked.
-- **Fix:** a missing action with nothing to replace it by is no longer recommended as “Replace the target”; the editor is.
-- **New:** the filters of the findings list are chips you can combine (several values per filter), shown with the number of matches; what is active can be taken off one by one.
-- **Fix:** a sensor that reports nothing new is no longer offered “Fix” without a button; the card says what is wrong and recommends a longer limit (set right in the card), or looking at the source when it has been silent far longer.
-- **Fix:** an automation or script that does nothing because of an outage below it names the cause (or the editor) as its way instead of the ways of an entity; the automation can be switched off at its finding.
-- **Plans:** rewriting an automation keeps `service:` and no longer turns it into `action:`.
-- **Settings:** switching the notification about new broken references no longer shows an error.
-- **Outages:** in the panel, “Later” and “Fine as is” now cover the follow-ups, which used to come up as new findings; those already released can be decided with it once in the cleanup.
+  - After a decision a message says what happened, with “Undo”.
+  - Hiding a finding no longer takes the automation out of the run statistics.
+  - Exception rules for an integration also apply to “sign in again”, time windows of object notes also to devices.
+- **Fix:**
+  - “Replace the target” for a missing area, floor or label did nothing when clicked.
+  - A sensor that reports nothing new now offers a longer limit instead of “Fix” without a button.
+  - Rewriting an automation keeps `service:`.
 - **Step-by-step cleanup:**
-  - Recommendations promise only what works, also in the protection mode “Observe”; “Auto-pause” has its button.
-  - “What uses it” counts real use only, and the numbers agree with each other.
-  - A plan that changed nothing keeps the marks; when “Later” fails in stage 4, the row stays.
-  - The card shows only its own plan, and what was decided on the way does not go into the removal plan of stage 4.
-  - After the plan of stage 4 no plan is offered for what is already gone; what a plan carried out counts as done and no longer as open.
-  - “Undo” takes back an object note or a “No thanks” on linked devices and the integration as well.
-  - Quick answers on one card after another are no longer lost; an error in stage 4 keeps the card and offers “Try again”.
-  - A detour through the cleanup round no longer marks anything unasked, and “View as list” keeps the stage.
-  - After a pause the short way shows its end page again; putting the rest off to “Later” asks first, “Unknown is normal here” is recorded in the history, and “Keep” names the right period.
-- Drop-down menus stay readable with translucent themes (such as Frosted Glass or Liquid Glass).
-- A finding that is due again offers “Postpone again …” (was “Later still”) and “Still fine as is” on the object page, each with a short explanation.
+  - Automations and scripts that call a missing target were in no stage.
+  - Quick answers on one card after another are no longer lost, and a plan that changed nothing keeps the marks.
+  - “Undo” takes back an object note on linked devices as well.
+- **Rules** report less by mistake (such as “Helper reads itself” and for blueprint automations) and find unused templates, batteries without an automation and unused recorder entities again, so new violations can appear.
+- **Undo and protection:**
+  - “Undo” leaves alone what has been created again or changed by you since; before, a renamed entity could be deleted by it.
+  - An object note keeps protecting after its review date and during a replacement.
+  - No plan starts while old backups are deleted automatically; an entry that changed no longer stops the whole cleanup round.
+  - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches; your own scripts with a long-lived token are refused.
+- **Settings:** switching the notification about new broken references no longer shows an error.
+- **Themes:** drop-down menus stay readable with translucent themes (such as Frosted Glass or Liquid Glass).
 
 ## 2.4.2 - 2026-12-01
 
