@@ -7736,7 +7736,7 @@
 "fcShortQueued": "{n} v pláne, ešte nespustené.",
 "fcShortQueued1": "1 v pláne, ešte nespustené.",
 "fcAsk": "Čo sa má stať?",
-"fcCheckSub": "Ak by malo bežať: tri veci na preverenie.",
+"fcCheckSub": "Ak by malo bežať: pozri sa na to.",
 "fcCheck3Power": "Pomôže na chvíľu odpojiť prúd?",
 "fcCheckOpen": "Otvoriť integráciu",
 "fcCheckNewTab": "To, čo otvoríš, sa zobrazí na novej karte.",
@@ -7758,12 +7758,12 @@
 "fcUsersVia": "používa „{name}“",
 "fcUsersDevice": "používa zariadenie",
 "fcCheckOpenDevice": "Otvoriť zariadenie",
-"fcRecSelf1": "Používa to {n} objekt, malo by teda bežať. Tri veci na preverenie.",
+"fcRecSelf1": "Používa to {n} objekt, malo by teda bežať.",
 "fcRecSelf": {
-"one": "Používa to {n} objekt, malo by teda bežať. Tri veci na preverenie.",
-"few": "Používajú to {n} objekty, malo by teda bežať. Tri veci na preverenie.",
-"many": "Používa to {n} objektu, malo by teda bežať. Tri veci na preverenie.",
-"other": "Používa to {n} objektov, malo by teda bežať. Tri veci na preverenie."
+"one": "Používa to {n} objekt, malo by teda bežať.",
+"few": "Používajú to {n} objekty, malo by teda bežať.",
+"many": "Používa to {n} objektu, malo by teda bežať.",
+"other": "Používa to {n} objektov, malo by teda bežať."
 },
 "fcCardsOpen1": {
 "one": "{n} karta otvorená",
@@ -7925,17 +7925,17 @@
 "fcManyMixed": "Rôzne nálezy na tomto objekte: {n}.",
 "fcManyMay": "Každý je uvedený nižšie. Tvoja odpoveď platí pre všetky.",
 "fcManyHead": "Tieto nálezy ({n})",
-"fcRecSilentUsed1": "{n} objekt používa tieto entity. Tri veci na preverenie.",
+"fcRecSilentUsed1": "{n} objekt používa tieto entity.",
 "fcRecSilentUsed": {
-"one": "{n} objekt používa tieto entity. Tri veci na preverenie.",
-"few": "{n} objekty používajú tieto entity. Tri veci na preverenie.",
-"many": "{n} objektu používa tieto entity. Tri veci na preverenie.",
-"other": "{n} objektov používa tieto entity. Tri veci na preverenie."
+"one": "{n} objekt používa tieto entity.",
+"few": "{n} objekty používajú tieto entity.",
+"many": "{n} objektu používa tieto entity.",
+"other": "{n} objektov používa tieto entity."
 },
 "fcRecSilentAlive": "Zariadenie odpovedá a nič tieto entity nepoužíva.",
 "fcRecSilentDead": "Už nič neprichádza a nič zariadenie nepoužíva. Je vypnuté zámerne? Tak to tu zaznač.",
 "fcRecManyEditor": "Tam nálezy ({n}) opravíš sám.",
-"fcCheckPartSub": "Ak by tam tieto funkcie mali byť: tri veci na preverenie.",
+"fcCheckPartSub": "Ak by tam tieto funkcie mali byť: pozri sa na to.",
 "fcCheckPart1": "Je to normálne, kým je zariadenie vypnuté alebo nič nebeží?",
 "fcCheckPart2": "Ponúka aplikácia výrobcu tieto funkcie práve teraz?",
 "fcMarkHintDevice": "Pre objekt, aj do budúcna: poznámka na zariadení stíši všetky jeho výpadky, aj keby raz zmizlo úplne.",
@@ -8118,10 +8118,10 @@
 "fcWayOffUsed1": "Deaktivuje sa; na {n} mieste potom chýba jej hodnota.",
 "fcWayOffUsed": {"one": "Deaktivuje sa; na {n} mieste potom chýba jej hodnota.", "few": "Deaktivuje sa; na {n} miestach potom chýba jej hodnota.", "many": "Deaktivuje sa; na {n} miesta potom chýba jej hodnota.", "other": "Deaktivuje sa; na {n} miestach potom chýba jej hodnota."},
 "fcWayOffHelper": "Pomocník zostáva; odstrániť sa dá len cez „Odstrániť pomocníka“.",
-"fcCheckHelper": "Túto entitu vytvára pomocník {name}.",
+"fcCheckBuiltBy": "Vytvára ju pomocník",
+"fcCheckChanged": "Niečo je zmenené? Potom to skontroluj znova.",
 "fcCheckOpenHelper": "Otvoriť pomocníka",
 "fcCheckHelper1": "Sedia ešte nastavenia pomocníka, napríklad jeho šablóna?",
 "fcCheckHelper2": "Majú entity, ktoré číta, nejakú hodnotu?",
-"fcCheckHelper3": "Niečo je zmenené? Potom to tu skontroluj znova.",
 "fcRecSelfHelper": "Vytvára ju pomocník. Pozri sa tam, či jeho nastavenia a zdroje ešte sedia."
 }

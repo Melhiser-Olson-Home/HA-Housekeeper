@@ -163,11 +163,11 @@ class FcQueueMixin {
     const fix = [...(fixable ? ways.entries : check ? ways.entries.filter(e => !FC_CHECK_WAYS.includes(e.way)) : [])];
     // An outage Housekeeper cannot repair is looked at by the person: three questions, the pages to open, a look by Housekeeper.
     if (check) {
-      const body = this.fcCheckBody(ways.finding || f, ways.list, obj, rec?.act === "check" && entity ? ways.entries.find(e => e.replace)?.replace || "" : "", group);
+      const body = this.fcCheckBody(ways.finding || f, ways.list, obj, group);
       const look = body.match(/<button[^>]*data-fc-looknow[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
       // The helper that builds the entity is named in the details of "Check it yourself", with the way to it: not a way of its own.
       if (this.fcHelperOf(obj)) fix.splice(0, fix.length, ...fix.filter(e => e.hint !== t("actHintHelperOwner")));
-      fix.unshift({ id: "check", rec: rec?.act === "check", icon: "mdi:magnify", name: esc(t("fcCheckHead")), hint: (this.fcHelperOf(obj) ? "" : may) || t(group?.alive ? "fcCheckPartSub" : "fcCheckSub"), short: this.fixShort(t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")), body: body.replace(look, ""), action: look, effect: look ? "check" : "" });
+      fix.unshift({ id: "check", generic: Boolean(this.fcHelperOf(obj) || !may), rec: rec?.act === "check", icon: "mdi:magnify", name: esc(t("fcCheckHead")), hint: (this.fcHelperOf(obj) ? "" : may) || t(group?.alive ? "fcCheckPartSub" : "fcCheckSub"), short: this.fixShort(t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")), body: body.replace(look, ""), action: look, effect: look ? "check" : "" });
     }
     if (f.rule_id === "entity.stale" && obj && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
       fix.push({ id: "limit", rec: rec?.act === "limit", icon: "mdi:timer-cog-outline", name: esc(t("fcStaleHead")), hint: t("fcStaleSub"), body: this.fcStaleForm(f, many ? keys : null, "fcstaleform"), action: `<button type="submit" form="fcstaleform" class="btn"${this.busy ? " disabled" : ""}>${t("staleSet")}</button>`, effect: "" });
@@ -229,7 +229,10 @@ class FcQueueMixin {
     const footOf = (effect, button = "") => `<div class="fixfoot">${effect || '<span class="fcprogress"></span>'}${skip}${button}</div>`;
     const line = text => (text ? `<p class="effectline"><span>${esc(text)}</span></p>` : "");
     if (!sel) return { body: "", foot: footOf(""), lines: "" };
-    const why = sel.id === recEntry?.id && rec?.body && rec.body !== sel.hint ? `<span class="fixwhy">${esc(t("fixWhy", { text: rec.body }))}</span>` : "";
+    const reason = sel.id === recEntry?.id && rec?.body && rec.body !== sel.hint ? rec.body : "";
+    // Under "Check it yourself" the reason alone says enough: it takes the place of the general line.
+    if (reason && sel.generic) sel.paneHint = reason;
+    const why = reason && !sel.generic ? `<span class="fixwhy">${esc(t("fixWhy", { text: reason }))}</span>` : "";
     const lines = [why, sel.leaves && sel.effect !== "tab" ? `<span class="fcleaves">${esc(sel.leaves)}</span>` : "", sel.off ? `<span class="fcoff">${t("fcOffRow")}</span>` : ""].join("");
     // A form that is open: its fields in the details, its button in the foot instead of "Cancel".
     const take = html => {
