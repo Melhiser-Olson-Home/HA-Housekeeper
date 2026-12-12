@@ -79,29 +79,36 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
   - Nach einer Änderung an einer Automation zählen nur noch die Läufe ab dem Tag danach.
   - Ein Gerät, bei dem nur einzelne Entitäten keinen Wert haben, steht in seinen Details nicht mehr ganz grün da.
   - Ein Integrationseintrag mit leerem Titel heißt nach seiner Integration.
+  - Aufrufe fehlender Aktionen werden auch tief verschachtelt (mehrere `choose`/`if`) gefunden.
 - **Entscheidungen:**
   - „Später“ und „Passt so“ gelten auch für die Folgebefunde eines Ausfalls, die bisher als neue Befunde auftauchten.
   - Eine Entscheidung bleibt bestehen, wenn aus „nicht verfügbar“ „nicht mehr geliefert“ wird.
   - Nach einer Entscheidung sagt eine Meldung, was passiert ist, mit „Rückgängig“.
-  - Einen Befund auszublenden, nimmt die Automation nicht mehr aus der Laufstatistik.
+  - Einen Befund auszublenden, nimmt die Automation nicht mehr aus der Laufstatistik und der Konfliktprüfung.
   - Ausnahmeregeln einer Integration greifen auch bei „Neu anmelden“, Zeitfenster von Objekt-Notizen auch bei Geräten.
+  - War ein Befund zwischendurch weg, zählt ein neuer Ausfall als neuer Anfang: Er kommt nach abgelaufener Entscheidung nicht mehr als „Fällig“, und „Später“ hebt sich nicht wegen mehr Folgen auf.
+  - Objekt-Notizen gelten auch für Entitäten, die ihre Integration nicht mehr liefert.
 - **Beheben:**
   - „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
   - Ein Sensor, der nichts Neues meldet, bietet jetzt ein längeres Limit an statt „Beheben“ ohne Knopf.
   - Beim Umschreiben einer Automation bleibt `service:` erhalten.
-  - Eine verspätete Antwort von „Jetzt nachsehen“ erscheint nicht mehr bei einem anderen Befund.
+  - Eine verspätete Antwort von „Jetzt ansehen“ erscheint nicht mehr bei einem anderen Befund.
+  - Ein erneuerter oder zusammengeführter Plan, der Bereich, Etage oder Label ersetzt, wird nicht mehr zu einem Entitäten-Tausch.
+  - „Abwarten“ wird nicht mehr empfohlen, wenn die Auto-Pause aufgegeben hat oder eine Integration es seit Tagen vergeblich versucht.
 - **Schritt für Schritt aufräumen:**
   - Automationen und Skripte, die ein fehlendes Ziel aufrufen, standen in keiner Etappe.
   - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren, und ein Plan ohne Wirkung lässt die Vormerkungen stehen.
-  - „Rückgängig“ nimmt eine Objekt-Notiz auch an verknüpften Geräten zurück.
-  - Ein Lauf, der mittendrin abgebrochen ist, heißt nicht mehr „Erledigt und nachgeprüft“, und was nicht lief, bleibt vorgemerkt.
-  - Ein Plan für mehrere Befunde verbucht nur die als ausgeführt, bei denen wirklich etwas lief.
+  - Ein Lauf, der mittendrin abgebrochen ist, heißt nicht mehr „Erledigt und nachgeprüft“.
   - „Behalten“ legt keinen Befund mehr ohne seinen Schutz weg, und ein Schritt, der sich nicht speichern lässt, geht nicht mehr weiter.
-  - Mehr als 250 Vormerkungen: Der Plan nimmt die ersten 250, statt zu scheitern.
+  - Mehr als 250 ausgewählte Schritte: Der Plan nimmt die ersten 250, statt zu scheitern.
+  - Etappe 4 bietet für schon Entschiedenes oder Entferntes keinen Plan mehr an.
+  - Im Schutzmodus „Beobachten“ wird nichts mehr empfohlen, was einen Plan braucht.
 - **Regeln** melden weniger falsch (etwa „Helfer liest sich selbst“ und bei Blueprint-Automationen) und finden ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten wieder.
 - **Rückgängig und Schutz:**
   - „Rückgängig“ lässt in Ruhe, was inzwischen wieder angelegt oder von dir geändert wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
   - Eine Objekt-Notiz schützt auch nach ihrem Prüfdatum und beim Ersetzen.
+  - Eine gelöschte Automation lässt sich auch zurückholen, wenn die Datei seither gespeichert wurde.
+  - Hat ein späterer Schritt dieselbe Stelle geändert, sagt „Rückgängig“ das, statt eine fremde Änderung zu melden.
   - Während alte Backups automatisch gelöscht werden, startet kein Plan; ein geänderter Eintrag bricht nicht mehr die ganze Aufräum-Runde ab.
   - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet keinen Fehler mehr.

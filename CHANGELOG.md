@@ -79,29 +79,36 @@ Most of this only matters if you use Housekeeper's values in automations, templa
   - After a change to an automation only the runs from the day after count.
   - A device where only some entities have no value is no longer shown as all green in its details.
   - An integration entry with an empty title is called by its integration.
+  - Calls of missing actions are also found when nested deeply (several `choose`/`if`).
 - **Decisions:**
   - “Later” and “Fine as is” also cover the follow-ups of an outage, which used to come up as new findings.
   - A decision stays when “not available” turns into “no longer provided”.
   - After a decision a message says what happened, with “Undo”.
-  - Hiding a finding no longer takes the automation out of the run statistics.
+  - Hiding a finding no longer takes the automation out of the run statistics and the conflict check.
   - Exception rules for an integration also apply to “sign in again”, time windows of object notes also to devices.
+  - When a finding was away in between, a new outage is a fresh start: it no longer comes back as “Due” after an expired decision, and “Later” is not lifted because of more follow-ups.
+  - Object notes also apply to entities their integration no longer provides.
 - **Fix:**
   - “Replace the target” for a missing area, floor or label did nothing when clicked.
   - A sensor that reports nothing new now offers a longer limit instead of “Fix” without a button.
   - Rewriting an automation keeps `service:`.
   - A late “Look now” answer no longer shows up on another finding.
+  - A renewed or merged plan that replaces an area, floor or label no longer turns into an entity replacement.
+  - Waiting is no longer recommended once Auto-Pause has given up or an integration has been retrying for days.
 - **Step-by-step cleanup:**
   - Automations and scripts that call a missing target were in no stage.
   - Quick answers on one card after another are no longer lost, and a plan that changed nothing keeps the marks.
-  - “Undo” takes back an object note on linked devices as well.
-  - A run that stopped part-way no longer reads “Done and checked”, and what did not run stays marked.
-  - A plan for several findings records only those it really carried out.
+  - A run that stopped part-way no longer reads “Done and checked”.
   - “Keep” no longer puts a finding aside without its lock, and a step that cannot be saved no longer moves on to the next one.
-  - More than 250 marked steps: the plan takes the first 250 instead of failing.
+  - More than 250 picked steps: the plan takes the first 250 instead of failing.
+  - Stage 4 no longer offers a plan for what is already decided or removed.
+  - In the protection mode “Observe” nothing that needs a plan is recommended any more.
 - **Rules** report less by mistake (such as “Helper reads itself” and for blueprint automations) and find unused templates, batteries without an automation and unused recorder entities again.
 - **Undo and protection:**
   - “Undo” leaves alone what has been created again or changed by you since; before, a renamed entity could be deleted by it.
   - An object note keeps protecting after its review date and during a replacement.
+  - A deleted automation can also be brought back when the file was saved since.
+  - When a later step changed the same place, “Undo” says so instead of reporting a foreign change.
   - No plan starts while old backups are deleted automatically; an entry that changed no longer stops the whole cleanup round.
   - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches.
 - **Settings:** switching the notification about new broken references no longer shows an error.
