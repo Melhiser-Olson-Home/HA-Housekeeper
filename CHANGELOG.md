@@ -89,10 +89,14 @@ Most of this only matters if you use Housekeeper's values in automations, templa
   - “Replace the target” for a missing area, floor or label did nothing when clicked.
   - A sensor that reports nothing new now offers a longer limit instead of “Fix” without a button.
   - Rewriting an automation keeps `service:`.
+  - A late “Look now” answer no longer shows up on another finding.
 - **Step-by-step cleanup:**
   - Automations and scripts that call a missing target were in no stage.
   - Quick answers on one card after another are no longer lost, and a plan that changed nothing keeps the marks.
   - “Undo” takes back an object note on linked devices as well.
+  - A run that stopped part-way no longer reads “Done and checked”, and what did not run stays marked.
+  - “Keep” no longer puts a finding aside without its lock, and a step that cannot be saved no longer moves on to the next one.
+  - More than 250 marked steps: the plan takes the first 250 instead of failing.
 - **Rules** report less by mistake (such as “Helper reads itself” and for blueprint automations) and find unused templates, batteries without an automation and unused recorder entities again.
 - **Undo and protection:**
   - “Undo” leaves alone what has been created again or changed by you since; before, a renamed entity could be deleted by it.

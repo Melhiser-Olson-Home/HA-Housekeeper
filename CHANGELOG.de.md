@@ -89,10 +89,14 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
   - „Ziel ersetzen“ bei fehlendem Bereich, Etage oder Label tat beim Klick nichts.
   - Ein Sensor, der nichts Neues meldet, bietet jetzt ein längeres Limit an statt „Beheben“ ohne Knopf.
   - Beim Umschreiben einer Automation bleibt `service:` erhalten.
+  - Eine verspätete Antwort von „Jetzt nachsehen“ erscheint nicht mehr bei einem anderen Befund.
 - **Schritt für Schritt aufräumen:**
   - Automationen und Skripte, die ein fehlendes Ziel aufrufen, standen in keiner Etappe.
   - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren, und ein Plan ohne Wirkung lässt die Vormerkungen stehen.
   - „Rückgängig“ nimmt eine Objekt-Notiz auch an verknüpften Geräten zurück.
+  - Ein Lauf, der mittendrin abgebrochen ist, heißt nicht mehr „Erledigt und nachgeprüft“, und was nicht lief, bleibt vorgemerkt.
+  - „Behalten“ legt keinen Befund mehr ohne seinen Schutz weg, und ein Schritt, der sich nicht speichern lässt, geht nicht mehr weiter.
+  - Mehr als 250 Vormerkungen: Der Plan nimmt die ersten 250, statt zu scheitern.
 - **Regeln** melden weniger falsch (etwa „Helfer liest sich selbst“ und bei Blueprint-Automationen) und finden ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten wieder.
 - **Rückgängig und Schutz:**
   - „Rückgängig“ lässt in Ruhe, was inzwischen wieder angelegt oder von dir geändert wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
