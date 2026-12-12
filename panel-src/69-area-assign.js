@@ -67,7 +67,7 @@ class AreaAssignMixin {
     const ids = [...new Set(this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).map(t => t.id))];
     if (!ids.length) { b.error = "areaNoItems"; this.render(); return; }
     try {
-      if (!await this.newPlan(ids.map(object_id => ({ kind: "set_area", object_id, ...(b.area ? { target: b.area } : {}) })))) return;
+      if (!await this.newPlan(this.capIds(ids, MAX_PLAN_ACTIONS, "planCut").map(object_id => ({ kind: "set_area", object_id, ...(b.area ? { target: b.area } : {}) })))) return;
       this.bulk = null; this.polSel = new Set();
     } catch (err) { b.error = ""; this.failed(err); }
     this.render();

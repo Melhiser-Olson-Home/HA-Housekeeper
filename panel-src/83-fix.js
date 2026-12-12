@@ -755,8 +755,8 @@ class FixMixin {
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;
     // A sensor that reports rarely on purpose: one longer limit for all silent sensors among the picks.
-    const silent = uniq(picked.filter(f => f.rule_id === "entity.stale" && (f.evidence?.[0]?.idle_hours || 0) < 8760).map(f => f.object_id));
-    const silentHours = Math.min(8760, Math.max(FC_STALE_HOURS, ...picked.filter(f => f.rule_id === "entity.stale").map(f => (f.evidence?.[0]?.idle_hours || 0) + 24)));
+    const stale = picked.filter(f => f.rule_id === "entity.stale" && (f.evidence?.[0]?.idle_hours || 0) < 8760);
+    const silent = uniq(stale.map(f => f.object_id)), silentHours = this.staleSuggestion(stale).hours;
     const limitForm = `<form class="polform" data-fix-many-stale data-ids="${this.esc(JSON.stringify(silent))}"><span class="unitfield"><input type="number" min="1" max="8760" data-fix-many-stale-hours value="${silentHours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${this.esc(`${this.t("staleSet")} (${this.formatNumber(silent.length)})`)}</button></form>`;
     const rows = [
       silent.length ? this.fixRow("mdi:timer-cog-outline", this.t("fcStaleSub"), limitForm, false) : "",
@@ -827,10 +827,14 @@ class FixMixin {
 
   // The quick look: asks the backend for the live state now, and again every 30 seconds for 15 minutes while the page is open.
   async fixLook() {
-    const key = this.fixKey;
+    const key = this.fixKey, asked = this._fixAsked = (this._fixAsked || 0) + 1;
+    let live;
     try {
-      this.fixLive = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key });
-    } catch (_) { this.fixLive = { result: "error", detail: "" }; }
+      live = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key });
+    } catch (_) { live = { result: "error", detail: "" }; }
+    // A late answer is dropped: it is about another finding, or a newer one has already arrived.
+    if (this.fixKey !== key || asked < (this._fixAnswered || 0)) return;
+    this._fixAnswered = asked; this.fixLive = live;
     if (this.fixWatchShown(key)) this.render();
   }
 

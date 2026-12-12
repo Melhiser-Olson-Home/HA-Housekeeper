@@ -111,10 +111,13 @@ class FirstCleanupMixin {
     }
   }
 
+  // Says whether it was saved: whoever goes on from here stays where they are when it was not.
   async firstCleanupSet(msg) {
+    let saved = true;
     try { this.fc = { ...(await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_set", ...msg })), error: "" }; }
-    catch (err) { this.fc = { ...(this.fc || {}), error: this.errText(err) }; }
+    catch (err) { saved = false; this.fc = { ...(this.fc || {}), error: this.errText(err) }; }
     this.render();
+    return saved;
   }
 
   stageKeys(n) { return new Set(this.fc?.stages?.[String(n)] || []); }
@@ -254,20 +257,18 @@ class FirstCleanupMixin {
 
   async fcBeginRun(short) {
     this.fcFocus = ""; this.fcTotal = {}; this.fcToast = null;
-    await this.firstCleanupSet({ action: "begin", short });
+    if (!await this.firstCleanupSet({ action: "begin", short })) return;
     // A tour that runs already keeps its record; only what is gone through changes.
-    if (this.fcShort() !== short) await this.firstCleanupSet({ action: "short", short });
+    if (this.fcShort() !== short && !await this.firstCleanupSet({ action: "short", short })) return;
     this.openFirstCleanup();
     if (short && !this.stageCount(1)) {
-      await this.firstCleanupSet({ action: "stage", stage: 1, done: true });
-      this.fcWizGo(3);
+      if (await this.firstCleanupSet({ action: "stage", stage: 1, done: true })) this.fcWizGo(3);
     } else this.fcWizGo(1);
   }
 
   // "Go on" after the important ones: the other stages follow, from the suggestions.
   async fcContinue() {
-    await this.firstCleanupSet({ action: "short", short: false });
-    this.fcWizGo(2);
+    if (await this.firstCleanupSet({ action: "short", short: false })) this.fcWizGo(2);
   }
 
   // What does not hurry (stages 4 and 5) goes to "Later" with one click; the note under the page takes it back.
@@ -283,7 +284,7 @@ class FirstCleanupMixin {
     // Stage 4 marks into its round, not into the queue of a stage: what is marked there and not yet removed counts.
     const n = this.fcWiz.step, left = this.fcSeen(n) ? this.fcSkippedCards(n) : this.fcLeftCards(n), queued = n === 4 ? this.fcFacts().pending : this.fcQueued(n).length;
     const run = async () => {
-      await this.firstCleanupSet({ action: "stage", stage: n, done: true });
+      if (!await this.firstCleanupSet({ action: "stage", stage: n, done: true })) return;
       const next = this.fcAfter(n);
       if (next === 6) this.fcWizGo(6, false); else this.fcWizGo(next);
     };
@@ -342,7 +343,7 @@ class FirstCleanupMixin {
   // "Cancel": the tour starts over from the welcome page; what was decided in it stays decided.
   fcReset() {
     this.confirmAsk(this.t("fcResetAsk"), async () => {
-      await this.firstCleanupSet({ action: "reset" });
+      if (!await this.firstCleanupSet({ action: "reset" })) return;
       this.fcFocus = ""; this.fcTotal = {}; this.fcToast = null;
       this.fcWizSet(0);
       this.render();

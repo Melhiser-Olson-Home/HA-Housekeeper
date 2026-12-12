@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"816552f6c6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"223e0c2e0d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3712d1dd04"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"afab8fe001"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ca67aad9fc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"68e6a01841"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"bc6b2e339e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9f200cd71f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"23f1b09cb7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"02b0e7b8af"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"64fa141502"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ef347a63b7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"cfd0b9c061"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2b7598622c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3d69d4140d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8516cd9c86"}];
 
 const TEXT = {
   de: {
@@ -19615,7 +19615,7 @@ class AreaAssignMixin {
     const ids = [...new Set(this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).map(t => t.id))];
     if (!ids.length) { b.error = "areaNoItems"; this.render(); return; }
     try {
-      if (!await this.newPlan(ids.map(object_id => ({ kind: "set_area", object_id, ...(b.area ? { target: b.area } : {}) })))) return;
+      if (!await this.newPlan(this.capIds(ids, MAX_PLAN_ACTIONS, "planCut").map(object_id => ({ kind: "set_area", object_id, ...(b.area ? { target: b.area } : {}) })))) return;
       this.bulk = null; this.polSel = new Set();
     } catch (err) { b.error = ""; this.failed(err); }
     this.render();
@@ -23876,8 +23876,8 @@ class FixMixin {
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;
     // A sensor that reports rarely on purpose: one longer limit for all silent sensors among the picks.
-    const silent = uniq(picked.filter(f => f.rule_id === "entity.stale" && (f.evidence?.[0]?.idle_hours || 0) < 8760).map(f => f.object_id));
-    const silentHours = Math.min(8760, Math.max(FC_STALE_HOURS, ...picked.filter(f => f.rule_id === "entity.stale").map(f => (f.evidence?.[0]?.idle_hours || 0) + 24)));
+    const stale = picked.filter(f => f.rule_id === "entity.stale" && (f.evidence?.[0]?.idle_hours || 0) < 8760);
+    const silent = uniq(stale.map(f => f.object_id)), silentHours = this.staleSuggestion(stale).hours;
     const limitForm = `<form class="polform" data-fix-many-stale data-ids="${this.esc(JSON.stringify(silent))}"><span class="unitfield"><input type="number" min="1" max="8760" data-fix-many-stale-hours value="${silentHours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span><button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${this.esc(`${this.t("staleSet")} (${this.formatNumber(silent.length)})`)}</button></form>`;
     const rows = [
       silent.length ? this.fixRow("mdi:timer-cog-outline", this.t("fcStaleSub"), limitForm, false) : "",
@@ -23948,10 +23948,14 @@ class FixMixin {
 
   // The quick look: asks the backend for the live state now, and again every 30 seconds for 15 minutes while the page is open.
   async fixLook() {
-    const key = this.fixKey;
+    const key = this.fixKey, asked = this._fixAsked = (this._fixAsked || 0) + 1;
+    let live;
     try {
-      this.fixLive = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key });
-    } catch (_) { this.fixLive = { result: "error", detail: "" }; }
+      live = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: key });
+    } catch (_) { live = { result: "error", detail: "" }; }
+    // A late answer is dropped: it is about another finding, or a newer one has already arrived.
+    if (this.fixKey !== key || asked < (this._fixAnswered || 0)) return;
+    this._fixAnswered = asked; this.fixLive = live;
     if (this.fixWatchShown(key)) this.render();
   }
 
@@ -25005,20 +25009,25 @@ class RoundMixin {
   }
 
   // "Keep": the decision "intended" with the usual 90 days, and for an entity or device that has no note yet also the
-  // note "do not delete" that locks cleanup steps. Returns the object that got the note ("type:id"), or null.
+  // note "do not delete" that locks cleanup steps. The note comes first and is taken back when the decision fails, so
+  // a finding is never put aside without its lock. Returns the object that got the note ("type:id"), or null.
   async roundKeepOne(key) {
     const finding = this.data.findings.find(f => f.key === key);
     if (!finding) return null;
     const days = this.keepDays(this.findingCritical(finding));
-    await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: this.t("roundKeepReason"), days });
-    const target = this.findingKey(finding), [type, ...rest] = target.split(":");
-    if (!["entity", "device"].includes(type) || this.findObject(target)?.mark) return null;
-    await this._hass.callWS({ type: "ha_housekeeper/mark_set", object_type: type, object_id: rest.join(":"), kind: "keep", reason: this.t("roundKeepReason") });
-    return target;
+    const target = this.findingKey(finding), [type, ...rest] = target.split(":"), object = { object_type: type, object_id: rest.join(":") };
+    const note = ["entity", "device"].includes(type) && !this.findObject(target)?.mark;
+    if (note) await this._hass.callWS({ type: "ha_housekeeper/mark_set", ...object, kind: "keep", reason: this.t("roundKeepReason") });
+    try { await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: this.t("roundKeepReason"), days }); }
+    catch (err) {
+      if (note) await this._hass.callWS({ type: "ha_housekeeper/mark_clear", ...object }).catch(() => {});
+      throw err;
+    }
+    return note ? target : null;
   }
 
   async roundPlan(keys) {
-    const round = this.round, rows = round.rows.filter(r => keys.includes(r.finding_key));
+    const round = this.round, rows = this.capIds(round.rows.filter(r => keys.includes(r.finding_key)));
     round.error = "";
     try {
       const plan = await this.newPlan(rows.map(r => ({ kind: r.kind, object_id: r.object_id })), "cleanup");
@@ -25177,10 +25186,13 @@ class FirstCleanupMixin {
     }
   }
 
+  // Says whether it was saved: whoever goes on from here stays where they are when it was not.
   async firstCleanupSet(msg) {
+    let saved = true;
     try { this.fc = { ...(await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_set", ...msg })), error: "" }; }
-    catch (err) { this.fc = { ...(this.fc || {}), error: this.errText(err) }; }
+    catch (err) { saved = false; this.fc = { ...(this.fc || {}), error: this.errText(err) }; }
     this.render();
+    return saved;
   }
 
   stageKeys(n) { return new Set(this.fc?.stages?.[String(n)] || []); }
@@ -25320,20 +25332,18 @@ class FirstCleanupMixin {
 
   async fcBeginRun(short) {
     this.fcFocus = ""; this.fcTotal = {}; this.fcToast = null;
-    await this.firstCleanupSet({ action: "begin", short });
+    if (!await this.firstCleanupSet({ action: "begin", short })) return;
     // A tour that runs already keeps its record; only what is gone through changes.
-    if (this.fcShort() !== short) await this.firstCleanupSet({ action: "short", short });
+    if (this.fcShort() !== short && !await this.firstCleanupSet({ action: "short", short })) return;
     this.openFirstCleanup();
     if (short && !this.stageCount(1)) {
-      await this.firstCleanupSet({ action: "stage", stage: 1, done: true });
-      this.fcWizGo(3);
+      if (await this.firstCleanupSet({ action: "stage", stage: 1, done: true })) this.fcWizGo(3);
     } else this.fcWizGo(1);
   }
 
   // "Go on" after the important ones: the other stages follow, from the suggestions.
   async fcContinue() {
-    await this.firstCleanupSet({ action: "short", short: false });
-    this.fcWizGo(2);
+    if (await this.firstCleanupSet({ action: "short", short: false })) this.fcWizGo(2);
   }
 
   // What does not hurry (stages 4 and 5) goes to "Later" with one click; the note under the page takes it back.
@@ -25349,7 +25359,7 @@ class FirstCleanupMixin {
     // Stage 4 marks into its round, not into the queue of a stage: what is marked there and not yet removed counts.
     const n = this.fcWiz.step, left = this.fcSeen(n) ? this.fcSkippedCards(n) : this.fcLeftCards(n), queued = n === 4 ? this.fcFacts().pending : this.fcQueued(n).length;
     const run = async () => {
-      await this.firstCleanupSet({ action: "stage", stage: n, done: true });
+      if (!await this.firstCleanupSet({ action: "stage", stage: n, done: true })) return;
       const next = this.fcAfter(n);
       if (next === 6) this.fcWizGo(6, false); else this.fcWizGo(next);
     };
@@ -25408,7 +25418,7 @@ class FirstCleanupMixin {
   // "Cancel": the tour starts over from the welcome page; what was decided in it stays decided.
   fcReset() {
     this.confirmAsk(this.t("fcResetAsk"), async () => {
-      await this.firstCleanupSet({ action: "reset" });
+      if (!await this.firstCleanupSet({ action: "reset" })) return;
       this.fcFocus = ""; this.fcTotal = {}; this.fcToast = null;
       this.fcWizSet(0);
       this.render();
@@ -27444,7 +27454,7 @@ Object.assign(TEXT.de, {
   fcQueueTitle1: "{n} Aktion vorgemerkt", fcQueueTitle: "{n} Aktionen vorgemerkt",
   fcQueueDrop: "Entfernen", fcQueueRun: "Prüfen und ausführen", fcQueueRunHead: "Vorgemerkte Aktionen",
   fcQueueHint: "Noch ist nichts geändert. Erst nach der Vorschau läuft alles zusammen; vorher wird ein Backup gemacht, und du kannst danach alles rückgängig machen.",
-  fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?", fcQueueAsk1: "1 vorgemerkte Aktion ist noch nicht ausgeführt. Trotzdem weiter?",
+  fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?", fcQueueAsk1: "1 vorgemerkte Aktion ist noch nicht ausgeführt. Trotzdem weiter?", fcQueueTaken: "Für „{name}“ ist schon ein Schritt vorgemerkt. Nimm ihn zuerst zurück, dann geht ein anderer.",
   fcGoneHead: "Brauche ich nicht mehr", fcGoneSub: "Housekeeper schaltet das Gerät ab.", fcGoneOff: "Gerät deaktivieren",
   fcGoneOffText: "Danach meldet Housekeeper nichts mehr dazu. Einstellungen und Verlauf bleiben, du kannst es jederzeit wieder einschalten. Nach {days} Tagen kannst du es unter „Bereinigen“ ganz entfernen.",
   fcGoneHa: "Gerät in Home Assistant öffnen", fcGoneSubHa: "In Home Assistant deaktivieren oder entfernen.",
@@ -27457,7 +27467,7 @@ Object.assign(TEXT.en, {
   fcQueueTitle1: "{n} action in the plan", fcQueueTitle: "{n} actions in the plan",
   fcQueueDrop: "Remove", fcQueueRun: "Review and run", fcQueueRunHead: "Actions in the plan",
   fcQueueHint: "Nothing is changed yet. Only after the preview does everything run together; a backup is made first, and you can undo it all afterwards.",
-  fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?", fcQueueAsk1: "1 action in the plan has not been run yet. Go on anyway?",
+  fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?", fcQueueAsk1: "1 action in the plan has not been run yet. Go on anyway?", fcQueueTaken: "A step is already marked for “{name}”. Take it back first, then pick another one.",
   fcGoneHead: "Not needed any more", fcGoneSub: "Housekeeper switches the device off.", fcGoneOff: "Disable the device",
   fcGoneOffText: "Housekeeper then reports nothing more about it. Settings and history stay, and you can switch it on again at any time. After {days} days you can remove it altogether under “Clean up”.",
   fcGoneHa: "Open the device in Home Assistant", fcGoneSubHa: "Disable or remove it in Home Assistant.",
@@ -27512,9 +27522,12 @@ class FcQueueMixin {
   }
 
   // A plan of the card is marked: the card is answered, the next one shows, and the plan waits in the queue of the stage.
+  // A plan takes one step per object, so a second, different one for the same object is not marked.
   fcQueueAdd(key, req, label) {
     const ctx = this.fcCardCtx, name = this.findObject(key)?.name || ctx.f.object_id;
     if (this.fcQueued(ctx.n).some(q => q.key === key && JSON.stringify(q.req) === JSON.stringify(req))) return;
+    const steps = [].concat(req), clash = this.fcQueued(ctx.n).some(q => [].concat(q.req).some(a => steps.some(b => a.object_id === b.object_id && JSON.stringify(a) !== JSON.stringify(b))));
+    if (clash) return this.toast(this.t("fcQueueTaken", { name }), true);
     this.fcLogAdd({ stage: ctx.n, key: ctx.keys[0], keys: ctx.keys, n: ctx.keys.length, action: "pick", name, object: key, label, plan: req });
     this.decide = null; this.markForm = null; this.fcMarkCtx = null;
     if (ctx.keys.includes(this.fcFocus)) this.fcFocus = "";
@@ -27541,7 +27554,7 @@ class FcQueueMixin {
     const queued = this.fcLogGet().filter(e => ids.includes(e.id));
     return queued.filter(e => {
       const own = actions.filter(a => [].concat(e.plan || []).some(r => r.kind === a.kind && r.object_id === a.object_id));
-      return !own.length || own.some(done);
+      return own.some(done);
     }).map(e => e.id);
   }
 
@@ -27782,7 +27795,7 @@ Object.assign(TEXT.de, {
   fcRecMergeText: "Es ist ein Duplikat von {name}; Zusammenführen räumt es sauber auf.",
   fcRecPickAllText: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
  
-  fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
+  fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanPartial: "Nur teilweise ausgeführt", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
   fcCheckSub: "Wenn es eigentlich laufen sollte: kurz nachsehen.", fcCheck3Power: "Hilft es, das Gerät kurz stromlos zu machen?", fcCheckOpen: "Integration öffnen", fcCheckNewTab: "Was du öffnest, erscheint in einem neuen Tab.", fcCheckOpenDevice: "Gerät öffnen", fcRecSelf1: "{n} Objekt verwendet es, es sollte also laufen.", fcRecSelf: "{n} Objekte verwenden es, es sollte also laufen.", fcCheckAgain: "Erneut prüfen", fcRecSilentUsed1: "{n} Objekt verwendet diese Entitäten.", fcRecSilentUsed: "{n} Objekte verwenden diese Entitäten.", fcRecSilentAlive: "Das Gerät meldet sich, und nichts verwendet diese Entitäten.", fcRecSilentDead: "Nichts kommt mehr an, und nichts verwendet das Gerät. Ist es absichtlich aus? Dann halte das hier fest.", fcRecManyEditor: "Dort behebst du die {n} Befunde selbst.", fcCheckPartSub: "Wenn die Funktionen da sein sollten: kurz nachsehen.", fcCheckPart1: "Ist das normal, solange das Gerät aus ist oder nichts läuft?", fcCheckPart2: "Zeigt die App des Herstellers diese Funktionen gerade an?", fcMarkHintDevice: "Für das Objekt, auch künftig: Die Notiz am Gerät stellt alle seine Ausfälle still, auch wenn es einmal ganz wegbleibt.",
   fcRecNoFixLongLook: "Seit {span} aus, und Housekeeper kann das nicht reparieren. Sollte es laufen, sieh selbst nach.",
   fcCheckHead: "Selbst nachsehen",
@@ -27826,7 +27839,7 @@ Object.assign(TEXT.en, {
   fcRecMergeText: "It is a duplicate of {name}; merging tidies it up cleanly.",
   fcRecPickAllText: "Nothing refers to them. It only runs at the end as one plan with preview and backup.",
  
-  fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
+  fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanPartial: "Run only in part", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
   fcCheckSub: "If it should be running: take a look.", fcCheck3Power: "Does it help to cut the power for a moment?", fcCheckOpen: "Open the integration", fcCheckNewTab: "What you open shows in a new tab.", fcCheckOpenDevice: "Open the device", fcRecSelf1: "{n} object uses it, so it should be running.", fcRecSelf: "{n} objects use it, so it should be running.", fcCheckAgain: "Check again", fcRecSilentUsed1: "{n} object uses these entities.", fcRecSilentUsed: "{n} objects use these entities.", fcRecSilentAlive: "The device answers, and nothing uses these entities.", fcRecSilentDead: "Nothing arrives any more, and nothing uses the device. Is it off on purpose? Then record that here.", fcRecManyEditor: "There you repair the {n} findings yourself.", fcCheckPartSub: "If these functions should be there: take a look.", fcCheckPart1: "Is that normal while the device is off or nothing is running?", fcCheckPart2: "Does the maker's app offer these functions right now?", fcMarkHintDevice: "For the object, from now on: a note on the device silences all of its outages, even if it is gone altogether one day.",
   fcRecNoFixLongLook: "Down for {span}, and Housekeeper cannot repair this. If it should be running, check it yourself.",
   fcCheckHead: "Check it yourself",
@@ -27997,14 +28010,19 @@ class FcRecommendMixin {
     return `<details class="fcself fcnote fcstale${rec ? " fcselfrec" : ""}" data-fc-self="stale:${this.esc(f.key)}"${open || rec || this.fcSelfOpen === `stale:${f.key}` ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:timer-cog-outline"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcStaleHead")}</b><small>${this.esc(rec ? rec.body : t("fcStaleSub"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${this.fcStaleForm(f, keys).replace("</form>", `<button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${t("staleSet")}</button></form>`)}</div></details>`;
   }
 
+  // The limit suggested for silent sensors, from the card and from several picks alike: a sensor that already came back
+  // from a long pause gets a limit from that pause; otherwise a week. ``pause`` is the longest one seen.
+  staleSuggestion(findings) {
+    const most = field => Math.max(0, ...findings.map(x => x.evidence?.[0]?.[field] || 0));
+    const idle = most("idle_hours"), pause = most("longest_pause_hours");
+    return { pause, hours: Math.min(8760, pause ? Math.ceil(Math.max(pause * 1.5, idle + 24) / 24) * 24 : Math.max(FC_STALE_HOURS, idle + 24)) };
+  }
+
   // The hours of the limit as a form; ``id`` names it for a button outside it (the foot of a card).
   fcStaleForm(f, keys = null, id = "") {
     const ev = f.evidence?.[0] || {}, t = k => this.t(k);
     const group = (keys || []).map(k => this.data.findings.find(x => x.key === k)).filter(x => x && x.rule_id === "entity.stale");
-    const many = group.length > 1, idle = Math.max(ev.idle_hours || 0, ...group.map(x => x.evidence?.[0]?.idle_hours || 0));
-    // A sensor that already came back from a long pause gets a limit from that pause; otherwise a week.
-    const pause = Math.max(ev.longest_pause_hours || 0, ...group.map(x => x.evidence?.[0]?.longest_pause_hours || 0));
-    const hours = Math.min(8760, pause ? Math.ceil(Math.max(pause * 1.5, idle + 24) / 24) * 24 : Math.max(FC_STALE_HOURS, idle + 24));
+    const many = group.length > 1, { hours, pause } = this.staleSuggestion([f, ...group]);
     const why = pause ? `<span class="factnote">${this.esc(t("fcStalePause").replace("{span}", this.spanText(pause)))}</span>` : "";
     return `<form class="polform"${id ? ` id="${id}"` : ""} data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}>${why}<span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span></form>`;
   }
@@ -28354,7 +28372,9 @@ class FcRecommendMixin {
     const reasons = a => (a.reasons || []).map(r => t(`reason_${r}`)).join(" ");
     // A step that needs a look or cannot be undone says so on its row, as on the plan page.
     const verdict = a => a.verdict === "review" ? `<span class="pill warn">${t((a.reasons || []).includes("irreversible") ? "verdictIrreversible" : "verdict_review")}</span>` : a.verdict === "blocked" && a.executable === false && !(a.reasons || []).every(r => NOTHING_REASONS.includes(r)) ? `<span class="pill red">${t("verdict_blocked")}</span>` : "";
-    const rows = acts.map(a => `<li><strong>${this.esc(a.name || a.object_id)}</strong>${verdict(a)}<small>${this.esc([a.kind === "replace_references" ? `${a.object_id} → ${a.target || "?"}` : "", reasons(a)].filter(Boolean).join(" · "))}</small></li>`).join("");
+    // After a run that stopped part-way every row says how it ended.
+    const outcome = a => status === "partial" && a.result ? `<span class="pill ${a.result.state === "done" ? "ok" : "warn"}">${t(`result_${a.result.state === "done" ? DONE_RESULTS[a.kind] || "done" : a.result.state}`)}</span>` : "";
+    const rows = acts.map(a => `<li><strong>${this.esc(a.name || a.object_id)}</strong>${verdict(a)}${outcome(a)}<small>${this.esc([a.kind === "replace_references" ? `${a.object_id} → ${a.target || "?"}` : "", reasons(a)].filter(Boolean).join(" · "))}</small></li>`).join("");
     // What each step is about to change (the diff of an automation, the places of a replacement) and the backup, before the one button.
     const diffs = acts.map(a => ({ a, html: this.planSources(a) })).filter(x => x.html);
     const details = diffs.length ? `<details class="rowdetails fcplandetails"><summary>${t("planDetails")}</summary>${diffs.map(x => `<div class="fcplansrc"><strong>${this.esc(x.a.name || x.a.object_id)}</strong>${x.html}</div>`).join("")}</details>` : "";
@@ -28377,7 +28397,7 @@ class FcRecommendMixin {
       // Undo is offered only where something can be undone: not for a reload, a deleted statistic or a purge (as on the plan page).
       const canUndo = acts.some(a => this.undoWorks(a) && a.kind !== "reload_integration");
       const ok = done && (!plan.verification || plan.verification.ok);
-      head = t(undone ? "fcPlanUndone" : ok ? "fcPlanDone" : done ? "fcPlanCheckFailed" : "fcPlanAborted");
+      head = t(undone ? "fcPlanUndone" : ok ? (status === "partial" ? "fcPlanPartial" : "fcPlanDone") : done ? "fcPlanCheckFailed" : "fcPlanAborted");
       const stop = acts.map(a => a.result?.state === "not_run" ? t(`abort_${a.result.reason}`) : a.result?.stopped ? t(`abort_${a.result.stopped}`) : "").filter(Boolean)[0];
       const checks = plan.verification ? `<div class="checkrow">${plan.verification.checks.map(c => `<span class="pill ${c.ok ? "ok" : "red"}">${c.ok ? "✓" : "✗"} ${this.esc(t(`check_${c.check}`))}</span>`).join("")}</div>` : "";
       body = `<ul class="fcplanrows">${rows}</ul>${checks}${stop ? `<p class="fcfacts">${this.esc(stop)}</p>` : ""}${this.undoMessage && undone ? `<p class="fcfacts">${this.esc(this.undoMessage)}</p>` : ""}`;

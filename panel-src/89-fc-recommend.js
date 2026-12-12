@@ -26,7 +26,7 @@ Object.assign(TEXT.de, {
   fcRecMergeText: "Es ist ein Duplikat von {name}; Zusammenführen räumt es sauber auf.",
   fcRecPickAllText: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
  
-  fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
+  fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanPartial: "Nur teilweise ausgeführt", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
   fcCheckSub: "Wenn es eigentlich laufen sollte: kurz nachsehen.", fcCheck3Power: "Hilft es, das Gerät kurz stromlos zu machen?", fcCheckOpen: "Integration öffnen", fcCheckNewTab: "Was du öffnest, erscheint in einem neuen Tab.", fcCheckOpenDevice: "Gerät öffnen", fcRecSelf1: "{n} Objekt verwendet es, es sollte also laufen.", fcRecSelf: "{n} Objekte verwenden es, es sollte also laufen.", fcCheckAgain: "Erneut prüfen", fcRecSilentUsed1: "{n} Objekt verwendet diese Entitäten.", fcRecSilentUsed: "{n} Objekte verwenden diese Entitäten.", fcRecSilentAlive: "Das Gerät meldet sich, und nichts verwendet diese Entitäten.", fcRecSilentDead: "Nichts kommt mehr an, und nichts verwendet das Gerät. Ist es absichtlich aus? Dann halte das hier fest.", fcRecManyEditor: "Dort behebst du die {n} Befunde selbst.", fcCheckPartSub: "Wenn die Funktionen da sein sollten: kurz nachsehen.", fcCheckPart1: "Ist das normal, solange das Gerät aus ist oder nichts läuft?", fcCheckPart2: "Zeigt die App des Herstellers diese Funktionen gerade an?", fcMarkHintDevice: "Für das Objekt, auch künftig: Die Notiz am Gerät stellt alle seine Ausfälle still, auch wenn es einmal ganz wegbleibt.",
   fcRecNoFixLongLook: "Seit {span} aus, und Housekeeper kann das nicht reparieren. Sollte es laufen, sieh selbst nach.",
   fcCheckHead: "Selbst nachsehen",
@@ -70,7 +70,7 @@ Object.assign(TEXT.en, {
   fcRecMergeText: "It is a duplicate of {name}; merging tidies it up cleanly.",
   fcRecPickAllText: "Nothing refers to them. It only runs at the end as one plan with preview and backup.",
  
-  fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
+  fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanPartial: "Run only in part", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
   fcCheckSub: "If it should be running: take a look.", fcCheck3Power: "Does it help to cut the power for a moment?", fcCheckOpen: "Open the integration", fcCheckNewTab: "What you open shows in a new tab.", fcCheckOpenDevice: "Open the device", fcRecSelf1: "{n} object uses it, so it should be running.", fcRecSelf: "{n} objects use it, so it should be running.", fcCheckAgain: "Check again", fcRecSilentUsed1: "{n} object uses these entities.", fcRecSilentUsed: "{n} objects use these entities.", fcRecSilentAlive: "The device answers, and nothing uses these entities.", fcRecSilentDead: "Nothing arrives any more, and nothing uses the device. Is it off on purpose? Then record that here.", fcRecManyEditor: "There you repair the {n} findings yourself.", fcCheckPartSub: "If these functions should be there: take a look.", fcCheckPart1: "Is that normal while the device is off or nothing is running?", fcCheckPart2: "Does the maker's app offer these functions right now?", fcMarkHintDevice: "For the object, from now on: a note on the device silences all of its outages, even if it is gone altogether one day.",
   fcRecNoFixLongLook: "Down for {span}, and Housekeeper cannot repair this. If it should be running, check it yourself.",
   fcCheckHead: "Check it yourself",
@@ -241,14 +241,19 @@ class FcRecommendMixin {
     return `<details class="fcself fcnote fcstale${rec ? " fcselfrec" : ""}" data-fc-self="stale:${this.esc(f.key)}"${open || rec || this.fcSelfOpen === `stale:${f.key}` ? " open" : ""}><summary><span class="fcii fcii-blue"><ha-icon icon="mdi:timer-cog-outline"></ha-icon></span><span>${rec ? `<em class="fctag">${t("fcRecTag")}</em>` : ""}<b>${t("fcStaleHead")}</b><small>${this.esc(rec ? rec.body : t("fcStaleSub"))}</small></span><ha-icon class="fcchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fcselfbody">${this.fcStaleForm(f, keys).replace("</form>", `<button type="submit" class="btn primary"${this.busy ? " disabled" : ""}>${t("staleSet")}</button></form>`)}</div></details>`;
   }
 
+  // The limit suggested for silent sensors, from the card and from several picks alike: a sensor that already came back
+  // from a long pause gets a limit from that pause; otherwise a week. ``pause`` is the longest one seen.
+  staleSuggestion(findings) {
+    const most = field => Math.max(0, ...findings.map(x => x.evidence?.[0]?.[field] || 0));
+    const idle = most("idle_hours"), pause = most("longest_pause_hours");
+    return { pause, hours: Math.min(8760, pause ? Math.ceil(Math.max(pause * 1.5, idle + 24) / 24) * 24 : Math.max(FC_STALE_HOURS, idle + 24)) };
+  }
+
   // The hours of the limit as a form; ``id`` names it for a button outside it (the foot of a card).
   fcStaleForm(f, keys = null, id = "") {
     const ev = f.evidence?.[0] || {}, t = k => this.t(k);
     const group = (keys || []).map(k => this.data.findings.find(x => x.key === k)).filter(x => x && x.rule_id === "entity.stale");
-    const many = group.length > 1, idle = Math.max(ev.idle_hours || 0, ...group.map(x => x.evidence?.[0]?.idle_hours || 0));
-    // A sensor that already came back from a long pause gets a limit from that pause; otherwise a week.
-    const pause = Math.max(ev.longest_pause_hours || 0, ...group.map(x => x.evidence?.[0]?.longest_pause_hours || 0));
-    const hours = Math.min(8760, pause ? Math.ceil(Math.max(pause * 1.5, idle + 24) / 24) * 24 : Math.max(FC_STALE_HOURS, idle + 24));
+    const many = group.length > 1, { hours, pause } = this.staleSuggestion([f, ...group]);
     const why = pause ? `<span class="factnote">${this.esc(t("fcStalePause").replace("{span}", this.spanText(pause)))}</span>` : "";
     return `<form class="polform"${id ? ` id="${id}"` : ""} data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}>${why}<span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span></form>`;
   }
@@ -598,7 +603,9 @@ class FcRecommendMixin {
     const reasons = a => (a.reasons || []).map(r => t(`reason_${r}`)).join(" ");
     // A step that needs a look or cannot be undone says so on its row, as on the plan page.
     const verdict = a => a.verdict === "review" ? `<span class="pill warn">${t((a.reasons || []).includes("irreversible") ? "verdictIrreversible" : "verdict_review")}</span>` : a.verdict === "blocked" && a.executable === false && !(a.reasons || []).every(r => NOTHING_REASONS.includes(r)) ? `<span class="pill red">${t("verdict_blocked")}</span>` : "";
-    const rows = acts.map(a => `<li><strong>${this.esc(a.name || a.object_id)}</strong>${verdict(a)}<small>${this.esc([a.kind === "replace_references" ? `${a.object_id} → ${a.target || "?"}` : "", reasons(a)].filter(Boolean).join(" · "))}</small></li>`).join("");
+    // After a run that stopped part-way every row says how it ended.
+    const outcome = a => status === "partial" && a.result ? `<span class="pill ${a.result.state === "done" ? "ok" : "warn"}">${t(`result_${a.result.state === "done" ? DONE_RESULTS[a.kind] || "done" : a.result.state}`)}</span>` : "";
+    const rows = acts.map(a => `<li><strong>${this.esc(a.name || a.object_id)}</strong>${verdict(a)}${outcome(a)}<small>${this.esc([a.kind === "replace_references" ? `${a.object_id} → ${a.target || "?"}` : "", reasons(a)].filter(Boolean).join(" · "))}</small></li>`).join("");
     // What each step is about to change (the diff of an automation, the places of a replacement) and the backup, before the one button.
     const diffs = acts.map(a => ({ a, html: this.planSources(a) })).filter(x => x.html);
     const details = diffs.length ? `<details class="rowdetails fcplandetails"><summary>${t("planDetails")}</summary>${diffs.map(x => `<div class="fcplansrc"><strong>${this.esc(x.a.name || x.a.object_id)}</strong>${x.html}</div>`).join("")}</details>` : "";
@@ -621,7 +628,7 @@ class FcRecommendMixin {
       // Undo is offered only where something can be undone: not for a reload, a deleted statistic or a purge (as on the plan page).
       const canUndo = acts.some(a => this.undoWorks(a) && a.kind !== "reload_integration");
       const ok = done && (!plan.verification || plan.verification.ok);
-      head = t(undone ? "fcPlanUndone" : ok ? "fcPlanDone" : done ? "fcPlanCheckFailed" : "fcPlanAborted");
+      head = t(undone ? "fcPlanUndone" : ok ? (status === "partial" ? "fcPlanPartial" : "fcPlanDone") : done ? "fcPlanCheckFailed" : "fcPlanAborted");
       const stop = acts.map(a => a.result?.state === "not_run" ? t(`abort_${a.result.reason}`) : a.result?.stopped ? t(`abort_${a.result.stopped}`) : "").filter(Boolean)[0];
       const checks = plan.verification ? `<div class="checkrow">${plan.verification.checks.map(c => `<span class="pill ${c.ok ? "ok" : "red"}">${c.ok ? "✓" : "✗"} ${this.esc(t(`check_${c.check}`))}</span>`).join("")}</div>` : "";
       body = `<ul class="fcplanrows">${rows}</ul>${checks}${stop ? `<p class="fcfacts">${this.esc(stop)}</p>` : ""}${this.undoMessage && undone ? `<p class="fcfacts">${this.esc(this.undoMessage)}</p>` : ""}`;

@@ -8,7 +8,7 @@ Object.assign(TEXT.de, {
   fcQueueTitle1: "{n} Aktion vorgemerkt", fcQueueTitle: "{n} Aktionen vorgemerkt",
   fcQueueDrop: "Entfernen", fcQueueRun: "Prüfen und ausführen", fcQueueRunHead: "Vorgemerkte Aktionen",
   fcQueueHint: "Noch ist nichts geändert. Erst nach der Vorschau läuft alles zusammen; vorher wird ein Backup gemacht, und du kannst danach alles rückgängig machen.",
-  fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?", fcQueueAsk1: "1 vorgemerkte Aktion ist noch nicht ausgeführt. Trotzdem weiter?",
+  fcQueueAsk: "{n} vorgemerkte Aktionen sind noch nicht ausgeführt. Trotzdem weiter?", fcQueueAsk1: "1 vorgemerkte Aktion ist noch nicht ausgeführt. Trotzdem weiter?", fcQueueTaken: "Für „{name}“ ist schon ein Schritt vorgemerkt. Nimm ihn zuerst zurück, dann geht ein anderer.",
   fcGoneHead: "Brauche ich nicht mehr", fcGoneSub: "Housekeeper schaltet das Gerät ab.", fcGoneOff: "Gerät deaktivieren",
   fcGoneOffText: "Danach meldet Housekeeper nichts mehr dazu. Einstellungen und Verlauf bleiben, du kannst es jederzeit wieder einschalten. Nach {days} Tagen kannst du es unter „Bereinigen“ ganz entfernen.",
   fcGoneHa: "Gerät in Home Assistant öffnen", fcGoneSubHa: "In Home Assistant deaktivieren oder entfernen.",
@@ -21,7 +21,7 @@ Object.assign(TEXT.en, {
   fcQueueTitle1: "{n} action in the plan", fcQueueTitle: "{n} actions in the plan",
   fcQueueDrop: "Remove", fcQueueRun: "Review and run", fcQueueRunHead: "Actions in the plan",
   fcQueueHint: "Nothing is changed yet. Only after the preview does everything run together; a backup is made first, and you can undo it all afterwards.",
-  fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?", fcQueueAsk1: "1 action in the plan has not been run yet. Go on anyway?",
+  fcQueueAsk: "{n} actions in the plan have not been run yet. Go on anyway?", fcQueueAsk1: "1 action in the plan has not been run yet. Go on anyway?", fcQueueTaken: "A step is already marked for “{name}”. Take it back first, then pick another one.",
   fcGoneHead: "Not needed any more", fcGoneSub: "Housekeeper switches the device off.", fcGoneOff: "Disable the device",
   fcGoneOffText: "Housekeeper then reports nothing more about it. Settings and history stay, and you can switch it on again at any time. After {days} days you can remove it altogether under “Clean up”.",
   fcGoneHa: "Open the device in Home Assistant", fcGoneSubHa: "Disable or remove it in Home Assistant.",
@@ -76,9 +76,12 @@ class FcQueueMixin {
   }
 
   // A plan of the card is marked: the card is answered, the next one shows, and the plan waits in the queue of the stage.
+  // A plan takes one step per object, so a second, different one for the same object is not marked.
   fcQueueAdd(key, req, label) {
     const ctx = this.fcCardCtx, name = this.findObject(key)?.name || ctx.f.object_id;
     if (this.fcQueued(ctx.n).some(q => q.key === key && JSON.stringify(q.req) === JSON.stringify(req))) return;
+    const steps = [].concat(req), clash = this.fcQueued(ctx.n).some(q => [].concat(q.req).some(a => steps.some(b => a.object_id === b.object_id && JSON.stringify(a) !== JSON.stringify(b))));
+    if (clash) return this.toast(this.t("fcQueueTaken", { name }), true);
     this.fcLogAdd({ stage: ctx.n, key: ctx.keys[0], keys: ctx.keys, n: ctx.keys.length, action: "pick", name, object: key, label, plan: req });
     this.decide = null; this.markForm = null; this.fcMarkCtx = null;
     if (ctx.keys.includes(this.fcFocus)) this.fcFocus = "";
@@ -105,7 +108,7 @@ class FcQueueMixin {
     const queued = this.fcLogGet().filter(e => ids.includes(e.id));
     return queued.filter(e => {
       const own = actions.filter(a => [].concat(e.plan || []).some(r => r.kind === a.kind && r.object_id === a.object_id));
-      return !own.length || own.some(done);
+      return own.some(done);
     }).map(e => e.id);
   }
 

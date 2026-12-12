@@ -10937,3 +10937,43 @@ test("an entity without a value that something uses is looked at first; switchin
   el.findingSteps = () => ({ now: true });
   assert.ok(!el.fcOnlyOff(f, "entity:sensor.a"), "removing what is no longer provided stays an answer");
 });
+
+test("a step that did not make it into the plan stays marked, a clash is not marked, and a failed save holds the stage", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const log = [{ id: "a", stage: 1, action: "pick", key: "k", object: "entity:sensor.x", plan: { kind: "disable_entity", object_id: "sensor.x" } }, { id: "b", stage: 1, action: "pick", key: "k2", object: "entity:sensor.x", plan: { kind: "remove_entity", object_id: "sensor.x" } }];
+  el.fc = { state: { log }, stages: {} }; el.render = () => {}; el.data = { ...DATA };
+  assert.deepEqual([...el.fcQueueRan(["a", "b"], [{ kind: "disable_entity", object_id: "sensor.x", result: { state: "done" } }])], ["a"]);
+  const toasts = []; el.toast = text => toasts.push(text);
+  el.fcCardCtx = { n: 1, keys: ["k3"], f: { object_id: "sensor.x" } };
+  el.fcQueueAdd("entity:sensor.x", { kind: "set_area", object_id: "sensor.x" }, "Area");
+  assert.ok(toasts.length === 1 && el.fcQueued(1).length === 2);
+  el._hass = { language: "en", callWS: async () => { throw new Error("offline"); } };
+  const went = []; el.fcWiz = { step: 1, on: true }; el.fcWizGo = n => went.push(n);
+  el.fcSeen = () => false; el.fcLeftCards = () => 0; el.fcQueued = () => [];
+  el.fcWizNext();
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(went, []);
+});
+
+test("keep sets no decision without its note, a large round takes the first 250, and a late quick look is dropped", async () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const sent = [];
+  el.data = { ...DATA, findings: [{ key: "k", rule_id: "entity.stale", object_id: "sensor.a", evidence: [{ idle_hours: 169, longest_pause_hours: 240 }] }] };
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg.type.split("/")[1]); if (msg.type.endsWith("/mark_set")) throw new Error("not_found"); return {}; } };
+  await assert.rejects(el.roundKeepOne("k"));
+  assert.deepEqual(sent, ["mark_set"]);
+  assert.equal(el.staleSuggestion(el.data.findings).hours, 360);
+  let asked;
+  el.newPlan = async actions => { asked = actions.length; }; el.toast = () => {};
+  el.round = { rows: Array.from({ length: 251 }, (_, i) => ({ finding_key: `f${i}`, kind: "remove_entity", object_id: `sensor.r${i}` })) };
+  await el.roundPlan(el.round.rows.map(r => r.finding_key));
+  assert.equal(asked, 250);
+  const answers = [];
+  el._hass = { language: "en", callWS: () => new Promise(resolve => answers.push(resolve)) };
+  el.view = "fix"; el.render = () => {};
+  el.fixKey = "a"; const first = el.fixLook();
+  el.fixKey = "b"; const second = el.fixLook();
+  answers[1]({ result: "open" }); answers[0]({ result: "fixed" });
+  await Promise.all([first, second]);
+  assert.equal(el.fixLive.result, "open");
+});

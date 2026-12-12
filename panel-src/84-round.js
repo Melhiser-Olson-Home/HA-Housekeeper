@@ -62,20 +62,25 @@ class RoundMixin {
   }
 
   // "Keep": the decision "intended" with the usual 90 days, and for an entity or device that has no note yet also the
-  // note "do not delete" that locks cleanup steps. Returns the object that got the note ("type:id"), or null.
+  // note "do not delete" that locks cleanup steps. The note comes first and is taken back when the decision fails, so
+  // a finding is never put aside without its lock. Returns the object that got the note ("type:id"), or null.
   async roundKeepOne(key) {
     const finding = this.data.findings.find(f => f.key === key);
     if (!finding) return null;
     const days = this.keepDays(this.findingCritical(finding));
-    await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: this.t("roundKeepReason"), days });
-    const target = this.findingKey(finding), [type, ...rest] = target.split(":");
-    if (!["entity", "device"].includes(type) || this.findObject(target)?.mark) return null;
-    await this._hass.callWS({ type: "ha_housekeeper/mark_set", object_type: type, object_id: rest.join(":"), kind: "keep", reason: this.t("roundKeepReason") });
-    return target;
+    const target = this.findingKey(finding), [type, ...rest] = target.split(":"), object = { object_type: type, object_id: rest.join(":") };
+    const note = ["entity", "device"].includes(type) && !this.findObject(target)?.mark;
+    if (note) await this._hass.callWS({ type: "ha_housekeeper/mark_set", ...object, kind: "keep", reason: this.t("roundKeepReason") });
+    try { await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "keep", reason: this.t("roundKeepReason"), days }); }
+    catch (err) {
+      if (note) await this._hass.callWS({ type: "ha_housekeeper/mark_clear", ...object }).catch(() => {});
+      throw err;
+    }
+    return note ? target : null;
   }
 
   async roundPlan(keys) {
-    const round = this.round, rows = round.rows.filter(r => keys.includes(r.finding_key));
+    const round = this.round, rows = this.capIds(round.rows.filter(r => keys.includes(r.finding_key)));
     round.error = "";
     try {
       const plan = await this.newPlan(rows.map(r => ({ kind: r.kind, object_id: r.object_id })), "cleanup");
