@@ -2,6 +2,12 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unreleased
+
+### Behoben
+
+- **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
+
 ## 2.5.0 - 2026-12-12
 
 ### Vor dem Update lesen

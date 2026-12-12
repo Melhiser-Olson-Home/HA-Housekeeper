@@ -2,6 +2,12 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### Fixed
+
+- **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
+
 ## 2.5.0 - 2026-12-12
 
 ### Read before you update
