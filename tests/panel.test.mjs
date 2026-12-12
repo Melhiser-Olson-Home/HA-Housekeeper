@@ -10953,6 +10953,10 @@ test("a step that did not make it into the plan stays marked, a clash is not mar
   el.fcWizNext();
   await new Promise(r => setTimeout(r, 0));
   assert.deepEqual(went, []);
+  el._hass.callWS = async msg => { if (!msg.done) throw new Error("offline"); return el.fc; };  // only the next stage is not saved
+  el.fcWizNext();
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(went, []);
 });
 
 test("keep sets no decision without its note, a large round takes the first 250, and a late quick look is dropped", async () => {
@@ -10987,4 +10991,18 @@ test("a plan for several picks records only the findings it carried out", () => 
   el.data.findings = [];  // gone by the time the plan has run
   el.fcLogRanPlan(found, [{ kind: "disable_entity", object_id: "sensor.b", result: { state: "done" } }, { kind: "disable_entity", object_id: "sensor.c", result: { state: "not_run" } }]);
   assert.deepEqual([...el.fcLogGet()[0].keys], ["b"]);
+});
+
+test("after a capped plan of stage 4 the rest stays marked, and several silent sensors get one limit from their longest pause and silence", () => {
+  const { el } = panel("en", { clearTimeout: () => {} });
+  const keys = ["f0", "f1"];
+  el.fc = { state: { log: [{ id: "p", stage: 4, action: "pick", key: "f0", keys, n: 2 }] }, stages: {} }; el.render = () => {};
+  el.fcRoundPlanId = "plan"; el.round = { fc: true, rows: keys.map((k, i) => ({ finding_key: k, object_id: `sensor.r${i}` })), picked: new Set(keys) };
+  el.loadRound = () => {};
+  el.fcRoundPlanRan({ plan_id: "plan", actions: [{ object_id: "sensor.r0", result: { state: "done" } }] });
+  assert.deepEqual([...el.fcLogGet()].map(e => `${e.action}:${[...e.keys].join()}`).sort(), ["pick:f1", "ran:f0"]);
+  const silent = (idle_hours, longest_pause_hours) => ({ evidence: [{ idle_hours, longest_pause_hours }] });
+  assert.equal(el.staleSuggestion([silent(100, 48), silent(50, 240)]).hours, 360, "the longest pause of any of them");
+  assert.equal(el.staleSuggestion([silent(400, 48), silent(50)]).hours, 432, "the longest silence counts too");
+  assert.equal(el.staleSuggestion([silent(200), silent(50)]).hours, 224, "without a pause: a week, or a day beyond the silence");
 });

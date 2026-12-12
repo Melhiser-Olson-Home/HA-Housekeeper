@@ -235,6 +235,12 @@ class FirstCleanupMixin {
     else this.render();
   }
 
+  // As fcWizGo, but the stage opens only once it is saved: going on in the tour must not run ahead of the record.
+  async fcWizEnter(n) {
+    if (n >= 1 && n <= 5 && !await this.firstCleanupSet({ action: "stage", stage: n })) return;
+    this.fcWizGo(n, false);
+  }
+
   // The cards of a stage are all gone through; what is left is what was skipped, and going on needs no question.
   fcSeen(n) { return [1, 2, 3, 4].includes(n) && !this.fcWiz?.look && this.stageCount(n) > 0 && !(n === 2 ? [...this.fcOftenQueue(), ...this.fcUnits(2)] : n === 4 ? (this.fcRoundQueue() || [null]) : this.fcUnits(n)).length; }
 
@@ -262,13 +268,13 @@ class FirstCleanupMixin {
     if (this.fcShort() !== short && !await this.firstCleanupSet({ action: "short", short })) return;
     this.openFirstCleanup();
     if (short && !this.stageCount(1)) {
-      if (await this.firstCleanupSet({ action: "stage", stage: 1, done: true })) this.fcWizGo(3);
-    } else this.fcWizGo(1);
+      if (await this.firstCleanupSet({ action: "stage", stage: 1, done: true })) await this.fcWizEnter(3);
+    } else await this.fcWizEnter(1);
   }
 
   // "Go on" after the important ones: the other stages follow, from the suggestions.
   async fcContinue() {
-    if (await this.firstCleanupSet({ action: "short", short: false })) this.fcWizGo(2);
+    if (await this.firstCleanupSet({ action: "short", short: false })) await this.fcWizEnter(2);
   }
 
   // What does not hurry (stages 4 and 5) goes to "Later" with one click; the note under the page takes it back.
@@ -285,8 +291,7 @@ class FirstCleanupMixin {
     const n = this.fcWiz.step, left = this.fcSeen(n) ? this.fcSkippedCards(n) : this.fcLeftCards(n), queued = n === 4 ? this.fcFacts().pending : this.fcQueued(n).length;
     const run = async () => {
       if (!await this.firstCleanupSet({ action: "stage", stage: n, done: true })) return;
-      const next = this.fcAfter(n);
-      if (next === 6) this.fcWizGo(6, false); else this.fcWizGo(next);
+      await this.fcWizEnter(this.fcAfter(n));
     };
     if (queued) this.confirmAsk(this.tCount("fcQueueAsk", queued), run, { title: this.t(this.fcWord("fcSkipTitle", "fcSkipStepTitle")), yes: this.t("fcSkipYes"), danger: false });
     else if (left) this.confirmAsk(this.tCount(this.fcWord("fcSkipAsk", "fcSkipStepAsk"), left), run, { title: this.t(this.fcWord("fcSkipTitle", "fcSkipStepTitle")), yes: this.t("fcSkipYes"), danger: false });
