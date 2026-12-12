@@ -260,7 +260,8 @@ class FcRecommendMixin {
     const stage = this.fcWiz?.step, name = this.findObject(this.findingKey(list[0]))?.name || ids[0];
     this._staleBusy = true;
     try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+      // The server takes 200 sensors in one call; more go in turns.
+      for (let i = 0; i < ids.length; i += 200) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids.slice(i, i + 200), hours });
       await this.refreshData();
     } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
     this._staleBusy = false;
@@ -277,7 +278,7 @@ class FcRecommendMixin {
     if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
     this._staleBusy = true;
     try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+      for (let i = 0; i < ids.length; i += 200) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids.slice(i, i + 200), hours });
       await this.refreshData();
     } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
     this._staleBusy = false;
@@ -497,7 +498,9 @@ class FcRecommendMixin {
     if (ran) this.fcQueueDone(this.fcQueueRan(ran, this.plan?.actions || []));
     // A plan run straight from a card or from the page Fix of the tour is an answer too: it is recorded as carried out.
     else if (!open && key) this.fcLogRanPlan(found || [], this.plan?.actions || []);
-    if (this.view === "fix") { if (open) this.fixGo(1); else { this.fixGo(3); this.startFixWatch(); } }
+    // Only a plan that carried out a step has something to check; a cancelled or undone one goes back to the answers.
+    const did = !open && (this.plan?.actions || []).some(a => a.result?.state === "done");
+    if (this.view === "fix") { if (did) { this.fixGo(3); this.startFixWatch(); } else this.fixGo(1); }
     if (open) await this.discardPlan(); else { this.plan = null; this.render(); }
   }
 
@@ -542,6 +545,8 @@ class FcRecommendMixin {
   fcPlanBlock() {
     this.fcPlanOwn();
     const plan = this.plan, key = this.fcPlanKey;
+    // The error of the marked actions shows on their own card; said here as well, it would stand twice.
+    if (!key && this.fcWizOn() && this.fcQueued([1, 2, 3].includes(this.fcWiz?.step) ? this.fcWiz.step : 0).length) return "";
     if (!key) return this.fcPlanError ? `<section class="panel fcplan"><div class="pad"><div class="error">${this.esc(this.fcPlanError)}</div></div></section>` : "";
     if (!plan) return "";
     const several = new Set((plan.actions || []).map(a => a.object_id)).size;

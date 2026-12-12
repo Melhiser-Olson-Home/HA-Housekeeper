@@ -721,13 +721,15 @@ class FindingsMixin {
     const d = this.decide;
     this.decide = null; this.render();
     if (!d || d.fc) return;  // a card of the cleanup keeps the focus itself
+    // The page Fix has no opener: the focus goes back to its answers.
+    if (this.view === "fix") { (this.shadowRoot?.querySelector?.(".fixopts input:checked") || this.shadowRoot?.querySelector?.(".fixopts input"))?.focus?.(); return; }
     const opener = this.shadowRoot?.querySelector?.(`[data-decide-open="${String(d.key).replace(/["\\]/g, "\\$&")}"]`);
     (opener?.closest?.("details.rowmenu")?.querySelector("summary") || opener)?.focus?.();
   }
 
   async commitDecide() {
     const d = this.decide;
-    if (!d) return;
+    if (!d || d.busy) return;  // a double click sends it once
     if (d.kind === "keep" && !d.reason.trim()) { d.error = "decideNeedReason"; this.render(); return; }
     if (d.kind === "snooze" && !Number(d.days)) d.days = 30;
     if (d.kind === "keep" && d.critical && !Number(d.days)) d.days = this.keepDays(true);
@@ -744,6 +746,7 @@ class FindingsMixin {
       } catch (err) { this.noteError?.("action", err); }  // the history is a convenience; the decision stands
       if (decided.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
+    d.busy = true;
     try {
       for (const key of keys) {
         if (handled.has(key)) continue;
@@ -771,6 +774,7 @@ class FindingsMixin {
       return;
     } catch (err) {
       // The form stays open with the reason the person typed; the ones already decided are not sent again.
+      d.busy = false;
       record();
       if (d.keys && decided.length) d.keys = keys.filter(k => !handled.has(k) && !decided.some(x => x.key === k));
       d.error = this.errText(err);

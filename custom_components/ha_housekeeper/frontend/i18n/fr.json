@@ -7439,5 +7439,7 @@
 "markReasonPh": "p. ex. allumé seulement quand des invités dorment ici",
 "effMarkOneShort": "pannes, futures comprises",
 "effAutoEndShort": "quand il se signale de nouveau",
-"effBackOr": "{a} ou {b}"
+"effBackOr": "{a} ou {b}",
+"fixCatchLoadFailed": "Le dernier passage n’a pas pu être lu pour l’instant.",
+"fcLogRule": "Règle ajoutée"
 }

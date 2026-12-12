@@ -7439,5 +7439,7 @@
 "markReasonPh": "p. ej. solo encendido cuando duermen invitados",
 "effMarkOneShort": "fallos, también futuros",
 "effAutoEndShort": "cuando vuelva a responder",
-"effBackOr": "{a} o {b}"
+"effBackOr": "{a} o {b}",
+"fixCatchLoadFailed": "No se ha podido consultar la última ejecución ahora mismo.",
+"fcLogRule": "Regla añadida"
 }

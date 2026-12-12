@@ -7436,5 +7436,7 @@
 "markReasonPh": "例如：只有客人留宿时才开",
 "effMarkOneShort": "故障，包括以后的",
 "effAutoEndShort": "重新上报时",
-"effBackOr": "{a}或{b}"
+"effBackOr": "{a}或{b}",
+"fixCatchLoadFailed": "暂时无法读取上一次运行。",
+"fcLogRule": "已添加规则"
 }

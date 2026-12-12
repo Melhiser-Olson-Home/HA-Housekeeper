@@ -74,11 +74,15 @@ class FixMixin {
       if (this.fixKey === key) { this.fixWays = this.fixWaysFit(reply?.ways || []); this.fixWaysFailed = false; if (this.view === "fix") await this.fixSortPreselect(); if (this.fixShown()) this.render(); }
     } catch (_) { if (this.fixKey === key) { this.fixWays = []; this.fixWaysFailed = true; if (this.fixShown()) this.render(); } }
     const finding = this.data?.findings?.find(x => x.key === key);
-    if (finding?.topic !== "failing_automations") return;
+    if (finding?.topic === "failing_automations") await this.loadFixFailure(key);
+  }
+
+  // The last failed run of an automation; when the question itself fails, "catch the error" says so and offers it again.
+  async loadFixFailure(key) {
     try {
       const info = await this._hass.callWS({ type: "ha_housekeeper/failure_info", finding_key: key });
       if (this.fixKey === key) { this.fixFailure = info || {}; if (this.fixShown()) this.render(); }
-    } catch (_) { /* the last run is a convenience; the ways stand without it */ }
+    } catch (_) { if (this.fixKey === key) { this.fixFailure = { failed: true }; if (this.fixShown()) this.render(); } }
   }
 
   // A step on a way is "in work": the finding stays open but is marked, and goes back after a week without a step.
@@ -155,8 +159,12 @@ class FixMixin {
     return `<span class="exptags">${seen}${missing}</span><small class="factnote">${this.esc(note + wait)}</small>`;
   }
 
-  // One chip of the head: an icon and a short text; a longer explanation is its tooltip.
-  fixChip(icon, text, cls = "", title = "") { return `<span class="fixchip ${cls}"${title ? ` title="${this.esc(title)}"` : ""}><ha-icon icon="mdi:${icon}"></ha-icon>${this.esc(text)}</span>`; }
+  // One chip of the head: an icon and a short text; a longer explanation is its tooltip, which focus and a long press
+  // show too, and a screen reader reads with the chip.
+  fixChip(icon, text, cls = "", title = "") {
+    const tip = title ? ` tabindex="0" data-tip="${this.esc(title)}" data-tip-plain="1"` : "";
+    return `<span class="fixchip ${cls}"${tip}><ha-icon icon="mdi:${icon}"></ha-icon>${this.esc(text)}${title ? `<small class="sr-only">. ${this.esc(title)}</small>` : ""}</span>`;
+  }
 
   // The chips of the head: what is wrong (how long idle, how long down), what it affects, impact, how sure.
   // ``asked``: a question above them says how long it is down already, so the first chip does not say it again.
@@ -257,7 +265,8 @@ class FixMixin {
     if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${name}</button>`;
     else if (w.way === "catch_error") {
       const step = this.fixFailure?.failure?.step;
-      action = !step ? `<small class="factnote">${this.t("fixCatchNoStep")}</small>` : w.enabled
+      action = this.fixFailure?.failed ? `<small class="factnote">${this.t("fixCatchLoadFailed")}</small><button type="button" class="btn small" data-fix-failure-retry>${this.t("actRetry")}</button>`
+        : !step ? `<small class="factnote">${this.t("fixCatchNoStep")}</small>` : w.enabled
         ? `<button type="button" class="btn" data-fix-catch="${this.esc(step)}"><ha-icon icon="mdi:shield-check-outline"></ha-icon>${name}</button>`
         : `<button type="button" class="btn" data-fix-refactor-on><ha-icon icon="mdi:toggle-switch-outline"></ha-icon>${this.t("fixRefactorOn")}</button>`;
     } else if (w.way === "fix_cause") {
@@ -538,7 +547,7 @@ class FixMixin {
       return `<label class="fixopt${isOn ? " on" : ""}"${ord()} title="${this.esc(plain(e.hint))}"><input type="radio" name="${name}" value="${this.esc(e.id)}" ${e.attr}${isOn ? " checked" : ""}><span class="fcii fcii-${e.tone || (e.rec ? "blue" : "mute")}"><ha-icon icon="${this.esc(e.icon)}"></ha-icon></span><span class="t"><b>${e.name}</b>${e.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${short ? ` <i>${this.esc(short)}</i>` : ""}</span></label>`;
     };
     // One other way alone is named as it is; several are counted (their names, as "More ways for this object", would say it twice).
-    const menuRow = more => more?.length ? `<details class="rowmenu fixmenu"${ord()}><summary class="fixopt more" aria-label="${this.esc(this.t("fixMoreWays"))}" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${more.length === 1 ? this.esc(plain(more[0].name)) : `${this.t("fixMoreWays")} <i>· ${this.formatNumber(more.length)}</i>`}</span><span class="kebab"><ha-icon icon="mdi:dots-vertical"></ha-icon></span></summary><div class="menupop">${more.map(m => `<button type="button" class="menuitem" ${m.attrs}><ha-icon icon="${this.esc(m.icon)}"></ha-icon><span>${m.name}<small>${this.esc(m.hint)}</small></span></button>`).join("")}</div></details>` : "";
+    const menuRow = more => more?.length ? `<details class="rowmenu fixmenu"${ord()}><summary class="fixopt more" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${more.length === 1 ? this.esc(plain(more[0].name)) : `${this.t("fixMoreWays")} <i>· ${this.formatNumber(more.length)}</i>`}</span><span class="kebab"><ha-icon icon="mdi:dots-vertical"></ha-icon></span></summary><div class="menupop">${more.map(m => `<button type="button" class="menuitem" ${m.attrs}><ha-icon icon="${this.esc(m.icon)}"></ha-icon><span>${m.name}<small>${this.esc(m.hint)}</small></span></button>`).join("")}</div></details>` : "";
     const lists = groups.filter(g => g.always || g.rows.length || g.more?.length).map(g => {
       const top = `<div class="fixgrp"${ord()}><b class="eb" id="${g.id}">${g.name}</b><small>${g.sub}</small></div>`;
       return `<div class="fixgrpbox" role="group" aria-labelledby="${g.id}">${top}${g.rows.map(row).join("")}${menuRow(g.more)}${g.note ? `<div class="fixnote"${ord()}>${g.note}</div>` : ""}</div>`;
@@ -547,7 +556,7 @@ class FixMixin {
     // In one column (a phone) the details stand right below the picked row: the order of the grid puts them there.
     const paneOrder = sel?.order ? sel.order + 1 : order + 1;
     const html = pane(sel);
-    return `<div class="fixgrid"><div class="fixopts" role="radiogroup" aria-labelledby="fxq"><h4 class="fixq${askSr ? " sr-only" : ""}" id="fxq" style="order:1">${ask}</h4>${lists.join("")}</div><div class="fixpane" aria-live="polite"${sel ? ' aria-labelledby="fxpane"' : ""} style="order:${paneOrder}">${html}</div></div>`;
+    return `<div class="fixgrid"><div class="fixopts" role="group" aria-labelledby="fxq"><h4 class="fixq${askSr ? " sr-only" : ""}" id="fxq" style="order:1">${ask}</h4>${lists.join("")}</div><div class="fixpane" aria-live="polite"${sel ? ' aria-labelledby="fxpane"' : ""} style="order:${paneOrder}">${html}</div></div>`;
   }
 
   // The text of a button without its icon: the name the foot gives it.
@@ -855,6 +864,7 @@ class FixMixin {
   bindFix(root) {
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fix-step]").forEach(el => el.onclick = () => this.fixGo(Number(el.dataset.fixStep)));
+    root.querySelectorAll("[data-fix-failure-retry]").forEach(el => el.onclick = () => { this.fixFailure = null; this.render(); this.loadFixFailure(this.fixKey); });
     root.querySelectorAll("[data-fix-ways-retry]").forEach(el => el.onclick = () => { this.fixWaysFailed = false; this.fixWays = null; this.render(); this.loadFixWays(this.fixKey); });
     root.querySelectorAll("[data-fix-self-done]").forEach(el => el.onclick = () => { this.fixGo(3); this.startFixWatch(); });
     root.querySelectorAll("[data-fix-open]").forEach(el => el.onclick = ev => { ev.stopPropagation(); el.closest("details")?.removeAttribute("open"); this.openFix(el.dataset.fixOpen); });
@@ -935,7 +945,7 @@ Object.assign(TEXT.de, {
   fixWorkSince: "angefangen am {date}", fixWorkOff: "Nicht mehr bearbeiten",
   fixLastFailure: "Letzter Fehler", fixFailureStep: "bei {step}", fixFailureHint: "Hinweis", fixFailureHintText: "Der Fehlertext nennt {entity}, und die ist ausgefallen. Eine sichere Zuordnung ist das nicht.", fixToFinding: "Zum Befund",
   fixWay_fix_cause: "Erst die Ursache beheben", fixWayHint_fix_cause: "Das Objekt scheitert, weil etwas darunter ausgefallen ist. Ist die Ursache behoben, läuft es von selbst wieder.",
-  fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.",
+  fixWay_catch_error: "Fehler abfangen", fixWayHint_catch_error: "Setzt „bei Fehler weitermachen“ nur an der einen Aktion, die zuletzt gescheitert ist, nie für die ganze Automation. Der Fehler erscheint danach nicht mehr in den Läufen, und der Rest läuft weiter. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixCatchNoStep: "Dafür braucht es einen letzten Fehler im Ablaufprotokoll von Home Assistant; der ist gerade nicht da.", fixCatchLoadFailed: "Der letzte Lauf ließ sich gerade nicht abfragen.",
   fixGroupSort: "Einordnen", fixGroupSortSub: "ändert nur Housekeeper", fixGroupFix: "Beheben", fixGroupFixSub: "ändert Home Assistant; was Housekeeper selbst ausführt, erst als Vorschau",
   fcAllWays: "Anders vorgehen", fcAllWaysText: "Auf einer Seite einordnen oder beheben, mit Vorschau. Von dort führt „Zurück“ wieder zur Bereinigung.",
   fixSortNoteDown: "Ist oft aus: Objekt-Notiz", fixNoteDownShort: "Gilt für Gerät und Entitäten", fixNoteDownPane: "Housekeeper meldet Ausfälle dieses Geräts und seiner Entitäten nicht mehr.", fixSortAllKind: "Für alle dieser Art …",
@@ -971,7 +981,7 @@ Object.assign(TEXT.en, {
   fixWorkSince: "started on {date}", fixWorkOff: "Stop working on it",
   fixLastFailure: "Last failure", fixFailureStep: "at {step}", fixFailureHint: "Hint", fixFailureHintText: "The error text names {entity}, and that is down. It is no safe attribution.", fixToFinding: "Go to the finding",
   fixWay_fix_cause: "Fix the cause first", fixWayHint_fix_cause: "It fails because something below it is down. Once the cause is fixed, it runs again by itself.",
-  fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.",
+  fixWay_catch_error: "Catch the error", fixWayHint_catch_error: "Sets “continue on error” only on the one action that failed last, never for the whole automation. Afterwards the error no longer shows in the runs, and the rest keeps running. With preview, check, backup and undo.", fixCatchNoStep: "This needs a last failure in Home Assistant's trace buffer; there is none right now.", fixCatchLoadFailed: "The last run could not be read just now.",
   fixGroupSort: "Sort it out", fixGroupSortSub: "changes only Housekeeper", fixGroupFix: "Fix", fixGroupFixSub: "changes Home Assistant; what Housekeeper runs itself shows a preview first",
   fcAllWays: "Another way", fcAllWaysText: "Sort it out or fix it on one page, with a preview. From there “Back” leads to the cleanup again.",
   fixSortNoteDown: "Often off: object note", fixNoteDownShort: "Covers the device and its entities", fixNoteDownPane: "Housekeeper no longer reports outages of this device and its entities.", fixSortAllKind: "For all of this kind …",

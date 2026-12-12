@@ -548,7 +548,16 @@ class ExceptionsMixin {
       if (at >= 0 && f.kind !== "any") rules[at] = drafts[0];
       else { if (at >= 0) rules.splice(at, 1); rules.push(...drafts); }
       return rules;
-    }, f).then(saved => { if (saved && many) this.fixManyDone(); else if (saved) this.fixOneDone(); return saved; });
+    }, f).then(saved => {
+      // From "Sort out together" the page stays: its own finding is not answered by the rule of its follow-ups.
+      // Saved from a card of the cleanup, the rule goes into its history ("unknown is normal here").
+      if (saved && f.fcKey && this.fcWizOn()) {
+        const keys = f.fcKeys || [f.fcKey], first = this.findingByKey(f.fcKey);
+        this.fcLogAdd({ stage: this.fcWiz?.step, key: f.fcKey, keys, n: keys.length, action: "rule", name: (first && this.findObject(this.findingKey(first))?.name) || f.fcKey });
+      }
+      if (saved && many) this.fixManyDone(); else if (saved && f.from !== "bulk") this.fixOneDone();
+      return saved;
+    });
   }
 
   bindExceptions(root) {

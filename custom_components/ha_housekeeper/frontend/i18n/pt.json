@@ -7439,5 +7439,7 @@
 "markReasonPh": "p. ex. só ligado quando há hóspedes a dormir",
 "effMarkOneShort": "falhas, também futuras",
 "effAutoEndShort": "quando voltar a responder",
-"effBackOr": "{a} ou {b}"
+"effBackOr": "{a} ou {b}",
+"fixCatchLoadFailed": "Não foi possível ler a última execução agora.",
+"fcLogRule": "Regra adicionada"
 }

@@ -8856,5 +8856,7 @@
 "markReasonPh": "напр., включено, только когда ночуют гости",
 "effMarkOneShort": "сбои, в том числе будущие",
 "effAutoEndShort": "когда оно снова ответит",
-"effBackOr": "{a} или {b}"
+"effBackOr": "{a} или {b}",
+"fixCatchLoadFailed": "Не удалось сейчас прочитать последний запуск.",
+"fcLogRule": "Правило добавлено"
 }

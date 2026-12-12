@@ -8111,5 +8111,7 @@
 "markReasonPh": "napr. zapnuté len vtedy, keď prespávajú hostia",
 "effMarkOneShort": "výpadky, aj budúce",
 "effAutoEndShort": "keď sa znova ozve",
-"effBackOr": "{a} alebo {b}"
+"effBackOr": "{a} alebo {b}",
+"fixCatchLoadFailed": "Posledný beh sa teraz nepodarilo načítať.",
+"fcLogRule": "Pravidlo pridané"
 }

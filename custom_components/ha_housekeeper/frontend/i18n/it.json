@@ -7439,5 +7439,7 @@
 "markReasonPh": "ad es. acceso solo quando dormono ospiti",
 "effMarkOneShort": "guasti, anche futuri",
 "effAutoEndShort": "quando torna a segnalare",
-"effBackOr": "{a} o {b}"
+"effBackOr": "{a} o {b}",
+"fixCatchLoadFailed": "Non è stato possibile leggere l'ultima esecuzione in questo momento.",
+"fcLogRule": "Regola aggiunta"
 }

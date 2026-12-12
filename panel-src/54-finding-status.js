@@ -709,7 +709,7 @@ class FindingStatusMixin {
       // On a card of several findings the rule is offered for every "unknown" one of them.
       const card = JSON.parse(el.dataset.keys || "[]").map(key => this.data.findings.find(f => f.key === key)).filter(f => f?.rule_id === "entity.state_unknown");
       await this.openExceptionFor([...new Set([finding, ...card].map(f => this.findingKey(f)))], "unknown");
-      if (this.excForm && this.fcWizOn()) { this.excForm.fcKey = finding.key; this.render(); }
+      if (this.excForm && this.fcWizOn()) { Object.assign(this.excForm, { fcKey: finding.key, fcKeys: [...new Set([finding, ...card].map(f => f.key))] }); this.render(); }
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
     root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => {

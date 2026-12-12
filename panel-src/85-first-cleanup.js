@@ -6,7 +6,7 @@
 // Findings the server puts off in one step (BULK_LIMIT in first_cleanup.py).
 const FC_BULK_LIMIT = 1000;
 // Answers of the tour that changed Home Assistant: done by oneself, a longer limit, a marked plan that ran. They are not taken back in the tour.
-const FC_FINAL_ACTIONS = ["fixed", "limit", "ran"];
+const FC_FINAL_ACTIONS = ["fixed", "limit", "ran", "rule"];
 
 Object.assign(TEXT.de, {
   fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
@@ -271,11 +271,17 @@ class FirstCleanupMixin {
   }
 
   // What does not hurry (stages 4 and 5) goes to "Later" with one click; the note under the page takes it back.
-  fcRestLater() { return this.onlyOnce("fcRestLater", () => this.fcLaterRun(this.fc.later_days || 90, Math.min(FC_BULK_LIMIT, this.fcOpenIn(4, 5)), [4, 5])); }
+  // Asked first, like the same step in stage 5: it can put up to a thousand findings aside.
+  fcRestLater() {
+    const days = this.fc.later_days || 90, n = Math.min(FC_BULK_LIMIT, this.fcOpenIn(4, 5));
+    if (!n) return;
+    this.confirmAsk(this.tCount("fcLaterConfirm", n, { days }), () => this.onlyOnce("fcRestLater", () => this.fcLaterRun(days, n, [4, 5])), { title: this.t("fcLaterTitle"), yes: this.t("fcLaterYes"), danger: false });
+  }
 
   // "Next" marks the stage done and goes on; with findings left that were not looked at it asks first.
   fcWizNext() {
-    const n = this.fcWiz.step, left = this.fcSeen(n) ? this.fcSkippedCards(n) : this.fcLeftCards(n), queued = this.fcQueued(n).length;
+    // Stage 4 marks into its round, not into the queue of a stage: what is marked there and not yet removed counts.
+    const n = this.fcWiz.step, left = this.fcSeen(n) ? this.fcSkippedCards(n) : this.fcLeftCards(n), queued = n === 4 ? this.fcFacts().pending : this.fcQueued(n).length;
     const run = async () => {
       await this.firstCleanupSet({ action: "stage", stage: n, done: true });
       const next = this.fcAfter(n);
@@ -390,7 +396,8 @@ class FirstCleanupMixin {
     const shortHint = t("fcShortWay", { now: t("level_now"), soon: t("level_soon"), cards: this.tCount("fcCards", cards) });
     const allHint = [t("fcAllWay", { cards: this.tCount("fcCards", all) }), suggestions ? this.tCount("fcAllSuggest", suggestions) : "", t("fcPauseAny")].filter(Boolean).join(" ");
     const hint = { now: "fcWelNowHint", soon: "fcWelSoonHint", whenever: "fcWelLaterHint" };
-    const lvl = levels.map(([l, c]) => `<span title="${esc(t(hint[l]))}" class="fixchip lvl${c ? "" : " none"} lvl-${l}"><strong>${n(c)}</strong>${t(`level_${l}`)}</span>`).join("");
+    // The explanation of a level is its tooltip, shown on focus and a long press too, and read with it.
+    const lvl = levels.map(([l, c]) => `<span tabindex="0" data-tip="${esc(t(hint[l]))}" data-tip-plain="1" class="fixchip lvl${c ? "" : " none"} lvl-${l}"><strong>${n(c)}</strong>${t(`level_${l}`)}<small class="sr-only">. ${esc(t(hint[l]))}</small></span>`).join("");
     const watched = this.fcWatched(), following = this.fcFollowing(), gone = this.leftoverCount();
     const facts = [
       following ? this.fixChip("link-variant", this.tCount("fcFollowsChip", following), "hint", this.tCount("fcWelFollow", following)) : "",
@@ -400,7 +407,7 @@ class FirstCleanupMixin {
     // The stages as rows: what each one is and how much it holds. The two of "only what matters" carry a star.
     const rows = [1, 2, 3, 4, 5].map(i => {
       const c = this.stageCount(i), key = [1, 3].includes(i);
-      return `<div class="fcrow" title="${esc(t(`fcStage${i}Hint`))}"><span class="fcnum${c ? "" : " ok"}">${c ? i : '<ha-icon icon="mdi:check"></ha-icon>'}</span><span class="fcrname"><b>${t(`fcStage${i}`)}</b>${key && important ? ` <ha-icon class="fcstar" icon="mdi:star-outline" title="${esc(t("fcOnlyImportant"))}"></ha-icon>` : ""}</span><span class="fcrres">${t(`fcStage${i}Hint`)}</span>${c ? `<span class="pill mute">${t("fcLeft", { n: n(c) })}</span>` : `<span class="pill ok">${t("fcSumNone")}</span>`}<span></span></div>`;
+      return `<div class="fcrow" title="${esc(t(`fcStage${i}Hint`))}"><span class="fcnum${c ? "" : " ok"}">${c ? i : '<ha-icon icon="mdi:check"></ha-icon>'}</span><span class="fcrname"><b>${t(`fcStage${i}`)}</b>${key && important ? ` <ha-icon class="fcstar" icon="mdi:star-outline" title="${esc(t("fcOnlyImportant"))}"></ha-icon><i class="sr-only">${esc(t("fcOnlyImportant"))}</i>` : ""}</span><span class="fcrres">${t(`fcStage${i}Hint`)}</span>${c ? `<span class="pill mute">${t("fcLeft", { n: n(c) })}</span>` : `<span class="pill ok">${t("fcSumNone")}</span>`}<span></span></div>`;
     }).join("");
     const off = this.fcReadOnly() ? this.notice("warn", t("fcOffWelcome", { mode: this.modeName() }), { extra: `<button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button>` }) : "";
     const begin = (attr, label, tip, primary) => `<button type="button" class="btn${primary ? " primary" : ""}" ${attr} title="${esc(tip)}">${t(label)}</button>`;
@@ -483,7 +490,7 @@ class FirstCleanupMixin {
     if (["keep", "later"].includes(e.action) && e.n === 0) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.tCount("fcLogFollows", e.keys?.length || 0)}`;
     if (["keep", "later"].includes(e.action) && e.keys?.length > (e.n ?? 1)) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.t("fcLogN", { n: this.formatNumber(e.keys.length) })}`;
     if (["keep", "later"].includes(e.action) && e.n > 1) return `${this.t(e.action === "keep" ? "fcKeep" : "fcLater")} · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}`;
-    return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick", fixed: "fcLogFixed", limit: "fcLogLimit", ran: "fcLogRan" }[e.action] || "fcLogSkip");
+    return this.t({ keep: "fcKeep", later: "fcLater", hidden: "fcLogHidden", mark: "fcLogMark", nothanks: "fcNoThanks", skip: "fcLogSkip", pick: "fcLogPick", fixed: "fcLogFixed", limit: "fcLogLimit", ran: "fcLogRan", rule: "fcLogRule" }[e.action] || "fcLogSkip");
   }
 
   // The note under the card after an answer: what was done, with the way back for a few seconds. A decision on a
@@ -1296,7 +1303,8 @@ class FirstCleanupMixin {
     if (!fc) return `<div class="stack fcstack"><div class="tourtop">${title}</div><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`;
     if (this.fcWiz.step === null) {
       // A finished pass is not shown again: opening begins the next one, the finished one is kept as the last pass.
-      if (this.fcResumeStep() === 6 && this.fcArchivedFor !== fc.state?.started_at) { this.fcArchive(); return `<div class="stack fcstack"><div class="tourtop">${title}</div><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`; }
+      // The short way at its end is not finished yet: its end page, with "go on" and "the rest to later", shows again.
+      if (this.fcResumeStep() === 6 && fc.state?.finished_at && this.fcArchivedFor !== fc.state?.started_at) { this.fcArchive(); return `<div class="stack fcstack"><div class="tourtop">${title}</div><section class="panel"><div class="pad"><small>${this.t("loading")}</small></div></section></div>`; }
       this.fcWizSet(this.fcResumeStep());
     }
     const n = this.fcWiz.step, error = fc.error ? this.notice("warn", fc.error) : "";
@@ -1370,8 +1378,9 @@ class FirstCleanupMixin {
       const left = this.stageCount(i), isDone = done.includes(i) && (!left || closed), cur = i === n, named = cur || short;
       const label = this.t(`fcStage${i}`), num = this.fcNumber(i), tip = this.esc(`${this.t(this.fcWord("fcStageOf", "fcShortStep"), { n: num })} · ${label}`);
       const cls = `fixstep${cur ? " on" : isDone ? " done" : " off"}${named ? "" : " num"}`;
-      const inner = `<b aria-hidden="true">${isDone && !cur ? "✓" : num}</b>${named ? `<span>${this.esc(label)}</span>` : ""}`;
-      const el = i < n && n <= 5 ? `<button type="button" class="${cls}" data-fc-goto="${i}" title="${tip}" aria-label="${tip}">${inner}</button>` : `<span class="${cls}" title="${tip}" aria-label="${tip}"${cur ? ' aria-current="step"' : ""}>${inner}</span>`;
+      // The name is read from hidden text: an aria-label on a plain span is not read reliably.
+      const inner = `<b aria-hidden="true">${isDone && !cur ? "✓" : num}</b>${named ? `<span aria-hidden="true">${this.esc(label)}</span>` : ""}<small class="sr-only">${tip}</small>`;
+      const el = i < n && n <= 5 ? `<button type="button" class="${cls}" data-fc-goto="${i}" title="${tip}">${inner}</button>` : `<span class="${cls}" title="${tip}"${cur ? ' aria-current="step"' : ""}>${inner}</span>`;
       return `${idx ? '<li class="sep" aria-hidden="true"></li>' : ""}<li>${el}</li>`;
     });
     return `<ol class="fixsteps fcsteps" aria-label="${this.esc(this.t("fcStepsLabel"))}">${items.join("")}</ol>`;
@@ -1486,7 +1495,7 @@ Object.assign(TEXT.de, {
   fcEndFollow: "Folgebefunde", fcEndFollowSub: "gehören zu den Ursachen", fcEndFollowN: "{n} hängen an Ausfällen", fcEndFollowN1: "1 hängt an einem Ausfall", 
   
   fcKeep: "Passt so", fcKeepHint: "Nur dieser Befund, ohne Notiz am Objekt. Kommt am {date} wieder.", fcLater: "Später", fcLaterHint: "Ein Klick. Kommt am {date} wieder.", fcLaterHintAll: "Ein Klick für alle {n} Befunde. Kommt am {date} wieder.",
-  fcLogFixed: "Selbst erledigt", fcLogRan: "Ausgeführt", fcLogLimit: "Limit geändert", fcKeepReason: "Beim Aufräumen mit „Passt so“ bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Für das Objekt, auch künftig und bei Ausfällen. Du wählst die Art.", fcNoteTitle: "Objekt-Notiz setzen", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen auf später gelegt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
+  fcLogFixed: "Selbst erledigt", fcLogRan: "Ausgeführt", fcLogLimit: "Limit geändert", fcLogRule: "Regel angelegt", fcKeepReason: "Beim Aufräumen mit „Passt so“ bestätigt", fcOptSave: "Übernehmen und weiter", fcIgnoreHint: "Housekeeper liegt hier falsch. Der Befund verschwindet.", fcMarkHint: "Für das Objekt, auch künftig und bei Ausfällen. Du wählst die Art.", fcNoteTitle: "Objekt-Notiz setzen", fcLogHidden: "Fehlalarm", fcSumHidden: "{n} als Fehlalarm", fcLaterOneReason: "Beim Aufräumen auf später gelegt", fcSkipCard: "Nur jetzt überspringen", fcGroupHead: "Das ist betroffen ({n} Befunde)", fcGroupNote: "Deine Antwort gilt für alle", fcLogN: "{n} Befunde", fcAsList: "Als Liste ansehen", fcToCards: "Zurück zu den Karten",
   fcSince: "erkannt {age}",
   fcCardsDone: "Alle Karten dieser Etappe sind durchgesehen.", fcCardsLeft: "Alle Karten sind durchgesehen, {n} übersprungene bleiben offen.", fcCardsLeft1: "Alle Karten sind durchgesehen, 1 übersprungene bleibt offen.", fcCardsAgain: "Übersprungene noch einmal zeigen",
   fcTake: "Objekt-Notiz setzen", fcNoThanks: "Ablehnen", fcTakeAll: "Alle {n} Vorschläge übernehmen", fcTakeAllText: "Setzt bei allen die Objekt-Notiz. Vorher fragt Housekeeper nach.",
@@ -1527,7 +1536,7 @@ Object.assign(TEXT.en, {
   fcEndFollow: "Follow-up findings", fcEndFollowSub: "belong to the causes", fcEndFollowN: "{n} hang on outages", fcEndFollowN1: "1 hangs on an outage", 
   
   fcKeep: "Fine as is", fcKeepHint: "This finding only, without a note on the object. Comes back on {date}.", fcLater: "Later", fcLaterHint: "One click. Comes back on {date}.", fcLaterHintAll: "One click for all {n} findings. Comes back on {date}.",
-  fcLogFixed: "Done by yourself", fcLogRan: "Carried out", fcLogLimit: "Limit changed", fcKeepReason: "Confirmed as fine as is in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "For the object, from now on, outages included. You choose the kind.", fcNoteTitle: "Set an object note", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Moved to later in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
+  fcLogFixed: "Done by yourself", fcLogRan: "Carried out", fcLogLimit: "Limit changed", fcLogRule: "Rule added", fcKeepReason: "Confirmed as fine as is in the cleanup", fcOptSave: "Apply and continue", fcIgnoreHint: "Housekeeper is wrong here. The finding goes away.", fcMarkHint: "For the object, from now on, outages included. You choose the kind.", fcNoteTitle: "Set an object note", fcLogHidden: "False alarm", fcSumHidden: "{n} as false alarm", fcLaterOneReason: "Moved to later in the cleanup", fcSkipCard: "Skip for now", fcGroupHead: "What is affected ({n} findings)", fcGroupNote: "Your answer applies to all", fcLogN: "{n} findings", fcAsList: "View as list", fcToCards: "Back to the cards",
   fcSince: "found {age}",
   fcCardsDone: "All cards of this stage are looked at.", fcCardsLeft: "All cards are looked at, {n} skipped ones stay open.", fcCardsLeft1: "All cards are looked at, 1 skipped one stays open.", fcCardsAgain: "Show the skipped ones again",
   fcTake: "Set an object note", fcNoThanks: "Decline", fcTakeAll: "Take all {n} suggestions", fcTakeAllText: "Sets the object note on all of them. Housekeeper asks first.",

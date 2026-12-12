@@ -246,7 +246,8 @@ class MarksMixin {
     this.markForm.linked = mark ? [] : this.markLinkedOf(item);
     if (quiet) return;
     this.render();
-    this.shadowRoot?.querySelector?.("[data-mark-kind]")?.focus?.();
+    // On the page Fix the note is the pane of a picked answer: the focus stays on the answers, so the arrows keep picking.
+    if (this.view !== "fix") this.shadowRoot?.querySelector?.("[data-mark-kind]")?.focus?.();
   }
 
   // The integration of a device that does not start while the device is off: a note on the device alone leaves that
@@ -324,7 +325,7 @@ class MarksMixin {
 
   async commitMark() {
     const f = this.markForm;
-    if (!f) return;
+    if (!f || f.busy) return;  // a double click sends it once
     const [object_type, ...rest] = f.key.split(":");
     const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: f.kind, reason: f.reason.trim() };
     if (Number(f.days)) msg.days = Number(f.days);
@@ -339,6 +340,7 @@ class MarksMixin {
       msg.auto_clear = true;
       msg.grace_minutes = Number(f.grace);
     }
+    f.busy = true;
     try {
       await this._hass.callWS(msg);
       // Every object that got the note, so taking it back in the cleanup clears them all.
@@ -349,11 +351,12 @@ class MarksMixin {
       // On the page Fix opened from a card of the cleanup the note goes into its history as well.
       const ctx = this.fcMarkCtx || (this.view === "fix" && this.fixFc && !this.fixMany && this.fixKey ? { stage: this.fcWiz?.step, keys: [this.fixKey], name: this.findObject(f.key)?.name || f.key } : null);
       this.fcMarkCtx = null;
-      if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: set, n: ctx.keys.length, action: "mark", name: ctx.name }));
+      // "Do not delete" hides nothing: the card stays, so the note counts no finding as answered.
+      if (ctx) this.fcNotify(this.fcLogAdd({ stage: ctx.stage, key: ctx.keys[0], keys: ctx.keys, targets: set, n: f.kind === "keep" ? 0 : ctx.keys.length, action: "mark", name: ctx.name }));
       await this.refreshData();
       this.render();
       return this.fixOneDone();
-    } catch (err) { f.error = this.t("markFailed", { reason: this.errText(err) }); }
+    } catch (err) { f.busy = false; f.error = this.t("markFailed", { reason: this.errText(err) }); }
     this.render();
   }
 
@@ -439,7 +442,8 @@ class MarksMixin {
       const unseen = form.querySelector("[data-mark-unseen]");
       if (unseen) unseen.onchange = ev => { this.markForm.unseen = Number(ev.target.value); };
       const more = form.querySelector("[data-mark-more]");
-      if (more) more.ontoggle = () => { this.markForm.more = more.open; };
+      // Closed, its summary line shows what was changed inside (the fields change the state without drawing).
+      if (more) more.ontoggle = () => { const was = this.markForm.more; this.markForm.more = more.open; if (was && !more.open) this.render(); };
       const grace = form.querySelector("[data-mark-grace]");
       if (grace) grace.onchange = ev => { this.markForm.grace = Number(ev.target.value); };
       const target = form.querySelector("[data-mark-target]");

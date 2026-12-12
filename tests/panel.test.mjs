@@ -10188,7 +10188,10 @@ test("the welcome of the cleanup counts in findings and offers only what matters
   for (const x of el.data.findings.slice(0, 2)) x.ignored = true;
   const end = el.fcShortEnd();
   assert.ok(end.includes("What matters is looked at") && end.includes("data-fc-restlater") && end.includes("1 follow-up"));
-  await el.fcRestLater();
+  let asked = "", ran;
+  el.confirmAsk = (text, yes) => { asked = text; ran = yes(); };
+  el.fcRestLater(); await ran;
+  assert.ok(asked.includes("Put 2 findings off for 90 days"), "asked first, as in stage 5");
   const later = calls.find(c => c.type.endsWith("/first_cleanup_later"));
   assert.equal(JSON.stringify(later.stages), "[4,5]");
 });
@@ -10638,7 +10641,7 @@ test("the page Fix puts the action of the picked way into the foot, and leaves t
   const rows = html.split('<details class="rowmenu fixmenu"')[0], menu = html.split('<div class="menupop">')[1] || "";
   assert.deepEqual([...rows.matchAll(/<input type="radio" name="fix-pick" value="[^"]*" data-fix-way="([^"]+)"/g)].map(m => m[1]), ["way:replace_target", "way:remove_reference", "way:open_editor", "way:disable_automation"], "four ways in view, the recommended one first");
   assert.ok(menu.includes('data-fix-way="way:delete_automation"') && menu.includes("data-fix-self-done") && !menu.includes("way:replace_target"), "the fifth way and the look again are in the menu, the recommended one never");
-  assert.ok(html.includes('aria-label="More ways"') && html.includes('role="radiogroup"'));
+  assert.ok(html.includes('title="More ways"') && html.includes('role="group" aria-labelledby="fxq"'));
   assert.ok(foot(html).includes('data-fix-id-replace="sensor.gone"') && foot(html).includes("Preview: Replace the target") && html.includes("data-fix-id-new"), "the picked way: its select beside the list, its action as the button of the foot");
   el.fixWayPick("way:delete_automation");
   html = el.fixView();
