@@ -9577,8 +9577,8 @@ class StormsMixin {
         { key: "share", label: "stormColNoNew", dir: "desc", get: share },
       ],
       filters: [
-        { name: "type", label: "sortType", all: this.t("allTypes"), options: ["entities", "integrations", "events"].map(id => [id, this.t(STORM_TYPE_LABEL[id])]).filter(([id]) => groups.some(g => g.type === id)) },
-        { name: "kind", label: "stormColKinds", all: this.t("stormFilterKind"), options: present.map(k => [k, this.t(`stormKind_${k}`)]) },
+        { name: "type", multi: true, label: "sortType", all: this.t("allTypes"), options: ["entities", "integrations", "events"].map(id => [id, this.t(STORM_TYPE_LABEL[id])]).filter(([id]) => groups.some(g => g.type === id)) },
+        { name: "kind", multi: true, label: "stormColKinds", all: this.t("stormFilterKind"), options: present.map(k => [k, this.t(`stormKind_${k}`)]) },
       ],
       filterFns: { type: (g, v) => g.type === v, kind: (g, v) => kindsOf(g).includes(v) },
       text: g => g.items.flatMap(f => [f.name, f.entity_id, f.title, f.event_type]).join(" "), tie: g => g.key, empty: "stormNone", columns,
