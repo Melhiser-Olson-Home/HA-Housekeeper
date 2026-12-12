@@ -17,7 +17,7 @@ class StormsMixin {
 
   // "2 automations, 1 script": what uses the loud entity, by type.
   stormUsedText(followers) {
-    return Object.entries(followers || {}).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(followers || {}).map(([type, n]) => (TEXT.en[`used_${type}1`] ? this.tCount(`used_${type}`, n) : `${this.formatNumber(n)} ${this.t(type)}`)).join(", ");
   }
 
   stormFindingText(f) {

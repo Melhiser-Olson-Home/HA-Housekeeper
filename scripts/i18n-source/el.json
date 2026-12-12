@@ -7418,7 +7418,19 @@
 "fcStalePause": "f1a8a2f5",
 "fcPlanPartial": "e7563d68",
 "fcQueueTaken": "4d8d4ae1",
-"stormColUsed": "a02dadd1"
+"stormColUsed": "a02dadd1",
+"used_automation": "63d5ce35",
+"used_automation1": "6bebc4c2",
+"used_script": "8f636d94",
+"used_script1": "0d189657",
+"used_scene": "340277ea",
+"used_scene1": "5e81be76",
+"used_dashboard": "d7893ab3",
+"used_dashboard1": "5c589217",
+"used_entity": "ad0c4d03",
+"used_entity1": "9457c2b9",
+"used_config_entry": "7cb86b7b",
+"used_config_entry1": "addbfae7"
 },
 "setup": {
 "title": "644c2647",
