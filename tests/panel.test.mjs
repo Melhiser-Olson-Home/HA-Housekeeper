@@ -2495,20 +2495,20 @@ test("the graph bar switches between list and graph, sets depth and filters", ()
   el.render();
   html = shadow.innerHTML;
   assert.ok(html.includes('<svg class="graphsvg"') && !html.includes('<div class="path">'));
-  for (const text of ["Levels", "All relations", "Certain only", "What breaks when removed?"]) assert.ok(html.includes(text), text);
-  assert.ok(html.includes('<option value="TRIGGERS_ON"'), "the relation filter lists the relations that exist");
+  for (const text of ["Levels", "Filter", "What breaks when removed?"]) assert.ok(html.includes(text), text);
+  el._colOpen = "graph:filter"; el.render();
+  assert.ok(shadow.innerHTML.includes('data-graph-rel="TRIGGERS_ON"') && shadow.innerHTML.includes("Certain only"), "the relation filter lists the relations that exist");
 
   const depthButtons = [1, 2, 3].map(n => ({ dataset: { graphDepth: String(n) } }));
-  const select = id => ({ value: "" });
-  const relation = select(), conf = select(), more = {}, impact = {};
-  shadow.querySelectorAll = selector => (selector === "[data-graph-depth]" ? depthButtons : []);
-  shadow.querySelector = selector => ({ "#graphRel": relation, "#graphConf": conf, "[data-graph-impact]": { addEventListener: (_, fn) => { impact.fn = fn; } }, "[data-graph-more]": { addEventListener: (_, fn) => { more.fn = fn; } } }[selector] || null);
+  const relation = { dataset: { graphRel: "TRIGGERS_ON" } }, conf = { dataset: {} }, more = {}, impact = {};
+  shadow.querySelectorAll = selector => ({ "[data-graph-depth]": depthButtons, "[data-graph-rel]": [relation], "[data-graph-sure]": [conf] }[selector] || []);
+  shadow.querySelector = selector => ({ "[data-graph-impact]": { addEventListener: (_, fn) => { impact.fn = fn; } }, "[data-graph-more]": { addEventListener: (_, fn) => { more.fn = fn; } } }[selector] || null);
   el.render();
   depthButtons[2].onclick();
   assert.equal(el.graphDepth, 3);
-  relation.value = "TRIGGERS_ON"; relation.onchange();
+  relation.onclick();
   assert.equal(el.graphRel, "TRIGGERS_ON");
-  conf.value = "certain"; conf.onchange();
+  conf.onclick();
   assert.equal(el.graphConf, "certain");
   impact.fn();
   assert.equal(el.graphImpact, true);

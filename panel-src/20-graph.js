@@ -208,12 +208,29 @@ class GraphMixin {
     const toggle = canGraph ? `<div class="seg" role="group" aria-label="${this.esc(this.t("graphMode"))}">${[["list", "graphList"], ["graph", "graphGraph"]].map(([mode, label]) => `<button class="btn ${(graph ? "graph" : "list") === mode ? "primary" : ""}" data-pref="graphMode|${mode}" aria-pressed="${(graph ? "graph" : "list") === mode}">${this.t(label)}</button>`).join("")}</div>` : "";
     if (!graph) return toggle ? `<div class="panel graphbar">${toggle}</div>` : `<p class="factnote graphphone">${this.t("graphPhone")}</p>`;
     const depth = [1, 2, 3, 4].map(n => `<button class="btn ${this.graphDepth === n ? "primary" : ""}" data-graph-depth="${n}" aria-pressed="${this.graphDepth === n}">${n}</button>`).join("");
-    const relations = [...new Set(this.graphModel(item, key, { depth: this.graphDepth, limit: 400 }).edges.map(e => e.edge.relation))].sort();
-    const relSelect = `<select id="graphRel" aria-label="${this.esc(this.t("graphRelation"))}"><option value="">${this.t("graphAllRelations")}</option><option value="@origin" ${this.graphRel === "@origin" ? "selected" : ""}>${this.t("graphRelOrigin")}</option><option value="@usage" ${this.graphRel === "@usage" ? "selected" : ""}>${this.t("graphRelUsage")}</option>${relations.map(r => `<option value="${r}" ${this.graphRel === r ? "selected" : ""}>${this.t(r)}</option>`).join("")}</select>`;
-    const confSelect = `<select id="graphConf" aria-label="${this.esc(this.t("graphConfidence"))}"><option value="all" ${this.graphConf === "all" ? "selected" : ""}>${this.t("graphAllConf")}</option><option value="certain" ${this.graphConf === "certain" ? "selected" : ""}>${this.t("graphCertainOnly")}</option></select>`;
+    const filter = this.graphFilter(item, key);
     const impact = this.impact(item, key);
     const impactBtn = impact ? `<button class="btn ${this.graphImpact ? "primary" : ""}" data-graph-impact aria-pressed="${this.graphImpact}">${this.t("graphImpact")}</button>` : "";
-    return `<div class="panel graphbar">${toggle}<span class="graphctl"><small>${this.t("graphDepth")}</small><span class="seg" role="group" aria-label="${this.esc(this.t("graphDepth"))}">${depth}</span></span>${relSelect}${confSelect}${impactBtn}</div>`;
+    return `<div class="panel graphbar">${filter.note}${toggle}<span class="graphctl"><small>${this.t("graphDepth")}</small><span class="seg" role="group" aria-label="${this.esc(this.t("graphDepth"))}">${depth}</span></span>${filter.button}${impactBtn}${filter.chips}</div>`;
+  }
+
+  // The two filters of the graph as on the lists: one button, the chips below it and the active ones above the bar.
+  // Each is one choice, a second click lifts it; a chip counts the connections it would leave.
+  graphFilter(item, key) {
+    const relation = this.graphRel, certain = this.graphConf === "certain", open = this._colOpen === "graph:filter";
+    const count = (rel, sure) => this.graphModel(item, key, { depth: this.graphDepth, relation: rel, certainOnly: sure, limit: 400, group: false }).edges.length;
+    const relLabel = r => this.t(r === "@origin" ? "graphRelOrigin" : r === "@usage" ? "graphRelUsage" : r);
+    const active = (relation ? 1 : 0) + (certain ? 1 : 0);
+    const button = `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="graph:filter" aria-expanded="${open}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>`;
+    const remove = (attr, label) => `<button type="button" class="chip fchip" ${attr} aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`;
+    const note = active ? `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${relation ? remove(`data-graph-rel="${this.esc(relation)}"`, `${this.t("graphRelation")}: ${relLabel(relation)}`) : ""}${certain ? remove("data-graph-sure", `${this.t("graphConfidence")}: ${this.t("graphCertainOnly")}`) : ""}<span class="spacer"></span><button class="btn quiet" data-graph-unfilter>${this.t("filterResetAll")}</button></div>` : "";
+    if (!open) return { button, note, chips: "" };
+    const present = [...new Set(this.graphModel(item, key, { depth: this.graphDepth, limit: 400, group: false }).edges.map(e => e.edge.relation))].sort();
+    if (relation && !relation.startsWith("@") && !present.includes(relation)) present.push(relation);
+    const chip = (on, n, attr, label) => `<button type="button" class="chip lfchip${on ? " on" : n === 0 ? " none" : ""}" ${attr} aria-pressed="${on}">${this.esc(label)}<i>${this.formatNumber(n)}</i></button>`;
+    const group = (name, chips) => `<div class="lfgroup"><span class="lfname">${this.esc(name)}</span><div class="lfchips">${chips}</div></div>`;
+    const chips = `<div class="filterchips" role="group" aria-label="${this.esc(this.t("filterMenu"))}">${group(this.t("graphRelation"), ["@origin", "@usage", ...present].map(r => chip(relation === r, count(r, certain), `data-graph-rel="${this.esc(r)}"`, relLabel(r))).join(""))}${group(this.t("graphConfidence"), chip(certain, count(relation, true), "data-graph-sure", this.t("graphCertainOnly")))}<div class="lffoot"><strong>${this.t("filterHits", { n: this.formatNumber(count(relation, certain)) })}</strong>${active ? `<button type="button" class="linkbtn" data-graph-unfilter>${this.t("filterReset")}</button>` : ""}</div></div>`;
+    return { button, note, chips };
   }
 
   // The legend under the graph, always shown: a small sample of each line and frame, then how to read arrows and levels.
