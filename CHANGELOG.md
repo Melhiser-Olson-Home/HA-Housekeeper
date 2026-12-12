@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+### Read before you update
+
+Most of this only matters if you use Housekeeper's values in automations, templates or scripts of your own. Decisions, object notes, rules and saved settings are kept.
+
+- **Sensors count differently:**
+  - “Findings” and “New findings” count only “Look now” and “When you get to it”, a cause with its follow-ups once. Check the limits in your automations.
+  - The sensors per kind (such as “Unavailable entities”) also count what can wait, but not what is still being watched.
+  - “House health” is urgent (`urgent`) only with “Look now”.
+- **Attribute `topics` of the sensor “House health”:** `level` has new values: `now`, `soon`, `whenever` or `none` instead of `high`, `medium`, `low`, `info` or `none`. Templates that ask for the old values no longer match; Housekeeper's own card is adapted.
+- **Event `ha_housekeeper_critical_finding`:** fires only for “Look now” and once per cause. An outage no longer fires it just by lasting.
+- **Action “Start scan”:** `high` in the response now counts “Look now”.
+- **Scripts of your own with a long-lived token** can no longer write decisions, object notes, exception rules and logbook entries through the panel's commands (WebSocket). Use the actions of the AI access instead, except for exception rules: those can only be set in the panel.
+- **New reports are possible:** calls of missing actions on dashboards and in template helpers, automations and scripts in home functions (also as notifications), and violations of rules that found too little so far.
+
 ### New
 
 - **Findings by urgency:**
@@ -23,20 +37,19 @@
   - Linked devices (same hardware, several entries) are suggested and noted together.
 - **Replacing actions:**
   - A missing action (such as the `notify` of an old phone) can be replaced with an existing one at its finding or in the assistant “Replace references”, also several in one plan.
-  - Calls on dashboard cards and in template helpers are checked too, so new findings can appear after the update.
+  - Calls on dashboard cards and in template helpers are checked too.
   - An automation that calls a missing action can be disabled or deleted at its finding.
 - **Entities no longer provided** have a tab of their own under “Clean up”, grouped by integration and device.
 - **Filters:** in the findings and many other lists (such as inventory, batteries, unused entities) the filters are chips you can combine, shown with the number of matches.
 - **Exception rules:** a rule can be limited to “unknown”, so “not available” is still reported.
 - **Batteries:** when the battery of a device that went silent was low last, the finding says so and suggests changing it.
-- **Home functions** also report automations and scripts that never end well, mostly fail or no longer do anything; after the update this can bring notifications.
+- **Home functions** also report automations and scripts that never end well, mostly fail or no longer do anything.
 - **Greek:** community translation by arkas80.
 
 ### Changed
 
-- **Sensors and events count differently:** “Findings” counts only “Look now” and “When you get to it”, a cause with its follow-ups once. The house status is urgent only with “Look now”, and `ha_housekeeper_critical_finding` fires only for it. Automations built on these values may react differently.
 - **Findings:**
-  - The four outage thresholds are now waiting times; with active use Housekeeper waits 4 hours instead of 1.
+  - The four outage thresholds are now waiting times; with active use Housekeeper waits 4 hours instead of 1. Values you saved yourself are kept.
   - What a voice assistant may use counts as used. The rule “Exposure without use” is gone for that reason.
   - “Unknown” on a device that delivers other values no longer grows loud just by lasting.
   - A cause is at least as urgent as the most urgent thing that hangs on it.
@@ -78,12 +91,12 @@
   - Automations and scripts that call a missing target were in no stage.
   - Quick answers on one card after another are no longer lost, and a plan that changed nothing keeps the marks.
   - “Undo” takes back an object note on linked devices as well.
-- **Rules** report less by mistake (such as “Helper reads itself” and for blueprint automations) and find unused templates, batteries without an automation and unused recorder entities again, so new violations can appear.
+- **Rules** report less by mistake (such as “Helper reads itself” and for blueprint automations) and find unused templates, batteries without an automation and unused recorder entities again.
 - **Undo and protection:**
   - “Undo” leaves alone what has been created again or changed by you since; before, a renamed entity could be deleted by it.
   - An object note keeps protecting after its review date and during a replacement.
   - No plan starts while old backups are deleted automatically; an entry that changed no longer stops the whole cleanup round.
-  - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches; your own scripts with a long-lived token are refused.
+  - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches.
 - **Settings:** switching the notification about new broken references no longer shows an error.
 - **Themes:** drop-down menus stay readable with translucent themes (such as Frosted Glass or Liquid Glass).
 

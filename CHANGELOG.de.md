@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+### Vor dem Update lesen
+
+Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templates oder Skripten verwendet. Entscheidungen, Objekt-Notizen, Regeln und gespeicherte Einstellungen bleiben erhalten.
+
+- **Sensoren zählen anders:**
+  - „Befunde“ und „Neue Befunde“ zählen nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal. Prüfe Grenzwerte in deinen Automationen.
+  - Die Sensoren je Art (etwa „Nicht verfügbare Entitäten“) zählen auch, was warten kann, aber nicht, was noch beobachtet wird.
+  - „Zustand des Hauses“ ist nur noch bei „Jetzt ansehen“ dringend (`urgent`).
+- **Attribut `topics` am Sensor „Zustand des Hauses“:** `level` hat neue Werte: `now`, `soon`, `whenever` oder `none` statt `high`, `medium`, `low`, `info` oder `none`. Templates, die die alten Werte abfragen, finden nichts mehr; Housekeepers eigene Karte ist angepasst.
+- **Ereignis `ha_housekeeper_critical_finding`:** kommt nur noch bei „Jetzt ansehen“ und einmal je Ursache. Ein Ausfall löst es nicht mehr allein durch seine Dauer aus.
+- **Aktion „Scan starten“:** `high` in der Antwort zählt jetzt „Jetzt ansehen“.
+- **Eigene Skripte mit langlebigem Token** können über die Panel-Befehle (WebSocket) keine Entscheidungen, Objekt-Notizen, Ausnahmeregeln und Logbuch-Einträge mehr schreiben. Dafür gibt es die Aktionen des KI-Zugriffs, ausgenommen Ausnahmeregeln: Die gehen nur im Panel.
+- **Neue Meldungen möglich:** Aufrufe fehlender Aktionen auf Dashboards und in Template-Helfern, Automationen und Skripte in Hausfunktionen (auch als Benachrichtigung) und Verstöße gegen Regeln, die bisher zu wenig fanden.
+
 ### Neu
 
 - **Befunde nach Dringlichkeit:**
@@ -23,20 +37,19 @@
   - Verknüpfte Geräte (gleiche Hardware, mehrere Einträge) werden zusammen vorgeschlagen und notiert.
 - **Aktionen ersetzen:**
   - Eine fehlende Aktion (etwa `notify` eines alten Handys) lässt sich am Befund oder im Assistenten „Verweise ersetzen“ durch eine vorhandene ersetzen, auch mehrere in einem Plan.
-  - Aufrufe auf Dashboard-Karten und in Template-Helfern werden mit geprüft; nach dem Update können dadurch neue Befunde erscheinen.
+  - Aufrufe auf Dashboard-Karten und in Template-Helfern werden mit geprüft.
   - Eine Automation, die eine fehlende Aktion aufruft, lässt sich am Befund deaktivieren oder löschen.
 - **Nicht mehr gelieferte Entitäten** haben unter „Bereinigen“ einen eigenen Reiter, nach Integration und Gerät gruppiert.
 - **Filter:** In den Befunden und vielen anderen Listen (etwa Inventar, Akkus, ungenutzte Entitäten) sind die Filter Chips, die man kombinieren kann, mit der Zahl der Treffer.
 - **Ausnahmeregeln:** Eine Regel lässt sich auf „unbekannt“ beschränken, „nicht verfügbar“ wird dann weiter gemeldet.
 - **Akkus:** War die Batterie eines verstummten Geräts zuletzt schwach, sagt der Befund das und rät, sie zu tauschen.
-- **Hausfunktionen** melden auch Automationen und Skripte, die nie erfolgreich enden, meist fehlschlagen oder nichts mehr bewirken; nach dem Update können dadurch Benachrichtigungen kommen.
+- **Hausfunktionen** melden auch Automationen und Skripte, die nie erfolgreich enden, meist fehlschlagen oder nichts mehr bewirken.
 - **Griechisch:** Übersetzung aus der Community von arkas80.
 
 ### Geändert
 
-- **Sensoren und Ereignisse zählen anders:** „Befunde“ zählt nur noch „Jetzt ansehen“ und „Bei Gelegenheit“, eine Ursache samt Folgen einmal. Der Hausstatus ist nur bei „Jetzt ansehen“ dringend, und `ha_housekeeper_critical_finding` kommt nur noch dafür. Automationen, die auf diese Werte bauen, können danach anders reagieren.
 - **Befunde:**
-  - Die vier Schwellen für Ausfälle sind jetzt Wartezeiten; bei aktiver Nutzung wird 4 Stunden statt 1 Stunde abgewartet.
+  - Die vier Schwellen für Ausfälle sind jetzt Wartezeiten; bei aktiver Nutzung wird 4 Stunden statt 1 Stunde abgewartet. Selbst gespeicherte Werte bleiben.
   - Was ein Sprachassistent verwenden darf, zählt als genutzt. Die Regel „Freigabe ohne Verwendung“ entfällt deshalb.
   - „Unbekannt“ an einem Gerät, das andere Werte liefert, wird nicht mehr allein durch die Dauer laut.
   - Eine Ursache ist mindestens so dringend wie das Dringendste, das an ihr hängt.
@@ -78,12 +91,12 @@
   - Automationen und Skripte, die ein fehlendes Ziel aufrufen, standen in keiner Etappe.
   - Schnelle Antworten auf aufeinanderfolgende Karten gehen nicht mehr verloren, und ein Plan ohne Wirkung lässt die Vormerkungen stehen.
   - „Rückgängig“ nimmt eine Objekt-Notiz auch an verknüpften Geräten zurück.
-- **Regeln** melden weniger falsch (etwa „Helfer liest sich selbst“ und bei Blueprint-Automationen) und finden ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten wieder; es können neue Verstöße erscheinen.
+- **Regeln** melden weniger falsch (etwa „Helfer liest sich selbst“ und bei Blueprint-Automationen) und finden ungenutzte Templates, Batterien ohne Automation und ungenutzte Recorder-Entitäten wieder.
 - **Rückgängig und Schutz:**
   - „Rückgängig“ lässt in Ruhe, was inzwischen wieder angelegt oder von dir geändert wurde; vorher konnte eine umbenannte Entität dabei gelöscht werden.
   - Eine Objekt-Notiz schützt auch nach ihrem Prüfdatum und beim Ersetzen.
   - Während alte Backups automatisch gelöscht werden, startet kein Plan; ein geänderter Eintrag bricht nicht mehr die ganze Aufräum-Runde ab.
-  - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei; eigene Skripte mit langlebigem Token werden abgewiesen.
+  - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet keinen Fehler mehr.
 - **Themes:** Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
 
