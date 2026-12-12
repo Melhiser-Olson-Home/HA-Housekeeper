@@ -4396,6 +4396,7 @@
 "staleStateOff": "Não vigiado (desligado)",
 "staleStateNone": "Não vigiado: não é um sensor de medição. Liga com um limite próprio.",
 "staleLast": "Última atividade: {date}",
+"fcStalePause": "Maior pausa até agora: {span}",
 "staleHeard": "Dispositivo ouvido pela última vez: {date}, o que conta como sinal de vida",
 "staleSet": "Definir limite",
 "staleOff": "Desligar",

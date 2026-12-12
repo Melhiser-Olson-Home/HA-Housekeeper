@@ -4811,6 +4811,7 @@
 "staleStateOff": "Nesleduje sa (vypnuté)",
 "staleStateNone": "Nesleduje sa: nejde o merací senzor. Zapni vlastný limit.",
 "staleLast": "Posledná aktivita: {date}",
+"fcStalePause": "Najdlhšia doterajšia pauza: {span}",
 "staleHeard": "Zariadenie sa naposledy ozvalo: {date}, to sa počíta ako znak života",
 "staleSet": "Nastaviť limit",
 "staleOff": "Vypnúť",

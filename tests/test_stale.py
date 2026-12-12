@@ -18,6 +18,7 @@ CUTOFF = STARTED + timedelta(minutes=5)
 def _store() -> StaleStore:
     store = StaleStore.__new__(StaleStore)
     store.anchors, store.limits, store.heartbeat, store._shifted = {}, {}, None, False
+    store.pauses = {}
     store._save = lambda: None  # type: ignore[method-assign]
     return store
 
@@ -94,3 +95,13 @@ def test_a_device_that_is_still_heard_has_no_silent_sensors(heard_from, findings
     )
     store.observe([meter, seen], NOW, STARTED, CUTOFF, 48)
     assert len(store.findings([meter, seen], NOW, 48)) == findings
+
+
+def test_the_longest_pause_a_sensor_came_back_from_is_noted_with_its_finding():
+    store = _store()
+    store.anchors = {"sensor.t": (NOW - timedelta(hours=80)).isoformat()}
+    back = NOW - timedelta(minutes=10)
+    store.observe([_item(reported=back)], NOW, STARTED, CUTOFF, 48)
+    later = NOW + timedelta(hours=60)
+    finding = store.findings([_item(reported=back)], later, 48)[0]
+    assert finding["evidence"][0]["longest_pause_hours"] == 79

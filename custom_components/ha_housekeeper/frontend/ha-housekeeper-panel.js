@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"90e701d1d2"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4ccc41f6ee"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"45b9ee998a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"71b33d9dbc"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5cfd1212a9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0678730af3"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8f884f4d7e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"008d42e8e4"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"816552f6c6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"223e0c2e0d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3712d1dd04"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"afab8fe001"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ca67aad9fc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"68e6a01841"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"bc6b2e339e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9f200cd71f"}];
 
 const TEXT = {
   de: {
@@ -16510,14 +16510,14 @@ Object.assign(TEXT.de, {
   stale: "Meldet nicht mehr", staleIdle: "seit {hours} h keine neue Meldung (Limit {limit} h)",
   staleTitle: "Meldet nicht mehr", staleHint: "Ein Sensor, der seinen letzten Wert behält, aber länger als das Limit nichts Neues meldet, erscheint als Befund. Überwacht werden standardmäßig Sensoren mit Messwerten; alle anderen nur mit eigenem Limit (z. B. ein Türkontakt, der mindestens täglich meldet).",
   staleStateDefault: "Standardlimit: {hours} h", staleStateOwn: "Eigenes Limit: {hours} h", staleStateOff: "Nicht überwacht (ausgeschaltet)", staleStateNone: "Nicht überwacht: kein Messwert-Sensor. Mit eigenem Limit einschalten.",
-  staleLast: "Letzte Aktivität: {date}", staleHeard: "Gerät zuletzt gehört: {date}, das zählt als Lebenszeichen", staleSet: "Limit setzen", staleOff: "Ausschalten", staleDefault: "Standard verwenden", staleHours: "Stunden", staleFailed: "Das Limit konnte nicht gespeichert werden: {reason}",
+  staleLast: "Letzte Aktivität: {date}", fcStalePause: "Längste Pause bisher: {span}", staleHeard: "Gerät zuletzt gehört: {date}, das zählt als Lebenszeichen", staleSet: "Limit setzen", staleOff: "Ausschalten", staleDefault: "Standard verwenden", staleHours: "Stunden", staleFailed: "Das Limit konnte nicht gespeichert werden: {reason}",
   optStaleTitle: "Sensoren ohne neue Werte", optStaleHint: "Nach so vielen Stunden ohne neue Meldung erscheint ein Sensor mit Messwerten als Befund. 0 schaltet die Erkennung aus. Pro Sensor änderbar.",
 });
 Object.assign(TEXT.en, {
   stale: "Stops reporting", staleIdle: "no new report for {hours} h (limit {limit} h)",
   staleTitle: "Stops reporting", staleHint: "A sensor that keeps its last value but reports nothing new for longer than the limit appears as a finding. Sensors with measurements are watched by default; everything else only with its own limit (for example a door contact that reports at least daily).",
   staleStateDefault: "Default limit: {hours} h", staleStateOwn: "Own limit: {hours} h", staleStateOff: "Not watched (switched off)", staleStateNone: "Not watched: not a measuring sensor. Switch on with an own limit.",
-  staleLast: "Last activity: {date}", staleHeard: "Device last heard: {date}, which counts as a sign of life", staleSet: "Set limit", staleOff: "Switch off", staleDefault: "Use default", staleHours: "Hours", staleFailed: "The limit could not be saved: {reason}",
+  staleLast: "Last activity: {date}", fcStalePause: "Longest pause so far: {span}", staleHeard: "Device last heard: {date}, which counts as a sign of life", staleSet: "Set limit", staleOff: "Switch off", staleDefault: "Use default", staleHours: "Hours", staleFailed: "The limit could not be saved: {reason}",
   optStaleTitle: "Sensors without new values", optStaleHint: "After this many hours without a new report a sensor with measurements appears as a finding. 0 switches the detection off. Can be changed per sensor.",
 });
 
@@ -16534,12 +16534,13 @@ class StaleMixin {
     const state = own === 0 ? this.t("staleStateOff") : own != null ? this.t("staleStateOwn", { hours }) : hours ? this.t("staleStateDefault", { hours }) : this.t("staleStateNone");
     const last = item.stale_last_activity ? ` · ${this.t("staleLast", { date: this.formatDate(item.stale_last_activity) })}` : "";
     const heard = item.stale_heard ? ` · ${this.t("staleHeard", { date: this.formatDate(item.stale_heard) })}` : "";
+    const pause = item.stale_pause_hours ? ` · ${this.t("fcStalePause").replace("{span}", this.spanText(item.stale_pause_hours))}` : "";
     const id = this.esc(item.object_id);
     const controls = `<span class="unitfield"><input type="number" min="1" max="8760" data-stale-hours value="${this.esc(own || hours || 48)}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span>
       <button type="submit" class="btn primary">${this.t("staleSet")}</button>
       <button type="button" class="btn" data-stale-off="${id}">${this.t("staleOff")}</button>
       ${own != null ? `<button type="button" class="btn quiet" data-stale-default="${id}">${this.t("staleDefault")}</button>` : ""}`;
-    return { state: `${this.esc(state)}${this.esc(last)}${this.esc(heard)}`, controls, id };
+    return { state: `${this.esc(state)}${this.esc(last)}${this.esc(heard)}${this.esc(pause)}`, controls, id };
   }
 
   staleCard(item) {
@@ -28001,8 +28002,11 @@ class FcRecommendMixin {
     const ev = f.evidence?.[0] || {}, t = k => this.t(k);
     const group = (keys || []).map(k => this.data.findings.find(x => x.key === k)).filter(x => x && x.rule_id === "entity.stale");
     const many = group.length > 1, idle = Math.max(ev.idle_hours || 0, ...group.map(x => x.evidence?.[0]?.idle_hours || 0));
-    const hours = Math.min(8760, Math.max(FC_STALE_HOURS, idle + 24));
-    return `<form class="polform"${id ? ` id="${id}"` : ""} data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span></form>`;
+    // A sensor that already came back from a long pause gets a limit from that pause; otherwise a week.
+    const pause = Math.max(ev.longest_pause_hours || 0, ...group.map(x => x.evidence?.[0]?.longest_pause_hours || 0));
+    const hours = Math.min(8760, pause ? Math.ceil(Math.max(pause * 1.5, idle + 24) / 24) * 24 : Math.max(FC_STALE_HOURS, idle + 24));
+    const why = pause ? `<span class="factnote">${this.esc(t("fcStalePause").replace("{span}", this.spanText(pause)))}</span>` : "";
+    return `<form class="polform"${id ? ` id="${id}"` : ""} data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}>${why}<span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span></form>`;
   }
 
 

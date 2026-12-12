@@ -246,8 +246,11 @@ class FcRecommendMixin {
     const ev = f.evidence?.[0] || {}, t = k => this.t(k);
     const group = (keys || []).map(k => this.data.findings.find(x => x.key === k)).filter(x => x && x.rule_id === "entity.stale");
     const many = group.length > 1, idle = Math.max(ev.idle_hours || 0, ...group.map(x => x.evidence?.[0]?.idle_hours || 0));
-    const hours = Math.min(8760, Math.max(FC_STALE_HOURS, idle + 24));
-    return `<form class="polform"${id ? ` id="${id}"` : ""} data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span></form>`;
+    // A sensor that already came back from a long pause gets a limit from that pause; otherwise a week.
+    const pause = Math.max(ev.longest_pause_hours || 0, ...group.map(x => x.evidence?.[0]?.longest_pause_hours || 0));
+    const hours = Math.min(8760, pause ? Math.ceil(Math.max(pause * 1.5, idle + 24) / 24) * 24 : Math.max(FC_STALE_HOURS, idle + 24));
+    const why = pause ? `<span class="factnote">${this.esc(t("fcStalePause").replace("{span}", this.spanText(pause)))}</span>` : "";
+    return `<form class="polform"${id ? ` id="${id}"` : ""} data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"${many ? ` data-fc-stale-keys="${this.esc(JSON.stringify(group.map(x => x.key)))}"` : ""}>${why}<span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(t("staleHours"))}"><span>${t("staleHours")}</span></span></form>`;
   }
 
 

@@ -10573,6 +10573,9 @@ test("a sensor that reports nothing new gets a longer limit as the answer, and t
   el.findObject = () => ({ stale_override: 48 }); // own limit: three times it
   assert.equal(el.fcRecByFacts(stale(144), "entity:sensor.x").act, "look");
   assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="168"/);
+  const paused = stale(72);
+  paused.evidence[0].longest_pause_hours = 120; // came back after 5 days before: the limit comes from that
+  assert.match(el.fcStaleForm(paused), /Längste Pause bisher: 5 [\s\S]*value="192"/);
 });
 
 test("the editor way of a broken reference points to the row Check, other findings keep the plain hint", () => {

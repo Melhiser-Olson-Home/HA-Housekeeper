@@ -4508,6 +4508,7 @@
 "staleStateOff": "Non controllato (disattivato)",
 "staleStateNone": "Non controllato: non è un sensore di misura. Attiva con un limite proprio.",
 "staleLast": "Ultima attività: {date}",
+"fcStalePause": "Pausa più lunga finora: {span}",
 "staleHeard": "Dispositivo sentito l’ultima volta: {date}, vale come segno di vita",
 "staleSet": "Imposta limite",
 "staleOff": "Disattiva",
