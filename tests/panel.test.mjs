@@ -6180,6 +6180,10 @@ test("an app is an object of its own: status, detail tabs with rights and load, 
   assert.ok(overview.includes("1.0") && overview.includes("Update auf 1.1") && overview.includes("Terminal &lt;b&gt;x&lt;/b&gt;") && !overview.includes("<b>x</b>"));
   assert.ok(el.appAccessCard(app).includes("Voller Hardwarezugriff"));
   assert.ok(/MB/.test(el.appLoadCard(app)) && /0[.,]4 %/.test(el.appLoadCard(app)), "the load tab shows memory and CPU");
+  Object.assign(el.appUsage(app), { folders: [{ name: "<db>", bytes: 3000, area: "data", children: [{ kind: "files", bytes: 3000 }] }] });
+  assert.ok(el.appLoadCard(app).includes("&lt;db&gt;") && !el.appLoadCard(app).includes("appfoldersub"), "the folders of the data are listed, closed");
+  el.appFoldersOpen = ["core_ssh/data/<db>"];
+  assert.ok(el.appLoadCard(app).includes("appfoldersub"), "an open folder shows what is in it");
   assert.ok(el.appRowAttrs({ slug: "core_ssh", name: "SSH" }).includes('data-object="app:core_ssh"'));
   assert.ok(el.appRowAttrs({ slug: "unknown", name: "U" }).includes("data-ha-path"), "an app the scan does not know opens in Home Assistant");
   el.view = "inventory"; el.render();

@@ -535,7 +535,23 @@ class SystemMixin {
     const ram = app.memory_usage === null || app.memory_usage === undefined ? "–" : `${this.formatBytes(app.memory_usage)}${app.memory_limit ? ` / ${this.formatBytes(app.memory_limit)}` : ""}`;
     const size = b => (b === null || b === undefined ? "–" : this.formatBytes(b));
     const rows = fact("sysColCpu", cpu) + fact("sysColRam", ram) + fact("sysColData", size(app.data_bytes)) + fact("accAppConfig", size(app.config_bytes)) + (app.size_bytes !== null && app.size_bytes !== undefined ? fact("accAppTotal", size(app.size_bytes)) : "");
-    return `<div class="stack"><section class="panel"><div class="panelhead"><div><h2>${this.t("accAppLoad")}</h2><p>${this.t("sysTabAppsHint")}</p></div></div><div class="facts">${rows}</div></section><section class="panel"><div class="pad"><small><button class="link" data-jump="storage">${this.t("storage")}</button></small></div></section></div>`;
+    return `<div class="stack"><section class="panel"><div class="panelhead"><div><h2>${this.t("accAppLoad")}</h2><p>${this.t("sysTabAppsHint")}</p></div></div><div class="facts">${rows}</div></section>${this.appFolderCard(app)}<section class="panel"><div class="pad"><small><button class="link" data-jump="storage">${this.t("storage")}</button></small></div></section></div>`;
+  }
+
+  // Which folders the data of an app is in, two levels; the Supervisor names folders only, so the files of a folder
+  // and the folders beyond the largest are one row each.
+  appFolderCard(app) {
+    if (!app.folders?.length) return "";
+    const open = this.appFoldersOpen || [];
+    const line = (row, path, area, sub) => {
+      const key = `${path}/${row.name}`, shown = open.includes(key);
+      const lead = row.children ? this.expandBtn("data-app-folder", key, shown, this.t(shown ? "appFolderClose" : "appFolderOpen", { name: row.name })) : `<span class="tile compgap" aria-hidden="true"></span>`;
+      const name = row.kind === "files" ? `<em>${this.t("appFolderFiles")}</em>` : row.kind === "more" ? `<em>${this.esc(row.count === 1 ? this.t("appFolderMore1") : this.t("appFolderMore", { count: this.formatNumber(row.count) }))}</em>` : this.esc(row.name);
+      const html = `<tr class="${sub ? "appfoldersub" : ""}"><td><div class="compname">${lead}<span class="appfoldername">${name}</span></div></td><td>${area ? this.t(area === "config" ? "accAppConfig" : "sysColData") : ""}</td><td class="nowrap">${this.esc(this.formatBytes(row.bytes))}</td><td>${this.sysShare(row.bytes, app.size_bytes)}</td></tr>`;
+      return html + (row.children && shown ? row.children.map(c => line(c, key, "", true)).join("") : "");
+    };
+    const body = app.folders.map(row => line(row, `${app.slug}/${row.area}`, row.area, false)).join("");
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("appFolders")}</h2><p>${this.t("appFoldersHint")}</p></div></div><div class="tablewrap"><table class="evtable appfolders"><thead><tr><th>${this.t("appColFolder")}</th><th>${this.t("appColArea")}</th><th>${this.t("sysColSize")}</th><th>${this.t("appColShare")}</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
   }
 
   // ---------------------------------------------------------------- Detail page of an integration
@@ -714,6 +730,11 @@ class SystemMixin {
     root.querySelectorAll("[data-comp-open]").forEach(el => el.addEventListener("click", () => {
       const open = this.compOpen || [];
       this.compOpen = open.includes(el.dataset.compOpen) ? open.filter(x => x !== el.dataset.compOpen) : [...open, el.dataset.compOpen];
+      this.render();
+    }));
+    root.querySelectorAll("[data-app-folder]").forEach(el => el.addEventListener("click", () => {
+      const open = this.appFoldersOpen || [], key = el.dataset.appFolder;
+      this.appFoldersOpen = open.includes(key) ? open.filter(x => x !== key) : [...open, key];
       this.render();
     }));
     root.querySelectorAll("[data-sys-refresh]").forEach(el => el.onclick = () => this.sysLoad(el.dataset.sysRefresh, true));

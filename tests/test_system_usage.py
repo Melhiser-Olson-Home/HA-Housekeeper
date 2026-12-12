@@ -147,6 +147,28 @@ def test_supervisor_answers_become_disk_and_categories() -> None:
     )
     assert [c["id"] for c in categories["children"]] == ["system", "addons_data", "addons_config"]
     assert apps == {"core_ssh": {"data": 150, "config": 5}}
+    deep = {"id": "db", "used_bytes": 90, "children": [{"id": "wal", "used_bytes": 30}]}
+    sub = {"id": "core_ssh", "used_bytes": 100, "children": [deep]}
+    only_files = {"id": "core_ssh", "used_bytes": 5}
+    _, apps = disk_categories(
+        {
+            "used_bytes": 105,
+            "children": [
+                {"id": "addons_data", "used_bytes": 100, "children": [sub]},
+                {"id": "addons_config", "used_bytes": 5, "children": [only_files]},
+            ],
+        }
+    )
+    assert apps["core_ssh"]["folders"] == [
+        {
+            "name": "db",
+            "bytes": 90,
+            "area": "data",
+            "children": [{"name": "wal", "bytes": 30}, {"kind": "files", "bytes": 60}],
+        },
+        {"kind": "files", "bytes": 10, "area": "data"},
+        {"kind": "files", "bytes": 5, "area": "config"},
+    ]
 
 
 async def test_system_usage_without_a_supervisor(hass: HomeAssistant, tmp_path) -> None:
