@@ -6283,7 +6283,7 @@
 "fixNoWays": "这类发现项目前还没有引导式的方法。你可以对其作出决定，或打开该对象。",
 "fixWaysFailed": "无法加载方法。",
 "fixLiveError": "检查失败。请重试。",
-"fixOpenActions": "此对象的更多方式",
+"fixOpenActions": "此对象的全部操作",
 "fcAllWays": "换一种方式",
 "fcAllWaysText": "在一个页面中归类或修复，均可预览。从那里点击“返回”会回到清理。",
 "fixCollectTitle": "一并修复",
@@ -6312,7 +6312,7 @@
 "fixWayHint_exchange": "用于已被替换的设备：将自动化和场景迁移到新设备。",
 "fixWay_replace_entity": "替换实体",
 "fixWayHint_replace_entity": "将所有使用此实体的位置迁移到另一个实体。",
-"fixWay_object_actions": "此对象的更多方式",
+"fixWay_object_actions": "此对象的全部操作",
 "fixWay_disable_automation": "停用自动化",
 "fixWayHint_disable_automation": "关闭该自动化；它会被保留，之后可以重新开启。带预览、确认和撤销。",
 "fixWay_delete_automation": "删除自动化",
@@ -7438,5 +7438,11 @@
 "effAutoEndShort": "重新上报时",
 "effBackOr": "{a}或{b}",
 "fixCatchLoadFailed": "暂时无法读取上一次运行。",
-"fcLogRule": "已添加规则"
+"fcLogRule": "已添加规则",
+"fcWayOffBare": "实体会被停用。",
+"fcWayOffUsed1": "实体会被停用；之后有 {n} 处会缺少它的值。",
+"fcWayOffUsed": "实体会被停用；之后有 {n} 处会缺少它的值。",
+"fcWayOffHelper": "辅助元素会保留；只能通过“删除辅助元素”来移除。",
+"fcCheckHelper": "此实体由辅助元素 {name} 创建。如果设备提供其他值，通常是模板或其来源已经不对了。",
+"fcCheckOpenHelper": "打开辅助元素"
 }

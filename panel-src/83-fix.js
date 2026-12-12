@@ -546,11 +546,20 @@ class FixMixin {
       e.order = order + 2;
       return `<label class="fixopt${isOn ? " on" : ""}"${ord()} title="${this.esc(plain(e.hint))}"><input type="radio" name="${name}" value="${this.esc(e.id)}" ${e.attr}${isOn ? " checked" : ""}><span class="fcii fcii-${e.tone || (e.rec ? "blue" : "mute")}"><ha-icon icon="${this.esc(e.icon)}"></ha-icon></span><span class="t"><b>${e.name}</b>${e.rec ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}${short ? ` <i>${this.esc(short)}</i>` : ""}</span></label>`;
     };
-    // One other way alone is named as it is; several are counted (their names, as "More ways for this object", would say it twice).
-    const menuRow = more => more?.length ? `<details class="rowmenu fixmenu"${ord()}><summary class="fixopt more" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${more.length === 1 ? this.esc(plain(more[0].name)) : `${this.t("fixMoreWays")} <i>· ${this.formatNumber(more.length)}</i>`}</span><span class="kebab"><ha-icon icon="mdi:dots-vertical"></ha-icon></span></summary><div class="menupop">${more.map(m => `<button type="button" class="menuitem" ${m.attrs}><ha-icon icon="${this.esc(m.icon)}"></ha-icon><span>${m.name}<small>${this.esc(m.hint)}</small></span></button>`).join("")}</div></details>` : "";
+    // What does not fit stays in the list, folded: "More ways" opens below its row, each way one line like the rows above (its
+    // whole sentence in the tooltip). A way that deletes stands last, after a line. One other way alone is shown as it is.
+    const gone = m => /^mdi:(delete|delete-outline|trash-can|trash-can-outline)$/.test(m.icon || "");
+    const moreItem = m => `<button type="button" class="fixfolditem${gone(m) ? " danger" : ""}" ${m.attrs} title="${this.esc(plain(m.hint))}"><span class="fcii fcii-${gone(m) ? "red" : "mute"}"><ha-icon icon="${this.esc(m.icon)}"></ha-icon></span><span class="t"><b>${m.name}</b>${m.hint ? ` <i>${this.esc(this.fixShort(plain(m.hint)))}</i>` : ""}</span></button>`;
+    const menuRow = (more, gid) => {
+      if (!more?.length) return "";
+      if (more.length === 1) return `<div class="fixfoldlist one"${ord()}>${moreItem(more[0])}</div>`;
+      const keep = more.filter(m => !gone(m)), drop = more.filter(gone), id = `${gid}|${more.map(m => m.attrs).join("|")}`;
+      const items = `${keep.map(moreItem).join("")}${keep.length && drop.length ? '<hr class="fixfoldsep">' : ""}${drop.map(moreItem).join("")}`;
+      return `<details class="fixfold" data-fix-more="${this.esc(id)}"${this.fixMoreOpen === id ? " open" : ""}${ord()}><summary class="fixopt more" title="${this.esc(this.t("fixMoreWays"))}"><span class="fcii fcii-mute"><ha-icon icon="mdi:dots-horizontal"></ha-icon></span><span class="t">${this.t("fixMoreWays")} <i>· ${this.formatNumber(more.length)}</i></span><ha-icon class="fixfoldchev" icon="mdi:chevron-down"></ha-icon></summary><div class="fixfoldlist">${items}</div></details>`;
+    };
     const lists = groups.filter(g => g.always || g.rows.length || g.more?.length).map(g => {
       const top = `<div class="fixgrp"${ord()}><b class="eb" id="${g.id}">${g.name}</b><small>${g.sub}</small></div>`;
-      return `<div class="fixgrpbox" role="group" aria-labelledby="${g.id}">${top}${g.rows.map(row).join("")}${menuRow(g.more)}${g.note ? `<div class="fixnote"${ord()}>${g.note}</div>` : ""}</div>`;
+      return `<div class="fixgrpbox" role="group" aria-labelledby="${g.id}">${top}${g.rows.map(row).join("")}${menuRow(g.more, g.id)}${g.note ? `<div class="fixnote"${ord()}>${g.note}</div>` : ""}</div>`;
     });
     sel ||= groups.flatMap(g => g.rows).find(e => e.id === picked) || null;
     // In one column (a phone) the details stand right below the picked row: the order of the grid puts them there.
@@ -904,6 +913,7 @@ class FixMixin {
       if (this.findingByKey(key)?.ignored || !this.findingByKey(key)) this.fixOneDone();
     }));
     root.querySelectorAll("[data-fix-way]").forEach(el => el.onclick = () => this.fixWayPick(el.dataset.fixWay));
+    root.querySelectorAll("[data-fix-more]").forEach(el => el.ontoggle = () => { this.fixMoreOpen = el.open ? el.dataset.fixMore : ""; });
     // A card of the cleanup with several findings opens the page for them; the picks of the list wait for the way back.
     root.querySelectorAll("[data-fix-many-keys]").forEach(el => el.onclick = ev => { ev.stopPropagation(); const back = this.findSel; this.findSel = new Set(JSON.parse(el.dataset.fixManyKeys || "[]")); this.openFixMany({ back }); });
     root.querySelectorAll("[data-fix-collect-sort]").forEach(el => el.onclick = () => this.fixManyPick(el.dataset.fixCollectSort));
@@ -926,7 +936,7 @@ Object.assign(TEXT.de, {
   fixIdleDays: "Seit {n} Tagen nicht ausgelöst", fixIdleDays1: "Seit 1 Tag nicht ausgelöst", fixNeverTriggered: "Noch nie ausgelöst", fixSure: "{n} % sicher",
   fixRoundMore: "Mehr Objekte aufräumen?", fixRoundLink: "Alles Überflüssige durchgehen (Aufräum-Runde)",
   fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
-  fixOpenActions: "Weitere Wege für dieses Objekt", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
+  fixOpenActions: "Alle Aktionen des Objekts", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
   
   fixCheckHint: "Housekeeper schaut sich das Objekt jetzt an und danach 15 Minuten lang alle 30 Sekunden, solange diese Seite offen ist. Entscheiden tut erst der nächste reguläre Scan; der Befund bleibt bis dahin „In Arbeit“.", fixLookNow: "Jetzt ansehen", fixCheckNow: "Ganz neu scannen", fixLooksFixed: "Sieht behoben aus. Vorläufig: der nächste reguläre Scan entscheidet.", fixLiveOpen: "Noch nicht behoben ({detail}).", fixLiveUnknown: "Für diese Art von Befund lässt sich das nicht auf einen Blick sagen; der nächste Scan zeigt es.", fixWatching: "Schaut 15 Minuten lang nach, solange diese Seite offen ist.", fixDone: "Behoben: der Befund ist im neuen Scan nicht mehr da.", fixStillOpen: "Bleibt offen: der Befund ist im neuen Scan noch da. Prüfe, ob der gewählte Weg schon durchgelaufen ist, oder warte auf den nächsten Scan.", fixGone: "Der Befund ist nicht mehr da.",
   fixWay_wait: "Abwarten", fixWayHint_wait: "Die Integration versucht es von selbst noch einmal.",
@@ -938,7 +948,7 @@ Object.assign(TEXT.de, {
   fixWay_replace_entity: "Entität ersetzen", fixWayHint_replace_entity: "Alle Stellen, die diese Entität nutzen, auf eine andere umstellen.",
   fixWay_disable_automation: "Automation deaktivieren", fixWayHint_disable_automation: "Schaltet die Automation aus; sie bleibt erhalten und lässt sich wieder einschalten. Mit Vorschau, Bestätigung und Rückgängig.",
   fixWay_delete_automation: "Automation löschen", fixWayHint_delete_automation: "Entfernt die Automation. Du siehst zuerst eine Vorschau; gelöscht wird erst, wenn du bestätigst.", 
-  fixWay_object_actions: "Weitere Wege für dieses Objekt", fixWayHint_object_actions: "Die Aktionen des Objekts: deaktivieren, entfernen, austauschen, jeweils mit Vorschau.",
+  fixWay_object_actions: "Alle Aktionen des Objekts", fixWayHint_object_actions: "Die Aktionen des Objekts: deaktivieren, entfernen, austauschen, jeweils mit Vorschau.",
   fixWay_replace_target: "Ziel ersetzen", fixWayHint_replace_target: "Alle Stellen, die das fehlende Ziel nennen, auf ein vorhandenes umstellen: bei einer Entität mit einem ähnlichen Vorschlag, bei Bereich, Etage und Label nach deiner Wahl (nur dort, wo der Schlüssel dafür steht). Die Vorschau zeigt jede Stelle.",
   fixWay_open_editor: "Im Editor öffnen", fixWayHint_open_editor: "Die Stelle in Home Assistant selbst anpassen.", fixReplaceWith: "Ersetzen durch", fixReplaceNone: "Es gibt kein anderes Ziel dieser Art, auf das sich umstellen ließe.",
   fixWay_remove_reference: "Verweis entfernen", fixWayHint_remove_reference: "Nimmt das fehlende Ziel nur aus Ziellisten der Aktionen heraus, in denen weitere Ziele stehen bleiben. Trigger, Bedingungen und Ziele, die allein stehen, fasst Housekeeper nie an; dort bleibt der Editor. Mit Vorschau, Prüfung, Backup und Rückgängig.", fixRefactorOn: "Verbessern einschalten (experimentell)",
@@ -962,7 +972,7 @@ Object.assign(TEXT.en, {
   fixIdleDays: "Not triggered for {n} days", fixIdleDays1: "Not triggered for 1 day", fixNeverTriggered: "Never triggered", fixSure: "{n} % sure",
   fixRoundMore: "Clean up more objects?", fixRoundLink: "Go through everything unneeded (cleanup round)",
   fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
-  fixOpenActions: "More ways for this object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
+  fixOpenActions: "All actions of this object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
   
   fixCheckHint: "Housekeeper looks at the object now and then every 30 seconds for 15 minutes while this page is open. Only the next regular scan decides; until then the finding stays “In work”.", fixLookNow: "Look now", fixCheckNow: "Scan everything again", fixLooksFixed: "Looks fixed. Provisional: the next regular scan decides.", fixLiveOpen: "Not fixed yet ({detail}).", fixLiveUnknown: "For this kind of finding that cannot be told at a glance; the next scan shows it.", fixWatching: "Looks for 15 minutes while this page is open.", fixDone: "Fixed: the finding is gone in the new scan.", fixStillOpen: "Still open: the finding is still there in the new scan. Check whether the chosen way has finished, or wait for the next scan.", fixGone: "The finding is gone.",
   fixWay_wait: "Wait", fixWayHint_wait: "The integration tries again by itself.",
@@ -974,7 +984,7 @@ Object.assign(TEXT.en, {
   fixWay_replace_entity: "Replace the entity", fixWayHint_replace_entity: "Move every place that uses this entity to another one.",
   fixWay_disable_automation: "Disable the automation", fixWayHint_disable_automation: "Switches the automation off; it is kept and can be switched on again. With preview, confirmation and undo.",
   fixWay_delete_automation: "Delete the automation", fixWayHint_delete_automation: "Removes the automation. You see a preview first; nothing is deleted until you confirm.", 
-  fixWay_object_actions: "More ways for this object", fixWayHint_object_actions: "The actions of the object: disable, remove, exchange, each with a preview.",
+  fixWay_object_actions: "All actions of this object", fixWayHint_object_actions: "The actions of the object: disable, remove, exchange, each with a preview.",
   fixWay_replace_target: "Replace the target", fixWayHint_replace_target: "Move every place that names the missing target to an existing one: for an entity with a similar one proposed, for an area, floor or label as you choose (only where the key for it stands). The preview shows each place.",
   fixWay_open_editor: "Open in the editor", fixWayHint_open_editor: "Adjust the place in Home Assistant yourself.", fixReplaceWith: "Replace with", fixReplaceNone: "There is no other target of this kind to move to.",
   fixWay_remove_reference: "Remove the reference", fixWayHint_remove_reference: "Takes the missing target only out of target lists of the actions in which other targets stay. Housekeeper never touches triggers, conditions or a target that stands alone; the editor is for those. With preview, check, backup and undo.", fixRefactorOn: "Turn on Improve (experimental)",

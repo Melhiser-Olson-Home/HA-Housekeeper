@@ -101,12 +101,16 @@ Object.assign(TEXT.de, {
   fcWayMany: "Mehrere Entitäten ersetzen", fcWayManyText: "Der Assistent für ein getauschtes Gerät. Verlässt kurz den Rundgang.", fcWayHide: "In Dashboards ausblenden", fcWayHideText: "Die Entität läuft weiter, der Befund bleibt.",
   fcVerbPick: "Auswählen", fcVerbQueue: "Vormerken", fcVerbWizard: "Assistent öffnen", fcVerbApply: "Übernehmen",
   fcChangeHead: "Ersetzen oder abschalten", fcChangeSub: "Wenn du sie nicht mehr brauchst.",
+  fcWayOffBare: "Wird deaktiviert.", fcWayOffUsed1: "Wird deaktiviert; an {n} Stelle fehlt dann ihr Wert.", fcWayOffUsed: "Wird deaktiviert; an {n} Stellen fehlt dann ihr Wert.", fcWayOffHelper: "Der Helfer bleibt; entfernen geht nur über „Helfer löschen“.",
+  fcCheckHelper: "Diese Entität baut der Helfer {name}. Liefert das Gerät andere Werte, stimmt oft das Template oder seine Quelle nicht mehr.", fcCheckOpenHelper: "Helfer öffnen",
 });
 Object.assign(TEXT.en, {
   fcWayReplace: "Replace with another entity", fcWayReplaceText: "Every place then points to the new one. Leaves the cleanup for a moment.", fcWayOff: "Switch off", fcWayOffText: "It is disabled; after {days} days you can remove it.",
   fcWayMany: "Replace several entities", fcWayManyText: "The assistant for a swapped device. Leaves the cleanup for a moment.", fcWayHide: "Hide from dashboards", fcWayHideText: "The entity keeps running, the finding stays.",
   fcVerbPick: "Choose", fcVerbQueue: "Add to plan", fcVerbWizard: "Open assistant", fcVerbApply: "Apply",
   fcChangeHead: "Replace or switch off", fcChangeSub: "If you no longer need it.",
+  fcWayOffBare: "It is disabled.", fcWayOffUsed1: "It is disabled; {n} place then lacks its value.", fcWayOffUsed: "It is disabled; {n} places then lack its value.", fcWayOffHelper: "The helper stays; removing it only works with “Delete the helper”.",
+  fcCheckHelper: "The helper {name} builds this entity. If the device delivers other values, its template or source is often no longer right.", fcCheckOpenHelper: "Open the helper",
 });
 // The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
 const FC_QUARANTINE_DAYS = 14;
@@ -178,6 +182,12 @@ class FcRecommendMixin {
   fcEntityOutage(f, key) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findObject(key)?.object_type === "entity"; }
 
   fcRecSelf(rec, f, key) {
+    // An entity without a value that something uses: "Fix" would only be switching it off or removing it, which empties
+    // the places that show it. It should be running, so it is looked at first.
+    if (rec.act === "fix" && !rec.way && this.fcEntityOutage(f, key) && !f.quiet_outage && !f.switch_off) {
+      const used = this.fcUsers(key).length;
+      if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
+    }
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
     if (!long || f.quiet_outage || f.switch_off || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
@@ -369,14 +379,27 @@ class FcRecommendMixin {
   // One way of an object as a row: what it does, and the button that carries its name (it opens the preview of its plan or the page).
   // ``rec`` is the one way the card recommends: its button is filled. In the cleanup (``opts.queue``) the button of a plan marks it for the end of the stage.
   // What a way of the object is called in the cleanup: a title, what happens, and a short verb on the button.
-  fcWayWords(it) {
+  // ``key``: the object, where known: switching it off then says what it empties, and that a helper's entity is not removed after the wait.
+  fcWayWords(it, key = "") {
     const t = (k, p) => this.t(k, p), is = re => re.test(it.attr || "");
     if (is(/^data-act-replace=/)) return { title: t("fcWayReplace"), text: t("fcWayReplaceText"), verb: t("fcVerbPick"), change: true };
-    if (is(/^data-act-disable=/) || is(/^data-act-state="[^"]*\|disable"/)) return { title: t("fcWayOff"), text: t("fcWayOffText", { days: FC_QUARANTINE_DAYS }), verb: t("fcVerbQueue"), change: true };
+    if (is(/^data-act-disable=/) || is(/^data-act-state="[^"]*\|disable"/)) return { title: t("fcWayOff"), text: this.fcWayOffText(key), verb: t("fcVerbQueue"), change: true };
     if (is(/^data-act-remove=/)) return { title: it.label, text: t(it.hint), verb: t("fcVerbQueue"), change: true };
     if (is(/^data-act-replace-many=/)) return { title: t("fcWayMany"), text: t("fcWayManyText"), verb: t("fcVerbWizard") };
     if (is(/^data-act-state="[^"]*\|hide"/)) return { title: t("fcWayHide"), text: t("fcWayHideText"), verb: t("fcVerbQueue") };
     return null;
+  }
+
+  // What switching an entity off does: where it is used, those places lose its value; a helper's entity stays until the helper goes.
+  fcWayOffText(key) {
+    const obj = key ? this.findObject(key) : null, used = obj ? this.fcUsers(key).length : 0, helper = this.fcHelperOf(obj);
+    const first = used ? this.tCount("fcWayOffUsed", used) : helper ? this.t("fcWayOffBare") : this.t("fcWayOffText", { days: FC_QUARANTINE_DAYS });
+    return helper ? `${first} ${this.t("fcWayOffHelper")}` : first;
+  }
+
+  // The helper (config entry) that builds an entity, else null.
+  fcHelperOf(obj) {
+    return obj?.object_type === "entity" && obj.config_entry_id && this.helperDomain(obj.platform) ? this.findObject(`config_entry:${obj.config_entry_id}`) || null : null;
   }
 
   // Hiding and switching off are plans as well: in the cleanup they are marked like the others.
@@ -436,7 +459,7 @@ class FcRecommendMixin {
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
     const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
     const entries = [
-      ...items.map(it => { const words = this.fcWayWords(it), row = this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }); return { id: "way", rec: it === recItem, html: row, list: words ? this.fcWayList(it, key, words) : row, change: Boolean(words?.change), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" }; }),
+      ...items.map(it => { const words = this.fcWayWords(it, key), row = this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }); return { id: "way", rec: it === recItem, html: row, list: words ? this.fcWayList(it, key, words) : row, change: Boolean(words?.change), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" }; }),
       ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w, finding) })),
     ];
     return { entries, finding, list };
@@ -452,7 +475,11 @@ class FcRecommendMixin {
     const own = obj && (obj.object_type === "device" || (obj.object_type === "entity" && obj.device_id)) ? this.haPath(obj) : "";
     const device = own ? `<button type="button" class="btn" data-ha-path="${this.esc(own)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenDevice")}</button>` : "";
     const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
-    return `<ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p>`;
+    // An entity a helper builds: most often its template or source is wrong, which is changed in the helper.
+    const helper = this.fcHelperOf(obj), helperPath = helper ? this.haPath(helper) : "";
+    const helperNote = helper ? `<p class="fcfacts">${this.esc(this.t("fcCheckHelper", { name: helper.name || helper.object_id }))}</p>` : "";
+    const helperBtn = helperPath ? `<button type="button" class="btn" data-ha-path="${this.esc(helperPath)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenHelper")}</button>` : "";
+    return `<ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${helperNote}${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${helperBtn}${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p>`;
   }
 
   async fcLookNow(key) {

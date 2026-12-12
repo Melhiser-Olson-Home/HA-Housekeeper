@@ -6430,7 +6430,7 @@
 "fixNoWays": "Per questo tipo di rilevamento non ci sono ancora vie guidate. Puoi decidere o aprire l'oggetto.",
 "fixWaysFailed": "Non è stato possibile caricare le vie.",
 "fixLiveError": "La verifica non è riuscita. Riprova.",
-"fixOpenActions": "Altri modi per questo oggetto",
+"fixOpenActions": "Tutte le azioni dell’oggetto",
 "fcAllWays": "Procedere diversamente",
 "fcAllWaysText": "Classifica o correggi su una pagina, con anteprima. Da lì «Indietro» ti riporta alla pulizia.",
 "fixCollectTitle": "Correggi insieme",
@@ -6459,7 +6459,7 @@
 "fixWayHint_exchange": "Per un dispositivo sostituito: sposta automazioni e scene sul nuovo dispositivo.",
 "fixWay_replace_entity": "Sostituisci l'entità",
 "fixWayHint_replace_entity": "Sposta ogni punto che usa questa entità su un'altra.",
-"fixWay_object_actions": "Altri modi per questo oggetto",
+"fixWay_object_actions": "Tutte le azioni dell’oggetto",
 "fixWay_disable_automation": "Disattiva l’automazione",
 "fixWayHint_disable_automation": "Spegne l’automazione; viene conservata e può essere riaccesa. Con anteprima, conferma e annulla.",
 "fixWay_delete_automation": "Elimina l’automazione",
@@ -7441,5 +7441,11 @@
 "effAutoEndShort": "quando torna a segnalare",
 "effBackOr": "{a} o {b}",
 "fixCatchLoadFailed": "Non è stato possibile leggere l'ultima esecuzione in questo momento.",
-"fcLogRule": "Regola aggiunta"
+"fcLogRule": "Regola aggiunta",
+"fcWayOffBare": "Viene disattivata.",
+"fcWayOffUsed1": "Viene disattivata; in {n} punto mancherà poi il suo valore.",
+"fcWayOffUsed": "Viene disattivata; in {n} punti mancherà poi il suo valore.",
+"fcWayOffHelper": "L’helper resta; si rimuove solo con «Elimina l’helper».",
+"fcCheckHelper": "Questa entità la crea l’helper {name}. Se il dispositivo fornisce altri valori, spesso il template o la sua fonte non sono più giusti.",
+"fcCheckOpenHelper": "Apri l’helper"
 }

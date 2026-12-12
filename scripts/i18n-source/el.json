@@ -6098,7 +6098,7 @@
 "fixPatternAt": "fdc90a0c",
 "fixRecommended": "dd6d8765",
 "fixNoWays": "cbbd088b",
-"fixOpenActions": "01886c20",
+"fixOpenActions": "1a68542c",
 "fixCollectTitle": "b8ef3e56",
 "fixPickAll": "ccf3d9ea",
 "fixCheckHint": "3456b1f8",
@@ -6125,7 +6125,7 @@
 "fixWayHint_exchange": "f6f515a8",
 "fixWay_replace_entity": "b9a7d2b8",
 "fixWayHint_replace_entity": "a3114b90",
-"fixWay_object_actions": "01886c20",
+"fixWay_object_actions": "1a68542c",
 "fixWayHint_object_actions": "4599e654",
 "fixWay_replace_target": "d34952ca",
 "fixWayHint_replace_target": "24099f8c",
@@ -7402,7 +7402,13 @@
 "effAutoEndShort": "cf5045c5",
 "effBackOr": "8705becf",
 "fixCatchLoadFailed": "77a8cbf3",
-"fcLogRule": "c961bde7"
+"fcLogRule": "c961bde7",
+"fcWayOffBare": "9c7db3ca",
+"fcWayOffUsed1": "576cd26e",
+"fcWayOffUsed": "96587753",
+"fcWayOffHelper": "16499f68",
+"fcCheckHelper": "90f04815",
+"fcCheckOpenHelper": "8cc1ce56"
 },
 "setup": {
 "title": "644c2647",

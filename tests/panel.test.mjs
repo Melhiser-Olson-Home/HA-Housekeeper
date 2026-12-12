@@ -8284,7 +8284,7 @@ test("the ways of an unused automation stay in view, deleting is the last and so
   el.fixPick = "way:delete_automation";
   const del = el.fixView();
   assert.ok(del.includes("btn dangersoft\" data-fc-plan") && del.includes("delete_automation") && del.includes("</ha-icon>Preview: Delete the automation</button>"), "deleting is soft red and starts its plan in the page");
-  assert.ok(html.includes("fixmenu") && html.includes("data-fix-round") && !html.includes("fixWay_cleanup_round"), "the round is an entry of the menu");
+  assert.ok(html.includes("fixfold") && html.includes("data-fix-round") && !html.includes("fixWay_cleanup_round"), "the round is an entry of the menu");
   assert.ok(html.includes("</ha-icon>Preview: Disable the automation</button>") && html.includes("<b>Delete the automation</b>") && !html.includes("<strong>Disable the automation") && html.includes("Sort it out") && html.includes("Not triggered for 112 days") && html.includes("fixhead"));
 });
 
@@ -8449,7 +8449,7 @@ test("the own ways of a finding keep their cards when its object exists, and onl
   el.openFix("k1");
   await new Promise(r => setTimeout(r, 0));
   const html = el.fixView();
-  assert.ok(html.includes('data-fix-way="way:replace_target"') && html.includes("More ways for this object") && !html.includes("Other ways"));
+  assert.ok(html.includes('data-fix-way="way:replace_target"') && html.includes("All actions of this object") && !html.includes("Other ways"));
   el.fixPick = "way:replace_target";
   assert.ok(el.fixView().includes("data-fix-replace"), "the way picked has its button in the foot");
 });
@@ -10202,12 +10202,12 @@ test("a card of the cleanup shows at most four ways, of fixed kinds; every other
   el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", has_statistics: true }] };
   el.ensureAutoPause = () => {};
   const html = el.fcOptions({ f, keys: ["k"], key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` });
-  const [big, folded] = html.split('class="rowmenu fixmenu"');
+  const [big, folded] = html.split('class="fixfold"');
   const at = text => big.indexOf(text);
   assert.ok(at('data-fc-pick="mark"') < at('data-fc-pick="snooze"') && at('data-fc-pick="snooze"') < at("Replace with another entity"), "the recommended note first, then later, then the ways");
   assert.ok(/data-fc-pick="mark"[^>]*checked/.test(big) && html.includes("data-mark-form"), "the recommended note is picked, its form stands beside the list");
   assert.equal((big.split('id="fxg-fix"')[1].match(/data-fc-pick=/g) || []).length, 4, "at most four ways in view");
-  assert.ok(big.includes("Replace with another entity") && big.includes("disable_entity") && big.includes("Switch off") && folded.includes('data-fc-pick="keep"') && folded.includes('data-fc-pick="ignore"'), "with many ways the answers of sorting from the third on are in the menu too");
+  assert.ok(big.includes("Replace with another entity") && big.includes("disable_entity") && big.includes("Switch off") && big.split('id="fxg-sort"')[1].includes('data-fc-pick="keep"') && big.split('id="fxg-sort"')[1].includes('data-fc-pick="ignore"') && !folded.includes('data-fc-pick="keep"'), "the answers of sorting all stay in their group, also with many ways");
   assert.ok(folded.includes("set_entity_state") && folded.includes("Hide from dashboards"), "hiding is marked for the plan like the rest");
   el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d", name: "Box" }, { object_type: "automation", object_id: "automation.a", name: "Alarm" }], edges: [{ source: "device:d", target: "entity:sensor.a", relation: "PROVIDES" }] };
   const links = () => el.fcInfoRows(f, "entity:sensor.a", el.findObject("entity:sensor.a")).find(r => r.id === "links");
@@ -10638,7 +10638,7 @@ test("the page Fix puts the action of the picked way into the foot, and leaves t
   el.openFix("k1"); await new Promise(r => setTimeout(r, 0));
   const foot = html => html.split('<div class="fixfoot">')[1] || "";
   let html = el.fixView();
-  const rows = html.split('<details class="rowmenu fixmenu"')[0], menu = html.split('<div class="menupop">')[1] || "";
+  const rows = html.split('<details class="fixfold"')[0], menu = html.split('<div class="fixfoldlist">')[1] || "";
   assert.deepEqual([...rows.matchAll(/<input type="radio" name="fix-pick" value="[^"]*" data-fix-way="([^"]+)"/g)].map(m => m[1]), ["way:replace_target", "way:remove_reference", "way:open_editor", "way:disable_automation"], "four ways in view, the recommended one first");
   assert.ok(menu.includes('data-fix-way="way:delete_automation"') && menu.includes("data-fix-self-done") && !menu.includes("way:replace_target"), "the fifth way and the look again are in the menu, the recommended one never");
   assert.ok(html.includes('title="More ways"') && html.includes('role="group" aria-labelledby="fxq"'));
@@ -10881,7 +10881,7 @@ test("the cleanup card ends its further ways with the page Fix; a rule from the 
   el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }] };
   el.ensureAutoPause = () => {};
   const args = { f, key: "entity:sensor.a", obj: el.findObject("entity:sensor.a"), many: false, rec: { act: "mark", head: "Set.", body: "" }, chosen: "", kattr: "", opt: k => `data-fc-opt="${k}"` };
-  assert.ok(el.fcOptions({ ...args, keys: ["k"] }).split('class="rowmenu fixmenu"')[1].includes('data-fix-open="k"'), "one finding: the page for it, in the menu");
+  assert.ok(el.fcOptions({ ...args, keys: ["k"] }).split('class="fixfold"')[1].includes('data-fix-open="k"'), "one finding: the page for it, in the menu");
   assert.ok(el.fcOptions({ ...args, keys: ["k", "k2"] }).includes("data-fix-many-keys="), "several: the page for all of them");
   el._hass = { language: "en", callWS: async () => ({ rules: [], areas: [], integrations: [] }) };
   el.exc = { rules: [], areas: [], integrations: [], days_max: 365 };
@@ -10916,4 +10916,15 @@ test("the pages of the tour without a question are built like its cards: one hea
   html = el.wizardView();
   const foot = html.slice(html.indexOf('class="fixfoot"'));
   assert.ok(foot.includes("data-fc-again") && foot.includes("data-fc-next") && !html.includes('class="panel fcfoot"') && !html.includes("emptymsg"), "a stage without cards is a card, its foot holds the way on");
+});
+
+test("an entity without a value that something uses is looked at first; switching it off says what it empties and that a helper stays", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", classification: "unavailable", impact: "medium", ignored: false, first_detected_at: new Date(Date.now() - 3 * 864e5).toISOString() };
+  el.data = { ...DATA, findings: [f], causes: [], objects: [{ object_type: "entity", object_id: "sensor.a", name: "A", platform: "template", config_entry_id: "h1" }, { object_type: "config_entry", object_id: "h1", domain: "template", name: "Helper A" }, { object_type: "dashboard", object_id: "tech", name: "Tech" }], edges: [{ source: "dashboard:tech", target: "entity:sensor.a", relation: "SHOWS" }] };
+  el.helperDomain = d => d === "template";
+  assert.equal(el.fcRecSelf({ act: "fix", head: "Fix.", body: "" }, f, "entity:sensor.a").act, "check", "used: look at it, not switch it off");
+  assert.equal(el.fcWayOffText("entity:sensor.a"), "It is disabled; 1 place then lacks its value. The helper stays; removing it only works with “Delete the helper”.");
+  el.data = { ...el.data, edges: [] };
+  assert.equal(el.fcRecSelf({ act: "fix", head: "Fix.", body: "" }, f, "entity:sensor.a").act, "fix", "unused: the recommendation stays");
 });

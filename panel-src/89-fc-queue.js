@@ -165,6 +165,8 @@ class FcQueueMixin {
     if (check) {
       const body = this.fcCheckBody(ways.finding || f, ways.list, obj, rec?.act === "check" && entity ? ways.entries.find(e => e.replace)?.replace || "" : "", group);
       const look = body.match(/<button[^>]*data-fc-looknow[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
+      // The helper that builds the entity is named in the details of "Check it yourself", with the way to it: not a way of its own.
+      if (this.fcHelperOf(obj)) fix.splice(0, fix.length, ...fix.filter(e => e.hint !== t("actHintHelperOwner")));
       fix.unshift({ id: "check", rec: rec?.act === "check", icon: "mdi:magnify", name: esc(t("fcCheckHead")), hint: may || t(group?.alive ? "fcCheckPartSub" : "fcCheckSub"), short: this.fixShort(t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")), body: body.replace(look, ""), action: look, effect: look ? "check" : "" });
     }
     if (f.rule_id === "entity.stale" && obj && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
@@ -200,9 +202,8 @@ class FcQueueMixin {
     const fixList = [...fix].sort((a, b) => Number(b.rec) - Number(a.rec)).filter((e, i, a) => a.findIndex(x => x.name === e.name) === i), sortList = [...sort].sort((a, b) => Number(b.rec) - Number(a.rec));
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
     if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
-    // A long list keeps the card on one screen: with many ways, the answers of sorting from the third on go into the menu too.
-    const sortShown = visible.length + sortList.length > 6 ? sortList.filter((e, i) => i < 2 || e.id === picked) : sortList;
-    over.push(...sortList.filter(e => !sortShown.includes(e)));
+    // The answers of sorting all stay in their group: "More ways" only holds ways of fixing, and it folds open in the list.
+    const sortShown = sortList;
     const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
     if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
     if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
@@ -279,7 +280,7 @@ class FcQueueMixin {
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
     const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
     const own = items.map((it, i) => {
-      const words = this.fcWayWords(it), plan = this.fcWayPlan(it), name = words?.title || it.label;
+      const words = this.fcWayWords(it, key), plan = this.fcWayPlan(it), name = words?.title || it.label;
       const action = plan
         ? `<button type="button" class="btn" data-fc-plan="${esc(JSON.stringify(plan))}" data-key="${esc(key)}" data-label="${esc(name)}"${this.planBusy ? " disabled" : ""}>${esc(name)}</button>`
         : `<button type="button" class="btn" ${it.attr}${it.ap && this.fcReadOnly() ? " disabled" : ""}>${esc(name)}</button>`;

@@ -1438,6 +1438,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-prev]").forEach(el => el.onclick = () => this.fcPrev());
     // The answers of a card: a click picks one (the note opens its form), the button of the foot saves it.
     root.querySelectorAll("[data-fc-pick]").forEach(el => el.onclick = ev => { ev.stopPropagation?.(); el.closest("details")?.removeAttribute("open"); this.fcPickSet(el.dataset.fcPick); });
+    root.querySelectorAll("[data-fix-more]").forEach(el => el.ontoggle = () => { this.fixMoreOpen = el.open ? el.dataset.fixMore : ""; });
     root.querySelectorAll("[data-fc-optform]").forEach(el => el.onclick = () => this.fcOpen(this.fcKeysOf(el), el.dataset.fcOptform));
     // A chip with a list opens it over the card; a second click, Escape or a click elsewhere closes it.
     root.querySelectorAll("[data-fc-pop]").forEach(el => el.onclick = ev => { ev.stopPropagation?.(); this.fcPopSet(el.dataset.fcPop); });

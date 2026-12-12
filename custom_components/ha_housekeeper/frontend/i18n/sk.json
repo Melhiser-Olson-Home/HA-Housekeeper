@@ -6763,7 +6763,7 @@
 "fixNoWays": "Pre tento druh nálezu zatiaľ nie sú vedené spôsoby. Môžeš o ňom rozhodnúť alebo otvoriť objekt.",
 "fixWaysFailed": "Spôsoby sa nepodarilo načítať.",
 "fixLiveError": "Kontrola zlyhala. Skús to znova.",
-"fixOpenActions": "Ďalšie spôsoby pre tento objekt",
+"fixOpenActions": "Všetky akcie objektu",
 "fcAllWays": "Postupovať inak",
 "fcAllWaysText": "Zaradiť alebo opraviť na jednej stránke, s náhľadom. Odtiaľ ťa „Späť“ vráti k upratovaniu.",
 "fixCollectTitle": "Opraviť spolu",
@@ -6792,7 +6792,7 @@
 "fixWayHint_exchange": "Pre nahradené zariadenie: presunúť automatizácie a scény na nové zariadenie.",
 "fixWay_replace_entity": "Nahradiť entitu",
 "fixWayHint_replace_entity": "Presunúť každé miesto, ktoré túto entitu používa, na inú.",
-"fixWay_object_actions": "Ďalšie spôsoby pre tento objekt",
+"fixWay_object_actions": "Všetky akcie objektu",
 "fixWay_disable_automation": "Deaktivovať automatizáciu",
 "fixWayHint_disable_automation": "Vypne automatizáciu; zostane zachovaná a dá sa znova zapnúť. S náhľadom, potvrdením a vrátením späť.",
 "fixWay_delete_automation": "Odstrániť automatizáciu",
@@ -8113,5 +8113,11 @@
 "effAutoEndShort": "keď sa znova ozve",
 "effBackOr": "{a} alebo {b}",
 "fixCatchLoadFailed": "Posledný beh sa teraz nepodarilo načítať.",
-"fcLogRule": "Pravidlo pridané"
+"fcLogRule": "Pravidlo pridané",
+"fcWayOffBare": "Deaktivuje sa.",
+"fcWayOffUsed1": "Deaktivuje sa; na {n} mieste potom chýba jej hodnota.",
+"fcWayOffUsed": {"one": "Deaktivuje sa; na {n} mieste potom chýba jej hodnota.", "few": "Deaktivuje sa; na {n} miestach potom chýba jej hodnota.", "many": "Deaktivuje sa; na {n} miesta potom chýba jej hodnota.", "other": "Deaktivuje sa; na {n} miestach potom chýba jej hodnota."},
+"fcWayOffHelper": "Pomocník zostáva; odstrániť sa dá len cez „Odstrániť pomocníka“.",
+"fcCheckHelper": "Túto entitu vytvára pomocník {name}. Ak zariadenie dáva iné hodnoty, často už nesedí šablóna alebo jej zdroj.",
+"fcCheckOpenHelper": "Otvoriť pomocníka"
 }

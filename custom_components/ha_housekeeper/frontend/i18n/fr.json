@@ -6283,7 +6283,7 @@
 "fixNoWays": "Il n’y a pas encore de moyens guidés pour ce type de constat. Tu peux en décider ou ouvrir l’objet.",
 "fixWaysFailed": "Les moyens n’ont pas pu être chargés.",
 "fixLiveError": "La vérification a échoué. Réessaie.",
-"fixOpenActions": "Autres façons pour cet objet",
+"fixOpenActions": "Toutes les actions de l’objet",
 "fcAllWays": "Faire autrement",
 "fcAllWaysText": "Classer ou corriger sur une page, avec aperçu. De là, « Retour » te ramène au nettoyage.",
 "fixCollectTitle": "Corriger ensemble",
@@ -6312,7 +6312,7 @@
 "fixWayHint_exchange": "Pour un appareil remplacé : déplacer les automatisations et scènes vers le nouvel appareil.",
 "fixWay_replace_entity": "Remplacer l’entité",
 "fixWayHint_replace_entity": "Déplacer chaque endroit qui utilise cette entité vers une autre.",
-"fixWay_object_actions": "Autres façons pour cet objet",
+"fixWay_object_actions": "Toutes les actions de l’objet",
 "fixWay_disable_automation": "Désactiver l’automatisation",
 "fixWayHint_disable_automation": "Éteint l’automatisation ; elle est conservée et peut être rallumée. Avec aperçu, confirmation et annulation.",
 "fixWay_delete_automation": "Supprimer l’automatisation",
@@ -7441,5 +7441,11 @@
 "effAutoEndShort": "quand il se signale de nouveau",
 "effBackOr": "{a} ou {b}",
 "fixCatchLoadFailed": "Le dernier passage n’a pas pu être lu pour l’instant.",
-"fcLogRule": "Règle ajoutée"
+"fcLogRule": "Règle ajoutée",
+"fcWayOffBare": "L’entité est désactivée.",
+"fcWayOffUsed1": "L’entité est désactivée ; à {n} endroit, sa valeur manquera alors.",
+"fcWayOffUsed": "L’entité est désactivée ; à {n} endroits, sa valeur manquera alors.",
+"fcWayOffHelper": "L’entrée auxiliaire reste ; on ne la retire qu’avec « Supprimer l’entrée auxiliaire ».",
+"fcCheckHelper": "Cette entité est créée par l’entrée auxiliaire {name}. Si l’appareil fournit d’autres valeurs, c’est souvent le modèle ou sa source qui ne va plus.",
+"fcCheckOpenHelper": "Ouvrir l’entrée auxiliaire"
 }
