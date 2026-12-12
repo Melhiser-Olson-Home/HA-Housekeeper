@@ -126,8 +126,9 @@ class FcRoundMixin {
     const chips = [own, since && (!finding || this.findingTopic(finding) === "unneeded") ? this.fixChip("calendar-search", t("fcSince", { age: this.agoText(since) })) : "", safe ? this.fixChip("link-variant-off", t("fcRoundUnused")) : ""].join("");
     const name = obj ? `<button type="button" class="link" data-object="${esc(link)}">${esc(r.name)}</button>` : esc(r.name);
     const question = t("fcAskHead", { name: "\u0001", what: is });
-    const objLine = [this.fcObjectLine(obj) || esc(r.object_id), merge || safe ? "" : esc(reasons.join(" "))].filter(Boolean).join(" · ");
-    return this.fcFrame({ anim: `4:${r.finding_key}`, icon: this.fcIcon(r.object_type), question: esc(question).replace("\u0001", name), sr: question.replace("\u0001", r.name), objLine, chips, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew([finding]), body });
+    const titled = this.fcCardName(obj, name, r.name);
+    const objLine = [this.fcObjectLine(obj, titled.named) || esc(r.object_id), merge || safe ? "" : esc(reasons.join(" "))].filter(Boolean).join(" · ");
+    return this.fcFrame({ anim: `4:${r.finding_key}`, icon: this.fcIcon(r.object_type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew([finding]), body });
   }
 
   // "Handle on its own page" in the menu of a card: the page Fix for the same findings, with every way at one place.

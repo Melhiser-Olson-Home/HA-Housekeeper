@@ -232,16 +232,26 @@ class FcInfoMixin {
 
   // The line under the name of a card: what the object is, then the area and the integration it belongs to, each a link to its own page.
   // A part that is the object itself or has no page of its own stays plain text.
-  fcObjectLine(obj) {
+  // ``named``: the title of the card already says the device, so the line leaves it out.
+  fcObjectLine(obj, named = false) {
     if (!obj) return "";
     const link = (id, text) => this.findObject(id) ? `<button type="button" class="linkbtn" data-object="${this.esc(id)}">${this.esc(text)}</button>` : this.esc(text);
     const device = obj.object_type === "device" ? obj : obj.device_id ? this.findObject(`device:${obj.device_id}`) : null;
     const areaId = obj.object_type === "area" ? "" : obj.area_id || device?.area_id, area = areaId ? this.findObject(`area:${areaId}`) : null;
     const entryIds = obj.object_type === "config_entry" ? [] : [...new Set([obj.config_entry_id, ...(device?.config_entry_ids || [])].filter(Boolean))].slice(0, 2);
     const entries = entryIds.map(id => [id, this.findObject(`config_entry:${id}`)]).filter(([, e]) => e).map(([id, e]) => link(`config_entry:${id}`, e.integration_name || e.name || e.domain));
-    const own = obj.object_type === "entity" && device ? `${this.esc(this.t("device"))} ${link(`device:${device.object_id}`, device.name || device.object_id)}` : "";
+    const own = !named && obj.object_type === "entity" && device ? `${this.esc(this.t("device"))} ${link(`device:${device.object_id}`, device.name || device.object_id)}` : "";
     const platform = !entries.length && obj.object_type === "entity" && obj.platform ? [this.esc(obj.platform)] : [];
-    return [this.esc(own ? this.t(obj.object_type) : this.fcObjectKind(obj)), own, area && area.name !== obj.name ? link(`area:${areaId}`, area.name) : "", ...entries, ...platform].filter(Boolean).join(" · ");
+    return [this.esc(own || named ? this.t(obj.object_type) : this.fcObjectKind(obj)), own, area && area.name !== obj.name ? link(`area:${areaId}`, area.name) : "", ...entries, ...platform].filter(Boolean).join(" · ");
+  }
+
+  // The object in the title of a card: the link ``name`` (html) says ``plain``. An entity of a device stands behind its
+  // device, as a name like "Power" says little alone; one whose name begins with the device's says it already.
+  fcCardName(obj, name, plain) {
+    const device = obj?.object_type === "entity" && obj.device_id ? this.findObject(`device:${obj.device_id}`) : null;
+    const said = device?.name || "", named = Boolean(said) && !String(plain).toLocaleLowerCase(this.lang).startsWith(said.toLocaleLowerCase(this.lang));
+    if (!named) return { html: name, plain, named };
+    return { html: `<button type="button" class="link" data-object="${this.esc(`device:${device.object_id}`)}">${this.esc(said)}</button> · ${name}`, plain: `${said} · ${plain}`, named };
   }
 
   fcInfoBlock(f, key, obj, rec) { return this.fcInfoHtml([...this.fcInfoRows(f, key, obj), ...(rec ? [this.fcRecRow(rec)] : [])], key); }

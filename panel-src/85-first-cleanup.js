@@ -851,13 +851,14 @@ class FirstCleanupMixin {
     const asked = !many && f.rule_id === "device.down" && obj && since;
     const question = asked ? this.t("fixDownQuestion", { name: "\u0001", span }) : this.t("fcAskHead", { name: "\u0001", what: facts.what });
     const plainName = obj ? obj.name || obj.object_id : f.object_id;
-    const objLine = [this.fcObjectLine(obj) || this.esc(f.object_id), !check && facts.may ? this.esc(facts.may) : ""].filter(Boolean).join(" · ");
+    const titled = this.fcCardName(obj, name, plainName);
+    const objLine = this.fcObjectLine(obj, titled.named) || this.esc(f.object_id), may = !check && facts.may ? this.esc(facts.may) : "";
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
     // The level is the stage, so the card does not say it again; what is new since the start is a chip.
     const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: OUTAGE_RULES.includes(f.rule_id) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
     const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
-    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", name), sr: question.replace("\u0001", plainName), objLine, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
+    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
   }
 
   // The icon of the head band of a card for the kind of its object.
@@ -880,15 +881,15 @@ class FirstCleanupMixin {
   // of chips with their lists, and at the right how many cards are left; under it the answers and the foot (``body``).
   // The progress of the way becomes the top edge of the card. "New since the start" stands under the figure, so the
   // chips keep to one line. The heading is for a screen reader and the focus after an answer; the band says it for the eye.
-  fcFrame({ anim, icon, tone = "blue", question, sr, objLine = "", chips = "", popover = "", pos = "", fresh = false, body }) {
-    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(anim)}"><h3 class="sr-only">${this.esc(sr)}</h3><!--tourbar-->${this.fcHeadBand({ icon, tone, question, objLine, chips, popover, pos, fresh })}${body}</section>`;
+  fcFrame({ anim, icon, tone = "blue", question, sr, objLine = "", may = "", chips = "", popover = "", pos = "", fresh = false, body }) {
+    return `<section class="panel fixcard fixone fccard fccard2${this.fcAnim(anim)}"><h3 class="sr-only">${this.esc(sr)}</h3><!--tourbar-->${this.fcHeadBand({ icon, tone, question, objLine, may, chips, popover, pos, fresh })}${body}</section>`;
   }
 
   // The head band of a card or page of the tour: the icon, the title as html, the object line in plain type, one line of
   // chips with their list, and at the right a figure; "new since the start" stands under the figure.
-  fcHeadBand({ icon, tone = "blue", question, objLine = "", chips = "", popover = "", pos = "", fresh = false }) {
+  fcHeadBand({ icon, tone = "blue", question, objLine = "", may = "", chips = "", popover = "", pos = "", fresh = false }) {
     const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${this.t("fcNewPill")}</span>` : "";
-    return `<div class="fixhead"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span>${chips ? `<div class="fixchips">${chips}</div>` : ""}${popover}</div>${pos || isNew ? `<span class="cardpos"><span>${pos}</span>${isNew}</span>` : ""}</div>`;
+    return `<div class="fixhead"><span class="fcii fcii-${tone}"><ha-icon icon="${icon}"></ha-icon></span><div><b class="fixheadq">${question}</b><span class="objline">${objLine}</span>${may ? `<span class="objline">${may}</span>` : ""}${chips ? `<div class="fixchips">${chips}</div>` : ""}${popover}</div>${pos || isNew ? `<span class="cardpos"><span>${pos}</span>${isNew}</span>` : ""}</div>`;
   }
 
   // A page of the tour that asks no question (the welcome, the end, the history, a stage without cards): the head band,
@@ -970,7 +971,8 @@ class FirstCleanupMixin {
     const name = obj ? `<button type="button" class="link" data-object="${esc(r.link)}">${esc(r.title)}</button>` : esc(r.title);
     const question = t("fcAskHead", { name: "\u0001", what: is });
     const note = r.note ? esc(`${r.note.charAt(0).toLocaleUpperCase(this.lang)}${r.note.slice(1)}`) : "";
-    const objLine = [obj && !group ? this.fcObjectLine(obj) : esc(r.id), note].filter(Boolean).join(" · ");
+    const titled = this.fcCardName(group ? null : obj, name, r.title);
+    const objLine = [obj && !group ? this.fcObjectLine(obj, titled.named) : esc(r.id), note].filter(Boolean).join(" · ");
     // "How often" opens the reliability of the object, as its row under "Details" did.
     const tab = obj && info.episodes ? this.fcTabFor(obj, r.link, ["reliability", "overview"]) : "";
     const episodes = info.episodes ? t("fcInfoEpisodes", { n: this.formatNumber(info.episodes), days: first.often.days || "" }) : "";
@@ -985,7 +987,7 @@ class FirstCleanupMixin {
     // All suggestions at once is a further way of the card, not a way through the stage.
     const more = all.length > 1 ? [{ icon: "mdi:bookmark-multiple-outline", name: esc(t("fcTakeAll", { n: this.formatNumber(all.length) })), hint: t("fcTakeAllText"), attrs: "data-fc-takeall" }] : [];
     const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: [take, decline], more }], skip: this.fcSkipQuiet(r.key, kattr) });
-    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", name), sr: question.replace("\u0001", r.title), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
+    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
   }
 
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }

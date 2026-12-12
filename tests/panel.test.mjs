@@ -8307,6 +8307,12 @@ test("the line under the name of a cleanup card links the area and the integrati
   const line = el.fcObjectLine(el.findObject("entity:sensor.t"));
   assert.ok(line.includes('data-object="area:wash"') && line.includes(">Laundry<") && line.includes('data-object="config_entry:e1"'));
   assert.ok(!el.fcObjectLine(el.findObject("config_entry:e2")).includes("Hue"));
+  // A card names an entity behind its device, and the line under it leaves the device out.
+  el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d1", name: "Plug" }, { object_type: "entity", object_id: "sensor.p", name: "Power", device_id: "d1" }] };
+  const card = el.fcCardName(el.findObject("entity:sensor.p"), "Power", "Power");
+  assert.ok(card.plain === "Plug · Power" && card.html.includes('data-object="device:d1"'));
+  assert.ok(!el.fcObjectLine(el.findObject("entity:sensor.p"), card.named).includes("Plug"));
+  assert.equal(el.fcCardName(el.findObject("entity:sensor.p"), "Plug power", "Plug power").plain, "Plug power");
 });
 
 test("an action has one name wherever it stands: menus, rows and buttons say the same", () => {
