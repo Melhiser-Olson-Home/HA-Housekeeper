@@ -875,7 +875,7 @@ class CleanupMixin {
     const shownList = this.selOnlyOn("cleanup", this.cleanupSel.size) ? list.filter(r => this.cleanupSel.has(r.item.object_id)) : list;
     // The kind decides what the list holds, so it stays in view; the count only speaks when something is left out.
     const shownCount = shownList.length < all.length ? `<span class="viewcount" role="status">${this.t("viewCountOf", { n: this.formatNumber(shownList.length), total: this.formatNumber(all.length) })}</span>` : "";
-    const bar = this.listBar(listId, { table: true, dense: true, sorts, filters, lead: `${shownCount}${this.kindSelect()}` });
+    const bar = this.listBar(listId, { table: true, dense: true, sorts, filters, hits: list.length, lead: `${shownCount}${this.kindSelect()}` });
     // Sorted by integration, the entries no longer provided stand under their devices.
     const byDevice = provided && this.lv.provided.sort === "integration";
     const narrowed = byDevice && (Boolean(this.lv.provided.q.trim()) || Object.values(this.lv.provided.f).some(Boolean) || shownList !== list);
