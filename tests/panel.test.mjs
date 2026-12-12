@@ -6179,6 +6179,10 @@ test("an app is an object of its own: status, detail tabs with rights and load, 
   const overview = el.appOverview(app);
   assert.ok(overview.includes("1.0") && overview.includes("Update auf 1.1") && overview.includes("Terminal &lt;b&gt;x&lt;/b&gt;") && !overview.includes("<b>x</b>"));
   assert.ok(el.appAccessCard(app).includes("Voller Hardwarezugriff"));
+  Object.assign(el, { view: "overview", selected: app, viewTrail: [] });
+  el.noteJump("overview");
+  assert.equal(el.viewTrail.at(-1).selected, app, "a link from a detail page is a step back, even to the view it was opened from");
+  Object.assign(el, { selected: null, viewTrail: [] });
   assert.ok(/MB/.test(el.appLoadCard(app)) && /0[.,]4 %/.test(el.appLoadCard(app)), "the load tab shows memory and CPU");
   Object.assign(el.appUsage(app), { folders: [{ name: "<db>", bytes: 3000, area: "data", children: [{ kind: "files", bytes: 3000 }] }] });
   assert.ok(el.appLoadCard(app).includes("&lt;db&gt;") && !el.appLoadCard(app).includes("appfoldersub"), "the folders of the data are listed, closed");

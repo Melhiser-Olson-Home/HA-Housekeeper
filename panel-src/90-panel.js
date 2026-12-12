@@ -375,7 +375,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // Leaving a page through a link (not the menu) keeps it for "back".
   // From the page of an object it keeps the object, its trail and its tab too: "back" opens that page again.
   noteJump(view) {
-    if (view === this.view) return;
+    if (view === this.view && !this.selected) return; // leaving a detail page is a step back to remember, too
     const entry = { view: this.view, scroll: this.rememberScroll() };
     if (this.selected) Object.assign(entry, { selected: this.selected, trail: [...this.trail], tab: this.detailTab });
     // The page Fix decides on its own picks; they wait in the trail while the list has its selection back.
@@ -1155,6 +1155,7 @@ class HAHousekeeperPanel extends HTMLElement {
       ev?.stopPropagation(); // a jump inside a row that opens something else leaves that row alone
       this.noteJump(el.dataset.jump);
       this.view = el.dataset.jump; this.pages = {};
+      this.selected = null; this.trail = []; // a link of a detail page leaves it, or the page would stay
       // A jump into the findings starts from the plain list of open findings, then sets its own filter: what was
       // left from before (a status, a search, a filter of the list bar) would change the number the row said.
       if (this.view === "findingsNav") { this.clearFindingFilters(); this.findingStatus = ""; }

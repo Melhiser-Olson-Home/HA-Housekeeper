@@ -520,7 +520,7 @@ class SystemMixin {
       ? app.access.map(x => `<div class="row static"><span class="row-text"><strong>${this.esc(this.accAppRight(x))}</strong></span><span class="pill ${tone[x.level] || "mute"}">${this.t(`accRisk_${x.level}`)}</span></div>`).join("")
       : `<div class="emptymsg">${this.t(app.checked ? "accAppNoRights" : "accAppUnchecked")}</div>`;
     const head = `<div class="panelhead"><div><h2>${this.t("accColRights")}</h2><p>${this.t("accAppsHint")}</p></div>${app.risk ? this.accRiskPill(app.risk, this.accAppWhy(app)) : ""}</div>`;
-    return `<div class="stack"><section class="panel">${head}${rights}</section><section class="panel"><div class="pad"><small><button class="link" data-jump="dataflow">${this.t("accDetAllFlow")}</button></small></div></section></div>`;
+    return `<div class="stack"><section class="panel">${head}${rights}<div class="pad"><small><button class="link" data-jump="dataflow">${this.t("accDetAllFlow")}</button></small></div></section></div>`;
   }
 
   appLoadCard(item) {
@@ -535,12 +535,15 @@ class SystemMixin {
     const ram = app.memory_usage === null || app.memory_usage === undefined ? "–" : `${this.formatBytes(app.memory_usage)}${app.memory_limit ? ` / ${this.formatBytes(app.memory_limit)}` : ""}`;
     const size = b => (b === null || b === undefined ? "–" : this.formatBytes(b));
     const rows = fact("sysColCpu", cpu) + fact("sysColRam", ram) + fact("sysColData", size(app.data_bytes)) + fact("accAppConfig", size(app.config_bytes)) + (app.size_bytes !== null && app.size_bytes !== undefined ? fact("accAppTotal", size(app.size_bytes)) : "");
-    return `<div class="stack"><section class="panel"><div class="panelhead"><div><h2>${this.t("accAppLoad")}</h2><p>${this.t("sysTabAppsHint")}</p></div></div><div class="facts">${rows}</div></section>${this.appFolderCard(app)}<section class="panel"><div class="pad"><small><button class="link" data-jump="storage">${this.t("storage")}</button></small></div></section></div>`;
+    // The link to the page of the whole system closes the last card of the tab.
+    const more = `<div class="pad"><small><button class="link" data-jump="storage">${this.t("storage")}</button></small></div>`;
+    const folders = this.appFolderCard(app, more);
+    return `<div class="stack"><section class="panel"><div class="panelhead"><div><h2>${this.t("accAppLoad")}</h2><p>${this.t("sysTabAppsHint")}</p></div></div><div class="facts">${rows}</div>${folders ? "" : more}</section>${folders}</div>`;
   }
 
   // Which folders the data of an app is in, two levels; the Supervisor names folders only, so the files of a folder
   // and the folders beyond the largest are one row each.
-  appFolderCard(app) {
+  appFolderCard(app, foot) {
     if (!app.folders?.length) return "";
     const open = this.appFoldersOpen || [];
     const line = (row, path, area, sub) => {
@@ -551,7 +554,7 @@ class SystemMixin {
       return html + (row.children && shown ? row.children.map(c => line(c, key, "", true)).join("") : "");
     };
     const body = app.folders.map(row => line(row, `${app.slug}/${row.area}`, row.area, false)).join("");
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("appFolders")}</h2><p>${this.t("appFoldersHint")}</p></div></div><div class="tablewrap"><table class="evtable appfolders"><thead><tr><th>${this.t("appColFolder")}</th><th>${this.t("appColArea")}</th><th>${this.t("sysColSize")}</th><th>${this.t("appColShare")}</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("appFolders")}</h2><p>${this.t("appFoldersHint")}</p></div></div><div class="tablewrap"><table class="evtable appfolders"><thead><tr><th>${this.t("appColFolder")}</th><th>${this.t("appColArea")}</th><th>${this.t("sysColSize")}</th><th>${this.t("appColShare")}</th></tr></thead><tbody>${body}</tbody></table></div>${foot}</section>`;
   }
 
   // ---------------------------------------------------------------- Detail page of an integration
@@ -592,7 +595,7 @@ class SystemMixin {
       : none("accDetNoFlow");
     const fields = cred ? cred.fields.map(f => `<div class="row static"><span class="row-text"><strong>${this.esc(this.t(`secKind_${f.kind}`))}</strong><small>${this.esc(f.key)}</small></span><span class="pill ${f.set ? "ok" : "warn"}">${this.t(f.set ? "accDetSet" : "accDetEmpty")}</span></div>`).join("") : none("accDetNoCredentials");
     const links = `<div class="pad"><small>${this.t("accDetNever")} · <button class="link" data-jump="dataflow">${this.t("accDetAllFlow")}</button> · <button class="link" data-jump="secrets">${this.t("accDetAllSecrets")}</button></small></div>`;
-    return `<div class="stack">${section("accSysTitle", access)}${section("accDetFlow", flow)}${section("accDetCredentials", fields)}<section class="panel">${links}</section></div>`;
+    return `<div class="stack">${section("accSysTitle", access)}${section("accDetFlow", flow)}${section("accDetCredentials", fields + links)}</div>`;
   }
 
   // ---------------------------------------------------------------- Credentials
