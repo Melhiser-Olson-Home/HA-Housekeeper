@@ -8118,6 +8118,10 @@
 "fcWayOffUsed1": "Deaktivuje sa; na {n} mieste potom chýba jej hodnota.",
 "fcWayOffUsed": {"one": "Deaktivuje sa; na {n} mieste potom chýba jej hodnota.", "few": "Deaktivuje sa; na {n} miestach potom chýba jej hodnota.", "many": "Deaktivuje sa; na {n} miesta potom chýba jej hodnota.", "other": "Deaktivuje sa; na {n} miestach potom chýba jej hodnota."},
 "fcWayOffHelper": "Pomocník zostáva; odstrániť sa dá len cez „Odstrániť pomocníka“.",
-"fcCheckHelper": "Túto entitu vytvára pomocník {name}. Ak zariadenie dáva iné hodnoty, často už nesedí šablóna alebo jej zdroj.",
-"fcCheckOpenHelper": "Otvoriť pomocníka"
+"fcCheckHelper": "Túto entitu vytvára pomocník {name}.",
+"fcCheckOpenHelper": "Otvoriť pomocníka",
+"fcCheckHelper1": "Sedia ešte nastavenia pomocníka, napríklad jeho šablóna?",
+"fcCheckHelper2": "Majú entity, ktoré číta, nejakú hodnotu?",
+"fcCheckHelper3": "Niečo je zmenené? Potom to tu skontroluj znova.",
+"fcRecSelfHelper": "Vytvára ju pomocník. Pozri sa tam, či jeho nastavenia a zdroje ešte sedia."
 }

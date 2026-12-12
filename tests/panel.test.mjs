@@ -10926,5 +10926,11 @@ test("an entity without a value that something uses is looked at first; switchin
   assert.equal(el.fcRecSelf({ act: "fix", head: "Fix.", body: "" }, f, "entity:sensor.a").act, "check", "used: look at it, not switch it off");
   assert.equal(el.fcWayOffText("entity:sensor.a"), "It is disabled; 1 place then lacks its value. The helper stays; removing it only works with “Delete the helper”.");
   el.data = { ...el.data, edges: [] };
-  assert.equal(el.fcRecSelf({ act: "fix", head: "Fix.", body: "" }, f, "entity:sensor.a").act, "fix", "unused: the recommendation stays");
+  const check = el.fcCheckBody(f, [], el.findObject("entity:sensor.a"));
+  assert.ok(check.includes("such as its template") && !check.includes("power and network") && check.includes("#config_entry=h1"), "a helper has its own questions and a link to itself");
+  assert.equal(el.fcRecSelf({ act: "later", noFix: true }, f, "entity:sensor.a").act, "check", "a helper is looked at, used or not");
+  el.findingSteps = () => ({ disable: true });
+  assert.ok(el.fcFixable(f, "entity:sensor.a") && el.fcOnlyOff(f, "entity:sensor.a") && el.fcRecByFacts(f, "entity:sensor.a").act !== "fix", "switching off is offered, not recommended");
+  el.findingSteps = () => ({ now: true });
+  assert.ok(!el.fcOnlyOff(f, "entity:sensor.a"), "removing what is no longer provided stays an answer");
 });

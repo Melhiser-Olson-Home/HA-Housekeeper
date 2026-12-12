@@ -7446,6 +7446,10 @@
 "fcWayOffUsed1": "Se desactiva; en {n} sitio faltará entonces su valor.",
 "fcWayOffUsed": "Se desactiva; en {n} sitios faltará entonces su valor.",
 "fcWayOffHelper": "El ayudante se queda; solo se elimina con «Borrar el ayudante».",
-"fcCheckHelper": "Esta entidad la crea el ayudante {name}. Si el dispositivo da otros valores, a menudo la plantilla o su origen ya no son correctos.",
-"fcCheckOpenHelper": "Abrir el ayudante"
+"fcCheckHelper": "Esta entidad la crea el ayudante {name}.",
+"fcCheckOpenHelper": "Abrir el ayudante",
+"fcCheckHelper1": "¿Siguen siendo correctos los ajustes del ayudante, por ejemplo su plantilla?",
+"fcCheckHelper2": "¿Tienen un valor las entidades que lee?",
+"fcCheckHelper3": "¿Has cambiado algo? Entonces vuelve a comprobarlo aquí.",
+"fcRecSelfHelper": "La crea un ayudante. Mira allí si sus ajustes y fuentes siguen siendo correctos."
 }

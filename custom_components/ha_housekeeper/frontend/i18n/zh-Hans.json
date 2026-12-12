@@ -7443,6 +7443,10 @@
 "fcWayOffUsed1": "实体会被停用；之后有 {n} 处会缺少它的值。",
 "fcWayOffUsed": "实体会被停用；之后有 {n} 处会缺少它的值。",
 "fcWayOffHelper": "辅助元素会保留；只能通过“删除辅助元素”来移除。",
-"fcCheckHelper": "此实体由辅助元素 {name} 创建。如果设备提供其他值，通常是模板或其来源已经不对了。",
-"fcCheckOpenHelper": "打开辅助元素"
+"fcCheckHelper": "此实体由辅助元素 {name} 创建。",
+"fcCheckOpenHelper": "打开辅助元素",
+"fcCheckHelper1": "辅助元素的设置是否仍然正确，例如它的模板？",
+"fcCheckHelper2": "它读取的实体有值吗？",
+"fcCheckHelper3": "改过什么吗？那就在这里重新检查。",
+"fcRecSelfHelper": "它由辅助元素创建。去那里看看设置和来源是否仍然正确。"
 }

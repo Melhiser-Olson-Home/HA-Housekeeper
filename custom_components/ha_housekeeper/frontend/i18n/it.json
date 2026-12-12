@@ -7446,6 +7446,10 @@
 "fcWayOffUsed1": "Viene disattivata; in {n} punto mancherà poi il suo valore.",
 "fcWayOffUsed": "Viene disattivata; in {n} punti mancherà poi il suo valore.",
 "fcWayOffHelper": "L’helper resta; si rimuove solo con «Elimina l’helper».",
-"fcCheckHelper": "Questa entità la crea l’helper {name}. Se il dispositivo fornisce altri valori, spesso il template o la sua fonte non sono più giusti.",
-"fcCheckOpenHelper": "Apri l’helper"
+"fcCheckHelper": "Questa entità la crea l’helper {name}.",
+"fcCheckOpenHelper": "Apri l’helper",
+"fcCheckHelper1": "Le impostazioni dell’helper sono ancora giuste, per esempio il suo template?",
+"fcCheckHelper2": "Le entità che legge hanno un valore?",
+"fcCheckHelper3": "Hai cambiato qualcosa? Allora ricontrolla qui.",
+"fcRecSelfHelper": "La crea un helper. Guarda lì se impostazioni e fonti sono ancora giuste."
 }

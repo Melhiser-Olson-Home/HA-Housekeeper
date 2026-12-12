@@ -167,7 +167,7 @@ class FcQueueMixin {
       const look = body.match(/<button[^>]*data-fc-looknow[^>]*>[\s\S]*?<\/button>/)?.[0] || "";
       // The helper that builds the entity is named in the details of "Check it yourself", with the way to it: not a way of its own.
       if (this.fcHelperOf(obj)) fix.splice(0, fix.length, ...fix.filter(e => e.hint !== t("actHintHelperOwner")));
-      fix.unshift({ id: "check", rec: rec?.act === "check", icon: "mdi:magnify", name: esc(t("fcCheckHead")), hint: may || t(group?.alive ? "fcCheckPartSub" : "fcCheckSub"), short: this.fixShort(t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")), body: body.replace(look, ""), action: look, effect: look ? "check" : "" });
+      fix.unshift({ id: "check", rec: rec?.act === "check", icon: "mdi:magnify", name: esc(t("fcCheckHead")), hint: (this.fcHelperOf(obj) ? "" : may) || t(group?.alive ? "fcCheckPartSub" : "fcCheckSub"), short: this.fixShort(t(group?.alive ? "fcCheckPartSub" : "fcCheckSub")), body: body.replace(look, ""), action: look, effect: look ? "check" : "" });
     }
     if (f.rule_id === "entity.stale" && obj && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
       fix.push({ id: "limit", rec: rec?.act === "limit", icon: "mdi:timer-cog-outline", name: esc(t("fcStaleHead")), hint: t("fcStaleSub"), body: this.fcStaleForm(f, many ? keys : null, "fcstaleform"), action: `<button type="submit" form="fcstaleform" class="btn"${this.busy ? " disabled" : ""}>${t("staleSet")}</button>`, effect: "" });

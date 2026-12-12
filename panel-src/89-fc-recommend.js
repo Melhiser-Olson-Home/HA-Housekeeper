@@ -102,7 +102,7 @@ Object.assign(TEXT.de, {
   fcVerbPick: "Auswählen", fcVerbQueue: "Vormerken", fcVerbWizard: "Assistent öffnen", fcVerbApply: "Übernehmen",
   fcChangeHead: "Ersetzen oder abschalten", fcChangeSub: "Wenn du sie nicht mehr brauchst.",
   fcWayOffBare: "Wird deaktiviert.", fcWayOffUsed1: "Wird deaktiviert; an {n} Stelle fehlt dann ihr Wert.", fcWayOffUsed: "Wird deaktiviert; an {n} Stellen fehlt dann ihr Wert.", fcWayOffHelper: "Der Helfer bleibt; entfernen geht nur über „Helfer löschen“.",
-  fcCheckHelper: "Diese Entität baut der Helfer {name}. Liefert das Gerät andere Werte, stimmt oft das Template oder seine Quelle nicht mehr.", fcCheckOpenHelper: "Helfer öffnen",
+  fcCheckHelper: "Diese Entität baut der Helfer {name}.", fcCheckHelper1: "Passen die Einstellungen des Helfers noch, etwa sein Template?", fcCheckHelper2: "Haben die Entitäten, die er auswertet, einen Wert?", fcCheckHelper3: "Etwas geändert? Dann hier erneut prüfen.", fcRecSelfHelper: "Ein Helfer baut sie. Sieh dort nach, ob Einstellungen und Quellen noch passen.", fcCheckOpenHelper: "Helfer öffnen",
 });
 Object.assign(TEXT.en, {
   fcWayReplace: "Replace with another entity", fcWayReplaceText: "Every place then points to the new one. Leaves the cleanup for a moment.", fcWayOff: "Switch off", fcWayOffText: "It is disabled; after {days} days you can remove it.",
@@ -110,7 +110,7 @@ Object.assign(TEXT.en, {
   fcVerbPick: "Choose", fcVerbQueue: "Add to plan", fcVerbWizard: "Open assistant", fcVerbApply: "Apply",
   fcChangeHead: "Replace or switch off", fcChangeSub: "If you no longer need it.",
   fcWayOffBare: "It is disabled.", fcWayOffUsed1: "It is disabled; {n} place then lacks its value.", fcWayOffUsed: "It is disabled; {n} places then lack its value.", fcWayOffHelper: "The helper stays; removing it only works with “Delete the helper”.",
-  fcCheckHelper: "The helper {name} builds this entity. If the device delivers other values, its template or source is often no longer right.", fcCheckOpenHelper: "Open the helper",
+  fcCheckHelper: "The helper {name} builds this entity.", fcCheckHelper1: "Are the settings of the helper still right, such as its template?", fcCheckHelper2: "Do the entities it reads have a value?", fcCheckHelper3: "Changed something? Then check again here.", fcRecSelfHelper: "A helper builds it. See there whether its settings and sources are still right.", fcCheckOpenHelper: "Open the helper",
 });
 // The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
 const FC_QUARANTINE_DAYS = 14;
@@ -192,6 +192,8 @@ class FcRecommendMixin {
     if (!long || f.quiet_outage || f.switch_off || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
+    // A helper builds it: what is wrong is found in the helper, used or not.
+    if (rec.act === "later" && this.fcHelperOf(this.findObject(key))) return { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfHelper") };
     // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
     return follows >= FC_CHAIN ? { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfFollows", { n: this.formatNumber(follows) }) } : rec;
   }
@@ -315,7 +317,7 @@ class FcRecommendMixin {
     // The last battery level was low, or the device said "battery low": most likely it is empty, which only a person can change.
     if (f.battery_hint) return { act: "check", head: t("fcCheckHead"), body: f.battery_hint.level == null ? t("fcRecBatteryLow") : t("fcRecBattery", { level: this.formatNumber(f.battery_hint.level) }) };
     // "Fix" is only recommended where Housekeeper has a way to fix it; an outage it cannot repair gets the mark instead.
-    const fixable = this.fcFixable(f, key), obj = this.findObject(key);
+    const obj = this.findObject(key), fixable = this.fcFixable(f, key) && !this.fcOnlyOff(f, key);
     // Where the only way is the auto-pause, the answer names it instead of a plain "Fix".
     const pauseOnly = fixable && f.rule_id === "config_entry.not_loaded" && obj?.object_type === "config_entry" && !this.fixItems(obj, key).items.some(it => it.plan);
     const fix = body => (pauseOnly ? { act: "fix", way: "pause", head: t("fcRecPause"), body: t("fcRecPauseText") } : { act: "fix", head: t("fcRecFix"), body });
@@ -346,6 +348,14 @@ class FcRecommendMixin {
     if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(long, { span: this.spanText(hours) })) : instead(t(markable ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };
     return { act: "later", head: t("fcRecLater"), body: t(nv("fcRecLaterShort"), { span: this.spanText(hours) }) };
+  }
+
+  // An entity without a value whose only plan is switching it off: that ends the finding but repairs nothing, so it is
+  // offered and not recommended. One its integration no longer provides is removed, which is an answer.
+  fcOnlyOff(f, key) {
+    if (!this.fcEntityOutage(f, key)) return false;
+    const plans = this.fixItems(this.findObject(key), key).items.filter(it => it.plan || it.ap);
+    return plans.length > 0 && plans.every(it => it.plan?.kind === "disable_entity");
   }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken
@@ -474,12 +484,13 @@ class FcRecommendMixin {
     const restart = ways.some(w => w.way === "restart_or_update") ? `<p class="fcfacts">${t("fixWayHint_restart_or_update")}</p>` : "";
     const own = obj && (obj.object_type === "device" || (obj.object_type === "entity" && obj.device_id)) ? this.haPath(obj) : "";
     const device = own ? `<button type="button" class="btn" data-ha-path="${this.esc(own)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenDevice")}</button>` : "";
-    const open = page ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
+    const open = page && !this.fcHelperOf(obj) ? `<button type="button" class="btn" data-ha-path="${this.esc(page.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpen")}</button>` : "";
     // An entity a helper builds: most often its template or source is wrong, which is changed in the helper.
-    const helper = this.fcHelperOf(obj), helperPath = helper ? this.haPath(helper) : "";
+    const helper = this.fcHelperOf(obj), helperPath = helper ? `${this.haPath(helper)}#config_entry=${encodeURIComponent(helper.object_id)}` : "";
     const helperNote = helper ? `<p class="fcfacts">${this.esc(this.t("fcCheckHelper", { name: helper.name || helper.object_id }))}</p>` : "";
     const helperBtn = helperPath ? `<button type="button" class="btn" data-ha-path="${this.esc(helperPath)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${t("fcCheckOpenHelper")}</button>` : "";
-    return `<ol class="fcchecklist"><li>${t(group?.alive ? "fcCheckPart1" : "fcCheck1")}</li><li>${t(group?.alive ? "fcCheckPart2" : "fcCheck2")}</li><li>${t(page ? "fcCheck3" : "fcCheck3Power")}</li></ol>${helperNote}${restart}<div role="status">${verdict}</div><div class="fcplanbtns">${helperBtn}${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p>`;
+    const asks = helper ? ["fcCheckHelper1", "fcCheckHelper2", "fcCheckHelper3"] : [group?.alive ? "fcCheckPart1" : "fcCheck1", group?.alive ? "fcCheckPart2" : "fcCheck2", page ? "fcCheck3" : "fcCheck3Power"];
+    return `${helperNote}<ol class="fcchecklist">${asks.map(k => `<li>${t(k)}</li>`).join("")}</ol>${helper ? "" : restart}<div role="status">${verdict}</div><div class="fcplanbtns">${helperBtn}${device}${open}${replace ? `<button type="button" class="btn" ${replace}><ha-icon icon="mdi:swap-horizontal"></ha-icon>${t("actReplaceThis")}</button>` : ""}${group ? "" : `<button type="button" class="btn" data-fc-looknow="${this.esc(finding.key)}"><ha-icon icon="mdi:refresh"></ha-icon>${t("fcCheckAgain")}</button>`}</div><p class="fcfacts">${page || device ? `${t("fcCheckNewTab")} ` : ""}${t("fcCheckThen")}</p>`;
   }
 
   async fcLookNow(key) {

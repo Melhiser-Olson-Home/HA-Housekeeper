@@ -357,7 +357,9 @@ class FixMixin {
     const action = it.plan
       ? `<button type="button" class="btn" data-fc-plan="${this.esc(JSON.stringify(it.plan))}" data-key="${this.esc(key)}"${this.planBusy ? " disabled" : ""}>${it.label}</button>`
       : `<button type="button" class="btn" ${it.attr}${it.ap && this.fcReadOnly() ? " disabled" : ""}>${it.label}</button>`;
-    return { id: `obj:${it.attr}`, rec, icon: it.icon, name: it.label, hint: this.t(it.hint), body: "", action, effect: it.plan ? "preview" : "", off: Boolean(it.plan || it.ap) && this.fcReadOnly() };
+    // Switching off an entity that is used, or that a helper builds, says what that means, as on the card of the cleanup.
+    const off = it.plan?.kind === "disable_entity" && key.startsWith("entity:") && (this.fcUsers(key).length || this.fcHelperOf(this.findObject(key)));
+    return { id: `obj:${it.attr}`, rec, icon: it.icon, name: it.label, hint: off ? this.fcWayOffText(key) : this.t(it.hint), body: "", action, effect: it.plan ? "preview" : "", off: Boolean(it.plan || it.ap) && this.fcReadOnly() };
   }
 
   // Step 1, the choice: every answer of both groups as one row of one radio group, the details of the picked one beside them,

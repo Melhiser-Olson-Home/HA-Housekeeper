@@ -7446,6 +7446,10 @@
 "fcWayOffUsed1": "L’entité est désactivée ; à {n} endroit, sa valeur manquera alors.",
 "fcWayOffUsed": "L’entité est désactivée ; à {n} endroits, sa valeur manquera alors.",
 "fcWayOffHelper": "L’entrée auxiliaire reste ; on ne la retire qu’avec « Supprimer l’entrée auxiliaire ».",
-"fcCheckHelper": "Cette entité est créée par l’entrée auxiliaire {name}. Si l’appareil fournit d’autres valeurs, c’est souvent le modèle ou sa source qui ne va plus.",
-"fcCheckOpenHelper": "Ouvrir l’entrée auxiliaire"
+"fcCheckHelper": "Cette entité est créée par l’entrée auxiliaire {name}.",
+"fcCheckOpenHelper": "Ouvrir l’entrée auxiliaire",
+"fcCheckHelper1": "Les réglages de l’entrée auxiliaire sont-ils encore bons, par exemple son modèle ?",
+"fcCheckHelper2": "Les entités qu’elle lit ont-elles une valeur ?",
+"fcCheckHelper3": "Tu as changé quelque chose ? Alors vérifie à nouveau ici.",
+"fcRecSelfHelper": "Une entrée auxiliaire la crée. Regarde là-bas si ses réglages et ses sources sont encore bons."
 }
