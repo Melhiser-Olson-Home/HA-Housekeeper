@@ -116,6 +116,7 @@ Das meiste betrifft nur, wer Housekeepers Werte in eigenen Automationen, Templat
   - Entscheidungen, Objekt-Notizen, Ausnahmeregeln und das Logbuch lassen sich nur noch aus dem Panel schreiben, nicht mehr an den Schaltern des KI-Zugriffs vorbei.
 - **Einstellungen:** Der Schalter für die Benachrichtigung bei neuen defekten Referenzen meldet keinen Fehler mehr.
 - **Themes:** Aufklappende Menüs bleiben mit durchscheinenden Themes (etwa Frosted Glass oder Liquid Glass) lesbar.
+- **Detailseiten:** Die Links zu „Speicher & System“, „Alle Zugriffe & Datenfluss“ und „Alle Zugangsdaten“ verließen die Seite nicht.
 
 ## 2.4.2 - 2026-12-01
 

@@ -116,6 +116,7 @@ Most of this only matters if you use Housekeeper's values in automations, templa
   - Decisions, object notes, exception rules and the logbook can only be written from the panel now, no longer past the AI access switches.
 - **Settings:** switching the notification about new broken references no longer shows an error.
 - **Themes:** drop-down menus stay readable with translucent themes (such as Frosted Glass or Liquid Glass).
+- **Detail pages:** the links to “Storage & system”, “All access & data flow” and “All credentials” did not leave the page.
 
 ## 2.4.2 - 2026-12-01
 
