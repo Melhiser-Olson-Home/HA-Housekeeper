@@ -7423,6 +7423,7 @@
 "ogOutside1": "1 consecuencia no pertenece a esta lista y solo se muestra aquí para orientarte.",
 "fcRecFixLoneAdvised": "La llamada es su única acción y Housekeeper no encuentra nada que la use. Sin la llamada ya no hace nada.",
 "fcRecFixLoneUsed": "Otros elementos usan esta automatización. Es mejor que la ajustes tú mismo que eliminarla.",
+"fcRecFixReplace": "La acción ya no existe. Con una existente, la llamada vuelve a funcionar.",
 "fcRecFixNotLone": "Housekeeper no puede asegurar que esta llamada sea lo único que hace. Corrige el punto tú mismo.",
 "fcRecheckAsk": "¿Ya lo hiciste, por ejemplo en Home Assistant?",
 "fcRecheckBtn": "Comprobar",

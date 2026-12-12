@@ -11,6 +11,7 @@ Object.assign(TEXT.de, {
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
+  fcRecFixReplace: "Die Aktion gibt es nicht mehr. Mit einer vorhandenen funktioniert der Aufruf wieder.",
   fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
   fcRecFixLoneFile: "Der Aufruf ist ihre einzige Aktion, aber sie steht nicht in der Datei automations.yaml, aus der Housekeeper löschen kann. Passe sie im Editor an.",
   fcRecFixDead: "Es hängt an ausgefallenen Entitäten und tut deshalb nichts.",
@@ -55,6 +56,7 @@ Object.assign(TEXT.en, {
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
+  fcRecFixReplace: "The action no longer exists. With an existing one the call works again.",
   fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
   fcRecFixLoneFile: "The call is its only action, but it is not in the file automations.yaml that Housekeeper can delete from. Adjust it in the editor.",
   fcRecFixDead: "It depends on entities that are down and therefore does nothing.",
@@ -204,7 +206,10 @@ class FcRecommendMixin {
     if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
-    return f.delete_advised ? "fcRecFixLoneAdvised" : f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
+    if (f.delete_advised) return "fcRecFixLoneAdvised";
+    // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
+    if (f.affected_object && this.fixActionOptions(f.affected_object).length) return "fcRecFixReplace";
+    return f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
 
   async fcRecheck(key) {

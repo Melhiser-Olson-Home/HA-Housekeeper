@@ -10577,6 +10577,17 @@ test("what is dead because of an outage names its cause or the editor, and a mis
   assert.deepEqual(el.fixWaysFit(ways).map(w => w.recommended), [false, true]);
 });
 
+test("the reason of a missing action fits what is recommended: replacing it where there is another, else the editor, or deleting", () => {
+  const { el } = panel("en");
+  const f = { rule_id: "automation.missing_service", affected_object: "notify.old" };
+  el._hass = { language: "en", services: { notify: { new: {} } } };
+  for (const extra of [{}, { lone_call: true, delete_held: "file" }, { lone_call: true, delete_held: "used" }]) assert.equal(el.fcBrokenBody({ ...f, ...extra }), "fcRecFixReplace");
+  assert.equal(el.fcBrokenBody({ ...f, lone_call: true, delete_advised: true }), "fcRecFixLoneAdvised");
+  el._hass = { language: "en", services: {} }; // nothing to switch to: the editor is recommended
+  assert.equal(el.fcBrokenBody(f), "fcRecFixNotLone");
+  assert.equal(el.fcBrokenBody({ ...f, lone_call: true, delete_held: "file" }), "fcRecFixLoneFile");
+});
+
 test("a sensor that reports nothing new gets a longer limit as the answer, and the source is looked at far beyond it", () => {
   const { el } = panel("de");
   const stale = idle => ({ key: "k", object_id: "sensor.x", rule_id: "entity.stale", evidence: [{ idle_hours: idle, limit_hours: 48 }] });
