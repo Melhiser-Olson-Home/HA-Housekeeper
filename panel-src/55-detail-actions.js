@@ -331,8 +331,8 @@ Object.assign(TEXT.en, {
 });
 
 // A helper that reads the entity loses its source when the entity is switched off or removed.
-Object.assign(TEXT.de, { reason_feeds_helper: "Ein Helfer liest diese Entität und verliert damit seine Quelle: er meldet danach „nicht verfügbar“ oder falsche Werte." });
-Object.assign(TEXT.en, { reason_feeds_helper: "A helper reads this entity and loses its source: it then reports unavailable or wrong values." });
+Object.assign(TEXT.de, { reason_feeds_helper: "Ein Helfer oder eine Integration benutzt diese Entität in den Einstellungen und verliert damit eine Quelle: Werte können danach fehlen oder falsch sein." });
+Object.assign(TEXT.en, { reason_feeds_helper: "A helper or an integration uses this entity in its settings and loses a source: values can then be missing or wrong." });
 
 // Deleting a helper entry: a plan with a backup first; only the backup brings it back.
 Object.assign(TEXT.de, {

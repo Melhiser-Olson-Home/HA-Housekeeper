@@ -3791,7 +3791,7 @@
 "actStateHint_unhide": "6c8c8276",
 "actHelperOwner": "f1a4cb62",
 "actHintHelperOwner": "3a956f06",
-"reason_feeds_helper": "d39dfac9",
+"reason_feeds_helper": "d1dcc317",
 "actRemoveHelper": "49b1bcbe",
 "actHintRemoveHelper": "25af1e64",
 "reason_not_helper": "9300eab8",
@@ -5008,7 +5008,7 @@
 "reason_not_registered": "473bc180",
 "reason_bad_new_id": "34ed42fa",
 "reason_target_taken": "28ec082b",
-"reason_rename_unwritable": "fbcf0d16",
+"reason_rename_unwritable": "0f37114c",
 "reason_rename_templates": "22051e2d",
 "check_entity_renamed": "cde18373",
 "confirmedSummaryRename": "60fefb17",
@@ -7457,7 +7457,8 @@
 "appFolderClose": "19f25826",
 "fcRecFixReplace": "558bac2b",
 "hacsOpenDetails": "67d16bb1",
-"hacsLeavesPanel": "beebf784"
+"hacsLeavesPanel": "beebf784",
+"source_integration_settings": "407432d5"
 },
 "setup": {
 "title": "644c2647",

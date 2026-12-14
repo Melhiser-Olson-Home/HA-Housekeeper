@@ -271,10 +271,14 @@ async def load_source(
     if kind == "config_entry":
         # A helper entry keeps the entities it reads in its options; they are rewritten like any source.
         entry = hass.config_entries.async_get_entry(ident)
-        if entry is None or entry.domain not in HELPER_DOMAINS:
+        if entry is None:
             raise SourceError("not_editable")
+        if entry.domain not in HELPER_DOMAINS:  # only the integration itself may change these
+            raise SourceError("integration_settings")
         item = copy.deepcopy(dict(entry.options))
         return {**base, "format": "config_entry", "item": item, "hash": json_hash(item)}
+    if kind == "device":  # a sub-entry of an integration that stands for one device
+        raise SourceError("integration_settings")
     if kind == "dashboard" and ident == "energy":
         try:
             from homeassistant.components.energy.data import async_get_manager
@@ -399,6 +403,9 @@ async def collect_sources(
     list of sources. Sources that cannot be rewritten are listed with the reason.
     """
     sources: list[dict[str, Any]] = []
+    names = {
+        f"{o['object_type']}:{o['object_id']}": o.get("name") for o in snapshot.get("objects", ())
+    }
     for key in source_keys(snapshot, old, target_kind):
         kind, _, ident = key.partition(":")
         entry: dict[str, Any] = {
@@ -412,7 +419,7 @@ async def collect_sources(
             sources.append(
                 {
                     **entry,
-                    "name": ident,
+                    "name": names.get(key) or ident,
                     "writable": False,
                     "reason": str(err),
                     "hash": None,

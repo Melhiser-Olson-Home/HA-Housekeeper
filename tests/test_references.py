@@ -1614,6 +1614,29 @@ async def test_a_rename_with_a_template_mention_is_blocked(hass: HomeAssistant) 
     assert action["verdict"] == "blocked" and "rename_templates" in action["reasons"]
 
 
+async def test_an_integration_that_uses_the_entity_is_named_and_blocks_the_rename(
+    hass: HomeAssistant,
+) -> None:
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.rename import prepare
+
+    make_entities(hass)
+    MockConfigEntry(domain="proxon", title="Proxon FWT", options={"co2": OLD}).add_to_hass(hass)
+    snapshot = await (await make_scanner(hass)).async_scan()
+    target = "sensor.fresh_temp"
+    plan = build_plan(
+        snapshot,
+        [{"kind": "rename_entity", "object_id": OLD, "target": target}],
+        datetime.now(UTC),
+        rename_data={(OLD, target): await prepare(hass, snapshot, OLD, target)},
+    )
+    action = plan["actions"][0]
+    assert action["verdict"] == "blocked" and "rename_unwritable" in action["reasons"]
+    source = action["sources"][0]
+    assert (source["name"], source["reason"]) == ("Proxon FWT", "integration_settings")
+
+
 def test_scenes_created_by_an_action_are_recognised() -> None:
     from custom_components.ha_housekeeper.inventory import runtime_scene_ids
 
