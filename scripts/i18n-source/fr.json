@@ -7941,7 +7941,11 @@
 "whyOpenApp": "34d0f5c1",
 "whyOpenEntry": "4fd86de9",
 "whySome": "bbb85355",
-"polCapped": "be871082"
+"polCapped": "be871082",
+"abort_resource_gone": "f7c90461",
+"abort_resource_changed": "57a6eda8",
+"abort_interrupted_partly": "f6ce6ea4",
+"abort_unexpected_error": "71f5fbef"
 },
 "setup": {
 "title": "644c2647",

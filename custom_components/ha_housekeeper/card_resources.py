@@ -183,11 +183,17 @@ async def listed(hass: HomeAssistant, resource_id: str) -> bool:
     return any(item["id"] == resource_id for item in await read_resources(hass) or [])
 
 
+async def restore_data(hass: HomeAssistant, info: Mapping[str, Any]) -> dict[str, Any]:
+    """What undo needs, read while the entry is still there: ``same`` counts the others like it."""
+    resource = {"url": info["url"], "type": info["res_type"]}
+    return {"resource": resource, "same": max(0, await _same(hass, resource) - 1)}
+
+
 async def remove(hass: HomeAssistant, resource_id: str, info: Mapping[str, Any]) -> dict[str, Any]:
     """Take one entry out; returns what undo needs."""
+    restore = await restore_data(hass, info)
     await _collection(hass).async_delete_item(resource_id)
-    resource = {"url": info["url"], "type": info["res_type"]}
-    return {"resource": resource, "same": await _same(hass, resource)}
+    return restore
 
 
 async def _same(hass: HomeAssistant, resource: Mapping[str, Any]) -> int:

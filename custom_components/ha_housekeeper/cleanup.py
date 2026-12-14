@@ -2087,6 +2087,7 @@ def public_plan(plan: dict[str, Any]) -> dict[str, Any]:
     """A plan for the panel: the stored plan without the internal restore data."""
 
     def action_view(action: dict[str, Any]) -> dict[str, Any]:
+        action = {k: v for k, v in action.items() if k != "partial"}
         result = action.get("result")
         if not result:
             return action
@@ -2109,13 +2110,31 @@ def public_plan(plan: dict[str, Any]) -> dict[str, Any]:
 RUN_STATES = ("backup", "running")  # a plan in one of these has a run going right now
 
 
+def keep_partial(plan: dict[str, Any], action: dict[str, Any], at: str, stopped: str) -> bool:
+    """Turn what a step had changed when it was cut off into its result, so an undo can retry it.
+
+    ``partial`` is what a running step notes while it writes. Returns False when there is nothing
+    to put back; the caller then says why the step has no result.
+    """
+    partial = action.pop("partial", None)
+    if action.get("result") or not isinstance(partial, dict):
+        return False
+    if not partial.get("resource") and not any(
+        source.get("state") != "undone" for source in partial.get("sources") or []
+    ):
+        return False
+    action["result"] = {"state": "done", "at": at, **partial, "stopped": stopped}
+    plan["executed"] = True
+    return True
+
+
 def end_interrupted(plan: dict[str, Any], at: str) -> None:
     """End a run that was stopped from outside (restart, crash): partial or aborted, never running.
 
-    Steps without a result did not run, except the one the run was in: it may have changed
-    something and has no restore data, so it says so. The done ones keep their restore data.
+    Steps without a result did not run, except the one the run was in: what it noted as changed
+    can be undone; without such a note it may have changed something, so it says so. The done ones
+    keep their restore data.
     """
-    plan["status"] = "partial" if plan.get("executed") else "aborted"
     run = plan.get("run")
     in_step = None
     if isinstance(run, dict):
@@ -2124,8 +2143,11 @@ def end_interrupted(plan: dict[str, Any], at: str) -> None:
             run["finished_at"] = at
     plan.setdefault("events", []).append({"at": at, "type": "interrupted"})
     for action in plan.get("actions", []):
+        if keep_partial(plan, action, at, "interrupted_partly"):
+            continue
         reason = "interrupted_mid" if action.get("object_id") == in_step else "interrupted"
         action.setdefault("result", {"state": "not_run", "at": at, "reason": reason})
+    plan["status"] = "partial" if plan.get("executed") else "aborted"
 
 
 class JournalStore:

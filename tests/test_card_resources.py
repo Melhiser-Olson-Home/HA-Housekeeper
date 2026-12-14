@@ -167,3 +167,33 @@ async def test_without_custom_cards_every_dashboard_has_none_instead_of_unknown(
     dashboards = [{"object_type": "dashboard", "object_id": "d"}]
     assert await scanner._card_findings(dashboards) == []
     assert dashboards[0]["card_sources"] == [] and scanner._open_cards == set()
+
+
+async def test_a_double_goes_first_and_a_gone_entry_does_not_stop_the_others(
+    hass: HomeAssistant, tmp_path
+) -> None:
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "www").mkdir()
+    (tmp_path / "www" / "idle.js").write_text('customElements.define("idle-card", X)')
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data["lovelace"].resources
+    ids = []
+    for url in ("/local/idle.js?v=1", "/local/idle.js?v=2", "/local/gone.js", "/local/lost.js"):
+        ids.append((await resources.async_create_item({"res_type": "module", "url": url}))["id"])
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    double, stays, gone, lost = ids
+    plan = build_plan(
+        snapshot,
+        [{"kind": "remove_resource", "object_id": i} for i in (gone, stays, double, lost)],
+        datetime.now(UTC),
+        resource_data=await card_resources.prepare(hass, snapshot),
+    )
+    scanner.journal.add(plan)
+    await resources.async_delete_item(gone)  # by hand, after the preview
+
+    await run(scanner, plan, [stays])
+    results = {a["object_id"]: a["result"] for a in plan["actions"]}
+    assert results[gone]["reason"] == "resource_gone"
+    assert {results[i]["state"] for i in (double, stays, lost)} == {"done"}
+    assert resources.async_items() == [] and plan["status"] == "partial"

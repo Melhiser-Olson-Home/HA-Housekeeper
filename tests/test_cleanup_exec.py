@@ -1251,6 +1251,9 @@ async def test_an_error_in_a_step_never_leaves_the_plan_running(hass: HomeAssist
     await run(scanner, plan)
     assert plan["status"] == "partial" and not scanner.cleanup.running
     assert any(e["type"] == "failed" and "boom" in e["error"] for e in plan["events"])
+    failed = plan["actions"][1]["result"]
+    assert (failed["state"], failed["reason"]) == ("not_run", "unexpected_error")
+    assert "boom" in failed["error"]
 
     async def corrupt(plan, action):
         raise sqlite3.DatabaseError("database disk image is malformed")

@@ -1,5 +1,7 @@
 """Replacing a called action: only the call is rewritten, and a missing one is replaced from its finding."""
 
+import asyncio
+import copy
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -194,6 +196,20 @@ async def test_one_plan_moves_tracker_and_notification_in_the_same_automation(ha
             action_exists=lambda ident: action_exists(hass, ident),
         )
         scanner.journal.add(plan)
+        # Home Assistant stops in the second step, after the file was written: both can go back.
+        cut = copy.deepcopy(plan)
+        cut["plan_id"] = "cut-off"
+        scanner.journal.add(cut)
+        reload = scanner.cleanup._reload
+        calls = AsyncMock(side_effect=[None, asyncio.CancelledError])
+        with patch.object(scanner.cleanup, "_reload", calls), pytest.raises(asyncio.CancelledError):
+            await run(scanner, cut, [OLD, trackers[0]])
+        assert cut["status"] == "partial" and "partial" not in cut["actions"][1]
+        assert cut["actions"][1]["result"]["stopped"] == "interrupted_partly"
+        outcome = await scanner.cleanup.undo("cut-off", None)
+        assert [r["outcome"] for r in outcome["results"]] == ["undone", "undone"]
+        assert load_yaml(path) == before and scanner.cleanup._reload == reload
+
         await run(scanner, plan, [OLD, trackers[0]])
         assert [a["result"]["state"] for a in plan["actions"]] == ["done", "done"]
         item = load_yaml(path)[0]
