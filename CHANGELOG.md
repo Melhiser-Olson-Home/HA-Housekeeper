@@ -50,6 +50,7 @@
 
 - **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
 - **Replace references:** the old entity is no longer deleted or disabled while a place Housekeeper cannot edit still names it.
+- **Cancelled plans:** if Home Assistant restarts while places are being changed, what was already changed can now be undone. After an unexpected error every step says what became of it, with the reason.
 - **“Later”:** a finding that gets worse now also comes back when a scan could not check it in between.
 - **Translations:** from Home Assistant 2026.11, texts about the Marketplace no longer contain an English “the” in the other languages.
 - **Dependencies:** in the graph the left now also shows what an object uses itself; so far it stood on the right with the users.
