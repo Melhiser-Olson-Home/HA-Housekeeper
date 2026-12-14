@@ -2237,6 +2237,7 @@
   "polHiddenLabel": "εξαιρεμένη",
   "polByLabel": "εξαιρέθηκε με ετικέτα",
   "polHiddenN": "{n} εξαιρεμένες",
+  "choiceWanted": "Αναζητείται",
   "accHttpExempt": "Να μην αναφέρεται πια αυτό το σημείο",
   "accHttpNetwork": "Άνοιγμα ρυθμίσεων δικτύου",
   "accInState_left_out": "εξαιρείται",

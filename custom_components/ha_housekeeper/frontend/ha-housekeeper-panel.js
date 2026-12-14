@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c2751a6a42"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"aa4e3b38a9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2788c69f7a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6705e41583"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5927686467"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c97a3ed64f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b396fddfff"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"17d585196d"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"568a704416"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"6e499f748c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5052529739"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d8fec21858"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b1672ff612"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"137a18359c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c4845c3446"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4e9f2410d8"}];
 
 const TEXT = {
   de: {
@@ -22211,7 +22211,7 @@ Object.assign(TEXT.de, {
   choiceAction: "Aktion {n}",
   choiceTrigger: "Auslöser {n}",
   choiceCondition: "Bedingung {n}",
-  choiceViews: "Vorhandene Ansichten",
+  choiceWanted: "Gesucht", choiceViews: "Vorhandene Ansichten",
   choiceOptions: "Vorhandene Optionen",
   fixWay_add_option: "Option beim Helfer ergänzen",
   fixWayHint_add_option: "Öffnet die Helfer. Trag die Option dort ein, wenn sie nur beim Helfer fehlt.",
@@ -22233,7 +22233,7 @@ Object.assign(TEXT.en, {
   choiceAction: "Action {n}",
   choiceTrigger: "Trigger {n}",
   choiceCondition: "Condition {n}",
-  choiceViews: "Existing views",
+  choiceWanted: "Looked for", choiceViews: "Existing views",
   choiceOptions: "Existing options",
   fixWay_add_option: "Add the option to the helper",
   fixWayHint_add_option: "Opens the helpers. Add the option there if it is only missing in the helper.",
@@ -22269,12 +22269,14 @@ class DeadChoicesMixin {
     return [this.t(f.rule_id), f.affected_object, places.length === 1 ? places[0] : this.tCount("cardPlaces", e.count || 1)].filter(Boolean).join(" · ");
   }
 
-  // The lines below the head of the page Fix: every place, what there is instead and a close name.
-  choiceLines(e, line) {
+  // The lines below the head of the page Fix: what it looks for, every place, what there is instead and a close name.
+  choiceLines(f, line) {
+    const e = this.choiceGone(f);
     const places = this.choicePlaces(e).map(x => this.esc(x)), tags = names => `<span class="exptags">${names.map(n => `<span class="tag">${this.esc(n)}</span>`).join("")}</span>`;
     const more = (e.count || 0) - (e.places || []).length;
     if (more > 0) places.push(`+ ${this.formatNumber(more)}`);
     return [
+      line("target", this.t("choiceWanted"), `<code>${this.esc(f.affected_object)}</code>`),
       places.length ? line("map-marker-outline", this.t("cardWhere"), places.join("<br>")) : "",
       e.views?.length ? line("view-dashboard-outline", this.t("choiceViews"), tags(e.views.map(v => (v.title === v.path ? v.path : `${v.title} (${v.path})`)))) : "",
       e.options?.length ? line("form-dropdown", this.t("choiceOptions"), tags(e.options)) : "",
@@ -24959,7 +24961,7 @@ class FixMixin {
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
         ...(this.looseGone(f) ? this.looseLines(f, this.looseGone(f), line) : []),
         ...(object.mqtt && ["device.mqtt_silent", "device.down"].includes(f.rule_id) ? this.mqttRows(object).map(([label, value, icon]) => line(icon, label, icon === "broadcast" && f.rule_id === "device.mqtt_silent" ? `${value}<small class="factnote">${this.esc(this.t("plain_device_mqtt_silent_may"))}</small>` : value)) : []),
-        ...(this.choiceGone(f) ? this.choiceLines(this.choiceGone(f), line) : []),
+        ...(this.choiceGone(f) ? this.choiceLines(f, line) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
         settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",

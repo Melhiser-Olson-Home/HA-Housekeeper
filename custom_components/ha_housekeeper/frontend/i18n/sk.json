@@ -2488,6 +2488,7 @@
 "polHiddenLabel": "vylúčené",
 "polByLabel": "vynechané štítkom",
 "polHiddenN": "Vylúčené: {n}",
+"choiceWanted": "Hľadané",
 "accHttpExempt": "Tento bod už nehlásiť",
 "accHttpNetwork": "Otvoriť nastavenia siete",
 "accInState_left_out": "vynechané",

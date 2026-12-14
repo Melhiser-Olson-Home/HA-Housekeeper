@@ -129,7 +129,7 @@ class FixMixin {
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
         ...(this.looseGone(f) ? this.looseLines(f, this.looseGone(f), line) : []),
         ...(object.mqtt && ["device.mqtt_silent", "device.down"].includes(f.rule_id) ? this.mqttRows(object).map(([label, value, icon]) => line(icon, label, icon === "broadcast" && f.rule_id === "device.mqtt_silent" ? `${value}<small class="factnote">${this.esc(this.t("plain_device_mqtt_silent_may"))}</small>` : value)) : []),
-        ...(this.choiceGone(f) ? this.choiceLines(this.choiceGone(f), line) : []),
+        ...(this.choiceGone(f) ? this.choiceLines(f, line) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
         settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",

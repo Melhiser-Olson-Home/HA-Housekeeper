@@ -8,7 +8,7 @@ Object.assign(TEXT.de, {
   choiceAction: "Aktion {n}",
   choiceTrigger: "Auslöser {n}",
   choiceCondition: "Bedingung {n}",
-  choiceViews: "Vorhandene Ansichten",
+  choiceWanted: "Gesucht", choiceViews: "Vorhandene Ansichten",
   choiceOptions: "Vorhandene Optionen",
   fixWay_add_option: "Option beim Helfer ergänzen",
   fixWayHint_add_option: "Öffnet die Helfer. Trag die Option dort ein, wenn sie nur beim Helfer fehlt.",
@@ -30,7 +30,7 @@ Object.assign(TEXT.en, {
   choiceAction: "Action {n}",
   choiceTrigger: "Trigger {n}",
   choiceCondition: "Condition {n}",
-  choiceViews: "Existing views",
+  choiceWanted: "Looked for", choiceViews: "Existing views",
   choiceOptions: "Existing options",
   fixWay_add_option: "Add the option to the helper",
   fixWayHint_add_option: "Opens the helpers. Add the option there if it is only missing in the helper.",
@@ -66,12 +66,14 @@ class DeadChoicesMixin {
     return [this.t(f.rule_id), f.affected_object, places.length === 1 ? places[0] : this.tCount("cardPlaces", e.count || 1)].filter(Boolean).join(" · ");
   }
 
-  // The lines below the head of the page Fix: every place, what there is instead and a close name.
-  choiceLines(e, line) {
+  // The lines below the head of the page Fix: what it looks for, every place, what there is instead and a close name.
+  choiceLines(f, line) {
+    const e = this.choiceGone(f);
     const places = this.choicePlaces(e).map(x => this.esc(x)), tags = names => `<span class="exptags">${names.map(n => `<span class="tag">${this.esc(n)}</span>`).join("")}</span>`;
     const more = (e.count || 0) - (e.places || []).length;
     if (more > 0) places.push(`+ ${this.formatNumber(more)}`);
     return [
+      line("target", this.t("choiceWanted"), `<code>${this.esc(f.affected_object)}</code>`),
       places.length ? line("map-marker-outline", this.t("cardWhere"), places.join("<br>")) : "",
       e.views?.length ? line("view-dashboard-outline", this.t("choiceViews"), tags(e.views.map(v => (v.title === v.path ? v.path : `${v.title} (${v.path})`)))) : "",
       e.options?.length ? line("form-dropdown", this.t("choiceOptions"), tags(e.options)) : "",

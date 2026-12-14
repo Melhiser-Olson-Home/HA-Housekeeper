@@ -2271,6 +2271,7 @@
 "polHiddenLabel": "exclue",
 "polByLabel": "exclue par étiquette",
 "polHiddenN": "{n} exclues",
+"choiceWanted": "Recherché",
 "accHttpExempt": "Ne plus signaler ce point",
 "accHttpNetwork": "Ouvrir les paramètres réseau",
 "accInState_left_out": "exclu",

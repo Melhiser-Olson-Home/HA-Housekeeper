@@ -11305,8 +11305,8 @@ test("a view or an option that is gone says where it is named and what there is 
   assert.equal(el.findingTitle(view), "Navigation leads nowhere");
   assert.equal(el.choiceLine(view), "Navigation leads nowhere · /tech/cellar · 3 places");
   assert.equal(el.choiceLine(option), "Automation selects an option that does not exist · input_select.mode → party · Action 2");
-  const lines = el.choiceLines(el.choiceGone(view), (_, label, body) => `${label}: ${body}`).join("|");
-  assert.ok(lines.includes("Cellar rooms (cellar-rooms)") && lines.includes("/tech/cellar-rooms") && lines.includes("+ 1"));
+  const lines = el.choiceLines(view, (_, label, body) => `${label}: ${body}`).join("|");
+  assert.ok(lines.includes("Looked for: <code>/tech/cellar</code>") && lines.includes("Cellar rooms (cellar-rooms)") && lines.includes("/tech/cellar-rooms") && lines.includes("+ 1"));
   assert.equal(el.fixWayEntry({ way: "add_option", kind: "link", path: "/config/helpers" }, option).effect, "tab");
 });
 

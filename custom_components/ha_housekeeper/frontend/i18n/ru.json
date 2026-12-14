@@ -2761,6 +2761,7 @@
 "polHiddenLabel": "исключено",
 "polByLabel": "исключено меткой",
 "polHiddenN": "исключено: {n}",
+"choiceWanted": "Ищется",
 "accHttpExempt": "Больше не сообщать об этом пункте",
 "accHttpNetwork": "Открыть настройки сети",
 "accInState_left_out": "исключено",

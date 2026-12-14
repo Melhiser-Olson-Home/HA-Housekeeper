@@ -2271,6 +2271,7 @@
 "polHiddenLabel": "已排除",
 "polByLabel": "已被标签忽略",
 "polHiddenN": "已排除 {n} 项",
+"choiceWanted": "查找目标",
 "accHttpExempt": "不再报告此项",
 "accHttpNetwork": "打开网络设置",
 "accInState_left_out": "已排除",
