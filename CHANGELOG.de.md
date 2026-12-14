@@ -27,6 +27,7 @@
   - Installierte, aber nicht eingerichtete Integrationen stehen jetzt auch in der Liste.
   - „Was passiert beim Entfernen?“ zeigt betroffene Stellen, was verschwindet, was zurückbleibt, und die Schritte. Housekeeper entfernt dabei nichts selbst.
   - Reine Anzeige: „Keine Verwendung gefunden“ ist ein Hinweis, kein Befund.
+  - Bei „Problem“ steht jetzt der Grund dabei, auch wenn die zugehörige App gestoppt ist.
   - Nennt archivierte Integrationen und Karten aus HACS bzw. Marketplace, die noch benutzt werden, mit den Folgen. „Ist mir bekannt“ blendet den Hinweis aus.
 
 ### Geändert
@@ -37,6 +38,7 @@
   - Detailseiten beginnen mit dem nächsten Schritt.
   - Einstellungen, Inventar und Detailseiten nutzen den Platz am Handy besser.
   - Einzahl und Mehrzahl statt „Automation(en)“.
+  - Kacheln schneiden ihre Angaben nicht mehr ab.
 - **Regel „HACS-Integration ist archiviert“:** heißt jetzt „Archiviert und in Verwendung“, gilt auch für Karten und meldet nur noch, was benutzt wird. Eingeschaltet bleibt eingeschaltet, Ausnahmen bleiben erhalten.
 - **Löschen und Umbenennen:** Die Warnung nennt jetzt die Integration, die die Entität in ihren Einstellungen benutzt.
 - **Zugangsdaten:** Konten und Langzeit-Tokens stehen jetzt unter „Personen & Konten“.
