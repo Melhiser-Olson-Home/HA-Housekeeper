@@ -10,6 +10,8 @@
 - **Dashboards:** cards that cannot be shown are now a finding.
   - Names the reason (file missing, resource not added, no source), the places and the way to fix it.
   - The detail page of a dashboard shows where each custom card comes from.
+- **Configuration:** included YAML files and folders that are missing are now a finding, with file, line and the path looked for. The check before an update covers them too.
+- **Voice assistants:** findings for missing or disabled parts (agent, speech recognition, speech output, wake word) and for voice commands of your own with missing entities.
 - **Storage & system:** dead card resources can be removed through a plan with preview and undo.
   - Entries whose file is missing, that are duplicates, or whose card no dashboard uses. Files stay.
   - Resources from YAML, external addresses and unused cards from HACS or Marketplace are only shown.

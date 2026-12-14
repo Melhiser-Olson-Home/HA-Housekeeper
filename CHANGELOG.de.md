@@ -10,6 +10,8 @@
 - **Dashboards:** Karten, die nicht angezeigt werden können, sind jetzt ein Befund.
   - Nennt den Grund (Datei fehlt, Ressource nicht eingetragen, keine Quelle), die Stellen und den Weg.
   - Die Detailseite eines Dashboards zeigt, woher jede eigene Karte kommt.
+- **Konfiguration:** Eingebundene YAML-Dateien und Ordner, die fehlen, sind jetzt ein Befund, mit Datei, Zeile und gesuchtem Pfad. „Vor dem Update“ prüft sie ebenfalls.
+- **Sprachassistenten:** Befunde für fehlende oder deaktivierte Bestandteile (Agent, Spracherkennung, Sprachausgabe, Aktivierungswort) und für eigene Sprachbefehle mit fehlenden Entitäten.
 - **Speicher & System:** Tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.
   - Einträge, deren Datei fehlt, die doppelt sind oder deren Karte kein Dashboard nutzt. Dateien bleiben liegen.
   - Ressourcen aus YAML, externe Adressen und ungenutzte Karten aus HACS bzw. Marketplace werden nur angezeigt.
