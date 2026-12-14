@@ -6,6 +6,7 @@ POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
 class PoliciesMixin {
   async loadPolicies() {
     this.policiesLoading = true; this.policiesError = ""; this.render();
+    if (this.view === "dataflow" && this.sysState("dataflow").data) this.sysLoad("dataflow"); // an exception made there shows there
     try { this.policies = await this._hass.callWS({ type: "ha_housekeeper/policies" }); this.policiesAt = new Date().toISOString(); }
     catch (err) { this.policiesError = this.errText(err); }
     this.policiesLoading = false; this.render();
@@ -87,9 +88,9 @@ class PoliciesMixin {
   }
 
   // The short form to leave violations out: a reason if wanted and how long. `bulk` is the one under the selection bar.
-  polExemptForm() {
+  polExemptForm(own = "polExemptTitle") {
     const x = this.polEx, n = x.keys.length;
-    const title = n === 1 && !x.bulk ? this.t("polExemptTitle") : this.t("polExemptTitleN", { n: this.formatNumber(n) });
+    const title = n === 1 && !x.bulk ? this.t(own) : this.t("polExemptTitleN", { n: this.formatNumber(n) });
     const days = [0, 30, 90, 365].map(d => `<option value="${d}" ${x.days === d ? "selected" : ""}>${d ? this.t("decideDays", { n: d }) : this.t("polExemptForever")}</option>`).join("");
     const fields = `<div class="statusrow"><input data-polex-reason maxlength="200" autocomplete="off" value="${this.esc(x.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(this.t("decideReason"))}"><select data-polex-days aria-label="${this.esc(this.t("polExemptFor"))}">${days}</select></div>${x.error ? this.notice("err", x.error) : ""}`;
     const go = `<button type="submit" class="btn primary" ${x.busy ? 'disabled aria-busy="true"' : ""}>${this.t("polExemptGo")}</button>`;

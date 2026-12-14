@@ -26,6 +26,12 @@ def _credentials(data: dict[str, Any]) -> int:
     return entries
 
 
+def _dataflow(data: dict[str, Any]) -> int:
+    """Integrations and apps with a high risk, and what is open in how Home Assistant is reached."""
+    apps = sum(1 for a in data["apps"] if a.get("risk") == "high")
+    return int(data["high"]) + apps + sum(1 for i in data["inbound"] if i["state"] == "unsafe")
+
+
 def _persons(data: dict[str, Any]) -> int:
     """Persons something stands out about; admins without a second factor; tokens that are old or
     whose account is switched off; dashboard views nobody sees any more."""
@@ -52,8 +58,7 @@ async def view_counts(
         return len(exposure(hass, snapshot)["findings"])
 
     async def dataflow_count() -> int:
-        data = await access_report(hass)
-        return int(data["high"]) + sum(1 for a in data["apps"] if a.get("risk") == "high")
+        return _dataflow(await access_report(hass, scanner.ignored))
 
     async def credentials_count() -> int:
         return _credentials(await sensitive_fields(hass))

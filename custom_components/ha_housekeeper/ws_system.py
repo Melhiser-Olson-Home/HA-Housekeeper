@@ -109,6 +109,7 @@ async def websocket_access(
         async with asyncio.timeout(ACCESS_TIMEOUT):
             result = await access_report(
                 hass,
+                scanner.ignored,
                 [
                     {**item, **(scanner.get_details("automation", item["object_id"]) or {})}
                     for item in (scanner.snapshot or {}).get("objects", [])

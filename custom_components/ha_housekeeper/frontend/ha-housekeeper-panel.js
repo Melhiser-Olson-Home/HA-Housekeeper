@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a90afdcb24"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"63d0d476bc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c5b0c7458d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"90e4bd8073"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2fef4f5071"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ec48f4ee89"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0574ffcf6e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6fa5042a2e"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"638acebe1d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d9674d123d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f16e5324ee"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"77b00db423"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2022f7e974"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fb32b7f7ab"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9b11ccd424"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fc3765c6ee"}];
 
 const TEXT = {
   de: {
@@ -10546,6 +10546,7 @@ POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
 class PoliciesMixin {
   async loadPolicies() {
     this.policiesLoading = true; this.policiesError = ""; this.render();
+    if (this.view === "dataflow" && this.sysState("dataflow").data) this.sysLoad("dataflow"); // an exception made there shows there
     try { this.policies = await this._hass.callWS({ type: "ha_housekeeper/policies" }); this.policiesAt = new Date().toISOString(); }
     catch (err) { this.policiesError = this.errText(err); }
     this.policiesLoading = false; this.render();
@@ -10627,9 +10628,9 @@ class PoliciesMixin {
   }
 
   // The short form to leave violations out: a reason if wanted and how long. `bulk` is the one under the selection bar.
-  polExemptForm() {
+  polExemptForm(own = "polExemptTitle") {
     const x = this.polEx, n = x.keys.length;
-    const title = n === 1 && !x.bulk ? this.t("polExemptTitle") : this.t("polExemptTitleN", { n: this.formatNumber(n) });
+    const title = n === 1 && !x.bulk ? this.t(own) : this.t("polExemptTitleN", { n: this.formatNumber(n) });
     const days = [0, 30, 90, 365].map(d => `<option value="${d}" ${x.days === d ? "selected" : ""}>${d ? this.t("decideDays", { n: d }) : this.t("polExemptForever")}</option>`).join("");
     const fields = `<div class="statusrow"><input data-polex-reason maxlength="200" autocomplete="off" value="${this.esc(x.reason)}" aria-label="${this.esc(this.t("decideReason"))}" placeholder="${this.esc(this.t("decideReason"))}"><select data-polex-days aria-label="${this.esc(this.t("polExemptFor"))}">${days}</select></div>${x.error ? this.notice("err", x.error) : ""}`;
     const go = `<button type="submit" class="btn primary" ${x.busy ? 'disabled aria-busy="true"' : ""}>${this.t("polExemptGo")}</button>`;
@@ -14153,9 +14154,6 @@ Object.assign(TEXT.de, {
   polRule_dashboard_duplicate_cards: "Dashboard: doppelte Karten", polDesc_dashboard_duplicate_cards: "Dieselbe Karte mit gleicher Einstellung steht mehrmals in derselben Liste.", polAlso_dashboard_duplicate_cards: "Doppelte Karten: {ids}",
   polRule_dashboard_size: "Sehr großes Dashboard", polDesc_dashboard_size: "Mehr als {n} Karten laden langsam und sind schwer zu pflegen.", polAlso_dashboard_size: "{ids} Karten",
   polRule_dashboard_custom_cards: "Dashboard: Custom-Karten ohne Ressource", polDesc_dashboard_custom_cards: "Das Dashboard nutzt Custom-Karten, aber es ist keine Dashboard-Ressource eingetragen. Ob eine einzelne Karte geladen ist, lässt sich von hier nicht sagen; nur dieser sichere Fall zählt.", polAlso_dashboard_custom_cards: "Karten: {ids}",
-  polRule_http_trusted_networks: "Anmeldung ohne Passwort für ein öffentliches Netz", polDesc_http_trusted_networks: "Der Anmeldeweg „trusted_networks“ vertraut einem Netz, das öffentliche Adressen umfasst (ganz oder größer als ein privater Bereich), oder lässt die Anmeldung ganz aus (allow_bypass_login). Gewöhnliche private Netze wie 192.168.x.x werden nicht gemeldet. Nur ein Hinweis.", polAlso_http_trusted_networks: "{ids}",
-  polRule_http_external_url: "Externe URL ohne Verschlüsselung", polDesc_http_external_url: "Die externe URL beginnt mit http:// und nennt einen Host außerhalb des Heimnetzes. Zugangsdaten und Sitzungen laufen dann unverschlüsselt. Nur ein Hinweis.", polAlso_http_external_url: "Host: {ids}",
-  polRule_http_proxies: "Vertrauenswürdige Proxys: öffentliches Netz", polDesc_http_proxies: "trusted_proxies enthält ein Netz mit öffentlichen Adressen. Jeder Absender dort könnte die Adresse des Clients (X-Forwarded-For) beliebig angeben. Nur ein Hinweis.", polAlso_http_proxies: "{ids}",
   polRule_user_inactive: "Benutzer lange nicht angemeldet", polDesc_user_inactive: "Ein aktiver Benutzer hat sich seit mindestens {n} Tagen nicht angemeldet oder noch nie. Konten, die nur Langzeit-Tokens halten (Dienstkonten), zählen nicht. Nur ein Hinweis; ob das Konto noch gebraucht wird, weißt nur du.", polDays: "Zuletzt angemeldet vor {n} Tagen",
   polRule_user_old_tokens: "Alte Langzeit-Tokens", polDesc_user_old_tokens: "Ein aktives Konto hat Langzeit-Tokens, die mindestens {n} Tage alt sind. Home Assistant merkt sich nicht, wann ein Langzeit-Token benutzt wird; die Regel kann deshalb nur das Alter nennen, nicht, ob es noch gebraucht wird. Nie ein Token-Wert.", polAlso_user_old_tokens: "Alter in Tagen: {ids}",
   polRule_user_dead_tokens: "Langzeit-Tokens abgeschalteter Konten", polDesc_user_dead_tokens: "Ein abgeschaltetes Konto hält noch Langzeit-Tokens. Sie funktionieren nicht mehr und können mit dem Konto gelöscht werden.", polAlso_user_dead_tokens: "Tokens: {ids}",
@@ -14172,9 +14170,6 @@ Object.assign(TEXT.en, {
   polRule_dashboard_duplicate_cards: "Dashboard: doubled cards", polDesc_dashboard_duplicate_cards: "The same card with the same settings appears more than once in the same list.", polAlso_dashboard_duplicate_cards: "Doubled cards: {ids}",
   polRule_dashboard_size: "Very large dashboard", polDesc_dashboard_size: "More than {n} cards load slowly and are hard to keep.", polAlso_dashboard_size: "{ids} cards",
   polRule_dashboard_custom_cards: "Dashboard: custom cards without a resource", polDesc_dashboard_custom_cards: "The dashboard uses custom cards but no dashboard resource is registered. Whether a single card is loaded cannot be told from here; only this sure case counts.", polAlso_dashboard_custom_cards: "Cards: {ids}",
-  polRule_http_trusted_networks: "Login without password for a public network", polDesc_http_trusted_networks: "The \"trusted_networks\" login trusts a network that includes public addresses (all of them, or bigger than a private range), or skips the login altogether (allow_bypass_login). Ordinary private networks such as 192.168.x.x are not reported. A hint only.", polAlso_http_trusted_networks: "{ids}",
-  polRule_http_external_url: "External URL without encryption", polDesc_http_external_url: "The external URL starts with http:// and names a host outside the home network. Credentials and sessions then travel unencrypted. A hint only.", polAlso_http_external_url: "Host: {ids}",
-  polRule_http_proxies: "Trusted proxies: public network", polDesc_http_proxies: "trusted_proxies contains a network with public addresses. Any sender there could name any client address (X-Forwarded-For). A hint only.", polAlso_http_proxies: "{ids}",
   polRule_user_inactive: "User not logged in for a long time", polDesc_user_inactive: "An active user has not logged in for at least {n} days, or never has. Accounts that only hold long-lived tokens (service accounts) do not count. A hint only; whether the account is still needed is for you to say.", polDays: "Last login {n} days ago",
   polRule_user_old_tokens: "Old long-lived tokens", polDesc_user_old_tokens: "An active account has long-lived tokens that are at least {n} days old. Home Assistant does not record when a long-lived token is used, so the rule can only name the age, not whether it is still needed. Never a token value.", polAlso_user_old_tokens: "Age in days: {ids}",
   polRule_user_dead_tokens: "Long-lived tokens of switched-off accounts", polDesc_user_dead_tokens: "A switched-off account still holds long-lived tokens. They no longer work and can go with the account.", polAlso_user_dead_tokens: "Tokens: {ids}",
@@ -20024,7 +20019,6 @@ class BatteryKindMixin {
 Object.assign(TEXT.de, {
   sysTabUsage: "Belegung", sysTabUsageHint: "Kategorien und Ordner", sysByCategory: "Nach Kategorie", sysByFolder: "Nach Ordner unter /config", sysByMisc: "Weitere", sysLineBuilding: "Verlauf entsteht in der ersten Stunde", sysLineHours: "letzte {n} Std.", sysLineDays: "letzte {n} Tage", sysLinePeak: "Spitze {n}", sysLineLabel: "Verlauf, {span}: von {from} auf {to}", sysHeadCategory: "Belegung nach Kategorie", sysHeadFolder: "Belegung nach Ordner", sysAppsHint: "Apps und Custom-Integrationen mit Größe, CPU und RAM stehen unter",
   sysTabMisc: "Sonstiges", sysTabMiscHint: "Karten, Blueprints, übrige Ordner", sysSecOther: "Weitere Ordner und Dateien in /config", sysNoOther: "Außer den bekannten Orten wurde unter /config nichts Messbares gefunden.", sysOtherMore: "Dazu {n} kleinere Einträge mit zusammen {size}.", sysKindFolder: "Ordner", sysKindFile: "Datei",
- 
   haMenu: "Seitenleiste von Home Assistant öffnen",
   storage: "Speicher & System", storageSubtitle: "Belegung von Datenträger, Arbeitsspeicher und CPU, die größten Speicherverbraucher und die Dauer der letzten Starts. Die Seite liest nur und speichert die Startzeiten; tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.",
   dataflow: "Zugriffe & Datenfluss", dataflowSubtitle: "Welche Integrationen auf System, Funk, Kameras oder den Standort zugreifen, welche Daten ins Internet schicken und welche Rechte die Apps haben. Liest nur.",
@@ -20036,7 +20030,6 @@ Object.assign(TEXT.de, {
   sysDiskUsed: "Speicher belegt", sysRam: "RAM", sysCpu: "CPU", sysOf: "{used} von {total}", sysAppsRam: "Apps: {n}", sysCores: "{n} Kerne", sysLoad: "Last {a} / {b} / {c}",
   sysSrc_supervisor: "Quelle: Supervisor (Datenträger des Hosts)", sysSrc_filesystem: "Quelle: Dateisystem von /config", sysUnknown: "nicht messbar",
   sysSwapHint: "Auslagerungsspeicher: ein Teil des Datenträgers, den das System als Reserve nutzt, wenn der RAM knapp wird. Er ist deutlich langsamer als RAM; viel Swap bei hoher RAM-Auslastung kann das System bremsen.",
-       
     sysTabCards: "Custom Cards", sysTabCardsHint: "Dashboard-Ressourcen", sysTabBlueprints: "Blueprints", sysTabBlueprintsHint: "Größe der Dateien", sysNoSupervisor: "nur mit Supervisor",
   cardStatus_missing: "Datei fehlt", cardStatus_external: "extern", cardStatus_unused: "ungenutzt", cardStatus_used: "genutzt", cardStatus_unknown: "unbekannt",
   cardStatusHint_missing: "Die lokale Datei gibt es nicht mehr; die Karte lädt nicht.", cardStatusHint_external: "Eine externe Adresse; Housekeeper prüft sie nicht.", cardStatusHint_unused: "Kein Dashboard nutzt eine Karte aus dieser Datei. Ein Hinweis, kein Urteil: Hilfsmodule werden anders gebraucht.", cardStatusHint_used: "Ein Dashboard nutzt eine Karte aus dieser Datei.", cardStatusHint_unknown: "Aus der Datei lassen sich keine Kartennamen lesen; ob sie gebraucht wird, ist offen.",
@@ -20068,7 +20061,8 @@ Object.assign(TEXT.de, {
   accApp_full_access: "Voller Hardwarezugriff", accApp_protection_off: "Schutzmodus aus", accApp_ports: "Offene Ports", accColOrigin: "Herkunft", accOrigin_core: "Offiziell", accOrigin_local: "Lokal", accOrigin_community: "Community", accStage_experimental: "experimentell", accStage_deprecated: "veraltet", accApp_privileged: "Privilegiert", accApp_host_pid: "Host-Prozesse (PID)", accApp_docker_api: "Docker-API (wie Root)", accApp_host_ipc: "Host-IPC", accApp_host_dbus: "Host-D-Bus", accApp_host_network: "Host-Netzwerk", accApp_supervisor_api: "Supervisor-API", accApp_ha_api: "Home-Assistant-API", accApp_auth_api: "Login-Prüfung (Auth-API)", accApp_gpio: "GPIO", accApp_usb: "USB", accApp_devices: "Geräte", accApp_apparmor_off: "AppArmor aus",
   accExternal: "extern", accGps: "Standort (Tracker)", accPresence: "Anwesenheit im Netz", accInTitle: "Von außen erreichbar", accInHint: "Wege herein", accInColWay: "Weg herein", accInColWhat: "Was", accInColState: "Stand", accInNone: "Housekeeper sieht keinen Weg von außen herein.",
   accInLegend: "Was Home Assistant von außen erreichbar macht, soweit Housekeeper es sieht. Gelb heißt: aus dem Internet erreichbar, das kann gewollt sein. Ein VPN ist grün, weil nur Mitglieder des Netzes hineinkommen.",
-  accInNote: "Proxy, SSL und vertrauenswürdige Proxys prüft die Regel „HTTP-Konfiguration“ unter Regeln & Ziele. Portweiterleitungen am Router und Tunnel ohne App sieht Housekeeper nicht; Apps werden am Namen erkannt.",
+  accInNote: "Portweiterleitungen am Router und Tunnel ohne App sieht Housekeeper nicht; Apps werden am Namen erkannt.",
+  accInKind_http: "Home Assistant", accHttp_http_external_url: "Externe Adresse", accHttp_http_proxies: "Vertrauenswürdige Proxys", accHttp_http_trusted_networks: "Anmeldung ohne Passwort", accHttpOpen_http_external_url: "{list} läuft ohne HTTPS: Anmeldungen gehen unverschlüsselt durchs Internet.", accHttpOpen_http_proxies: "Öffentliches Netz eingetragen: {list}. Jeder Absender dort kann seine Adresse fälschen.", accHttpOpen_http_trusted_networks: "Zu weit gefasst: {list}. Wer aus einem solchen Netz kommt, braucht kein Passwort. Zu ändern in der configuration.yaml unter auth_providers.", accHttpFine_http_external_url: "Mit HTTPS oder nur im Heimnetz.", accHttpFine_http_proxies: "Nur private Netze eingetragen.", accHttpFine_http_trusted_networks: "Nur private Netze eingetragen.", accHttpNone_http_external_url: "Keine externe Adresse eingetragen.", accHttpNone_http_proxies: "Keine Proxys eingetragen.", accHttpNone_http_trusted_networks: "Vertrauenswürdige Netze sind nicht eingerichtet.", accHttpBypass: "Anmeldung wird übersprungen (allow_bypass_login)", accInState_unsafe: "unsicher", accInState_fine: "in Ordnung", accInState_left_out: "ausgenommen", accHttpNetwork: "Netzwerk-Einstellungen öffnen", accHttpExempt: "Diesen Punkt nicht mehr melden",
   accInKind_nabu_casa: "Cloud", accInKind_tunnel: "Tunnel-App", accInKind_proxy: "Proxy-App", accInKind_dyndns: "DynDNS-App", accInKind_vpn: "VPN-App", accInKind_mcp_server: "Integration", accInKind_webhooks: "Automationen",
   accIn_nabu_casa: "Fernzugriff auf die Oberfläche über Nabu Casa", accIn_tunnel: "Tunnel ins Internet, Oberfläche öffentlich erreichbar", accIn_proxy: "Reverse Proxy, meist mit offenem Port am Router", accIn_dyndns: "Fester Name im Internet, meist mit Portweiterleitung", accIn_vpn: "Privates Netz, nur Mitglieder kommen hinein", accIn_mcp_server: "Externe Programme steuern über Assist", accIn_webhooks: "{n} Automationen per Webhook aus dem Internet auslösbar",
   accInState_on: "an", accInState_off: "aus", accInState_logged_out: "nicht angemeldet", accInState_unknown: "nicht prüfbar", accInState_running: "läuft", accInState_stopped: "gestoppt", accInState_set_up: "eingerichtet", accInState_open: "{n} offen", accInState_local: "nur lokal", accKind_custom_code: "Fremdcode, volle Rechte", accCamera: "Kamera-Entitäten", accDisabled: "deaktiviert",
@@ -20113,7 +20107,6 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   sysTabUsage: "Usage", sysTabUsageHint: "categories and folders", sysByCategory: "By category", sysByFolder: "By folder under /config", sysByMisc: "More", sysLineBuilding: "The line appears within the first hour", sysLineHours: "last {n} h", sysLineDays: "last {n} days", sysLinePeak: "peak {n}", sysLineLabel: "Trend, {span}: from {from} to {to}", sysHeadCategory: "Usage by category", sysHeadFolder: "Usage by folder", sysAppsHint: "Apps and custom integrations with size, CPU and RAM are under",
   sysTabMisc: "Other", sysTabMiscHint: "cards, blueprints, remaining folders", sysSecOther: "Other folders and files in /config", sysNoOther: "Apart from the known places, nothing measurable was found under /config.", sysOtherMore: "Plus {n} smaller entries totalling {size}.", sysKindFolder: "Folder", sysKindFile: "File",
- 
   haMenu: "Open the Home Assistant sidebar",
   storage: "Storage & system", storageSubtitle: "Use of disk, memory and CPU, the largest consumers of space and how long the last starts took. The page only reads and stores the start times; dead card resources can be removed through a plan with preview and undo.",
   dataflow: "Access & data flow", dataflowSubtitle: "Which integrations reach the system, radios, cameras or the location, which send data to the internet and which rights the apps have. Only reads.",
@@ -20125,7 +20118,6 @@ Object.assign(TEXT.en, {
   sysDiskUsed: "Storage used", sysRam: "RAM", sysCpu: "CPU", sysOf: "{used} of {total}", sysAppsRam: "Apps: {n}", sysCores: "{n} cores", sysLoad: "Load {a} / {b} / {c}",
   sysSrc_supervisor: "Source: Supervisor (host disk)", sysSrc_filesystem: "Source: file system of /config", sysUnknown: "cannot be measured",
   sysSwapHint: "Swap space: part of the disk the system uses as a reserve when RAM runs low. It is much slower than RAM; a lot of swap together with high RAM use can slow the system down.",
-       
     sysTabCards: "Custom cards", sysTabCardsHint: "dashboard resources", sysTabBlueprints: "Blueprints", sysTabBlueprintsHint: "size of the files", sysNoSupervisor: "only with a Supervisor",
   cardStatus_missing: "File missing", cardStatus_external: "external", cardStatus_unused: "unused", cardStatus_used: "used", cardStatus_unknown: "unknown",
   cardStatusHint_missing: "The local file is gone; the card does not load.", cardStatusHint_external: "An external address; Housekeeper does not check it.", cardStatusHint_unused: "No dashboard uses a card from this file. A hint, not a verdict: helper modules are used in other ways.", cardStatusHint_used: "A dashboard uses a card from this file.", cardStatusHint_unknown: "No card names can be read from the file; whether it is needed is open.",
@@ -20157,7 +20149,8 @@ Object.assign(TEXT.en, {
   accApp_full_access: "Full hardware access", accApp_protection_off: "Protection mode off", accApp_ports: "Open ports", accColOrigin: "Origin", accOrigin_core: "Official", accOrigin_local: "Local", accOrigin_community: "Community", accStage_experimental: "experimental", accStage_deprecated: "deprecated", accApp_privileged: "Privileged", accApp_host_pid: "Host processes (PID)", accApp_docker_api: "Docker API (like root)", accApp_host_ipc: "Host IPC", accApp_host_dbus: "Host D-Bus", accApp_host_network: "Host network", accApp_supervisor_api: "Supervisor API", accApp_ha_api: "Home Assistant API", accApp_auth_api: "Login check (Auth API)", accApp_gpio: "GPIO", accApp_usb: "USB", accApp_devices: "Devices", accApp_apparmor_off: "AppArmor off",
   accExternal: "external", accGps: "Location (trackers)", accPresence: "Presence on the network", accInTitle: "Reachable from outside", accInHint: "Ways in", accInColWay: "Way in", accInColWhat: "What", accInColState: "State", accInNone: "Housekeeper sees no way in from outside.",
   accInLegend: "What makes Home Assistant reachable from outside, as far as Housekeeper can see. Yellow means reachable from the internet, which can be intended. A VPN is green because only members of the network get in.",
-  accInNote: "Proxy, SSL and trusted proxies are checked by the \"HTTP configuration\" rule under Rules & goals. Port forwarding on the router and tunnels without an app are not visible to Housekeeper; apps are recognised by name.",
+  accInNote: "Port forwarding on the router and tunnels without an app are not visible to Housekeeper; apps are recognised by name.",
+  accInKind_http: "Home Assistant", accHttp_http_external_url: "External address", accHttp_http_proxies: "Trusted proxies", accHttp_http_trusted_networks: "Login without a password", accHttpOpen_http_external_url: "{list} runs without HTTPS: logins travel the internet unencrypted.", accHttpOpen_http_proxies: "Public network entered: {list}. Any sender there can fake their address.", accHttpOpen_http_trusted_networks: "Too wide: {list}. Whoever comes from such a network needs no password. Change it in configuration.yaml under auth_providers.", accHttpFine_http_external_url: "With HTTPS or only in the home network.", accHttpFine_http_proxies: "Only private networks entered.", accHttpFine_http_trusted_networks: "Only private networks entered.", accHttpNone_http_external_url: "No external address entered.", accHttpNone_http_proxies: "No proxies entered.", accHttpNone_http_trusted_networks: "Trusted networks are not set up.", accHttpBypass: "the login is skipped (allow_bypass_login)", accInState_unsafe: "unsafe", accInState_fine: "fine", accInState_left_out: "left out", accHttpNetwork: "Open network settings", accHttpExempt: "Stop reporting this point",
   accInKind_nabu_casa: "Cloud", accInKind_tunnel: "Tunnel app", accInKind_proxy: "Proxy app", accInKind_dyndns: "DynDNS app", accInKind_vpn: "VPN app", accInKind_mcp_server: "Integration", accInKind_webhooks: "Automations",
   accIn_nabu_casa: "Remote access to the interface through Nabu Casa", accIn_tunnel: "Tunnel to the internet, interface publicly reachable", accIn_proxy: "Reverse proxy, usually with an open port on the router", accIn_dyndns: "Fixed name on the internet, usually with port forwarding", accIn_vpn: "Private network, only members get in", accIn_mcp_server: "External programs control through Assist", accIn_webhooks: "{n} automations can be started by webhook from the internet",
   accInState_on: "on", accInState_off: "off", accInState_logged_out: "not logged in", accInState_unknown: "cannot be checked", accInState_running: "running", accInState_stopped: "stopped", accInState_set_up: "set up", accInState_open: "{n} open", accInState_local: "local only", accKind_custom_code: "Custom code, full rights", accCamera: "Camera entities", accDisabled: "disabled",
@@ -20874,7 +20867,19 @@ class SystemMixin {
     return `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}<h3 class="expohd">${this.t("accAllSys")}</h3>`;
   }
 
-  // Ways in from outside. A row opens the app, the integration, the cloud settings or the webhook tab.
+  // One of the checks of how Home Assistant itself is reached: what was found, or that it is fine.
+  accHttpText(i) {
+    if (!i.found) return this.t(`accHttp${i.set ? "Fine" : "None"}_${i.kind}`);
+    return this.t(`accHttpOpen_${i.kind}`, { list: i.found.map(x => (x === "allow_bypass_login" ? this.t("accHttpBypass") : x)).join(", ") });
+  }
+
+  // The three dots of such a row, only where something is open. The networks of the login stand in a file, so they get no link.
+  accHttpMenu(i) {
+    if (!i.found) return "";
+    return this.rowMenuHtml([i.kind === "http_trusted_networks" ? null : ["mdi:lan", "accHttpNetwork", 'data-ha-path="/config/network"'], i.ignore_info ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(i.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(i.key)}"`]]);
+  }
+
+  // Ways in from outside, first how Home Assistant itself is reached. A row opens the app, the integration, the cloud settings or the webhook tab.
   accInboundTable(list) {
     const rowAttrs = i => {
       const label = `aria-label="${this.esc(i.name)}" tabindex="0"`;
@@ -20883,18 +20888,25 @@ class SystemMixin {
       if (i.kind === "nabu_casa") return `data-ha-path="/config/cloud/account" role="link" ${label}`;
       return i.kind === "webhooks" ? `data-view-tab="dataflow|hooks" role="button" ${label}` : "";
     };
-    const tone = { warn: "warn", ok: "ok", mute: "mute" };
+    const http = i => String(i.kind).startsWith("http_");
+    const name = i => (http(i) ? this.t(`accHttp_${i.kind}`) : i.name);
+    const what = i => (http(i) ? this.accHttpText(i) : this.t(`accIn_${i.kind}`, { n: this.formatNumber(i.count || 0) }));
+    const state = i => this.t(`accInState_${i.state}`, { n: this.formatNumber(i.count || 0) });
+    const columns = [
+      { key: "name", label: "accInColWay", cell: i => this.nameCell(name(i), this.t(`accInKind_${http(i) ? "http" : i.kind}`)) },
+      { key: "what", label: "accInColWhat", sortable: false, cell: i => `${this.esc(what(i))}${i.ignore_info ? `<small class="u-dim u-block">${this.esc(this.polDecision(i))}</small>` : ""}` },
+      { key: "level", label: "accInColState", cell: i => `<span class="pill ${{ warn: "warn", ok: "ok" }[i.level] || "mute"}">${this.esc(state(i))}</span>` },
+      ...(list.some(i => i.found) ? [{ key: "act", label: "btColAct", menu: true, narrow: true, sortable: false, cell: i => (http(i) ? this.accHttpMenu(i) : "") }] : []),
+    ];
     return this.sysList("accin", list, {
-      sort: "level", dir: "asc", cls: "acc", tie: i => `${i.kind} ${i.name}`, empty: "accInNone",
-      sorts: [{ key: "level", label: "accInColState", dir: "asc", get: i => ({ warn: 0, mute: 1, ok: 2 })[i.level] ?? 3 }, { key: "name", label: "accInColWay", dir: "asc", get: i => i.name }],
-      text: i => `${i.name} ${this.t(`accIn_${i.kind}`)}`,
-      rowAttrs,
-      columns: [
-        { key: "name", label: "accInColWay", cell: i => this.nameCell(i.name, this.t(`accInKind_${i.kind}`)) },
-        { key: "what", label: "accInColWhat", sortable: false, cell: i => this.esc(this.t(`accIn_${i.kind}`, { n: this.formatNumber(i.count || 0) })) },
-        { key: "level", label: "accInColState", cell: i => `<span class="pill ${tone[i.level] || "mute"}">${this.esc(this.t(`accInState_${i.state}`, { n: this.formatNumber(i.count || 0) }))}</span>` },
-      ],
-      exportName: "inbound", header: [this.t("accInColWay"), this.t("accInColWhat"), this.t("accInColState")], rows: i => [i.name, this.t(`accIn_${i.kind}`, { n: i.count || 0 }), this.t(`accInState_${i.state}`, { n: i.count || 0 })],
+      sort: "level", dir: "asc", cls: "acc", tie: i => `${i.kind} ${name(i)}`, empty: "accInNone",
+      // The state first; in the same state Home Assistant itself stands before the apps.
+      sorts: [{ key: "level", label: "accInColState", dir: "asc", get: i => ({ warn: 0, mute: 2, ok: 4 }[i.level] ?? 6) + (http(i) ? 0 : 1) }, { key: "name", label: "accInColWay", dir: "asc", get: name }],
+      text: i => `${name(i)} ${what(i)}`,
+      rowAttrs: i => rowAttrs(i) || 'class="static"',
+      after: i => (i.key && !this.polEx?.bulk && this.polEx?.keys[0] === i.key ? `<tr class="static poldetailrow"><td colspan="${columns.length}">${this.polExemptForm("accHttpExempt")}</td></tr>` : ""),
+      columns,
+      exportName: "inbound", header: [this.t("accInColWay"), this.t("accInColWhat"), this.t("accInColState")], rows: i => [name(i), what(i), state(i)],
     });
   }
 

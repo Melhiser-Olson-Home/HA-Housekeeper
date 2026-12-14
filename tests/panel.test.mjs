@@ -6320,6 +6320,16 @@ test("the ways in from outside show in their own tab", () => {
   const html = shadow.innerHTML;
   assert.ok(html.includes("Von außen erreichbar") && html.includes("Fernzugriff auf die Oberfläche über Nabu Casa"));
   assert.ok(html.includes('data-ha-path="/hassio/addon/a0d7b954_tailscale/info"') && html.includes("1 offen"));
+  assert.ok(!html.includes("data-polex-open"), "nothing open in how Home Assistant is reached, so no menu");
+  const key = "policy.http_external_url|http_external_url|";
+  const row = { kind: "http_external_url", name: "http_external_url", set: true, state: "unsafe", level: "warn", found: ["<b>x.example</b>"], key, ignore_info: null };
+  const fine = { kind: "http_proxies", name: "http_proxies", set: false, state: "fine", level: "ok" };
+  const tunnel = { kind: "tunnel", name: "Cloudflared", slug: "c", state: "running", level: "warn" };
+  const out = el.accInboundTable([tunnel, fine, row]);
+  assert.ok(out.indexOf("Externe Adresse") < out.indexOf("Cloudflared") && out.includes("&lt;b&gt;x.example&lt;/b&gt; läuft ohne HTTPS") && out.includes("Keine Proxys eingetragen."));
+  assert.ok(out.includes('data-ha-path="/config/network"') && out.split("data-polex-open").length === 2);
+  const left = el.accInboundTable([{ ...row, state: "left_out", level: "mute", ignore_info: { kind: "ignore", reason: "VPN" } }]);
+  assert.ok(left.includes("ausgenommen") && left.includes("VPN") && left.includes(`data-policy-ignore="${key}"`));
 });
 
 test("the menu button for Home Assistant's sidebar shows when the sidebar is hidden", () => {

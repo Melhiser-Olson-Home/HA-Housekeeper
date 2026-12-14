@@ -69,9 +69,6 @@ RULES = (
     "dashboard_duplicate_cards",
     "dashboard_size",
     "dashboard_custom_cards",
-    "http_trusted_networks",
-    "http_external_url",
-    "http_proxies",
     "user_inactive",
     "user_old_tokens",
     "user_dead_tokens",
@@ -395,9 +392,6 @@ def evaluate(
                 extra.get("battery_low_volts") or [],
             )
         ),
-        "http_trusted_networks": lambda: rules_more.http_trusted_networks(extra.get("http") or {}),
-        "http_external_url": lambda: rules_more.http_external_url(extra.get("http") or {}),
-        "http_proxies": lambda: rules_more.http_proxies(extra.get("http") or {}),
         "user_inactive": lambda: rules_more.user_inactive(auth, now, limits["user_inactive"]),
         "user_old_tokens": lambda: rules_more.user_old_tokens(auth, now, limits["user_old_tokens"]),
         "user_dead_tokens": lambda: rules_more.user_dead_tokens(auth, now),
@@ -681,8 +675,6 @@ def _extra(
         ]
     if enabled & {"template_guard", "template_attribute", "template_no_unique_id"}:
         extra.update(template_facts(hass, enabled))
-    if enabled & {"http_trusted_networks", "http_external_url", "http_proxies"}:
-        extra["http"] = http_facts(hass)
     kept = getattr(replies, "replies", {}).get("db_health")
     if isinstance(kept, dict) and "db_bytes" in kept:
         extra["db"] = kept
@@ -756,25 +748,6 @@ def template_facts(hass: HomeAssistant, enabled: Any) -> dict[str, Any]:
         except Exception:  # noqa: BLE001 - a platform that cannot be read means no hint, not an error
             found = []
         facts["template_no_unique_id"] = found
-    return facts
-
-
-def http_facts(hass: HomeAssistant) -> dict[str, Any]:
-    """What the running Home Assistant says about how it can be reached; a key is left out when
-    it cannot be read, so its rule reports nothing. Only networks and the host are kept."""
-    facts: dict[str, Any] = {"external_url": getattr(hass.config, "external_url", None)}
-    proxies = getattr(getattr(hass, "http", None), "trusted_proxies", None)
-    if proxies is not None:
-        facts["trusted_proxies"] = [str(net) for net in proxies]
-    providers = getattr(getattr(hass, "auth", None), "auth_providers", None)
-    if providers is not None:
-        trusted = [p for p in providers if getattr(p, "type", None) == "trusted_networks"]
-        facts["trusted_networks"] = [
-            str(net) for p in trusted for net in getattr(p, "trusted_networks", [])
-        ]
-        facts["bypass_login"] = any(
-            (getattr(p, "config", None) or {}).get("allow_bypass_login") for p in trusted
-        )
     return facts
 
 

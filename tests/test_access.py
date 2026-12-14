@@ -23,6 +23,7 @@ from custom_components.ha_housekeeper.access import (  # noqa: E402
     matches,
 )
 from custom_components.ha_housekeeper.const import DOMAIN  # noqa: E402
+from custom_components.ha_housekeeper.ignored import IgnoreStore  # noqa: E402
 from custom_components.ha_housekeeper.inventory import InventoryScanner  # noqa: E402
 
 PASSWORD = "p4ss-SECRET"
@@ -89,7 +90,7 @@ async def test_access_report_on_config_entries(hass: HomeAssistant) -> None:
     )
     MockConfigEntry(domain="hue", title="Ignored", source="ignore").add_to_hass(hass)
 
-    report = await access_report(hass)
+    report = await access_report(hass, IgnoreStore(hass))
     by_domain = {item["domain"]: item for item in report["entries"]}
     assert "hue" not in by_domain, "ignored discoveries are left out"
     assert by_domain["mobile_app"]["risk"] == "high" and by_domain["mobile_app"]["gps"]
@@ -221,7 +222,7 @@ async def test_apps_report_reads_every_app_and_marks_one_without_answer(
 
     with patch.object(module, "has_supervisor", return_value=False):
         assert await module.apps_report(hass) == {"available": False, "apps": []}
-        result = await access_report(hass)
+        result = await access_report(hass, IgnoreStore(hass))
     assert result["apps_available"] is False and result["apps"] == []
 
 
@@ -291,3 +292,39 @@ async def test_the_credential_page_gets_the_reach_and_can_mark_empty_fields_as_m
         {"type": f"{DOMAIN}/secret_known", "entry_id": "nope", "known": True}
     )
     assert (await client.receive_json())["error"]["code"] == "not_found"
+
+
+async def test_how_home_assistant_is_reached_is_always_checked_and_can_be_left_out(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.ha_housekeeper.http_access import http_checks
+    from custom_components.ha_housekeeper.view_counts import _dataflow
+
+    private = {
+        "trusted_networks": ["192.168.1.0/24", "10.0.0.0/8", "100.64.0.0/10", "fd00::/8"],
+        "trusted_proxies": ["172.30.33.0/24"],
+        "external_url": "http://homeassistant.local:8123",
+    }
+    store = IgnoreStore(hass)
+    assert [r["state"] for r in http_checks(private, store)] == ["fine"] * 3
+    assert http_checks({}, store) == [], "what cannot be read is not called fine"
+    assert http_checks({"external_url": "https://home.example.org"}, store)[0]["state"] == "fine"
+
+    public = {
+        "trusted_networks": ["192.168.1.0/24", "0.0.0.0/0", "8.8.8.0/24"],
+        "bypass_login": True,
+        "trusted_proxies": ["::/0", "172.30.33.0/24"],
+        "external_url": "http://home.example.org",
+    }
+    assert [r["found"] for r in http_checks(public, store)] == [
+        ["0.0.0.0/0", "8.8.8.0/24", "allow_bypass_login"],
+        ["home.example.org"],
+        ["::/0"],
+    ]
+    # An exception made while this was a rule still holds.
+    store.decide("policy.http_proxies|http_proxies|", "ignore", dt_util.utcnow(), reason="VPN")
+    rows = http_checks(public, store)
+    assert [r["state"] for r in rows] == ["unsafe", "unsafe", "left_out"]
+    assert _dataflow({"high": 1, "apps": [{"risk": "high"}], "inbound": rows}) == 4

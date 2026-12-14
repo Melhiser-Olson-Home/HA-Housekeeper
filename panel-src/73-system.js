@@ -430,7 +430,19 @@ class SystemMixin {
     return `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}<h3 class="expohd">${this.t("accAllSys")}</h3>`;
   }
 
-  // Ways in from outside. A row opens the app, the integration, the cloud settings or the webhook tab.
+  // One of the checks of how Home Assistant itself is reached: what was found, or that it is fine.
+  accHttpText(i) {
+    if (!i.found) return this.t(`accHttp${i.set ? "Fine" : "None"}_${i.kind}`);
+    return this.t(`accHttpOpen_${i.kind}`, { list: i.found.map(x => (x === "allow_bypass_login" ? this.t("accHttpBypass") : x)).join(", ") });
+  }
+
+  // The three dots of such a row, only where something is open. The networks of the login stand in a file, so they get no link.
+  accHttpMenu(i) {
+    if (!i.found) return "";
+    return this.rowMenuHtml([i.kind === "http_trusted_networks" ? null : ["mdi:lan", "accHttpNetwork", 'data-ha-path="/config/network"'], i.ignore_info ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(i.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(i.key)}"`]]);
+  }
+
+  // Ways in from outside, first how Home Assistant itself is reached. A row opens the app, the integration, the cloud settings or the webhook tab.
   accInboundTable(list) {
     const rowAttrs = i => {
       const label = `aria-label="${this.esc(i.name)}" tabindex="0"`;
@@ -439,18 +451,25 @@ class SystemMixin {
       if (i.kind === "nabu_casa") return `data-ha-path="/config/cloud/account" role="link" ${label}`;
       return i.kind === "webhooks" ? `data-view-tab="dataflow|hooks" role="button" ${label}` : "";
     };
-    const tone = { warn: "warn", ok: "ok", mute: "mute" };
+    const http = i => String(i.kind).startsWith("http_");
+    const name = i => (http(i) ? this.t(`accHttp_${i.kind}`) : i.name);
+    const what = i => (http(i) ? this.accHttpText(i) : this.t(`accIn_${i.kind}`, { n: this.formatNumber(i.count || 0) }));
+    const state = i => this.t(`accInState_${i.state}`, { n: this.formatNumber(i.count || 0) });
+    const columns = [
+      { key: "name", label: "accInColWay", cell: i => this.nameCell(name(i), this.t(`accInKind_${http(i) ? "http" : i.kind}`)) },
+      { key: "what", label: "accInColWhat", sortable: false, cell: i => `${this.esc(what(i))}${i.ignore_info ? `<small class="u-dim u-block">${this.esc(this.polDecision(i))}</small>` : ""}` },
+      { key: "level", label: "accInColState", cell: i => `<span class="pill ${{ warn: "warn", ok: "ok" }[i.level] || "mute"}">${this.esc(state(i))}</span>` },
+      ...(list.some(i => i.found) ? [{ key: "act", label: "btColAct", menu: true, narrow: true, sortable: false, cell: i => (http(i) ? this.accHttpMenu(i) : "") }] : []),
+    ];
     return this.sysList("accin", list, {
-      sort: "level", dir: "asc", cls: "acc", tie: i => `${i.kind} ${i.name}`, empty: "accInNone",
-      sorts: [{ key: "level", label: "accInColState", dir: "asc", get: i => ({ warn: 0, mute: 1, ok: 2 })[i.level] ?? 3 }, { key: "name", label: "accInColWay", dir: "asc", get: i => i.name }],
-      text: i => `${i.name} ${this.t(`accIn_${i.kind}`)}`,
-      rowAttrs,
-      columns: [
-        { key: "name", label: "accInColWay", cell: i => this.nameCell(i.name, this.t(`accInKind_${i.kind}`)) },
-        { key: "what", label: "accInColWhat", sortable: false, cell: i => this.esc(this.t(`accIn_${i.kind}`, { n: this.formatNumber(i.count || 0) })) },
-        { key: "level", label: "accInColState", cell: i => `<span class="pill ${tone[i.level] || "mute"}">${this.esc(this.t(`accInState_${i.state}`, { n: this.formatNumber(i.count || 0) }))}</span>` },
-      ],
-      exportName: "inbound", header: [this.t("accInColWay"), this.t("accInColWhat"), this.t("accInColState")], rows: i => [i.name, this.t(`accIn_${i.kind}`, { n: i.count || 0 }), this.t(`accInState_${i.state}`, { n: i.count || 0 })],
+      sort: "level", dir: "asc", cls: "acc", tie: i => `${i.kind} ${name(i)}`, empty: "accInNone",
+      // The state first; in the same state Home Assistant itself stands before the apps.
+      sorts: [{ key: "level", label: "accInColState", dir: "asc", get: i => ({ warn: 0, mute: 2, ok: 4 }[i.level] ?? 6) + (http(i) ? 0 : 1) }, { key: "name", label: "accInColWay", dir: "asc", get: name }],
+      text: i => `${name(i)} ${what(i)}`,
+      rowAttrs: i => rowAttrs(i) || 'class="static"',
+      after: i => (i.key && !this.polEx?.bulk && this.polEx?.keys[0] === i.key ? `<tr class="static poldetailrow"><td colspan="${columns.length}">${this.polExemptForm("accHttpExempt")}</td></tr>` : ""),
+      columns,
+      exportName: "inbound", header: [this.t("accInColWay"), this.t("accInColWhat"), this.t("accInColState")], rows: i => [name(i), what(i), state(i)],
     });
   }
 
