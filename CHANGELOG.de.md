@@ -56,6 +56,12 @@
 - **Bewertung:** „Nichts nutzt dieses Objekt“ steht nicht mehr bei Objekten, die noch benutzt werden.
 - **Vertauschte Texte:** An vier Stellen stand ein falscher Text, zum Beispiel bei Hell/Dunkel in den Einstellungen.
 - **Darstellung am Handy:** Ein offenes Zeilenmenü verbreitert die Seite nicht mehr, und im Plan überdecken die Kennzeichnungen nicht mehr den Namen.
+- **Regeln & Ziele:**
+  - Ein Gerät ohne Bereich zählt nur noch einmal, nicht zusätzlich mit jeder seiner Entitäten.
+  - Weniger Fehlalarme bei „Wird nur eingeschaltet“ und „Batterie niedrig ohne Automation“.
+  - Bei sehr vielen Verstößen sagt die Liste, dass sie gekürzt ist.
+  - Das Ziel „Geräte ohne Bereich“ zählt auch, wenn die Regel aus ist.
+  - Verfehlte Ziele stehen im Menü vor den Verstößen, und das Protokoll erfasst alle Ziele.
 
 ## 2.5.0 - 2026-12-12
 

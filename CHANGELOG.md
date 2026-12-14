@@ -56,6 +56,12 @@
 - **Rating:** “Nothing uses this object” no longer appears for objects that are still in use.
 - **Swapped texts:** four places showed a wrong text, for example light/dark in the settings.
 - **Display on phones:** an open row menu no longer widens the page, and in a plan the labels no longer cover the name.
+- **Rules & goals:**
+  - A device without an area counts only once, no longer again with each of its entities.
+  - Fewer false alarms from “Only ever turned on” and “Low battery without an automation”.
+  - With very many violations the list says that it was cut.
+  - The goal “Devices without an area” also counts while the rule is off.
+  - Missed goals come before violations in the menu, and the log covers all goals.
 
 ## 2.5.0 - 2026-12-12
 
