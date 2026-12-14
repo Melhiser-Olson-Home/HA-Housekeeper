@@ -11221,6 +11221,28 @@ test("a card nothing brings says why and where, and offers the way that fits; th
   assert.equal(el.cardSourcesCard({ ...item, card_sources: [] }), "");
 });
 
+test("only dead card resources get a box, the menu says why not, and an entry to look at runs only with its own tick", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA };
+  const cards = [
+    { id: "1", type: "module", url: "/local/gone.js", bytes: null, status: "missing", reasons: [], used_by: [] },
+    { id: "2", type: "module", url: "/local/twice.js?v=1", bytes: 1, status: "used", stays: "/local/twice.js?v=3", reasons: [], used_by: [] },
+    { id: "3", type: "module", url: "/local/twice.js?v=3", bytes: 1, status: "used", reasons: ["resource_used"], used_by: [] },
+  ];
+  el.sysState("storage").data = { cards, cards_editable: true };
+  el.resSel = new Set(["1", "3"]);
+  const html = el.sysCards(cards);
+  assert.ok(html.includes('data-res-sel="1"') && html.includes('data-res-sel="2"') && !html.includes('data-res-sel="3"'));
+  assert.ok(html.includes("In use.") && html.includes("duplicate") && html.includes("Create preview (1)"));
+  el.sysState("storage").data.cards_editable = false;
+  assert.ok(!el.sysCards(cards.map(c => ({ ...c, reasons: ["resource_yaml"] }))).includes("data-res-sel"));
+  const step = (object_id, verdict, reasons) => ({ kind: "remove_resource", object_id, object_type: "resource", name: "x.js", url: "/local/x.js", res_status: "unused", verdict, reasons, used_by: [], executable: true });
+  const plan = { plan_id: "p", status: "dry_run", actions: [step("1", "ok", []), step("4", "review", ["resource_unused"])] };
+  assert.deepEqual(el.runActions(plan).map(a => a.object_id), ["1"]);
+  el.ack = new Set(["4"]);
+  assert.equal(el.runActions(plan).length, 2);
+});
+
 test("a person with a tracker that is gone says what became of it and offers replacing, one from YAML the steps by hand", () => {
   const { el } = panel("en");
   const f = { key: "k", rule_id: "entity.missing_tracker", object_id: "person.anna", classification: "broken_reference", topic: "broken_references", affected_object: "device_tracker.old", suggestions: ["device_tracker.new"], evidence: [{ location: "device_trackers", gone: "renamed", new_id: "device_tracker.new" }] };

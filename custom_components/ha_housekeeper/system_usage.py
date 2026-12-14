@@ -19,6 +19,7 @@ import time
 from collections.abc import Coroutine, Iterable
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import unquote
 
 from homeassistant.core import HomeAssistant
 
@@ -174,7 +175,7 @@ def card_path(config_dir: str, url: str) -> str | None:
     ``/local/…`` is ``<config>/www/…``, ``/hacsfiles/…`` is ``<config>/www/community/…``. The
     file must lie inside the configuration directory.
     """
-    clean = str(url or "").split("?", 1)[0].split("#", 1)[0]
+    clean = unquote(str(url or "").split("?", 1)[0].split("#", 1)[0])
     if clean.startswith("/local/"):
         rel = os.path.join("www", clean[len("/local/") :])
     elif clean.startswith("/hacsfiles/"):

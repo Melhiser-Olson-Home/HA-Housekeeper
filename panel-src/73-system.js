@@ -189,6 +189,7 @@ class SystemMixin {
   sysAppCpu(a) { return a.cpu_percent === null || a.cpu_percent === undefined ? "–" : `${this.formatNumber(Math.round(a.cpu_percent * 10) / 10)} %`; }
 
   cardStatus(c) {
+    if (c.stays) return `<span class="pill warn" title="${this.esc(this.t("resDoubleHint", { url: c.stays }))}">${this.t("resDouble")}</span>`;
     const tone = { missing: "red", unused: "warn", used: "ok" }[c.status] || "mute";
     const names = (c.elements || []).join(", ");
     return `<span class="pill ${tone}" title="${this.esc(this.t(`cardStatusHint_${c.status}`) + (names ? ` (${names})` : ""))}">${this.t(`cardStatus_${c.status}`)}</span>`;
@@ -199,18 +200,20 @@ class SystemMixin {
     const file = c => (String(c.url).split("?")[0].split("/").filter(Boolean).pop() || c.url);
     const cols = this.sysSizeColumns(max);
     cols[0] = { ...cols[0], cell: c => (c.bytes === null || c.bytes === undefined ? `<span class="muted">${this.t("sysExternal")}</span>` : `${this.esc(this.formatBytes(c.bytes))}${c.scope === "folder" ? ` <span class="pill mute" title="${this.esc(this.t("sysFolderHint"))}">${this.t("sysFolder")}</span>` : ""}`) };
-    return this.sysList("syscards", cards, {
-      sort: "status", dir: "asc", sorts: [{ key: "status", label: "sysColState", dir: "asc", get: c => ({ missing: 0, unused: 1, used: 2 }[c.status] ?? 3) * 1e12 - (c.bytes || 0) }, ...this.sysBySize(), { key: "name", label: "sysColUrl", dir: "asc", get: file }],
+    const editable = this.sysState("storage").data?.cards_editable === true, bar = editable ? this.resPickBar(cards) : "", only = this.selOnlyOn("syscards", this.resSel?.size || 0);
+    const note = this.sysState("storage").data?.cards_editable === undefined || !cards.length ? "" : `<div class="pad"><p class="factnote">${this.t(editable ? "resPickNote" : "resYamlNote")}</p></div>`;
+    return `${bar}${this.sysList("syscards", only ? cards.filter(c => this.resSel.has(c.id)) : cards, {
+      sort: "status", dir: "asc", sorts: [{ key: "status", label: "sysColState", dir: "asc", get: c => ({ missing: 0, double: 1, unused: 2, used: 3 }[this.resState(c)] ?? 4) * 1e12 - (c.bytes || 0) }, ...this.sysBySize(), { key: "name", label: "sysColUrl", dir: "asc", get: file }],
       text: c => `${c.url} ${c.type}`, tie: c => c.url, empty: "sysNoCards",
       // The type and the status of a card, as the two columns beside the file.
       filters: [
         { name: "type", label: "sysColType", all: this.t("sysAllCardTypes"), options: [...new Set(cards.map(c => c.type).filter(Boolean))].sort().map(x => [x, x]) },
-        { name: "status", label: "sysColState", all: this.t("objAllStatus"), options: ["missing", "unused", "used"].filter(s => cards.some(c => c.status === s)).map(s => [s, this.t(`cardStatus_${s}`)]) },
+        { name: "status", label: "sysColState", all: this.t("objAllStatus"), options: ["missing", "double", "unused", "used"].filter(s => cards.some(c => this.resState(c) === s)).map(s => [s, this.t(s === "double" ? "resDouble" : `cardStatus_${s}`)]) },
       ],
-      filterFns: { type: (c, v) => c.type === v, status: (c, v) => c.status === v },
-      columns: [{ key: "name", label: "sysColUrl", cell: c => this.nameCell(file(c), c.url) }, { key: "type", label: "sysColType", sortable: false, cell: c => `<span class="pill mute">${this.esc(c.type || "–")}</span>` }, { key: "status", label: "sysColState", sortable: false, cell: c => this.cardStatus(c) }, ...cols],
-      exportName: "storage-custom-cards", header: [this.t("sysColUrl"), this.t("sysColType"), this.t("sysColState"), "Bytes"], rows: c => [c.url, c.type, c.status, c.bytes ?? ""],
-    });
+      filterFns: { type: (c, v) => c.type === v, status: (c, v) => this.resState(c) === v },
+      columns: [...(editable ? [this.resPickColumn()] : []), { key: "name", label: "sysColUrl", cell: c => this.nameCell(file(c), c.url) }, { key: "type", label: "sysColType", sortable: false, cell: c => `<span class="pill mute">${this.esc(c.type || "–")}</span>` }, { key: "status", label: "sysColState", sortable: false, cell: c => this.cardStatus(c) }, ...cols, { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: c => this.resRowMenu(c) }],
+      exportName: "storage-custom-cards", header: [this.t("sysColUrl"), this.t("sysColType"), this.t("sysColState"), "Bytes"], rows: c => [c.url, c.type, this.resState(c), c.bytes ?? ""],
+    })}${note}`;
   }
 
   // Everything that is not a place of its own: the dashboard cards, the blueprints and the other entries under /config.

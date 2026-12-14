@@ -14,6 +14,7 @@ from homeassistant.helpers import label_registry as lr
 
 from . import (
     area_assign,
+    card_resources,
     counter_repair,
     exposure_edit,
     rename,
@@ -49,6 +50,7 @@ from .cleanup import (
     RELOAD_KINDS,
     RENAME_KINDS,
     REPAIR_KINDS,
+    RESOURCE_KINDS,
     STATE_KINDS,
     TRIM_KINDS,
     attach_history,
@@ -1096,6 +1098,10 @@ async def _plan_from_requests(
         if action["kind"] in EXPOSE_NEW_KINDS
     }
 
+    resource_data: dict[str, dict[str, Any]] = {}
+    if any(action["kind"] in RESOURCE_KINDS for action in requests):
+        resource_data = await card_resources.prepare(hass, snapshot)
+
     rename_data = {}
     for action in requests:
         if action["kind"] in RENAME_KINDS:
@@ -1214,6 +1220,7 @@ async def _plan_from_requests(
         helper_import_data=helper_import_data,
         exposure_data=exposure_data,
         expose_new_data=expose_new_data,
+        resource_data=resource_data,
         action_exists=lambda ident: action_exists(hass, ident),
     )
     if with_history:

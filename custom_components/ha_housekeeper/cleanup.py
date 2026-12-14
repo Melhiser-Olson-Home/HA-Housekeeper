@@ -60,6 +60,8 @@ EXPOSURE_KINDS = frozenset({"set_exposure"})
 EXPOSURE_TARGETS = ("remove", "pin")
 # Stops a cloud assistant from exposing new entities by itself; what is exposed already stays.
 EXPOSE_NEW_KINDS = frozenset({"set_expose_new"})
+# Takes one entry out of the dashboard resources; the file stays, undo adds the entry again.
+RESOURCE_KINDS = frozenset({"remove_resource"})
 CLOUD_NAMES = {"cloud.alexa": "Alexa", "cloud.google_assistant": "Google Assistant"}
 # What happens to the recorder rows of a removed entity: nothing, its statistics, or also its states.
 RECORDER_CHOICES = ("keep", "statistics", "states")
@@ -87,6 +89,7 @@ ACTION_KINDS = (
     | STATE_KINDS
     | EXPOSURE_KINDS
     | EXPOSE_NEW_KINDS
+    | RESOURCE_KINDS
     | RELOAD_KINDS
     | HELPER_KINDS
     | HELPER_IMPORT_KINDS
@@ -454,6 +457,11 @@ BLOCKING_REASONS = frozenset(
         "not_editable",
         "invalid_fix",
         "invalid_config",
+        "resource_yaml",
+        "resource_external",
+        "resource_marketplace",
+        "resource_used",
+        "resource_unknown",
     }
 )
 
@@ -1222,6 +1230,30 @@ def judge_expose_new_action(assistant: str, info: dict[str, Any]) -> dict[str, A
     return action
 
 
+def judge_resource_action(resource_id: str, info: dict[str, Any]) -> dict[str, Any]:
+    """Judge taking one dashboard resource out; ``info`` is what ``card_resources.prepare`` found."""
+    url = info.get("url") or ""
+    action: dict[str, Any] = {
+        "kind": "remove_resource",
+        "object_id": resource_id,
+        "object_type": "resource",
+        "name": url.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1] or resource_id,
+        "url": url,
+        "res_type": info.get("type"),
+        "res_status": info.get("status"),
+        "stays": info.get("stays"),
+        "verdict": "blocked",
+        "reasons": list(info["reasons"]) if info else ["not_found"],
+        "used_by": [
+            {"source": key, "relation": "USES", "confidence": "certain", "location": None}
+            for key in info.get("used_by") or []
+        ],
+        "has_statistics": False,
+    }
+    _verdict(action)
+    return action
+
+
 def judge_reload_action(entry_id: str, info: dict[str, Any]) -> dict[str, Any]:
     """Judge loading one integration entry anew; ``info`` is what the config entries hold now.
 
@@ -1634,6 +1666,7 @@ def build_plan(
     helper_import_data: dict[str, list[str]] | None = None,
     exposure_data: dict[tuple[str, str], dict[str, Any]] | None = None,
     expose_new_data: dict[str, dict[str, Any]] | None = None,
+    resource_data: dict[str, dict[str, Any]] | None = None,
     action_exists: Callable[[str], bool] | None = None,
 ) -> dict[str, Any]:
     """Create a dry-run plan for ``requested`` actions from the latest snapshot.
@@ -1745,6 +1778,10 @@ def build_plan(
                 {**info, "marked_keep": item.get("marked_keep"), "critical": item.get("critical")},
                 _used_by(snapshot["edges"], f"entity:{object_id}"),
             )
+            action["fingerprint"] = info.get("fingerprint")
+        elif kind in RESOURCE_KINDS:
+            info = (resource_data or {}).get(object_id, {})
+            action = judge_resource_action(object_id, info)
             action["fingerprint"] = info.get("fingerprint")
         elif kind in EXPOSE_NEW_KINDS:
             info = (expose_new_data or {}).get(object_id, {})

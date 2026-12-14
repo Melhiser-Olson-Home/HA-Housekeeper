@@ -35,7 +35,7 @@ class LifecycleMixin {
     // The logbook entry that was written when the device was removed (or one the person added to it).
     const noteOf = d => d.group === "device" ? this.notesList().find(x => x.target === `device:${d.object_id}`) : null;
     const kindText = d => this.t(`goneKind_${d.kind}`);
-    const groups = ["device", "entity", "automation", "statistics", "backup"].filter(g => this.removed.some(d => d.group === g));
+    const groups = ["device", "entity", "automation", "statistics", "backup", "resource"].filter(g => this.removed.some(d => d.group === g));
     const table = this.removed.length ? this.sysList("removed", this.removed, {
       sort: "when", dir: "desc", empty: "lifeRemovedNone", cls: "removed",
       sorts: [

@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from .access import access_report, entry_reports
 from .access_state import REASON_LIMIT
+from .card_resources import is_editable, mark, used_card_types
 from .const import DOMAIN
 from .hacs import hacs_repositories
 from .inventory import InventoryScanner
@@ -25,19 +26,6 @@ from .ws_common import _versioned, with_scanner
 SYSTEM_TIMEOUT = 90  # seconds; the Supervisor's disk walk and the size of www can take a while
 LIGHT_TIMEOUT = 20  # the Supervisor's host info and a short CPU sample
 ACCESS_TIMEOUT = 45  # the Supervisor answers for every app
-
-
-def _used_card_types(scanner: InventoryScanner) -> set[str] | None:
-    """The ``custom:`` card types of all dashboards read in the last scan; None without a scan."""
-    snapshot = scanner.snapshot
-    if snapshot is None:
-        return None
-    return {
-        card_type
-        for item in snapshot["objects"]
-        if item["object_type"] == "dashboard"
-        for card_type in (item.get("health") or {}).get("custom_types", [])
-    }
 
 
 @websocket_api.require_admin
@@ -59,8 +47,12 @@ async def websocket_system_usage(
     """Disk, memory, CPU and the largest consumers of space. Read-only."""
     try:
         async with asyncio.timeout(SYSTEM_TIMEOUT):
-            result = await system_usage(hass, _used_card_types(scanner), msg["fresh"], msg["quick"])
+            result = await system_usage(
+                hass, used_card_types(scanner.snapshot), msg["fresh"], msg["quick"]
+            )
         result["history"] = scanner.load.series()
+        result["cards_editable"] = is_editable(hass)
+        mark(result["cards"], scanner.snapshot, result["cards_editable"])
     except Exception as err:
         connection.send_error(msg["id"], "system_failed", f"{type(err).__name__}: {err}")
         return

@@ -1267,6 +1267,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindBatteryCare(root);
     this.bindCriteriaHistory(root);
     this.bindBackupCleanup(root);
+    this.bindCardResources(root);
     this.bindDetailEdit(root);
     this.bindPolSel(root);
     this.bindPolExempt(root);

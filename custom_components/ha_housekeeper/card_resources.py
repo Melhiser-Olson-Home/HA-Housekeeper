@@ -1,0 +1,143 @@
+"""Takes dashboard resources out of Home Assistant that load nothing any more.
+
+Only the entry goes, never a file. An entry can go when its file is gone, when a later entry loads
+the same file again, or when no dashboard uses a card of its file. Resources kept in YAML, outside
+addresses and files of the Marketplace that are still there are only shown.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from collections.abc import Mapping
+from typing import Any
+from urllib.parse import unquote
+
+from homeassistant.core import HomeAssistant
+
+from .system_usage import card_path, card_status, element_names, read_resources
+
+MARKETPLACE = "/local/community/"
+
+
+def _collection(hass: HomeAssistant) -> Any:
+    """The resources Home Assistant keeps in its storage; None for YAML or when there are none."""
+    lovelace = hass.data.get("lovelace")
+    resources = getattr(lovelace, "resources", None)
+    return resources if hasattr(resources, "async_delete_item") else None
+
+
+def _file(url: str) -> str:
+    """The address without version, the same for both ways to a file of the Marketplace."""
+    clean = unquote(str(url).split("?", 1)[0].split("#", 1)[0])
+    return MARKETPLACE + clean[len("/hacsfiles/") :] if clean.startswith("/hacsfiles/") else clean
+
+
+def _dashboards(snapshot: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    objects = (snapshot or {}).get("objects", [])
+    return [item for item in objects if item["object_type"] == "dashboard"]
+
+
+def used_card_types(snapshot: Mapping[str, Any] | None) -> set[str] | None:
+    """The ``custom:`` card types of all dashboards read in the last scan; None without a scan."""
+    if snapshot is None:
+        return None
+    return {
+        card_type
+        for item in _dashboards(snapshot)
+        for card_type in (item.get("health") or {}).get("custom_types", [])
+    }
+
+
+def _all_read(snapshot: Mapping[str, Any] | None) -> bool:
+    coverage = ((snapshot or {}).get("meta") or {}).get("coverage") or []
+    return any(c["source"] == "dashboards" and c["state"] == "checked" for c in coverage)
+
+
+def mark(
+    rows: list[dict[str, Any]], snapshot: Mapping[str, Any] | None, editable: bool
+) -> list[dict[str, Any]]:
+    """Add to each resource whether its entry can go: ``stays``, ``reasons`` and ``used_by``.
+
+    ``rows`` carry ``url``, ``type`` and the ``status`` of ``card_status``. ``stays`` is the
+    address of the later entry that loads the same file.
+    """
+    users: dict[str, list[str]] = {}
+    for item in _dashboards(snapshot):
+        for file in {_file(c["source"]) for c in item.get("card_sources") or [] if c.get("source")}:
+            users.setdefault(file, []).append(f"dashboard:{item['object_id']}")
+    last = {(_file(row["url"]), row["type"]): row["url"] for row in rows}
+    latest = {(_file(row["url"]), row["type"]): index for index, row in enumerate(rows)}
+    unread = [] if _all_read(snapshot) else ["resource_dashboards_unread"]
+    for index, row in enumerate(rows):
+        used_by = users.get(_file(row["url"]), [])
+        # The scan reads a script more closely than the list of its elements.
+        if used_by and row["status"] in ("unused", "unknown"):
+            row["status"] = "used"
+        status, same = row["status"], (_file(row["url"]), row["type"])
+        double = status not in ("missing", "external") and latest[same] != index
+        row["stays"] = last[same] if double else None
+        if not editable:
+            reasons = ["resource_yaml"]
+        elif status == "external":
+            reasons = ["resource_external"]
+        elif double:
+            reasons, used_by = [], []
+        elif status == "missing":
+            reasons = [*(["resource_in_use"] if used_by else []), *unread]
+        elif status == "unused":
+            from_store = same[0].startswith(MARKETPLACE)
+            reasons = ["resource_marketplace"] if from_store else ["resource_unused", *unread]
+        else:
+            reasons = ["resource_used" if status == "used" else "resource_unknown"]
+        row["reasons"], row["used_by"] = reasons, used_by
+    return rows
+
+
+def is_editable(hass: HomeAssistant) -> bool:
+    return _collection(hass) is not None
+
+
+async def prepare(hass: HomeAssistant, snapshot: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Every resource by its ID as it is now, with a fingerprint of all that speaks for removing it."""
+    resources = await read_resources(hass) or []
+    used = used_card_types(snapshot)
+
+    def read() -> list[dict[str, Any]]:
+        rows = []
+        for resource in resources:
+            path = card_path(hass.config.config_dir, resource["url"])
+            card = {
+                "local": path is not None,
+                "exists": path is not None and os.path.exists(path),
+                "elements": element_names(path) if path and path.endswith((".js", ".mjs")) else [],
+            }
+            rows.append({**resource, "status": card_status(card, used)})
+        return rows
+
+    rows = mark(await hass.async_add_executor_job(read), snapshot, is_editable(hass))
+    for row in rows:
+        facts = [row[key] for key in ("url", "type", "status", "stays", "reasons")]
+        row["fingerprint"] = hashlib.sha256(json.dumps(facts).encode()).hexdigest()[:16]
+    return {row["id"]: row for row in rows if row["id"]}
+
+
+async def listed(hass: HomeAssistant, resource_id: str) -> bool:
+    return any(item["id"] == resource_id for item in await read_resources(hass) or [])
+
+
+async def remove(hass: HomeAssistant, resource_id: str, info: Mapping[str, Any]) -> dict[str, Any]:
+    """Take one entry out; returns what undo needs."""
+    await _collection(hass).async_delete_item(resource_id)
+    return {"resource": {"url": info["url"], "type": info["res_type"]}}
+
+
+async def undo(hass: HomeAssistant, result: Mapping[str, Any]) -> str:
+    """Add the entry again, at the end and with a new ID; one that is back already stays as it is."""
+    collection, resource = _collection(hass), result["resource"]
+    if collection is None:
+        return "conflict_gone"
+    if not any(item["url"] == resource["url"] for item in await read_resources(hass) or []):
+        await collection.async_create_item({"res_type": resource["type"], "url": resource["url"]})
+    return "undone"

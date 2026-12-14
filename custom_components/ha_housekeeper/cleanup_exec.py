@@ -68,7 +68,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util.file import write_utf8_file_atomic
 from homeassistant.util.yaml import dump, parse_yaml
 
-from . import counter_repair, exposure_edit, followup
+from . import card_resources, counter_repair, exposure_edit, followup
 from . import refactor as refactor_module
 from . import rename as rename_module
 from .automation_delete import preview as preview_automation_delete
@@ -99,6 +99,7 @@ from .cleanup import (
     REMOVAL_KINDS,
     RENAME_KINDS,
     REPAIR_KINDS,
+    RESOURCE_KINDS,
     STATE_KINDS,
     TRIM_KINDS,
     _used_by,
@@ -111,6 +112,7 @@ from .cleanup import (
     judge_id_replace_action,
     judge_purge_action,
     judge_rename_action,
+    judge_resource_action,
     judge_state_action,
     registry_fingerprint,
     trim_is_plain,
@@ -1171,6 +1173,8 @@ class CleanupRunner:
             return self._set_exposure(action), "exposure_set"
         if kind in EXPOSE_NEW_KINDS:
             return exposure_edit.set_expose_new(self.hass, object_id, False), "expose_new_set"
+        if kind in RESOURCE_KINDS:
+            return await card_resources.remove(self.hass, object_id, action), "resource_removed"
         if kind in HELPER_KINDS:
             return await self._remove_helper(action), "helper_removed"
         if kind in HELPER_IMPORT_KINDS:
@@ -2152,6 +2156,16 @@ class CleanupRunner:
                 if verdict["verdict"] == "review" and object_id not in context["acknowledged"]:
                     return "needs_acknowledgement"
             return None
+        if kind in RESOURCE_KINDS:
+            resource = (await card_resources.prepare(self.hass, snapshot)).get(object_id)
+            if resource is None:
+                return "entity_gone"
+            if resource["fingerprint"] != action.get("fingerprint"):
+                return "entity_changed"
+            verdict = judge_resource_action(object_id, resource)["verdict"]
+            if verdict == "review" and object_id not in context["acknowledged"]:
+                return "needs_acknowledgement"
+            return "now_blocked" if verdict == "blocked" else None
         if kind in EXPOSE_NEW_KINDS:
             now = exposure_edit.expose_new(self.hass, object_id)
             if not now["exists"]:
@@ -2460,6 +2474,9 @@ class CleanupRunner:
                 entry = registry.async_get(object_id)
                 ok = entry is not None and _state_reached(entry, action["target"])
                 checks.append({"check": "entity_state", "object_id": object_id, "ok": ok})
+            elif kind in RESOURCE_KINDS:
+                gone = not await card_resources.listed(self.hass, object_id)
+                checks.append({"check": "resource_gone", "object_id": object_id, "ok": gone})
             elif kind in EXPOSE_NEW_KINDS:
                 now = exposure_edit.expose_new(self.hass, object_id)
                 checks.append(
@@ -2712,6 +2729,8 @@ class CleanupRunner:
             outcome = self._unset_area(action["object_id"], result)
         elif kind in STATE_KINDS:
             outcome = self._undo_entity_state(registry, action["object_id"], result)
+        elif kind in RESOURCE_KINDS:
+            outcome = await card_resources.undo(self.hass, result)
         elif kind in EXPOSE_NEW_KINDS:
             outcome = exposure_edit.undo_expose_new(self.hass, action["object_id"], result)
         elif kind in EXPOSURE_KINDS:
