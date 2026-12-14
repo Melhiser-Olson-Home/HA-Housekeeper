@@ -10,6 +10,9 @@
 - **Dashboards:** cards that cannot be shown are now a finding.
   - Names the reason (file missing, resource not added, no source), the places and the way to fix it.
   - The detail page of a dashboard shows where each custom card comes from.
+  - Buttons that lead to a deleted or renamed view are a finding too.
+- **Automations and scripts:** a finding when an option is selected or compared that the dropdown helper does not have.
+- **Access & data flow:** “Reachable from outside” now always checks the external address (HTTPS), trusted proxies and the login without a password.
 - **Configuration:** included YAML files and folders that are missing are now a finding, with file, line and the path looked for. The check before an update covers them too.
 - **Voice assistants:** findings for missing or disabled parts (agent, speech recognition, speech output, wake word) and for voice commands of your own with missing entities.
 - **MQTT:** devices that have sent nothing for a long time but are still announced in the broker appear as a hint. The limit (30 days from the first observation) can be changed.
@@ -41,6 +44,11 @@
   - Singular and plural instead of “automation(s)”.
   - Tiles no longer cut off their details.
 - **Rule “HACS integration is archived”:** is now called “Archived and in use”, also covers cards and only reports what is in use. Switched on stays switched on, exceptions are kept.
+- **Rules & goals:** 44 instead of 54 rules, more clearly separated from the findings.
+  - Missing views and options are now findings, the three HTTP checks are under Security. Exceptions are kept.
+  - Five rules are gone: automation without error handling, automation triggers itself, inconsistent number helper, custom cards without a resource, and template with a missing attribute (already a finding).
+  - The group rule only reports groups with a single member.
+  - “Persons & accounts” uses the same limits for logins and tokens as the rules.
 - **Deleting and renaming:** the warning now names the integration that uses the entity in its settings.
 - **Credentials:** accounts and long-lived tokens are now under “Persons & accounts”.
 - **Device trackers of persons:** they now count as used and can no longer be deleted as long as a person uses them. Renaming or replacing one carries the person along (persons from YAML only by hand).

@@ -10,6 +10,9 @@
 - **Dashboards:** Karten, die nicht angezeigt werden können, sind jetzt ein Befund.
   - Nennt den Grund (Datei fehlt, Ressource nicht eingetragen, keine Quelle), die Stellen und den Weg.
   - Die Detailseite eines Dashboards zeigt, woher jede eigene Karte kommt.
+  - Schaltflächen, die zu einer gelöschten oder umbenannten Ansicht führen, sind ebenfalls ein Befund.
+- **Automationen und Skripte:** Befund, wenn eine Option ausgewählt oder abgefragt wird, die der Auswahl-Helfer nicht hat.
+- **Zugriffe & Datenfluss:** „Von außen erreichbar“ prüft jetzt immer die externe Adresse (HTTPS), vertrauenswürdige Proxys und die Anmeldung ohne Passwort.
 - **Konfiguration:** Eingebundene YAML-Dateien und Ordner, die fehlen, sind jetzt ein Befund, mit Datei, Zeile und gesuchtem Pfad. „Vor dem Update“ prüft sie ebenfalls.
 - **Sprachassistenten:** Befunde für fehlende oder deaktivierte Bestandteile (Agent, Spracherkennung, Sprachausgabe, Aktivierungswort) und für eigene Sprachbefehle mit fehlenden Entitäten.
 - **MQTT:** Geräte, die lange nichts mehr senden, aber noch im Broker angemeldet sind, erscheinen als Hinweis. Die Frist (30 Tage ab der ersten Beobachtung) ist einstellbar.
@@ -41,6 +44,11 @@
   - Einzahl und Mehrzahl statt „Automation(en)“.
   - Kacheln schneiden ihre Angaben nicht mehr ab.
 - **Regel „HACS-Integration ist archiviert“:** heißt jetzt „Archiviert und in Verwendung“, gilt auch für Karten und meldet nur noch, was benutzt wird. Eingeschaltet bleibt eingeschaltet, Ausnahmen bleiben erhalten.
+- **Regeln & Ziele:** 44 statt 54 Regeln, dafür klarer getrennt von den Befunden.
+  - Fehlende Ansichten und Optionen sind jetzt Befunde, die drei HTTP-Prüfungen stehen unter Sicherheit. Ausnahmen bleiben erhalten.
+  - Entfallen sind fünf Regeln: Automation ohne Fehlerbehandlung, Automation löst sich selbst aus, unstimmiger Zahlen-Helfer, Custom-Karten ohne Ressource und Template mit fehlendem Attribut (das gibt es schon als Befund).
+  - Die Gruppen-Regel meldet nur noch Gruppen mit einem einzigen Mitglied.
+  - „Personen & Konten“ nutzt dieselben Grenzen für Anmeldung und Tokens wie die Regeln.
 - **Löschen und Umbenennen:** Die Warnung nennt jetzt die Integration, die die Entität in ihren Einstellungen benutzt.
 - **Zugangsdaten:** Konten und Langzeit-Tokens stehen jetzt unter „Personen & Konten“.
 - **Gerätetracker von Personen:** Sie gelten jetzt als verwendet und lassen sich nicht mehr löschen, solange eine Person sie benutzt. Beim Umbenennen oder Ersetzen zieht die Person mit (Personen aus YAML nur von Hand).
