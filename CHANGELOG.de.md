@@ -16,6 +16,7 @@
 - **Speicher & System:** Tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.
   - Einträge, deren Datei fehlt, die doppelt sind oder deren Karte kein Dashboard nutzt. Dateien bleiben liegen.
   - Ressourcen aus YAML, externe Adressen und ungenutzte Karten aus HACS bzw. Marketplace werden nur angezeigt.
+  - Neue Regel „Karten-Ressource ohne Nutzen“ unter Regeln & Ziele (zunächst aus) meldet solche Einträge.
 - **Personen & Konten:** neue Seite unter Sicherheit.
   - Zeigt je Person Konto, Handys, Tracker und Verwendung, nie den Standort.
   - Weist hin auf fehlende Tracker, alte oder stille Handys, abgeschaltete Konten und Dashboard-Teile, die nur gelöschte Konten sehen dürfen.
