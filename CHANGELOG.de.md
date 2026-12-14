@@ -10,6 +10,9 @@
 - **Dashboards:** Karten, die nicht angezeigt werden können, sind jetzt ein Befund.
   - Nennt den Grund (Datei fehlt, Ressource nicht eingetragen, keine Quelle), die Stellen und den Weg.
   - Die Detailseite eines Dashboards zeigt, woher jede eigene Karte kommt.
+- **Speicher & System:** Tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.
+  - Einträge, deren Datei fehlt, die doppelt sind oder deren Karte kein Dashboard nutzt. Dateien bleiben liegen.
+  - Ressourcen aus YAML, externe Adressen und ungenutzte Karten aus HACS bzw. Marketplace werden nur angezeigt.
 - **Personen & Konten:** neue Seite unter Sicherheit.
   - Zeigt je Person Konto, Handys, Tracker und Verwendung, nie den Standort.
   - Weist hin auf fehlende Tracker, alte oder stille Handys, abgeschaltete Konten und Dashboard-Teile, die nur gelöschte Konten sehen dürfen.
@@ -33,6 +36,7 @@
 
 - **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
 - **Übersetzungen:** Ab Home Assistant 2026.11 steht in Texten zum Marketplace in den anderen Sprachen kein englisches „the“ mehr.
+- **Darstellung am Handy:** Ein offenes Zeilenmenü verbreitert die Seite nicht mehr, und im Plan überdecken die Kennzeichnungen nicht mehr den Namen.
 
 ## 2.5.0 - 2026-12-12
 

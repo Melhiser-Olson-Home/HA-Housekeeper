@@ -10,6 +10,9 @@
 - **Dashboards:** cards that cannot be shown are now a finding.
   - Names the reason (file missing, resource not added, no source), the places and the way to fix it.
   - The detail page of a dashboard shows where each custom card comes from.
+- **Storage & system:** dead card resources can be removed through a plan with preview and undo.
+  - Entries whose file is missing, that are duplicates, or whose card no dashboard uses. Files stay.
+  - Resources from YAML, external addresses and unused cards from HACS or Marketplace are only shown.
 - **Persons & accounts:** new page under Security.
   - Shows account, phones, trackers and use of each person, never the location.
   - Points out missing trackers, old or silent phones, switched-off accounts and parts of dashboards only deleted accounts may see.
@@ -33,6 +36,7 @@
 
 - **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
 - **Translations:** from Home Assistant 2026.11, texts about the Marketplace no longer contain an English “the” in the other languages.
+- **Display on phones:** an open row menu no longer widens the page, and in a plan the labels no longer cover the name.
 
 ## 2.5.0 - 2026-12-12
 
