@@ -49,6 +49,12 @@ def test_template_mentions_are_probable_and_only_for_existing_entities() -> None
     assert not any(ref["object_id"] == "sensor.not_real" for ref in refs)
 
 
+def test_a_template_that_spells_out_the_state_object_names_its_entity() -> None:
+    config = {"content": "{{ states.light.kitchen.state }}"}
+    refs = extract_dashboard_references(config, {"light.kitchen"})
+    assert [ref["object_id"] for ref in refs] == ["light.kitchen"]
+
+
 def test_free_text_values_are_not_references() -> None:
     refs = extract_dashboard_references(CONFIG, KNOWN)
 

@@ -9,7 +9,8 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
-ENTITY_IN_TEXT = re.compile(r"\b([a-z0-9_]+\.[a-z0-9_]+)\b")
+# `states.sensor.x.state` names sensor.x, not "states.sensor".
+ENTITY_IN_TEXT = re.compile(r"\b(?:states\.(?=[a-z0-9_]+\.))?([a-z0-9_]+\.[a-z0-9_]+)\b")
 # An entity a template names unmistakably: as the first argument of a state function or as `states.domain.name`.
 TEMPLATE_CALL = re.compile(
     r"""\b(?:states|is_state|state_attr|is_state_attr|has_value|state_translated)\(\s*['"]([a-z0-9_]+\.[a-z0-9_]+)['"]"""
