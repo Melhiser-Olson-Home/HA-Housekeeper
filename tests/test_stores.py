@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 
 import pytest
 
@@ -28,6 +29,7 @@ from custom_components.ha_housekeeper.often import OftenStore  # noqa: E402
 from custom_components.ha_housekeeper.policies import PolicyStore  # noqa: E402
 from custom_components.ha_housekeeper.queries import ReplyStore  # noqa: E402
 from custom_components.ha_housekeeper.runs import RunStore  # noqa: E402
+from custom_components.ha_housekeeper.scan_coverage import not_looked  # noqa: E402
 from custom_components.ha_housekeeper.seen import FirstSeenStore  # noqa: E402
 from custom_components.ha_housekeeper.visits import VisitStore  # noqa: E402
 from custom_components.ha_housekeeper.work import WorkStore  # noqa: E402
@@ -168,6 +170,31 @@ async def test_a_decision_that_runs_out_while_its_finding_is_away_is_forgotten(
         "a new outage is not worse than the old one"
     )
     assert store.review({"rule|back|": ("low", 4)}, now) == ["rule|back|"], "it can still get worse"
+
+
+async def test_a_later_keeps_its_start_while_the_scan_could_not_look(hass: HomeAssistant) -> None:
+    store = IgnoreStore(hass)
+    await store.async_load()
+    now = datetime(2026, 9, 1, tzinfo=UTC)
+    keys = {
+        "dashboard.missing_card|home|x": True,  # this dashboard could not be read
+        "dashboard.missing_card|other|x": False,
+        "automation.stale|automation.a|": True,  # left out because an outage explains it
+        "automation.stale|automation.b|": False,
+        "automation.missing_blueprint|automation.b|": True,  # the list of blueprints was not read
+    }
+    for key in keys:
+        store.decide(key, "snooze", now, until=now + timedelta(days=7), followers=1, impact="low")
+    report = [{"source": "blueprints", "state": "skipped", "reason": "unreadable"}]
+    unseen = partial(not_looked, unchecked={"dashboard:home"}, report=report, idle={"automation.a"})
+    store.drop_spent(set(), now, unseen)
+    worse = {key: ("low", 3) for key in keys}
+    assert set(store.review(worse, now)) == {key for key, kept in keys.items() if kept}
+
+    for key in keys:
+        store.decide(key, "snooze", now, until=now + timedelta(days=7))
+    store.drop_spent(set(), now + timedelta(days=8), unseen)
+    assert {key for key in keys if store.entry(key)} == {key for key, kept in keys.items() if kept}
 
 
 async def test_decisions_keep_their_reason_run_out_and_read_old_entries(

@@ -90,3 +90,25 @@ def picture_complete(unchecked: set[str], report: list[dict[str, Any]]) -> bool:
     Sources that were not set up at all (absent) or are known to be out of reach for good do not count.
     """
     return not unchecked and not retryable_gaps(report)
+
+
+def not_looked(
+    key: str, *, unchecked: set[str], report: list[dict[str, Any]], idle: set[str]
+) -> bool:
+    """Whether a finding may be missing only because this scan did not judge it, not because it is gone.
+
+    ``key`` is a finding key, ``idle`` the automations an outage explains, whose "unused" is left out.
+    """
+    rule, _, rest = key.partition("|")
+    object_id = rest.partition("|")[0]
+    kind, _, name = rule.partition(".")
+    if kind in unchecked or f"{kind}:{object_id}" in unchecked:
+        return True
+    if name in ("never_triggered", "stale") and kind == "automation" and object_id in idle:
+        return True
+    gap = {item["source"]: item.get("reason") for item in report if item["state"] in GAPS}
+    return (
+        ("automations" in gap and kind in ("automation", "script", "scene"))
+        or ("blueprints" in gap and name == "missing_blueprint")
+        or (gap.get("dashboards") == "resources_unknown" and rule == "dashboard.missing_card")
+    )

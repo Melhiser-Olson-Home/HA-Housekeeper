@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any, Final, cast
 
@@ -180,6 +181,7 @@ from .scan_coverage import (
     RETRY_LIMIT,
     RETRY_MINUTES,
     ScanCoverage,
+    not_looked,
     picture_complete,
     retryable_gaps,
 )
@@ -2324,7 +2326,16 @@ class InventoryScanner:
         if not preliminary:
             found, seen_at = {f["key"] for f in findings}, datetime.now(UTC)
             self.ignored.note_seen(found, seen_at)
-            self.ignored.drop_spent(found, seen_at)
+            self.ignored.drop_spent(
+                found,
+                seen_at,
+                partial(
+                    not_looked,
+                    unchecked=self._unchecked,
+                    report=self.scan_coverage.report(),
+                    idle=idle,
+                ),
+            )
         # A blocked or dead automation may be switched off by a plan, though its entity is "working".
         stuck = {
             f["object_id"]

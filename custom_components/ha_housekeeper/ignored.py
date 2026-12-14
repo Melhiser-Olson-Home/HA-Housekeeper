@@ -13,6 +13,7 @@ worse, the decision is lifted (``worse``) and the finding comes back as due.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -236,17 +237,25 @@ class IgnoreStore:
         if changed:
             self._save()
 
-    def drop_spent(self, present: set[str], now: datetime) -> None:
+    def drop_spent(
+        self,
+        present: set[str],
+        now: datetime,
+        unseen: Callable[[str], bool] = lambda key: False,
+    ) -> None:
         """Forget the decisions that ran out while their finding is away: a new outage starts fresh, not as due.
 
         A "later" that still holds forgets how bad its finding was: when it comes back, that is a new outage,
         and ``review`` takes its state as the new start instead of calling it worse than the old one.
         Policy violations and conflicts are not scanned with the findings, so their decisions stay.
+        ``unseen`` says of a key that this scan could not judge it: that is no sign that it is away.
         """
         away = [
             key
             for key in self._items
-            if key not in present and not key.startswith(("policy.", "conflict."))
+            if key not in present
+            and not key.startswith(("policy.", "conflict."))
+            and not unseen(key)
         ]
         changed = False
         for key in away:
