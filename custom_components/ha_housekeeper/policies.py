@@ -43,7 +43,6 @@ RULES = (
     "device_model",
     "area_empty",
     "label_unused",
-    "automation_error_handling",
     "automation_triggers",
     "automation_literal_ids",
     "template_unused",
@@ -53,11 +52,8 @@ RULES = (
     "helper_cycle",
     "helper_duplicate",
     "group_members",
-    "input_number_config",
     "template_guard",
-    "template_attribute",
     "template_no_unique_id",
-    "automation_self_trigger",
     "turn_on_only",
     "exposure_sensitive",
     "battery_no_automation",
@@ -68,7 +64,6 @@ RULES = (
     "dashboard_disabled_entities",
     "dashboard_duplicate_cards",
     "dashboard_size",
-    "dashboard_custom_cards",
     "user_inactive",
     "user_old_tokens",
     "user_dead_tokens",
@@ -98,6 +93,17 @@ DOMAIN_SHAPE = re.compile(r"^[a-z0-9_]{1,40}$")
 PREFIX_SHAPE = re.compile(r"^[a-z0-9_]{1,30}$")
 ALSO_LIMIT = 3
 KEY_PREFIX = "policy."
+# Rules that no longer exist: what was decided about them is cleared away.
+REMOVED_KEYS = tuple(
+    f"{KEY_PREFIX}{rule}|"
+    for rule in (
+        "template_attribute",
+        "dashboard_custom_cards",
+        "automation_self_trigger",
+        "input_number_config",
+        "automation_error_handling",
+    )
+)
 
 
 def policy_key(rule: str, object_id: str) -> str:
@@ -349,12 +355,10 @@ def evaluate(
         "label_unused": lambda: rules_more.label_unused(
             by_type.get("label", []), extra.get("used_labels") or set(), IGNORE_LABEL
         ),
-        "automation_error_handling": lambda: rules_more.automation_error_handling(automations),
         "automation_triggers": lambda: rules_more.automation_triggers(
             automations, limits["automation_triggers"]
         ),
         "automation_literal_ids": lambda: rules_more.automation_literal_ids(automations),
-        "automation_self_trigger": lambda: rules_more.automation_self_trigger(automations),
         "helper_cycle": lambda: rules_more.helper_cycle(
             integrations, entities, snapshot.get("edges", [])
         ),
@@ -363,18 +367,12 @@ def evaluate(
         ),
         "helper_area": lambda: rules_more.helper_area(entities, devices),
         "helper_duplicate": lambda: rules_more.helper_duplicate(extra.get("helper_entries") or []),
-        "group_members": lambda: rules_more.group_members(
-            extra.get("helper_entries") or [], entities, extra.get("state_ids") or frozenset()
-        ),
-        "input_number_config": lambda: rules_more.input_number_config(entities),
+        "group_members": lambda: rules_more.group_members(extra.get("helper_entries") or []),
         "helper_write_only": lambda: rules_more.helper_write_only(
             entities, snapshot.get("edges", [])
         ),
         "template_unused": lambda: rules_more.template_unused(integrations, entities, used),
         "template_guard": lambda: rules_more.template_guard(extra.get("templates") or []),
-        "template_attribute": lambda: rules_more.template_attribute(
-            extra.get("templates") or [], extra.get("template_attributes") or {}
-        ),
         "template_no_unique_id": lambda: rules_more.template_no_unique_id(
             extra.get("template_no_unique_id") or []
         ),
@@ -420,7 +418,6 @@ def evaluate(
         ),
         "dashboard_duplicate_cards": lambda: rules_more.dashboard_duplicate_cards(dashboards),
         "dashboard_size": lambda: rules_more.dashboard_size(dashboards, limits["dashboard_size"]),
-        "dashboard_custom_cards": lambda: rules_more.dashboard_custom_cards(dashboards),
         "entity_area": lambda: _entity_area(
             entities,
             devices,
@@ -657,8 +654,6 @@ def _extra(
             for domain in HELPER_DOMAINS - {DOMAIN}
             for entry in hass.config_entries.async_entries(domain)
         ]
-    if "group_members" in enabled:
-        extra["state_ids"] = set(hass.states.async_entity_ids())
     if "duplicate_name" in enabled:
         extra["display_names"] = {state.entity_id: state.name for state in hass.states.async_all()}
     if "statistic_helper_source" in enabled:
@@ -673,7 +668,7 @@ def _extra(
             for domain in ("utility_meter", "integration", "derivative")
             for entry in hass.config_entries.async_entries(domain)
         ]
-    if enabled & {"template_guard", "template_attribute", "template_no_unique_id"}:
+    if enabled & {"template_guard", "template_no_unique_id"}:
         extra.update(template_facts(hass, enabled))
     kept = getattr(replies, "replies", {}).get("db_health")
     if isinstance(kept, dict) and "db_bytes" in kept:
@@ -694,28 +689,10 @@ def _template_strings(value: Any) -> list[str]:
     return []
 
 
-def _live_attributes(hass: HomeAssistant, templates: list[dict[str, Any]]) -> dict[str, set[str]]:
-    """The attribute names of the entities the templates read an attribute of.
-
-    Left out: an entity that is off, unavailable, unknown or missing, and one with nothing besides its
-    name; their attributes may only be absent for the moment.
-    """
-    found: dict[str, set[str]] = {}
-    for item in templates:
-        for entity_id, _ in rules_more.attribute_refs(item.get("text") or ""):
-            state = hass.states.get(entity_id)
-            if state is None or state.state in ("off", "unavailable", "unknown"):
-                continue
-            names = set(state.attributes) - {"friendly_name"}
-            if names:
-                found[entity_id] = names
-    return found
-
-
 def template_facts(hass: HomeAssistant, enabled: Any) -> dict[str, Any]:
     """The state templates of template helpers and the template entities that have no unique id."""
     facts: dict[str, Any] = {}
-    if enabled & {"template_guard", "template_attribute"}:
+    if "template_guard" in enabled:
         facts["templates"] = [
             {
                 "object_type": "config_entry",
@@ -726,8 +703,6 @@ def template_facts(hass: HomeAssistant, enabled: Any) -> dict[str, Any]:
             }
             for entry in hass.config_entries.async_entries("template")
         ]
-    if "template_attribute" in enabled:
-        facts["template_attributes"] = _live_attributes(hass, facts.get("templates") or [])
     if "template_no_unique_id" in enabled:
         from homeassistant.helpers import entity_platform
 

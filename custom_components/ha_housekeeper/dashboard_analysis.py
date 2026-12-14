@@ -299,14 +299,8 @@ def view_keys(view: Any, index: int) -> set[str]:
     return keys
 
 
-def dashboard_health(
-    config: Mapping[str, Any] | None,
-    resources: int | None,
-) -> dict[str, Any]:
-    """Structure facts of one dashboard: cards, doubled cards, custom card types.
-
-    ``resources`` is the number of registered dashboard resources, ``None`` when unknown.
-    """
+def dashboard_health(config: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Structure facts of one dashboard: cards, doubled cards, custom card types."""
     cards = 0
     doubles = 0
     custom: set[str] = set()
@@ -340,7 +334,5 @@ def dashboard_health(
     return {
         "cards": cards,
         "doubles": doubles,
-        "custom": sorted(custom)[:LISTED],
         "custom_types": sorted(custom),
-        "resources": resources,
     }

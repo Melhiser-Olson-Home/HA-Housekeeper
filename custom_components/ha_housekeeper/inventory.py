@@ -177,7 +177,7 @@ from .outage_levels import DIRECT_ENTRY_STATES, Levels, outage_level
 from .outage_scan import OutageScans, outage_start
 from .persons import persons_report, viewer_groups
 from .policies import KEY_PREFIX as POLICY_KEY_PREFIX
-from .policies import PolicyStore, _template_strings, devices_without_area
+from .policies import REMOVED_KEYS, PolicyStore, _template_strings, devices_without_area
 from .policy_rules import ATTRIBUTE_GUARDS, ATTRIBUTE_SKIP_DOMAINS, attribute_refs
 from .protection import ProtectionStore, protection_rules
 from .queries import ReplyStore, kept_reply
@@ -2477,7 +2477,7 @@ class InventoryScanner:
         # A source that could not be read leaves its findings out: what is missing then is not gone.
         complete = picture_complete(self._unchecked, self.scan_coverage.report())
         if not preliminary and complete:
-            self.ignored.forget(OLDER_RULES)
+            self.ignored.forget((*OLDER_RULES, *REMOVED_KEYS))
         if not preliminary:
             self.first_seen.update(
                 {f["key"] for f in findings}, datetime.now(UTC), complete=complete
@@ -4342,11 +4342,12 @@ class InventoryScanner:
                 }
             )
         try:
-            resources: int | None = len(lovelace.resources.async_items())
-        except Exception:  # noqa: BLE001 - unknown resources only switch one check off
-            resources = None
+            lovelace.resources.async_items()
+            resources_known = True
+        except Exception:  # noqa: BLE001 - only the cards without a source cannot be looked for
+            resources_known = False
         for item in dashboards:
-            item["health"] = dashboard_health(configs[item["object_id"]], resources)
+            item["health"] = dashboard_health(configs[item["object_id"]])
         if unreadable:
             self.scan_coverage.partial(
                 "dashboards",
@@ -4355,7 +4356,7 @@ class InventoryScanner:
                 failed=len(unreadable),
                 items=unreadable,
             )
-        elif resources is None:
+        elif not resources_known:
             self.scan_coverage.partial("dashboards", "resources_unknown")
         else:
             self.scan_coverage.checked("dashboards")

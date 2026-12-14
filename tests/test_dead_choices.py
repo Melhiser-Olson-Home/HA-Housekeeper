@@ -114,9 +114,11 @@ async def test_an_exception_of_the_old_rule_holds_for_the_finding(hass: HomeAssi
     )
     scanner = InventoryScanner(hass)
     old = "policy.dashboard_navigation|home|"
+    gone = "policy.input_number_config|input_number.x|"
+    scanner.ignored.decide(gone, "ignore", dt_util.utcnow())
     scanner.ignored.decide(old, "ignore", dt_util.utcnow(), reason="on purpose")
     snapshot = await scanner.async_scan()
     (finding,) = [f for f in snapshot["findings"] if f["rule_id"] == "dashboard.missing_view"]
     assert (finding["topic"], finding["urgency"]) == ("broken_references", "soon")
     assert finding["ignored"] and finding["ignore_info"]["reason"] == "on purpose"
-    assert scanner.ignored.entry(old) is None
+    assert scanner.ignored.entry(old) is None and scanner.ignored.entry(gone) is None

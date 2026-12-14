@@ -91,21 +91,6 @@ def test_device_model_area_and_label_rules() -> None:
 def test_automation_habits() -> None:
     many = obj("automation", "automation.m", source="config", trigger_count=11)
     assert ids(run([many], "automation_triggers")) == ["automation.m"]
-    plain = obj(
-        "automation",
-        "automation.p",
-        source="config",
-        conditions=[],
-        actions=[{"action": "a.b"}, {"action": "c.d"}],
-    )
-    safe = obj(
-        "automation",
-        "automation.s",
-        source="config",
-        conditions=[],
-        actions=[{"action": "a.b", "continue_on_error": True}, {"action": "c.d"}],
-    )
-    assert ids(run([plain, safe], "automation_error_handling")) == ["automation.p"]
     tpl = obj(
         "automation",
         "automation.t",
@@ -113,14 +98,6 @@ def test_automation_habits() -> None:
         actions=[{"data": {"m": "{{ states('sensor.x') }}"}}],
     )
     assert ids(run([tpl], "automation_literal_ids")) == ["automation.t"]
-    loop = obj(
-        "automation",
-        "automation.l",
-        source="config",
-        triggers=[{"platform": "state", "entity_id": "light.a"}],
-        actions=[{"action": "light.turn_on", "target": {"entity_id": "light.a"}}],
-    )
-    assert ids(run([loop], "automation_self_trigger")) == ["automation.l"]
 
 
 def test_turn_on_only_needs_an_entity_nothing_turns_off() -> None:
@@ -235,13 +212,14 @@ def test_statistics_and_dashboard_rules() -> None:
             }
         ]
     }
-    health = dashboard_health(config, 0)
-    assert health["cards"] == 3 and health["doubles"] == 1 and health["custom"] == ["fancy-card"]
+    health = dashboard_health(config)
+    assert (
+        health["cards"] == 3 and health["doubles"] == 1 and health["custom_types"] == ["fancy-card"]
+    )
     dash = obj("dashboard", "lovelace", health=health, references=[{"object_id": "light.off"}])
     off = obj("entity", "light.off", status="disabled")
     for rule in (
         "dashboard_duplicate_cards",
-        "dashboard_custom_cards",
         "dashboard_disabled_entities",
     ):
         assert ids(run([dash, off], rule)) == ["lovelace"], rule
@@ -381,20 +359,6 @@ def test_template_rules() -> None:
         "{% if is_number(states('sensor.x')) %}1{% endif %}",
     ]
     assert ids(run([], "template_guard", templates=[tpl(bare), *map(tpl, safe)])) == [bare]
-    unknown = "{{ state_attr('sensor.d', 'mileage') }}"
-    guarded = "{{ state_attr('sensor.d', 'mileage') | default(0) }}"
-    live = {"sensor.d": {"trips"}}
-    assert ids(
-        run(
-            [],
-            "template_attribute",
-            templates=[tpl(unknown), tpl(guarded)],
-            template_attributes=live,
-        )
-    ) == [unknown]
-    assert (
-        ids(run([], "template_attribute", templates=[tpl(unknown)], template_attributes={})) == []
-    )
     own = {"object_type": "entity", "object_id": "sensor.t", "name": "T"}
     assert ids(run([], "template_no_unique_id", template_no_unique_id=[own])) == ["sensor.t"]
 
@@ -414,27 +378,11 @@ def test_helper_write_only() -> None:
     assert ids(run(items, "helper_write_only", edges=edges)) == ["input_boolean.a"]
 
 
-def test_helper_area_and_input_number_config() -> None:
+def test_helper_area() -> None:
     bare = obj("entity", "input_boolean.a", platform="input_boolean")
     placed = obj("entity", "input_boolean.b", platform="input_boolean", area_id="hall")
     other = obj("entity", "light.c", platform="hue")
     assert ids(run([bare, placed, other], "helper_area")) == ["input_boolean.a"]
-
-    def number(name, **attrs):
-        state = attrs.pop("state", "5")
-        return obj("entity", name, platform="input_number", state=state, attributes=attrs)
-
-    good = number("input_number.ok", min=0, max=10, step=1)
-    bad = [
-        number("input_number.flip", min=10, max=0, step=1),
-        number("input_number.step", min=0, max=1, step=5, state="0"),
-        number("input_number.out", min=0, max=3, step=1),
-    ]
-    assert ids(run([good, *bad], "input_number_config")) == [
-        "input_number.flip",
-        "input_number.out",
-        "input_number.step",
-    ]
 
 
 def test_helper_cycle() -> None:
@@ -497,8 +445,9 @@ def test_helper_duplicate_and_group_members() -> None:
         helper("g2", "group", {"entities": ["light.a", "light.gone"]}),
         helper("g3", "group", {"entities": ["light.a", "light.b"]}),
     ]
-    lights = [obj("entity", "light.a"), obj("entity", "light.b")]
-    assert ids(run(lights, "group_members", helper_entries=groups)) == ["g1", "g2"]
+    assert ids(run([], "group_members", helper_entries=groups)) == ["g1"], (
+        "a member that is gone is a finding"
+    )
 
 
 def test_custom_types_are_found_wherever_a_dashboard_names_them() -> None:
@@ -516,7 +465,7 @@ def test_custom_types_are_found_wherever_a_dashboard_names_them() -> None:
             }
         ]
     }
-    health = dashboard_health(config, 4)
+    health = dashboard_health(config)
     assert health["custom_types"] == [
         "button-card",
         "fold-entity-row",
@@ -533,18 +482,7 @@ def test_blueprint_automations_are_not_judged_by_how_they_are_built_and_limits_a
     assert ids(run([own], "automation_triggers", limits={"automation_triggers": 12})) == []
 
 
-def test_a_wait_and_off_again_is_no_loop_and_a_condition_only_reads() -> None:
-    off = {"action": "light.turn_off", "target": {"entity_id": "light.a"}}
-    trigger = {"trigger": "state", "entity_id": "light.a", "to": "on"}
-    fine = obj("automation", "automation.off", source="config", triggers=[trigger], actions=[off])
-    loop = obj(
-        "automation",
-        "automation.loop",
-        source="config",
-        triggers=[{"trigger": "state", "entity_id": "light.a"}],
-        actions=[off],
-    )
-    assert ids(run([fine, loop], "automation_self_trigger")) == ["automation.loop"]
+def test_a_condition_only_reads() -> None:
     check = {"condition": "state", "entity_id": "input_boolean.x", "state": "on"}
     config = {"actions": [{"choose": [{"conditions": [check], "sequence": []}]}, check]}
     relations = {ref["relation"] for ref in extract_references(config)}

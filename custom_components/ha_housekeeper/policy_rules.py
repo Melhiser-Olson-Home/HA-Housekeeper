@@ -41,8 +41,6 @@ RETENTION_BYTES = 2 * 1024**3
 DASHBOARD_CARDS = 200  # cards from which one dashboard is slow to load and hard to keep
 LISTED = 20
 SWITCHABLE = ("switch", "light", "fan", "input_boolean", "humidifier")
-ERROR_HANDLING_KEYS = ("continue_on_error", "on_error")
-BRANCHING_KEYS = ("choose", "if", "condition", "wait_template", "wait_for_trigger")
 
 
 def _walk(value: Any) -> Iterable[tuple[str, Any]]:
@@ -253,12 +251,6 @@ def _ids(value: Any) -> list[str]:
     return []
 
 
-def _values(value: Any) -> list[str]:
-    """Plain text values; a template or anything that is no text is left out."""
-    found = [value] if isinstance(value, str) else value if isinstance(value, list) else []
-    return [v for v in found if isinstance(v, str) and "{{" not in v and "{%" not in v]
-
-
 STATISTIC_HELPERS = frozenset({"utility_meter", "integration", "derivative"})
 
 
@@ -302,23 +294,14 @@ def helper_duplicate(helpers: list[dict[str, Any]]):
                 }
 
 
-def group_members(
-    helpers: list[dict[str, Any]],
-    entities: dict[str, dict[str, Any]],
-    states: set[str] | frozenset[str] = frozenset(),
-):
-    """Groups with a single member or with members that no longer exist (a hint)."""
+def group_members(helpers: list[dict[str, Any]]):
+    """Groups with a single member (a hint); members that are gone are findings."""
     for helper in helpers:
         if helper.get("domain") != "group":
             continue
         members = _ids((helper.get("options") or {}).get("entities"))
-        # An entity from YAML without a unique id is in no registry but has a state.
-        missing = [m for m in members if m not in entities and m not in states]
-        if len(members) == 1 or missing:
-            yield {
-                **{k: v for k, v in helper.items() if k != "options"},
-                "also": missing[:5] if missing else members,
-            }
+        if len(members) == 1:
+            yield {**{k: v for k, v in helper.items() if k != "options"}, "also": members}
 
 
 def helper_area(entities: dict[str, dict[str, Any]], devices: dict[str, dict[str, Any]]):
@@ -330,37 +313,6 @@ def helper_area(entities: dict[str, dict[str, Any]], devices: dict[str, dict[str
         device = devices.get(item.get("device_id") or "")
         if helper and not (device and device.get("area_id")):
             yield item
-
-
-def _number(value: Any) -> float | None:
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def input_number_config(entities: dict[str, dict[str, Any]]):
-    """``input_number`` helpers whose range does not hold together or whose value is outside it."""
-    for item in entities.values():
-        if item.get("platform") != "input_number" or item.get("disabled_by"):
-            continue
-        attrs = item.get("attributes") or {}
-        low, high, step = (
-            _number(attrs.get("min")),
-            _number(attrs.get("max")),
-            _number(attrs.get("step")),
-        )
-        value = _number(item.get("state"))
-        problems: list[str] = []
-        if low is not None and high is not None:
-            if low >= high:
-                problems.append("min ≥ max")
-            elif step is not None and step > high - low:
-                problems.append("step > max − min")
-            if value is not None and not low <= value <= high:
-                problems.append("value outside min/max")
-        if problems:
-            yield {**item, "also": problems}
 
 
 def template_unused(
@@ -413,44 +365,9 @@ def attribute_refs(text: str) -> list[tuple[str, str]]:
     return found
 
 
-def template_attribute(templates: list[dict[str, Any]], attributes: dict[str, set[str]]):
-    """Template helpers that read an attribute their entity does not have (a hint).
-
-    ``attributes`` holds, per entity id, its attribute names; an entity whose state cannot be read, or
-    that has nothing besides its name, is not in it, because its attributes may only be missing for now.
-    """
-    for item in templates:
-        text = str(item.get("text") or item.get("state") or "")
-        if any(word in text for word in ATTRIBUTE_GUARDS):
-            continue
-        missing = [
-            f"{entity_id}.{attribute}"
-            for entity_id, attribute in attribute_refs(text)
-            if entity_id in attributes
-            and attribute not in attributes[entity_id]
-            and entity_id.split(".", 1)[0] not in ATTRIBUTE_SKIP_DOMAINS
-        ]
-        if missing:
-            yield {**item, "also": missing[:3]}
-
-
 def template_no_unique_id(entities: list[dict[str, Any]]):
     """Template entities without a ``unique_id``: the interface cannot rename or disable them."""
     yield from entities
-
-
-def automation_error_handling(automations: list[dict[str, Any]]):
-    """Two or more actions, no condition and nothing that handles a failing step (a hint)."""
-    for item in _own_automations(automations):
-        actions = item.get("actions") or []
-        keys = {key for key, _ in _walk(actions)}
-        if (
-            len(actions) >= 2
-            and not item.get("conditions")
-            and not keys & set(ERROR_HANDLING_KEYS)
-            and not keys & set(BRANCHING_KEYS)
-        ):
-            yield item
 
 
 def automation_triggers(automations: list[dict[str, Any]], limit: int = TRIGGER_LIMIT):
@@ -473,9 +390,6 @@ def automation_literal_ids(automations: list[dict[str, Any]]):
         )
         if ids:
             yield {**item, "also": ids[:3]}
-
-
-SERVICE_STATES = {"turn_on": "on", "turn_off": "off"}
 
 
 def _call_nodes(actions: Any) -> Iterable[tuple[str, dict[str, Any]]]:
@@ -538,34 +452,6 @@ def _reached(
         ):
             found.add(entity_id)
     return found
-
-
-def automation_self_trigger(automations: list[dict[str, Any]]):
-    """A state trigger on an entity the same automation changes (a possible loop).
-
-    A trigger that waits for one state ("to: on") is left alone when the automation only ever
-    sets the other one ("turn_off" after ten minutes).
-    """
-    for item in _own_automations(automations):
-        wanted: dict[str, list[set[str]]] = {}
-        for trigger in item.get("triggers") or []:
-            if (
-                isinstance(trigger, dict)
-                and (trigger.get("platform") or trigger.get("trigger")) == "state"
-            ):
-                for entity_id in _entity_ids(trigger):
-                    wanted.setdefault(entity_id, []).append(set(_values(trigger.get("to"))))
-        made: dict[str, set[str | None]] = {}
-        for service, ids in _calls(item.get("actions") or []):
-            for entity_id in ids:
-                made.setdefault(entity_id, set()).add(SERVICE_STATES.get(service.split(".")[-1]))
-        both = sorted(
-            entity_id
-            for entity_id, states in made.items()
-            if any(not to or None in states or to & states for to in wanted.get(entity_id, []))
-        )
-        if both:
-            yield {**item, "also": both[:3]}
 
 
 def turn_on_only(
@@ -739,17 +625,6 @@ def dashboard_size(dashboards: list[dict[str, Any]], limit: int = DASHBOARD_CARD
         cards = (item.get("health") or {}).get("cards") or 0
         if cards > limit:
             yield {**item, "also": [str(cards)]}
-
-
-def dashboard_custom_cards(dashboards: list[dict[str, Any]]):
-    """Custom cards although no dashboard resource is registered at all.
-
-    Whether a given card is loaded cannot be told from the server, so only this sure case counts.
-    """
-    for item in dashboards:
-        health = item.get("health") or {}
-        if health.get("custom") and health.get("resources") == 0:
-            yield {**item, "also": health["custom"]}
 
 
 # Objects that exist only for a rule about the system itself; they are not in the snapshot.
