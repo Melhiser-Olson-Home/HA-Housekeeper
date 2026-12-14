@@ -198,7 +198,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const lang = this.lang;
     let text = TEXT[lang]?.[key] || TEXT.en[key] || key;
     if (text && typeof text === "object") text = pluralText(text, lang, vars);
-    if (this.data?.meta?.hacs_store === "marketplace" && text.includes("HACS")) text = forMarketplace(text, lang);
+    if (this.data?.meta?.hacs_store === "marketplace" && text.includes("HACS")) text = forMarketplace(text, TEXT[lang]?.[key] ? lang : "en"); // a missing text is the English one
     return vars ? text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "") : text;
   }
 

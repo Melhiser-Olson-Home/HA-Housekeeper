@@ -8690,6 +8690,24 @@ test("the texts say Marketplace instead of HACS only when the store is the Marke
   assert.equal(el.t("hkUpdateHacsInstalled"), "Installed by the Marketplace");
 });
 
+test("no other language gets an English article before Marketplace, and a missing text stays proper English", () => {
+  const { el, TEXT } = panel("en");
+  el.data = { ...DATA, meta: { ...DATA.meta, hacs_store: "marketplace" } };
+  const dir = new URL("../custom_components/ha_housekeeper/frontend/i18n/", import.meta.url);
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith(".json"))) {
+    const code = file.slice(0, -5);
+    el._hass = { language: code };
+    assert.equal(el.lang, code);
+    TEXT[code] = {};
+    assert.equal(el.t("hkUpdateHacsInstalled"), "Installed by the Marketplace");
+    for (const [key, value] of Object.entries(JSON.parse(fs.readFileSync(new URL(file, dir), "utf8"))))
+      for (const form of typeof value === "string" ? [value] : Object.values(value)) {
+        TEXT[code][key] = form;
+        assert.doesNotMatch(el.t(key), /the Marketplace|HACS/i, `${code}: ${key}`);
+      }
+  }
+});
+
 test("the outages beneath the down tile are real outages: a missing target is not one", () => {
   const { el } = panel("en");
   const device = { id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Lamp", follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "high", parent_id: null, virtual: false, finding_key: "own" };

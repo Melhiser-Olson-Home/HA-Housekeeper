@@ -22,6 +22,7 @@
 ### Fixed
 
 - **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
+- **Translations:** from Home Assistant 2026.11, texts about the Marketplace no longer contain an English “the” in the other languages.
 
 ## 2.5.0 - 2026-12-12
 

@@ -22,6 +22,7 @@
 ### Behoben
 
 - **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
+- **Übersetzungen:** Ab Home Assistant 2026.11 steht in Texten zum Marketplace in den anderen Sprachen kein englisches „the“ mehr.
 
 ## 2.5.0 - 2026-12-12
 

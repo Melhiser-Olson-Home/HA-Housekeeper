@@ -632,6 +632,7 @@ const VIEW_HINT = { storage: "sysHint", dataflow: "accHint", secrets: "secHint",
 const INFO_SUB_VIEWS = ["exposure", "maintenance", "repair", "policies", "recorder", "reliability", "storage", "dataflow", "secrets", "components"];
 
 // From Home Assistant 2026.11 HACS is built in as "Marketplace"; the texts say HACS and are reworded for it.
+// German and English need an article; every other language takes the name as it stands.
 const MARKETPLACE_RULES = {
   de: [
     [/→ HACS/g, "→ Marketplace"], [/HACS (nicht verfügbar|zuletzt)/g, "Marketplace $1"],
@@ -646,7 +647,7 @@ const MARKETPLACE_RULES = {
     [/(^|[.!?:] |“)HACS/g, "$1The Marketplace"], [/HACS/g, "the Marketplace"],
   ],
 };
-const forMarketplace = (text, lang) => (MARKETPLACE_RULES[lang] || MARKETPLACE_RULES.en).reduce((out, [from, to]) => out.replace(from, to), text);
+const forMarketplace = (text, lang) => (MARKETPLACE_RULES[lang] || [[/HACS/g, "Marketplace"]]).reduce((out, [from, to]) => out.replace(from, to), text);
 
 // The domains an entity ID starts with: what the diagnostics keep of one in an error text.
 const ENTITY_DOMAINS = new Set(["sensor", "binary_sensor", "light", "switch", "automation", "script", "scene", "climate", "cover", "fan", "lock", "media_player", "number", "select", "button", "input_boolean", "input_number", "input_select", "input_text", "input_datetime", "input_button", "device_tracker", "person", "zone", "update", "camera", "vacuum", "water_heater", "weather", "sun", "group", "todo", "event", "text", "image", "calendar", "remote", "siren", "valve", "lawn_mower", "alarm_control_panel", "humidifier", "notify", "tag", "counter", "timer", "schedule", "date", "time", "datetime", "conversation", "stt", "tts", "wake_word", "assist_satellite", "air_quality", "notify"]);
@@ -29132,7 +29133,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const lang = this.lang;
     let text = TEXT[lang]?.[key] || TEXT.en[key] || key;
     if (text && typeof text === "object") text = pluralText(text, lang, vars);
-    if (this.data?.meta?.hacs_store === "marketplace" && text.includes("HACS")) text = forMarketplace(text, lang);
+    if (this.data?.meta?.hacs_store === "marketplace" && text.includes("HACS")) text = forMarketplace(text, TEXT[lang]?.[key] ? lang : "en"); // a missing text is the English one
     return vars ? text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "") : text;
   }
 
