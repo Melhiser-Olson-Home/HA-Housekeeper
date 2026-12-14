@@ -526,6 +526,70 @@ async def test_groups_and_helpers_link_their_members(hass: HomeAssistant) -> Non
     )
 
 
+async def test_entities_gone_from_the_settings_of_an_integration_are_found(
+    hass: HomeAssistant,
+) -> None:
+    """Only with a proof: deleted on record, or named there while it was registered."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+
+    registry = er.async_get(hass)
+
+    def make(name: str) -> str:
+        return registry.async_get_or_create(
+            domain="sensor", platform="eltako", unique_id=name, suggested_object_id=name
+        ).entity_id
+
+    for name in ("long_gone", "renamed", "removed"):
+        make(name)
+    registry.async_remove("sensor.long_gone")  # before Housekeeper ever looked
+    registry.async_get_or_create(
+        domain="notify", platform="eltako", unique_id="n", suggested_object_id="phone"
+    )
+    registry.async_remove("notify.phone")
+    hass.services.async_register("notify", "phone", lambda call: None)
+    entry = MockConfigEntry(
+        domain="proxon",
+        title="Proxon FWT",
+        data={"a": "sensor.renamed"},
+        options={
+            "b": ["sensor.removed", "sensor.long_gone"],
+            "again": "sensor.long_gone",
+            "c": "notify.phone",
+            "d": "sensor.never_there",
+        },
+    )
+    entry.add_to_hass(hass)
+    scanner = InventoryScanner(hass)
+
+    async def found() -> dict[str, dict]:
+        snapshot = await scanner.async_scan()
+        hits = [f for f in snapshot["findings"] if f["rule_id"] == "config_entry.missing_entity"]
+        assert all(f["object_id"] == entry.entry_id for f in hits)
+        assert all([w["way"] for w in ways_for(f, snapshot)] == ["open_integration"] for f in hits)
+        assert len({f["key"] for f in hits}) == len(hits)
+        return {f["affected_object"]: f for f in hits}
+
+    first = await found()
+    assert set(first) == {"sensor.long_gone"}
+    evidence = first["sensor.long_gone"]["evidence"][0]
+    assert (evidence["gone"], evidence["platform"]) == ("deleted", "eltako")
+    assert evidence["locations"] == ["options/b/1", "options/again"]
+
+    registry.async_update_entity("sensor.renamed", new_entity_id="sensor.fresh")
+    registry.async_remove("sensor.removed")
+    for _ in range(2):  # it stays known for as long as the settings name it
+        second = await found()
+        assert set(second) == {"sensor.long_gone", "sensor.renamed", "sensor.removed"}
+        assert second["sensor.renamed"]["evidence"][0]["gone"] == "renamed"
+        assert second["sensor.renamed"]["suggestions"] == ["sensor.fresh"]
+
+    hass.config_entries.async_update_entry(entry, data={"a": "sensor.fresh"}, options={})
+    assert await found() == {}
+    assert set(scanner.observations.entry_references(entry.entry_id)) == {"sensor.fresh"}
+
+
 async def test_the_ignore_label_on_a_device_hides_the_findings_of_its_entities(
     hass: HomeAssistant,
 ) -> None:

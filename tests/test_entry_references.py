@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -28,7 +29,7 @@ async def test_sub_entry_reference_hangs_on_its_device(hass: HomeAssistant, monk
     monkeypatch.setattr(scanner, "_subentry_devices", lambda: {("E", "s1"): ["D1"]})
     with monkeypatch.context() as local:
         local.setattr(hass.config_entries, "async_entries", lambda *a, **k: [entry])
-        edges, _ = scanner._helper_inventory({"entity": {"sensor.t"}})
+        edges, _ = scanner._helper_inventory({"entity": {"sensor.t"}}, datetime.now(UTC), True)
 
     found = {(e["source"], e["target"], e["location"], e["confidence"]) for e in edges}
     assert found == {

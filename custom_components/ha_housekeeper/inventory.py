@@ -1999,7 +1999,9 @@ class InventoryScanner:
         dashboard_edges.extend(energy_edges)
         lap("dashboards")
         step("read_sources")
-        helper_edges, helper_findings = self._helper_inventory(existing_objects)
+        helper_edges, helper_findings = self._helper_inventory(
+            existing_objects, observed_at, preliminary
+        )
         if not preliminary:
             helper_findings.extend(await self._template_attribute_findings())
         group_edges, group_findings = self._group_inventory(existing_objects)
@@ -3613,15 +3615,88 @@ class InventoryScanner:
         entries = self.hass.config_entries.async_entries("template")
         return {entry.entry_id: dict(entry.options) for entry in entries}
 
+    def _gone_entity_findings(
+        self,
+        entry: Any,
+        existing: set[str],
+        deleted: dict[str, Any],
+        remembered: dict[str, dict[str, str]],
+    ) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
+        """Entities the settings of an integration (no helper) still name although they are gone.
+
+        Home Assistant does not say which setting holds an entity, so a name that is merely unknown is
+        never reported. It has to be proven that it was one: an earlier scan saw the settings name it
+        while it was registered, or the registry lists it as deleted. ``remembered`` gets what the
+        settings name now, for the next scan.
+        """
+        registry = er.async_get(self.hass)
+        before = self.observations.entry_references(entry.entry_id)
+        candidates = {
+            entity_id
+            for entity_id in {*before, *deleted} - existing
+            # An action looks like an entity ID too (``notify.phone``).
+            if not self.hass.services.has_service(*entity_id.split(".", 1))
+        }
+        # What the integration provided itself is its own business.
+        own = {
+            entity_id
+            for entity_id, old in deleted.items()
+            if entity_id not in before
+            and (
+                old.config_entry_id == entry.entry_id
+                or (old.config_entry_id is None and old.platform == entry.domain)
+            )
+        }
+        parts = [("data", dict(entry.data)), ("options", dict(entry.options))]
+        parts += [(str(s.title), dict(s.data)) for s in getattr(entry, "subentries", {}).values()]
+        places: dict[str, list[dict[str, str]]] = {}
+        for reference in extract_entry_references(parts, candidates, own):
+            places.setdefault(reference["object_id"], []).append(reference)
+        references = [found[0] for found in places.values()]
+        findings = _missing_findings("config_entry", entry.entry_id, references, existing)
+        for finding in findings:
+            entity_id = finding["affected_object"]
+            evidence = finding["evidence"][0]
+            evidence["integration_settings"] = True
+            evidence["locations"] = [ref["location"] for ref in places[entity_id]]
+            registry_id = before.get(entity_id)
+            if registry_id:
+                remembered.setdefault(entry.entry_id, {})[entity_id] = registry_id
+            current = registry.entities.get_entry(registry_id) if registry_id else None
+            if current is not None:
+                evidence["gone"] = "renamed"
+                evidence["new_id"] = current.entity_id
+                finding["suggestions"] = [current.entity_id]
+                continue
+            evidence["gone"] = "deleted"
+            if (old := deleted.get(entity_id)) is not None:
+                evidence["platform"] = old.platform
+                at = getattr(old, "modified_at", None)
+                if at is not None and at.timestamp() > 0:  # 1970: removed before this was recorded
+                    evidence["deleted_at"] = at.isoformat()
+        return references, findings
+
+    def _deleted_entities(self) -> dict[str, Any]:
+        """What the registry remembers of removed entities, the latest for each entity ID."""
+        found: dict[str, Any] = {}
+        for old in er.async_get(self.hass).deleted_entities.values():
+            known = found.get(old.entity_id)
+            if known is None or old.modified_at > known.modified_at:
+                found[old.entity_id] = old
+        return found
+
     def _helper_inventory(
-        self, existing: dict[str, set[str]]
+        self, existing: dict[str, set[str]], observed_at: datetime, preliminary: bool
     ) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
         """Link helper config entries (template, derivative, ...) to the entities they use."""
         edges: list[dict[str, str]] = []
         findings: list[dict[str, Any]] = []
         registry = er.async_get(self.hass)
         subentry_devices = self._subentry_devices()
+        deleted = {} if preliminary else self._deleted_entities()
+        remembered: dict[str, dict[str, str]] = {}
         for entry in self.hass.config_entries.async_entries():
+            gone: list[dict[str, str]] = []
             sources: list[tuple[str, list[dict[str, str]]]] = []
             if entry.domain in HELPER_DOMAINS:
                 references = extract_helper_references(dict(entry.options), existing["entity"])
@@ -3653,6 +3728,18 @@ class InventoryScanner:
                             [(str(sub.title), dict(sub.data))], existing["entity"], own
                         )
                         sources.append((f"config_entry:{entry.entry_id}", found))
+                if not preliminary:
+                    for _, refs in sources:
+                        for ref in refs:
+                            if (known := registry.async_get(ref["object_id"])) is not None:
+                                remembered.setdefault(entry.entry_id, {})[known.entity_id] = (
+                                    known.id
+                                )
+                    gone, gone_findings = self._gone_entity_findings(
+                        entry, existing["entity"], deleted, remembered
+                    )
+                    sources.append((f"config_entry:{entry.entry_id}", gone))
+                    findings.extend(gone_findings)
             for source, references in sources:
                 edges.extend(
                     {
@@ -3664,7 +3751,7 @@ class InventoryScanner:
                     }
                     for reference in references
                 )
-            references = [ref for _, refs in sources for ref in refs]
+            references = [ref for _, refs in sources if refs is not gone for ref in refs]
             findings.extend(
                 _missing_findings(
                     "config_entry",
@@ -3673,6 +3760,8 @@ class InventoryScanner:
                     existing["entity"],
                 )
             )
+        if not preliminary:
+            self.observations.remember_entry_references(remembered, observed_at)
         return edges, findings
 
     async def _template_attribute_findings(self) -> list[dict[str, Any]]:

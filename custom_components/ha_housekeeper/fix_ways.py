@@ -124,6 +124,11 @@ def _broken_ways(
     snapshot = snapshot or {}
     domain, _, kind = finding["rule_id"].partition(".missing_")
     ways: list[dict[str, Any]] = []
+    if (finding.get("evidence") or [{}])[0].get("integration_settings"):
+        # Only the integration itself may change its settings.
+        page = _domain(snapshot, finding["object_id"])
+        path = f"/config/integrations/integration/{page}" if page else "/config/integrations"
+        return [_way("open_integration", "link", True, path=path)]
     if kind == "entity" and finding.get("affected_object"):
         suggestions = finding.get("suggestions") or []
         ways.append(
