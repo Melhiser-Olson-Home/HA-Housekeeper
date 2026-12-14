@@ -108,6 +108,7 @@ from .dashboard_analysis import (
     extract_entry_references,
     extract_helper_references,
     suggest_replacements,
+    template_references,
 )
 from .db_health import database_summary, growth
 from .dead_choices import (
@@ -3667,7 +3668,12 @@ class InventoryScanner:
             summary = summarize(getattr(entity, "raw_config", None))
             references = summary["references"]
 
-            # HA's runtime extraction also detects references inside templates.
+            references.extend(
+                template_references(
+                    getattr(entity, "raw_config", None), references, existing["entity"]
+                )
+            )
+            # HA's runtime extraction adds what only its own view of the configuration shows.
             explicit_markers = {(ref["kind"], ref["object_id"]) for ref in references}
             runtime_sets = {
                 kind: _runtime_references(entity, attr)

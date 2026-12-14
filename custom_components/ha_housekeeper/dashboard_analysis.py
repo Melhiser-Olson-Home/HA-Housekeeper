@@ -72,7 +72,7 @@ def extract_entity_references(
                 # auto-entities fills `this.entity_id` per found entity at runtime
                 if not value.startswith("this."):
                     add(value, path, "certain")
-            elif "{{" in value or "[[[" in value or "states" in value:
+            elif any(mark in value for mark in ("{{", "{%", "[[[", "states")):
                 for match in ENTITY_IN_TEXT.findall(value):
                     if match in known_entities:
                         add(match, path, "probable")
@@ -83,6 +83,28 @@ def extract_entity_references(
                             add(named, path, "probable")
 
     walk(config, "", None)
+    return found
+
+
+def template_references(
+    config: Mapping[str, Any] | None, known: list[dict[str, str]], entities: set[str]
+) -> list[dict[str, str]]:
+    """The existing entities a template in the configuration reads, each once.
+
+    ``known`` are the explicit references: an entity that is already read there needs no second
+    one, one that is only acted on does. Only entities that exist are named, so text that merely
+    looks like an id never becomes a missing reference.
+    """
+    read = {
+        ref["object_id"]
+        for ref in known
+        if ref["kind"] == "entity" and ref["relation"] != "TARGETS"
+    }
+    found = []
+    for ref in extract_entity_references(config, entities, frozenset(), "REFERENCES"):
+        if ref["object_id"] not in read:
+            read.add(ref["object_id"])
+            found.append(ref)
     return found
 
 

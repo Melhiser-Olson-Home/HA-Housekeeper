@@ -61,3 +61,28 @@ async def test_rules_see_triggers_and_actions(hass: HomeAssistant) -> None:
         "turn_on_only": ["light.a"],
         "battery_no_automation": [],
     }
+
+
+async def test_a_template_that_reads_a_helper_is_a_use(hass: HomeAssistant) -> None:
+    registry = er.async_get(hass)
+    for name in ("flag", "lonely"):
+        registry.async_get_or_create(
+            "input_boolean", "input_boolean", name, suggested_object_id=name
+        )
+        hass.states.async_set(f"input_boolean.{name}", "off")
+    ids = ["input_boolean.flag", "input_boolean.lonely"]
+    trigger = [{"trigger": "event", "event_type": "go"}]
+    turn = [{"action": "input_boolean.turn_on", "target": {"entity_id": ids}}]
+    read = "{% if is_state('input_boolean.flag', 'on') and is_state('input_boolean.gone', 'on') %}1{% endif %}"
+    automations = [
+        {"id": "w", "alias": "Writer", "triggers": trigger, "actions": turn},
+        {
+            "id": "r",
+            "alias": "Reader",
+            "triggers": trigger,
+            "conditions": [{"condition": "template", "value_template": read}],
+            "actions": turn,
+        },
+    ]
+    found = await _violations(hass, automations, "helper_write_only")
+    assert found == {"helper_write_only": ["input_boolean.lonely"]}
