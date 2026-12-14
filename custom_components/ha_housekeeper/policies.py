@@ -25,6 +25,7 @@ from .hygiene import finding_key
 from .payloads import PoliciesResult
 
 SAVE_DELAY = 10
+PREVIEW_ITEMS = 5  # examples of a rule that is off
 ITEM_LIMIT = 1000  # violations listed per rule; the count stays exact
 RULES = (
     "entity_area",
@@ -187,6 +188,13 @@ class PolicyStore:
             return
         (self.enabled.add if on else self.enabled.discard)(rule)
         self._store.async_delay_save(self._data, SAVE_DELAY)
+
+    def set_many(self, rules: list[str], enabled: bool) -> list[str]:
+        """Switch several rules; returns the ones that changed, so that just these can be undone."""
+        changed = [rule for rule in rules if (rule in self.enabled) != enabled]
+        for rule in changed:
+            self.set_enabled(rule, enabled)
+        return changed
 
     def set_prefix(self, domain: str, prefix: str) -> None:
         """Set the prefix for a domain; an empty prefix removes it. Raises ``ValueError`` on bad input."""
@@ -450,7 +458,7 @@ def evaluate(
             entities,
             devices,
             {i["object_id"] for i in _device_area(devices)}
-            if "device_area" in enabled
+            if "device_area" in extra.get("active", enabled)
             else frozenset(),
         ),
         "device_area": lambda: _device_area(devices),
@@ -649,8 +657,43 @@ def policies(
             "decisions": decisions,
             "due": due,
             "excepted": excepted,
+            "active": store.enabled,  # what a rule leaves to another one depends on the switches
         },
     )
+
+
+async def preview(
+    hass: HomeAssistant,
+    snapshot: dict[str, Any],
+    store: PolicyStore,
+    ignored: Any,
+    replies: Any,
+    battery_percent: int,
+    details: Callable[[str, str], dict[str, Any] | None],
+) -> dict[str, dict[str, Any]]:
+    """What each rule that is off would report: how many, and a few examples. Changes nothing."""
+    from .card_resources import resource_facts
+
+    off = frozenset(RULES) - store.enabled
+    result = policies(
+        hass, snapshot, store, ignored, replies, battery_percent,
+        await auth_facts(hass, off), await resource_facts(hass, off, snapshot),
+        only=off, details=details,
+    )  # fmt: skip
+    return {
+        rule["id"]: {"pending": True}
+        if rule.get("pending")
+        else {
+            "count": rule["count"],
+            "items": [
+                {key: item[key] for key in ("object_type", "object_id", "name")}
+                for item in rule["items"][:PREVIEW_ITEMS]
+                if not item["ignored"]
+            ],
+        }
+        for rule in result["rules"]
+        if rule["id"] in off
+    }
 
 
 def _extra(

@@ -1696,6 +1696,15 @@ async def test_policies_over_the_websocket(hass: HomeAssistant, hass_ws_client) 
 
     result = (await send({"type": "ha_housekeeper/policies"}))["result"]
     assert result["enabled"] == 0 and result["violations"] == 0
+    preview = (await send({"type": "ha_housekeeper/policy_preview"}))["result"]["rules"]
+    assert preview["device_area"]["count"] == 1
+    assert preview["device_area"]["items"][0]["object_id"] == device.id
+    assert preview["state_rate"] == {"pending": True} and not scanner.policies.enabled
+
+    both = {"type": "ha_housekeeper/set_policies", "rules": ["area_empty", "device_model"]}
+    assert (await send({**both, "enabled": True}))["result"]["changed"] == both["rules"]
+    assert (await send({**both, "enabled": True}))["result"]["changed"] == []
+    await send({**both, "enabled": False})
 
     assert (
         await send({"type": "ha_housekeeper/set_policy", "rule": "device_area", "enabled": True})

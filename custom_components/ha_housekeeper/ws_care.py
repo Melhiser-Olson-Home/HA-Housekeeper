@@ -43,6 +43,7 @@ from .marks import OBJECT_TYPES as MARK_TYPES
 from .notes import NoteError
 from .policies import RULES as POLICY_RULES
 from .policies import auth_facts, devices_without_area, policies
+from .policies import preview as policy_preview
 from .protection import MODES as PROTECTION_MODES
 from .reminders import ReminderError
 from .ws_common import (
@@ -148,6 +149,54 @@ def websocket_set_policy(
     """Switch one quality rule on or off. Only Housekeeper's own setting changes."""
     scanner.policies.set_enabled(msg["rule"], msg["enabled"])
     connection.send_result(msg["id"], {"enabled": sorted(scanner.policies.enabled)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/policy_preview"})
+@websocket_api.async_response
+@with_scanner
+async def websocket_policy_preview(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """What the rules that are off would report. Read-only."""
+    try:
+        rules = await policy_preview(
+            hass,
+            await scanner.async_get_snapshot(),
+            scanner.policies,
+            scanner.ignored,
+            scanner.replies,
+            scanner.low_battery_percent,
+            scanner.get_details,
+        )
+    except Exception as err:
+        connection.send_error(msg["id"], "policies_failed", f"{type(err).__name__}: {err}")
+        return
+    connection.send_result(msg["id"], {"rules": rules})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_policies",
+        vol.Required("rules"): vol.All([vol.In(POLICY_RULES)], vol.Length(min=1)),
+        vol.Required("enabled"): bool,
+    }
+)
+@callback
+@with_scanner
+def websocket_set_policies(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Switch several quality rules at once. Only Housekeeper's own setting changes."""
+    changed = scanner.policies.set_many(msg["rules"], msg["enabled"])
+    connection.send_result(msg["id"], {"changed": changed})
 
 
 @websocket_api.require_admin
@@ -1140,6 +1189,8 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_policies)
     websocket_api.async_register_command(hass, websocket_set_policy)
     websocket_api.async_register_command(hass, websocket_set_policy_prefix)
+    websocket_api.async_register_command(hass, websocket_policy_preview)
+    websocket_api.async_register_command(hass, websocket_set_policies)
     websocket_api.async_register_command(hass, websocket_set_policy_limit)
     websocket_api.async_register_command(hass, websocket_exposure)
     websocket_api.async_register_command(hass, websocket_backup_attest)
