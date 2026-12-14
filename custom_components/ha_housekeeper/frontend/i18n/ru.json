@@ -2757,6 +2757,7 @@
 "polHiddenLabel": "исключено",
 "polByLabel": "исключено меткой",
 "polHiddenN": "исключено: {n}",
+"polCapped": "Показано {shown} из {n}",
 "polShowHidden": "Показать исключённые",
 "polHideHidden": "Скрыть исключённые",
 "polMore": "и ещё {n}",

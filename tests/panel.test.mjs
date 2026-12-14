@@ -4071,6 +4071,14 @@ test("a violation is left out with a reason alone, several at once from the sele
   assert.deepEqual([calls.filter(c => c.type.endsWith("/ignore")).map(c => c.days).join(), el.polSel.size], ["30,30", 0]);
 });
 
+test("a list of violations that was cut says how many there are", () => {
+  const { el } = panel("en");
+  const item = { object_type: "area", object_id: "a", name: "A", key: "policy.area_empty|a|", ignored: false };
+  const rule = (count, ignored = 0) => ({ rules: [{ id: "area_empty", enabled: true, count, ignored, items: [item] }] });
+  assert.ok(el.polViolations(rule(7)).includes("1 of 7 shown"));
+  assert.ok(!el.polViolations(rule(1, 3)).includes(" shown"), "left out rows are not missing ones");
+});
+
 test("a goal leads to the list it counts, with the filter set", () => {
   const { el } = panel("en");
   assert.ok(el.goalJump("broken_references").includes('data-jump="findingsNav"') && el.goalJump("broken_references").includes('data-filter="broken_reference"'));

@@ -2267,6 +2267,7 @@
 "polHiddenLabel": "exclue",
 "polByLabel": "exclue par étiquette",
 "polHiddenN": "{n} exclues",
+"polCapped": "{shown} sur {n} affichées",
 "polShowHidden": "Afficher les exclues",
 "polHideHidden": "Masquer les exclues",
 "polMore": "et {n} de plus",

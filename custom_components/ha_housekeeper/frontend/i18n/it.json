@@ -2287,6 +2287,7 @@
 "polHiddenLabel": "esclusa",
 "polByLabel": "esclusa tramite etichetta",
 "polHiddenN": "{n} escluse",
+"polCapped": "{shown} di {n} mostrate",
 "polShowHidden": "Mostra escluse",
 "polHideHidden": "Nascondi escluse",
 "polMore": "e altre {n}",

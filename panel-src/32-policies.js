@@ -241,8 +241,13 @@ class PoliciesMixin {
     const hidden = on.reduce((n, rule) => n + (rule.ignored || 0), 0);
     // Showing the hidden rows belongs to the list: the line below it counts them and switches them on and off.
     const note = hidden ? `<p class="factnote pad">${this.policyShowHidden ? "" : `${this.t("polHiddenN", { n: this.formatNumber(hidden) })} · `}<button class="link" data-policy-hidden aria-pressed="${Boolean(this.policyShowHidden)}">${this.t(this.policyShowHidden ? "polHideHidden" : "polShowHidden")}</button></p>` : "";
+    // The server lists a rule only up to a limit; the line says when the table holds fewer than were counted.
+    const picked = this.lvState(id, "name", "asc").f?.rule, asked = on.filter(rule => !picked || rule.id === picked);
+    const all = asked.reduce((n, rule) => n + rule.count + (this.policyShowHidden ? rule.ignored || 0 : 0), 0);
+    const listed = items.filter(item => !picked || item.rule === picked).length;
+    const capped = listed < all ? `<p class="factnote pad">${this.t("polCapped", { shown: this.formatNumber(listed), n: this.formatNumber(all) })}</p>` : "";
     const table = shown.length ? this.listTable(id, columns, pg.rows, { cls: "pols", rowAttrs: item => `data-pol-row="${this.esc(item.key)}"`, after }) : `<div class="emptymsg">${items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNoViolations")}`}</div>`;
-    return `<div class="panel">${bar}${this.polSelBar(shown.length)}${table}${pg.footer}${note}</div>`;
+    return `<div class="panel">${bar}${this.polSelBar(shown.length)}${table}${pg.footer}${capped}${note}</div>`;
   }
 
   // Rules & goals: the rules with their violations, and the own limits for what counts as in order (the goals).

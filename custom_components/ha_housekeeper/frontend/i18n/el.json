@@ -2233,6 +2233,7 @@
   "polHiddenLabel": "εξαιρεμένη",
   "polByLabel": "εξαιρέθηκε με ετικέτα",
   "polHiddenN": "{n} εξαιρεμένες",
+  "polCapped": "Εμφανίζονται {shown} από {n}",
   "polShowHidden": "Εμφάνιση εξαιρεμένων",
   "polHideHidden": "Απόκρυψη εξαιρεμένων",
   "polMore": "και {n} ακόμα",

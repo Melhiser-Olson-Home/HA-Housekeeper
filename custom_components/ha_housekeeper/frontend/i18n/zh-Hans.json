@@ -2267,6 +2267,7 @@
 "polHiddenLabel": "已排除",
 "polByLabel": "已被标签忽略",
 "polHiddenN": "已排除 {n} 项",
+"polCapped": "显示 {shown} 项，共 {n} 项",
 "polShowHidden": "显示已排除项",
 "polHideHidden": "收起已排除项",
 "polMore": "还有 {n} 项",

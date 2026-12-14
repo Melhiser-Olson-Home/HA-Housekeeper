@@ -2484,6 +2484,7 @@
 "polHiddenLabel": "vylúčené",
 "polByLabel": "vynechané štítkom",
 "polHiddenN": "Vylúčené: {n}",
+"polCapped": "Zobrazené: {shown} z {n}",
 "polShowHidden": "Zobraziť vylúčené",
 "polHideHidden": "Skryť vylúčené",
 "polMore": "a ďalších {n}",
