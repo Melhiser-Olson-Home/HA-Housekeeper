@@ -783,13 +783,13 @@ def stored_rates(replies: Any) -> dict[str, int] | None:
     kept = [
         reply
         for key, reply in getattr(replies, "replies", {}).items()
-        if key.startswith("storms:") and isinstance(reply.get("entities"), list)
+        if key.startswith("storms:") and isinstance(reply.get("rates"), dict)
     ]
     if not kept:
         return None
     newest = max(kept, key=lambda r: r.get("computed_at", 0))
     return {
-        row["entity_id"]: int(row["per_day"])
-        for row in newest["entities"]
-        if isinstance(row.get("entity_id"), str) and isinstance(row.get("per_day"), (int, float))
+        entity_id: int(per_day)
+        for entity_id, per_day in newest["rates"].items()
+        if isinstance(per_day, (int, float))
     }

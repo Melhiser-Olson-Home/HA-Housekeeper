@@ -318,8 +318,8 @@ async def test_the_state_rate_rule_waits_for_numbers_and_counts_from_the_limit(
 
     class Kept:
         replies = {
-            "storms:1": {"computed_at": 1, "entities": [{"entity_id": "a.old", "per_day": 1}]},
-            "storms:7": {"computed_at": 2, "entities": [{"entity_id": "a.new", "per_day": 7}]},
+            "storms:1": {"computed_at": 1, "rates": {"a.old": 1}},
+            "storms:7": {"computed_at": 2, "rates": {"a.new": 7}},
         }
 
     assert stored_rates(Kept()) == {"a.new": 7} and stored_rates(None) is None

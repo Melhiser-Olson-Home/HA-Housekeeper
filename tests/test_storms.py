@@ -134,6 +134,8 @@ def test_ignored_entities_are_left_out_and_the_table_is_capped_and_sorted() -> N
     many = {f"sensor.e{i}": counts(i + 1) for i in range(150)}
     result = evaluate({**many, "sensor.skip": counts(10**6)}, ignored={"sensor.skip"})
     assert result["entity_count"] == 150 and len(result["entities"]) == module.TABLE_LIMIT
+    # The rules see every entity that changes often enough, also the ones left out here.
+    assert len(result["rates"]) == 142 and "sensor.skip" in result["rates"]
     assert result["entities"][0]["entity_id"] == "sensor.e149"
     assert all(e["entity_id"] != "sensor.skip" for e in result["entities"])
 
