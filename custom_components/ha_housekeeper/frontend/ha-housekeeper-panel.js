@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"cf685097f9"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"33946c2700"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dde0f66837"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"64683c728e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0923134f7d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a565802ff6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5727257d63"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7438a4f889"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c95317ba10"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"507d2731e6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0585022d3e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2d641302a8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2063fead75"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"111acc7eb2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ab9b658e25"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4066cc3daf"}];
 
 const TEXT = {
   de: {
@@ -1750,6 +1750,8 @@ class StylesMixin {
       .emptymsg,.loading{padding:46px;text-align:center;color:var(--hk-muted)}.viewgroup{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.skeleton{display:grid;gap:10px;padding:18px 16px}.skeleton i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--hk-soft),color-mix(in srgb,var(--hk-soft) 55%,var(--hk-surface)),var(--hk-soft)) 0 0/200% 100%;animation:hk-shimmer 1.4s ease-in-out infinite}.skeleton i:nth-of-type(2){width:80%}.skeleton i:nth-of-type(3){width:60%}@keyframes hk-shimmer{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skeleton i{animation:none}}.coverage{display:flex;gap:6px;align-items:flex-start}.coverage ha-icon{--mdc-icon-size:16px;flex:none;margin-top:1px}.fline{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:6px}.fline .fnote{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap td .fline{display:flex}.emptymsg ha-icon{--mdc-icon-size:34px;color:var(--hk-green);display:block;margin:0 auto 8px}.error{padding:12px 14px;border-radius:10px;border-left:3px solid var(--hk-red);background:color-mix(in srgb,var(--hk-red) 10%,transparent);color:var(--hk-red);font-size:calc(13px*var(--hk-fs,1));line-height:1.45}span.error{padding:0;border:0;border-radius:0;background:none;font-size:calc(13px*var(--hk-fs,1))}span.error:empty{display:none}.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;border-left:3px solid var(--nc,var(--hk-blue));background:color-mix(in srgb,var(--nc,var(--hk-blue)) 10%,transparent);font-size:calc(13px*var(--hk-fs,1));line-height:1.45;color:var(--hk-text)}.notice ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--nc,var(--hk-blue))}.notice.err{--nc:var(--hk-red)}.notice.warn{--nc:var(--hk-amber)}.notice.decided{flex-wrap:wrap;align-items:center;padding-top:8px;padding-bottom:8px}.notice.decided>ha-icon{margin:0}.notice.decided>span{flex:1 1 220px}.notice.decided .fbtns{display:flex;flex-wrap:wrap;gap:6px;flex:0 1 auto}.notice.decided .btn{min-height:32px;background:var(--hk-surface);box-shadow:none}.notice.decided .btn ha-icon{--mdc-icon-size:16px;margin:0}.notice.decided .factnote{flex:1 1 100%;margin:0}.fixbody>.mbtns,.roundbar>.mbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fixbody>.mbtns+*{margin-top:12px}.roundbar>.factnote{margin:0}.levelsbtns{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:860px){.row.levelsrow{grid-auto-flow:row}.levelsrow .levelsbtns{grid-column:2/-1}}.outagehint p{margin:0 0 8px}tr.grprow td{background:var(--hk-soft);font-size:calc(12px*var(--hk-fs,1));font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted);padding:6px 14px}tr.restrow td{color:var(--hk-muted)}.statusform .outagehint{margin-bottom:10px}
       .bh.open{background:var(--hk-soft)}.bhactions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.bhopen{min-height:30px;padding:4px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit;font-size:calc(11px*var(--hk-fs,1));font-weight:600;white-space:nowrap;cursor:pointer}.bhopen:hover{background:var(--hk-soft);border-color:var(--hk-muted)}.bhopen:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.bhattest{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:4px 16px 14px 62px;background:var(--hk-soft)}.bhattest label{display:flex;align-items:center;gap:8px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.bhattest input{padding:6px 8px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.bhcancel,.bhtake{border:0;background:none;padding:4px 2px;font:inherit;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);cursor:pointer;text-decoration:underline}.bhtake{margin-left:auto;color:var(--hk-red)}.bhcancel:hover{color:var(--hk-text)}
       .viewpop{min-width:220px;gap:2px;padding:6px}.viewrow{display:flex;align-items:center;gap:2px}.viewitem{display:flex;flex:1;gap:8px;align-items:center;padding:8px 10px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.viewitem:hover,.viewdel:hover{background:var(--hk-soft)}.viewitem.on{font-weight:700;color:var(--hk-blue)}.viewdel{display:grid;place-items:center;padding:6px;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer}.viewitem ha-icon,.viewdel ha-icon{--mdc-icon-size:18px}.dirbtn.withname{display:inline-flex;align-items:center;gap:6px;max-width:170px}.viewname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewpop .viewitem[data-lview-save]{border-top:1px solid var(--hk-border);border-radius:0 0 6px 6px;margin-top:4px}.dirbtn[aria-pressed="true"]{border-color:var(--hk-blue);color:var(--hk-blue)}details>summary{display:flex;align-items:center;gap:8px;list-style:none}.storegrp>summary{padding:10px 16px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"";flex:none;box-sizing:border-box;width:7px;height:7px;margin:0 5px 2px 3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.65;transform:rotate(-45deg);transition:transform .15s ease}details[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}.rowmenu>summary::before{display:none}@media(prefers-reduced-motion:reduce){details>summary::before{transition:none}}
+      .polstart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:0 16px}.polstart label{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 0;box-sizing:border-box;margin-top:-1px;border-top:1px solid var(--hk-border);cursor:pointer}.polstart .selbox{margin-left:0}.polstart label>span:nth-child(2){flex:1;min-width:0}.polstartgo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--hk-border)}@media(max-width:700px){.polstart{grid-template-columns:minmax(0,1fr)}}
+      .polrules .listbar{align-items:center}.polrules .fold+.fold{border-top:1px solid var(--hk-border)}.polrules .polseg{margin:0}.polrules .foldhead{background:color-mix(in srgb,var(--hk-soft) 50%,var(--hk-surface))}.polrules .fold.open .foldhead{box-shadow:inset 3px 0 0 var(--hk-blue)}.polrules .foldbody .factnote{padding:10px 16px 12px 62px;border-top:0;border-bottom:1px solid var(--hk-border)}.polseg button{white-space:nowrap}.polrules .foldbody{margin:0;border-left:0;background:none}.polrule .linkpill{cursor:pointer}.polrule .pill ha-icon{--mdc-icon-size:14px}.polwould{display:grid;justify-items:start;gap:6px;padding:12px 16px 12px 62px;border-bottom:1px solid var(--hk-border);background:var(--hk-soft)}.polwould{font-size:calc(13px*var(--hk-fs,1))}.polwould .link{padding-left:0;margin-left:0}.polwould ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}.polwould li{overflow-wrap:anywhere}.polwould code{color:var(--hk-muted)}@media(max-width:640px){.polwould,.polrules .foldbody .factnote{padding-left:16px}.polseg{width:100%}.polseg button{flex:1;padding:8px 6px}}
       .bh .row-text small,.polrule .row-text small,.polrule .row-text strong{overflow:visible;white-space:normal;text-overflow:clip}.row.polform label{flex:0 1 auto}.row.polform input[type=number]{flex:0 1 120px}@media(max-width:640px){.row.polrule{grid-template-columns:auto minmax(0,1fr) auto}.polrule .tile,.polrule .row-text,.polrule .policyswitch{grid-row:1;align-self:start}.polrule .policyswitch{grid-column:3}.polrule .pill{grid-row:2;grid-column:2}}
       .rmpage h1{margin:0 0 12px}.rmpage .outcome{margin:0 0 14px}.rmpage .row-text small{overflow:visible;white-space:normal;text-overflow:clip}.rmsteps{margin:0;padding:6px 16px 12px 36px}.rmsteps li{padding:7px 0}.rmsteps small{display:block;color:var(--hk-muted)}
       .bhguide{padding:12px 16px;border-top:1px solid var(--hk-border)}.bhguide summary{font-size:calc(12px*var(--hk-fs,1))}.bhguide .factnote{padding:8px 0 0;border:0}
@@ -2075,6 +2077,7 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, {
   polExempt: "Ausnehmen …", polExemptGo: "Ausnehmen", polExemptTitle: "Diese Regel hier nicht mehr prüfen", polExemptTitleN: "{n} Verstöße nicht mehr prüfen", polExemptFor: "Dauer", polExemptForever: "Dauerhaft",
+  polGroup_names: "Geräte, Namen & Ordnung", polGroup_autos: "Automationen & Skripte", polGroup_helpers: "Helfer & Templates", polGroup_recorder: "Recorder & Statistik", polGroup_dashboards: "Dashboards", polGroup_security: "Sicherheit & Konten", polGroup_hacs: "HACS", polGroup_other: "Weitere", polGroupOn: "{n} von {all} an", polGroupHits: "{n} von {all} Regeln", polSearch: "Regel suchen …", polFilter: "Filter", polFilter_all: "Alle", polFilter_on: "An", polFilter_off: "Aus", polFilter_viol: "Mit Verstößen", polShowViol: "Verstöße dieser Regel zeigen", polWould: "fände {n}", polWouldNone: "fände nichts", polWouldTitle: "Das würde die Regel melden", polWouldMore: "und {n} weitere", polWouldMore1: "und 1 weiteres", polSwitchOn: "Regel einschalten", polStartTitle: "Empfohlener Anfang", polStartHint: "Diese Regeln liegen selten falsch und zeigen meist etwas, das sich lohnt. Du kannst jede später wieder ausschalten.", polStartGo: "{n} Regeln einschalten", polStartGo1: "1 Regel einschalten", polStartSum: "Zusammen: {text}", polStarted: "{n} Regeln eingeschaltet", polStarted1: "1 Regel eingeschaltet", polPage: "Mehr unter „{page}“",
   polMayErr: "kann sich irren", polMayErrHint: "Die Regel schließt aus Anzeichen und kann falsch liegen.",
   polSaved: "Gespeichert", polLimitRange: "{min} bis {max}", polLimitBad: "Nicht gespeichert: Erlaubt ist eine ganze Zahl von {min} bis {max}.", polLimitNone: "Nicht gespeichert: Trage eine ganze Zahl ein.", polPrefixBad: "Nicht gespeichert: Erlaubt sind nur Kleinbuchstaben, Ziffern und Unterstrich.", polLimitPersons: "Die Grenze gilt auch für die Seite „Personen & Konten“, selbst wenn die Regel aus ist.",
   polBackN: "Wieder prüfen ({n})", polExempted: "{n} Verstöße ausgenommen", polExempted1: "1 Verstoß ausgenommen", polTakenBack: "{n} Verstöße werden wieder geprüft", polTakenBack1: "1 Verstoß wird wieder geprüft",
@@ -2086,6 +2089,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   polExempt: "Leave out …", polExemptGo: "Leave out", polExemptTitle: "Stop checking this rule here", polExemptTitleN: "Stop checking {n} violations", polExemptFor: "For how long", polExemptForever: "For good",
+  polGroup_names: "Devices, names & tidiness", polGroup_autos: "Automations & scripts", polGroup_helpers: "Helpers & templates", polGroup_recorder: "Recorder & statistics", polGroup_dashboards: "Dashboards", polGroup_security: "Security & accounts", polGroup_hacs: "HACS", polGroup_other: "More", polGroupOn: "{n} of {all} on", polGroupHits: "{n} of {all} rules", polSearch: "Search rules …", polFilter: "Filter", polFilter_all: "All", polFilter_on: "On", polFilter_off: "Off", polFilter_viol: "With violations", polShowViol: "Show the violations of this rule", polWould: "would find {n}", polWouldNone: "would find nothing", polWouldTitle: "The rule would report", polWouldMore: "and {n} more", polWouldMore1: "and 1 more", polSwitchOn: "Switch on the rule", polStartTitle: "Recommended start", polStartHint: "These rules are seldom wrong and mostly show something worth doing. You can switch each one off again later.", polStartGo: "Switch on {n} rules", polStartGo1: "Switch on 1 rule", polStartSum: "Together: {text}", polStarted: "{n} rules switched on", polStarted1: "1 rule switched on", polPage: "More under “{page}”",
   polMayErr: "can be wrong", polMayErrHint: "The rule concludes from signs and can be wrong.",
   polSaved: "Saved", polLimitRange: "{min} to {max}", polLimitBad: "Not saved: enter a whole number from {min} to {max}.", polLimitNone: "Not saved: enter a whole number.", polPrefixBad: "Not saved: only lowercase letters, digits and underscore are allowed.", polLimitPersons: "The limit also applies to the page “Persons & accounts”, even while the rule is off.",
   polBackN: "Check again ({n})", polExempted: "{n} violations left out", polExempted1: "1 violation left out", polTakenBack: "{n} violations are checked again", polTakenBack1: "1 violation is checked again",
@@ -10545,8 +10549,25 @@ class SearchMixin {
 // PoliciesMixin: quality rules you switch on and the objects that break them; mixed into the panel in 99-register.js.
 // Which limits a rule lets the person set; most have one under the rule's own name.
 const POL_LIMITS = Object.fromEntries(["state_rate", "automation_triggers", "dashboard_size", "recorder_unused", "user_inactive", "user_old_tokens", "companion_silent"].map(id => [id, [id]]));
+// The groups of the tab "Rules"; every rule stands in exactly one (a test compares them with the server).
+const POL_GROUPS = {
+  names: ["entity_area", "device_area", "battery_device", "duplicate_name", "naming_scheme", "entity_id_suffix", "entity_id_address", "device_model", "area_empty", "label_unused"],
+  autos: ["automation_description", "automation_label", "default_name", "script_description", "script_label", "automation_triggers", "automation_literal_ids", "turn_on_only", "battery_no_automation"],
+  helpers: ["template_unused", "template_guard", "template_no_unique_id", "helper_write_only", "helper_area", "helper_cycle", "helper_duplicate", "statistic_helper_source", "group_members"],
+  recorder: ["state_rate", "recorder_unused", "recorder_retention", "statistics_unit", "statistics_class"],
+  dashboards: ["dashboard_disabled_entities", "dashboard_duplicate_cards", "dashboard_size", "resource_dead"],
+  security: ["exposure_sensitive", "user_inactive", "user_old_tokens", "user_dead_tokens", "companion_silent"],
+  hacs: ["hacs_archived", "hacs_blocked"],
+};
+// The recommended start: rules that are seldom wrong and mostly name something worth doing.
+const POL_START = ["device_area", "duplicate_name", "helper_cycle", "statistics_unit", "statistics_class", "dashboard_disabled_entities", "resource_dead", "user_dead_tokens", "hacs_archived", "hacs_blocked"];
 // Rules that conclude from signs instead of reading a fact.
 const POL_ESTIMATES = ["automation_literal_ids", "turn_on_only", "battery_no_automation", "template_unused", "template_guard", "helper_write_only", "statistic_helper_source"];
+// The page that shows the same in full: view and tab.
+const POL_PAGES = {
+  user_inactive: ["persons", "people"], user_old_tokens: ["persons", "tokens"], user_dead_tokens: ["persons", "tokens"], companion_silent: ["persons", "people"],
+  state_rate: ["recorder", "load"], recorder_unused: ["recorder", "load"], recorder_retention: ["recorder", "db"], hacs_archived: ["components", "hacs"], hacs_blocked: ["components", "hacs"], resource_dead: ["storage", "misc"],
+};
 const PERSON_RULES = ["user_inactive", "user_old_tokens", "companion_silent"];
 POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
 
@@ -10576,6 +10597,35 @@ class PoliciesMixin {
     for (const key of drafts) delete this.polDrafts?.[key];
     this.toast(this.t("polSaved"));
     await this.loadPolicies();
+  }
+
+  // What the rules that are off would report; read again with every answer about the rules, the old numbers stay
+  // meanwhile. Without it a rule that is off just says so.
+  ensurePolPreview() {
+    if (!this.policies || this._polPreviewFor === this.policies) return;
+    this._polPreviewFor = this.policies;
+    setTimeout(async () => {
+      try { this.polPreview = (await this._hass.callWS({ type: "ha_housekeeper/policy_preview" })).rules || {}; }
+      catch (_) { this.polPreview = {}; }
+      this.scheduleRender();
+    }, 0);
+  }
+
+  // Switches the recommended rules on together; undo takes back only what this changed.
+  async polStart() {
+    const rules = POL_START.filter(id => !this.polStartOff?.has(id));
+    if (!rules.length || this.polStartBusy) return;
+    const send = (ids, enabled) => this._hass.callWS({ type: "ha_housekeeper/set_policies", rules: ids, enabled });
+    this.polStartBusy = true; this.polErr = null; (this.viewTab ||= {}).policies ||= "rules"; this.render();
+    try {
+      const { changed } = await send(rules, true);
+      await this.loadPolicies();
+      if (changed.length) this.toast(this.tCount("polStarted", changed.length), false, 0, { label: this.t("mcpUndo"), run: async () => {
+        try { await send(changed, false); } catch (err) { this.toast(this.t("actionFailed", { detail: this.errText(err) }), true); }
+        await this.loadPolicies();
+      } });
+    } catch (err) { this.polErr = { at: "start", text: this.t("actionFailed", { detail: this.errText(err) }) }; }
+    this.polStartBusy = false; this.render();
   }
 
   polFail(at, text) {
@@ -10765,10 +10815,10 @@ class PoliciesMixin {
   // One rule on the "Rules" tab: what it checks, how many violations, and its switch. A rule that waits for numbers
   // has found nothing yet, which is no "all fine"; the line below leads to where the numbers are made.
   polRuleBlock(rule) {
-    const state = !rule.enabled ? this.t("polOff") : rule.pending ? this.t("polWaits") : rule.count === 1 ? this.t("polCountOne") : rule.count ? this.tCount("polCount", rule.count) : this.t("polNone");
     const tone = !rule.enabled || rule.pending ? "mute" : rule.count ? "warn" : "ok";
+    const pill = this.polRulePill(rule, tone), would = !rule.enabled && this.polWould === rule.id ? this.polWouldBox(rule) : "";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${POL_ESTIMATES.includes(rule.id) ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
+    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${POL_ESTIMATES.includes(rule.id) ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}${this.polPageLink(rule)}</small></span>${pill}${toggle}</div>`;
     const db = rule.id === "recorder_retention";
     const wait = rule.pending ? `<p class="factnote">${this.t(db ? "polPendingDb" : "polPendingLoad")} <button type="button" class="link" data-jump="recorder" data-jump-tab="${db ? "db" : "load"}">${this.t("polPendingGo")}</button></p>` : "";
     // These limits also decide what Persons & accounts points out, so they can be set while the rule is off.
@@ -10776,7 +10826,85 @@ class PoliciesMixin {
     const limits = rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled || persons ? this.polLimitEditor(rule) : "";
     const note = persons ? `<p class="factnote">${this.t("polLimitPersons")}</p>` : "";
     const error = this.polErr && [rule.id, ...(POL_LIMITS[rule.id] || [])].includes(this.polErr.at) ? this.notice("err", this.polErr.text) : "";
-    return head + limits + error + note + wait;
+    return head + would + limits + error + note + wait;
+  }
+
+  // A rule whose subject has a page of its own leads there; a rule that waits for numbers has its link below.
+  polPageLink(rule) {
+    const [view, tab] = POL_PAGES[rule.id] || [];
+    if (!view || (rule.enabled && rule.pending)) return "";
+    return ` <button type="button" class="link" data-jump="${view}" data-jump-tab="${tab}"${view === "storage" ? ' data-jump-clear="syscards"' : ""}>${this.esc(this.t("polPage", { page: this.t(view) }))}</button>`;
+  }
+
+  // What a rule that is off would find, once that is known. The naming scheme checks nothing without a prefix.
+  polWouldOf(rule) {
+    const p = this.polPreview?.[rule.id];
+    return !p || p.pending || (rule.id === "naming_scheme" && !Object.keys(this.policies?.prefixes || {}).length) ? null : p;
+  }
+
+  // The state of a rule at the end of its row: violations lead to their list, a rule that is off shows what it would find.
+  polRulePill(rule, tone) {
+    const plain = text => `<span class="pill ${tone}">${this.esc(text)}</span>`;
+    if (!rule.enabled) {
+      const p = this.polWouldOf(rule);
+      if (!p) return plain(this.t("polOff"));
+      const text = `${this.t("polOff")} · ${this.polWouldText(p.count)}`;
+      return p.count ? `<button type="button" class="pill mute linkpill" data-pol-would="${rule.id}" aria-expanded="${this.polWould === rule.id}">${this.esc(text)}</button>` : plain(text);
+    }
+    if (rule.pending) return plain(this.t("polWaits"));
+    if (!rule.count) return plain(this.t("polNone"));
+    const text = rule.count === 1 ? this.t("polCountOne") : this.tCount("polCount", rule.count);
+    return `<button type="button" class="pill warn linkpill" data-pol-viol="${rule.id}" title="${this.esc(this.t("polShowViol"))}">${this.esc(text)}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+  }
+
+  polWouldText(n) { return n ? this.t("polWould", { n: this.formatNumber(n) }) : this.t("polWouldNone"); }
+
+  // A few of the objects a rule that is off would report.
+  polWouldBox(rule) {
+    const p = this.polWouldOf(rule);
+    if (!p?.count) return "";
+    const more = p.count - p.items.length;
+    const rows = p.items.map(i => `<li>${this.esc(i.name)}${i.object_type === "user" || i.name === i.object_id ? "" : ` <code>${this.esc(i.object_id)}</code>`}</li>`).join("");
+    return `<div class="polwould"><strong>${this.t("polWouldTitle")}</strong><ul>${rows}</ul>${more > 0 ? `<small>${this.tCount("polWouldMore", more)}</small>` : ""}<button type="button" class="link" data-pol-switch="${rule.id}">${this.t("polSwitchOn")}</button></div>`;
+  }
+
+  // The recommended start, as long as no rule is on.
+  polStartCard(r) {
+    if (r.rules.some(rule => rule.enabled)) return "";
+    const known = POL_START.map(id => r.rules.find(rule => rule.id === id)).filter(Boolean);
+    const picked = known.filter(rule => !this.polStartOff?.has(rule.id)), n = picked.length;
+    const found = picked.map(rule => this.polWouldOf(rule)), sum = found.every(Boolean) ? found.reduce((a, p) => a + p.count, 0) : null;
+    const rows = known.map(rule => {
+      const p = this.polWouldOf(rule);
+      return `<label><input type="checkbox" class="selbox" data-pol-start="${rule.id}" ${this.polStartOff?.has(rule.id) ? "" : "checked"}><span>${this.t(`polRule_${rule.id}`)}</span>${p ? `<span class="pill mute">${this.esc(this.polWouldText(p.count))}</span>` : ""}</label>`;
+    }).join("");
+    const total = n && sum !== null ? `<span class="muted">${this.t("polStartSum", { text: sum === 1 ? this.t("polCountOne") : sum ? this.tCount("polCount", sum) : this.t("polNone") })}</span>` : "";
+    const error = this.polErr?.at === "start" ? this.notice("err", this.polErr.text) : "";
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("polStartTitle")}</h2><p>${this.t("polStartHint")}</p></div></div><div class="polstart">${rows}</div>${error}<div class="polstartgo"><button type="button" class="btn primary" data-pol-start-go ${n && !this.polStartBusy ? "" : "disabled"}>${this.tCount("polStartGo", n)}</button>${total}</div></section>`;
+  }
+
+  // The tab "Rules": the recommended start, then all rules in groups that open on a click. A search or a filter opens
+  // the groups that have something for it and leaves out the others.
+  polRules(r) {
+    this.ensurePolPreview();
+    const id = "polrules", st = this.lvState(id, "", "asc"), by = st.f.state || "";
+    const is = { on: rule => rule.enabled, off: rule => !rule.enabled, viol: rule => rule.enabled && rule.count > 0 };
+    const q = st.q.trim().toLowerCase(), narrow = Boolean(q || is[by]);
+    const fits = rule => (!q || `${this.t(`polRule_${rule.id}`)} ${this.polDesc(rule.id)}`.toLowerCase().includes(q)) && (!is[by] || is[by](rule));
+    const listed = new Set(Object.values(POL_GROUPS).flat()), rest = r.rules.filter(rule => !listed.has(rule.id)); // a newer server may know more
+    let shown = 0;
+    const groups = [...Object.entries(POL_GROUPS).map(([key, ids]) => [key, ids.map(x => r.rules.find(rule => rule.id === x)).filter(Boolean)]), ["other", rest]].map(([key, rules]) => {
+      const hits = rules.filter(fits);
+      if (!hits.length) return "";
+      shown += hits.length;
+      const on = rules.filter(rule => rule.enabled), count = on.reduce((n, rule) => n + rule.count, 0);
+      const sub = narrow ? this.t("polGroupHits", { n: this.formatNumber(hits.length), all: this.formatNumber(rules.length) }) : this.t("polGroupOn", { n: this.formatNumber(on.length), all: this.formatNumber(rules.length) });
+      const error = this.polErr && hits.some(rule => [rule.id, ...(POL_LIMITS[rule.id] || [])].includes(this.polErr.at));
+      return this.fold(`polg_${key}`, { title: this.t(`polGroup_${key}`), sub, tone: count ? "warn" : on.length ? "ok" : "mute", pill: count ? (count === 1 ? this.t("polCountOne") : this.tCount("polCount", count)) : "" }, hits.map(rule => this.polRuleBlock(rule)).join(""), false, narrow || error ? true : undefined);
+    }).join("");
+    const seg = `<div class="dtabs polseg" role="radiogroup" aria-label="${this.esc(this.t("polFilter"))}">${["", "on", "off", "viol"].map(v => `<button type="button" role="radio" aria-checked="${v === by}" class="${v === by ? "on" : ""}" data-pol-state="${v}">${this.t(`polFilter_${v || "all"}`)}</button>`).join("")}</div>`;
+    const bar = `<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.esc(this.t("polSearch"))}" aria-label="${this.esc(this.t("polSearch"))}">${seg}<span class="viewcount" role="status">${this.t("polGroupHits", { n: this.formatNumber(shown), all: this.formatNumber(r.rules.length) })}</span></div>`;
+    return `${this.polStartCard(r)}<div class="panel polrules">${bar}${groups || `<div class="emptymsg">${this.noMatches(id)}</div>`}${this.howCounted("polFootnote")}</div>`;
   }
 
   // The box in the table head: all rows of the page that can be picked.
@@ -10860,7 +10988,7 @@ class PoliciesMixin {
     if (this.policiesError && !r) return `<div class="stack">${head}${tiles}<div class="panel">${this.notice("err", this.policiesError)}</div></div>`;
     if (!r) return `<div class="stack">${head}${tiles}<div class="panel">${this.skeleton("polLoading")}</div></div>`;
     const body = open === "rules"
-      ? `<div class="panel">${r.rules.map(rule => this.polRuleBlock(rule)).join("")}${on.length ? "" : `<p class="factnote">${this.t("polNoneOn")}</p>`}${this.howCounted("polFootnote")}</div>`
+      ? this.polRules(r)
       : this.polViolations(r);
     return `<div class="stack">${head}${tiles}${this.policiesError ? this.notice("err", this.policiesError) : ""}${body}</div>`;
   }
@@ -30341,7 +30469,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.cleanupKind = "disable_entity";
     this.replOld = ""; this.replNew = ""; this.replHow = "";
     this.ex = null; this.report = null; this.reportClear = true; this.reportMessage = "";
-    this.runs = null; this.runsLoading = false; this.runsError = ""; this.exposure = null; this.exposureLoading = false; this.exposureError = ""; this._exposureRequested = false; this.policies = null; this.policiesLoading = false; this.policiesError = ""; this.polErr = null; this.polDrafts = {}; this._policiesRequested = false; this.policyShowHidden = false; this.orphanLast = null; this.orphanLastLoading = false; this._orphanLastRequested = false; this.dbHealth = null; this.dbLoading = false; this.dbError = ""; this._dbRequested = false; this.storms = null; this.stormsLoading = false; this.stormsError = ""; this.stormsWindow = 1; this._stormsRequested = null; this.reliability = null; this.relLoading = false; this.relError = ""; this.relWindow = 7; this.relCompare = false; this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.backup = null; this.backupLoading = false; this.backupError = ""; this.preflight = null; this.costs = null; this.costsLoading = false; this.preflightLoading = false;
+    this.runs = null; this.runsLoading = false; this.runsError = ""; this.exposure = null; this.exposureLoading = false; this.exposureError = ""; this._exposureRequested = false; this.policies = null; this.policiesLoading = false; this.policiesError = ""; this.polErr = null; this.polDrafts = {}; this.polPreview = null; this._policiesRequested = false; this.policyShowHidden = false; this.orphanLast = null; this.orphanLastLoading = false; this._orphanLastRequested = false; this.dbHealth = null; this.dbLoading = false; this.dbError = ""; this._dbRequested = false; this.storms = null; this.stormsLoading = false; this.stormsError = ""; this.stormsWindow = 1; this._stormsRequested = null; this.reliability = null; this.relLoading = false; this.relError = ""; this.relWindow = 7; this.relCompare = false; this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.backup = null; this.backupLoading = false; this.backupError = ""; this.preflight = null; this.costs = null; this.costsLoading = false; this.preflightLoading = false;
     this.ack = new Set();
     this.confirmation = null;
     this.confirmWord = "";
@@ -31766,6 +31894,12 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-policy-refresh]")?.addEventListener("click", () => this.loadPolicies());
     root.querySelector("[data-policy-hidden]")?.addEventListener("click", () => { this.policyShowHidden = !this.policyShowHidden; this.render(); });
     root.querySelectorAll("[data-policy-toggle]").forEach(el => el.onchange = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.policyToggle, enabled: el.checked }, el.dataset.policyToggle));
+    root.querySelectorAll("[data-pol-state]").forEach(el => el.onclick = () => { this.lv.polrules.f = el.dataset.polState ? { state: el.dataset.polState } : {}; this.persistLv("polrules"); this.render(); });
+    root.querySelectorAll("[data-pol-would]").forEach(el => el.onclick = () => { this.polWould = this.polWould === el.dataset.polWould ? "" : el.dataset.polWould; this.render(); });
+    root.querySelectorAll("[data-pol-switch]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.polSwitch, enabled: true }, el.dataset.polSwitch));
+    root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { const st = this.lvState("polviol", "name", "asc"); st.q = ""; st.f = { rule: el.dataset.polViol }; this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
+    root.querySelectorAll("[data-pol-start]").forEach(el => el.onchange = () => { (this.polStartOff ||= new Set())[el.checked ? "delete" : "add"](el.dataset.polStart); this.render(); });
+    root.querySelector("[data-pol-start-go]")?.addEventListener("click", () => this.polStart());
     root.querySelectorAll("[data-pol-draft]").forEach(el => {
       el.oninput = () => { (this.polDrafts ||= {})[el.dataset.polDraft] = el.value; };
       el.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); el.closest(".polform")?.querySelector("button")?.click(); } };

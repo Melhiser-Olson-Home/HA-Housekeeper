@@ -1243,7 +1243,7 @@ test("policies: rules switch, violations list with hide buttons, hidden ones are
   const calls = [];
   const { el, shadow } = panel("en", { setTimeout: () => 0 });
   const item = (id, ignored = false, by = null) => ({ object_type: "entity", object_id: id, name: id, key: `policy.entity_area|${id}|`, ignored, by });
-  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return { available: true, enabled: 1, violations: 2, rules: [
+  el.folds = { polg_names: true, polg_autos: true, polg_helpers: true, polg_recorder: true, polg_security: true }; el._hass = { language: "en", callWS: async msg => { calls.push(msg); return { available: true, enabled: 1, violations: 2, rules: [
     { id: "entity_area", enabled: true, count: 2, ignored: 2, items: [item("light.a"), item("light.b"), item("light.c", true, "user"), item("light.d", true, "label")] },
     { id: "device_area", enabled: false, count: 0, ignored: 0, items: [] }] }; } };
   el.view = "policies";
@@ -1268,7 +1268,7 @@ test("policies: rules switch, violations list with hide buttons, hidden ones are
   assert.equal(JSON.stringify(calls.map(c => c.type)), JSON.stringify(["ha_housekeeper/policies", "ha_housekeeper/set_policy", "ha_housekeeper/policies"]));
   el.policies = { available: true, enabled: 0, violations: 0, rules: [{ id: "entity_area", enabled: false, count: 0, ignored: 0, items: [] }] };
   el.render();
-  assert.ok(shadow.innerHTML.includes("Switch on a rule above"));
+  assert.ok(shadow.innerHTML.includes("Recommended start"));
 });
 
 test("a setting of a rule that is not saved says so and keeps what was typed; a rule that waits is not fine", async () => {
@@ -1278,7 +1278,7 @@ test("a setting of a rule that is not saved says so and keeps what was typed; a 
   const limits = { automation_triggers: { value: 10, min: 2, max: 100 }, user_inactive: { value: 90, min: 1, max: 90 } };
   const answer = { available: true, enabled: 2, violations: 1, limits, rules: [rule("automation_triggers"), rule("state_rate", { pending: true }), rule("user_inactive", { enabled: false }), rule("entity_area", { count: 1, items: [{ object_type: "entity", object_id: "light.a", name: "A", key: "k" }] })] };
   let fail = false;
-  el._hass = { language: "en", callWS: async msg => { calls.push(msg.type); if (fail) throw { message: "disk full" }; return msg.type.endsWith("/policies") ? answer : {}; } };
+  el.folds = { polg_names: true, polg_autos: true, polg_helpers: true, polg_recorder: true, polg_security: true }; el._hass = { language: "en", callWS: async msg => { calls.push(msg.type); if (fail) throw { message: "disk full" }; return msg.type.endsWith("/policies") ? answer : {}; } };
   el.policies = { ...answer, rules: answer.rules.map(r => ({ ...r, count: 0, items: [] })) };
   el._policiesRequested = true; el.view = "policies"; el.render();
   assert.ok(shadow.innerHTML.includes("waits for numbers") && shadow.innerHTML.includes('data-jump="recorder" data-jump-tab="load"'));
@@ -1292,12 +1292,34 @@ test("a setting of a rule that is not saved says so and keeps what was typed; a 
   assert.ok(shadow.innerHTML.includes("data-policy-toggle") && shadow.innerHTML.includes("1 violation") && shadow.innerHTML.includes('value="50"'), "stays on the rules, with what was typed");
 });
 
+test("the rules stand in groups, say what they would find and start with a recommended set", async () => {
+  const { el, shadow } = panel("en", { setTimeout: () => 0 });
+  const server = fs.readFileSync(new URL("../custom_components/ha_housekeeper/policies.py", import.meta.url), "utf8");
+  const ids = [...server.slice(server.indexOf("RULES = ("), server.indexOf("# Rules that wait for numbers")).matchAll(/"(\w+)"/g)].map(m => m[1]);
+  const rules = ids.map(id => ({ id, enabled: false, count: 0, ignored: 0, items: [] }));
+  const calls = [];
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/set_policies") ? { changed: msg.rules } : { available: true, rules, limits: {}, prefixes: {} }; } };
+  el.policies = { available: true, rules, limits: {}, prefixes: {} };
+  el.polPreview = { entity_area: { count: 7, items: [{ object_type: "entity", object_id: "light.a", name: "Lamp" }] }, device_area: { count: 0, items: [] }, state_rate: { pending: true } };
+  el._policiesRequested = true; el.view = "policies"; el.polWould = "entity_area"; el.render();
+  assert.equal((shadow.innerHTML.match(/data-fold="polg_/g) || []).length, 7, "every rule has a group: none is left for the rest");
+  assert.ok(!shadow.innerHTML.includes("data-policy-toggle"), "the groups start closed");
+  el.lv.polrules.f = { state: "off" }; el.render();
+  const listed = [...shadow.innerHTML.matchAll(/data-policy-toggle="(\w+)"/g)].map(m => m[1]);
+  assert.equal(listed.slice().sort().join(), ids.slice().sort().join(), "each once");
+  assert.ok(shadow.innerHTML.includes("off · would find 7") && shadow.innerHTML.includes("light.a") && shadow.innerHTML.includes("and 6 more") && shadow.innerHTML.includes("off · would find nothing"));
+  el.polStartOff = new Set(["hacs_blocked"]);
+  await el.polStart();
+  const sent = calls.find(c => c.type.endsWith("/set_policies"));
+  assert.ok(sent.enabled && sent.rules.length === 9 && !sent.rules.includes("hacs_blocked") && sent.rules.every(id => ids.includes(id)));
+});
+
 test("policies, second stage: duplicate names, labels and the naming scheme with its prefix editor", async () => {
   const calls = [];
   const { el, shadow } = panel("en", { setTimeout: () => 0 });
   const it = (id, extra = {}) => ({ object_type: "entity", object_id: id, name: id, key: `k|${id}`, ignored: false, by: null, ...extra });
   let answer;
-  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/policies") ? answer : {}; } };
+  el.folds = { polg_names: true, polg_autos: true, polg_helpers: true, polg_recorder: true, polg_security: true }; el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/policies") ? answer : {}; } };
   el.policies = answer = { available: true, enabled: 3, violations: 4, prefixes: { sensor: "wz_" }, rules: [
     { id: "duplicate_name", enabled: true, count: 2, ignored: 0, items: [it("light.k1", { also: ["light.k2"] }), it("light.k2", { also: ["light.k1"] })] },
     { id: "automation_label", enabled: true, count: 1, ignored: 0, items: [it("automation.a")] },
