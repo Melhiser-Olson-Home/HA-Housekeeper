@@ -11131,3 +11131,19 @@ test("an entity gone from the settings of an integration leads there, says what 
   const helper = { ...f, evidence: [{ location: "source" }] };
   assert.equal(el.brokenEntityFinding(helper), true, "a helper is still rewritten");
 });
+
+test("a person with a tracker that is gone says what became of it and offers replacing, one from YAML the steps by hand", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "entity.missing_tracker", object_id: "person.anna", classification: "broken_reference", topic: "broken_references", affected_object: "device_tracker.old", suggestions: ["device_tracker.new"], evidence: [{ location: "device_trackers", gone: "renamed", new_id: "device_tracker.new" }] };
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "person.anna", name: "Anna" }], findings: [f] };
+  assert.equal(el.findingTitle(f), "Uses device_tracker.old as a device tracker");
+  assert.equal(el.suggestText(f), "Renamed: is now called device_tracker.new");
+  assert.equal(el.brokenEntityFinding(f), true);
+  assert.equal(el.rowWay(f), "replace_tracker");
+  const way = el.fixWayEntry({ way: "replace_target", kind: "panel", recommended: true, target: f.affected_object, suggestion: "device_tracker.new" }, f);
+  assert.ok(way.name === "Replace the tracker" && way.action.includes('data-fix-new="device_tracker.new"'));
+  const yaml = { ...f, evidence: [{ ...f.evidence[0], person_yaml: true }] };
+  assert.equal(el.brokenEntityFinding(yaml), false);
+  const steps = el.fixWayEntry({ way: "person_yaml", kind: "info", recommended: true }, yaml);
+  assert.ok(steps.body.includes("enter the tracker device_tracker.new instead of device_tracker.old") && steps.effect === "check");
+});

@@ -38,6 +38,7 @@ _RULES: Final[dict[str, str]] = {
     "config_entry.reauth": REPORTED,
     "device.down": REPORTED,
     "entity.missing_member": REPORTED,
+    "entity.missing_tracker": REPORTED,
     "config_entry.missing_attribute": GUESSED,
     "device.not_seen": REPORTED,
     "automation.never_ok": REPORTED,

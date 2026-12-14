@@ -4,7 +4,7 @@
 class DetailActionsMixin {
   // The entity ids a missing reference points to; only entities can be replaced by another entity.
   missingEntities(key) {
-    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object).includes(".")).map(f => f.affected_object))];
+    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || this.trackerGone(f)) && String(f.affected_object).includes(".")).map(f => f.affected_object))];
   }
 
   // The buttons this object offers; `finding` is the key of the open finding a button answers (the

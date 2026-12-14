@@ -129,6 +129,20 @@ def _broken_ways(
         page = _domain(snapshot, finding["object_id"])
         path = f"/config/integrations/integration/{page}" if page else "/config/integrations"
         return [_way("open_integration", "link", True, path=path)]
+    if kind == "tracker":
+        # A person from YAML is changed in that file, by hand; any other one Housekeeper can rewrite.
+        by_hand = bool((finding.get("evidence") or [{}])[0].get("person_yaml"))
+        if by_hand:
+            return [_way("person_yaml", "info", True)]
+        suggestions = finding.get("suggestions") or []
+        replace = _way(
+            "replace_target",
+            "panel",
+            True,
+            target=finding["affected_object"],
+            suggestion=suggestions[0] if suggestions else None,
+        )
+        return [replace, _way("open_person", "link", path="/config/person")]
     if kind == "entity" and finding.get("affected_object"):
         suggestions = finding.get("suggestions") or []
         ways.append(

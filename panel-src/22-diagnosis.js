@@ -70,6 +70,9 @@ class DiagnosisMixin {
       }
       const brokenMembers = this.data.findings.filter(f => f.rule_id === "entity.missing_member" && f.object_id === item.object_id);
       brokenMembers.forEach(f => rows.push(this.check(t("missing_member"), "red", f.affected_object, t("missing"))));
+      const trackers = this.data.findings.filter(f => this.trackerGone(f) && f.object_id === item.object_id);
+      trackers.forEach(f => rows.push(this.check(t("missing_tracker"), "red", [f.affected_object, this.suggestText(f)].join(" · "), t("missing"))));
+      if (trackers.length) { cause = this.tCount("causeTrackerGone", trackers.length); hint = t("hintTrackerGone"); tone = "red"; }
       if (item.duplicate_of) {
         rows.push(this.check(t("duplicateTwin"), "violet", item.duplicate_of, t("possible_duplicate"), `entity:${item.duplicate_of}`));
         cause = `${t("cause_duplicate", { twin: item.duplicate_of })} ${cause}`;

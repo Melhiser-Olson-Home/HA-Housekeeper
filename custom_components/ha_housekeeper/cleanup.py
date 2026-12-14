@@ -318,6 +318,11 @@ def _used_by(edges: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
     ]
 
 
+def _tracks_person(used_by: list[dict[str, Any]]) -> bool:
+    """Whether a person has the entity as a device tracker: Home Assistant drops it there silently."""
+    return any(str(use["source"]).startswith("entity:person.") for use in used_by)
+
+
 def _feeds_helper(used_by: list[dict[str, Any]]) -> bool:
     """Whether a helper (a config entry) reads the entity: it would lose its source."""
     return any(str(use["source"]).startswith("config_entry:") for use in used_by)
@@ -535,6 +540,8 @@ def judge_device_action(
         reasons.append("used_certain")
     elif used_by:
         reasons.append("used_probable")
+    if kind != "disable_device" and _tracks_person(used_by):
+        reasons.append("tracks_person")
     if action["has_statistics"]:
         reasons.append("has_statistics")
     if (
@@ -1465,6 +1472,8 @@ def judge_entity_action(
         reasons.append("used_probable")
     if _feeds_helper(used_by):
         reasons.append("feeds_helper")
+    if kind != "disable_entity" and _tracks_person(used_by):
+        reasons.append("tracks_person")
     if action["has_statistics"]:
         reasons.append("has_statistics")
     if (item.get("labels") and IGNORE_LABEL in item["labels"]) or item.get("excepted"):

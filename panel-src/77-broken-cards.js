@@ -34,6 +34,58 @@ Object.assign(TEXT.en, {
   hintSettingsGone: "Open “Configure” at the integration and pick another entity.",
 });
 
+// A person with a device tracker that is gone.
+Object.assign(TEXT.de, {
+  missing_tracker: "Gerätetracker",
+  trackerUses: "Benutzt {target} als Gerätetracker",
+  trackerMissing: "Fehlt",
+  trackerSince: "seit {date} durchgehend",
+  fixWay_replace_tracker: "Tracker ersetzen",
+  fixWayHint_replace_tracker: "Trägt bei der Person einen anderen Tracker ein, mit Vorschau.",
+  fixWay_open_person: "Person in Home Assistant öffnen",
+  fixWayHint_open_person: "Dort kannst du den Tracker selbst ändern oder entfernen.",
+  fixWay_person_yaml: "In der YAML-Datei ändern",
+  fixWayHint_person_yaml: "Dort trägst du den Tracker von Hand ein.",
+  trackerStep1: "Öffne den Abschnitt person: in deiner Konfiguration.",
+  trackerStep2: "Trage bei „{name}“ statt {old} einen Tracker ein, den es gibt, oder nimm ihn heraus.",
+  trackerStep2New: "Trage bei „{name}“ statt {old} den Tracker {id} ein.",
+  trackerStep3: "Lade die Personen in Home Assistant neu.",
+  fcRecFixTracker: "Über diesen Tracker erkennt Home Assistant nicht mehr, ob die Person zu Hause ist.",
+  fcRecFixTrackerYaml: "Diese Person ist in YAML angelegt, Housekeeper schreibt dort nichts um.",
+  causeTrackerGone: "Diese Person benutzt {count} Gerätetracker, die es nicht mehr gibt.",
+  causeTrackerGone1: "Diese Person benutzt 1 Gerätetracker, den es nicht mehr gibt.",
+  hintTrackerGone: "Ersetze den Tracker oder nimm ihn bei der Person heraus.",
+  plain_entity_missing_tracker_is: "Eine Person benutzt einen Gerätetracker, den es nicht mehr gibt.",
+  plain_entity_missing_tracker_may: "Gesucht wird {target}. Meist wurde das Handy gewechselt oder der Tracker umbenannt.",
+  source_person_yaml: "Person ist in YAML angelegt",
+  reason_tracks_person: "Eine Person benutzt diesen Gerätetracker. Home Assistant nimmt ihn dort sonst ohne Hinweis heraus.",
+});
+Object.assign(TEXT.en, {
+  missing_tracker: "Device tracker",
+  trackerUses: "Uses {target} as a device tracker",
+  trackerMissing: "Missing",
+  trackerSince: "since {date} without a break",
+  fixWay_replace_tracker: "Replace the tracker",
+  fixWayHint_replace_tracker: "Enters another tracker for the person, with a preview.",
+  fixWay_open_person: "Open the person in Home Assistant",
+  fixWayHint_open_person: "There you can change or remove the tracker yourself.",
+  fixWay_person_yaml: "Change it in the YAML file",
+  fixWayHint_person_yaml: "There you enter the tracker by hand.",
+  trackerStep1: "Open the section person: in your configuration.",
+  trackerStep2: "At “{name}”, enter a tracker that exists instead of {old}, or take it out.",
+  trackerStep2New: "At “{name}”, enter the tracker {id} instead of {old}.",
+  trackerStep3: "Reload the persons in Home Assistant.",
+  fcRecFixTracker: "Through this tracker Home Assistant can no longer tell whether the person is at home.",
+  fcRecFixTrackerYaml: "This person is set up in YAML; Housekeeper rewrites nothing there.",
+  causeTrackerGone: "This person uses {count} device trackers that no longer exist.",
+  causeTrackerGone1: "This person uses 1 device tracker that no longer exists.",
+  hintTrackerGone: "Replace the tracker or take it out of the person.",
+  plain_entity_missing_tracker_is: "A person uses a device tracker that no longer exists.",
+  plain_entity_missing_tracker_may: "It looks for {target}. Usually the phone was changed or the tracker was renamed.",
+  source_person_yaml: "the person is set up in YAML",
+  reason_tracks_person: "A person uses this device tracker. Home Assistant would otherwise take it out there without a notice.",
+});
+
 class BrokenCardsMixin {
   // What the scan knows of an entity that is gone from the settings of an integration (no helper); null for any other finding.
   settingsGone(f) {
@@ -44,10 +96,24 @@ class BrokenCardsMixin {
   // What became of it: "is now called sensor.x" or "on 30 Nov 2026, came from “eltako”".
   settingsFate(e) {
     if (e.gone === "renamed") return this.t("settingsNow", { id: e.new_id });
+    if (e.gone === "missing") return this.t("trackerSince", { date: this.formatDate(e.since) });
     return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
   }
 
-  settingsState(e) { return `${this.t(e.gone === "renamed" ? "settingsRenamed" : "settingsDeleted")}: ${this.settingsFate(e)}`; }
+  goneLabel(e) { return this.t({ renamed: "settingsRenamed", missing: "trackerMissing" }[e.gone] || "settingsDeleted"); }
+
+  settingsState(e) { return `${this.goneLabel(e)}: ${this.settingsFate(e)}`; }
+
+  // The same for a device tracker a person names although it is gone. A person from YAML is changed by hand.
+  trackerGone(f) { return f?.rule_id === "entity.missing_tracker" ? f.evidence?.[0] || {} : null; }
+
+  byHandGone(f) { return Boolean(this.settingsGone(f) || this.trackerGone(f)?.person_yaml); }
+
+  trackerBody(f, e) {
+    const name = this.findObject(this.findingKey(f))?.name || f.object_id;
+    const steps = [this.t("trackerStep1"), this.t(e.gone === "renamed" ? "trackerStep2New" : "trackerStep2", { name, old: f.affected_object, id: e.new_id }), this.t("trackerStep3")];
+    return `<ol class="setsteps">${steps.map(s => `<li>${this.esc(s)}</li>`).join("")}</ol>`;
+  }
 
   // The steps by hand on the page Fix, with the look afterwards.
   settingsBody(f, e) {
@@ -71,14 +137,14 @@ class BrokenCardsMixin {
 
   suggestText(f) {
     if (f.runtime_created) return this.t("brokenRuntimeScene");
-    const gone = this.settingsGone(f);
+    const gone = this.settingsGone(f) || this.trackerGone(f);
     if (gone) return this.settingsState(gone);
     return f.suggestions?.length ? this.t("brokenMaybe", { ids: f.suggestions.join(", ") }) : "";
   }
 
   // The same as HTML: each suggestion opens the replacement with the missing ID and this one filled in.
   suggestHtml(f) {
-    if (f.runtime_created || this.settingsGone(f) || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
+    if (f.runtime_created || this.settingsGone(f) || this.trackerGone(f) || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
     const ids = f.suggestions.map(id => `<button type="button" class="linkbtn" data-act-replace="${this.esc(f.affected_object)}" data-repl-new="${this.esc(id)}">${this.esc(id)}</button>`);
     return this.t("brokenMaybe", { ids: ids.join(", ") });
   }

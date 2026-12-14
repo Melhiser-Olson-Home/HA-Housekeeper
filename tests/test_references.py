@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -1813,3 +1813,101 @@ def test_deleting_a_helper_looks_at_its_other_entities_and_at_marks() -> None:
     action = {"object_id": "sensor.energy_peak", "reasons": [], "verdict": "ok"}
     _judge_delete_old(action, {"delete_old": True}, marked, True, edges=[])
     assert "marked_keep" in action["reasons"] and action["verdict"] == "blocked"
+
+
+async def test_a_person_keeps_its_trackers_through_rename_replace_and_undo(
+    hass: HomeAssistant,
+) -> None:
+    """The real person component: what it lists is linked, carried along, and reported when it is gone."""
+    from homeassistant.components import person
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper.cleanup import judge_action
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+    from custom_components.ha_housekeeper.observations import PERSON_GONE_KEY
+    from custom_components.ha_housekeeper.rename import prepare
+
+    old, fresh, other = (f"device_tracker.{name}" for name in ("old", "fresh", "other"))
+    registry = er.async_get(hass)
+    for name in ("old", "other"):
+        registry.async_get_or_create("device_tracker", "test", name, suggested_object_id=name)
+        hass.states.async_set(f"device_tracker.{name}", "home")
+    yaml = [{"id": "ben", "name": "Ben", "device_trackers": [old]}]
+    assert await async_setup_component(hass, "person", {"person": yaml})
+    late = "device_tracker.late"  # no registry entry: it may only be late
+    await person.async_create_person(hass, "Anna", device_trackers=[old, other, late])
+    await hass.async_block_till_done()
+    scanner = await make_scanner(hass)
+
+    def trackers(name: str = "anna") -> list[str]:
+        return hass.states.get(f"person.{name}").attributes["device_trackers"]
+
+    async def found() -> dict[tuple[str, str], dict]:
+        snapshot = await scanner.async_scan()
+        return {
+            (f["object_id"], f["affected_object"]): f
+            for f in snapshot["findings"]
+            if f["rule_id"] == "entity.missing_tracker"
+        }
+
+    async def rename_plan():
+        snapshot = scanner.snapshot
+        return build_plan(
+            snapshot,
+            [{"kind": "rename_entity", "object_id": old, "target": fresh}],
+            datetime.now(UTC),
+            lambda object_id: registry_fingerprint(registry.async_get(object_id)),
+            rename_data={(old, fresh): await prepare(hass, snapshot, old, fresh)},
+        )
+
+    assert await found() == {}
+    objects = {o["object_id"]: o for o in scanner.snapshot["objects"]}
+    verdict = judge_action("remove_entity", old, objects, scanner.snapshot["edges"])
+    assert {"used_certain", "tracks_person"} <= set(verdict["reasons"])
+
+    # A person from YAML cannot be rewritten: the rename is blocked and says why.
+    action = (await rename_plan())["actions"][0]
+    assert action["verdict"] == "blocked"
+    assert {s["id"]: s["reason"] for s in action["sources"]} == {
+        "person.anna": None,
+        "person.ben": "person_yaml",
+    }
+    yaml[0]["device_trackers"] = []
+    with patch(
+        "homeassistant.helpers.entity_component.EntityComponent.async_prepare_reload",
+        AsyncMock(return_value={"person": yaml}),
+    ):
+        await hass.services.async_call("person", "reload", blocking=True)
+
+    manager, _ = fake_backup()
+    with patch("homeassistant.components.backup.async_get_manager", return_value=manager):
+        await found()
+        plan = await rename_plan()
+        scanner.journal.add(plan)
+        await run(scanner, plan, [old])
+        assert registry.async_get(fresh) and trackers() == [fresh, other, late]
+        hass.states.async_remove(old)  # a real entity takes its state along
+        await scanner.cleanup.undo(plan["plan_id"], None)
+        assert registry.async_get(old) and trackers() == [old, other, late]
+
+        hass.states.async_set(old, "home")
+        await found()
+        registry.async_update_entity(old, new_entity_id=fresh)  # by hand: the person is not told
+        hass.states.async_remove(old)
+        hass.states.async_set(fresh, "home")
+        gone = (await found())[("person.anna", old)]
+        assert gone["evidence"][0]["gone"] == "renamed" and gone["suggestions"] == [fresh]
+        assert [w["way"] for w in ways_for(gone, scanner.snapshot)] == [
+            "replace_target",
+            "open_person",
+        ]
+        # Replaced by one the person has already: it is not listed twice.
+        plan = await make_reference_plan(scanner, hass, old, other)
+        await run(scanner, plan, [old])
+        assert trackers() == [other, late]
+
+    assert await found() == {}
+    key = f"{PERSON_GONE_KEY}person.anna|{late}"
+    since = datetime.now(UTC) - timedelta(hours=25)
+    scanner.observations._items[key]["since"] = since.isoformat()
+    assert (await found())[("person.anna", late)]["evidence"][0]["gone"] == "missing"

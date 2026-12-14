@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"05e338d8be"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"57e6ed05e8"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c53e13edf8"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4f2ec89ef4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2bc4115824"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"83794e44f0"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ee6577f343"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d77dcfd526"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a252f5f621"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e6eae49c79"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a03f8d90eb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e1bcce97ec"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6a0c3d032f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ca5cc0c5a7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ee55bb9e82"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0217e8bee3"}];
 
 const TEXT = {
   de: {
@@ -3811,6 +3811,7 @@ class FindingsMixin {
     const sub = f.rule_id.split(".")[1] || f.rule_id;
     if (f.rule_id === "config_entry.missing_attribute") return this.t("findingMissingAttr", { attr: ((f.evidence || [])[0]?.attributes || []).join(", "), target: f.affected_object });
     if (this.settingsGone(f)) return this.t("settingsUses", { target: f.affected_object });
+    if (this.trackerGone(f)) return this.t("trackerUses", { target: f.affected_object });
     // A reference that leads nowhere: "Refers to entity sensor.x".
     if (sub.startsWith("missing_")) return this.t("refersTo", { kind: languageInfo(this.lang).lowerKind ? this.t(sub).toLowerCase() : this.t(sub), target: f.affected_object });
     if (f.rule_id === "entity.possible_duplicate") return `${this.t("duplicateOf")} ${f.affected_object}`;
@@ -7361,6 +7362,9 @@ class DiagnosisMixin {
       }
       const brokenMembers = this.data.findings.filter(f => f.rule_id === "entity.missing_member" && f.object_id === item.object_id);
       brokenMembers.forEach(f => rows.push(this.check(t("missing_member"), "red", f.affected_object, t("missing"))));
+      const trackers = this.data.findings.filter(f => this.trackerGone(f) && f.object_id === item.object_id);
+      trackers.forEach(f => rows.push(this.check(t("missing_tracker"), "red", [f.affected_object, this.suggestText(f)].join(" · "), t("missing"))));
+      if (trackers.length) { cause = this.tCount("causeTrackerGone", trackers.length); hint = t("hintTrackerGone"); tone = "red"; }
       if (item.duplicate_of) {
         rows.push(this.check(t("duplicateTwin"), "violet", item.duplicate_of, t("possible_duplicate"), `entity:${item.duplicate_of}`));
         cause = `${t("cause_duplicate", { twin: item.duplicate_of })} ${cause}`;
@@ -12442,7 +12446,7 @@ class CausesMixin {
 
   // A reference to an entity that is gone: the entity can be replaced by another, with the first suggestion filled in when there is one.
   brokenEntityFinding(f) {
-    return Boolean(f) && !f.ignored && !this.settingsGone(f) && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object || "").includes(".");
+    return Boolean(f) && !f.ignored && !this.byHandGone(f) && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || Boolean(this.trackerGone(f))) && String(f.affected_object || "").includes(".");
   }
 
   // What an object note does for a finding: it keeps an outage quiet (the kinds of finding marks.py hides), and for any other
@@ -12776,6 +12780,7 @@ class CausesMixin {
   rowWay(f) {
     const [domain, kind] = f.rule_id.split(".missing_");
     if (this.settingsGone(f)) return "open_settings";
+    if (this.trackerGone(f)) return this.byHandGone(f) ? "person_yaml" : "replace_tracker";
     if (f.classification === "broken_reference") {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
       return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";
@@ -15538,7 +15543,7 @@ Object.assign(TEXT.en, { effMarkOneShort: "outages, future ones too", effAutoEnd
 class DetailActionsMixin {
   // The entity ids a missing reference points to; only entities can be replaced by another entity.
   missingEntities(key) {
-    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object).includes(".")).map(f => f.affected_object))];
+    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || this.trackerGone(f)) && String(f.affected_object).includes(".")).map(f => f.affected_object))];
   }
 
   // The buttons this object offers; `finding` is the key of the open finding a button answers (the
@@ -21716,6 +21721,58 @@ Object.assign(TEXT.en, {
   hintSettingsGone: "Open “Configure” at the integration and pick another entity.",
 });
 
+// A person with a device tracker that is gone.
+Object.assign(TEXT.de, {
+  missing_tracker: "Gerätetracker",
+  trackerUses: "Benutzt {target} als Gerätetracker",
+  trackerMissing: "Fehlt",
+  trackerSince: "seit {date} durchgehend",
+  fixWay_replace_tracker: "Tracker ersetzen",
+  fixWayHint_replace_tracker: "Trägt bei der Person einen anderen Tracker ein, mit Vorschau.",
+  fixWay_open_person: "Person in Home Assistant öffnen",
+  fixWayHint_open_person: "Dort kannst du den Tracker selbst ändern oder entfernen.",
+  fixWay_person_yaml: "In der YAML-Datei ändern",
+  fixWayHint_person_yaml: "Dort trägst du den Tracker von Hand ein.",
+  trackerStep1: "Öffne den Abschnitt person: in deiner Konfiguration.",
+  trackerStep2: "Trage bei „{name}“ statt {old} einen Tracker ein, den es gibt, oder nimm ihn heraus.",
+  trackerStep2New: "Trage bei „{name}“ statt {old} den Tracker {id} ein.",
+  trackerStep3: "Lade die Personen in Home Assistant neu.",
+  fcRecFixTracker: "Über diesen Tracker erkennt Home Assistant nicht mehr, ob die Person zu Hause ist.",
+  fcRecFixTrackerYaml: "Diese Person ist in YAML angelegt, Housekeeper schreibt dort nichts um.",
+  causeTrackerGone: "Diese Person benutzt {count} Gerätetracker, die es nicht mehr gibt.",
+  causeTrackerGone1: "Diese Person benutzt 1 Gerätetracker, den es nicht mehr gibt.",
+  hintTrackerGone: "Ersetze den Tracker oder nimm ihn bei der Person heraus.",
+  plain_entity_missing_tracker_is: "Eine Person benutzt einen Gerätetracker, den es nicht mehr gibt.",
+  plain_entity_missing_tracker_may: "Gesucht wird {target}. Meist wurde das Handy gewechselt oder der Tracker umbenannt.",
+  source_person_yaml: "Person ist in YAML angelegt",
+  reason_tracks_person: "Eine Person benutzt diesen Gerätetracker. Home Assistant nimmt ihn dort sonst ohne Hinweis heraus.",
+});
+Object.assign(TEXT.en, {
+  missing_tracker: "Device tracker",
+  trackerUses: "Uses {target} as a device tracker",
+  trackerMissing: "Missing",
+  trackerSince: "since {date} without a break",
+  fixWay_replace_tracker: "Replace the tracker",
+  fixWayHint_replace_tracker: "Enters another tracker for the person, with a preview.",
+  fixWay_open_person: "Open the person in Home Assistant",
+  fixWayHint_open_person: "There you can change or remove the tracker yourself.",
+  fixWay_person_yaml: "Change it in the YAML file",
+  fixWayHint_person_yaml: "There you enter the tracker by hand.",
+  trackerStep1: "Open the section person: in your configuration.",
+  trackerStep2: "At “{name}”, enter a tracker that exists instead of {old}, or take it out.",
+  trackerStep2New: "At “{name}”, enter the tracker {id} instead of {old}.",
+  trackerStep3: "Reload the persons in Home Assistant.",
+  fcRecFixTracker: "Through this tracker Home Assistant can no longer tell whether the person is at home.",
+  fcRecFixTrackerYaml: "This person is set up in YAML; Housekeeper rewrites nothing there.",
+  causeTrackerGone: "This person uses {count} device trackers that no longer exist.",
+  causeTrackerGone1: "This person uses 1 device tracker that no longer exists.",
+  hintTrackerGone: "Replace the tracker or take it out of the person.",
+  plain_entity_missing_tracker_is: "A person uses a device tracker that no longer exists.",
+  plain_entity_missing_tracker_may: "It looks for {target}. Usually the phone was changed or the tracker was renamed.",
+  source_person_yaml: "the person is set up in YAML",
+  reason_tracks_person: "A person uses this device tracker. Home Assistant would otherwise take it out there without a notice.",
+});
+
 class BrokenCardsMixin {
   // What the scan knows of an entity that is gone from the settings of an integration (no helper); null for any other finding.
   settingsGone(f) {
@@ -21726,10 +21783,24 @@ class BrokenCardsMixin {
   // What became of it: "is now called sensor.x" or "on 30 Nov 2026, came from “eltako”".
   settingsFate(e) {
     if (e.gone === "renamed") return this.t("settingsNow", { id: e.new_id });
+    if (e.gone === "missing") return this.t("trackerSince", { date: this.formatDate(e.since) });
     return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
   }
 
-  settingsState(e) { return `${this.t(e.gone === "renamed" ? "settingsRenamed" : "settingsDeleted")}: ${this.settingsFate(e)}`; }
+  goneLabel(e) { return this.t({ renamed: "settingsRenamed", missing: "trackerMissing" }[e.gone] || "settingsDeleted"); }
+
+  settingsState(e) { return `${this.goneLabel(e)}: ${this.settingsFate(e)}`; }
+
+  // The same for a device tracker a person names although it is gone. A person from YAML is changed by hand.
+  trackerGone(f) { return f?.rule_id === "entity.missing_tracker" ? f.evidence?.[0] || {} : null; }
+
+  byHandGone(f) { return Boolean(this.settingsGone(f) || this.trackerGone(f)?.person_yaml); }
+
+  trackerBody(f, e) {
+    const name = this.findObject(this.findingKey(f))?.name || f.object_id;
+    const steps = [this.t("trackerStep1"), this.t(e.gone === "renamed" ? "trackerStep2New" : "trackerStep2", { name, old: f.affected_object, id: e.new_id }), this.t("trackerStep3")];
+    return `<ol class="setsteps">${steps.map(s => `<li>${this.esc(s)}</li>`).join("")}</ol>`;
+  }
 
   // The steps by hand on the page Fix, with the look afterwards.
   settingsBody(f, e) {
@@ -21753,14 +21824,14 @@ class BrokenCardsMixin {
 
   suggestText(f) {
     if (f.runtime_created) return this.t("brokenRuntimeScene");
-    const gone = this.settingsGone(f);
+    const gone = this.settingsGone(f) || this.trackerGone(f);
     if (gone) return this.settingsState(gone);
     return f.suggestions?.length ? this.t("brokenMaybe", { ids: f.suggestions.join(", ") }) : "";
   }
 
   // The same as HTML: each suggestion opens the replacement with the missing ID and this one filled in.
   suggestHtml(f) {
-    if (f.runtime_created || this.settingsGone(f) || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
+    if (f.runtime_created || this.settingsGone(f) || this.trackerGone(f) || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
     const ids = f.suggestions.map(id => `<button type="button" class="linkbtn" data-act-replace="${this.esc(f.affected_object)}" data-repl-new="${this.esc(id)}">${this.esc(id)}</button>`);
     return this.t("brokenMaybe", { ids: ids.join(", ") });
   }
@@ -23540,7 +23611,7 @@ class ObjectGroupsMixin {
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
 const FIX_SHOWN = 4; // the ways of a finding in view; the rest is in the menu "More ways"
-const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon };
+const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
@@ -23642,7 +23713,7 @@ class FixMixin {
     const kinds = ["automation", "script", "dashboard", "config_entry"].map(k => [k, all.filter(x => x.rule_id.startsWith(`${k}.`)).length]).filter(([, n]) => n).map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ");
     const [R, A, B, G, M] = ["alert-circle-outline:red", "progress-wrench:amber", "clock-outline:blue", "eye-off-outline:green", "link-variant:blue"];
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
-    const object = this.findObject(this.findingKey(f)), gone = this.settingsGone(f);
+    const object = this.findObject(this.findingKey(f)), settings = this.settingsGone(f), gone = settings || this.trackerGone(f);
     const outage = OUTAGE_RULES.includes(f.rule_id) && Boolean(since), lead = !allCause && object;
     const span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     // The question names the object once, as the link to its page (a placeholder stands for it until the name is set in).
@@ -23663,8 +23734,8 @@ class FixMixin {
         this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
-        gone ? line(gone.gone === "renamed" ? "rename-outline" : "delete-outline", this.t(gone.gone === "renamed" ? "settingsRenamed" : "settingsDeleted"), this.esc(this.settingsFate(gone))) : "",
-        gone ? line("map-marker-outline", this.t("settingsPlace"), this.esc((gone.locations || [gone.location]).join(", "))) : "",
+        gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
+        settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",
       ].join("");
       return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question), quiet: true }) + extra, question, lines);
     }
@@ -23799,7 +23870,7 @@ class FixMixin {
     let action = "";
     // Replacing a called action is the way "replace the target" with a name and a sentence of its own.
     const gone = w.way === "open_integration" ? this.settingsGone(f) : null;
-    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : gone ? "open_settings" : w.way;
+    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : w.way === "replace_target" && this.trackerGone(f) ? "replace_tracker" : gone ? "open_settings" : w.way;
     const hint = gone?.gone === "renamed" ? this.t("fixWayHint_open_settings_new", { id: gone.new_id }) : this.t(`fixWayHint_${slug}`);
     const name = this.t(`fixWay_${slug}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
     if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${gone ? this.t("settingsOpen") : name}</button>`;
@@ -23869,7 +23940,7 @@ class FixMixin {
 
   // A way that opens Home Assistant says so under its sentence, as in the cleanup.
   fixNewTab(html, w, f) {
-    if (!["open_editor", "open_integration", "reauth", "start_app"].includes(w.way)) return html;
+    if (!["open_editor", "open_integration", "open_person", "reauth", "start_app"].includes(w.way)) return html;
     return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
@@ -23887,10 +23958,11 @@ class FixMixin {
       action = pick.button;
     } else if (action && !action.startsWith("<button")) { body = action; action = ""; }
     if (slug === "open_settings") body = this.settingsBody(f, this.settingsGone(f));
+    if (slug === "person_yaml") body = this.trackerBody(f, this.trackerGone(f));
     // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
     if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
     const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
-    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_person", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
   // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
@@ -23964,7 +24036,7 @@ class FixMixin {
       if (lead && whyOk && rec?.body && !["stale", "check"].includes(lead.id)) whyText = rec.body;
       else if (!lead && rec?.body && asked !== "fix" && !this.fixSortRec(asked, sortEntries)) recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
       // After a reference was repaired by hand, Housekeeper looks again: an entry of the menu, which stays whatever the list does.
-      if (!this.fixAll && f.topic === "broken_references" && !this.settingsGone(f)) menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
+      if (!this.fixAll && f.topic === "broken_references" && !this.byHandGone(f)) menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
       if (roundLink && !this.fixAll) menu.push({ icon: "mdi:broom", name: this.t("fixRoundLink"), hint: this.t("fixRoundMore"), attrs: "data-fix-round" });
       if (!entries.length) note = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
     }
@@ -28413,6 +28485,7 @@ class FcRecommendMixin {
     if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
     if (this.settingsGone(f)) return "fcRecFixSettings";
+    if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
@@ -28667,7 +28740,7 @@ class FcRecommendMixin {
   fcMarkLeaves(html, way, finding = null) {
     // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
     if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
-    if (["open_editor", "open_integration", "reauth", "start_app"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    if (["open_editor", "open_integration", "open_person", "reauth", "start_app"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }

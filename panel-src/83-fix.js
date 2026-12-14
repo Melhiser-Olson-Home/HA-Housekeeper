@@ -4,7 +4,7 @@
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
 const FIX_SHOWN = 4; // the ways of a finding in view; the rest is in the menu "More ways"
-const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon };
+const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
@@ -106,7 +106,7 @@ class FixMixin {
     const kinds = ["automation", "script", "dashboard", "config_entry"].map(k => [k, all.filter(x => x.rule_id.startsWith(`${k}.`)).length]).filter(([, n]) => n).map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ");
     const [R, A, B, G, M] = ["alert-circle-outline:red", "progress-wrench:amber", "clock-outline:blue", "eye-off-outline:green", "link-variant:blue"];
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
-    const object = this.findObject(this.findingKey(f)), gone = this.settingsGone(f);
+    const object = this.findObject(this.findingKey(f)), settings = this.settingsGone(f), gone = settings || this.trackerGone(f);
     const outage = OUTAGE_RULES.includes(f.rule_id) && Boolean(since), lead = !allCause && object;
     const span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     // The question names the object once, as the link to its page (a placeholder stands for it until the name is set in).
@@ -127,8 +127,8 @@ class FixMixin {
         this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
-        gone ? line(gone.gone === "renamed" ? "rename-outline" : "delete-outline", this.t(gone.gone === "renamed" ? "settingsRenamed" : "settingsDeleted"), this.esc(this.settingsFate(gone))) : "",
-        gone ? line("map-marker-outline", this.t("settingsPlace"), this.esc((gone.locations || [gone.location]).join(", "))) : "",
+        gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
+        settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",
       ].join("");
       return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question), quiet: true }) + extra, question, lines);
     }
@@ -263,7 +263,7 @@ class FixMixin {
     let action = "";
     // Replacing a called action is the way "replace the target" with a name and a sentence of its own.
     const gone = w.way === "open_integration" ? this.settingsGone(f) : null;
-    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : gone ? "open_settings" : w.way;
+    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : w.way === "replace_target" && this.trackerGone(f) ? "replace_tracker" : gone ? "open_settings" : w.way;
     const hint = gone?.gone === "renamed" ? this.t("fixWayHint_open_settings_new", { id: gone.new_id }) : this.t(`fixWayHint_${slug}`);
     const name = this.t(`fixWay_${slug}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
     if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${gone ? this.t("settingsOpen") : name}</button>`;
@@ -333,7 +333,7 @@ class FixMixin {
 
   // A way that opens Home Assistant says so under its sentence, as in the cleanup.
   fixNewTab(html, w, f) {
-    if (!["open_editor", "open_integration", "reauth", "start_app"].includes(w.way)) return html;
+    if (!["open_editor", "open_integration", "open_person", "reauth", "start_app"].includes(w.way)) return html;
     return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
@@ -351,10 +351,11 @@ class FixMixin {
       action = pick.button;
     } else if (action && !action.startsWith("<button")) { body = action; action = ""; }
     if (slug === "open_settings") body = this.settingsBody(f, this.settingsGone(f));
+    if (slug === "person_yaml") body = this.trackerBody(f, this.trackerGone(f));
     // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
     if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
     const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
-    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_person", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
   // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
@@ -428,7 +429,7 @@ class FixMixin {
       if (lead && whyOk && rec?.body && !["stale", "check"].includes(lead.id)) whyText = rec.body;
       else if (!lead && rec?.body && asked !== "fix" && !this.fixSortRec(asked, sortEntries)) recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
       // After a reference was repaired by hand, Housekeeper looks again: an entry of the menu, which stays whatever the list does.
-      if (!this.fixAll && f.topic === "broken_references" && !this.settingsGone(f)) menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
+      if (!this.fixAll && f.topic === "broken_references" && !this.byHandGone(f)) menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
       if (roundLink && !this.fixAll) menu.push({ icon: "mdi:broom", name: this.t("fixRoundLink"), hint: this.t("fixRoundMore"), attrs: "data-fix-round" });
       if (!entries.length) note = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
     }

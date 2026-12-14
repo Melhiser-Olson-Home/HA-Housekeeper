@@ -149,6 +149,7 @@ from .references import (
     preview_replacement,
     rewrite,
     target_exists,
+    write_person,
     yaml_hash,
 )
 from .texts import localize, pick
@@ -1989,6 +1990,10 @@ class CleanupRunner:
                 raise SourceError("not_editable")
             before = copy.deepcopy(loaded["item"])
             self.hass.config_entries.async_update_entry(entry, options=item)
+            return before, {}
+        if fmt == "person":
+            before = copy.deepcopy(loaded["item"])
+            await write_person(self.hass, loaded["ref"], item)
             return before, {}
         from homeassistant.components.energy.data import async_get_manager
 

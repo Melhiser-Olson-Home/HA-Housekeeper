@@ -224,6 +224,31 @@ def _energy_item(preferences: Mapping[str, Any] | None) -> dict[str, Any]:
     return {key: preferences[key] for key in ENERGY_PARTS if preferences and key in preferences}
 
 
+def _person_store(hass: HomeAssistant) -> Any:
+    """The persons made in the user interface. Home Assistant offers no other way to change them."""
+    return hass.data["person"][1]
+
+
+def _load_person(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
+    """The device trackers of a person; nothing else of it is read. One from YAML is not editable."""
+    state = hass.states.get(entity_id)
+    if state is not None and state.attributes.get("editable") is False:
+        raise SourceError("person_yaml")
+    try:
+        ref = state.attributes["id"] if state else None
+        person = next(p for p in _person_store(hass).async_items() if p["id"] == ref)
+        item = {"device_trackers": list(person["device_trackers"])}
+    except Exception as err:
+        raise SourceError("not_editable") from err
+    return {"format": "person", "ref": ref, "item": item, "hash": json_hash(item)}
+
+
+async def write_person(hass: HomeAssistant, ref: str, item: dict[str, Any]) -> None:
+    """Set the device trackers of a person; one that was there already is not listed twice."""
+    trackers = list(dict.fromkeys(item["device_trackers"]))
+    await _person_store(hass).async_update_item(ref, {"device_trackers": trackers})
+
+
 async def load_source(
     hass: HomeAssistant, snapshot: dict[str, Any], source_key: str
 ) -> dict[str, Any]:
@@ -277,6 +302,8 @@ async def load_source(
             raise SourceError("integration_settings")
         item = copy.deepcopy(dict(entry.options))
         return {**base, "format": "config_entry", "item": item, "hash": json_hash(item)}
+    if kind == "entity" and ident.startswith("person."):
+        return {**base, **_load_person(hass, ident)}
     if kind == "device":  # a sub-entry of an integration that stands for one device
         raise SourceError("integration_settings")
     if kind == "dashboard" and ident == "energy":

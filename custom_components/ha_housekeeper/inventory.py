@@ -160,7 +160,7 @@ from .mcp_access import McpStore
 from .monitor import MonitorStore
 from .notes import NoteStore
 from .notify import NotifyStore, async_announce
-from .observations import ObservationStore
+from .observations import PERSON_GONE_KEY, PERSON_REFS_KEY, ObservationStore
 from .often import OftenStore
 from .outage_levels import DIRECT_ENTRY_STATES, Levels, outage_level
 from .outage_scan import OutageScans, outage_start
@@ -212,6 +212,7 @@ ORPHAN_STAT_GRACE = timedelta(
     days=2
 )  # a statistic without an entity counts as orphaned after this long
 ORPHAN_STAT_KEY = "orphan_stat:"
+TRACKER_GONE_AFTER = timedelta(hours=24)  # a tracker without a registry entry may only be late
 NOT_PROVIDED_KEY = "not_provided:"  # observation key of that period, next to "entity:<id>"
 
 # Keys of the Energy dashboard preferences that name statistics, which are entity IDs.
@@ -990,6 +991,17 @@ def _missing_findings(
                 if found:
                     finding["suggestions"] = found
     return findings
+
+
+def _deletion_facts(old: Any) -> dict[str, str]:
+    """Where an entity the registry lists as deleted came from, and when it was deleted."""
+    if old is None:
+        return {}
+    facts = {"platform": old.platform}
+    at = getattr(old, "modified_at", None)
+    if at is not None and at.timestamp() > 0:  # 1970: removed before this was recorded
+        facts["deleted_at"] = at.isoformat()
+    return facts
 
 
 def _structure_edges(
@@ -2007,6 +2019,9 @@ class InventoryScanner:
         if not preliminary:
             helper_findings.extend(await self._template_attribute_findings())
         group_edges, group_findings = self._group_inventory(existing_objects)
+        person_edges, person_findings = await self._person_inventory(
+            existing_objects["entity"], observed_at, preliminary
+        )
         step("helpers_groups")
         known_automation_ids = {item["object_id"] for item in automations}
         automations.extend(
@@ -2111,6 +2126,7 @@ class InventoryScanner:
             + dashboard_edges
             + helper_edges
             + group_edges
+            + person_edges
             + app_links
         )
         objects = (
@@ -2185,6 +2201,7 @@ class InventoryScanner:
             + dashboard_findings
             + helper_findings
             + group_findings
+            + person_findings
             + stopped_app_findings(apps, integrations, app_links, observed_at, self.outage_levels)
             + ([] if preliminary else missing_blueprint_findings(automations, blueprint_files))
             + (
@@ -3671,12 +3688,7 @@ class InventoryScanner:
                 evidence["new_id"] = current.entity_id
                 finding["suggestions"] = [current.entity_id]
                 continue
-            evidence["gone"] = "deleted"
-            if (old := deleted.get(entity_id)) is not None:
-                evidence["platform"] = old.platform
-                at = getattr(old, "modified_at", None)
-                if at is not None and at.timestamp() > 0:  # 1970: removed before this was recorded
-                    evidence["deleted_at"] = at.isoformat()
+            evidence.update(gone="deleted", **_deletion_facts(deleted.get(entity_id)))
         return references, findings
 
     def _deleted_entities(self) -> dict[str, Any]:
@@ -3885,6 +3897,80 @@ class InventoryScanner:
                         ],
                     }
                 )
+        return edges, findings
+
+    async def _person_inventory(
+        self, existing: set[str], observed_at: datetime, preliminary: bool
+    ) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
+        """Link persons to their device trackers; a tracker that is gone becomes a finding.
+
+        Only the IDs of the trackers are read, never where somebody is. One that was renamed or
+        deleted is proven by the registry and reported at once. Any other (MQTT without a registry
+        entry, say) may only be late, so it has to be missing for ``TRACKER_GONE_AFTER`` first.
+        """
+        edges: list[dict[str, str]] = []
+        findings: list[dict[str, Any]] = []
+        registry = er.async_get(self.hass)
+        deleted = {} if preliminary else self._deleted_entities()
+        remembered: dict[str, dict[str, str]] = {}
+        missing: list[tuple[str, str, bool]] = []
+        for state in self.hass.states.async_all("person"):
+            trackers = state.attributes.get("device_trackers")
+            if not isinstance(trackers, (list, tuple)):
+                continue
+            for tracker in dict.fromkeys(t for t in trackers if isinstance(t, str)):
+                edges.append(
+                    {
+                        "source": f"entity:{state.entity_id}",
+                        "target": f"entity:{tracker}",
+                        "relation": "REFERENCES",
+                        "confidence": "certain",
+                        "location": "device_trackers",
+                    }
+                )
+                if (known := registry.async_get(tracker)) is not None:
+                    remembered.setdefault(state.entity_id, {})[tracker] = known.id
+                if tracker not in existing:
+                    missing.append(
+                        (state.entity_id, tracker, state.attributes.get("editable") is False)
+                    )
+        if preliminary:
+            return edges, []
+        await self.observations.async_track_group(
+            PERSON_GONE_KEY, {f"{person}|{tracker}" for person, tracker, _ in missing}, observed_at
+        )
+        for person, tracker, in_yaml in missing:
+            evidence: dict[str, Any] = {
+                "kind": "missing_reference",
+                "source": "person_trackers",
+                "location": "device_trackers",
+                **({"person_yaml": True} if in_yaml else {}),
+            }
+            finding: dict[str, Any] = {
+                "rule_id": "entity.missing_tracker",
+                "object_id": person,
+                "classification": "broken_reference",
+                "confidence": 0.98,
+                "first_detected_at": None,
+                "affected_object": tracker,
+                "evidence": [evidence],
+            }
+            before = self.observations.entry_references(person, PERSON_REFS_KEY)
+            if registry_id := before.get(tracker):
+                remembered.setdefault(person, {})[tracker] = registry_id
+            current = registry.entities.get_entry(registry_id) if registry_id else None
+            if current is not None:
+                evidence.update(gone="renamed", new_id=current.entity_id)
+                finding["suggestions"] = [current.entity_id]
+            elif registry_id or tracker in deleted:
+                evidence.update(gone="deleted", **_deletion_facts(deleted.get(tracker)))
+            else:
+                since = self.observations.since(f"{PERSON_GONE_KEY}{person}|{tracker}", "seen")
+                if not since or observed_at - datetime.fromisoformat(since) < TRACKER_GONE_AFTER:
+                    continue
+                evidence.update(gone="missing", since=since)
+            findings.append(finding)
+        self.observations.remember_entry_references(remembered, observed_at, PERSON_REFS_KEY)
         return edges, findings
 
     async def _statistics(self) -> list[dict[str, Any]]:
