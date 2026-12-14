@@ -367,6 +367,7 @@ class DiagnosisMixin {
 
   detail() {
     const base = this.selected;
+    if (base.object_type === "repository") return this.repositoryDetail(base);
     const item = { ...base, ...(this.details.get(this.objectKey(base)) || {}) };
     const key = this.objectKey(item);
     if (["automation", "script"].includes(item.object_type)) { this.ensureRuns(); this.ensureQuality(); }
@@ -390,7 +391,7 @@ class DiagnosisMixin {
     const primary = moreInfo || ap.primary;
     const exportable = ["entity", "device", "area", "automation", "script", "scene", "dashboard"].includes(item.object_type);
     const reloadIds = item.object_type === "integration" && item.status === "problem" ? item.entries.filter(e => e.status === "problem").map(e => e.object_id) : [];
-    const menu = [reloadIds.length ? ["mdi:reload", "actReload", `data-act-reload="${this.esc(reloadIds.join(","))}"`] : null, ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(item.object_type === "integration" ? this.objectKey(item.entries[0]) : key)}"`], exportable ? ["mdi:export-variant", "xpButton", `data-xp-from="${this.esc(key)}"`] : null, null, ...ap.menu];
+    const menu = [reloadIds.length ? ["mdi:reload", "actReload", `data-act-reload="${this.esc(reloadIds.join(","))}"`] : null, item.object_type === "integration" && !item.entries.length ? null : ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(item.object_type === "integration" ? this.objectKey(item.entries[0]) : key)}"`], exportable ? ["mdi:export-variant", "xpButton", `data-xp-from="${this.esc(key)}"`] : null, null, ...ap.menu];
     const summary = this.detailSummary(item, key).map(([label, value]) => `<span><small>${label}</small><b>${value}</b></span>`).join("");
     const tablist = tabs.map(([id, label, count, tone]) => `<button class="tab" role="tab" id="hk-tab-${id}" aria-selected="${id === tab}" aria-controls="hk-tabpanel" tabindex="${id === tab ? 0 : -1}" data-detail-tab="${id}">${this.t(label)}${count ? ` <em>${this.formatNumber(count)}</em>` : ""}${tone ? `<i class="tabdot ${tone}" aria-hidden="true"></i>` : ""}</button>`).join("");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t(item.object_type)}</span></div>

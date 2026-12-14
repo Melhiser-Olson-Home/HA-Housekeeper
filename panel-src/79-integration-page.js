@@ -25,8 +25,9 @@ Object.assign(TEXT.en, {
 const INT_RANK = { problem: 3, disabled: 2, active: 1, ignored: 0 };
 
 class IntegrationPageMixin {
-  // One synthetic object per domain that has config entries; they are not part of the inventory list.
-  buildIntegrationObjects(objects) {
+  // One synthetic object per domain that has config entries, and per installed custom integration without one
+  // (never set up, or set up in YAML); they are not part of the inventory list.
+  buildIntegrationObjects(objects, installed = null) {
     const groups = new Map();
     for (const o of objects) {
       if (o.object_type !== "config_entry") continue;
@@ -41,6 +42,11 @@ class IntegrationPageMixin {
       g.device_count += o.device_count || 0;
       if ((INT_RANK[o.status] ?? 1) > (INT_RANK[g.status] ?? 1)) g.status = o.status;
       groups.set(o.domain, g);
+    }
+    for (const c of installed || []) {
+      if (groups.has(c.domain)) continue;
+      const entities = objects.filter(o => o.object_type === "entity" && o.platform === c.domain).length;
+      groups.set(c.domain, { object_type: "integration", object_id: c.domain, domain: c.domain, name: c.name, custom: true, integration_version: c.version, integration_dir: null, documentation: c.documentation, hacs: c.hacs, entries: [], entity_count: entities, device_count: 0, status: c.loaded ? "active" : "not_loaded" });
     }
     return groups;
   }
@@ -59,21 +65,11 @@ class IntegrationPageMixin {
   intMembers(item) {
     const ids = new Set(this.intEntries(item).map(e => e.object_id));
     return this.memo("intMembers", [this.data?.objects, item.object_id], () => (this.data?.objects || []).filter(o =>
-      (o.object_type === "entity" && ids.has(o.config_entry_id)) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))));
+      (o.object_type === "entity" && (ids.has(o.config_entry_id) || (!ids.size && o.platform === item.domain))) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))));
   }
 
-  // Automations, scripts and scenes that use an entity of the integration.
-  intUsedBy(item) {
-    const found = new Map();
-    for (const m of this.intMembers(item)) {
-      if (m.object_type !== "entity") continue;
-      for (const edge of this.edgesTo(`entity:${m.object_id}`)) {
-        const src = this.findObject(edge.source);
-        if (src && ["automation", "script", "scene"].includes(src.object_type)) found.set(edge.source, src);
-      }
-    }
-    return [...found.values()];
-  }
+  // Everything outside the integration that uses one of its entities, devices or actions (see 79-usage.js).
+  intUsedBy(item) { return this.usageSources(item.domain); }
 
   intAccessTone(item) {
     const tones = this.intEntries(item).map(e => this.accessTone(e));
@@ -81,11 +77,13 @@ class IntegrationPageMixin {
   }
 
   intTabs(item) {
-    const used = this.intUsedBy(item).length;
-    const tabs = [["overview", "tabOverview"], ["members", "intTabMembers", this.intMembers(item).length]];
+    const used = this.intUsedBy(item).length, entries = this.intEntries(item).length;
+    const tabs = [["overview", "tabOverview"]];
+    if (entries || item.entity_count) tabs.push(["members", "intTabMembers", this.intMembers(item).length]);
     if (used) tabs.push(["used", "intTabUsed", used]);
     if (this.intEntries(item).some(e => this.reliabilityRow(e))) tabs.push(["reliability", "intTabRel"]);
-    tabs.push(["access", "accTab", null, this.intAccessTone(item)], ["technical", "tabTechnical"]);
+    if (entries) tabs.push(["access", "accTab", null, this.intAccessTone(item)]);
+    tabs.push(["technical", "tabTechnical"]);
     return tabs;
   }
 
@@ -129,7 +127,9 @@ class IntegrationPageMixin {
         { key: "devices", label: "objColDevices", dir: "desc", get: r => r.devices, cell: r => this.formatNumber(r.devices) },
       ],
     });
-    return `<div class="stack"><section class="panel"><div class="panelhead"><h2>${this.t("intEntriesTitle")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>${hacs}${folder}</div>`;
+    const usage = item.custom ? this.usageCard(this.usageOfDomain(item.domain, this.intEntries(item)), "used") : "";
+    const entries = rows || docs ? `<section class="panel"><div class="panelhead"><h2>${this.t(rows ? "intEntriesTitle" : "intDocs")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>` : "";
+    return `<div class="stack">${usage}${entries}${hacs}${folder}</div>`;
   }
 
   // What HACS says about the integration, for custom integrations that HACS installed.

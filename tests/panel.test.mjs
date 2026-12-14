@@ -5879,7 +5879,7 @@ test("the HACS tab lists every repository, puts what HACS removed first and open
   assert.ok(html.includes('data-ha-path="/hacs/repository/2"') && html.includes("Card") && html.includes("Theme"), "a row opens HACS; cards and themes are listed");
   assert.ok(html.includes('data-sys-refresh="hacs"'), "the refresh bar reloads the list");
   const rowOf = name => shadow.innerHTML.split("<tr").find(r => r.includes(name));
-  assert.ok(rowOf("me/demo").includes('data-ha-path="/hacs/repository/3" tabindex="0"'), "an integration without entries has no page and opens HACS");
+  assert.ok(/^[^>]*data-object="repository:3"/.test(rowOf("me/demo")) && /^[^>]*data-object="repository:4"/.test(rowOf("me/seen")), "a row without a page of its integration opens a small page of the repository");
   const before = el.data, st = el.sysState("hacs").data;
   st.repositories[2].domain = "demo";
   el.data = { ...before, objects: [...before.objects, { object_type: "config_entry", object_id: "D1", name: "Demo", domain: "demo", custom: true, status: "active" }] };
@@ -5897,6 +5897,36 @@ test("the HACS tab lists every repository, puts what HACS removed first and open
   el.data = { ...DATA, meta: { ...DATA.meta, hacs_available: false } };
   el.render();
   assert.ok(!shadow.innerHTML.includes("every installed repository"), "without HACS there is no tab");
+});
+
+test("the usage of integrations, repositories and apps says what is known and never more", async () => {
+  const { el, shadow } = systemPanel("en");
+  const entry = (id, domain) => ({ object_type: "config_entry", object_id: id, name: id, domain, custom: true, status: "active" });
+  const entity = (object_id, config_entry_id, platform) => ({ object_type: "entity", object_id, name: object_id, status: "active", config_entry_id, platform });
+  const app = id => ({ object_type: "app", object_id: id, slug: id, name: id, status: "active", state: "started" });
+  el.data = { ...DATA,
+    meta: { ...DATA.meta, hacs_available: true, custom_installed: ["used", "calm", "caller", "idle"].map(domain => ({ domain, name: domain, loaded: domain !== "idle" })) },
+    objects: [entry("U", "used"), entry("C", "calm"), entry("S", "caller"), entity("sensor.u", "U", "used"), entity("sensor.c", "C", "calm"), entity("sensor.group", "C", "calm"), app("broker"), app("files"),
+      { object_type: "automation", object_id: "automation.a", name: "A", status: "active" }, { object_type: "dashboard", object_id: "d", name: "Dash", status: "active", health: { custom_types: ["clock-card"] } }],
+    edges: [["automation:automation.a", "entity:sensor.u", "TARGETS"], ["dashboard:d", "entity:sensor.u", "SHOWS"], ["entity:sensor.group", "entity:sensor.c", "INCLUDES"], ["config_entry:U", "app:broker", "CONNECTED"]].map(([source, target, relation]) => ({ source, target, relation })),
+    action_calls: { "caller.send": ["automation:automation.a"] } };
+  const of = domain => el.usageOfDomain(domain, el.findObject(`integration:${domain}`)?.entries || []);
+  assert.deepEqual(["used", "calm", "caller", "idle"].map(d => `${of(d).key} ${of(d).sources.length}`), ["used 2", "none 0", "used 1", "idle 0"], "a group of the integration itself is no use, a called action is");
+  const repo = (id, category, full_name, domain = null) => ({ id, name: id, full_name, category, domain, installed_version: "1", available_version: "1" });
+  const repos = [repo("clock", "plugin", "me/Clock-Card"), repo("old", "plugin", "me/old-card"), repo("mod", "plugin", "me/mod"), repo("look", "theme", "me/look"), repo("idle", "integration", "me/idle", "idle")];
+  Object.assign(el.sysState("hacs"), { requested: true, data: { available: true, repositories: repos } });
+  const storage = el.sysState("storage"), report = storage.data;
+  storage.data = null;
+  assert.equal(el.usageOfRepo(repos[0]), null, "unknown until the files of the cards are read");
+  storage.data = { ...report, cards: [["/local/community/Clock-Card/clock.js?v=1", ["clock-card"]], ["/hacsfiles/old-card/old.js", ["old-card"]], ["/hacsfiles/mod/mod.js", []]].map(([url, elements]) => ({ url, elements })) };
+  assert.deepEqual(repos.map(r => el.usageOfRepo(r).key), ["used", "none", "na", "na", "idle"]);
+  assert.deepEqual(["broker", "files"].map(id => el.usageOfApp(el.findObject(`app:${id}`)).key), ["link", "nolink"]);
+  el.view = "components";
+  for (const tab of ["apps", "custom", "hacs"]) { el.viewTab = { components: tab }; el.render(); assert.ok(shadow.innerHTML.includes("Usage") && !shadow.innerHTML.includes(el.t("renderError")), tab); }
+  for (const [key, text] of [["integration:idle", "never set up"], ["integration:used", "in 2 places"], ["repository:look", "per device in the browser"], ["app:files", "used directly"]]) {
+    await el.openObject(el.findObject(key)); el.render();
+    assert.ok(shadow.innerHTML.includes(text) && !shadow.innerHTML.includes(el.t("renderError")), key);
+  }
 });
 
 test("the page of an integration covers all its entries for core and custom and every tab renders", async () => {

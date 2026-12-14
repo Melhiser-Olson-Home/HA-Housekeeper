@@ -334,7 +334,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.selected !== obj) { this.detailTab = this._pendingTab || "overview"; this._pendingTab = null; }
     this.selected = obj;
     const key = this.objectKey(obj);
-    if (obj.object_type === "integration" && !this.details.has(key)) this.details.set(key, {}); // made in the panel, nothing to ask the backend
+    if (["integration", "repository"].includes(obj.object_type) && !this.details.has(key)) this.details.set(key, {}); // made in the panel, nothing to ask the backend
     // A failed read is kept as a gap, not as an object without relations: opening the page again asks again.
     if (this.details.has(key) && !this.details.get(key)?._failed) { this.render(); this.scrollIntoView?.({ block: "start" }); return; }
     this.detailLoading = true;
@@ -457,9 +457,10 @@ class HAHousekeeperPanel extends HTMLElement {
 
   findObject(key) {
     if (!this.data) return undefined;
+    if (String(key).startsWith("repository:")) return this.repositoryObject(key.slice(11)); // from the list of HACS, not of the scan
     if (!this._index || this._indexSource !== this.data) {
       this._index = new Map(this.data.objects.map(item => [this.objectKey(item), item]));
-      for (const g of this.buildIntegrationObjects(this.data.objects).values()) this._index.set(this.objectKey(g), g); // pages of whole integrations, not inventory rows
+      for (const g of this.buildIntegrationObjects(this.data.objects, this.data.meta?.custom_installed).values()) this._index.set(this.objectKey(g), g); // pages of whole integrations, not inventory rows
       this._indexSource = this.data;
     }
     return this._index.get(key);
@@ -482,7 +483,8 @@ class HAHousekeeperPanel extends HTMLElement {
         : item.device_id ? `/config/devices/device/${encodeURIComponent(item.device_id)}` : `/config/entities?search=${encodeURIComponent(item.object_id)}`;
       case "dashboard": return `/${encodeURIComponent(item.url_path || "lovelace")}`;
       case "app": return `/hassio/addon/${encodeURIComponent(item.slug || item.object_id)}/info`;
-      case "config_entry": case "integration": return `/config/integrations/integration/${encodeURIComponent(item.domain)}`;
+      case "repository": return null;
+      case "config_entry": case "integration": return item.entries && !item.entries.length ? null : `/config/integrations/integration/${encodeURIComponent(item.domain)}`;
       case "floor": return "/config/areas/dashboard";
       case "label": return "/config/labels";
       default: return null;
@@ -1328,6 +1330,7 @@ class HAHousekeeperPanel extends HTMLElement {
     };
     root.querySelectorAll("tr[data-object], g[data-graph]").forEach(openByKey);
     root.querySelectorAll("tr[data-ha-path]").forEach(openByKey);
+    root.querySelectorAll("div.usagerow[data-object]").forEach(openByKey);
     root.querySelectorAll("div.startint[data-object]").forEach(openByKey);
     root.querySelectorAll("tr[data-plan-open], tr[data-rem-row], tr[data-note-edit], tr[data-inc-row], tr[data-bh-row], tr[data-mcp-row], tr[data-space-toggle], tr[data-space-ent]").forEach(openByKey);
     root.querySelectorAll("g[data-graph-group]").forEach(openByKey);

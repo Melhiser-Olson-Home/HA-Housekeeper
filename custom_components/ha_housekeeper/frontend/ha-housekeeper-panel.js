@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2d2d4fc1e6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c588fcfb05"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"79e97af289"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c7f148fc1e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9fdda1fe56"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fa7b3199b5"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"58dd838d00"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"827d2226c6"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"dce619ae1e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7d7b3c287f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"06a47dd427"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8284ff7ac8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"aaeeecb4ac"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c3d93f441c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a0b1f2718"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5f0d4df7b3"}];
 
 const TEXT = {
   de: {
@@ -379,7 +379,7 @@ const WARMUP_NAMES_SHOWN = 4; // names of loading integrations the start notice 
 const ICONS = {
   service: "mdi:cog-off-outline", entity: "mdi:shape-outline", device: "mdi:devices", config_entry: "mdi:puzzle-outline", integration: "mdi:puzzle",
   area: "mdi:floor-plan", automation: "mdi:robot-outline", floor: "mdi:layers-outline",
-  label: "mdi:label-outline", script: "mdi:script-text-outline", scene: "mdi:palette-outline", dashboard: "mdi:view-dashboard-outline", app: "mdi:package-variant-closed",
+  label: "mdi:label-outline", script: "mdi:script-text-outline", scene: "mdi:palette-outline", dashboard: "mdi:view-dashboard-outline", app: "mdi:package-variant-closed", repository: "mdi:store-outline",
 };
 
 const REMOVAL_KINDS = ["remove_entity", "remove_device", "forget_device"];
@@ -602,7 +602,7 @@ const FONT_CSS = `@font-face{font-family:"IBM Plex Sans";font-weight:400 700;fon
 
 const STATUS_TONE = {
   active: "ok", orphaned: "warn", unavailable: "red", problem: "red", broken_reference: "red",
-  disabled: "mute", stopped: "mute", empty: "mute", unknown: "violet", ignored: "mute", possible_duplicate: "violet", unused: "mute", stale: "warn",
+  disabled: "mute", stopped: "mute", not_loaded: "mute", empty: "mute", unknown: "violet", ignored: "mute", possible_duplicate: "violet", unused: "mute", stale: "warn",
 };
 
 // Finding classes that call for action when they are new.
@@ -1779,7 +1779,7 @@ class StylesMixin {
       .facts{display:grid}.fact{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.fact:first-child{border-top:0}.fact span{color:var(--hk-muted)}.fact b{font-weight:600;text-align:right}.fact small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}
       .rangechart{display:block;max-width:640px;margin:6px 0}.rangechart.rc-small{max-width:360px}.lg-red{color:var(--hk-red)}.lg-green{color:var(--hk-green)}.rangesample{width:100%;font-size:12px;border-collapse:collapse;margin:4px 0}.rangeslide{width:100%;max-width:640px;display:block}.rangehead{margin-top:12px}.rangewin{display:flex;gap:8px;flex-wrap:wrap}.w140{max-width:140px}
 .w160{max-width:160px}.w260{max-width:260px}
-.w300{max-width:300px}.w460{max-width:460px}.reportextra{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.code.codefull{max-height:none}.panelhead.topline{border-top:1px solid var(--hk-border)}.planchips{padding:6px 0 0;border:0}.planresult{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.planfootbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel.ovvis{overflow:visible}.compentry td{padding-left:62px;cursor:pointer}.leavesrow{display:flex;align-items:center;gap:8px;min-width:0}.leavesrow .namecell{min-width:0}.leaves{flex:none;color:var(--hk-muted);--mdc-icon-size:16px}.appfoldersub td:first-child{padding-left:56px}.appfoldername{min-width:0;overflow-wrap:anywhere}.evtable.appfolders th:first-child,.evtable.appfolders td:first-child{width:auto;white-space:normal}.hacsadvice ol{margin:0;padding:0 16px 12px 40px}.hacsadvice li{margin:2px 0}.compname{display:flex;align-items:center;gap:8px}.compname>.namecell{flex:1;min-width:0}.compgap{visibility:hidden}.compentrymeta{display:block;color:var(--hk-muted);font-size:12px}.invsubrow td:first-child{padding-left:28px}.invsubrow .invsub{color:var(--hk-muted)}.hist-bar{margin-top:4px}.hist-hint{margin:10px 16px}.hist-hint0{margin:10px 0 0}.changes-pick{grid-template-columns:auto minmax(220px,360px)}.baselbl{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.u-m0{margin:0!important}.u-block{display:block!important}.u-mb14{margin-bottom:14px!important}.u-pt6{padding:6px 0 0!important}.u-dim{opacity:.8!important}.u-ic14{--mdc-icon-size:14px!important}.u-amber{color:var(--hk-amber)!important}
+.w300{max-width:300px}.w460{max-width:460px}.reportextra{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.code.codefull{max-height:none}.panelhead.topline{border-top:1px solid var(--hk-border)}.planchips{padding:6px 0 0;border:0}.planresult{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.planfootbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel.ovvis{overflow:visible}.compentry td{padding-left:62px;cursor:pointer}.appfoldersub td:first-child{padding-left:56px}.appfoldername{min-width:0;overflow-wrap:anywhere}.evtable.appfolders th:first-child,.evtable.appfolders td:first-child{width:auto;white-space:normal}.hacsadvice ol{margin:0;padding:0 16px 12px 40px}.hacsadvice li{margin:2px 0}.compname{display:flex;align-items:center;gap:8px}.compname>.namecell{flex:1;min-width:0}.compgap{visibility:hidden}.compentrymeta{display:block;color:var(--hk-muted);font-size:12px}.invsubrow td:first-child{padding-left:28px}.invsubrow .invsub{color:var(--hk-muted)}.hist-bar{margin-top:4px}.hist-hint{margin:10px 16px}.hist-hint0{margin:10px 0 0}.changes-pick{grid-template-columns:auto minmax(220px,360px)}.baselbl{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.u-m0{margin:0!important}.u-block{display:block!important}.u-mb14{margin-bottom:14px!important}.u-pt6{padding:6px 0 0!important}.u-dim{opacity:.8!important}.u-ic14{--mdc-icon-size:14px!important}.u-amber{color:var(--hk-amber)!important}
       .factnote{padding:12px 16px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));line-height:1.5}:where(:not(.panel))>.factnote{border-top:0;padding:0}.panel>.factnote:first-child{border-top:0}
       .diagcard{display:grid;gap:12px;padding:16px}.checks{display:grid;gap:8px}
       .check{display:grid;grid-template-columns:22px minmax(100px,150px) minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1))}.check b{font-weight:600}.check .val{color:var(--hk-muted);overflow-wrap:anywhere}.check button.val{justify-self:start;text-align:left;color:var(--hk-blue-text);font-weight:400}
@@ -7655,6 +7655,7 @@ class DiagnosisMixin {
 
   detail() {
     const base = this.selected;
+    if (base.object_type === "repository") return this.repositoryDetail(base);
     const item = { ...base, ...(this.details.get(this.objectKey(base)) || {}) };
     const key = this.objectKey(item);
     if (["automation", "script"].includes(item.object_type)) { this.ensureRuns(); this.ensureQuality(); }
@@ -7678,7 +7679,7 @@ class DiagnosisMixin {
     const primary = moreInfo || ap.primary;
     const exportable = ["entity", "device", "area", "automation", "script", "scene", "dashboard"].includes(item.object_type);
     const reloadIds = item.object_type === "integration" && item.status === "problem" ? item.entries.filter(e => e.status === "problem").map(e => e.object_id) : [];
-    const menu = [reloadIds.length ? ["mdi:reload", "actReload", `data-act-reload="${this.esc(reloadIds.join(","))}"`] : null, ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(item.object_type === "integration" ? this.objectKey(item.entries[0]) : key)}"`], exportable ? ["mdi:export-variant", "xpButton", `data-xp-from="${this.esc(key)}"`] : null, null, ...ap.menu];
+    const menu = [reloadIds.length ? ["mdi:reload", "actReload", `data-act-reload="${this.esc(reloadIds.join(","))}"`] : null, item.object_type === "integration" && !item.entries.length ? null : ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(item.object_type === "integration" ? this.objectKey(item.entries[0]) : key)}"`], exportable ? ["mdi:export-variant", "xpButton", `data-xp-from="${this.esc(key)}"`] : null, null, ...ap.menu];
     const summary = this.detailSummary(item, key).map(([label, value]) => `<span><small>${label}</small><b>${value}</b></span>`).join("");
     const tablist = tabs.map(([id, label, count, tone]) => `<button class="tab" role="tab" id="hk-tab-${id}" aria-selected="${id === tab}" aria-controls="hk-tabpanel" tabindex="${id === tab ? 0 : -1}" data-detail-tab="${id}">${this.t(label)}${count ? ` <em>${this.formatNumber(count)}</em>` : ""}${tone ? `<i class="tabdot ${tone}" aria-hidden="true"></i>` : ""}</button>`).join("");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t(item.object_type)}</span></div>
@@ -20826,7 +20827,7 @@ class SystemMixin {
       item.stage && item.stage !== "stable" ? fact("appStage", this.esc(item.stage)) : "",
     ].join("");
     const text = item.description ? `<div class="pad"><p class="factnote">${this.esc(item.description)}</p></div>` : "";
-    return `<div class="stack"><section class="panel"><div class="panelhead"><div><h2>${this.t("app")}</h2><p>${this.t("appHint")}</p></div></div><div class="facts">${rows}</div>${text}</section></div>`;
+    return `<div class="stack">${this.usageCard(this.usageOfApp(item))}<section class="panel"><div class="panelhead"><div><h2>${this.t("app")}</h2><p>${this.t("appHint")}</p></div></div><div class="facts">${rows}</div>${text}</section></div>`;
   }
 
   appAccessCard(item) {
@@ -21766,7 +21767,7 @@ Object.assign(TEXT.de, {
   hacsStep1: "Den Grund in HACS ansehen (⋮-Menü der Zeile).", hacsStep2: "Prüfen, was daran hängt: bei einer Integration die Entitäten und Automationen, bei einer Karte die Dashboards.",
   hacsStep3: "Je nach Grund zu einem Nachfolger wechseln, weiter nutzen oder in HACS entfernen. Housekeeper ändert in HACS nichts.", hacsStep4: "Wer es bewusst weiter nutzt, ignoriert die Reparatur in Home Assistant. Sie steht dann hier als „ignoriert“.",
   hacsOpenRepairs: "Reparaturen in Home Assistant", hacsRemovedNote: "HACS hat dieses Repository aus seiner Liste genommen: {reason}. Es läuft weiter, bekommt aber keine Updates mehr. Was zu tun ist, steht unter Apps & Integrationen → HACS.",
-  hacsNone: "Keine installierten Repositories gefunden.", hacsLoading: "Die Repositories werden gelesen …", hacsOpenInHacs: "In HACS öffnen", hacsOpenDetails: "Details öffnen", hacsLeavesPanel: "Öffnet Home Assistant in einem neuen Tab",
+  hacsNone: "Keine installierten Repositories gefunden.", hacsLoading: "Die Repositories werden gelesen …", hacsOpenInHacs: "In HACS öffnen", hacsOpenDetails: "Details öffnen",
 });
 Object.assign(TEXT.en, {
   components: "Apps & integrations", componentsSubtitle: "What is installed and whether it runs: apps and integrations by domain, with version, status and scope. Read-only; the numbers come from the scan.",
@@ -21785,7 +21786,7 @@ Object.assign(TEXT.en, {
   hacsStep1: "Look up the reason in HACS (⋮ menu of the row).", hacsStep2: "Check what depends on it: for an integration the entities and automations, for a card the dashboards.",
   hacsStep3: "Depending on the reason, switch to a successor, keep using it or remove it in HACS. Housekeeper changes nothing in HACS.", hacsStep4: "If you keep using it on purpose, ignore the repair in Home Assistant. It then shows here as “ignored”.",
   hacsOpenRepairs: "Repairs in Home Assistant", hacsRemovedNote: "HACS took this repository out of its list: {reason}. It keeps running but gets no more updates. What to do is under Apps & integrations → HACS.",
-  hacsNone: "No installed repositories found.", hacsLoading: "Reading the repositories …", hacsOpenInHacs: "Open in HACS", hacsOpenDetails: "Open details", hacsLeavesPanel: "Opens Home Assistant in a new tab",
+  hacsNone: "No installed repositories found.", hacsLoading: "Reading the repositories …", hacsOpenInHacs: "Open in HACS", hacsOpenDetails: "Open details",
 });
 
 const COMP_RANK = { problem: 3, disabled: 2, active: 1, ignored: 0 };
@@ -21793,7 +21794,7 @@ const COMP_RANK = { problem: 3, disabled: 2, active: 1, ignored: 0 };
 class ComponentsMixin {
   // The config entries grouped by domain, with the sums the list shows.
   compIntegrations() {
-    return this.memo("compInt", [this.data?.objects, this.reliability?.entries, this.sysState("storage").data, this.lang], () => {
+    return this.memo("compInt", [this.data, this.reliability?.entries, this.sysState("storage").data, this.lang], () => {
       const sizes = new Map((this.sysState("storage").data?.custom_integrations || []).map(x => [x.domain, x.bytes]));
       const groups = new Map();
       for (const o of this.data?.objects || []) {
@@ -21809,6 +21810,12 @@ class ComponentsMixin {
         const row = this.reliability?.available ? this.reliabilityRow(o) : null;
         if (row && row.availability !== null && row.availability !== undefined) g.avail = g.avail === null ? row.availability : Math.min(g.avail, row.availability);
         groups.set(o.domain, g);
+      }
+      // Installed without an entry: never set up, or set up in YAML.
+      for (const { domain } of this.data?.meta?.custom_installed || []) {
+        if (groups.has(domain)) continue;
+        const o = this.findObject(`integration:${domain}`);
+        if (o) groups.set(domain, { domain, name: o.name, custom: true, version: o.integration_version, entries: [], entities: o.entity_count, devices: 0, status: o.status, avail: null, hacs: o.hacs || null, bytes: sizes.get(domain) ?? null });
       }
       return [...groups.values()];
     });
@@ -21835,11 +21842,13 @@ class ComponentsMixin {
     const hasSize = items.some(g => g.bytes !== null);
     const hasAvail = items.some(g => g.avail !== null);
     const max = Math.max(0, ...items.map(g => g.bytes || 0));
+    const use = name === "custom" ? this.usageParts(items, g => this.usageOfDomain(g.domain, g.entries)) : null;
     const origin = g => this.t(g.custom ? "originKindCustom" : "originKindCore");
     const columns = [
       { key: "name", label: "sysColIntegration", cell: g => this.compNameCell(g) },
       { key: "version", label: "compColVersion", cell: g => `${this.esc(g.version || "–")}${g.hacs?.pending_update ? ` <span class="pill warn" title="${this.esc(this.t("compUpdateHint", { v: g.hacs.available_version || "" }))}">${this.t("compUpdate")}</span>` : ""}${g.hacs ? `<small class="placeline">${this.t("compFilterViaHacs")}</small>` : ""}` },
       { key: "state", label: "sysColState", cell: g => this.pill(g.status) },
+      ...(use ? [use.column] : []),
       { key: "entities", label: "entities", dir: "desc", cell: g => this.esc(this.formatNumber(g.entities)) },
       { key: "devices", label: "compColDevices", dir: "desc", cell: g => this.esc(this.formatNumber(g.devices)) },
       ...(hasAvail ? [{ key: "avail", label: "compColAvail", dir: "asc", cell: g => (g.avail === null ? "–" : `${this.esc(this.formatNumber(Math.round(g.avail * 10) / 10))} %`) }] : []),
@@ -21852,6 +21861,7 @@ class ComponentsMixin {
         { key: "entities", label: "entities", dir: "desc", get: g => g.entities },
         { key: "version", label: "compColVersion", dir: "asc", get: g => g.version },
         { key: "state", label: "sysColState", dir: "desc", get: g => COMP_RANK[g.status] ?? 1 },
+        ...(use ? [use.sort] : []),
         { key: "devices", label: "compColDevices", dir: "desc", get: g => g.devices },
         ...(hasSize ? [{ key: "size", label: "sysColSize", dir: "desc", get: g => g.bytes }] : []),
         ...(hasAvail ? [{ key: "avail", label: "compColAvail", dir: "asc", get: g => g.avail }] : []),
@@ -21859,12 +21869,13 @@ class ComponentsMixin {
       filters: [
         ...(items.some(g => g.hacs) ? [{ name: "hacs", label: "compFilterHacs", all: this.t("compFilterHacs"), options: [["update", this.t("compFilterUpdate")], ["hacs", this.t("compFilterViaHacs")]] }] : []),
         { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["problem", this.statusLabel("problem")], ["disabled", this.statusLabel("disabled")], ["active", this.statusLabel("active")]] },
+        ...(use ? [use.filter] : []),
       ],
-      filterFns: { state: (g, v) => g.status === v, hacs: (g, v) => (v === "update" ? Boolean(g.hacs?.pending_update) : Boolean(g.hacs)) },
+      filterFns: { ...(use ? { usage: use.fn } : {}), state: (g, v) => g.status === v, hacs: (g, v) => (v === "update" ? Boolean(g.hacs?.pending_update) : Boolean(g.hacs)) },
       text: g => `${g.name} ${g.domain}`, tie: g => g.domain, empty: "compNoIntegrations",
       rowAttrs: g => this.compRowAttrs(g), columns, after: g => this.compEntryRows(g, columns.length),
-      exportName: "integrations", header: [this.t("sysColIntegration"), "Domain", this.t("compColOrigin"), this.t("compColVersion"), this.t("sysColState"), this.t("compColEntries"), this.t("entities"), this.t("compColDevices"), this.t("intHacsAvailable"), this.t("compUpdate")],
-      rows: g => [g.name, g.domain, origin(g), g.version || "", this.statusLabel(g.status), g.entries.length, g.entities, g.devices, g.hacs ? g.hacs.available_version || "" : "", g.hacs ? (g.hacs.pending_update ? "yes" : "no") : ""],
+      exportName: "integrations", header: [this.t("sysColIntegration"), "Domain", this.t("compColOrigin"), this.t("compColVersion"), this.t("sysColState"), this.t("compColEntries"), this.t("entities"), this.t("compColDevices"), this.t("intHacsAvailable"), this.t("compUpdate"), ...(use ? [this.t("usageCol")] : [])],
+      rows: g => [g.name, g.domain, origin(g), g.version || "", this.statusLabel(g.status), g.entries.length, g.entities, g.devices, g.hacs ? g.hacs.available_version || "" : "", g.hacs ? (g.hacs.pending_update ? "yes" : "no") : "", ...(use ? [use.text(g)] : [])],
     });
   }
 
@@ -21888,20 +21899,21 @@ class ComponentsMixin {
     return `<div class="hacsadvice"><div class="panelhead"><h2>${this.t("hacsWhatTitle")}</h2><div class="actions"><button class="btn" data-ha-path="/config/repairs"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("hacsOpenRepairs")}</button></div></div><ol class="factnote">${[1, 2, 3, 4].map(n => `<li>${this.t(`hacsStep${n}`)}</li>`).join("")}</ol></div>`;
   }
 
-  // A row of an integration that is set up opens its page in the panel; everything else has no entries and opens in HACS.
+  // Every row opens a page in the panel: that of the integration, or a small one of the repository.
   compHacsList(rows) {
     const st = row => this.hacsState(row);
-    const page = r => (r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : "");
+    const page = r => (r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`);
+    const use = this.usageParts(rows, r => this.usageOfRepo(r));
     const path = r => `data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(r.id)}`)}"`;
-    const leaves = `<ha-icon class="leaves" icon="mdi:open-in-new" title="${this.esc(this.t("hacsLeavesPanel"))}"></ha-icon>`;
     const columns = [
-      { key: "name", label: "hacsColRepo", cell: r => (page(r) ? this.nameCell(r.name, r.full_name) : `<div class="leavesrow">${this.nameCell(r.name, r.full_name)}${leaves}</div>`) },
+      { key: "name", label: "hacsColRepo", cell: r => this.nameCell(r.name, r.full_name) },
       { key: "kind", label: "hacsColKind", cell: r => this.esc(this.hacsKind(r)) },
       { key: "installed", label: "hacsColInstalled", cell: r => this.esc(r.installed_version || "–") },
       { key: "latest", label: "hacsColLatest", cell: r => this.esc(r.available_version || "–") },
       { key: "state", label: "hacsColState", cell: r => `<span class="pill ${st(r).tone}">${this.t(st(r).key)}</span>${r.removed?.reason ? `<small>${this.esc(r.removed.reason)}</small>` : ""}` },
+      use.column,
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: r => this.rowMenuHtml([
-        ...(page(r) ? [["mdi:information-outline", "hacsOpenDetails", `data-object="${this.esc(page(r))}"`]] : []),
+        ["mdi:information-outline", "hacsOpenDetails", `data-object="${this.esc(page(r))}"`],
         ["mdi:open-in-new", "hacsOpenInHacs", path(r)],
         ["mdi:github", "intHacsGitHub", `href="${this.esc(`https://github.com/${r.full_name}`)}"`],
       ]) },
@@ -21913,16 +21925,18 @@ class ComponentsMixin {
         { key: "state", label: "hacsColState", dir: "desc", get: r => st(r).rank },
         { key: "name", label: "hacsColRepo", dir: "asc", get: r => r.name },
         { key: "kind", label: "hacsColKind", dir: "asc", get: r => this.hacsKind(r) },
+        use.sort,
       ],
       filters: [
         { name: "kind", label: "hacsColKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) },
         { name: "state", label: "hacsColState", all: this.t("allStatus"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")]] },
+        use.filter,
       ],
-      filterFns: { kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : r.archived) },
+      filterFns: { usage: use.fn, kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : r.archived) },
       text: r => `${r.name} ${r.full_name}`, tie: r => r.id, empty: "hacsNone",
-      rowAttrs: r => page(r) ? `data-object="${this.esc(page(r))}" tabindex="0" role="button" aria-label="${this.esc(r.name)}"` : `${path(r)} tabindex="0" role="link" aria-label="${this.esc(`${r.name} · ${this.t("hacsOpenInHacs")}`)}"`,
-      columns, exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState")],
-      rows: r => [r.full_name, r.id, r.category || "", r.installed_version || "", r.available_version || "", this.t(st(r).key)],
+      rowAttrs: r => `data-object="${this.esc(page(r))}" tabindex="0" role="button" aria-label="${this.esc(r.name)}"`,
+      columns, exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState"), this.t("usageCol")],
+      rows: r => [r.full_name, r.id, r.category || "", r.installed_version || "", r.available_version || "", this.t(st(r).key), use.text(r)],
     });
   }
 
@@ -21934,9 +21948,11 @@ class ComponentsMixin {
     const hasLoad = has("cpu_percent") || has("memory_usage"), hasSize = has("size_bytes");
     const max = Math.max(0, ...[...usage.values()].map(u => u.size_bytes || 0));
     const running = a => a.state === "started";
+    const links = this.usageParts(apps, a => this.usageOfApp(a));
     const columns = [
       { key: "name", label: "sysColApp", cell: a => this.nameCell(a.name, a.object_id) },
       { key: "state", label: "sysColState", cell: a => `<span class="pill ${running(a) ? "ok" : "mute"}">${this.t(running(a) ? "sysAppRunning" : "sysAppStopped")}</span>` },
+      links.column,
       { key: "version", label: "compColVersion", cell: a => `${this.esc(a.version || "–")}${a.update_available ? ` <span class="pill warn" title="${this.esc(this.t("compUpdateHint", { v: a.version_latest || "" }))}">${this.t("compUpdate")}</span>` : ""}` },
       { key: "latest", label: "compColLatest", cell: a => this.esc(a.version_latest || "–") },
       ...(hasLoad ? [
@@ -21948,19 +21964,20 @@ class ComponentsMixin {
     return this.sysList("compapps", apps, {
       sort: "name", dir: "asc",
       sorts: [
-        { key: "name", label: "sysColApp", dir: "asc", get: a => a.name }, { key: "state", label: "sysColState", dir: "desc", get: a => (running(a) ? 1 : 0) }, { key: "version", label: "compColVersion", dir: "asc", get: a => a.version }, { key: "latest", label: "compColLatest", dir: "asc", get: a => a.version_latest },
+        { key: "name", label: "sysColApp", dir: "asc", get: a => a.name }, { key: "state", label: "sysColState", dir: "desc", get: a => (running(a) ? 1 : 0) }, links.sort, { key: "version", label: "compColVersion", dir: "asc", get: a => a.version }, { key: "latest", label: "compColLatest", dir: "asc", get: a => a.version_latest },
         ...(hasLoad ? [{ key: "ram", label: "sysColRam", dir: "desc", get: a => use(a)?.memory_usage ?? null }, { key: "cpu", label: "sysColCpu", dir: "desc", get: a => use(a)?.cpu_percent ?? null }] : []),
         ...(hasSize ? [{ key: "size", label: "sysColData", dir: "desc", get: a => use(a)?.size_bytes ?? null }] : []),
       ],
       filters: [
         { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["on", this.t("sysAppRunning")], ["off", this.t("sysAppStopped")]] },
+        links.filter,
         ...(apps.some(a => a.update_available) ? [{ name: "update", label: "compColVersion", all: this.t("compUpdate"), options: [["yes", this.t("compFilterUpdate")]] }] : []),
       ],
-      filterFns: { state: (a, v) => running(a) === (v === "on"), update: a => Boolean(a.update_available) },
+      filterFns: { usage: links.fn, state: (a, v) => running(a) === (v === "on"), update: a => Boolean(a.update_available) },
       text: a => `${a.name} ${a.object_id}`, tie: a => a.object_id, empty: "compNoApps",
       rowAttrs: a => `data-object="${this.esc(this.objectKey(a))}" tabindex="0" role="button" aria-label="${this.esc(a.name)}"`, columns,
-      exportName: "apps", header: [this.t("sysColApp"), "Slug", this.t("sysColState"), this.t("compColVersion"), this.t("compColLatest"), "CPU %", "RAM bytes", "Data bytes"],
-      rows: a => [a.name, a.object_id, a.state || "", a.version || "", a.version_latest || "", use(a)?.cpu_percent ?? "", use(a)?.memory_usage ?? "", use(a)?.size_bytes ?? ""],
+      exportName: "apps", header: [this.t("sysColApp"), "Slug", this.t("sysColState"), this.t("compColVersion"), this.t("compColLatest"), "CPU %", "RAM bytes", "Data bytes", this.t("usageCol")],
+      rows: a => [a.name, a.object_id, a.state || "", a.version || "", a.version_latest || "", use(a)?.cpu_percent ?? "", use(a)?.memory_usage ?? "", use(a)?.size_bytes ?? "", links.text(a)],
     });
   }
 
@@ -21994,17 +22011,17 @@ class ComponentsMixin {
       { id: "core", icon: "mdi:puzzle-outline", label: this.t("compTabCore"), hint: this.t("compTabCoreHint"), count: core.length,
         facts: [fact(bad(core), "compSumProblem", "red")] },
       { id: "custom", icon: "mdi:puzzle-plus-outline", label: this.t("compTabCustom"), hint: this.t("compTabCustomHint"), count: custom.length,
-        facts: [fact(bad(custom), "compSumProblem", "red"), fact(custom.filter(g => g.hacs?.pending_update).length, "compSumUpdates", "warn"), sizeFact(customBytes)] },
+        facts: [fact(bad(custom), "compSumProblem", "red"), fact(custom.filter(g => this.usageOfDomain(g.domain, g.entries).key === "idle").length, "compSumIdle", "warn"), fact(custom.filter(g => g.hacs?.pending_update).length, "compSumUpdates", "warn"), sizeFact(customBytes)] },
     ];
     const hacsSt = this.data?.meta?.hacs_available ? this.sysEnsure("hacs") : null;
     const repos = hacsSt?.data?.repositories || [];
     if (hacsSt) {
       tabs.push({ id: "hacs", icon: "mdi:store-outline", label: this.t("compTabHacs"), hint: this.t("compTabHacsHint"), count: hacsSt.data ? repos.length : null,
-        facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn")] });
+        facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });
     }
     tabs.forEach((t, i) => { tabs[i] = { ...t, facts: t.facts.filter(Boolean), tone: t.facts.some(f => f?.tone === "red") ? "red" : "mute" }; });
     const open = this.viewTabOf("components", tabs, "core");
-    if (apps.length || custom.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations
+    if (apps.length || custom.length || repos.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations, the files of the cards
     this.sysEnsure("flows");
     const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.compHacsList(repos)}`;
     const body = open === "apps" ? this.compAppsList(apps) : open === "hacs" ? hacsBody : this.compIntegrationsList(open === "custom" ? custom : core, open);
@@ -22121,8 +22138,9 @@ Object.assign(TEXT.en, {
 const INT_RANK = { problem: 3, disabled: 2, active: 1, ignored: 0 };
 
 class IntegrationPageMixin {
-  // One synthetic object per domain that has config entries; they are not part of the inventory list.
-  buildIntegrationObjects(objects) {
+  // One synthetic object per domain that has config entries, and per installed custom integration without one
+  // (never set up, or set up in YAML); they are not part of the inventory list.
+  buildIntegrationObjects(objects, installed = null) {
     const groups = new Map();
     for (const o of objects) {
       if (o.object_type !== "config_entry") continue;
@@ -22137,6 +22155,11 @@ class IntegrationPageMixin {
       g.device_count += o.device_count || 0;
       if ((INT_RANK[o.status] ?? 1) > (INT_RANK[g.status] ?? 1)) g.status = o.status;
       groups.set(o.domain, g);
+    }
+    for (const c of installed || []) {
+      if (groups.has(c.domain)) continue;
+      const entities = objects.filter(o => o.object_type === "entity" && o.platform === c.domain).length;
+      groups.set(c.domain, { object_type: "integration", object_id: c.domain, domain: c.domain, name: c.name, custom: true, integration_version: c.version, integration_dir: null, documentation: c.documentation, hacs: c.hacs, entries: [], entity_count: entities, device_count: 0, status: c.loaded ? "active" : "not_loaded" });
     }
     return groups;
   }
@@ -22155,21 +22178,11 @@ class IntegrationPageMixin {
   intMembers(item) {
     const ids = new Set(this.intEntries(item).map(e => e.object_id));
     return this.memo("intMembers", [this.data?.objects, item.object_id], () => (this.data?.objects || []).filter(o =>
-      (o.object_type === "entity" && ids.has(o.config_entry_id)) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))));
+      (o.object_type === "entity" && (ids.has(o.config_entry_id) || (!ids.size && o.platform === item.domain))) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))));
   }
 
-  // Automations, scripts and scenes that use an entity of the integration.
-  intUsedBy(item) {
-    const found = new Map();
-    for (const m of this.intMembers(item)) {
-      if (m.object_type !== "entity") continue;
-      for (const edge of this.edgesTo(`entity:${m.object_id}`)) {
-        const src = this.findObject(edge.source);
-        if (src && ["automation", "script", "scene"].includes(src.object_type)) found.set(edge.source, src);
-      }
-    }
-    return [...found.values()];
-  }
+  // Everything outside the integration that uses one of its entities, devices or actions (see 79-usage.js).
+  intUsedBy(item) { return this.usageSources(item.domain); }
 
   intAccessTone(item) {
     const tones = this.intEntries(item).map(e => this.accessTone(e));
@@ -22177,11 +22190,13 @@ class IntegrationPageMixin {
   }
 
   intTabs(item) {
-    const used = this.intUsedBy(item).length;
-    const tabs = [["overview", "tabOverview"], ["members", "intTabMembers", this.intMembers(item).length]];
+    const used = this.intUsedBy(item).length, entries = this.intEntries(item).length;
+    const tabs = [["overview", "tabOverview"]];
+    if (entries || item.entity_count) tabs.push(["members", "intTabMembers", this.intMembers(item).length]);
     if (used) tabs.push(["used", "intTabUsed", used]);
     if (this.intEntries(item).some(e => this.reliabilityRow(e))) tabs.push(["reliability", "intTabRel"]);
-    tabs.push(["access", "accTab", null, this.intAccessTone(item)], ["technical", "tabTechnical"]);
+    if (entries) tabs.push(["access", "accTab", null, this.intAccessTone(item)]);
+    tabs.push(["technical", "tabTechnical"]);
     return tabs;
   }
 
@@ -22225,7 +22240,9 @@ class IntegrationPageMixin {
         { key: "devices", label: "objColDevices", dir: "desc", get: r => r.devices, cell: r => this.formatNumber(r.devices) },
       ],
     });
-    return `<div class="stack"><section class="panel"><div class="panelhead"><h2>${this.t("intEntriesTitle")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>${hacs}${folder}</div>`;
+    const usage = item.custom ? this.usageCard(this.usageOfDomain(item.domain, this.intEntries(item)), "used") : "";
+    const entries = rows || docs ? `<section class="panel"><div class="panelhead"><h2>${this.t(rows ? "intEntriesTitle" : "intDocs")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>` : "";
+    return `<div class="stack">${usage}${entries}${hacs}${folder}</div>`;
   }
 
   // What HACS says about the integration, for custom integrations that HACS installed.
@@ -22270,6 +22287,150 @@ class IntegrationPageMixin {
       row(this.t("intFirstCreated"), dates("created_at")[0] ? this.formatDate(dates("created_at")[0]) : ""), row(this.t("intLastModified"), dates("modified_at").slice(-1)[0] ? this.formatDate(dates("modified_at").slice(-1)[0]) : ""),
       row(this.t("intIds"), entries.map(e => e.object_id).join(", ")),
     ].join("")}</dl></div></section></div>`;
+  }
+}
+
+// "Usage" of custom integrations, HACS repositories and apps: who uses them, as far as Home Assistant shows it. A display
+// only: no finding, no count, no suggestion to remove anything. "None found" never means "not needed", and the page of each
+// object says why. Everything comes from the scan (edges, calls of actions, card types) and the storage report (card files).
+Object.assign(TEXT.de, {
+  usageCol: "Verwendung", usage_used: "Verwendet", usage_idle: "Nicht eingerichtet", usage_none: "Keine Verwendung gefunden", usage_na: "Nicht prüfbar", usage_link: "Verbunden", usage_nolink: "Keine Verbindung gefunden",
+  usagePlaces: "an {n} Stellen", usagePlaces1: "an 1 Stelle", usageDash: "auf {n} Dashboards", usageDash1: "auf 1 Dashboard", usageWith: "mit {names}", usageAll: "Alle {n} ansehen",
+  usageX_idle: "Die Integration ist installiert, aber nicht geladen, und es gibt keinen Eintrag. Entweder wurde sie nie eingerichtet, oder nach der Installation fehlt noch ein Neustart. Steht sie in der YAML-Konfiguration, konnte sie nicht starten.",
+  usageX_none: "Keine Automation, kein Skript, keine Szene und kein Dashboard nutzt eine Entität, ein Gerät oder eine Aktion dieser Integration. Sie kann trotzdem nützlich sein, zum Beispiel über Benachrichtigungen oder eine eigene Oberfläche.",
+  usageX_card: "Kein Dashboard nutzt eine Karte aus diesem Repository. Erweiterungen, die andere Karten oder die Oberfläche verändern, erkennt Housekeeper nicht immer.",
+  usageX_naCard: "Housekeeper kann nicht erkennen, welche Karten dieses Repository mitbringt.", usageX_naTheme: "Das gewählte Theme kann pro Gerät im Browser gespeichert sein. Das sieht Housekeeper nicht.", usageX_na: "Für diese Art kann Housekeeper die Verwendung nicht feststellen.",
+  usageX_link: "Vermutet aus den Einstellungen der Integration.", usageX_nolink: "Keine Integration verweist auf diese App. Viele Apps werden direkt genutzt, zum Beispiel Dateifreigaben oder Editoren. Das sieht Home Assistant nicht.",
+  compSumIdle: "nicht eingerichtet", not_loaded: "Nicht geladen",
+});
+Object.assign(TEXT.en, {
+  usageCol: "Usage", usage_used: "Used", usage_idle: "Not set up", usage_none: "No usage found", usage_na: "Cannot be checked", usage_link: "Connected", usage_nolink: "No connection found",
+  usagePlaces: "in {n} places", usagePlaces1: "in 1 place", usageDash: "on {n} dashboards", usageDash1: "on 1 dashboard", usageWith: "with {names}", usageAll: "Show all {n}",
+  usageX_idle: "The integration is installed but not loaded, and it has no entry. Either it was never set up, or a restart is still missing after the installation. If it is in the YAML configuration, it could not start.",
+  usageX_none: "No automation, script, scene or dashboard uses an entity, a device or an action of this integration. It can still be useful, for example through notifications or an interface of its own.",
+  usageX_card: "No dashboard uses a card from this repository. Housekeeper does not always recognise extensions that change other cards or the interface.",
+  usageX_naCard: "Housekeeper cannot tell which cards this repository brings.", usageX_naTheme: "The chosen theme can be stored per device in the browser. Housekeeper does not see that.", usageX_na: "Housekeeper cannot determine the usage of this kind.",
+  usageX_link: "Assumed from the settings of the integration.", usageX_nolink: "No integration refers to this app. Many apps are used directly, for example file shares or editors. Home Assistant does not see that.",
+  compSumIdle: "not set up", not_loaded: "Not loaded",
+});
+
+const USAGE_TONE = { used: "ok", link: "ok", idle: "warn", none: "mute", nolink: "mute", na: "mute" };
+const USAGE_ORDER = ["idle", "none", "nolink", "na", "link", "used"];
+const USAGE_SHOWN = 5; // places on the overview of a page; the tab "Usage" lists all
+
+class UsageMixin {
+  // domain -> the objects outside it that use one of its entities, devices or entries, or call one of its actions.
+  usageIndex() {
+    return this.memo("usageIndex", [], () => {
+      const found = new Map(), entryDomain = new Map();
+      const objects = this.data?.objects || [];
+      for (const o of objects) if (o.object_type === "config_entry") entryDomain.set(o.object_id, o.domain);
+      const domainsOf = o => {
+        if (!o) return [];
+        if (o.object_type === "config_entry") return [o.domain];
+        if (o.object_type === "device") return (o.config_entry_ids || []).map(id => entryDomain.get(id)).filter(Boolean);
+        return o.object_type === "entity" ? [entryDomain.get(o.config_entry_id) || o.platform].filter(Boolean) : [];
+      };
+      const add = (domain, key) => {
+        const source = this.findObject(key);
+        if (!source || domainsOf(source).includes(domain)) return; // a group of the integration itself is no use from outside
+        if (!found.has(domain)) found.set(domain, new Map());
+        found.get(domain).set(key, source);
+      };
+      for (const o of objects) {
+        const domains = domainsOf(o);
+        if (!domains.length) continue;
+        for (const edge of this.edgesTo(this.objectKey(o))) if (USAGE_RELATIONS.includes(edge.relation)) domains.forEach(d => add(d, edge.source));
+      }
+      for (const [action, keys] of Object.entries(this.data?.action_calls || {})) for (const key of keys) add(action.split(".")[0], key);
+      return found;
+    });
+  }
+
+  usageSources(domain) { return [...(this.usageIndex().get(domain)?.values() || [])]; }
+
+  // The custom integrations Home Assistant found in the folder, by domain; null when that is unknown.
+  customInstalled() {
+    const list = this.data?.meta?.custom_installed;
+    return Array.isArray(list) && list.length ? this.memo("customInstalled", [list], () => new Map(list.map(c => [c.domain, c]))) : null;
+  }
+
+  // { key, sources, why, unit }: what is known about the use of an integration.
+  usageOfDomain(domain, entries) {
+    const installed = this.customInstalled();
+    if (installed && !installed.get(domain)?.loaded && !entries.some(e => e.status !== "ignored")) return { key: "idle", sources: [], why: "idle" };
+    const sources = this.usageSources(domain);
+    return sources.length ? { key: "used", sources, unit: "usagePlaces" } : { key: "none", sources, why: "none" };
+  }
+
+  // The same for a repository; null while the storage report that names the card files is still being read.
+  usageOfRepo(r) {
+    const na = why => ({ key: "na", sources: [], why });
+    if (r.category === "integration") {
+      if (!r.domain || !this.customInstalled()) return na("na");
+      return this.usageOfDomain(r.domain, this.findObject(`integration:${r.domain}`)?.entries || []);
+    }
+    if (r.category !== "plugin") return na(r.category === "theme" ? "naTheme" : "na");
+    const st = this.sysState("storage");
+    if (!st.data) return st.error ? na("naCard") : null;
+    const folder = `/${String(r.full_name).split("/").pop().toLowerCase()}/`;
+    const own = (st.data.cards || []).filter(c => ["/hacsfiles", "/local/community"].some(base => String(c.url).toLowerCase().startsWith(base + folder)));
+    const names = new Set(own.flatMap(c => c.elements || []));
+    const dashboards = (this.data?.objects || []).filter(o => o.object_type === "dashboard" && o.health);
+    if (!names.size || !dashboards.length) return na("naCard");
+    const sources = dashboards.filter(d => (d.health.custom_types || []).some(x => names.has(x)));
+    return sources.length ? { key: "used", sources, unit: "usageDash" } : { key: "none", sources, why: "card" };
+  }
+
+  // An app: only whether an integration seems to hang on it. Home Assistant sees nothing of its direct use.
+  usageOfApp(a) {
+    const sources = this.edgesTo(this.objectKey(a)).filter(e => e.relation === "CONNECTED").map(e => this.findObject(e.source)).filter(Boolean);
+    return sources.length ? { key: "link", sources, why: "link" } : { key: "nolink", sources, why: "nolink" };
+  }
+
+  usageNote(u) {
+    const n = u.sources.length;
+    if (u.key === "link") return this.t("usageWith", { names: [...new Set(u.sources.map(s => s.name || s.object_id))].join(", ") });
+    return u.key === "used" ? (n === 1 ? this.t(`${u.unit}1`) : this.t(u.unit, { n: this.formatNumber(n) })) : "";
+  }
+
+  usagePill(u) { return `<span class="pill ${USAGE_TONE[u.key]}">${this.t(`usage_${u.key}`)}</span>`; }
+
+  // Column, sort and filter of a list; `of` gives the usage of a row, or null while it is not known yet.
+  usageParts(items, of) {
+    const key = item => of(item)?.key || "", present = new Set(items.map(key));
+    return {
+      column: { key: "usage", label: "usageCol", cell: item => { const u = of(item), note = u && this.usageNote(u); return u ? `${this.usagePill(u)}${note ? `<small class="placeline">${this.esc(note)}</small>` : ""}` : "–"; } },
+      sort: { key: "usage", label: "usageCol", dir: "asc", get: item => USAGE_ORDER.indexOf(key(item)) * 1e6 + (of(item)?.sources.length || 0) },
+      filter: { name: "usage", label: "usageCol", all: this.t("usageCol"), options: USAGE_ORDER.filter(k => present.has(k)).map(k => [k, this.t(`usage_${k}`)]) },
+      fn: (item, v) => key(item) === v,
+      text: item => { const u = of(item); return u ? [this.t(`usage_${u.key}`), this.usageNote(u)].filter(Boolean).join(", ") : ""; },
+    };
+  }
+
+  // The card on top of a page: the places, or why there are none. `tab` names the tab that lists all of them.
+  usageCard(u, tab = "") {
+    if (!u) return `<section class="panel"><div class="panelhead"><h2>${this.t("usageCol")}</h2></div><div class="pad">–</div></section>`;
+    const n = u.sources.length, shown = tab ? u.sources.slice(0, USAGE_SHOWN) : u.sources;
+    const rows = shown.map(o => `<div class="row usagerow" data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button">${this.tile(o.object_type)}<span class="row-text"><strong>${this.esc(o.name || o.object_id)}</strong><small>${this.esc(this.t(o.object_type))}</small></span></div>`).join("");
+    const all = tab && n > shown.length ? `<div class="pad"><button type="button" class="link" data-detail-tab-go="${tab}">${this.t("usageAll", { n: this.formatNumber(n) })}</button></div>` : "";
+    const why = u.why ? `<div class="pad"><p class="factnote">${this.esc(this.t(`usageX_${u.why}`))}</p></div>` : "";
+    const note = u.key === "used" ? `<p>${this.esc(this.usageNote(u))}</p>` : "";
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("usageCol")}</h2>${note}</div>${this.usagePill(u)}</div>${why}${rows}${all}</section>`;
+  }
+
+  // The page of a repository without a page of its own (card, theme, ...): an object made from the list of HACS.
+  repositoryObject(id) {
+    const r = (this.sysState("hacs").data?.repositories || []).find(x => x.id === id);
+    return r ? { object_type: "repository", object_id: r.id, name: r.name, repo: r } : undefined;
+  }
+
+  repositoryDetail(item) {
+    const r = item.repo, back = this.trail.length ? this.trail[this.trail.length - 1].name : this.t(this.view);
+    if (r.category === "plugin") this.sysEnsure("storage");
+    return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t("hacsColRepo")}</span></div>
+      <div class="panel detailhead">${this.tile("repository")}<div><div class="headpills"><span class="pill mute">${this.esc(this.hacsKind(r))}</span></div><h1>${this.esc(r.name)}</h1><span class="id">${this.esc(r.full_name)}</span></div></div>
+      <div class="stack">${this.usageCard(this.usageOfRepo(r))}${this.intHacsCard(r)}</div>`;
   }
 }
 
@@ -28916,7 +29077,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.selected !== obj) { this.detailTab = this._pendingTab || "overview"; this._pendingTab = null; }
     this.selected = obj;
     const key = this.objectKey(obj);
-    if (obj.object_type === "integration" && !this.details.has(key)) this.details.set(key, {}); // made in the panel, nothing to ask the backend
+    if (["integration", "repository"].includes(obj.object_type) && !this.details.has(key)) this.details.set(key, {}); // made in the panel, nothing to ask the backend
     // A failed read is kept as a gap, not as an object without relations: opening the page again asks again.
     if (this.details.has(key) && !this.details.get(key)?._failed) { this.render(); this.scrollIntoView?.({ block: "start" }); return; }
     this.detailLoading = true;
@@ -29039,9 +29200,10 @@ class HAHousekeeperPanel extends HTMLElement {
 
   findObject(key) {
     if (!this.data) return undefined;
+    if (String(key).startsWith("repository:")) return this.repositoryObject(key.slice(11)); // from the list of HACS, not of the scan
     if (!this._index || this._indexSource !== this.data) {
       this._index = new Map(this.data.objects.map(item => [this.objectKey(item), item]));
-      for (const g of this.buildIntegrationObjects(this.data.objects).values()) this._index.set(this.objectKey(g), g); // pages of whole integrations, not inventory rows
+      for (const g of this.buildIntegrationObjects(this.data.objects, this.data.meta?.custom_installed).values()) this._index.set(this.objectKey(g), g); // pages of whole integrations, not inventory rows
       this._indexSource = this.data;
     }
     return this._index.get(key);
@@ -29064,7 +29226,8 @@ class HAHousekeeperPanel extends HTMLElement {
         : item.device_id ? `/config/devices/device/${encodeURIComponent(item.device_id)}` : `/config/entities?search=${encodeURIComponent(item.object_id)}`;
       case "dashboard": return `/${encodeURIComponent(item.url_path || "lovelace")}`;
       case "app": return `/hassio/addon/${encodeURIComponent(item.slug || item.object_id)}/info`;
-      case "config_entry": case "integration": return `/config/integrations/integration/${encodeURIComponent(item.domain)}`;
+      case "repository": return null;
+      case "config_entry": case "integration": return item.entries && !item.entries.length ? null : `/config/integrations/integration/${encodeURIComponent(item.domain)}`;
       case "floor": return "/config/areas/dashboard";
       case "label": return "/config/labels";
       default: return null;
@@ -29910,6 +30073,7 @@ class HAHousekeeperPanel extends HTMLElement {
     };
     root.querySelectorAll("tr[data-object], g[data-graph]").forEach(openByKey);
     root.querySelectorAll("tr[data-ha-path]").forEach(openByKey);
+    root.querySelectorAll("div.usagerow[data-object]").forEach(openByKey);
     root.querySelectorAll("div.startint[data-object]").forEach(openByKey);
     root.querySelectorAll("tr[data-plan-open], tr[data-rem-row], tr[data-note-edit], tr[data-inc-row], tr[data-bh-row], tr[data-mcp-row], tr[data-space-toggle], tr[data-space-ent]").forEach(openByKey);
     root.querySelectorAll("g[data-graph-group]").forEach(openByKey);
@@ -30232,7 +30396,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

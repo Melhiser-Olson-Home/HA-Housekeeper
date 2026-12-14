@@ -93,6 +93,7 @@ from .const import (
 )
 from .coverage import CoverageStore
 from .criteria import CriteriaStore
+from .custom_installed import custom_installed
 from .dashboard_analysis import (
     HELPER_DOMAINS,
     annotate_findings,
@@ -1969,6 +1970,7 @@ class InventoryScanner:
             for item in integrations:
                 if item["custom"] and item["domain"] in hacs:
                     item["hacs"] = hacs[item["domain"]]
+        custom_found = await custom_installed(self.hass, hacs)
         apps = await _app_inventory(self.hass, self._unchecked)
         self.scan_coverage.checked("registry")
         if not has_supervisor(self.hass):
@@ -2447,6 +2449,7 @@ class InventoryScanner:
                 "ha_version": HA_VERSION,
                 "hacs_available": hacs is not None,
                 "hacs_store": store_kind(self.hass),
+                "custom_installed": custom_found,
                 "hacs_housekeeper": hacs.get(DOMAIN) if hacs is not None else None,
                 "hacs_removed": [
                     {"id": key, **value}
