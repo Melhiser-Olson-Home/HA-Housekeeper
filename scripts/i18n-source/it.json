@@ -2084,7 +2084,6 @@
 "polDesc_state_rate": "d49beb00",
 "polLimit": "80c69051",
 "polLimitSave": "1509f561",
-"polPending": "a0b15b8c",
 "polRate": "5f2643b5",
 "flowTab": "f1273dc7",
 "flowMode": "5e23ec6a",
@@ -8012,7 +8011,15 @@
 "polKeptInbound": "db00247a",
 "polKeptInbound1": "2c04ed2d",
 "polKeptShow": "0df6f1ca",
-"goalsUnknown": "fd024bab"
+"goalsUnknown": "fd024bab",
+"polPendingGo": "e20bd7d7",
+"polWaits": "cbf99f9e",
+"polSaved": "b5c120b3",
+"polLimitRange": "02e737fe",
+"polLimitBad": "5609ad89",
+"polLimitNone": "ee15f563",
+"polPrefixBad": "33c3dbf9",
+"polLimitPersons": "eb743b01"
 },
 "setup": {
 "title": "644c2647",

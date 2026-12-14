@@ -24,7 +24,7 @@ Object.assign(TEXT.de, {
   polRule_battery_no_automation: "Batterie niedrig ohne Automation", polDesc_battery_no_automation: "Batterien unter der eingestellten Schwelle, auf die keine Automation direkt verweist. Prüft eine Automation alle Batterien auf einmal, meldet die Regel nichts.",
   polRule_recorder_unused: "Schreibt viel in den Recorder, wird nicht verwendet", polDesc_recorder_unused: "Entitäten mit mindestens {n} Änderungen pro Tag in den letzten Last-Zahlen, auf die nichts verweist. Kandidaten für den Recorder-Ausschluss. Die Regel startet keine Recorder-Abfrage.",
   polRule_recorder_retention: "Lange Aufbewahrung bei großer Datenbank", polDesc_recorder_retention: "Der Recorder behält mehr als {n} Tage und die Datenbank ist größer als {gb} GB. Die Regel liest die zuletzt berechneten Datenbank-Zahlen.",
-  polPendingLoad: "Noch nicht berechnet: Öffne Recorder → Last einmal, dann prüft die Regel diese Zahlen.", polPendingDb: "Noch nicht berechnet: Öffne Recorder → Datenbank einmal, dann prüft die Regel diese Zahlen.",
+  polPendingLoad: "Noch nicht berechnet: Öffne Recorder → Last einmal, dann prüft die Regel diese Zahlen.", polPendingGo: "Dorthin", polWaits: "wartet auf Zahlen", polPendingDb: "Noch nicht berechnet: Öffne Recorder → Datenbank einmal, dann prüft die Regel diese Zahlen.",
   polAlso_automation_literal_ids: "Feste IDs: {ids}", polAlso_exposure_sensitive: "Freigegeben für: {ids}",
   polRetention: "Behält {days} Tage, Datenbank {size}", polTriggers: "{n} Auslöser",
 });
@@ -53,7 +53,7 @@ Object.assign(TEXT.en, {
   polRule_battery_no_automation: "Low battery without an automation", polDesc_battery_no_automation: "Batteries below the set threshold that no automation refers to directly. If an automation checks all batteries at once, the rule reports nothing.",
   polRule_recorder_unused: "Writes a lot to the recorder, unused", polDesc_recorder_unused: "Entities with at least {n} changes per day in the last load numbers that nothing refers to. Candidates for a recorder exclusion. The rule never starts a recorder query.",
   polRule_recorder_retention: "Long retention with a big database", polDesc_recorder_retention: "The recorder keeps more than {n} days and the database is bigger than {gb} GB. The rule reads the last calculated database numbers.",
-  polPendingLoad: "Not calculated yet: open Recorder → Load once, then the rule checks those numbers.", polPendingDb: "Not calculated yet: open Recorder → Database once, then the rule checks those numbers.",
+  polPendingLoad: "Not calculated yet: open Recorder → Load once, then the rule checks those numbers.", polPendingGo: "Go there", polWaits: "waits for numbers", polPendingDb: "Not calculated yet: open Recorder → Database once, then the rule checks those numbers.",
   polAlso_automation_literal_ids: "Literal ids: {ids}", polAlso_exposure_sensitive: "Exposed to: {ids}",
   polRetention: "Keeps {days} days, database {size}", polTriggers: "{n} triggers",
 });

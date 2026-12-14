@@ -1271,6 +1271,27 @@ test("policies: rules switch, violations list with hide buttons, hidden ones are
   assert.ok(shadow.innerHTML.includes("Switch on a rule above"));
 });
 
+test("a setting of a rule that is not saved says so and keeps what was typed; a rule that waits is not fine", async () => {
+  const calls = [];
+  const { el, shadow } = panel("en", { setTimeout: () => 0 });
+  const rule = (id, extra = {}) => ({ id, enabled: true, count: 0, ignored: 0, items: [], ...extra });
+  const limits = { automation_triggers: { value: 10, min: 2, max: 100 }, user_inactive: { value: 90, min: 1, max: 90 } };
+  const answer = { available: true, enabled: 2, violations: 1, limits, rules: [rule("automation_triggers"), rule("state_rate", { pending: true }), rule("user_inactive", { enabled: false }), rule("entity_area", { count: 1, items: [{ object_type: "entity", object_id: "light.a", name: "A", key: "k" }] })] };
+  let fail = false;
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg.type); if (fail) throw { message: "disk full" }; return msg.type.endsWith("/policies") ? answer : {}; } };
+  el.policies = { ...answer, rules: answer.rules.map(r => ({ ...r, count: 0, items: [] })) };
+  el._policiesRequested = true; el.view = "policies"; el.render();
+  assert.ok(shadow.innerHTML.includes("waits for numbers") && shadow.innerHTML.includes('data-jump="recorder" data-jump-tab="load"'));
+  assert.ok(shadow.innerHTML.includes('id="polLimit-user_inactive"'), "the page of persons uses this limit, so it can be set while the rule is off");
+  el.polDrafts = { automation_triggers: "999" };
+  await el.setPolicyLimit("999", "automation_triggers");
+  assert.ok(!calls.length && shadow.innerHTML.includes("from 2 to 100") && shadow.innerHTML.includes('value="999"'));
+  fail = true; await el.setPolicyLimit("50", "automation_triggers");
+  assert.ok(shadow.innerHTML.includes("disk full") && shadow.innerHTML.includes("data-policy-toggle"));
+  fail = false; await el.changePolicy({ type: "ha_housekeeper/set_policy", rule: "entity_area", enabled: true }, "entity_area");
+  assert.ok(shadow.innerHTML.includes("data-policy-toggle") && shadow.innerHTML.includes("1 violation") && shadow.innerHTML.includes('value="50"'), "stays on the rules, with what was typed");
+});
+
 test("policies, second stage: duplicate names, labels and the naming scheme with its prefix editor", async () => {
   const calls = [];
   const { el, shadow } = panel("en", { setTimeout: () => 0 });

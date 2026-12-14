@@ -1,6 +1,7 @@
 // PoliciesMixin: quality rules you switch on and the objects that break them; mixed into the panel in 99-register.js.
 // Which limits a rule lets the person set; most have one under the rule's own name.
 const POL_LIMITS = Object.fromEntries(["state_rate", "automation_triggers", "dashboard_size", "recorder_unused", "user_inactive", "user_old_tokens", "companion_silent"].map(id => [id, [id]]));
+const PERSON_RULES = ["user_inactive", "user_old_tokens", "companion_silent"];
 POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
 
 class PoliciesMixin {
@@ -19,20 +20,33 @@ class PoliciesMixin {
     setTimeout(() => this.loadPolicies(), 0);
   }
 
-  async changePolicy(call) {
+  // Saves one setting of the rules. `at` is the rule or limit it belongs to: an error stands there and what was
+  // typed stays; `drafts` are the fields that are settled once it is saved.
+  async changePolicy(call, at = "", drafts = []) {
+    if (this.view === "policies") (this.viewTab ||= {}).policies ||= "rules"; // a first violation must not move the page to its tab
+    this.polErr = null;
     try { await this._hass.callWS(call); }
-    catch (err) { this.policiesError = this.errText(err); }
+    catch (err) { this.polErr = { at, text: this.t("actionFailed", { detail: this.errText(err) }) }; this.render(); return; }
+    for (const key of drafts) delete this.polDrafts?.[key];
+    this.toast(this.t("polSaved"));
     await this.loadPolicies();
+  }
+
+  polFail(at, text) {
+    this.polErr = { at, text }; this.render();
+    return Promise.resolve();
   }
 
   addPolicyPrefix(domain, prefix) {
     domain = (domain || "").trim(); prefix = (prefix || "").trim();
     if (!domain || !prefix) return Promise.resolve();
-    return this.changePolicy({ type: "ha_housekeeper/set_policy_prefix", domain, prefix });
+    Object.assign(this.polDrafts ||= {}, { domain, prefix });
+    if (!/^[a-z0-9_]+$/.test(domain) || !/^[a-z0-9_]+$/.test(prefix)) return this.polFail("naming_scheme", this.t("polPrefixBad"));
+    return this.changePolicy({ type: "ha_housekeeper/set_policy_prefix", domain, prefix }, "naming_scheme", ["domain", "prefix"]);
   }
 
   removePolicyPrefix(domain) {
-    return this.changePolicy({ type: "ha_housekeeper/set_policy_prefix", domain, prefix: "" });
+    return this.changePolicy({ type: "ha_housekeeper/set_policy_prefix", domain, prefix: "" }, "naming_scheme");
   }
 
   polItemNote(item) {
@@ -53,26 +67,26 @@ class PoliciesMixin {
   polPrefixEditor() {
     const entries = Object.entries(this.policies?.prefixes || {});
     const rows = entries.map(([domain, prefix]) => `<div class="row politem"><span class="tile mute"><ha-icon icon="mdi:format-letter-starts-with"></ha-icon></span><span class="row-text"><strong>${this.esc(domain)}</strong><small>${this.esc(this.t("polPrefixIs", { prefix }))}</small></span>${this.rowMenuHtml([["mdi:delete-outline", "polPrefixRemove", `data-policy-prefix-remove="${this.esc(domain)}"`]])}</div>`).join("");
-    const form = `<div class="row politem polform"><label class="sr-only" for="polDomain">${this.t("polPrefixDomain")}</label><input id="polDomain" type="text" placeholder="${this.esc(this.t("polPrefixDomain"))}" autocomplete="off" maxlength="40"><label class="sr-only" for="polPrefix">${this.t("polPrefixValue")}</label><input id="polPrefix" type="text" placeholder="${this.esc(this.t("polPrefixValue"))}" autocomplete="off" maxlength="30"><button class="btn" data-policy-prefix-add>${this.t("polPrefixAdd")}</button></div>`;
+    const form = `<div class="row politem polform"><label class="sr-only" for="polDomain">${this.t("polPrefixDomain")}</label><input id="polDomain" data-pol-draft="domain" value="${this.esc(this.polDrafts?.domain || "")}" type="text" placeholder="${this.esc(this.t("polPrefixDomain"))}" autocomplete="off" maxlength="40"><label class="sr-only" for="polPrefix">${this.t("polPrefixValue")}</label><input id="polPrefix" data-pol-draft="prefix" value="${this.esc(this.polDrafts?.prefix || "")}" type="text" placeholder="${this.esc(this.t("polPrefixValue"))}" autocomplete="off" maxlength="30"><button class="btn" data-policy-prefix-add>${this.t("polPrefixAdd")}</button></div>`;
     return `${rows}${form}${entries.length ? "" : `<p class="factnote">${this.t("polPrefixNone")}</p>`}`;
   }
 
-  // The limits of a rule and, while the load numbers are missing, why the state-changes rule shows nothing.
+  // The limits of a rule; what was typed but not saved stays while something else changes.
   polLimitEditor(rule) {
     const rows = (POL_LIMITS[rule.id] || []).map(key => {
       const l = this.policies?.limits?.[key];
       if (!l) return "";
       const id = `polLimit-${key}`;
-      return `<div class="row politem polform"><label for="${id}">${this.t(key === "state_rate" ? "polLimit" : `polLimit_${key}`)}</label><input id="${id}" type="number" min="${l.min}" max="${l.max}" value="${l.value}"><button class="btn" data-policy-limit-save="${key}">${this.t("polLimitSave")}</button></div>`;
+      return `<div class="row politem polform"><label for="${id}">${this.t(key === "state_rate" ? "polLimit" : `polLimit_${key}`)}</label><input id="${id}" type="number" min="${l.min}" max="${l.max}" data-pol-draft="${key}" value="${this.esc(this.polDrafts?.[key] ?? l.value)}"><small class="muted">${this.t("polLimitRange", { min: this.formatNumber(l.min), max: this.formatNumber(l.max) })}</small><button class="btn" data-policy-limit-save="${key}">${this.t("polLimitSave")}</button></div>`;
     }).join("");
-    const note = rule.id === "state_rate" && rule.pending ? `<p class="factnote">${this.t("polPending")}</p>` : "";
-    return `${rows}${note}`;
+    return rows;
   }
 
   setPolicyLimit(value, rule) {
-    const limit = Number.parseInt(value, 10);
-    if (!Number.isFinite(limit)) return Promise.resolve();
-    return this.changePolicy({ type: "ha_housekeeper/set_policy_limit", limit, rule });
+    (this.polDrafts ||= {})[rule] = value;
+    const limit = Number.parseInt(value, 10), l = this.policies?.limits?.[rule];
+    if (!Number.isFinite(limit) || (l && (limit < l.min || limit > l.max))) return this.polFail(rule, l ? this.t("polLimitBad", { min: this.formatNumber(l.min), max: this.formatNumber(l.max) }) : this.t("polLimitNone"));
+    return this.changePolicy({ type: "ha_housekeeper/set_policy_limit", limit, rule }, rule, [rule]);
   }
 
   // What a rule checks, with the limits that are set right now.
@@ -202,15 +216,21 @@ class PoliciesMixin {
     return `<section class="panel"><div class="panelhead"><div><h2>${title}</h2><p>${this.t("polObjHint")}</p></div><div class="actions"><button class="btn" data-view="policies">${this.t("polObjAll")}</button></div></div>${items.map(i => this.polItemRow(i)).join("")}</section>`;
   }
 
-  // One rule on the "Rules" tab: what it checks, how many violations, and its switch.
+  // One rule on the "Rules" tab: what it checks, how many violations, and its switch. A rule that waits for numbers
+  // has found nothing yet, which is no "all fine"; the line below leads to where the numbers are made.
   polRuleBlock(rule) {
-    const state = !rule.enabled ? this.t("polOff") : rule.count === 1 ? this.t("polCountOne") : rule.count ? this.tCount("polCount", rule.count) : this.t("polNone");
-    const tone = !rule.enabled ? "mute" : rule.count ? "warn" : "ok";
+    const state = !rule.enabled ? this.t("polOff") : rule.pending ? this.t("polWaits") : rule.count === 1 ? this.t("polCountOne") : rule.count ? this.tCount("polCount", rule.count) : this.t("polNone");
+    const tone = !rule.enabled || rule.pending ? "mute" : rule.count ? "warn" : "ok";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
-    const wait = rule.pending && rule.id !== "state_rate" ? `<p class="factnote">${this.t(rule.id === "recorder_retention" ? "polPendingDb" : "polPendingLoad")}</p>` : "";
-    const extra = (rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled ? this.polLimitEditor(rule) : "") + wait;
-    return head + extra;
+    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
+    const db = rule.id === "recorder_retention";
+    const wait = rule.pending ? `<p class="factnote">${this.t(db ? "polPendingDb" : "polPendingLoad")} <button type="button" class="link" data-jump="recorder" data-jump-tab="${db ? "db" : "load"}">${this.t("polPendingGo")}</button></p>` : "";
+    // These limits also decide what Persons & accounts points out, so they can be set while the rule is off.
+    const persons = PERSON_RULES.includes(rule.id);
+    const limits = rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled || persons ? this.polLimitEditor(rule) : "";
+    const note = persons ? `<p class="factnote">${this.t("polLimitPersons")}</p>` : "";
+    const error = this.polErr && [rule.id, ...(POL_LIMITS[rule.id] || [])].includes(this.polErr.at) ? this.notice("err", this.polErr.text) : "";
+    return head + limits + error + note + wait;
   }
 
   // The box in the table head: all rows of the page that can be picked.
@@ -291,11 +311,11 @@ class PoliciesMixin {
     const open = this.viewTabOf("policies", tabs, violations ? "violations" : "rules");
     const tiles = this.navTiles("policies", tabs, open, this.t("policies"), true);
     if (open === "goals") return `<div class="stack">${this.goalsBar()}${tiles}${this.goalsCard()}</div>`;
-    if (this.policiesError) return `<div class="stack">${head}${tiles}<div class="panel">${this.notice("err", this.policiesError)}</div></div>`;
+    if (this.policiesError && !r) return `<div class="stack">${head}${tiles}<div class="panel">${this.notice("err", this.policiesError)}</div></div>`;
     if (!r) return `<div class="stack">${head}${tiles}<div class="panel">${this.skeleton("polLoading")}</div></div>`;
     const body = open === "rules"
       ? `<div class="panel">${r.rules.map(rule => this.polRuleBlock(rule)).join("")}${on.length ? "" : `<p class="factnote">${this.t("polNoneOn")}</p>`}${this.howCounted("polFootnote")}</div>`
       : this.polViolations(r);
-    return `<div class="stack">${head}${tiles}${body}</div>`;
+    return `<div class="stack">${head}${tiles}${this.policiesError ? this.notice("err", this.policiesError) : ""}${body}</div>`;
   }
 }
