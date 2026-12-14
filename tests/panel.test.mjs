@@ -4113,7 +4113,7 @@ test("maintenance goals show state and values, and a limit is saved through goal
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type === "ha_housekeeper/goals" ? reply : { saved: true }; } };
   await el.loadGoals();
   let html = el.goalsCard();
-  assert.ok(html.includes("0 met, 2 missed") && html.includes("now 11 · at most 10") && html.includes("no backup · at most 36 h") && html.includes("cannot be measured yet"));
+  assert.ok(html.includes("0 of 3 met · 1 cannot be measured yet") && html.includes("now 11 · at most 10") && html.includes("no backup · at most 36 h") && html.includes("cannot be measured yet"));
   assert.ok(html.includes(">Missed<") && html.includes(">Unknown<"));
   el.openGoal("unavailable");
   assert.ok(el.goalsCard().includes("data-goal-form"));
@@ -4775,7 +4775,7 @@ test("the overview has no tile card; a missed goal is a to-do row, not a card of
   el.folds = { todo_care: true };
   const html = el.overview();
   assert.ok(!html.includes("hk-tiles"));
-  assert.ok(html.includes("Broken references") && html.includes("Goal missed") && html.includes("allowed: none") && html.includes("Maintenance goals: 3 of 3 met".replace("3 of 3", "2 of 3")) && html.includes("data-goals-settings"));
+  assert.ok(html.includes("Broken references") && html.includes("Goal missed") && html.includes("allowed: none") && html.includes("Maintenance goals: 1 of 2 met") && html.includes("data-goals-settings"));
   assert.ok(!html.includes('aria-labelledby="hk-goals"') && html.includes("with a finding"));
   el.staleScan = () => null; // an old scan is a state topic and would colour the ring yellow
   assert.ok(el.health().tasks >= 1 && el.health().tone === "ok"); // a missed goal is an open task, but maintenance never colours the status

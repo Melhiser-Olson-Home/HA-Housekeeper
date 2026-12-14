@@ -2761,6 +2761,7 @@
 "polHiddenLabel": "исключено",
 "polByLabel": "исключено меткой",
 "polHiddenN": "исключено: {n}",
+"goalsUnknown": "пока нельзя измерить: {n}",
 "polKeptShow": "Показать",
 "polKeptInbound1": "Ещё 1 исключение для доступа извне.",
 "polKeptInbound": "Ещё исключений для доступа извне: {n}.",

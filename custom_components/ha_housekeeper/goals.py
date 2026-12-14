@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import GOALS_STORAGE_KEY, STORAGE_VERSION
+from .hygiene import counted_findings
 
 SAVE_DELAY = 5
 NEVER = "never"  # measured: the thing was never done
@@ -88,7 +89,7 @@ def measure(
     automation_errors: int | None = None,
 ) -> dict[str, Any]:
     """The current value of each goal: a number, ``NEVER``, or ``None`` when it cannot be told."""
-    findings = [f for f in snapshot["findings"] if not f.get("ignored")]
+    findings = counted_findings(snapshot)
     measured: dict[str, Any] = {
         "broken_references": sum(f["classification"] == "broken_reference" for f in findings),
         "unavailable": sum(f["classification"] == "unavailable" for f in findings),
@@ -139,6 +140,8 @@ def evaluate(measured: dict[str, Any], settings: dict[str, dict[str, Any]]) -> d
                 "enabled": enabled,
                 "limit": limit,
                 "default": default,
+                "min": CATALOG[goal_id][2],
+                "max": CATALOG[goal_id][3],
                 "value": None if value in (None, NEVER, EXTERNAL) else value,
                 "never": value == NEVER,
                 "external": value == EXTERNAL,

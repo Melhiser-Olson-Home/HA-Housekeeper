@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"414c9ed871"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c2d9454f03"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1c6bb2eee3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a5415794f8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"c9ece59808"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"76ab1964aa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4971ace350"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"09d0a5303c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"542bc316f5"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"11d5acf8cc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"92cbd31173"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"28896acf0b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"635b977df7"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fd2ff0c761"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"fb43fadf9f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"344161f9a1"}];
 
 const TEXT = {
   de: {
@@ -2976,7 +2976,7 @@ class OverviewMixin {
   // The foot of the to-do card: how many goals are met and where the limits are set, and what changed since the last visit.
   todoFoot() {
     const r = this.goals, visit = this.sinceVisitLine();
-    const goals = r?.goals?.length ? `<small>${this.t("goalsLine", { met: r.met, total: r.met + r.missed })} · <button class="link" data-goals-settings>${this.t("goalsAdjust")}</button></small>` : "";
+    const goals = r?.goals?.length ? `<small>${this.goalsLine()} · <button class="link" data-goals-settings>${this.t("goalsAdjust")}</button></small>` : "";
     const last = this.monitorLastProblemLine();
     return goals || visit || last ? `<div class="pad todofoot">${goals}${last}${visit}</div>` : "";
   }
@@ -8147,8 +8147,7 @@ class MaintenanceMixin {
     const loaded = { backup: Boolean(this.backup?.available), updates: Boolean(pf), blueprints: Boolean(bp) };
     const grid = this.navTiles("maintenance", tabs.map(tab => ({ ...tab, hint: this.t(tab.hint), status: true, tone: tab.pill ? tab.tone : "ok", pill: tab.pill || (loaded[tab.id] ? this.t("cleanupNothing") : "") })), open, this.t("maintenance"), true);
     // The goals are set under Rules & goals; here one line says how they stand and leads there.
-    const gl = this.goals?.goals || [], missed = gl.filter(g => g.state === "missed").length;
-    const goals = gl.length ? `<p class="factnote">${this.t("goalsLine", { met: this.formatNumber(gl.length - missed), total: this.formatNumber(gl.length) })} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
+    const goals = this.goals?.goals?.length ? `<p class="factnote">${this.goalsLine()} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
     return `<div class="stack">${grid}${goals}${open === "updates" ? this.updatesCard() : open === "blueprints" ? this.blueprintsCard() : this.backupCard()}</div>`;
   }
 }
@@ -10827,7 +10826,7 @@ class PoliciesMixin {
     const tabs = [
       { id: "rules", icon: "mdi:clipboard-list-outline", label: this.t("polTabRules"), hint: r ? this.t("polTileRulesHint", { on: this.formatNumber(on.length) }) : "", count: r ? r.rules.length : undefined, tone: on.length ? "ok" : "mute", status: !r },
       { id: "violations", icon: "mdi:clipboard-alert-outline", label: this.t("polTabViolations"), hint: this.t("polTileViolationsHint"), count: r ? violations : undefined, tone: !on.length ? "mute" : violations ? "warn" : "ok", pill: hidden ? this.t("polTileHidden", { n: this.formatNumber(hidden) }) : "", pillTone: "mute", status: !r },
-      { id: "goals", icon: "mdi:target", label: this.t("goalsTab"), hint: this.t("maintHintGoals"), count: g ? (g.goals || []).length : undefined, tone: missed ? "red" : g?.goals?.length ? "ok" : "mute", pill: missed ? this.tCount("tilesMissed", missed) : "", status: !g },
+      { id: "goals", icon: "mdi:target", label: this.t("goalsTab"), hint: this.t("maintHintGoals"), count: g ? (g.goals || []).filter(goal => goal.state !== "off").length : undefined, tone: missed ? "red" : g?.goals?.length ? "ok" : "mute", pill: missed ? this.tCount("tilesMissed", missed) : "", status: !g },
     ];
     const open = this.viewTabOf("policies", tabs, violations ? "violations" : "rules");
     const tiles = this.navTiles("policies", tabs, open, this.t("policies"), true);
@@ -12985,6 +12984,13 @@ class GoalsMixin {
     return g.value === null ? this.t("goalUnknownHint") : this.t("goalNow", { value: this.goalAmount(g, g.value) });
   }
 
+  // How the goals stand, the same words everywhere: met of the watched ones, and how many cannot be told.
+  goalsLine() {
+    const of = state => (this.goals?.goals || []).filter(g => g.state === state).length;
+    const met = of("met"), unknown = of("unknown"), total = met + of("missed") + unknown;
+    return `${this.t("goalsLine", { met: this.formatNumber(met), total: this.formatNumber(total) })}${unknown ? ` · ${this.t("goalsUnknown", { n: this.formatNumber(unknown) })}` : ""}`;
+  }
+
   goalJump(id) {
     let j = GOAL_JUMPS[id];
     // The goal counts the devices also while the rule is off; the list of violations would be empty then.
@@ -13000,7 +13006,7 @@ class GoalsMixin {
 
   goalFormHtml(g) {
     const f = this.goalForm;
-    return `<form class="pad polform" data-goal-form="${g.id}"><label>${this.t("goalLimitLabel")} <input type="number" data-goal-limit min="0" step="1" value="${this.esc(String(f.limit))}"></label>
+    return `<form class="pad polform" data-goal-form="${g.id}"><label>${this.t("goalLimitLabel")} <input type="number" data-goal-limit min="${g.min ?? 0}"${g.max ? ` max="${g.max}"` : ""} step="1" value="${this.esc(String(f.limit))}"></label>
       <label><input type="checkbox" data-goal-enabled ${f.enabled ? "checked" : ""}> ${this.t("goalEnabled")}</label><small>${this.t("goalDefault", { n: this.goalAmount(g, g.default) })}</small>
       <button type="submit" class="btn primary">${this.t("goalSave")}</button><button type="button" class="btn quiet" data-goal-cancel>${this.t("cancelRun")}</button>
       ${f.error ? `${this.notice("err", f.error)}` : ""}</form>`;
@@ -13027,7 +13033,7 @@ class GoalsMixin {
       const body = missed.length ? missed.map(g => this.goalRow(g, false)).join("") : `<div class="pad"><small>${this.t("goalsAllMet", { n: r.met })}</small></div>`;
       return `<section class="panel u-mb14" aria-labelledby="hk-goals"><div class="panelhead"><div><h2 id="hk-goals">${this.t("goalsTitle")}</h2></div><span class="date">${this.t("goalsSummary", { met: r.met, missed: r.missed })}</span><button class="btn quiet" data-goals-settings>${this.t("goalsAdjust")}</button></div>${body}</section>`;
     }
-    return `<section class="panel u-mb14" aria-label="${this.esc(this.t("goalsTitle"))}"><p class="factnote pad">${this.t("goalsSummary", { met: r.met, missed: r.missed })}</p>${r.goals.map(g => this.goalRow(g)).join("")}</section>`;
+    return `<section class="panel u-mb14" aria-label="${this.esc(this.t("goalsTitle"))}"><p class="factnote pad">${this.goalsLine()}</p>${r.goals.map(g => this.goalRow(g)).join("")}</section>`;
   }
 
   openGoal(id) {
@@ -16073,7 +16079,7 @@ Object.assign(TEXT.de, {
   navStHint_monitor: "{n} Hausfunktionen beeinträchtigt", navStHint_autopause: "{n} Integrationen pausiert", navStHintOff_autopause: "Auto-Pause ist ausgeschaltet", navStHintVacation: "Der Urlaubsmodus ist an",
   err_cleanup_busy: "Ein Plan läuft gerade. Housekeeper lädt die Ansicht neu, sobald er fertig ist.", 
   
-  goalsLine: "Wartungsziele: {met} von {total} erfüllt", hintsTitle: "Hinweise",
+  goalsLine: "Wartungsziele: {met} von {total} erfüllt", goalsUnknown: "{n} noch nicht messbar", hintsTitle: "Hinweise",
   healthScore: "Zustand {percent} Punkte", healthTasks: "{count} Aufgaben offen", healthNoTasks: "keine offenen Aufgaben", healthTip: "Zustand in Punkten von 100: Jedes Objekt mit Befund zieht je nach Stufe 5, 2, 1 oder 0,5 ab. Die Farbe zeigt, ob etwas zu tun ist. {affected} von {base} Objekten haben einen Befund. Mehr per Klick auf den Ring.",
   repair: "Reparieren", repairSubtitle: "Bestehende Daten und Verweise korrigieren oder auf etwas Neues umstellen. Housekeeper zeigt erst eine Vorschau; geschrieben wird erst nach deiner Bestätigung.", repairDryRun: "Nichts wird geändert, bis du die Vorschau bestätigst.",
   journalSubtitle: "Alle Pläne aus Bereinigen und Reparieren: was geändert und geprüft wurde und was sich rückgängig machen lässt.",
@@ -16129,7 +16135,7 @@ Object.assign(TEXT.en, {
   navStHint_monitor: "{n} house functions impaired", navStHint_autopause: "{n} integrations paused", navStHintOff_autopause: "Auto-pause is switched off", navStHintVacation: "Vacation mode is on",
   err_cleanup_busy: "A plan is running. Housekeeper reloads the view as soon as it has finished.", 
   
-  goalsLine: "Maintenance goals: {met} of {total} met", hintsTitle: "Hints",
+  goalsLine: "Maintenance goals: {met} of {total} met", goalsUnknown: "{n} cannot be measured yet", hintsTitle: "Hints",
   healthScore: "State {percent} points", healthTasks: "{count} tasks open", healthNoTasks: "no open tasks", healthTip: "State in points out of 100: every object with a finding takes off 5, 2, 1 or 0.5, by its level. The colour shows whether something needs doing. {affected} of {base} objects have a finding. More with a click on the ring.",
   repair: "Repair", repairSubtitle: "Correct existing data and references, or switch them over to something new. Housekeeper shows a preview first; nothing is written until you confirm.", repairDryRun: "Nothing is changed until you confirm the preview.",
   journalSubtitle: "Every plan from Clean up and Repair: what changed, what was checked and what can be undone.",

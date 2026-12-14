@@ -251,8 +251,7 @@ class MaintenanceMixin {
     const loaded = { backup: Boolean(this.backup?.available), updates: Boolean(pf), blueprints: Boolean(bp) };
     const grid = this.navTiles("maintenance", tabs.map(tab => ({ ...tab, hint: this.t(tab.hint), status: true, tone: tab.pill ? tab.tone : "ok", pill: tab.pill || (loaded[tab.id] ? this.t("cleanupNothing") : "") })), open, this.t("maintenance"), true);
     // The goals are set under Rules & goals; here one line says how they stand and leads there.
-    const gl = this.goals?.goals || [], missed = gl.filter(g => g.state === "missed").length;
-    const goals = gl.length ? `<p class="factnote">${this.t("goalsLine", { met: this.formatNumber(gl.length - missed), total: this.formatNumber(gl.length) })} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
+    const goals = this.goals?.goals?.length ? `<p class="factnote">${this.goalsLine()} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
     return `<div class="stack">${grid}${goals}${open === "updates" ? this.updatesCard() : open === "blueprints" ? this.blueprintsCard() : this.backupCard()}</div>`;
   }
 }

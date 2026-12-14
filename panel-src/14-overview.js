@@ -211,7 +211,7 @@ class OverviewMixin {
   // The foot of the to-do card: how many goals are met and where the limits are set, and what changed since the last visit.
   todoFoot() {
     const r = this.goals, visit = this.sinceVisitLine();
-    const goals = r?.goals?.length ? `<small>${this.t("goalsLine", { met: r.met, total: r.met + r.missed })} · <button class="link" data-goals-settings>${this.t("goalsAdjust")}</button></small>` : "";
+    const goals = r?.goals?.length ? `<small>${this.goalsLine()} · <button class="link" data-goals-settings>${this.t("goalsAdjust")}</button></small>` : "";
     const last = this.monitorLastProblemLine();
     return goals || visit || last ? `<div class="pad todofoot">${goals}${last}${visit}</div>` : "";
   }

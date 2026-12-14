@@ -42,7 +42,7 @@ Object.assign(TEXT.de, {
   navStHint_monitor: "{n} Hausfunktionen beeinträchtigt", navStHint_autopause: "{n} Integrationen pausiert", navStHintOff_autopause: "Auto-Pause ist ausgeschaltet", navStHintVacation: "Der Urlaubsmodus ist an",
   err_cleanup_busy: "Ein Plan läuft gerade. Housekeeper lädt die Ansicht neu, sobald er fertig ist.", 
   
-  goalsLine: "Wartungsziele: {met} von {total} erfüllt", hintsTitle: "Hinweise",
+  goalsLine: "Wartungsziele: {met} von {total} erfüllt", goalsUnknown: "{n} noch nicht messbar", hintsTitle: "Hinweise",
   healthScore: "Zustand {percent} Punkte", healthTasks: "{count} Aufgaben offen", healthNoTasks: "keine offenen Aufgaben", healthTip: "Zustand in Punkten von 100: Jedes Objekt mit Befund zieht je nach Stufe 5, 2, 1 oder 0,5 ab. Die Farbe zeigt, ob etwas zu tun ist. {affected} von {base} Objekten haben einen Befund. Mehr per Klick auf den Ring.",
   repair: "Reparieren", repairSubtitle: "Bestehende Daten und Verweise korrigieren oder auf etwas Neues umstellen. Housekeeper zeigt erst eine Vorschau; geschrieben wird erst nach deiner Bestätigung.", repairDryRun: "Nichts wird geändert, bis du die Vorschau bestätigst.",
   journalSubtitle: "Alle Pläne aus Bereinigen und Reparieren: was geändert und geprüft wurde und was sich rückgängig machen lässt.",
@@ -98,7 +98,7 @@ Object.assign(TEXT.en, {
   navStHint_monitor: "{n} house functions impaired", navStHint_autopause: "{n} integrations paused", navStHintOff_autopause: "Auto-pause is switched off", navStHintVacation: "Vacation mode is on",
   err_cleanup_busy: "A plan is running. Housekeeper reloads the view as soon as it has finished.", 
   
-  goalsLine: "Maintenance goals: {met} of {total} met", hintsTitle: "Hints",
+  goalsLine: "Maintenance goals: {met} of {total} met", goalsUnknown: "{n} cannot be measured yet", hintsTitle: "Hints",
   healthScore: "State {percent} points", healthTasks: "{count} tasks open", healthNoTasks: "no open tasks", healthTip: "State in points out of 100: every object with a finding takes off 5, 2, 1 or 0.5, by its level. The colour shows whether something needs doing. {affected} of {base} objects have a finding. More with a click on the ring.",
   repair: "Repair", repairSubtitle: "Correct existing data and references, or switch them over to something new. Housekeeper shows a preview first; nothing is written until you confirm.", repairDryRun: "Nothing is changed until you confirm the preview.",
   journalSubtitle: "Every plan from Clean up and Repair: what changed, what was checked and what can be undone.",

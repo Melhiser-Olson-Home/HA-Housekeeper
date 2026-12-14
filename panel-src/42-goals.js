@@ -60,6 +60,13 @@ class GoalsMixin {
     return g.value === null ? this.t("goalUnknownHint") : this.t("goalNow", { value: this.goalAmount(g, g.value) });
   }
 
+  // How the goals stand, the same words everywhere: met of the watched ones, and how many cannot be told.
+  goalsLine() {
+    const of = state => (this.goals?.goals || []).filter(g => g.state === state).length;
+    const met = of("met"), unknown = of("unknown"), total = met + of("missed") + unknown;
+    return `${this.t("goalsLine", { met: this.formatNumber(met), total: this.formatNumber(total) })}${unknown ? ` · ${this.t("goalsUnknown", { n: this.formatNumber(unknown) })}` : ""}`;
+  }
+
   goalJump(id) {
     let j = GOAL_JUMPS[id];
     // The goal counts the devices also while the rule is off; the list of violations would be empty then.
@@ -75,7 +82,7 @@ class GoalsMixin {
 
   goalFormHtml(g) {
     const f = this.goalForm;
-    return `<form class="pad polform" data-goal-form="${g.id}"><label>${this.t("goalLimitLabel")} <input type="number" data-goal-limit min="0" step="1" value="${this.esc(String(f.limit))}"></label>
+    return `<form class="pad polform" data-goal-form="${g.id}"><label>${this.t("goalLimitLabel")} <input type="number" data-goal-limit min="${g.min ?? 0}"${g.max ? ` max="${g.max}"` : ""} step="1" value="${this.esc(String(f.limit))}"></label>
       <label><input type="checkbox" data-goal-enabled ${f.enabled ? "checked" : ""}> ${this.t("goalEnabled")}</label><small>${this.t("goalDefault", { n: this.goalAmount(g, g.default) })}</small>
       <button type="submit" class="btn primary">${this.t("goalSave")}</button><button type="button" class="btn quiet" data-goal-cancel>${this.t("cancelRun")}</button>
       ${f.error ? `${this.notice("err", f.error)}` : ""}</form>`;
@@ -102,7 +109,7 @@ class GoalsMixin {
       const body = missed.length ? missed.map(g => this.goalRow(g, false)).join("") : `<div class="pad"><small>${this.t("goalsAllMet", { n: r.met })}</small></div>`;
       return `<section class="panel u-mb14" aria-labelledby="hk-goals"><div class="panelhead"><div><h2 id="hk-goals">${this.t("goalsTitle")}</h2></div><span class="date">${this.t("goalsSummary", { met: r.met, missed: r.missed })}</span><button class="btn quiet" data-goals-settings>${this.t("goalsAdjust")}</button></div>${body}</section>`;
     }
-    return `<section class="panel u-mb14" aria-label="${this.esc(this.t("goalsTitle"))}"><p class="factnote pad">${this.t("goalsSummary", { met: r.met, missed: r.missed })}</p>${r.goals.map(g => this.goalRow(g)).join("")}</section>`;
+    return `<section class="panel u-mb14" aria-label="${this.esc(this.t("goalsTitle"))}"><p class="factnote pad">${this.goalsLine()}</p>${r.goals.map(g => this.goalRow(g)).join("")}</section>`;
   }
 
   openGoal(id) {

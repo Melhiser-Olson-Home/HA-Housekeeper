@@ -2488,6 +2488,7 @@
 "polHiddenLabel": "vylúčené",
 "polByLabel": "vynechané štítkom",
 "polHiddenN": "Vylúčené: {n}",
+"goalsUnknown": "zatiaľ nemerateľné: {n}",
 "polKeptShow": "Zobraziť",
 "polKeptInbound1": "Ďalej 1 výnimka pri prístupoch zvonka.",
 "polKeptInbound": "Ďalšie výnimky pri prístupoch zvonka: {n}.",

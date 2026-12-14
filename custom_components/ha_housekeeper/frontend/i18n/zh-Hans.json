@@ -2271,6 +2271,7 @@
 "polHiddenLabel": "已排除",
 "polByLabel": "已被标签忽略",
 "polHiddenN": "已排除 {n} 项",
+"goalsUnknown": "{n} 项尚无法测量",
 "polKeptShow": "查看",
 "polKeptInbound1": "外部访问途径另有 1 项排除。",
 "polKeptInbound": "外部访问途径另有 {n} 项排除。",

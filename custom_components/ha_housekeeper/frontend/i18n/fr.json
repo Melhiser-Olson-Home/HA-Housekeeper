@@ -2271,6 +2271,7 @@
 "polHiddenLabel": "exclue",
 "polByLabel": "exclue par étiquette",
 "polHiddenN": "{n} exclues",
+"goalsUnknown": "{n} pas encore mesurables",
 "polKeptShow": "Voir",
 "polKeptInbound1": "Plus 1 exclusion pour les accès depuis l’extérieur.",
 "polKeptInbound": "Plus {n} exclusions pour les accès depuis l’extérieur.",

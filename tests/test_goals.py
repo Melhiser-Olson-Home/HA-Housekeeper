@@ -21,7 +21,9 @@ SNAPSHOT = {
     "findings": [
         *[_finding("unavailable") for _ in range(11)],
         _finding("unavailable", ignored=True),
+        {**_finding("unavailable"), "watching": True},
         _finding("broken_reference"),
+        {**_finding("broken_reference"), "runtime_created": True},
     ],
     "meta": {"low_batteries": 2},
 }
@@ -40,7 +42,9 @@ def test_goals_compare_what_is_known_with_the_limits() -> None:
     measured = measure(SNAPSHOT, BACKUP, {"known": True, "per_day": 20_000_000}, RULES)
     goals = _goals(measured)
     assert goals["unavailable"]["value"] == 11 and goals["unavailable"]["state"] == "missed"
-    assert goals["broken_references"]["state"] == "missed", "the default allows none"
+    assert goals["broken_references"]["value"] == 1 and goals["broken_references"]["state"] == (
+        "missed"
+    ), "the default allows none; a scene made at run time is no broken one"
     assert goals["backup_age"]["state"] == "met" and goals["backup_age"]["value"] == 30.0
     assert goals["recorder_growth"]["value"] == 20.0 and goals["recorder_growth"]["state"] == "met"
     assert goals["devices_without_area"]["state"] == "met"
