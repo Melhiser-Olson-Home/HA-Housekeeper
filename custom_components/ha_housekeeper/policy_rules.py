@@ -518,8 +518,8 @@ def automation_literal_ids(automations: list[dict[str, Any]]):
 SERVICE_STATES = {"turn_on": "on", "turn_off": "off"}
 
 
-def _calls(actions: Any) -> Iterable[tuple[str, set[str]]]:
-    """Every service call or device action anywhere in the actions, with the entities it changes.
+def _call_nodes(actions: Any) -> Iterable[tuple[str, dict[str, Any]]]:
+    """Every service call or device action anywhere in the actions, with its block.
 
     Conditions and waits inside the actions only read, so they are no call.
     """
@@ -531,7 +531,53 @@ def _calls(actions: Any) -> Iterable[tuple[str, set[str]]]:
             if node.get("platform") or node.get("trigger"):
                 continue
             service = f"device.{node['type']}"
+        yield service, node
+
+
+def _calls(actions: Any) -> Iterable[tuple[str, set[str]]]:
+    """Like ``_call_nodes``, with the entities each call names."""
+    for service, node in _call_nodes(actions):
         yield service, _entity_ids(node)
+
+
+def _named(node: dict[str, Any], key: str) -> set[str]:
+    """The ids a call names under ``key``: itself, in its target or in its data."""
+    blocks = [node, node.get("target"), node.get("data")]
+    return {i for block in blocks if isinstance(block, dict) for i in _ids(block.get(key))}
+
+
+def _reached(
+    service: str,
+    node: dict[str, Any],
+    entities: dict[str, dict[str, Any]],
+    devices: dict[str, dict[str, Any]],
+    areas: list[dict[str, Any]],
+) -> set[str]:
+    """The entities a call reaches through a device, an area, a floor, a label or ``all``."""
+    device_ids, area_ids = _named(node, "device_id"), _named(node, "area_id")
+    floors, labels = _named(node, "floor_id"), _named(node, "label_id")
+    everything = "all" in _named(node, "entity_id")
+    if not (device_ids or area_ids or floors or labels or everything):
+        return set()
+    area_ids |= {
+        a["object_id"]
+        for a in areas
+        if a.get("floor_id") in floors or labels & set(a.get("labels") or [])
+    }
+    domain = service.split(".", 1)[0]
+    found: set[str] = set()
+    for entity_id, item in entities.items():
+        if domain not in ("homeassistant", "device", entity_id.split(".", 1)[0]):
+            continue
+        device = devices.get(item.get("device_id") or "") or {}
+        if (
+            everything
+            or item.get("device_id") in device_ids
+            or (item.get("area_id") or device.get("area_id")) in area_ids
+            or labels & {*(item.get("labels") or []), *(device.get("labels") or [])}
+        ):
+            found.add(entity_id)
+    return found
 
 
 def automation_self_trigger(automations: list[dict[str, Any]]):
@@ -566,17 +612,35 @@ def turn_on_only(
     automations: list[dict[str, Any]],
     scripts: list[dict[str, Any]],
     entities: dict[str, dict[str, Any]],
+    devices: dict[str, dict[str, Any]] | None = None,
+    areas: list[dict[str, Any]] | None = None,
+    edges: list[dict[str, Any]] | None = None,
 ):
-    """Entities that automations or scripts turn on and nothing ever turns off (a hint)."""
+    """Entities that automations or scripts turn on and nothing ever turns off (a hint).
+
+    Turning off counts however the entity is reached: by its id, its device, area, floor or label,
+    or as a member of a group.
+    """
     on: set[str] = set()
     off: set[str] = set()
     for item in [*_config_automations(automations), *scripts]:
         # Also what sits inside "choose", "if", "repeat" and "parallel".
-        for service, ids in _calls(item.get("actions") or []):
+        for service, node in _call_nodes(item.get("actions") or []):
+            ids = _entity_ids(node)
             if service.endswith(".turn_on"):
                 on |= ids
             elif service.endswith((".turn_off", ".toggle")) or service.startswith("scene."):
-                off |= ids
+                off |= ids | _reached(service, node, entities, devices or {}, areas or [])
+    members: dict[str, set[str]] = {}
+    for edge in edges or []:
+        source, target = str(edge.get("source", "")), str(edge.get("target", ""))
+        if edge.get("relation") == "INCLUDES" and source.startswith("entity:"):
+            members.setdefault(source.split(":", 1)[1], set()).add(target.split(":", 1)[1])
+    todo = list(off)
+    while todo:
+        for member in members.get(todo.pop(), set()) - off:
+            off.add(member)
+            todo.append(member)
     for entity_id in sorted(on - off):
         found = entities.get(entity_id)
         if found is not None and entity_id.split(".", 1)[0] in SWITCHABLE:
@@ -608,6 +672,29 @@ def exposure_sensitive(exposed: dict[str, list[str]], entities: dict[str, dict[s
             domain == "cover" and item.get("device_class") in SENSITIVE_COVERS
         ):
             yield {**item, "also": exposed[entity_id][:3]}
+
+
+# A template that goes through all sensors instead of naming one.
+ALL_SENSORS = re.compile(r"\bdevice_class\b|\bstates(?:\.(?:binary_)?sensor)?\s*(?:\||%\})")
+
+
+def watches_batteries(items: list[dict[str, Any]]) -> bool:
+    """Whether a running automation (or a script) looks at batteries in general: a template over all
+    sensors that asks for batteries, or a blueprint made for them."""
+    for item in items:
+        if item.get("status") in ("disabled", "unavailable"):
+            continue
+        if "batter" in str(item.get("blueprint") or "").lower():
+            return True
+        for block in ("triggers", "conditions", "actions"):
+            for text in _strings(item.get(block) or []):
+                if (
+                    ("{{" in text or "{%" in text)
+                    and "batter" in text.lower()
+                    and ALL_SENSORS.search(text)
+                ):
+                    return True
+    return False
 
 
 def battery_no_automation(

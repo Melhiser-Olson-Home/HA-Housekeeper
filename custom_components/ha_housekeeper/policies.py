@@ -25,7 +25,7 @@ from .hygiene import finding_key
 from .payloads import PoliciesResult
 
 SAVE_DELAY = 10
-ITEM_LIMIT = 200
+ITEM_LIMIT = 1000  # violations listed per rule; the count stays exact
 RULES = (
     "entity_area",
     "device_area",
@@ -201,12 +201,21 @@ class PolicyStore:
         }
 
 
-def _entity_area(objects: dict[str, dict[str, Any]], devices: dict[str, dict[str, Any]]):
-    """Physical entities: with a device, no category, not disabled, and no area of their own or from the device."""
+def _entity_area(
+    objects: dict[str, dict[str, Any]],
+    devices: dict[str, dict[str, Any]],
+    reported: set[str] | frozenset[str] = frozenset(),
+):
+    """Physical entities: with a device, no category, not disabled, and no area of their own or from the device.
+
+    ``reported`` are the devices the rule ``device_area`` names already: one area there settles their
+    entities too, so these are not listed a second time.
+    """
     for item in objects.values():
         device = devices.get(item.get("device_id") or "")
         if (
             device is None
+            or item["device_id"] in reported
             or item.get("disabled_by")
             or item.get("entity_category")
             or device.get("entry_type") == "service"
@@ -375,13 +384,19 @@ def evaluate(
         "template_no_unique_id": lambda: rules_more.template_no_unique_id(
             extra.get("template_no_unique_id") or []
         ),
-        "turn_on_only": lambda: rules_more.turn_on_only(automations, scripts, entities),
+        "turn_on_only": lambda: rules_more.turn_on_only(
+            automations, scripts, entities, devices, by_type.get("area", []), edges
+        ),
         "exposure_sensitive": lambda: rules_more.exposure_sensitive(exposed, entities),
-        "battery_no_automation": lambda: rules_more.battery_no_automation(
-            entities,
-            reacted,
-            extra.get("battery_percent", 20),
-            extra.get("battery_low_volts") or [],
+        "battery_no_automation": lambda: (
+            []
+            if rules_more.watches_batteries([*automations, *scripts])
+            else rules_more.battery_no_automation(
+                entities,
+                reacted,
+                extra.get("battery_percent", 20),
+                extra.get("battery_low_volts") or [],
+            )
         ),
         "http_trusted_networks": lambda: rules_more.http_trusted_networks(extra.get("http") or {}),
         "http_external_url": lambda: rules_more.http_external_url(extra.get("http") or {}),
@@ -416,7 +431,13 @@ def evaluate(
         "dashboard_duplicate_cards": lambda: rules_more.dashboard_duplicate_cards(dashboards),
         "dashboard_size": lambda: rules_more.dashboard_size(dashboards, limits["dashboard_size"]),
         "dashboard_custom_cards": lambda: rules_more.dashboard_custom_cards(dashboards),
-        "entity_area": lambda: _entity_area(entities, devices),
+        "entity_area": lambda: _entity_area(
+            entities,
+            devices,
+            {i["object_id"] for i in _device_area(devices)}
+            if "device_area" in enabled
+            else frozenset(),
+        ),
         "device_area": lambda: _device_area(devices),
         "automation_description": lambda: _automation_description(by_type.get("automation", [])),
         "battery_device": lambda: _battery_device(entities),

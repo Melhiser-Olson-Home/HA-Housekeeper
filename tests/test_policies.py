@@ -113,6 +113,13 @@ def test_device_area_the_edges() -> None:
 # --- automation without a description -------------------------------------------------------
 
 
+def test_a_device_without_area_is_not_listed_again_with_each_entity() -> None:
+    objects = [device("d1"), entity("sensor.a"), entity("sensor.b")]
+    both = evaluate({"objects": objects}, {"entity_area", "device_area"}, set(), set())
+    assert both["violations"] == 1
+    assert run(objects, "entity_area")["count"] == 2
+
+
 def test_automation_description_the_edges() -> None:
     objects = [
         automation("automation.empty"),
@@ -162,9 +169,9 @@ def test_the_key_has_the_shape_of_a_finding_key() -> None:
 
 
 def test_the_list_is_capped_but_the_count_is_exact() -> None:
-    objects = [device(f"d{i:04}") for i in range(250)]
+    objects = [device(f"d{i:04}") for i in range(1100)]
     rule = run(objects, "device_area")
-    assert rule["count"] == 250 and len(rule["items"]) == 200
+    assert rule["count"] == 1100 and len(rule["items"]) == 1000
 
 
 # --- the store ------------------------------------------------------------------------------

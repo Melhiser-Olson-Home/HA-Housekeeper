@@ -140,6 +140,26 @@ def test_turn_on_only_needs_an_entity_nothing_turns_off() -> None:
     assert ids(run([light, on, off], "turn_on_only")) == []
 
 
+def test_turning_off_by_area_or_group_counts() -> None:
+    def script(domain: str, **target) -> dict:
+        return obj("script", "script.off", actions=[{"action": f"{domain}.turn_off", **target}])
+
+    light = obj("entity", "light.a", device_id="d")
+    on = obj(
+        "automation",
+        "automation.on",
+        source="config",
+        actions=[{"action": "light.turn_on", "target": {"entity_id": "light.a"}}],
+    )
+    base = [light, on, obj("device", "d", area_id="kitchen")]
+    area = {"target": {"area_id": "kitchen"}}
+    assert ids(run([*base, script("light", **area)], "turn_on_only")) == []
+    assert ids(run([*base, script("switch", **area)], "turn_on_only")) == ["light.a"]
+    group = script("light", target={"entity_id": "light.all"})
+    edge = {"source": "entity:light.all", "target": "entity:light.a", "relation": "INCLUDES"}
+    assert ids(run([*base, group], "turn_on_only", edges=[edge])) == []
+
+
 def test_exposure_and_battery_rules() -> None:
     lock = obj("entity", "lock.door")
     lamp = obj("entity", "light.a")
@@ -152,6 +172,11 @@ def test_exposure_and_battery_rules() -> None:
     read = {"source": "automation:automation.x", "target": "entity:sensor.b"}
     assert ids(run([battery], "battery_no_automation", edges=[owned])) == ["sensor.b"]
     assert ids(run([battery], "battery_no_automation", edges=[owned, read])) == []
+    # One that goes through all batteries covers them; one that names another battery does not.
+    loop = "{{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | list }}"
+    for text, found in ((loop, []), ("{{ states.sensor.phone_battery.state }}", ["sensor.b"])):
+        auto = obj("automation", "automation.x", conditions=[{"value_template": text}])
+        assert ids(run([battery, auto], "battery_no_automation")) == found
     volts = obj("entity", "sensor.v", device_class="battery", unit="V", state="2.1")
     assert ids(run([volts], "battery_no_automation")) == []
     assert ids(run([volts], "battery_no_automation", battery_low_volts=["sensor.v"])) == [
