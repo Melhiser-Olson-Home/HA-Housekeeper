@@ -169,7 +169,7 @@ class ExposureMixin {
       sort: "name", tie: i => i.entry_id, empty: "expoNone",
       sorts: [{ key: "name", label: "expoColIntegration", dir: "asc", get: i => i.title || i.domain }],
       text: i => [i.title, i.domain].join(" "),
-      rowAttrs: i => `data-ha-path="${this.esc(`/config/integrations/integration/${encodeURIComponent(i.domain)}`)}" tabindex="0" role="link" aria-label="${this.esc(i.title || i.domain)}"`,
+      rowAttrs: i => this.integrationRowAttrs(i.domain, i.title),
       columns: [
         { key: "name", label: "expoColIntegration", dir: "asc", cell: i => this.nameCell(i.title || i.domain, i.domain) },
         { key: "target", label: "expoColTarget", sortable: false, cell: i => this.esc(this.t(`expoTarget_${i.target}`)) },

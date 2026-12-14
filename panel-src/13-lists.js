@@ -397,7 +397,7 @@ class ListsMixin {
       const cells = columns.map((c, i) => { const html = c.cell(item); return `<td${c.narrow ? ' class="selcol"' : c.num ? ' class="numcol"' : ""}${i && !c.narrow && String(html ?? "").trim() ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${html}</td>`; }).join("");
       // A row that opens its object is a button for the keyboard (tabindex) but not for a screen reader when it holds controls of its own
       // (checkbox, menu, link): a button must not contain other interactive elements. aria-expanded goes with the role (a plain row cannot carry it).
-      const attrs = /<(input|button|summary|select|a)[\s>]/.test(cells) ? rowAttrs(item).replace(' role="button"', "").replace(/ aria-expanded="[^"]*"/, "") : rowAttrs(item);
+      const attrs = /<(input|button|summary|select|a)[\s>]/.test(cells) ? rowAttrs(item).replace(/ role="(button|link)"/, "").replace(/ aria-expanded="[^"]*"/, "") : rowAttrs(item);
       return `${before(item, columns.length)}<tr ${attrs}>${cells}</tr>${after(item)}`;
     }).join("");
     return `<div class="${["tablewrap", "lt", cls, this.isDenseList(id) ? "dense-list" : ""].filter(Boolean).join(" ")}"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;

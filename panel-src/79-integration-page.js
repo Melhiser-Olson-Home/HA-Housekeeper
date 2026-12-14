@@ -45,6 +45,14 @@ class IntegrationPageMixin {
     return groups;
   }
 
+  // Row attributes that open the page of an integration; without config entries there is none, then its page in Home Assistant.
+  integrationRowAttrs(domain, name) {
+    const label = `tabindex="0" aria-label="${this.esc(name || domain)}"`;
+    return this.findObject(`integration:${domain}`)
+      ? `data-object="${this.esc(`integration:${domain}`)}" role="button" ${label}`
+      : `data-ha-path="${this.esc(`/config/integrations/integration/${encodeURIComponent(domain)}`)}" role="link" ${label}`;
+  }
+
   intEntries(item) { return item.entries || []; }
 
   // Entities and devices of all entries of the domain, from the registry objects of the scan.

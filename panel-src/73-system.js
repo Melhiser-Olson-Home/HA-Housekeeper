@@ -429,7 +429,7 @@ class SystemMixin {
     const rowAttrs = i => {
       const label = `aria-label="${this.esc(i.name)}" tabindex="0"`;
       if (i.slug) return `data-ha-path="${this.esc(`/hassio/addon/${encodeURIComponent(i.slug)}/info`)}" role="link" ${label}`;
-      if (i.domain) return `data-ha-path="${this.esc(`/config/integrations/integration/${encodeURIComponent(i.domain)}`)}" role="link" ${label}`;
+      if (i.domain) return this.integrationRowAttrs(i.domain, i.name);
       if (i.kind === "nabu_casa") return `data-ha-path="/config/cloud/account" role="link" ${label}`;
       return i.kind === "webhooks" ? `data-view-tab="dataflow|hooks" role="button" ${label}` : "";
     };

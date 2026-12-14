@@ -5726,7 +5726,7 @@
 "hacsTodoPill": "aff0766a",
 "hacsTodoHint": "4fd4cb25",
 "hacsWhatTitle": "ecc69803",
-"hacsStep1": "739f4d1d",
+"hacsStep1": "d76c5b90",
 "hacsStep2": "a537735f",
 "hacsStep3": "2becea35",
 "hacsStep4": "03aaf070",
@@ -7455,7 +7455,9 @@
 "appFolderMore1": "56ed4ca1",
 "appFolderOpen": "d386e941",
 "appFolderClose": "19f25826",
-"fcRecFixReplace": "558bac2b"
+"fcRecFixReplace": "558bac2b",
+"hacsOpenDetails": "67d16bb1",
+"hacsLeavesPanel": "beebf784"
 },
 "setup": {
 "title": "644c2647",

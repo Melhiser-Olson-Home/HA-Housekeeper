@@ -5878,6 +5878,17 @@ test("the HACS tab lists every repository, puts what HACS removed first and open
   assert.ok(html.indexOf("Old icons") < html.indexOf("Demo") && html.indexOf("Demo") < html.indexOf("Mushroom"), "removed first, then updates, then the rest");
   assert.ok(html.includes('data-ha-path="/hacs/repository/2"') && html.includes("Card") && html.includes("Theme"), "a row opens HACS; cards and themes are listed");
   assert.ok(html.includes('data-sys-refresh="hacs"'), "the refresh bar reloads the list");
+  const rowOf = name => shadow.innerHTML.split("<tr").find(r => r.includes(name));
+  assert.ok(rowOf("me/demo").includes('data-ha-path="/hacs/repository/3" tabindex="0"'), "an integration without entries has no page and opens HACS");
+  const before = el.data, st = el.sysState("hacs").data;
+  st.repositories[2].domain = "demo";
+  el.data = { ...before, objects: [...before.objects, { object_type: "config_entry", object_id: "D1", name: "Demo", domain: "demo", custom: true, status: "active" }] };
+  el.render();
+  const demo = rowOf("me/demo");
+  assert.ok(/^[^>]*data-object="integration:demo"/.test(demo) && !/^[^>]*data-ha-path/.test(demo), "an integration that is set up opens its page");
+  assert.ok(demo.includes('data-ha-path="/hacs/repository/3"') && demo.includes("https://github.com/me/demo"), "its menu still leads to HACS and GitHub");
+  assert.ok(el.integrationRowAttrs("demo", "Demo").includes('data-object="integration:demo"') && el.integrationRowAttrs("gone", "Gone").includes("data-ha-path="), "other lists open the page too, or Home Assistant when there is none");
+  el.data = before; el.render();
   assert.ok(html.includes("Removed from HACS: what to do?") && html.includes('data-ha-path="/config/repairs"'), "the advice and the link to the repairs show above the list");
   el.data = { ...el.data, meta: { ...el.data.meta, hacs_removed: [{ id: "2", name: "me/old-icons", reason: "Repository is archived", ignored: false }] } };
   const row = el.todoItems().find(i => i.key === "hacs_removed");
