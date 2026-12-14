@@ -110,3 +110,16 @@ def test_backups_made_outside_home_assistant_leave_the_backup_age_unknown() -> N
     external = {"available": True, "checks": [_check("external", at="2026-10-01")]}
     goal = _goals(measure(SNAPSHOT, external, None, None))["backup_age"]
     assert goal["state"] == "unknown" and goal["external"] and goal["value"] is None
+
+
+async def test_a_goal_can_be_made_from_a_rule(hass) -> None:
+    from custom_components.ha_housekeeper.goals import GoalStore
+
+    store, goal = GoalStore(hass), "rule:battery_device"
+    assert not store.set(goal) and not store.set("rule:device_area", limit=1)
+    assert store.set(goal, limit=2)
+    state = lambda measured, on: evaluate(measured, store.items, on)["goals"][0]["state"]  # noqa: E731
+    on = {"battery_device"}
+    assert [state({goal: n}, on) for n in (2, 3)] == ["met", "missed"]
+    assert state({}, on) == "unknown" and state({goal: 3}, set()) == "off"
+    assert not store.remove("unavailable") and store.remove(goal) and not store.items

@@ -101,6 +101,7 @@ class CheckLogMixin {
 
   clCheckName(area, check) {
     if (area === "backup" && check !== "run") { const k = `bh_${check}`; return this.t(k) !== k ? this.t(k) : check; }
+    if (area === "goals" && check.startsWith("rule:")) return this.goalName(check);
     if (area === "goals") { const g = `goal_${check}`; if (this.t(g) !== g) return this.t(g); }
     const k = `clCheck_${area}_${check}`;
     return this.t(k) !== k ? this.t(k) : check;

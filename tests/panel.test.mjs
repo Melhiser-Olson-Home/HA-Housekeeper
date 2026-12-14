@@ -1295,7 +1295,7 @@ test("a setting of a rule that is not saved says so and keeps what was typed; a 
 test("the rules stand in groups, say what they would find and start with a recommended set", async () => {
   const { el, shadow } = panel("en", { setTimeout: () => 0 });
   const server = fs.readFileSync(new URL("../custom_components/ha_housekeeper/policies.py", import.meta.url), "utf8");
-  const ids = [...server.slice(server.indexOf("RULES = ("), server.indexOf("# Rules that wait for numbers")).matchAll(/"(\w+)"/g)].map(m => m[1]);
+  const ids = [...server.slice(server.indexOf("RULES = ("), server.indexOf("# Rules that conclude")).matchAll(/"(\w+)"/g)].map(m => m[1]);
   const rules = ids.map(id => ({ id, enabled: false, count: 0, ignored: 0, items: [] }));
   const calls = [];
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/set_policies") ? { changed: msg.rules } : { available: true, rules, limits: {}, prefixes: {} }; } };
@@ -4146,6 +4146,25 @@ test("a goal leads to the list it counts, with the filter set", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(el.lvState("polviol", "name", "asc").f)), { rule: "device_area" });
   el.setListFilter("polviol", "rule", "other");
   assert.equal(el.lv.polviol.f.rule, "other");
+});
+
+test("a goal is made from a rule, named like it and taken away with undo", async () => {
+  const calls = [], { el } = panel("en", { setTimeout: () => 0 });
+  const rule = (id, count, enabled = true) => ({ id, enabled, count, ignored: 0, items: [] });
+  el.policies = { rules: [rule("device_area", 4), rule("helper_cycle", 3), rule("label_unused", 1, false)], limits: {}, prefixes: {} };
+  const reply = { goals: [], met: 0, missed: 0 };
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/goals") ? reply : {}; } };
+  el.goals = { goals: [{ id: "unavailable", unit: "count", state: "met", value: 1, limit: 2, enabled: true, default: 1 }], met: 1, missed: 0 };
+  assert.deepEqual([...el.goalRulesFree()], ["helper_cycle"], "rules that are off and the one with a fixed goal are not offered");
+  el.newRuleGoal();
+  assert.equal(el.goalForm.limit, 3, "no worse than today");
+  await el.commitGoal();
+  assert.ok(calls.some(c => c.type.endsWith("/goal_set") && c.goal === "rule:helper_cycle" && c.limit === 3));
+  el.goals = { goals: [{ id: "rule:helper_cycle", rule: "helper_cycle", unit: "count", state: "missed", value: 4, limit: 3, enabled: true }], met: 0, missed: 1 };
+  assert.ok(el.todoItems().some(i => i.key === "goal_rule:helper_cycle" && i.text === el.t("polRule_helper_cycle") && i.jump.includes("polviol|rule|helper_cycle")));
+  assert.equal(el.clCheckName("goals", "rule:helper_cycle"), el.t("polRule_helper_cycle"));
+  await el.removeGoal("rule:helper_cycle");
+  assert.ok(calls.some(c => c.type.endsWith("/goal_remove")));
 });
 
 test("maintenance goals show state and values, and a limit is saved through goal_set", async () => {

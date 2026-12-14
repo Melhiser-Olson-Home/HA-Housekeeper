@@ -8052,7 +8052,18 @@
 "polStartSum": "d2e89219",
 "polStarted": "e1cf3dcf",
 "polStarted1": "cb42b8cd",
-"polPage": "e38718d4"
+"polPage": "e38718d4",
+"goalRulesTitle": "bbbd5716",
+"goalRulesHint": "fd9650f3",
+"goalRulesNew": "eec445dc",
+"goalRulesNone": "cbfdc811",
+"goalRulesNoRule": "4ae4b132",
+"goalFixedTitle": "582c94f0",
+"goalAtMost": "6797626f",
+"goalToday": "0ad7e93c",
+"goalRemove": "658ef516",
+"goalRemoved": "4f062994",
+"goalRuleOff": "cb9ce4ec"
 },
 "setup": {
 "title": "644c2647",

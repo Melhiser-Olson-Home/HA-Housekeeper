@@ -30,6 +30,7 @@ class PoliciesMixin {
     try { this.policies = await this._hass.callWS({ type: "ha_housekeeper/policies" }); this.policiesAt = new Date().toISOString(); }
     catch (err) { this.policiesError = this.errText(err); }
     this.policiesLoading = false; this.render();
+    if (this.goals?.goals?.some(g => g.rule) && !this.goalsLoading) this.loadGoals(); // they count what the rules find
   }
 
   // Loads on the first visit; the answer is computed from the last scan and needs no recorder.

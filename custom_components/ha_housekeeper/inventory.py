@@ -110,7 +110,7 @@ from .dashboard_analysis import (
     suggest_replacements,
     template_references,
 )
-from .db_health import database_summary, growth
+from .db_health import database_summary
 from .dead_choices import (
     OLDER_RULES,
     missing_option_findings,
@@ -126,8 +126,7 @@ from .finding_topics import apply_topics
 from .first_cleanup import FirstCleanupStore
 from .fix_ways import mark_deletions, mark_quiet_outages
 from .goals import GoalStore
-from .goals import evaluate as evaluate_goals
-from .goals import measure as measure_goals
+from .goals import stand as goal_stand
 from .hacs import hacs_by_domain, removed_issues, store_kind
 from .hints import HintStore
 from .history import ScanHistory
@@ -183,7 +182,6 @@ from .policies import (
     REMOVED_KEYS,
     PolicyStore,
     _template_strings,
-    devices_without_area,
     evaluated,
     object_known,
 )
@@ -1508,7 +1506,7 @@ class InventoryScanner:
                     )
                     if record:
                         await self._observe_policies(snapshot)
-                    self._observe_goals(snapshot)
+                    await self._observe_goals(snapshot)
                     try:
                         await self.auto_pause.check(datetime.now(UTC))
                     except Exception:  # a failing pause must not fail the scan
@@ -1649,35 +1647,17 @@ class InventoryScanner:
         except Exception:  # the rules must never fail a scan
             _LOGGER.warning("The rules could not be compared with the last scan", exc_info=True)
 
-    def _observe_goals(self, snapshot: dict[str, Any]) -> None:
+    async def _observe_goals(self, snapshot: dict[str, Any]) -> None:
         """Write down when a goal of the person is met or missed.
 
         The backup goals read the last report the central log made; a scan asks no backup target itself.
         """
         try:
             now = datetime.now(UTC)
-            month = (now - timedelta(days=30)).date().isoformat()
-            errors = (
-                sum(
-                    key.startswith("automation.") and self.runs.errors_since(key, month) > 0
-                    for key in self.runs.items
-                )
-                if self.runs.since
-                else None
-            )
-            evaluated = evaluate_goals(
-                measure_goals(
-                    snapshot,
-                    self.attest.recent_report(now),
-                    growth(self.events.sizes, now.date()),
-                    devices_without_area(self.hass, snapshot, self.policies, self.ignored),
-                    errors,
-                ),
-                self.goals.items,
-            )
-            checks = goal_checks(evaluated)
+            stand = await goal_stand(self.hass, self, snapshot, self.attest.recent_report(now), now)
+            checks = goal_checks(stand)
             self.events.observe_checks("goals", checks, now)
-            self.events.forget_checks("goals", goals_in_use(evaluated))
+            self.events.forget_checks("goals", goals_in_use(stand))
         except Exception:  # noqa: BLE001 - the log must never fail a scan
             _LOGGER.debug("The goals could not be written to the central log", exc_info=True)
 
