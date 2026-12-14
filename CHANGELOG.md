@@ -7,6 +7,9 @@
 ### New
 
 - **Findings:** entities that were deleted or renamed but are still named in the settings of an integration are now found, with the new name where it is known. The same goes for the device trackers of persons. New findings are possible at the first scan.
+- **Persons & accounts:** new page under Security.
+  - Shows account, phones, trackers and use of each person, never the location.
+  - Points out missing trackers, old or silent phones, switched-off accounts and parts of dashboards only deleted accounts may see.
 - **Apps & integrations:** new column “Usage” with a filter.
   - Custom integrations and cards: whether and where they are used.
   - Apps: which integration probably depends on them.
@@ -17,6 +20,7 @@
 ### Changed
 
 - **Deleting and renaming:** the warning now names the integration that uses the entity in its settings.
+- **Credentials:** accounts and long-lived tokens are now under “Persons & accounts”.
 - **Device trackers of persons:** they now count as used and can no longer be deleted as long as a person uses them. Renaming or replacing one carries the person along (persons from YAML only by hand).
 - **Apps & integrations:** a click under HACS or Marketplace opens a detail page in the panel instead of Home Assistant, for integrations with entries, devices and entities. HACS or Marketplace and GitHub are in the ⋮ menu of the row. The integrations under “Exposure” and “Access & data flow” now open their detail page too.
 
