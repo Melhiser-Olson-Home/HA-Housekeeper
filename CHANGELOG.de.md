@@ -27,6 +27,7 @@
 
 ### Geändert
 
+- **Übersicht:** Ein Satz erklärt, warum der Zustandsring trotz hoher Punktzahl rot ist.
 - **Löschen und Umbenennen:** Die Warnung nennt jetzt die Integration, die die Entität in ihren Einstellungen benutzt.
 - **Zugangsdaten:** Konten und Langzeit-Tokens stehen jetzt unter „Personen & Konten“.
 - **Gerätetracker von Personen:** Sie gelten jetzt als verwendet und lassen sich nicht mehr löschen, solange eine Person sie benutzt. Beim Umbenennen oder Ersetzen zieht die Person mit (Personen aus YAML nur von Hand).

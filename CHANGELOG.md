@@ -27,6 +27,7 @@
 
 ### Changed
 
+- **Overview:** A sentence explains why the status ring is red despite a high score.
 - **Deleting and renaming:** the warning now names the integration that uses the entity in its settings.
 - **Credentials:** accounts and long-lived tokens are now under “Persons & accounts”.
 - **Device trackers of persons:** they now count as used and can no longer be deleted as long as a person uses them. Renaming or replacing one carries the person along (persons from YAML only by hand).
