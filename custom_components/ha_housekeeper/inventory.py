@@ -32,6 +32,7 @@ from . import followup
 from .access_state import AccessState
 from .activity import ActivityStore
 from .app_links import app_edges, stopped_app_findings
+from .assist_check import assistant_findings, assistants, intent_entities, intent_findings
 from .auto_pause import AutoPause
 from .automation_analysis import (
     is_concrete_id,
@@ -202,6 +203,7 @@ from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
 from .work import WorkStore
+from .yaml_structure import YamlStructure, structure_findings
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1167,6 +1169,7 @@ class InventoryScanner:
         self.often = OftenStore(hass)
         self.batteries = BatteryStore(hass)
         self._card_sources = CardSources()
+        self._yaml_structure = YamlStructure()
         self.notify = NotifyStore(hass)
         self.hints = HintStore(hass)
         self.backup_auto = BackupAutoStore(hass)
@@ -2191,6 +2194,10 @@ class InventoryScanner:
         )
         # While Home Assistant starts, integrations may still add their cards.
         card_findings = [] if preliminary else await self._card_findings(dashboards)
+        loose_findings: list[dict[str, Any]] = []
+        if not preliminary:
+            found_objects, loose_findings = await self._loose_references(existing_objects["entity"])
+            objects += found_objects
         windows = self._counts_from()
         _count_from_windows(entities, windows)
         findings = (
@@ -2239,6 +2246,7 @@ class InventoryScanner:
             )
             + action_findings
             + card_findings
+            + loose_findings
             + _config_entry_findings(
                 integrations,
                 observed_at,
@@ -4092,6 +4100,48 @@ class InventoryScanner:
             same = [f for f in (*broken, *found) if f["object_id"] == ident]
             annotate_findings(same, self._dashboard_configs[ident], known[ident]["references"])
         return found
+
+    async def yaml_structure(self) -> dict[str, Any]:
+        """The includes of the configuration that lead nowhere, read now."""
+        return await self.hass.async_add_executor_job(
+            self._yaml_structure.check, self.hass.config.config_dir
+        )
+
+    async def _loose_references(
+        self, existing: set[str]
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """What the configuration files, voice assistants and voice commands name that is gone.
+
+        Their objects exist only to carry these findings: an object without one is not listed.
+        """
+        structure = await self.yaml_structure()
+        if not structure["complete"]:
+            self._unchecked.add("config_file")
+        objects, findings = structure_findings(structure["missing"])
+        deleted = self._deleted_entities()
+
+        def facts(entity_id: str) -> dict[str, str]:
+            return _deletion_facts(deleted.get(entity_id))
+
+        sources: tuple[tuple[str, Callable[[], Any]], ...] = (
+            ("assistant", lambda: assistant_findings(assistants(self.hass), facts)),
+            (
+                "intent",
+                lambda: intent_findings(
+                    intent_entities(self.hass), existing | self._created_scenes, facts
+                ),
+            ),
+        )
+        for kind, read in sources:
+            try:
+                more_objects, more_findings = read()
+            except Exception:  # noqa: BLE001 - inner parts of Home Assistant; the scan goes on without them
+                _LOGGER.debug("Could not read the %s data", kind, exc_info=True)
+                self._unchecked.add(kind)
+                continue
+            objects += more_objects
+            findings += more_findings
+        return objects, findings
 
     async def _card_findings(self, dashboards: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """The custom cards of the dashboards no file brings; each dashboard learns its card sources."""

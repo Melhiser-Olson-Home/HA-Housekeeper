@@ -74,7 +74,7 @@ async def websocket_preflight(
                 )
         except Exception:  # noqa: BLE001 - without the report the backup line only says "unknown"
             backup = None
-        result = await preflight_report(hass, snapshot, backup)
+        result = await preflight_report(hass, snapshot, backup, await scanner.yaml_structure())
         # What follows an update: whether the watch is on, and the one that runs now.
         result["watch"] = {"hours": scanner.watch_hours, "active": scanner.watch_summary()}
     except Exception as err:

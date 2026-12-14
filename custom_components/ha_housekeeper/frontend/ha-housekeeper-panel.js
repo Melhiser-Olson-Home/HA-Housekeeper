@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"37ce8dbac6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"da4c5973e2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"05b92a2cb2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"25a9c9d983"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fe98853930"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f86ab823e2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"530c2fcc42"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b49ac27eaf"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6b60a55171"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f83baf5695"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b31e61d742"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2ff6d5582"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"306068a8c4"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"04a55b3125"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c09060a51e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"54d491f701"}];
 
 const TEXT = {
   de: {
@@ -380,6 +380,7 @@ const ICONS = {
   service: "mdi:cog-off-outline", entity: "mdi:shape-outline", device: "mdi:devices", config_entry: "mdi:puzzle-outline", integration: "mdi:puzzle",
   area: "mdi:floor-plan", automation: "mdi:robot-outline", floor: "mdi:layers-outline",
   label: "mdi:label-outline", script: "mdi:script-text-outline", scene: "mdi:palette-outline", dashboard: "mdi:view-dashboard-outline", app: "mdi:package-variant-closed", repository: "mdi:store-outline",
+  config_file: "mdi:file-cog-outline", assistant: "mdi:account-voice", intent: "mdi:microphone-message",
 };
 
 const REMOVAL_KINDS = ["remove_entity", "remove_device", "forget_device"];
@@ -3388,6 +3389,8 @@ class FindingsMixin {
         ? this.esc(this.goalLine(finding))
       : /\.(run_failing|never_ok)$/.test(finding.rule_id)
         ? this.esc(this.runLine(finding))
+        : this.looseGone(finding)
+        ? this.esc(this.looseLine(finding))
         : finding.rule_id === "entity.stale"
         ? this.esc(this.staleLine(finding))
         : !this.findTech() && finding.classification === "broken_reference" && finding.affected_object && /^(automation|script)\.missing_/.test(finding.rule_id)
@@ -3820,6 +3823,7 @@ class FindingsMixin {
     if (f.rule_id === "config_entry.missing_attribute") return this.t("findingMissingAttr", { attr: ((f.evidence || [])[0]?.attributes || []).join(", "), target: f.affected_object });
     if (this.settingsGone(f)) return this.t("settingsUses", { target: f.affected_object });
     if (this.cardGone(f)) return this.t("cardGoneTitle", { target: f.affected_object });
+    if (this.looseGone(f)) return this.looseTitle(f);
     if (this.trackerGone(f)) return this.t("trackerUses", { target: f.affected_object });
     // A reference that leads nowhere: "Refers to entity sensor.x".
     if (sub.startsWith("missing_")) return this.t("refersTo", { kind: languageInfo(this.lang).lowerKind ? this.t(sub).toLowerCase() : this.t(sub), target: f.affected_object });
@@ -6178,7 +6182,7 @@ class InventoryMixin {
   invObjects() {
     return this.memo("invObjects", [], () => {
       const own = new Set(this.data.objects.filter(o => o.object_type === "automation" || o.object_type === "script" || o.object_type === "scene").map(o => o.object_id));
-      return this.data.objects.filter(o => !(o.object_type === "entity" && own.has(o.object_id)));
+      return this.data.objects.filter(o => !(o.object_type === "entity" && own.has(o.object_id)) && !LOOSE_TYPES.includes(o.object_type));
     });
   }
 
@@ -7994,12 +7998,13 @@ class MaintenanceMixin {
       disk: () => this.t("pf_disk_text", { free: this.formatBytes(state.disk?.free) }),
     };
     return checks.map(c => {
-      const items = { repairs: state.repairs, failed_entries: state.failed_entries, broken: state.broken }[c.check];
+      const items = { repairs: state.repairs, failed_entries: state.failed_entries, broken: state.broken, config_files: state.config_files }[c.check];
       const names = (items || []).slice(0, 5).map(i => i.title || i.name || i.issue_id || i.object_id).filter(Boolean).map(n => this.esc(n)).join(", ");
-      const text = detail[c.check] ? detail[c.check]() : c.count ? `${c.count}${names ? ` · ${names}` : ""}` : this.t("pf_count_none");
+      const gone = c.check === "config_files" && c.count ? this.looseFinding(items) : null;
+      const text = c.check === "config_files" && c.count ? this.looseFilesText(items) : detail[c.check] ? detail[c.check]() : c.count ? `${c.count}${names ? ` · ${names}` : ""}` : this.t("pf_count_none");
       const tone = { ok: "ok", warn: "warn", red: "red" }[c.level] || "mute";
       const icon = c.level === "ok" ? "mdi:check" : c.level === "red" ? "mdi:close-octagon-outline" : c.level === "info" ? "mdi:export" : "mdi:alert-outline";
-      return `<div class="row rel"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`pf_${c.check}`)}</strong><small>${text}</small></span>${c.check === "backup" ? `<button class="btn quiet" data-jump="maintenance" data-jump-tab="backup">${this.t("pfOpenBackup")}</button>` : ""}</div>`;
+      return `<div class="row rel"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`pf_${c.check}`)}</strong><small>${text}</small></span>${c.check === "backup" ? `<button class="btn quiet" data-jump="maintenance" data-jump-tab="backup">${this.t("pfOpenBackup")}</button>` : ""}${gone ? `<button class="btn" data-fix-open="${this.esc(gone.key)}">${this.t("looseShow")}</button>` : ""}</div>`;
     }).join("");
   }
 
@@ -12813,6 +12818,7 @@ class CausesMixin {
     const [domain, kind] = f.rule_id.split(".missing_");
     if (this.settingsGone(f)) return "open_settings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "person_yaml" : "replace_tracker";
+    if (this.looseGone(f)) return LOOSE_RULES[f.rule_id];
     if (this.cardGone(f)) return this.cardGone(f).reason === "unregistered" ? "add_resource" : this.cardGone(f).store ? "install_card" : "remove_card";
     if (f.classification === "broken_reference") {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
@@ -12838,7 +12844,7 @@ class CausesMixin {
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
     const reach = f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
     const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
@@ -21842,6 +21848,7 @@ class BrokenCardsMixin {
   placeText(f, inGroup = false) {
     const e = f.evidence?.[0], p = e?.place;
     if (this.cardGone(f)) return this.cardGoneText(e);
+    if (this.looseGone(f)) return this.looseText(f, e);
     if (!p) return e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);
     return this.placeParts(p).join(" · ");
@@ -22106,6 +22113,146 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   confirmMarkRemoveOne: "The object note will be removed. Findings it hides appear again.", confirmDecisionRemoveOne: "The decision will be removed. The finding is open again afterwards.", confirmPrefsReset: "All display settings go back to their defaults, on your other devices too.", confirmMcpUndo: "Changes made through AI access will be undone (period: {scope}).", confirmCovClear: "The counters collected for this coverage will be deleted.",
 });
+
+// LooseReferencesMixin: findings about things that are no object of the installation: includes of the configuration that lead
+// nowhere (yaml_structure.py), voice assistants with a part that is gone and voice commands on entities that are gone
+// (assist_check.py). Their objects exist only with a finding and are left out of the inventory. Mixed in in 99-register.js.
+Object.assign(TEXT.de, {
+  config_file: "Konfigurationsdatei", assistant: "Sprachassistent", intent: "Sprachbefehl",
+  missing_file: "Datei", missing_folder: "Ordner", missing_engine: "Bestandteil", missing_target: "Entität",
+  looseTitle_missing_file: "Eingebundene Datei fehlt", looseTitle_missing_folder: "Eingebundener Ordner fehlt", looseTitle_missing_target: "Sprachbefehl nennt eine fehlende Entität",
+  looseTitle_conversation: "Sprachassistent kann nicht antworten", looseTitle_stt: "Sprachassistent versteht nichts", looseTitle_tts: "Sprachassistent kann nicht sprechen", looseTitle_wake_word: "Aktivierungswort funktioniert nicht",
+  loosePart_conversation: "Konversationsagent", loosePart_stt: "Sprache zu Text", loosePart_tts: "Text zu Sprache", loosePart_wake_word: "Aktivierungswort",
+  looseState_missing: "fehlt", looseState_disabled: "deaktiviert", looseState_ok: "vorhanden", looseState_waiting: "gerade nicht geladen", looseState_unset: "nicht gesetzt",
+  looseChain: "So eingebunden", looseLine: "Zeile {n}", looseWanted: "Gesucht unter", looseSimilar: "Ähnlicher Name", looseSimilarText: "{path} ist vorhanden. Groß- und Kleinschreibung zählt.",
+  looseUsers: "Benutzt von", looseNoUsers: "Kein Gerät gefunden. Er kann trotzdem in der App gewählt sein.", loosePreferred: "bevorzugter Assistent", looseEntity: "Fehlende Entität",
+  fixWay_restore_include: "Wiederherstellen oder umbenennen", fixWayHint_restore_include: "Was fehlt, wieder unter dem gesuchten Pfad anlegen.", looseRestore: "Es muss genau unter diesem Pfad liegen. Etwas Gelöschtes findest du vielleicht im letzten Backup.", looseCopy: "Pfad kopieren",
+  fixWay_remove_include: "Zeile entfernen", fixWayHint_remove_include: "Wenn du den Inhalt nicht mehr brauchst: die Zeile aus der Konfiguration löschen.", looseRemove: "Lösche in {file} die Zeile {n}:",
+  fixWay_choose_engine: "Anderen Bestandteil wählen", fixWayHint_choose_engine: "In Home Assistant den Sprachassistenten öffnen und neu auswählen, was fehlt.",
+  fixWay_enable_engine: "Entität aktivieren", fixWayHint_enable_engine: "Die deaktivierte Entität in Home Assistant wieder einschalten.",
+  fixWay_return_engine: "Integration wieder einrichten", fixWayHint_return_engine: "Bekommt der Bestandteil dieselbe Entitäts-ID, läuft der Sprachassistent wieder.",
+  fixWay_edit_intent: "In der YAML-Konfiguration ersetzen", fixWayHint_edit_intent: "Der Sprachbefehl steht in deiner Konfiguration unter „intent_script“.", looseIntent1: "Trag beim Sprachbefehl „{name}“ die richtige Entität ein. Es gibt nicht mehr:", looseIntent2: "Lade in den Entwicklerwerkzeugen „Intent Script“ neu.",
+  fcRecFix_missing_file: "Nach dem nächsten Neustart startet Home Assistant sonst nur im Wiederherstellungsmodus, ohne deine Automationen und Integrationen.",
+  fcRecFix_missing_folder: "Home Assistant meldet das nicht: Es startet normal und lädt an dieser Stelle nichts.",
+  fcRecFix_missing_engine: "Das behebt sich nicht von selbst: Dieser Bestandteil ist gelöscht oder deaktiviert.",
+  fcRecFix_missing_target: "Dieser Schritt des Sprachbefehls bleibt ohne Wirkung, bis dort eine vorhandene Entität steht.",
+  plain_config_file_missing_file_is: "Deine Konfiguration bindet eine Datei ein, die es nicht gibt.", plain_config_file_missing_file_may: "Gesucht wird {target}. Im Moment läuft Home Assistant noch, nach einem Neustart nur im Wiederherstellungsmodus.",
+  plain_config_file_missing_folder_is: "Deine Konfiguration bindet einen Ordner ein, den es nicht gibt.", plain_config_file_missing_folder_may: "Gesucht wird {target}. Home Assistant startet normal, lädt an dieser Stelle aber nichts.",
+  plain_assistant_missing_engine_is: "Einem Sprachassistenten fehlt ein Bestandteil.", plain_assistant_missing_engine_may: "Gesucht wird {target}. Anfragen, die ihn brauchen, enden mit einem Fehler.",
+  plain_intent_missing_target_is: "Ein eigener Sprachbefehl nennt eine Entität, die es nicht mehr gibt.", plain_intent_missing_target_may: "Gesucht wird {target}. Vielleicht wurde sie umbenannt oder gelöscht.",
+  impactFact_no_restart: "verhindert den nächsten normalen Start", impactFact_silent_gap: "ein Teil der Konfiguration wird nicht geladen", impactFact_voice_assistant: "Sprachassistent gestört", impactFact_voice_devices: "Sprachassistent gestört, Geräte: {n}", impactFact_voice_command: "eigener Sprachbefehl",
+  pf_config_files: "Konfigurationsdateien", looseShow: "Ansehen", looseFileGone: "Datei fehlt: {name}", looseFolderGone: "Ordner fehlt: {name}", looseUnreadable: "Nicht lesbar: {name}", looseStops: "Home Assistant würde nur im Wiederherstellungsmodus starten.",
+});
+Object.assign(TEXT.en, {
+  config_file: "Configuration file", assistant: "Voice assistant", intent: "Voice command",
+  missing_file: "File", missing_folder: "Folder", missing_engine: "Part", missing_target: "Entity",
+  looseTitle_missing_file: "Included file is missing", looseTitle_missing_folder: "Included folder is missing", looseTitle_missing_target: "Voice command names a missing entity",
+  looseTitle_conversation: "Voice assistant cannot answer", looseTitle_stt: "Voice assistant understands nothing", looseTitle_tts: "Voice assistant cannot speak", looseTitle_wake_word: "Wake word does not work",
+  loosePart_conversation: "Conversation agent", loosePart_stt: "Speech-to-text", loosePart_tts: "Text-to-speech", loosePart_wake_word: "Wake word",
+  looseState_missing: "missing", looseState_disabled: "disabled", looseState_ok: "present", looseState_waiting: "not loaded right now", looseState_unset: "not set",
+  looseChain: "Included like this", looseLine: "Line {n}", looseWanted: "Looked for at", looseSimilar: "Similar name", looseSimilarText: "{path} is there. Upper and lower case matter.",
+  looseUsers: "Used by", looseNoUsers: "No device found. It may still be chosen in the app.", loosePreferred: "preferred assistant", looseEntity: "Missing entity",
+  fixWay_restore_include: "Restore or rename it", fixWayHint_restore_include: "Put what is missing back at the path it is looked for.", looseRestore: "It has to be at exactly this path. You may find something deleted in the latest backup.", looseCopy: "Copy path",
+  fixWay_remove_include: "Remove the line", fixWayHint_remove_include: "If you no longer need the content: delete the line from the configuration.", looseRemove: "In {file}, delete line {n}:",
+  fixWay_choose_engine: "Choose another part", fixWayHint_choose_engine: "Open the voice assistant in Home Assistant and choose again what is missing.",
+  fixWay_enable_engine: "Enable the entity", fixWayHint_enable_engine: "Switch the disabled entity on again in Home Assistant.",
+  fixWay_return_engine: "Set up the integration again", fixWayHint_return_engine: "If the part gets the same entity ID, the voice assistant works again.",
+  fixWay_edit_intent: "Replace it in the YAML configuration", fixWayHint_edit_intent: "The voice command is in your configuration under “intent_script”.", looseIntent1: "For the voice command “{name}”, enter the right entity. These no longer exist:", looseIntent2: "Reload “Intent Script” in the developer tools.",
+  fcRecFix_missing_file: "Otherwise Home Assistant only starts in recovery mode after the next restart, without your automations and integrations.",
+  fcRecFix_missing_folder: "Home Assistant does not report this: it starts normally and loads nothing in this place.",
+  fcRecFix_missing_engine: "This does not fix itself: the part is deleted or disabled.",
+  fcRecFix_missing_target: "This step of the voice command has no effect until an existing entity is named there.",
+  plain_config_file_missing_file_is: "Your configuration includes a file that does not exist.", plain_config_file_missing_file_may: "It looks for {target}. Home Assistant still runs for now, after a restart only in recovery mode.",
+  plain_config_file_missing_folder_is: "Your configuration includes a folder that does not exist.", plain_config_file_missing_folder_may: "It looks for {target}. Home Assistant starts normally but loads nothing in this place.",
+  plain_assistant_missing_engine_is: "A part of a voice assistant is missing.", plain_assistant_missing_engine_may: "It looks for {target}. Requests that need it end with an error.",
+  plain_intent_missing_target_is: "A voice command of your own names an entity that no longer exists.", plain_intent_missing_target_may: "It looks for {target}. It may have been renamed or deleted.",
+  impactFact_no_restart: "prevents the next normal start", impactFact_silent_gap: "a part of the configuration is not loaded", impactFact_voice_assistant: "voice assistant disturbed", impactFact_voice_devices: "voice assistant disturbed, devices: {n}", impactFact_voice_command: "voice command of your own",
+  pf_config_files: "Configuration files", looseShow: "View", looseFileGone: "File missing: {name}", looseFolderGone: "Folder missing: {name}", looseUnreadable: "Not readable: {name}", looseStops: "Home Assistant would only start in recovery mode.",
+});
+
+// Each rule with the way it recommends (fix_ways.py), and the types of objects that exist only with such a finding.
+const LOOSE_RULES = { "config_file.missing_file": "restore_include", "config_file.missing_folder": "restore_include", "assistant.missing_engine": "choose_engine", "intent.missing_target": "edit_intent" };
+const LOOSE_TYPES = ["config_file", "assistant", "intent"];
+
+class LooseReferencesMixin {
+  looseGone(f) { return LOOSE_RULES[f?.rule_id] ? f.evidence?.[0] || {} : null; }
+
+  // Such an object has no page of its own: it opens its finding, of which there is one for each.
+  looseOpen(obj) {
+    const f = LOOSE_TYPES.includes(obj.object_type) && (this.data?.findings || []).find(x => this.findingKey(x) === this.objectKey(obj));
+    if (f) this.openFix(f.key);
+    return Boolean(f);
+  }
+
+  looseTitle(f) {
+    const e = this.looseGone(f), rule = f.rule_id.split(".")[1];
+    return this.t(`looseTitle_${rule === "missing_engine" ? e.location : rule}`);
+  }
+
+  // The second line of a row: the file and line, the part that is gone, or the place of the voice command.
+  looseText(f, e) {
+    if (f.rule_id.startsWith("config_file.")) return (e.chains || []).map(c => `${c.at(-1).file}, ${this.t("looseLine", { n: c.at(-1).line })}`).join(" · ");
+    return f.rule_id === "assistant.missing_engine" ? `${this.t(`loosePart_${e.location}`)}: ${this.t(`looseState_${e.reason}`)}` : (e.entities || []).map(x => x.entity_id).join(", ");
+  }
+
+  // The line below the name in the list of the findings: what is wrong and where. The name is already the path or the command.
+  looseLine(f) {
+    const e = this.looseGone(f);
+    return [this.looseTitle(f), f.rule_id === "assistant.missing_engine" ? f.affected_object : "", this.looseText(f, e)].filter(Boolean).join(" · ");
+  }
+
+  // Why it has its level: its one fact, as the general text speaks of automations and dashboards.
+  looseReach(f) {
+    const fact = this.looseGone(f) && f.impact_facts?.[0];
+    const text = fact ? this.t(`impactFact_${fact.fact}`, { n: fact.n ?? "" }) : "";
+    return text && text[0].toUpperCase() + text.slice(1);
+  }
+
+  // The line of an include as it stands in the file.
+  looseInclude(step) { return `${step.key ? `${step.key}: ` : ""}${step.tag} ${step.target}`; }
+
+  // The lines below the head of the page Fix.
+  looseLines(f, e, line) {
+    const code = text => `<code>${this.esc(text)}</code>`;
+    if (f.rule_id.startsWith("config_file.")) return [
+      line("file-tree-outline", this.t("looseChain"), (e.chains || []).flat().filter((s, i, all) => all.findIndex(x => x.file === s.file && x.line === s.line) === i).map(s => `${code(s.file)}, ${this.esc(this.t("looseLine", { n: s.line }))}: ${code(this.looseInclude(s))}`).join("<br>")),
+      line("map-marker-outline", this.t("looseWanted"), code(e.full_path)),
+      e.similar ? line("lightbulb-on-outline", this.t("looseSimilar"), this.esc(this.t("looseSimilarText", { path: e.similar }))) : "",
+    ];
+    const fate = e.platform || e.deleted_at ? ` · ${this.esc(this.settingsState(e))}` : "";
+    if (f.rule_id === "intent.missing_target") return [...(e.entities || []).map(x => line("shape-outline", this.t("looseEntity"), `${code(x.entity_id)}${x.platform ? ` · ${this.esc(this.settingsState(x))}` : ""}`)), line("map-marker-outline", this.t("cardWhere"), code(e.location))];
+    const tone = { missing: "red", disabled: "warn", ok: "ok" };
+    const users = [...(e.devices || []), e.preferred ? this.t("loosePreferred") : ""].filter(Boolean);
+    return [
+      ...(e.parts || []).map(p => line({ conversation: "robot-outline", stt: "microphone-outline", tts: "volume-high", wake_word: "bell-ring-outline" }[p.part], this.t(`loosePart_${p.part}`),
+        `<span class="pill ${tone[p.state] || "mute"}">${this.t(`looseState_${p.state}`)}</span>${p.engine ? ` ${code(p.engine)}` : ""}${p.engine === f.affected_object && p.part === e.location ? fate : ""}`)),
+      line("devices", this.t("looseUsers"), this.esc(users.join(", ") || this.t("looseNoUsers"))),
+    ];
+  }
+
+  // What to do by hand, beside the picked way.
+  looseBody(slug, f, e) {
+    const copy = (text, label) => `<div><button type="button" class="btn small" data-copy-id="${this.esc(text)}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t(label)}</button></div>`;
+    if (slug === "edit_intent") return `<ol class="setsteps"><li>${this.esc(this.t("looseIntent1", { name: f.object_id }))} ${(e.entities || []).map(x => `<code>${this.esc(x.entity_id)}</code>`).join(", ")}</li><li>${this.esc(this.t("looseIntent2"))}</li></ol>${copy(f.affected_object, "copyId")}`;
+    if (slug === "restore_include") return `<p class="factnote">${this.esc(this.t("looseRestore"))}</p><p><code>${this.esc(e.full_path)}</code></p>${copy(e.full_path || "", "looseCopy")}`;
+    return (e.chains || []).map(c => c.at(-1)).map(last => `<p class="factnote">${this.esc(this.t("looseRemove", { file: last.file, n: last.line }))}</p><p><code>${this.esc(this.looseInclude(last))}</code></p>`).join("");
+  }
+
+  // The line "Configuration files" before an update: what is missing, and what that means for the next start.
+  looseFilesText(items) {
+    const key = { missing_file: "looseFileGone", missing_folder: "looseFolderGone", unreadable: "looseUnreadable" };
+    const names = items.slice(0, 5).map(i => this.t(key[i.reason], { name: i.name })), more = items.length - names.length;
+    if (more > 0) names.push(`+ ${this.formatNumber(more)}`);
+    return this.esc(`${names.join(" · ")}${items.some(i => i.reason !== "missing_folder") ? ` · ${this.t("looseStops")}` : ""}`);
+  }
+
+  // The finding of the first of them, where the last scan has it already; a missing file goes before a folder.
+  looseFinding(items) {
+    const found = ["missing_file", "missing_folder"].flatMap(reason => items.filter(i => i.reason === reason))
+      .map(i => (this.data?.findings || []).find(f => f.rule_id === `config_file.${i.reason}` && f.object_id === i.name));
+    return found.find(Boolean) || null;
+  }
+}
 
 // "Apps & integrations": the installed apps and the integrations by domain in one place. It only gathers what the scan, the
 // reliability numbers and the storage page already know and links to the detail pages; it keeps no numbers of its own.
@@ -24477,7 +24624,7 @@ class ObjectGroupsMixin {
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
 const FIX_SHOWN = 4; // the ways of a finding in view; the rest is in the menu "More ways"
-const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", install_card: "mdi:download-outline", add_resource: "mdi:playlist-plus", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
+const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", install_card: "mdi:download-outline", add_resource: "mdi:playlist-plus", choose_engine: "mdi:account-voice", enable_engine: "mdi:toggle-switch-outline", return_engine: "mdi:puzzle-plus-outline", edit_intent: "mdi:file-document-edit-outline", restore_include: "mdi:file-restore-outline", remove_include: "mdi:playlist-remove", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
@@ -24600,6 +24747,7 @@ class FixMixin {
         this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
+        ...(this.looseGone(f) ? this.looseLines(f, this.looseGone(f), line) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
         settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",
@@ -24670,8 +24818,8 @@ class FixMixin {
   // The object and the chips below it, instead of a row for each fact: one band at the top of the card.
   // With a question (a device that is down) the name is the link inside the question; a long id (device, entry) is only a hint on the name.
   fixHead(f, object, chips, question = "", lines = "") {
-    const plainId = !["config_entry", "device"].includes(object.object_type);
-    const name = `<button type="button" class="link" data-object="${this.esc(this.findingKey(f))}"${plainId ? "" : ` title="${this.esc(`${object.object_type} · ${object.object_id}`)}"`}>${this.esc(object.name || object.object_id)}</button>`;
+    const plainId = !["config_entry", "device", ...LOOSE_TYPES].includes(object.object_type);
+    const name = LOOSE_TYPES.includes(object.object_type) ? this.esc(object.name) : `<button type="button" class="link" data-object="${this.esc(this.findingKey(f))}"${plainId ? "" : ` title="${this.esc(`${object.object_type} · ${object.object_id}`)}"`}>${this.esc(object.name || object.object_id)}</button>`;
     const id = plainId ? `<small>${this.esc(object.object_id)}</small>` : "";
     const top = question ? this.esc(question).replace("\u0001", name) : `${name}${id}`;
     return `<div class="fixhead"><span class="fcii fcii-blue"><ha-icon icon="mdi:puzzle-outline"></ha-icon></span><div><b class="fixheadq">${top}</b><div class="fixchips">${chips}</div>${lines}</div></div>`;
@@ -24808,7 +24956,7 @@ class FixMixin {
 
   // A way that opens Home Assistant says so under its sentence, as in the cleanup.
   fixNewTab(html, w, f) {
-    if (!["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource"].includes(w.way)) return html;
+    if (!["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way)) return html;
     return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
@@ -24826,12 +24974,13 @@ class FixMixin {
       action = pick.button;
     } else if (action && !action.startsWith("<button")) { body = action; action = ""; }
     if (slug === "open_settings") body = this.settingsBody(f, this.settingsGone(f));
+    if (["restore_include", "remove_include", "edit_intent"].includes(slug)) body = this.looseBody(slug, f, this.looseGone(f));
     if (slug === "add_resource") body = this.cardResourceBody(this.cardGone(f));
     if (slug === "person_yaml") body = this.trackerBody(f, this.trackerGone(f));
     // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
     if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
     const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
-    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
   // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
@@ -24899,7 +25048,7 @@ class FixMixin {
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
       if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ id: "unknown", rec: asked === "unknown", icon: FSEL_ICONS.exc, name: this.t("unknownNormal"), hint: this.t("fcUnknownHint"), body: "", action: `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, effect: "" });
       // The rest of the object's actions has a page of its own: an entry of the menu.
-      if (object && !this.fixAll && (items.length > items.filter(it => it.plan || it.ap).length || !items.length)) menu.push({ icon: "mdi:tools", name: this.t("fixOpenActions"), hint: this.t("fixMoreActionsHint"), attrs: `data-fix-object="${this.esc(key)}"` });
+      if (object && !this.looseGone(f) && !this.fixAll && (items.length > items.filter(it => it.plan || it.ap).length || !items.length)) menu.push({ icon: "mdi:tools", name: this.t("fixOpenActions"), hint: this.t("fixMoreActionsHint"), attrs: `data-fix-object="${this.esc(key)}"` });
       // The reason stands with the recommended way; an answer that is no way here (later, look yourself) stands as a line above the choice.
       lead = entries.find(e => e.rec);
       if (lead && whyOk && rec?.body && !["stale", "check"].includes(lead.id)) whyText = rec.body;
@@ -29356,6 +29505,7 @@ class FcRecommendMixin {
     if (this.settingsGone(f)) return "fcRecFixSettings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
     if (this.cardGone(f)) return "fcRecFixCard";
+    if (this.looseGone(f)) return `fcRecFix_${f.rule_id.split(".")[1]}`;
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
@@ -29610,7 +29760,7 @@ class FcRecommendMixin {
   fcMarkLeaves(html, way, finding = null) {
     // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
     if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
-    if (["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    if (["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }
@@ -30207,6 +30357,7 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   async openObject(obj) {
+    if (this.looseOpen(obj)) return;
     if (this.selected && this.selected !== obj) { this.trail.push(this.selected); this._tabOf.set(this.objectKey(this.selected), this.detailTab); }
     else if (!this.selected) { this._listScroll = this.rememberScroll(); this.trail = []; }  // a page opened from a list starts a new trail
     if (this.selected !== obj) { this.detailTab = this._pendingTab || "overview"; this._pendingTab = null; }
@@ -31541,7 +31692,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

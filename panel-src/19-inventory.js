@@ -32,7 +32,7 @@ class InventoryMixin {
   invObjects() {
     return this.memo("invObjects", [], () => {
       const own = new Set(this.data.objects.filter(o => o.object_type === "automation" || o.object_type === "script" || o.object_type === "scene").map(o => o.object_id));
-      return this.data.objects.filter(o => !(o.object_type === "entity" && own.has(o.object_id)));
+      return this.data.objects.filter(o => !(o.object_type === "entity" && own.has(o.object_id)) && !LOOSE_TYPES.includes(o.object_type));
     });
   }
 

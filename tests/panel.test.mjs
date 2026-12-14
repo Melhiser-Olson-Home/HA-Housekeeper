@@ -11255,6 +11255,23 @@ test("a card nothing brings says why and where, and offers the way that fits; th
   assert.equal(el.cardSourcesCard({ ...item, card_sources: [] }), "");
 });
 
+test("a missing include and a voice assistant without its agent say what is wrong, and open their finding", () => {
+  const { el } = panel("en");
+  const chain = [{ file: "configuration.yaml", tag: "!include", target: "lights.yaml", line: 4, key: "light" }];
+  const base = { classification: "broken_reference", topic: "broken_references", reach: "visible" };
+  const file = { ...base, key: "a", rule_id: "config_file.missing_file", object_id: "lights.yaml", affected_object: "lights.yaml", impact_facts: [{ fact: "no_restart" }], evidence: [{ full_path: "/config/lights.yaml", chains: [chain], similar: null }] };
+  const voice = { ...base, key: "b", rule_id: "assistant.missing_engine", object_id: "p1", affected_object: "conversation.gone", impact_facts: [{ fact: "voice_devices", n: 2 }], evidence: [{ location: "conversation", reason: "missing", parts: [], devices: [] }] };
+  el.data = { ...DATA, objects: [{ object_type: "config_file", object_id: "lights.yaml", name: "lights.yaml" }, { object_type: "assistant", object_id: "p1", name: "Kitchen" }], findings: [file, voice] };
+  assert.equal(el.looseLine(file), "Included file is missing · configuration.yaml, Line 4");
+  assert.equal(el.reachLine(file), "Prevents the next normal start");
+  assert.equal(el.looseLine(voice), "Voice assistant cannot answer · conversation.gone · Conversation agent: missing");
+  assert.ok(el.looseBody("remove_include", file, el.looseGone(file)).includes("light: !include lights.yaml"));
+  assert.deepEqual(el.invObjects(), []);
+  assert.equal(el.looseFinding([{ name: "other", reason: "missing_folder" }, { name: "lights.yaml", reason: "missing_file" }]), file);
+  el.openObject(el.data.objects[0]);
+  assert.ok(el.view === "fix" && el.fixKey === "a" && !el.selected);
+});
+
 test("only dead card resources get a box, the menu says why not, and an entry to look at runs only with its own tick", () => {
   const { el } = panel("en");
   el.data = { ...DATA };

@@ -93,6 +93,8 @@ class FindingsMixin {
         ? this.esc(this.goalLine(finding))
       : /\.(run_failing|never_ok)$/.test(finding.rule_id)
         ? this.esc(this.runLine(finding))
+        : this.looseGone(finding)
+        ? this.esc(this.looseLine(finding))
         : finding.rule_id === "entity.stale"
         ? this.esc(this.staleLine(finding))
         : !this.findTech() && finding.classification === "broken_reference" && finding.affected_object && /^(automation|script)\.missing_/.test(finding.rule_id)
@@ -525,6 +527,7 @@ class FindingsMixin {
     if (f.rule_id === "config_entry.missing_attribute") return this.t("findingMissingAttr", { attr: ((f.evidence || [])[0]?.attributes || []).join(", "), target: f.affected_object });
     if (this.settingsGone(f)) return this.t("settingsUses", { target: f.affected_object });
     if (this.cardGone(f)) return this.t("cardGoneTitle", { target: f.affected_object });
+    if (this.looseGone(f)) return this.looseTitle(f);
     if (this.trackerGone(f)) return this.t("trackerUses", { target: f.affected_object });
     // A reference that leads nowhere: "Refers to entity sensor.x".
     if (sub.startsWith("missing_")) return this.t("refersTo", { kind: languageInfo(this.lang).lowerKind ? this.t(sub).toLowerCase() : this.t(sub), target: f.affected_object });

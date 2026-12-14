@@ -143,6 +143,18 @@ def _broken_ways(
             suggestion=suggestions[0] if suggestions else None,
         )
         return [replace, _way("open_person", "link", path="/config/person")]
+    if domain == "config_file":
+        return [_way("restore_include", "info", True), _way("remove_include", "info")]
+    if domain == "assistant":
+        ways.append(_way("choose_engine", "link", True, path="/config/voice-assistants/assistants"))
+        if (finding.get("evidence") or [{}])[0].get("reason") == "disabled":
+            path = f"/config/entities?search={quote(str(finding['affected_object']))}"
+            ways.append(_way("enable_engine", "link", path=path))
+        else:
+            ways.append(_way("return_engine", "link", path="/config/integrations/dashboard"))
+        return ways
+    if domain == "intent":
+        return [_way("edit_intent", "info", True)]
     if kind == "card":
         evidence = (finding.get("evidence") or [{}])[0]
         if evidence.get("reason") == "unregistered":

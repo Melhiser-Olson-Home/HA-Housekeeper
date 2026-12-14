@@ -43,9 +43,20 @@ URGENCY_RANK: Final = {"none": 0, "whenever": 1, "soon": 2, "now": 3}
 REACH_RANK: Final = {"none": 0, "visible": 1, "active": 2, "safety": 3}
 SAFETY_FACTS: Final = frozenset({"critical", "target_critical", "controls_critical"})
 ACTIVE_FACTS: Final = frozenset(
-    {"used_by_active", "runs_active", "runs_failing", "blueprint_shared"}
+    {"used_by_active", "runs_active", "runs_failing", "blueprint_shared", "no_restart"}
 )
-VISIBLE_FACTS: Final = frozenset({"on_dashboards", "many_dependents", "runs_inactive", "voice"})
+VISIBLE_FACTS: Final = frozenset(
+    {
+        "on_dashboards",
+        "many_dependents",
+        "runs_inactive",
+        "voice",
+        "silent_gap",
+        "voice_assistant",
+        "voice_devices",
+        "voice_command",
+    }
+)
 # An automation that does not fire breaks nothing: what it guards does not make it urgent.
 IDLE_RULES: Final = frozenset({"automation.never_triggered", "automation.stale"})
 # At least "soon": these do not heal by themselves and stop everything below them.

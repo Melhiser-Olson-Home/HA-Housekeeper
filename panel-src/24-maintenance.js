@@ -112,12 +112,13 @@ class MaintenanceMixin {
       disk: () => this.t("pf_disk_text", { free: this.formatBytes(state.disk?.free) }),
     };
     return checks.map(c => {
-      const items = { repairs: state.repairs, failed_entries: state.failed_entries, broken: state.broken }[c.check];
+      const items = { repairs: state.repairs, failed_entries: state.failed_entries, broken: state.broken, config_files: state.config_files }[c.check];
       const names = (items || []).slice(0, 5).map(i => i.title || i.name || i.issue_id || i.object_id).filter(Boolean).map(n => this.esc(n)).join(", ");
-      const text = detail[c.check] ? detail[c.check]() : c.count ? `${c.count}${names ? ` · ${names}` : ""}` : this.t("pf_count_none");
+      const gone = c.check === "config_files" && c.count ? this.looseFinding(items) : null;
+      const text = c.check === "config_files" && c.count ? this.looseFilesText(items) : detail[c.check] ? detail[c.check]() : c.count ? `${c.count}${names ? ` · ${names}` : ""}` : this.t("pf_count_none");
       const tone = { ok: "ok", warn: "warn", red: "red" }[c.level] || "mute";
       const icon = c.level === "ok" ? "mdi:check" : c.level === "red" ? "mdi:close-octagon-outline" : c.level === "info" ? "mdi:export" : "mdi:alert-outline";
-      return `<div class="row rel"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`pf_${c.check}`)}</strong><small>${text}</small></span>${c.check === "backup" ? `<button class="btn quiet" data-jump="maintenance" data-jump-tab="backup">${this.t("pfOpenBackup")}</button>` : ""}</div>`;
+      return `<div class="row rel"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`pf_${c.check}`)}</strong><small>${text}</small></span>${c.check === "backup" ? `<button class="btn quiet" data-jump="maintenance" data-jump-tab="backup">${this.t("pfOpenBackup")}</button>` : ""}${gone ? `<button class="btn" data-fix-open="${this.esc(gone.key)}">${this.t("looseShow")}</button>` : ""}</div>`;
     }).join("");
   }
 

@@ -530,6 +530,7 @@ class CausesMixin {
     const [domain, kind] = f.rule_id.split(".missing_");
     if (this.settingsGone(f)) return "open_settings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "person_yaml" : "replace_tracker";
+    if (this.looseGone(f)) return LOOSE_RULES[f.rule_id];
     if (this.cardGone(f)) return this.cardGone(f).reason === "unregistered" ? "add_resource" : this.cardGone(f).store ? "install_card" : "remove_card";
     if (f.classification === "broken_reference") {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
@@ -555,7 +556,7 @@ class CausesMixin {
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
     const reach = f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
     const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.

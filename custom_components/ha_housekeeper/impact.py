@@ -31,6 +31,13 @@ APP_RULE = "app.stopped_in_use"
 ENTITY_OUTAGE_RULES = ("entity.state_unavailable", "entity.state_unknown")
 # An automation that does not fire is not broken: guarding something critical (an alarm, a leak
 # warning) is a reason for it to stay quiet, so criticality and many dependents do not raise these.
+# References of things no object of the installation uses: what they break is known from the rule.
+LOOSE_RULES = {
+    "config_file.missing_file": ("high", "no_restart"),
+    "config_file.missing_folder": ("medium", "silent_gap"),
+    "assistant.missing_engine": ("medium", "voice_assistant"),
+    "intent.missing_target": ("medium", "voice_command"),
+}
 IDLE_RULES = ("automation.never_triggered", "automation.stale")
 
 
@@ -204,6 +211,12 @@ def _judge(
 ) -> tuple[str, list[dict[str, Any]]]:
     if finding["rule_id"] in ("config_entry.missing_attribute", "device.not_seen"):
         return "low", []  # an observation, not a proof: never more than a hint
+    if finding["rule_id"] in LOOSE_RULES:
+        level, fact = LOOSE_RULES[finding["rule_id"]]
+        devices = (finding.get("evidence") or [{}])[0].get("devices") or []
+        if devices:
+            return level, [{"fact": "voice_devices", "n": len(devices)}]
+        return level, [{"fact": fact}]
     kind = finding["rule_id"].split(".", 1)[0]
     key = f"{kind}:{finding['object_id']}"
     item = by_key.get(key)

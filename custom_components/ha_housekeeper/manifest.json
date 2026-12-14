@@ -10,7 +10,12 @@
     "automation",
     "script",
     "blueprint",
-    "hassio"
+    "hassio",
+    "assist_pipeline",
+    "conversation",
+    "stt",
+    "tts",
+    "wake_word"
   ],
   "codeowners": [
     "@bertel2020"

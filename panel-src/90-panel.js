@@ -329,6 +329,7 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   async openObject(obj) {
+    if (this.looseOpen(obj)) return;
     if (this.selected && this.selected !== obj) { this.trail.push(this.selected); this._tabOf.set(this.objectKey(this.selected), this.detailTab); }
     else if (!this.selected) { this._listScroll = this.rememberScroll(); this.trail = []; }  // a page opened from a list starts a new trail
     if (this.selected !== obj) { this.detailTab = this._pendingTab || "overview"; this._pendingTab = null; }
