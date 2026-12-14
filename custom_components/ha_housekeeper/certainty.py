@@ -53,6 +53,7 @@ _RULES: Final[dict[str, str]] = {
     "automation.run_failing": DERIVED,
     "script.run_failing": DERIVED,
     "entity.stale": GUESSED,
+    "device.mqtt_silent": GUESSED,
     "entity.possible_duplicate": GUESSED,
     "automation.disabled_long": GUESSED,
     "automation.never_triggered": GUESSED,

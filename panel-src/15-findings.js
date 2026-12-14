@@ -97,6 +97,8 @@ class FindingsMixin {
         ? this.esc(this.looseLine(finding))
         : finding.rule_id === "entity.stale"
         ? this.esc(this.staleLine(finding))
+        : finding.rule_id === "device.mqtt_silent"
+        ? this.esc(this.mqttLine(finding))
         : !this.findTech() && finding.classification === "broken_reference" && finding.affected_object && /^(automation|script)\.missing_/.test(finding.rule_id)
         ? [this.brokenLine(finding), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
         : finding.affected_object

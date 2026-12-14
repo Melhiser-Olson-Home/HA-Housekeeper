@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"16ac750173"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"022a4aab6c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a6f0a03540"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7cbbb5ba01"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fca66f6055"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"722147caa8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"28b62cdc91"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c0d2dcc250"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5dc77d6400"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"62974d3b67"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"891fde6b50"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"892a63680f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"267f3949df"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a44865aa20"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"d37842bb01"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ccc03aa88a"}];
 
 const TEXT = {
   de: {
@@ -419,7 +419,7 @@ const MARK_QUIET_DAYS = 30;
 const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0 };
 const USER_DATA_KEY = "ha_housekeeper";
-const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
+const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
 const SIZES = { small: 1, normal: 1.1, large: 1.25 };
 // The dependency graph shows this many nodes per side at first; "more" adds another step.
@@ -435,6 +435,7 @@ const OPTION_FIELDS = [
   ["scan_interval_hours", "optScanIntervalTitle", "optScanIntervalHint", "unitHours", 6],
   ["low_battery_percent", "optLowBatteryTitle", "optLowBatteryHint", "unitPercent", 20],
   ["stale_hours", "optStaleTitle", "optStaleHint", "unitHours", 48],
+  ["mqtt_silent_days", "optMqttTitle", "optMqttHint", "unitDays", 30],
   ["history_days", "optHistoryDaysTitle", "optHistoryDaysHint", "unitDays", 30],
   ["orphan_stat_days", "optOrphanStatTitle", "optOrphanStatHint", "unitDays", 2],
   ["watch_hours", "optWatchTitle", "optWatchHint", "unitHours", 24],
@@ -1227,7 +1228,7 @@ Object.assign(TEXT.en, {
 
 // Texts for the list of Housekeeper's own files (Settings, Info); merged into TEXT.
 const STORE_GROUPS = [
-  ["history", ["observations", "history", "events", "runs", "replies", "load", "starts", "entry_states", "stale", "config_changes", "coverage", "scan_health", "signals"]],
+  ["history", ["observations", "history", "events", "runs", "replies", "load", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
   ["proof", ["journal", "activity", "attest"]],
   ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "mcp", "protection", "refactor"]],
 ];
@@ -1258,6 +1259,7 @@ Object.assign(TEXT.de, {
   store_starts: "Startzeiten", storeText_starts: "Dauer der letzten Starts von Home Assistant und die Einrichtungszeit je Integration, so lange wie der Verlauf aufbewahrt wird.",
   store_load: "Systemlast", storeText_load: "Festplatte, Speicher, CPU und Swap in Prozent, alle fünf Minuten, 7 Tage lang.",
   store_entry_states: "Setup-Fehler", storeText_entry_states: "Wie oft ein Integrationseintrag in einem fehlgeschlagenen Zustand war, aus den Scans gezählt.",
+  store_mqtt_silent: "Stille MQTT-Geräte", storeText_mqtt_silent: "Wann ein MQTT-Gerät zuletzt eine neue Nachricht geschickt hat und seine längste Pause.",
   store_stale: "Veraltete Sensoren", storeText_stale: "Wann ein Sensor zuletzt einen neuen Wert gemeldet hat.",
   store_config_changes: "Konfigurationsänderungen", storeText_config_changes: "Nur ein kurzer Fingerabdruck von Auslösern, Bedingungen und Aktionen, nie der Inhalt.",
   store_coverage: "Abdeckung", storeText_coverage: "Welche Auslöser und Zweige einer Automation gelaufen sind. Nur, wenn du es einschaltest.",
@@ -1308,6 +1310,7 @@ Object.assign(TEXT.en, {
   store_starts: "Start times", storeText_starts: "How long the last starts of Home Assistant took and the set-up time of each integration, kept as long as the history is.",
   store_load: "System load", storeText_load: "Disk, memory, CPU and swap in percent, every five minutes, for 7 days.",
   store_entry_states: "Setup failures", storeText_entry_states: "How often an integration entry was in a failed state, counted from the scans.",
+  store_mqtt_silent: "Silent MQTT devices", storeText_mqtt_silent: "When an MQTT device last sent a new message, and its longest pause.",
   store_stale: "Stale sensors", storeText_stale: "When a sensor last reported a new value.",
   store_config_changes: "Configuration changes", storeText_config_changes: "Only a short fingerprint of triggers, conditions and actions, never the content.",
   store_coverage: "Coverage", storeText_coverage: "Which triggers and branches of an automation ran. Only when you switch it on.",
@@ -3393,6 +3396,8 @@ class FindingsMixin {
         ? this.esc(this.looseLine(finding))
         : finding.rule_id === "entity.stale"
         ? this.esc(this.staleLine(finding))
+        : finding.rule_id === "device.mqtt_silent"
+        ? this.esc(this.mqttLine(finding))
         : !this.findTech() && finding.classification === "broken_reference" && finding.affected_object && /^(automation|script)\.missing_/.test(finding.rule_id)
         ? [this.brokenLine(finding), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
         : finding.affected_object
@@ -7872,7 +7877,7 @@ class PropertiesMixin {
       [t("propConnections"), (item.connections || []).map(v => this.propCode(v)).join("<br>")],
     ]);
     const times = this.propCard(t("propTimes"), "mdi:clock-outline", [[t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)]]);
-    return info + assignment + entities + technical + times;
+    return info + assignment + this.mqttCard(item) + entities + technical + times;
   }
 
   propertyCards(item) {
@@ -12828,6 +12833,7 @@ class CausesMixin {
     if (f.topic === "failing_automations") return f.cause_id ? "fix_cause" : "open_editor";
     if (f.rule_id === "config_entry.reauth") return "reauth";
     if (f.rule_id === "app.stopped_in_use") return "start_app";
+    if (f.rule_id === "device.mqtt_silent") return "check_mqtt";
     if (f.rule_id === "config_entry.not_loaded") {
       const state = f.evidence?.[0]?.kind;
       return ["setup_retry", "setup_in_progress", "paused"].includes(state) ? "wait" : ["migration_error", "failed_unload"].includes(state) ? "restart_or_update" : "reload";
@@ -16598,7 +16604,68 @@ Object.assign(TEXT.en, {
   optStaleTitle: "Sensors without new values", optStaleHint: "After this many hours without a new report a sensor with measurements appears as a finding. 0 switches the detection off. Can be changed per sensor.",
 });
 
+// MQTT devices that send nothing any more although the broker still holds their announcement (mqtt_silent.py).
+Object.assign(TEXT.de, {
+  "device.mqtt_silent": "MQTT-Gerät meldet sich nicht mehr",
+  mqttIdle: "seit {days} Tagen keine neue Nachricht (Frist {limit} Tage)",
+  mqttTitle: "MQTT",
+  mqttLast: "Letzte neue Nachricht",
+  mqttNever: "keine, seit Housekeeper das Gerät beobachtet ({date})",
+  mqttAnnounced: "Anmeldung im Broker",
+  mqttMore: "und {n} weitere",
+  mqttPause: "Längste Pause bisher",
+  mqttLimit: "Frist",
+  plain_device_mqtt_silent_is: "Von einem MQTT-Gerät kommt schon lange keine neue Nachricht mehr.",
+  plain_device_mqtt_silent_may: "Seine Anmeldung liegt noch im MQTT-Broker. Deshalb legt Home Assistant es nach jedem Neustart wieder an, auch wenn es das Gerät nicht mehr gibt.",
+  fcRecFixMqtt: "Das Gerät ist aus, nicht mehr verbunden oder es gibt es nicht mehr. Die Werte in Home Assistant können lange veraltet sein.",
+  fixWay_check_mqtt: "Gerät prüfen",
+  fixWayHint_check_mqtt: "Hat es Strom, Netz und die richtige Broker-Adresse? Sobald es sich wieder meldet, verschwindet der Befund beim nächsten Scan.",
+  fixWay_open_device: "Gerät in Home Assistant öffnen",
+  fixWayHint_open_device: "Wenn es das Gerät nicht mehr gibt: auf seiner Seite löschen. Home Assistant leert dabei auch die Anmeldung im Broker. Lebt das Gerät doch noch, kann es sich später neu anmelden.",
+  optMqttTitle: "Stille MQTT-Geräte",
+  optMqttHint: "Nach so vielen Tagen ohne neue Nachricht erscheint ein MQTT-Gerät als Hinweis. Kam es schon einmal nach einer langen Pause zurück, wartet Housekeeper mindestens doppelt so lange. 0 schaltet die Erkennung aus.",
+});
+Object.assign(TEXT.en, {
+  "device.mqtt_silent": "MQTT device no longer reports",
+  mqttIdle: "no new message for {days} days (limit {limit} days)",
+  mqttTitle: "MQTT",
+  mqttLast: "Last new message",
+  mqttNever: "none since Housekeeper has been watching the device ({date})",
+  mqttAnnounced: "Announcement in the broker",
+  mqttMore: "and {n} more",
+  mqttPause: "Longest pause so far",
+  mqttLimit: "Counts as silent after",
+  plain_device_mqtt_silent_is: "An MQTT device has not sent a new message for a long time.",
+  plain_device_mqtt_silent_may: "Its announcement is still in the MQTT broker. That is why Home Assistant sets it up again after every restart, even if the device no longer exists.",
+  fcRecFixMqtt: "The device is off, no longer connected, or gone. Its values in Home Assistant may be long out of date.",
+  fixWay_check_mqtt: "Check the device",
+  fixWayHint_check_mqtt: "Does it have power, network and the right broker address? Once it reports again, the finding goes away with the next scan.",
+  fixWay_open_device: "Open the device in Home Assistant",
+  fixWayHint_open_device: "If the device no longer exists: delete it on its page. Home Assistant then also empties the announcement in the broker. If the device is still alive, it can announce itself again later.",
+  optMqttTitle: "Silent MQTT devices",
+  optMqttHint: "After this many days without a new message an MQTT device appears as a hint. If it came back from a long pause before, Housekeeper waits at least twice as long. 0 switches the detection off.",
+});
+
 class StaleMixin {
+  mqttLine(finding) {
+    const ev = finding.evidence?.[0] || {};
+    return this.t("mqttIdle", { days: this.formatNumber(ev.idle_days ?? 0), limit: this.formatNumber(ev.limit_days ?? 0) });
+  }
+
+  // What is known of an announced MQTT device: label, value and icon, for its page and for the page Fix.
+  mqttRows(item) {
+    const m = item.mqtt, days = n => `${this.formatNumber(n)} ${this.t("unitDays")}`;
+    if (!m) return [];
+    return [
+      [this.t("mqttLast"), this.esc(m.last_message ? this.formatDate(m.last_message) : this.t("mqttNever", { date: this.formatDate(m.watched_since) })), "message-text-clock-outline"],
+      [this.t("mqttAnnounced"), `<code style="overflow-wrap:anywhere">${this.esc(m.topic)}</code>${m.topics > 1 ? ` ${this.esc(this.t("mqttMore", { n: this.formatNumber(m.topics - 1) }))}` : ""}`, "broadcast"],
+      m.longest_pause_days ? [this.t("mqttPause"), this.esc(days(m.longest_pause_days)), "timer-sand"] : null,
+      m.limit_days ? [this.t("mqttLimit"), this.esc(days(m.limit_days)), "timer-cog-outline"] : null,
+    ].filter(Boolean);
+  }
+
+  mqttCard(item) { return item.mqtt ? this.propCard(this.t("mqttTitle"), "mdi:broadcast", this.mqttRows(item)) : ""; }
+
   staleLine(finding) {
     const ev = finding.evidence?.[0] || {};
     return this.t("staleIdle", { hours: this.formatNumber(ev.idle_hours ?? 0), limit: this.formatNumber(ev.limit_hours ?? 0) });
@@ -24627,7 +24694,7 @@ class ObjectGroupsMixin {
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
 const FIX_SHOWN = 4; // the ways of a finding in view; the rest is in the menu "More ways"
-const FIX_WAY_ICONS = { replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", install_card: "mdi:download-outline", add_resource: "mdi:playlist-plus", choose_engine: "mdi:account-voice", enable_engine: "mdi:toggle-switch-outline", return_engine: "mdi:puzzle-plus-outline", edit_intent: "mdi:file-document-edit-outline", restore_include: "mdi:file-restore-outline", remove_include: "mdi:playlist-remove", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
+const FIX_WAY_ICONS = { open_device: "mdi:open-in-new", replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", install_card: "mdi:download-outline", add_resource: "mdi:playlist-plus", choose_engine: "mdi:account-voice", enable_engine: "mdi:toggle-switch-outline", return_engine: "mdi:puzzle-plus-outline", edit_intent: "mdi:file-document-edit-outline", restore_include: "mdi:file-restore-outline", remove_include: "mdi:playlist-remove", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
@@ -24751,6 +24818,7 @@ class FixMixin {
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
         ...(this.looseGone(f) ? this.looseLines(f, this.looseGone(f), line) : []),
+        ...(object.mqtt && ["device.mqtt_silent", "device.down"].includes(f.rule_id) ? this.mqttRows(object).map(([label, value, icon]) => line(icon, label, icon === "broadcast" && f.rule_id === "device.mqtt_silent" ? `${value}<small class="factnote">${this.esc(this.t("plain_device_mqtt_silent_may"))}</small>` : value)) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
         settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",
@@ -24959,7 +25027,7 @@ class FixMixin {
 
   // A way that opens Home Assistant says so under its sentence, as in the cleanup.
   fixNewTab(html, w, f) {
-    if (!["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way)) return html;
+    if (!["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way)) return html;
     return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
@@ -24983,7 +25051,7 @@ class FixMixin {
     // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
     if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
     const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
-    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
   // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
@@ -29396,7 +29464,7 @@ Object.assign(TEXT.en, {
 // The ways of a finding that end in a plan.
 const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation", "delete_automation", "catch_error", "reload"];
 // The ways of an outage that the tile "Check it yourself" holds.
-const FC_CHECK_WAYS = ["wait", "restart_or_update", "open_integration"];
+const FC_CHECK_WAYS = ["wait", "restart_or_update", "check_mqtt", "open_integration"];
 
 Object.assign(TEXT.de, {
   fcWayReplace: "Durch eine andere Entität ersetzen", fcWayReplaceText: "Alle Stellen zeigen danach auf die neue. Verlässt kurz den Rundgang.", fcWayOff: "Abschalten", fcWayOffText: "Wird deaktiviert; nach {days} Tagen kannst du sie entfernen.",
@@ -29509,6 +29577,7 @@ class FcRecommendMixin {
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
     if (this.cardGone(f)) return "fcRecFixCard";
     if (this.looseGone(f)) return `fcRecFix_${f.rule_id.split(".")[1]}`;
+    if (f.rule_id === "device.mqtt_silent") return "fcRecFixMqtt";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
@@ -29763,7 +29832,7 @@ class FcRecommendMixin {
   fcMarkLeaves(html, way, finding = null) {
     // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
     if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
-    if (["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    if (["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }

@@ -70,6 +70,7 @@ from .conflicts import KEY_PREFIX as CONFLICT_KEY_PREFIX
 from .const import (
     DEFAULT_COMES_GOES,
     DEFAULT_LOW_BATTERY_PERCENT,
+    DEFAULT_MQTT_SILENT_DAYS,
     DEFAULT_OUTAGE_HIGH_HOURS,
     DEFAULT_OUTAGE_INFO_MINUTES,
     DEFAULT_OUTAGE_LOW_HOURS,
@@ -162,6 +163,7 @@ from .marks import (
 )
 from .mcp_access import McpStore
 from .monitor import MonitorStore
+from .mqtt_silent import MqttSilentStore, read_mqtt
 from .notes import NoteStore
 from .notify import NotifyStore, async_announce
 from .observations import PERSON_GONE_KEY, PERSON_REFS_KEY, ObservationStore
@@ -1100,6 +1102,7 @@ STORE_NAMES = (
     "watch",
     "marks",
     "stale",
+    "mqtt_silent",
     "load",
     "starts",
     "goals",
@@ -1157,6 +1160,7 @@ class InventoryScanner:
         self.marks = MarkStore(hass)
         self._window_seen: dict[str, bool] = {}  # which mark windows were open at the last apply
         self.stale = StaleStore(hass)
+        self.mqtt_silent = MqttSilentStore(hass)
         self.load = LoadStore(hass)
         self.starts = StartStore(hass)
         self._started = datetime.now(UTC)
@@ -1243,6 +1247,7 @@ class InventoryScanner:
         self.unused_automation_days = DEFAULT_UNUSED_AUTOMATION_DAYS
         self.low_battery_percent = DEFAULT_LOW_BATTERY_PERCENT
         self.stale_hours = DEFAULT_STALE_HOURS
+        self.mqtt_silent_days = DEFAULT_MQTT_SILENT_DAYS
         self.scan_interval_hours = DEFAULT_SCAN_INTERVAL_HOURS
         self.watch_hours = DEFAULT_WATCH_HOURS
         self.show_in_sidebar = True
@@ -2144,6 +2149,12 @@ class InventoryScanner:
                 self.stale_hours,
             )
         self.stale.annotate(entities, observed_at, self.stale_hours)
+        mqtt_heard = read_mqtt(self.hass, entities, observed_at)
+        if not preliminary:
+            self.mqtt_silent.observe(
+                mqtt_heard, {d["object_id"] for d in devices}, observed_at, self._started
+            )
+        self.mqtt_silent.annotate(mqtt_heard, devices, observed_at, self.mqtt_silent_days)
         step("status_since_stale")
         statistics = await self._statistics()
         step("statistics_list")
@@ -2274,6 +2285,8 @@ class InventoryScanner:
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
+        if not preliminary:
+            findings = self._with_silent_mqtt(findings, devices, entities, observed_at)
         for finding in findings:
             evidence = (finding.get("evidence") or [{}])[0]
             if evidence.get("kind") == "paused" and (
@@ -2530,6 +2543,7 @@ class InventoryScanner:
                 "scan_interval_hours": self.scan_interval_hours,
                 "low_battery_percent": self.low_battery_percent,
                 "stale_hours": self.stale_hours,
+                "mqtt_silent_days": self.mqtt_silent_days,
                 "history_days": self.history.retention_days,
                 "watch_hours": self.watch_hours,
                 "show_in_sidebar": self.show_in_sidebar,
@@ -3469,6 +3483,22 @@ class InventoryScanner:
         """Tell the sensors that what they read has changed: they work it out again, once for all."""
         self._values_generation += 1
         async_dispatcher_send(self.hass, SIGNAL_SCAN_COMPLETE)
+
+    def _with_silent_mqtt(
+        self,
+        findings: list[dict[str, Any]],
+        devices: list[dict[str, Any]],
+        entities: list[dict[str, Any]],
+        now: datetime,
+    ) -> list[dict[str, Any]]:
+        """Add the silent MQTT devices; what their sensors no longer report is part of that."""
+        down = {f["object_id"] for f in findings if f["rule_id"] == "device.down"}
+        silent = self.mqtt_silent.findings(devices, down, now)
+        ids = {f["object_id"] for f in silent}
+        covered = {e["object_id"] for e in entities if e.get("device_id") in ids}
+        return [
+            f for f in findings if f["rule_id"] != "entity.stale" or f["object_id"] not in covered
+        ] + silent
 
     def _refresh_marks(self) -> None:
         """Bring the objects and findings of the cached snapshot up to date with the marks."""

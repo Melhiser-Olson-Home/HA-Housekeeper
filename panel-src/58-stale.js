@@ -14,7 +14,68 @@ Object.assign(TEXT.en, {
   optStaleTitle: "Sensors without new values", optStaleHint: "After this many hours without a new report a sensor with measurements appears as a finding. 0 switches the detection off. Can be changed per sensor.",
 });
 
+// MQTT devices that send nothing any more although the broker still holds their announcement (mqtt_silent.py).
+Object.assign(TEXT.de, {
+  "device.mqtt_silent": "MQTT-Gerät meldet sich nicht mehr",
+  mqttIdle: "seit {days} Tagen keine neue Nachricht (Frist {limit} Tage)",
+  mqttTitle: "MQTT",
+  mqttLast: "Letzte neue Nachricht",
+  mqttNever: "keine, seit Housekeeper das Gerät beobachtet ({date})",
+  mqttAnnounced: "Anmeldung im Broker",
+  mqttMore: "und {n} weitere",
+  mqttPause: "Längste Pause bisher",
+  mqttLimit: "Frist",
+  plain_device_mqtt_silent_is: "Von einem MQTT-Gerät kommt schon lange keine neue Nachricht mehr.",
+  plain_device_mqtt_silent_may: "Seine Anmeldung liegt noch im MQTT-Broker. Deshalb legt Home Assistant es nach jedem Neustart wieder an, auch wenn es das Gerät nicht mehr gibt.",
+  fcRecFixMqtt: "Das Gerät ist aus, nicht mehr verbunden oder es gibt es nicht mehr. Die Werte in Home Assistant können lange veraltet sein.",
+  fixWay_check_mqtt: "Gerät prüfen",
+  fixWayHint_check_mqtt: "Hat es Strom, Netz und die richtige Broker-Adresse? Sobald es sich wieder meldet, verschwindet der Befund beim nächsten Scan.",
+  fixWay_open_device: "Gerät in Home Assistant öffnen",
+  fixWayHint_open_device: "Wenn es das Gerät nicht mehr gibt: auf seiner Seite löschen. Home Assistant leert dabei auch die Anmeldung im Broker. Lebt das Gerät doch noch, kann es sich später neu anmelden.",
+  optMqttTitle: "Stille MQTT-Geräte",
+  optMqttHint: "Nach so vielen Tagen ohne neue Nachricht erscheint ein MQTT-Gerät als Hinweis. Kam es schon einmal nach einer langen Pause zurück, wartet Housekeeper mindestens doppelt so lange. 0 schaltet die Erkennung aus.",
+});
+Object.assign(TEXT.en, {
+  "device.mqtt_silent": "MQTT device no longer reports",
+  mqttIdle: "no new message for {days} days (limit {limit} days)",
+  mqttTitle: "MQTT",
+  mqttLast: "Last new message",
+  mqttNever: "none since Housekeeper has been watching the device ({date})",
+  mqttAnnounced: "Announcement in the broker",
+  mqttMore: "and {n} more",
+  mqttPause: "Longest pause so far",
+  mqttLimit: "Counts as silent after",
+  plain_device_mqtt_silent_is: "An MQTT device has not sent a new message for a long time.",
+  plain_device_mqtt_silent_may: "Its announcement is still in the MQTT broker. That is why Home Assistant sets it up again after every restart, even if the device no longer exists.",
+  fcRecFixMqtt: "The device is off, no longer connected, or gone. Its values in Home Assistant may be long out of date.",
+  fixWay_check_mqtt: "Check the device",
+  fixWayHint_check_mqtt: "Does it have power, network and the right broker address? Once it reports again, the finding goes away with the next scan.",
+  fixWay_open_device: "Open the device in Home Assistant",
+  fixWayHint_open_device: "If the device no longer exists: delete it on its page. Home Assistant then also empties the announcement in the broker. If the device is still alive, it can announce itself again later.",
+  optMqttTitle: "Silent MQTT devices",
+  optMqttHint: "After this many days without a new message an MQTT device appears as a hint. If it came back from a long pause before, Housekeeper waits at least twice as long. 0 switches the detection off.",
+});
+
 class StaleMixin {
+  mqttLine(finding) {
+    const ev = finding.evidence?.[0] || {};
+    return this.t("mqttIdle", { days: this.formatNumber(ev.idle_days ?? 0), limit: this.formatNumber(ev.limit_days ?? 0) });
+  }
+
+  // What is known of an announced MQTT device: label, value and icon, for its page and for the page Fix.
+  mqttRows(item) {
+    const m = item.mqtt, days = n => `${this.formatNumber(n)} ${this.t("unitDays")}`;
+    if (!m) return [];
+    return [
+      [this.t("mqttLast"), this.esc(m.last_message ? this.formatDate(m.last_message) : this.t("mqttNever", { date: this.formatDate(m.watched_since) })), "message-text-clock-outline"],
+      [this.t("mqttAnnounced"), `<code style="overflow-wrap:anywhere">${this.esc(m.topic)}</code>${m.topics > 1 ? ` ${this.esc(this.t("mqttMore", { n: this.formatNumber(m.topics - 1) }))}` : ""}`, "broadcast"],
+      m.longest_pause_days ? [this.t("mqttPause"), this.esc(days(m.longest_pause_days)), "timer-sand"] : null,
+      m.limit_days ? [this.t("mqttLimit"), this.esc(days(m.limit_days)), "timer-cog-outline"] : null,
+    ].filter(Boolean);
+  }
+
+  mqttCard(item) { return item.mqtt ? this.propCard(this.t("mqttTitle"), "mdi:broadcast", this.mqttRows(item)) : ""; }
+
   staleLine(finding) {
     const ev = finding.evidence?.[0] || {};
     return this.t("staleIdle", { hours: this.formatNumber(ev.idle_hours ?? 0), limit: this.formatNumber(ev.limit_hours ?? 0) });

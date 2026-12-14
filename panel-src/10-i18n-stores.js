@@ -1,6 +1,6 @@
 // Texts for the list of Housekeeper's own files (Settings, Info); merged into TEXT.
 const STORE_GROUPS = [
-  ["history", ["observations", "history", "events", "runs", "replies", "load", "starts", "entry_states", "stale", "config_changes", "coverage", "scan_health", "signals"]],
+  ["history", ["observations", "history", "events", "runs", "replies", "load", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
   ["proof", ["journal", "activity", "attest"]],
   ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "mcp", "protection", "refactor"]],
 ];
@@ -31,6 +31,7 @@ Object.assign(TEXT.de, {
   store_starts: "Startzeiten", storeText_starts: "Dauer der letzten Starts von Home Assistant und die Einrichtungszeit je Integration, so lange wie der Verlauf aufbewahrt wird.",
   store_load: "Systemlast", storeText_load: "Festplatte, Speicher, CPU und Swap in Prozent, alle fünf Minuten, 7 Tage lang.",
   store_entry_states: "Setup-Fehler", storeText_entry_states: "Wie oft ein Integrationseintrag in einem fehlgeschlagenen Zustand war, aus den Scans gezählt.",
+  store_mqtt_silent: "Stille MQTT-Geräte", storeText_mqtt_silent: "Wann ein MQTT-Gerät zuletzt eine neue Nachricht geschickt hat und seine längste Pause.",
   store_stale: "Veraltete Sensoren", storeText_stale: "Wann ein Sensor zuletzt einen neuen Wert gemeldet hat.",
   store_config_changes: "Konfigurationsänderungen", storeText_config_changes: "Nur ein kurzer Fingerabdruck von Auslösern, Bedingungen und Aktionen, nie der Inhalt.",
   store_coverage: "Abdeckung", storeText_coverage: "Welche Auslöser und Zweige einer Automation gelaufen sind. Nur, wenn du es einschaltest.",
@@ -81,6 +82,7 @@ Object.assign(TEXT.en, {
   store_starts: "Start times", storeText_starts: "How long the last starts of Home Assistant took and the set-up time of each integration, kept as long as the history is.",
   store_load: "System load", storeText_load: "Disk, memory, CPU and swap in percent, every five minutes, for 7 days.",
   store_entry_states: "Setup failures", storeText_entry_states: "How often an integration entry was in a failed state, counted from the scans.",
+  store_mqtt_silent: "Silent MQTT devices", storeText_mqtt_silent: "When an MQTT device last sent a new message, and its longest pause.",
   store_stale: "Stale sensors", storeText_stale: "When a sensor last reported a new value.",
   store_config_changes: "Configuration changes", storeText_config_changes: "Only a short fingerprint of triggers, conditions and actions, never the content.",
   store_coverage: "Coverage", storeText_coverage: "Which triggers and branches of an automation ran. Only when you switch it on.",

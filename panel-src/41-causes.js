@@ -540,6 +540,7 @@ class CausesMixin {
     if (f.topic === "failing_automations") return f.cause_id ? "fix_cause" : "open_editor";
     if (f.rule_id === "config_entry.reauth") return "reauth";
     if (f.rule_id === "app.stopped_in_use") return "start_app";
+    if (f.rule_id === "device.mqtt_silent") return "check_mqtt";
     if (f.rule_id === "config_entry.not_loaded") {
       const state = f.evidence?.[0]?.kind;
       return ["setup_retry", "setup_in_progress", "paused"].includes(state) ? "wait" : ["migration_error", "failed_unload"].includes(state) ? "restart_or_update" : "reload";

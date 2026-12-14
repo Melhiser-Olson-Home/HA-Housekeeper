@@ -64,7 +64,9 @@ FLOOR_RULES: Final = frozenset({OUTAGE_RULE, REAUTH_RULE, APP_RULE})
 # Outages that often come back by themselves: watched before they count.
 HEALING_RULES: Final = frozenset({*ENTITY_OUTAGE_RULES, DEVICE_RULE, OUTAGE_RULE, APP_RULE})
 NOT_PROVIDED_RULE: Final = "entity.not_provided"
-HINT_RULES: Final = frozenset({"config_entry.missing_attribute", "device.not_seen"})
+HINT_RULES: Final = frozenset(
+    {"config_entry.missing_attribute", "device.not_seen", "device.mqtt_silent"}
+)
 # Integrations whose devices are switched off as a rule; kept short and named, a domain alone (media_player) says too
 # little: a speaker is meant to run.
 SWITCH_OFF_INTEGRATIONS: Final = frozenset(

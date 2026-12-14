@@ -96,7 +96,7 @@ Object.assign(TEXT.en, {
 // The ways of a finding that end in a plan.
 const FC_PLAN_WAYS = ["replace_target", "remove_reference", "disable_automation", "delete_automation", "catch_error", "reload"];
 // The ways of an outage that the tile "Check it yourself" holds.
-const FC_CHECK_WAYS = ["wait", "restart_or_update", "open_integration"];
+const FC_CHECK_WAYS = ["wait", "restart_or_update", "check_mqtt", "open_integration"];
 
 Object.assign(TEXT.de, {
   fcWayReplace: "Durch eine andere Entität ersetzen", fcWayReplaceText: "Alle Stellen zeigen danach auf die neue. Verlässt kurz den Rundgang.", fcWayOff: "Abschalten", fcWayOffText: "Wird deaktiviert; nach {days} Tagen kannst du sie entfernen.",
@@ -209,6 +209,7 @@ class FcRecommendMixin {
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
     if (this.cardGone(f)) return "fcRecFixCard";
     if (this.looseGone(f)) return `fcRecFix_${f.rule_id.split(".")[1]}`;
+    if (f.rule_id === "device.mqtt_silent") return "fcRecFixMqtt";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
@@ -463,7 +464,7 @@ class FcRecommendMixin {
   fcMarkLeaves(html, way, finding = null) {
     // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
     if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
-    if (["open_editor", "open_integration", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    if (["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }

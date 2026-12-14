@@ -114,7 +114,7 @@ class PropertiesMixin {
       [t("propConnections"), (item.connections || []).map(v => this.propCode(v)).join("<br>")],
     ]);
     const times = this.propCard(t("propTimes"), "mdi:clock-outline", [[t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)]]);
-    return info + assignment + entities + technical + times;
+    return info + assignment + this.mqttCard(item) + entities + technical + times;
   }
 
   propertyCards(item) {

@@ -377,6 +377,16 @@ def ways_for(
                 _way("object_actions", "panel"),
             ]
         )
+    elif rule == "device.mqtt_silent":
+        # Deleting it in Home Assistant also empties its announcement in the broker, so it is done there.
+        page = f"/config/devices/device/{quote(finding['object_id'], safe='')}"
+        ways.extend(
+            [
+                _way("check_mqtt", "info", True),
+                _way("open_device", "link", path=page),
+                _way("mark", "panel"),
+            ]
+        )
     elif rule == "app.stopped_in_use":
         # The page of the app in Home Assistant, where it is started: a way with a button, not only a sentence.
         page = f"/hassio/addon/{quote(finding['object_id'], safe='')}/info"

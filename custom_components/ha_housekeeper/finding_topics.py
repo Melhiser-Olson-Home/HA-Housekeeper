@@ -19,6 +19,7 @@ _RULES: Final[dict[str, str]] = {
     "config_entry.reauth": DOWN,
     "device.down": DOWN,
     "device.not_seen": DOWN,
+    "device.mqtt_silent": DOWN,
     "entity.state_unavailable": DOWN,
     "entity.state_unknown": DOWN,
     "entity.stale": DOWN,

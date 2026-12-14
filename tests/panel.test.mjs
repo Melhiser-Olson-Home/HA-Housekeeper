@@ -11315,3 +11315,18 @@ test("a person with a tracker that is gone says what became of it and offers rep
   const steps = el.fixWayEntry({ way: "person_yaml", kind: "info", recommended: true }, yaml);
   assert.ok(steps.body.includes("enter the tracker device_tracker.new instead of device_tracker.old") && steps.effect === "check");
 });
+
+test("a silent MQTT device says when it was last heard and how to go on", () => {
+  const { el } = panel();
+  const mqtt = { last_message: null, watched_since: "2026-11-01T00:00:00+00:00", longest_pause_days: 3, limit_days: 30, topic: "homeassistant/<x>/config", topics: 2 };
+  const f = { key: "k", rule_id: "device.mqtt_silent", object_id: "d1", classification: "stale", topic: "down", impact: "low", ignored: false, first_detected_at: "2026-12-01T00:00:00+00:00", evidence: [{ kind: "mqtt_silent", idle_days: 43, ...mqtt }] };
+  const device = { object_type: "device", object_id: "d1", name: "Clock", status: "active", mqtt };
+  el.data = { ...DATA, objects: [device], findings: [f] };
+  const t = (k, p) => el.t(k, p);
+  assert.ok(el.findingRowContent(f).subtitle.includes(el.esc(t("mqttIdle", { days: "43", limit: "30" }))));
+  assert.equal(el.rowWay(f), "check_mqtt");
+  assert.equal(el.fcRecByFacts(f, "device:d1").body, t("fcRecFixMqtt"));
+  const head = el.fixUnderstand(f);
+  assert.ok(head.includes("homeassistant/&lt;x&gt;/config") && head.includes(t("mqttPause")));
+  assert.ok(el.mqttCard(device).includes(t("mqttLast")) && el.mqttCard({ ...device, mqtt: undefined }) === "");
+});

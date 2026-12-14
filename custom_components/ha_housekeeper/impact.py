@@ -209,7 +209,11 @@ def _judge(
     controls: dict[str, list[str]],
     critical: dict[str, str],
 ) -> tuple[str, list[dict[str, Any]]]:
-    if finding["rule_id"] in ("config_entry.missing_attribute", "device.not_seen"):
+    if finding["rule_id"] in (
+        "config_entry.missing_attribute",
+        "device.not_seen",
+        "device.mqtt_silent",
+    ):
         return "low", []  # an observation, not a proof: never more than a hint
     if finding["rule_id"] in LOOSE_RULES:
         level, fact = LOOSE_RULES[finding["rule_id"]]

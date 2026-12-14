@@ -57,6 +57,7 @@ SETTING_RULES = {
         "automation.never_triggered",
     },
     "stale_hours": {"entity.stale"},
+    "mqtt_silent_days": {"device.mqtt_silent"},
 }
 
 

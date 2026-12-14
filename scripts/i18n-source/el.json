@@ -7902,7 +7902,27 @@
 "looseFolderGone": "d7e5ec23",
 "looseUnreadable": "bcb502fe",
 "looseStops": "732cbb4e",
-"reason_old_kept_manual": "f17232c2"
+"reason_old_kept_manual": "f17232c2",
+"store_mqtt_silent": "4f692a0e",
+"storeText_mqtt_silent": "957fa7f5",
+"device.mqtt_silent": "f1af775c",
+"mqttIdle": "8edb07ef",
+"mqttLast": "88068c2d",
+"mqttNever": "fcf2ca97",
+"mqttAnnounced": "f06c1fd9",
+"mqttMore": "827ab950",
+"mqttPause": "a38f5e42",
+"mqttLimit": "f8f04c15",
+"plain_device_mqtt_silent_is": "24aef3cb",
+"plain_device_mqtt_silent_may": "5454c944",
+"fcRecFixMqtt": "e7b95a63",
+"fixWay_check_mqtt": "5a118fe3",
+"fixWayHint_check_mqtt": "8f2b0d25",
+"fixWay_open_device": "c601815d",
+"fixWayHint_open_device": "739b779e",
+"optMqttTitle": "4f692a0e",
+"optMqttHint": "d2e92576",
+"mqttTitle": "51b197a5"
 },
 "setup": {
 "title": "644c2647",
@@ -8180,7 +8200,9 @@
 "services.finding_fix_plan.fields.reason.description": "6fd34739",
 "services.replacement_plan.fields.reason.name": "f81ab834",
 "services.replacement_plan.fields.reason.description": "6fd34739",
-"entity.sensor.look_now.name": "117488bd"
+"entity.sensor.look_now.name": "117488bd",
+"options.step.init.data.mqtt_silent_days": "cb2188cc",
+"options.step.init.data_description.mqtt_silent_days": "6cfdfadf"
 },
 "cards": {
 "cardNotFound": "dee6374c",
