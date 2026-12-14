@@ -27,6 +27,7 @@ from custom_components.ha_housekeeper.marks import MarkStore  # noqa: E402
 from custom_components.ha_housekeeper.observations import ObservationStore  # noqa: E402
 from custom_components.ha_housekeeper.often import OftenStore  # noqa: E402
 from custom_components.ha_housekeeper.policies import PolicyStore  # noqa: E402
+from custom_components.ha_housekeeper.policy_watch import PolicyWatch  # noqa: E402
 from custom_components.ha_housekeeper.queries import ReplyStore  # noqa: E402
 from custom_components.ha_housekeeper.runs import RunStore  # noqa: E402
 from custom_components.ha_housekeeper.scan_coverage import not_looked  # noqa: E402
@@ -45,6 +46,7 @@ STORES = [
     (EventLog, const.EVENTS_STORAGE_KEY),
     (RunStore, const.RUNS_STORAGE_KEY),
     (PolicyStore, const.POLICIES_STORAGE_KEY),
+    (PolicyWatch, const.POLICY_WATCH_STORAGE_KEY),
     (ReplyStore, const.REPLIES_STORAGE_KEY),
     (FirstSeenStore, const.FIRST_SEEN_STORAGE_KEY),
     (AccessState, const.ACCESS_STATE_STORAGE_KEY),

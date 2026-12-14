@@ -184,9 +184,12 @@ from .policies import (
     PolicyStore,
     _template_strings,
     devices_without_area,
+    evaluated,
     object_known,
 )
 from .policy_rules import ATTRIBUTE_GUARDS, ATTRIBUTE_SKIP_DOMAINS, attribute_refs
+from .policy_watch import PolicyWatch
+from .policy_watch import async_announce as announce_violations
 from .protection import ProtectionStore, protection_rules
 from .queries import ReplyStore, kept_reply
 from .refactor import RefactorStore
@@ -1132,6 +1135,7 @@ STORE_NAMES = (
     "ignored",
     "exceptions",
     "policies",
+    "policy_watch",
     "replies",
     "journal",
     "attest",
@@ -1189,6 +1193,7 @@ class InventoryScanner:
             None  # set by __init__.py: follow the switch
         )
         self.policies = PolicyStore(hass)
+        self.policy_watch = PolicyWatch(hass)
         self.replies = ReplyStore(hass)
         self.journal = JournalStore(hass)
         self.attest = AttestStore(hass)
@@ -1501,6 +1506,8 @@ class InventoryScanner:
                         ),
                         datetime.now(UTC),
                     )
+                    if record:
+                        await self._observe_policies(snapshot)
                     self._observe_goals(snapshot)
                     try:
                         await self.auto_pause.check(datetime.now(UTC))
@@ -1624,6 +1631,23 @@ class InventoryScanner:
                 preliminary=bool(snapshot["meta"].get("preliminary")),
             )
         return result
+
+    async def _observe_policies(self, snapshot: dict[str, Any]) -> None:
+        """Compare what the rules find with the last scan, and tell about new violations if wanted."""
+        meta = snapshot["meta"]
+        if not self.policies.enabled and not self.policy_watch.rules:
+            return
+        complete = picture_complete(set(meta["unchecked"]), meta["coverage"])
+        now = datetime.now(UTC)
+        try:
+            rules = (await evaluated(self.hass, snapshot, self))["rules"]
+            fresh = self.policy_watch.observe(
+                rules, self.policies, self.low_battery_percent, self.version, now, complete
+            )
+            if self.policy_watch.notify:
+                announce_violations(self.hass, fresh)
+        except Exception:  # the rules must never fail a scan
+            _LOGGER.warning("The rules could not be compared with the last scan", exc_info=True)
 
     def _observe_goals(self, snapshot: dict[str, Any]) -> None:
         """Write down when a goal of the person is met or missed.
@@ -2594,6 +2618,7 @@ class InventoryScanner:
                 "ignore_label": IGNORE_LABEL,
                 "version": self.version,
                 "notify": self.notify.enabled,
+                "notify_policies": self.policy_watch.notify,
                 "mcp": self.mcp.meta(),
                 "protection": self.protection.mode,
                 "protection_migrated": self.protection.migrated_from,

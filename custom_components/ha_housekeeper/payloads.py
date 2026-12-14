@@ -226,6 +226,8 @@ class PolicyItem(TypedDict):
     url: NotRequired[str]  # resource_dead: the address of the resource
     dead: NotRequired[str]  # resource_dead: missing, double or unused
     stays: NotRequired[str | None]  # resource_dead: the later entry with the same file
+    since: NotRequired[str]  # when a scan first saw it (absent: it was there before)
+    new: NotRequired[bool]
 
 
 class PolicyRule(TypedDict):
@@ -235,6 +237,13 @@ class PolicyRule(TypedDict):
     ignored: int
     items: list[PolicyItem]
     pending: NotRequired[bool]  # the numbers the rule reads were never calculated
+    unread: NotRequired[bool]  # the source the rule reads gave no answer
+    estimate: NotRequired[bool]  # concludes from signs and can be wrong
+    new: NotRequired[int]  # violations first seen within the last days
+    fixed: NotRequired[int]  # violations that went within the last days
+    since: NotRequired[str]  # when scans began to watch the rule
+    last: NotRequired[int]  # the count of the last scan that could tell
+    days: NotRequired[list[list[Any]]]  # day and count, oldest first
 
 
 class PoliciesResult(TypedDict):

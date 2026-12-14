@@ -57,6 +57,7 @@ WORK_STORAGE_KEY: Final = f"{DOMAIN}.work"
 VISITS_STORAGE_KEY: Final = f"{DOMAIN}.visits"
 FIRST_CLEANUP_STORAGE_KEY: Final = f"{DOMAIN}.first_cleanup"
 WATCH_STORAGE_KEY: Final = f"{DOMAIN}.watch"
+POLICY_WATCH_STORAGE_KEY: Final = f"{DOMAIN}.policy_watch"
 STARTS_STORAGE_KEY: Final = f"{DOMAIN}.starts"
 STORAGE_VERSION: Final = 1
 

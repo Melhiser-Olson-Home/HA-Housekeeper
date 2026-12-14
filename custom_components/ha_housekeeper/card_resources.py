@@ -165,9 +165,16 @@ def dead_items(
 
 async def resource_facts(
     hass: HomeAssistant, enabled: Any, snapshot: Mapping[str, Any]
-) -> list[dict[str, Any]]:
-    """What the rule ``resource_dead`` reads; the files are only looked at while it is on."""
-    return dead_items(await _marked(hass, snapshot), snapshot) if RULE in enabled else []
+) -> list[dict[str, Any]] | None:
+    """What the rule ``resource_dead`` reads; the files are only looked at while it is on.
+
+    ``None`` when Home Assistant does not give the list.
+    """
+    if RULE not in enabled:
+        return []
+    if await read_resources(hass) is None:
+        return None
+    return dead_items(await _marked(hass, snapshot), snapshot)
 
 
 async def prepare(hass: HomeAssistant, snapshot: Mapping[str, Any]) -> dict[str, dict[str, Any]]:

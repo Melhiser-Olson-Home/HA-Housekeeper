@@ -20,7 +20,7 @@ from . import policy_rules as rules_more
 from .archived import archived_items
 from .const import DOMAIN, IGNORE_LABEL, POLICIES_STORAGE_KEY, STORAGE_VERSION
 from .dashboard_analysis import HELPER_DOMAINS
-from .hacs import hacs_repositories
+from .hacs import hacs_repositories, store_kind
 from .hygiene import finding_key
 from .payloads import PoliciesResult
 
@@ -72,6 +72,18 @@ RULES = (
     "hacs_archived",
     "hacs_blocked",
     "resource_dead",
+)
+# Rules that conclude from signs instead of reading a fact, so they can be wrong.
+ESTIMATES = frozenset(
+    {
+        "automation_literal_ids",
+        "turn_on_only",
+        "battery_no_automation",
+        "template_unused",
+        "template_guard",
+        "helper_write_only",
+        "statistic_helper_source",
+    }
 )
 # Rules that wait for numbers the Recorder views keep; they never start a recorder query themselves.
 NEEDS_LOAD = ("state_rate", "recorder_unused")
@@ -489,6 +501,20 @@ def evaluate(
                 }
             )
             continue
+        if rule in (
+            extra.get("unread") or ()
+        ):  # its source cannot be read right now: no "all fine"
+            rules.append(
+                {
+                    "id": rule,
+                    "enabled": True,
+                    "count": 0,
+                    "ignored": 0,
+                    "items": [],
+                    "unread": True,
+                }
+            )
+            continue
         items, ignored = [], 0
         for item in found[rule]():
             key = policy_key(rule, item["object_id"])
@@ -547,9 +573,12 @@ def evaluate(
                 "enabled": True,
                 "count": len(items) - ignored,
                 "ignored": ignored,
-                "items": items[:ITEM_LIMIT],
+                "items": items if extra.get("full") else items[:ITEM_LIMIT],
             }
         )
+    for item in rules:
+        if item["id"] in ESTIMATES:
+            item["estimate"] = True
     return {
         "available": True,
         "rules": rules,  # type: ignore[typeddict-item]
@@ -575,6 +604,7 @@ def policies(
     resources: list[dict[str, Any]] | None = None,
     only: frozenset[str] | None = None,
     details: Callable[[str, str], dict[str, Any] | None] | None = None,
+    full: bool = False,
 ) -> PoliciesResult:
     """The result for the panel: the rules, how many objects break each, and which are hidden.
 
@@ -582,6 +612,7 @@ def policies(
     snapshot leaves out; without it the rules in ``NEEDS_DETAILS`` find nothing.
 
     ``only`` evaluates these rules, switched on or not, instead of the ones that are on.
+    ``full`` lists every violation instead of the first ``ITEM_LIMIT`` of a rule.
     """
     from homeassistant.helpers import entity_registry as er
 
@@ -640,6 +671,11 @@ def policies(
             elif ignored.is_due(key):
                 due.add(key)
     decisions = {key: ignored.info(key) for key in keys}
+    unread = set(facts.get("unread") or ())
+    if auth is None:
+        unread |= USER_RULES & set(enabled)
+    if resources is None:
+        unread |= {"resource_dead"} & set(enabled)
     return evaluate(
         snapshot,
         enabled,
@@ -656,6 +692,8 @@ def policies(
             "resources": resources,
             "decisions": decisions,
             "due": due,
+            "unread": unread,
+            "full": full,
             "excepted": excepted,
             "active": store.enabled,  # what a rule leaves to another one depends on the switches
         },
@@ -682,7 +720,7 @@ async def preview(
     )  # fmt: skip
     return {
         rule["id"]: {"pending": True}
-        if rule.get("pending")
+        if rule.get("pending") or rule.get("unread")
         else {
             "count": rule["count"],
             "items": [
@@ -715,8 +753,14 @@ def _extra(
         "battery_percent": battery_percent,
         "battery_low_volts": snapshot["meta"].get("low_voltage_ids") or [],
     }
-    if "hacs_archived" in enabled:
-        extra["archived"] = archived_items(snapshot, hacs_repositories(hass) or [])
+    if enabled & {"hacs_archived", "hacs_blocked"}:
+        repositories = hacs_repositories(hass)
+        if repositories is None and store_kind(
+            hass
+        ):  # there is a store, but it gives no list (yet)
+            extra["unread"] = {"hacs_archived", "hacs_blocked"}
+        if "hacs_archived" in enabled:
+            extra["archived"] = archived_items(snapshot, repositories or [])
     if "label_unused" in enabled:
         used = {label for entry in registry.entities.values() for label in entry.labels}
         used |= {
@@ -811,6 +855,21 @@ def template_facts(hass: HomeAssistant, enabled: Any) -> dict[str, Any]:
             found = []
         facts["template_no_unique_id"] = found
     return facts
+
+
+async def evaluated(
+    hass: HomeAssistant, snapshot: dict[str, Any], scanner: Any, only: frozenset[str] | None = None
+) -> PoliciesResult:
+    """The rules with everything they read, every violation listed. Read-only."""
+    from .card_resources import resource_facts
+
+    rules = scanner.policies.enabled if only is None else only
+    return policies(
+        hass, snapshot, scanner.policies, scanner.ignored, scanner.replies,
+        scanner.low_battery_percent,
+        await auth_facts(hass, rules), await resource_facts(hass, rules, snapshot),
+        only=only, details=scanner.get_details, full=True,
+    )  # fmt: skip
 
 
 def devices_without_area(

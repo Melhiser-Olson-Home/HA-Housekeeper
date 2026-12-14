@@ -14,7 +14,6 @@ from .auto_pause import AutoPauseError
 from .backup_health import ATTEST_KINDS, backup_health
 from .battery_care import BatteryError, merged_types
 from .battery_forecast import battery_forecast
-from .card_resources import resource_facts
 from .const import DOMAIN
 from .db_health import growth
 from .events import DISMISS_REASONS
@@ -42,7 +41,7 @@ from .marks import KINDS as MARK_KINDS
 from .marks import OBJECT_TYPES as MARK_TYPES
 from .notes import NoteError
 from .policies import RULES as POLICY_RULES
-from .policies import auth_facts, devices_without_area, policies
+from .policies import devices_without_area, evaluated
 from .policies import preview as policy_preview
 from .protection import MODES as PROTECTION_MODES
 from .reminders import ReminderError
@@ -113,17 +112,8 @@ async def websocket_policies(
     """Which quality rules are on and which objects break them. Read-only."""
     try:
         snapshot = await scanner.async_get_snapshot()
-        result = policies(
-            hass,
-            snapshot,
-            scanner.policies,
-            scanner.ignored,
-            scanner.replies,
-            scanner.low_battery_percent,
-            await auth_facts(hass, scanner.policies.enabled),
-            await resource_facts(hass, scanner.policies.enabled, snapshot),
-            details=scanner.get_details,
-        )
+        result = await evaluated(hass, snapshot, scanner)
+        scanner.policy_watch.annotate(result["rules"], datetime.now(UTC))
     except Exception as err:
         connection.send_error(msg["id"], "policies_failed", f"{type(err).__name__}: {err}")
         return
