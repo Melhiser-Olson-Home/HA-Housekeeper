@@ -16,7 +16,11 @@ from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
-from custom_components.ha_housekeeper.persons import persons_report, viewer_groups  # noqa: E402
+from custom_components.ha_housekeeper.persons import (  # noqa: E402
+    persons_report,
+    phone_matches,
+    viewer_groups,
+)
 
 
 async def test_accounts_name_role_and_two_factor_but_never_a_token(hass: HomeAssistant) -> None:
@@ -81,7 +85,12 @@ async def test_the_chain_of_a_person_and_what_stands_out(hass: HomeAssistant) ->
     snapshot = {
         "objects": objects,
         "edges": [
-            {"source": "automation:a", "target": "entity:person.ben", "relation": "TRIGGERS_ON"}
+            {"source": "automation:a", "target": "entity:person.ben", "relation": "TRIGGERS_ON"},
+            {
+                "source": "automation:b",
+                "target": f"device:{objects[0]['object_id']}",
+                "relation": "TARGETS",
+            },
         ],
         "action_calls": {"notify.mobile_app_old_phone": ["automation:automation.a"]},
         "findings": [],
@@ -96,6 +105,7 @@ async def test_the_chain_of_a_person_and_what_stands_out(hass: HomeAssistant) ->
         (p["name"], p["state"], p["days"], p["notify_used"])
         for p in (phones[key] for key in ben["phones"])
     ] == [("Old phone", "quiet", 48, 1), ("New phone", "ok", None, 0)]
+    assert [phones[key]["device_users"] for key in ben["phones"]] == [["automation:b"], []]
     assert ben["flags"] == ["old_phone"] and ben["used"] == {"automation": 1}
     assert tim["flags"] == ["account_gone", "silent"], "its only phone is silent"
     assert result["hidden_views"] == [{"dashboard": "home", "view": "Kids"}]
@@ -113,3 +123,34 @@ def test_who_a_dashboard_view_is_limited_to() -> None:
         "views": [{"title": "A", "visible": [{"user": "u1"}], "cards": [card]}, {"path": "b"}]
     }
     assert viewer_groups(config) == [("A", {"u1"}), ("A", {"u2"})]
+
+
+async def test_the_same_sensor_of_two_phones_is_matched_by_the_name_of_the_app(
+    hass: HomeAssistant,
+) -> None:
+    ids, registry = [], er.async_get(hass)
+    for name, sensors in (("old", ("battery_level", "steps")), ("new", ("battery_level", "wifi"))):
+        entry = MockConfigEntry(
+            domain="mobile_app", data={"webhook_id": f"hook_{name}", "device_id": f"id_{name}"}
+        )
+        entry.add_to_hass(hass)
+        device = dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers={("mobile_app", name)}
+        )
+        ids.append(device.id)
+        for domain, unique in [("device_tracker", f"id_{name}")] + [
+            ("sensor", f"hook_{name}_{sensor}") for sensor in sensors
+        ]:
+            registry.async_get_or_create(
+                domain,
+                "mobile_app",
+                unique,
+                suggested_object_id=f"{name}_{unique.removeprefix(f'hook_{name}_')}",
+                config_entry=entry,
+                device_id=device.id,
+            )
+    assert phone_matches(hass, *ids) == {
+        "device_tracker.old_id_old": "device_tracker.new_id_new",
+        "sensor.old_battery_level": "sensor.new_battery_level",
+    }
+    assert phone_matches(hass, ids[0], "unknown") == {}

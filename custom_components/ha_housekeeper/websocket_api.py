@@ -95,6 +95,7 @@ from .live_check import check_finding
 from .meter import prepare_meter
 from .monitor import MonitorError, MonitorStore, evaluate
 from .outage_levels import OUTAGE_KEYS, thresholds_from_options, thresholds_rise
+from .persons import phone_matches
 from .recorder_purge import TRIM_MAX_DAYS, TRIM_TABLES, count_history, count_older, count_trim
 from .references import action_exists, preview_replacement
 from .texts import LANGUAGE_CODES
@@ -1591,6 +1592,10 @@ async def websocket_device_pairs(
     if pairs is None:
         connection.send_error(msg["id"], "not_found", "Two different known devices are needed")
         return
+    same = phone_matches(hass, msg["old_device_id"], msg["new_device_id"])
+    for pair in pairs["pairs"]:
+        found = same.get(pair["object_id"])
+        pair["match"] = found if any(c["object_id"] == found for c in pair["candidates"]) else None
     connection.send_result(msg["id"], _versioned(pairs))
 
 

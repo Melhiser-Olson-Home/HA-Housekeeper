@@ -5840,6 +5840,31 @@ function systemPanel(lang = "en") {
   return { ...env, calls };
 }
 
+test("the assistant New phone moves notification, entities and tracker in one plan and lists what is left by hand", async () => {
+  const { el, shadow } = systemPanel("en"), calls = [];
+  const [s21, s26] = PERSONS.phones, data = { ...PERSONS, phones: [{ ...s21, device_id: "d1", device_users: ["automation:automation.x"] }, { ...s26, device_id: "d2", notify: "notify.mobile_app_s26", device_users: [] }] };
+  el._sys.persons.data = data;
+  const pair = (id, used, to, match) => ({ object_id: id, name: id, status: "active", used, meter: false, match, candidates: [{ object_id: to, name: to, status: "active", score: 5, reasons: [] }] });
+  const pairs = { pairs: [pair("device_tracker.s21", 1, "device_tracker.s26", "device_tracker.s26"), pair("sensor.s21_steps", 2, "sensor.s26_steps", null), pair("sensor.s21_wifi", 0, "sensor.s26_wifi", "sensor.s26_wifi")], unmatched_new: [] };
+  el._hass.callWS = async msg => { calls.push(JSON.parse(JSON.stringify(msg))); return msg.type.endsWith("/device_pairs") ? pairs : { plan_id: "p1", actions: [], status: "dry_run", summary: {} }; };
+  el.data = DATA; el.view = "persons"; el.viewTab = { persons: "people" };
+  el.render();
+  assert.ok(shadow.innerHTML.includes('data-phone-swap="person.ben"'));
+  el.phoneSwapStart("person.ben");
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual([calls[0].old_device_id, calls[0].new_device_id], ["d1", "d2"], "the silent phone is the old one");
+  assert.ok(!shadow.innerHTML.includes(el.t("renderError")) && shadow.innerHTML.includes(el.t("nphDeviceSub")) && shadow.innerHTML.includes("1 of 2 used entities"));
+  assert.ok(shadow.innerHTML.includes(el.t("nphStay")), "while something uses it, no way to remove the old phone");
+  await el.phoneSwapCreate();
+  assert.deepEqual(calls.at(-1).actions, [
+    { kind: "replace_references", object_id: "notify.mobile_app_s21", target: "notify.mobile_app_s26", target_kind: "action" },
+    { kind: "replace_references", object_id: "device_tracker.s21", target: "device_tracker.s26" },
+  ], "a mere likeness is not chosen");
+  data.phones[0] = { ...data.phones[0], notify_used: 0, device_users: [] }; pairs.pairs.forEach(x => { x.used = 0; });
+  el.view = "persons"; await el.phoneSwapLoad();
+  assert.ok(shadow.innerHTML.includes('data-ha-path="/config/integrations/integration/mobile_app"'));
+});
+
 test("apps and integrations groups config entries by domain and opens the page of the domain", () => {
   const { el, shadow } = systemPanel("en");
   const entry = (id, domain, extra = {}) => ({ object_type: "config_entry", object_id: id, name: `Hub ${id}`, domain, integration_name: "Demo", status: "active", entity_count: 2, device_count: 1, ...extra });

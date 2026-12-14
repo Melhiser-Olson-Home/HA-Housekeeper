@@ -98,6 +98,10 @@ def phones(
         now,
     )
     callers = snapshot.get("action_calls") or {}
+    direct: dict[str, set[str]] = {}
+    for edge in snapshot.get("edges", []):
+        if edge["target"].startswith("device:") and edge["relation"] in USAGE_RELATIONS:
+            direct.setdefault(edge["target"][7:], set()).add(edge["source"])
     devices = dr.async_get(hass)
     result = {}
     for entry in hass.config_entries.async_entries(PHONE_DOMAIN):
@@ -117,8 +121,40 @@ def phones(
             "days": days if state == "quiet" else None,
             "notify": action if sources or hass.services.has_service("notify", name) else None,
             "notify_used": len(sources),
+            # Who names the phone as a device: Housekeeper cannot rewrite that, only point to it.
+            "device_users": sorted(direct.get(device.id, ())) if device else [],
         }
     return result
+
+
+def _phone_keys(hass: HomeAssistant, device_id: str) -> dict[tuple[str, str], str]:
+    """The entities of a phone by what they measure: (domain, the app's own name) -> entity ID."""
+    device = dr.async_get(hass).async_get(device_id)
+    entries = (
+        hass.config_entries.async_get_entry(entry_id)
+        for entry_id in (device.config_entries if device else ())
+    )
+    entry = next((e for e in entries if e is not None and e.domain == PHONE_DOMAIN), None)
+    if entry is None:
+        return {}
+    prefix, own = f"{entry.data.get('webhook_id')}_", entry.data.get("device_id")
+    keys = {}
+    for entity in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
+        if entity.unique_id == own:  # the tracker and the notification of the phone itself
+            keys[(entity.domain, "")] = entity.entity_id
+        elif entity.unique_id.startswith(prefix):
+            keys[(entity.domain, entity.unique_id[len(prefix) :])] = entity.entity_id
+    return keys
+
+
+def phone_matches(hass: HomeAssistant, old_id: str, new_id: str) -> dict[str, str]:
+    """Which entity of the new phone is the same as one of the old phone; empty for other devices.
+
+    The companion app names its sensors the same on every phone, so this is proven, not guessed.
+    """
+    new = _phone_keys(hass, new_id)
+    old = _phone_keys(hass, old_id) if new else {}
+    return {entity_id: new[key] for key, entity_id in old.items() if key in new}
 
 
 def _flags(

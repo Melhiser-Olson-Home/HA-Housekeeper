@@ -132,6 +132,76 @@ async def test_a_missing_action_is_replaced_in_the_automation_and_undone(hass: H
         assert load_yaml(path)[0]["action"][0]["service"] == OLD
 
 
+async def test_one_plan_moves_tracker_and_notification_in_the_same_automation(hass: HomeAssistant):
+    """The assistant "New phone": both steps write one automation, and undo puts it back."""
+    trackers = ("device_tracker.old", "device_tracker.new")
+    path = write_config(
+        hass,
+        "automations.yaml",
+        f"- id: auto-1\n  alias: Phone\n  trigger:\n    - platform: state\n      entity_id: {trackers[0]}\n"
+        f"  action:\n    - service: {OLD}\n      data:\n        message: hello\n",
+    )
+    before = load_yaml(path)
+    reload_services(hass)
+
+    async def notify(call):
+        return None
+
+    for name in (OLD, NEW):
+        hass.services.async_register("notify", name.split(".")[1], notify)
+    registry = er.async_get(hass)
+    for tracker in trackers:
+        registry.async_get_or_create(
+            "device_tracker", "mobile_app", tracker, suggested_object_id=tracker.split(".")[1]
+        )
+        hass.states.async_set(tracker, "home")
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    hass.states.async_set("automation.phone", "on", {"friendly_name": "Phone", "id": "auto-1"})
+    automation = SimpleNamespace(
+        entity_id="automation.phone",
+        unique_id="auto-1",
+        name="Phone",
+        raw_config=before[0],
+        referenced_entities={trackers[0]},
+        referenced_devices=set(),
+        referenced_areas=set(),
+        referenced_floors=set(),
+        referenced_labels=set(),
+    )
+    component = SimpleNamespace(entities=[automation])
+    with (
+        patch.object(
+            type(scanner),
+            "_runtime_component",
+            lambda self, domain: component if domain == "automation" else None,
+        ),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        snapshot = await scanner.async_scan()
+        steps = [(OLD, NEW, "action"), (*trackers, "entity")]
+        plan = build_plan(
+            snapshot,
+            [
+                {"kind": "replace_references", "object_id": old, "target": new, "target_kind": kind}
+                for old, new, kind in steps
+            ],
+            datetime.now(UTC),
+            reference_data={
+                step: await preview_replacement(hass, snapshot, *step[:2], None, step[2])
+                for step in steps
+            },
+            action_exists=lambda ident: action_exists(hass, ident),
+        )
+        scanner.journal.add(plan)
+        await run(scanner, plan, [OLD, trackers[0]])
+        assert [a["result"]["state"] for a in plan["actions"]] == ["done", "done"]
+        item = load_yaml(path)[0]
+        assert (item["trigger"][0]["entity_id"], item["action"][0]["service"]) == (trackers[1], NEW)
+        await scanner.cleanup.undo(plan["plan_id"], None)
+        assert load_yaml(path) == before
+
+
 def test_callers_include_dashboard_cards_and_lead_to_their_sources():
     card = {"type": "button", "tap_action": {"action": "perform-action", "perform_action": OLD}}
     config = {"views": [{"sections": [{"cards": [{"type": "grid", "cards": [card]}]}]}]}
