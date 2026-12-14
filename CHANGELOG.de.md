@@ -7,11 +7,16 @@
 ### Neu
 
 - **Befunde:** Gelöschte oder umbenannte Entitäten, die noch in den Einstellungen einer Integration stehen, werden jetzt gefunden, mit dem neuen Namen, sofern bekannt. Beim ersten Scan sind neue Befunde möglich.
+- **Apps & Integrationen:** neue Spalte „Verwendung“ mit Filter.
+  - Custom-Integrationen und Karten: ob und wo sie verwendet werden.
+  - Apps: welche Integration vermutlich daran hängt.
+  - Installierte, aber nicht eingerichtete Integrationen stehen jetzt auch in der Liste.
+  - Reine Anzeige: „Keine Verwendung gefunden“ ist ein Hinweis, kein Befund.
 
 ### Geändert
 
 - **Löschen und Umbenennen:** Die Warnung nennt jetzt die Integration, die die Entität in ihren Einstellungen benutzt.
-- **Apps & Integrationen:** Ein Klick auf eine eingerichtete Integration unter HACS bzw. Marketplace öffnet ihre Detailseite mit Einträgen, Geräten und Entitäten statt Home Assistant. HACS bzw. Marketplace und GitHub stehen im ⋮-Menü der Zeile. Auch die Integrationen unter „Freigaben“ und „Zugriffe & Datenfluss“ öffnen jetzt ihre Detailseite.
+- **Apps & Integrationen:** Ein Klick unter HACS bzw. Marketplace öffnet eine Detailseite im Panel statt Home Assistant, bei Integrationen mit Einträgen, Geräten und Entitäten. HACS bzw. Marketplace und GitHub stehen im ⋮-Menü der Zeile. Auch die Integrationen unter „Freigaben“ und „Zugriffe & Datenfluss“ öffnen jetzt ihre Detailseite.
 
 ### Behoben
 

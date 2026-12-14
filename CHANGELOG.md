@@ -7,11 +7,16 @@
 ### New
 
 - **Findings:** entities that were deleted or renamed but are still named in the settings of an integration are now found, with the new name where it is known. New findings are possible at the first scan.
+- **Apps & integrations:** new column “Usage” with a filter.
+  - Custom integrations and cards: whether and where they are used.
+  - Apps: which integration probably depends on them.
+  - Integrations that are installed but not set up are now in the list too.
+  - A display only: “No usage found” is a hint, not a finding.
 
 ### Changed
 
 - **Deleting and renaming:** the warning now names the integration that uses the entity in its settings.
-- **Apps & integrations:** a click on an integration that is set up, under HACS or Marketplace, opens its detail page with entries, devices and entities instead of Home Assistant. HACS or Marketplace and GitHub are in the ⋮ menu of the row. The integrations under “Exposure” and “Access & data flow” now open their detail page too.
+- **Apps & integrations:** a click under HACS or Marketplace opens a detail page in the panel instead of Home Assistant, for integrations with entries, devices and entities. HACS or Marketplace and GitHub are in the ⋮ menu of the row. The integrations under “Exposure” and “Access & data flow” now open their detail page too.
 
 ### Fixed
 
