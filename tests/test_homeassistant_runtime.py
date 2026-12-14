@@ -1751,6 +1751,7 @@ async def test_goals_are_measured_changed_and_refused_outside_their_range(
     await client.send_json_auto_id({"type": "ha_housekeeper/goals"})
     goals = {g["id"]: g for g in (await client.receive_json())["result"]["goals"]}
     assert goals["broken_references"]["state"] == "met" and goals["unavailable"]["limit"] == 10
+    assert scanner.events.levels["goals/devices_without_area"] == "ok", "a scan writes it down"
     await client.send_json_auto_id(
         {"type": "ha_housekeeper/goal_set", "goal": "unavailable", "limit": 3, "enabled": False}
     )

@@ -110,7 +110,7 @@ from .dashboard_analysis import (
     suggest_replacements,
     view_keys,
 )
-from .db_health import database_summary
+from .db_health import database_summary, growth
 from .entry_states import EntryStateHistory
 from .events import EventLog
 from .exceptions import ExceptionStore, entry_traits, traits, verdict
@@ -172,7 +172,7 @@ from .outage_levels import DIRECT_ENTRY_STATES, Levels, outage_level
 from .outage_scan import OutageScans, outage_start
 from .persons import persons_report, viewer_groups
 from .policies import KEY_PREFIX as POLICY_KEY_PREFIX
-from .policies import PolicyStore, _template_strings
+from .policies import PolicyStore, _template_strings, devices_without_area
 from .policy_rules import ATTRIBUTE_GUARDS, ATTRIBUTE_SKIP_DOMAINS, attribute_refs
 from .protection import ProtectionStore, protection_rules
 from .queries import ReplyStore, kept_reply
@@ -199,7 +199,7 @@ from .signals import fire as signal_fire
 from .stale import StaleStore
 from .start_times import StartStore
 from .state_returns import read_returns
-from .system_checks import goal_checks, service_checks
+from .system_checks import goal_checks, goals_in_use, service_checks
 from .system_usage import has_supervisor, read_resources, supervisor_get
 from .urgency import apply_urgency, chain_keys, linked_devices
 from .view_counts import view_counts
@@ -1613,9 +1613,13 @@ class InventoryScanner:
         return result
 
     def _observe_goals(self, snapshot: dict[str, Any]) -> None:
-        """Write down when a goal of the person is met or missed; only the goals the snapshot can tell."""
+        """Write down when a goal of the person is met or missed.
+
+        The backup goals read the last report the central log made; a scan asks no backup target itself.
+        """
         try:
-            month = (datetime.now(UTC) - timedelta(days=30)).date().isoformat()
+            now = datetime.now(UTC)
+            month = (now - timedelta(days=30)).date().isoformat()
             errors = (
                 sum(
                     key.startswith("automation.") and self.runs.errors_since(key, month) > 0
@@ -1625,11 +1629,18 @@ class InventoryScanner:
                 else None
             )
             evaluated = evaluate_goals(
-                measure_goals(snapshot, None, None, None, errors), self.goals.items
+                measure_goals(
+                    snapshot,
+                    self.attest.recent_report(now),
+                    growth(self.events.sizes, now.date()),
+                    devices_without_area(self.hass, snapshot, self.policies, self.ignored),
+                    errors,
+                ),
+                self.goals.items,
             )
             checks = goal_checks(evaluated)
-            self.events.observe_checks("goals", checks, datetime.now(UTC))
-            self.events.forget_checks("goals", checks)
+            self.events.observe_checks("goals", checks, now)
+            self.events.forget_checks("goals", goals_in_use(evaluated))
         except Exception:  # noqa: BLE001 - the log must never fail a scan
             _LOGGER.debug("The goals could not be written to the central log", exc_info=True)
 

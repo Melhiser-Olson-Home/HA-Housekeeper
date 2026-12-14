@@ -416,6 +416,10 @@ async def test_the_attestations_survive_a_restart_and_reject_unknown_kinds(
         store.clear("nonsense")
     await hass.async_block_till_done()
     await store._store.async_save(dict(store.record))
+    made = datetime(2026, 1, 1, tzinfo=UTC)
+    store.keep_report({"available": True}, made)
+    assert store.recent_report(made + timedelta(hours=1)) == {"available": True}
+    assert store.recent_report(made + timedelta(hours=4)) is None
     again = AttestStore(hass)
     await again.async_load()
     assert again.record == store.record

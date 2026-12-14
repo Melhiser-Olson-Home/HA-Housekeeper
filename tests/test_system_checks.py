@@ -29,7 +29,7 @@ def test_a_failed_setup_is_a_problem_and_a_retry_a_hint() -> None:
 def test_goals_become_checks_only_when_met_or_missed_and_a_scan_that_needs_repair_is_a_problem() -> (
     None
 ):
-    from custom_components.ha_housekeeper.system_checks import goal_checks, scan_check
+    from custom_components.ha_housekeeper.system_checks import goal_checks, goals_in_use, scan_check
 
     goals = {
         "goals": [
@@ -37,10 +37,14 @@ def test_goals_become_checks_only_when_met_or_missed_and_a_scan_that_needs_repai
             {"id": "b", "state": "missed", "value": 7, "limit": 3},
             {"id": "c", "state": "unknown", "value": None, "limit": 3},
             {"id": "d", "state": "off", "value": 1, "limit": 3},
+            {"id": "e", "state": "missed", "value": None, "limit": 3, "never": True},
+            {"id": "f", "state": "unknown", "value": None, "limit": 3, "external": True},
         ]
     }
+    # A figure that is missing for the moment keeps its last level, a goal that is off does not.
+    assert [g["id"] for g in goals_in_use(goals)] == ["a", "b", "c", "e"]
     levels = {c["id"]: c["level"] for c in goal_checks(goals)}
-    assert levels == {"a": "ok", "b": "note"}
+    assert levels == {"a": "ok", "b": "note", "e": "note"}
     assert scan_check({"state": "ok"})[0]["level"] == "ok"
     assert (
         scan_check({"state": "failed", "needs_repair": False, "consecutive_failures": 1})[0][
