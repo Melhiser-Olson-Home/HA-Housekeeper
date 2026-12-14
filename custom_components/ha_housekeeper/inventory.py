@@ -31,7 +31,7 @@ from homeassistant.util import dt as dt_util
 from . import followup
 from .access_state import AccessState
 from .activity import ActivityStore
-from .app_links import app_edges, stopped_app_findings
+from .app_links import app_edges, app_ports, stopped_app_findings
 from .assist_check import assistant_findings, assistants, intent_entities, intent_findings
 from .auto_pause import AutoPause
 from .automation_analysis import (
@@ -621,6 +621,30 @@ async def _app_inventory(
         for app in (listing or {}).get("addons") or []
         if isinstance(app, dict) and app.get("slug")
     ]
+
+
+def _own_services(hass: HomeAssistant) -> tuple[dict[int, str], set[str]]:
+    """The ports of the apps and the names and addresses of this host, for ``app_edges``.
+
+    Read from what Home Assistant keeps in memory about the Supervisor; nothing is asked. Without
+    it (no Supervisor, not ready yet, another shape) the links by port are left out.
+    """
+    if not has_supervisor(hass):
+        return {}, set()
+    own = {"localhost", "127.0.0.1", "homeassistant", "homeassistant.local", "172.30.32.1"}
+    try:
+        from homeassistant.components import hassio
+
+        ports = app_ports(hassio.get_addons_info(hass))
+        for interface in hassio.get_network_info(hass).get("interfaces") or []:
+            for address in (interface.get("ipv4") or {}).get("address") or []:
+                own.add(str(address).split("/")[0])
+        if name := hassio.get_host_info(hass).get("hostname"):
+            own |= {str(name).lower(), f"{str(name).lower()}.local"}
+    except Exception as err:  # noqa: BLE001 - only an extra hint; never breaks a scan
+        _LOGGER.debug("The ports of the apps cannot be read: %s", err)
+        return {}, set()
+    return ports, own
 
 
 def _fallback_automation_item(state: Any) -> dict[str, Any]:
@@ -2166,7 +2190,7 @@ class InventoryScanner:
         step("statistics_continuity_duplicates")
         lap("tracking")
 
-        app_links = app_edges(config_entries, apps)
+        app_links = app_edges(config_entries, apps, *_own_services(self.hass))
         edges = (
             _structure_edges(entities, devices, areas)
             + automation_edges

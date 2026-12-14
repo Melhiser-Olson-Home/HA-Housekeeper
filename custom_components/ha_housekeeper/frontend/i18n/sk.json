@@ -8630,5 +8630,12 @@
 "fixWayHint_open_device": "Ak zariadenie už neexistuje: odstráň ho na jeho stránke. Home Assistant pritom vyprázdni aj ohlásenie v brokeri. Ak zariadenie ešte funguje, môže sa neskôr ohlásiť znova.",
 "optMqttTitle": "Tiché zariadenia MQTT",
 "optMqttHint": "Po toľkých dňoch bez novej správy sa zariadenie MQTT zobrazí ako upozornenie. Ak sa už niekedy vrátilo po dlhej prestávke, Housekeeper čaká aspoň dvakrát tak dlho. Hodnota 0 detekciu vypne.",
-"mqttTitle": "MQTT"
+"mqttTitle": "MQTT",
+"whyTitle": "Čo sa deje?",
+"whyRetry": "Pripojenie zlyhalo, prebieha nový pokus",
+"whyApp": "Aplikácia „{name}“ je zastavená",
+"whyAppNote": "Táto integrácia zrejme závisí od aplikácie. Spusti aplikáciu a integrácia sa znova pripojí.",
+"whyOpenApp": "Zobraziť aplikáciu",
+"whyOpenEntry": "Zobraziť záznam",
+"whySome": "{n} z {total} záznamov: {text}"
 }

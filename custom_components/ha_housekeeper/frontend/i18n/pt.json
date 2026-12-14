@@ -7958,5 +7958,12 @@
 "fixWayHint_open_device": "Se o dispositivo já não existe: elimina-o na página dele. O Home Assistant esvazia assim também o anúncio no broker. Se o dispositivo ainda estiver ativo, pode voltar a anunciar-se mais tarde.",
 "optMqttTitle": "Dispositivos MQTT em silêncio",
 "optMqttHint": "Após este número de dias sem uma mensagem nova, um dispositivo MQTT aparece como aviso. Se já voltou depois de uma pausa longa, o Housekeeper espera pelo menos o dobro. 0 desliga a deteção.",
-"mqttTitle": "MQTT"
+"mqttTitle": "MQTT",
+"whyTitle": "O que se passa?",
+"whyRetry": "A ligação falhou, nova tentativa em curso",
+"whyApp": "A app “{name}” está parada",
+"whyAppNote": "Esta integração depende provavelmente da app. Inicia a app e a integração volta a ligar-se.",
+"whyOpenApp": "Ver app",
+"whyOpenEntry": "Ver entrada",
+"whySome": "{n} de {total} entradas: {text}"
 }

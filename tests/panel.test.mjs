@@ -11330,3 +11330,19 @@ test("a silent MQTT device says when it was last heard and how to go on", () => 
   assert.ok(head.includes("homeassistant/&lt;x&gt;/config") && head.includes(t("mqttPause")));
   assert.ok(el.mqttCard(device).includes(t("mqttLast")) && el.mqttCard({ ...device, mqtt: undefined }) === "");
 });
+
+test("an integration with a problem says why, and names the stopped app it seems to hang on", () => {
+  const { el } = panel("en");
+  const entry = (object_id, more) => ({ object_type: "config_entry", object_id, name: object_id, domain: "evcc_intg", custom: true, status: "problem", state: "setup_retry", error: "no <answer>", ...more });
+  const a = entry("a"), b = entry("b", { status: "active", state: "loaded", error: null });
+  const app = { object_type: "app", object_id: "x_evcc", slug: "x_evcc", name: "evcc", status: "stopped" };
+  el.data = { ...DATA, objects: [a, b, app], findings: [], edges: [] };
+  assert.equal(el.problemWhy(a).text, "Connection failed, trying again");
+  assert.equal(el.problemWhy(b), null);
+  assert.ok(el.whyLine([a, b]).includes("1 of 2 entries: ") && el.whyLine([a]).includes('title="no &lt;answer&gt;"'));
+  assert.equal(el.whyCard([b]), "");
+  el.data = { ...el.data, edges: [{ source: "config_entry:a", target: "app:x_evcc", relation: "CONNECTED", confidence: "probable" }] };
+  assert.ok(el.whyLine([a]).includes("App “evcc” is stopped") && el.whyLine([a]).includes('data-object="app:x_evcc"'));
+  assert.ok(el.whyCard([a]).includes("no &lt;answer&gt;") && el.whyCard([a]).includes("View app"));
+  assert.equal(el.problemWhy({ ...a, reauth: true }).app, null);
+});

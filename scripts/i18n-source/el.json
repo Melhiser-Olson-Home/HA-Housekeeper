@@ -7922,7 +7922,14 @@
 "fixWayHint_open_device": "739b779e",
 "optMqttTitle": "4f692a0e",
 "optMqttHint": "d2e92576",
-"mqttTitle": "51b197a5"
+"mqttTitle": "51b197a5",
+"whyTitle": "d23f3cbd",
+"whyRetry": "3844ed8c",
+"whyApp": "ba3fd6e7",
+"whyAppNote": "a9d983bd",
+"whyOpenApp": "34d0f5c1",
+"whyOpenEntry": "4fd86de9",
+"whySome": "bbb85355"
 },
 "setup": {
 "title": "644c2647",

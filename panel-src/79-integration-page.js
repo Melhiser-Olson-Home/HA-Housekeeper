@@ -119,7 +119,7 @@ class IntegrationPageMixin {
     const docs = this.safeUrl(item.documentation) ? `<a class="btn" href="${this.esc(item.documentation)}" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:book-open-variant"></ha-icon>${this.t("intDocs")}</a>` : "";
     const folder = item.custom ? `<section class="panel"><div class="panelhead"><h2>${this.t("intFolder")}</h2></div><div class="facts">${fact("intFolder", this.esc(item.integration_dir || `custom_components/${item.domain}`))}${size ? fact("intFolderSize", this.esc(this.formatBytes(size.bytes))) : ""}</div></section>` : "";
     const hacs = item.hacs ? this.intHacsCard(item.hacs) : "";
-    const rows = this.objectTable(`intentries-${item.object_id}`, this.intEntries(item).map(e => ({ key: `config_entry:${e.object_id}`, type: "config_entry", name: e.name || e.object_id, sub: "", tone: this.tone(e.status), state: e.status, stateLabel: this.statusLabel(e.status), pill: this.pill(e.status), pause: this.apCanPause(e.object_id, e.state) ? e.object_id : "", entities: e.entity_count || 0, devices: e.device_count || 0 })), {
+    const rows = this.objectTable(`intentries-${item.object_id}`, this.intEntries(item).map(e => ({ key: `config_entry:${e.object_id}`, type: "config_entry", name: e.name || e.object_id, sub: "", tone: this.tone(e.status), state: e.status, stateLabel: this.statusLabel(e.status), pill: `${this.pill(e.status)}${this.whyLine([e])}`, pause: this.apCanPause(e.object_id, e.state) ? e.object_id : "", entities: e.entity_count || 0, devices: e.device_count || 0 })), {
       min: 8, sort: "status", statusFirst: true, stripe: true,
       menu: r => [["mdi:open-in-new", "polOpenObject", `data-object="${this.esc(r.key)}"`], ["mdi:home-outline", "openInHA", `data-ha-path="${this.esc(this.haPath({ object_type: "config_entry", domain: item.domain }))}"`], ...(r.pause ? [null, ["mdi:pause-circle-outline", "apSend", `data-ap-send="${this.esc(r.pause)}"`]] : [])],
       extras: [
@@ -129,7 +129,7 @@ class IntegrationPageMixin {
     });
     const usage = item.custom ? this.usageCard(this.usageOfDomain(item.domain, this.intEntries(item)), "used") : "";
     const entries = rows || docs ? `<section class="panel"><div class="panelhead"><h2>${this.t(rows ? "intEntriesTitle" : "intDocs")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>` : "";
-    return `<div class="stack">${this.archOfIntegration(item)}${usage}${entries}${hacs}${folder}</div>`;
+    return `<div class="stack">${this.whyCard(this.intEntries(item))}${this.archOfIntegration(item)}${usage}${entries}${hacs}${folder}</div>`;
   }
 
   // What HACS says about the integration, for custom integrations that HACS installed.

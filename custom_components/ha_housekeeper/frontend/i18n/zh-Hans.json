@@ -7955,5 +7955,12 @@
 "fixWayHint_open_device": "如果设备已经不存在：在它的页面上删除。Home Assistant 会同时清空代理中的注册信息。如果设备仍在工作，之后可能会重新注册。",
 "optMqttTitle": "沉默的 MQTT 设备",
 "optMqttHint": "超过这么多天没有新消息后，MQTT 设备会显示为提示。如果它曾在长时间间隔后恢复，Housekeeper 至少会等待两倍的时间。0 表示关闭检测。",
-"mqttTitle": "MQTT"
+"mqttTitle": "MQTT",
+"whyTitle": "出了什么问题？",
+"whyRetry": "连接失败，正在重试",
+"whyApp": "应用“{name}”已停止",
+"whyAppNote": "此集成可能依赖该应用。启动应用后，集成会重新连接。",
+"whyOpenApp": "查看应用",
+"whyOpenEntry": "查看条目",
+"whySome": "{total} 个条目中的 {n} 个：{text}"
 }

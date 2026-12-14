@@ -2,7 +2,8 @@
 // reliability numbers and the storage page already know and links to the detail pages; it keeps no numbers of its own.
 Object.assign(TEXT.de, {
   components: "Apps & Integrationen", componentsSubtitle: "Was installiert ist und ob es läuft: Apps und Integrationen nach Domain, mit Version, Status und Umfang. Liest nur, die Zahlen kommen aus dem Scan.",
-  compTabApps: "Apps", compTabAppsHint: "Status, CPU, RAM, Daten", compTabCore: "Core-Integrationen", compTabCoreHint: "von Home Assistant, nach Domain", compTabCustom: "Custom-Integrationen", compTabCustomHint: "Version, Updates, Ordnergröße", compSumSize: "{size} belegt",
+  compTabApps: "Apps", compTabAppsHint: "Status, CPU, RAM, Daten", compTabCore: "Core-Integrationen", compTabCoreHint: "von Home Assistant, nach Domain", compTabCustom: "Custom-Integrationen", compTabCustomHint: "Version, Updates, Ordnergröße",
+  whyTitle: "Was ist los?", whyRetry: "Verbindung fehlgeschlagen, neuer Versuch läuft", whyApp: "App „{name}“ ist gestoppt", whyAppNote: "Diese Integration hängt vermutlich an der App. Starte die App, dann verbindet sich die Integration wieder.", whyOpenApp: "App ansehen", whyOpenEntry: "Eintrag ansehen", whySome: "{n} von {total} Einträgen: {text}", compSumSize: "{size} belegt",
   compEntries: "{n} Einträge", compNoApps: "Keine Apps (kein Supervisor oder keine installiert).", compNoIntegrations: "Keine Integrationen gefunden.",
   compSumApps: "Apps", compSumRunning: "laufen", compSumCore: "Core-Integrationen", compSumCustomInt: "Custom-Integrationen", compSumProblem: "mit Problem", compSumUpdates: "Updates über HACS", compSumAppUpdates: "Updates", compSumAppUpdates1: "1 Update", appFolders: "Belegung nach Ordnern", appFoldersHint: "Daten und Konfiguration dieser App, größte zuerst", appColFolder: "Ordner", appColArea: "Bereich", appColShare: "Anteil", appFolderFiles: "Dateien direkt im Ordner", appFolderMore: "{count} weitere Ordner", appFolderMore1: "1 weiterer Ordner", appFolderOpen: "{name} aufklappen", appFolderClose: "{name} zuklappen", compSumUpdates1: "1 Update über HACS", compColLatest: "Neueste Version", compFilterHacs: "HACS", compFilterUpdate: "Update verfügbar", compFilterViaHacs: "Über HACS",
   compColVersion: "Version", compColEntries: "Einträge", compColDevices: "Geräte", compColAvail: "Verfügbarkeit", compColOrigin: "Herkunft", compUpdate: "Update", compUpdateHint: "Neuere Version: {v}",
@@ -21,7 +22,8 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   components: "Apps & integrations", componentsSubtitle: "What is installed and whether it runs: apps and integrations by domain, with version, status and scope. Read-only; the numbers come from the scan.",
-  compTabApps: "Apps", compTabAppsHint: "state, CPU, RAM, data", compTabCore: "Core integrations", compTabCoreHint: "from Home Assistant, by domain", compTabCustom: "Custom integrations", compTabCustomHint: "version, updates, folder size", compSumSize: "{size} used",
+  compTabApps: "Apps", compTabAppsHint: "state, CPU, RAM, data", compTabCore: "Core integrations", compTabCoreHint: "from Home Assistant, by domain", compTabCustom: "Custom integrations", compTabCustomHint: "version, updates, folder size",
+  whyTitle: "What is wrong?", whyRetry: "Connection failed, trying again", whyApp: "App “{name}” is stopped", whyAppNote: "This integration probably depends on the app. Start the app and the integration connects again.", whyOpenApp: "View app", whyOpenEntry: "View entry", whySome: "{n} of {total} entries: {text}", compSumSize: "{size} used",
   compEntries: "{n} entries", compNoApps: "No apps (no Supervisor, or none installed).", compNoIntegrations: "No integrations found.",
   compSumApps: "Apps", compSumRunning: "running", compSumCore: "Core integrations", compSumCustomInt: "Custom integrations", compSumProblem: "with a problem", compSumUpdates: "Updates via HACS", compSumAppUpdates: "updates", compSumAppUpdates1: "1 update", appFolders: "Usage by folder", appFoldersHint: "data and configuration of this app, largest first", appColFolder: "Folder", appColArea: "Area", appColShare: "Share", appFolderFiles: "Files directly in the folder", appFolderMore: "{count} more folders", appFolderMore1: "1 more folder", appFolderOpen: "Expand {name}", appFolderClose: "Collapse {name}", compSumUpdates1: "1 update via HACS", compColLatest: "Latest version", compFilterHacs: "HACS", compFilterUpdate: "Update available", compFilterViaHacs: "Via HACS",
   compColVersion: "Version", compColEntries: "Entries", compColDevices: "Devices", compColAvail: "Availability", compColOrigin: "Origin", compUpdate: "Update", compUpdateHint: "Newer version: {v}",
@@ -71,6 +73,34 @@ class ComponentsMixin {
     });
   }
 
+  // Why an entry is marked as a problem: a new login, a stopped app it seems to hang on, or the state of its setup.
+  problemWhy(entry) {
+    if (entry?.object_type !== "config_entry" || entry.status !== "problem") return null;
+    if (entry.reauth) return { text: this.t("config_entry.reauth"), app: null };
+    const app = this.edgesFrom(this.objectKey(entry)).filter(e => e.relation === "CONNECTED").map(e => this.findObject(e.target)).find(a => a?.object_type === "app" && a.status === "stopped");
+    if (app) return { text: this.t("whyApp", { name: app.name || app.object_id }), app };
+    return { text: this.t(entry.state === "setup_retry" ? "whyRetry" : `cs_${entry.state || "not_loaded"}`), app: null };
+  }
+
+  // The same in one line below the pill; of several entries the first one counts, with how many are affected.
+  whyLine(entries) {
+    const bad = entries.filter(e => e.status === "problem"), why = this.problemWhy(bad[0]);
+    if (!why) return "";
+    const text = entries.length > 1 ? this.t("whySome", { n: bad.length, total: entries.length, text: why.text }) : why.text;
+    return `<small class="placeline whyline"${bad[0].error ? ` title="${this.esc(bad[0].error)}"` : ""}>${this.esc(text)}${why.app ? ` <button type="button" class="linkbtn" data-object="${this.esc(this.objectKey(why.app))}">${this.t("whyOpenApp")}</button>` : ""}</small>`;
+  }
+
+  // The card on top of the page of an integration: reason, message of Home Assistant and where to go.
+  whyCard(entries) {
+    const bad = entries.filter(e => e.status === "problem");
+    if (!bad.length) return "";
+    const rows = bad.map(e => {
+      const why = this.problemWhy(e), go = why.app || e;
+      return `<div class="whyrow"><div><strong>${entries.length > 1 ? `${this.esc(e.name || e.object_id)}: ` : ""}${this.esc(why.text)}</strong>${why.app ? `<p>${this.t("whyAppNote")}</p>` : ""}${e.error ? `<small>${this.t("entryError")}: ${this.esc(e.error)}</small>` : ""}</div><button type="button" class="btn" data-object="${this.esc(this.objectKey(go))}">${this.t(why.app ? "whyOpenApp" : "whyOpenEntry")}</button></div>`;
+    }).join("");
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("whyTitle")}</h2></div>${rows}</section>`;
+  }
+
   compRowAttrs(g) {
     return `data-object="${this.esc(`integration:${g.domain}`)}" tabindex="0" role="button" aria-label="${this.esc(g.name)}"`;
   }
@@ -85,7 +115,7 @@ class ComponentsMixin {
   // The entries of an opened integration: one line each, a click opens the entry.
   compEntryRows(g, span) {
     if (!(this.compOpen || []).includes(g.domain)) return "";
-    return g.entries.map(o => `<tr data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button" class="compentry"><td colspan="${span}">${this.nameCell(o.name || g.name, o.title && o.title !== o.name ? o.title : "")}<span class="compentrymeta">${this.pill(o.status)} · ${this.esc(this.formatNumber(o.entity_count || 0))} ${this.t("entities")} · ${this.esc(this.formatNumber(o.device_count || 0))} ${this.t("compColDevices")}</span></td></tr>`).join("");
+    return g.entries.map(o => `<tr data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button" class="compentry"><td colspan="${span}">${this.nameCell(o.name || g.name, o.title && o.title !== o.name ? o.title : "")}<span class="compentrymeta">${this.pill(o.status)}${this.problemWhy(o) ? ` ${this.esc(this.problemWhy(o).text)}` : ""} · ${this.esc(this.formatNumber(o.entity_count || 0))} ${this.t("entities")} · ${this.esc(this.formatNumber(o.device_count || 0))} ${this.t("compColDevices")}</span></td></tr>`).join("");
   }
 
   compIntegrationsList(items, name) {
@@ -97,7 +127,7 @@ class ComponentsMixin {
     const columns = [
       { key: "name", label: "sysColIntegration", cell: g => this.compNameCell(g) },
       { key: "version", label: "compColVersion", cell: g => `${this.esc(g.version || "–")}${g.hacs?.pending_update ? ` <span class="pill warn" title="${this.esc(this.t("compUpdateHint", { v: g.hacs.available_version || "" }))}">${this.t("compUpdate")}</span>` : ""}${g.hacs ? `<small class="placeline">${this.t("compFilterViaHacs")}</small>` : ""}` },
-      { key: "state", label: "sysColState", cell: g => this.pill(g.status) },
+      { key: "state", label: "sysColState", cell: g => `${this.pill(g.status)}${this.whyLine(g.entries)}` },
       ...(use ? [use.column] : []),
       { key: "entities", label: "entities", dir: "desc", cell: g => this.esc(this.formatNumber(g.entities)) },
       { key: "devices", label: "compColDevices", dir: "desc", cell: g => this.esc(this.formatNumber(g.devices)) },

@@ -155,3 +155,36 @@ def test_an_entry_that_auto_pause_disabled_stays_a_finding_from_where_its_outage
         ("e1", began, "medium")
     ]
     assert _config_entry_findings([off], now, (15, 1, 24, 168), None, {}) == []
+
+
+def test_links_by_the_hosts_own_address_and_a_port_that_only_one_app_serves() -> None:
+    from custom_components.ha_housekeeper.app_links import app_ports
+
+    ports = app_ports(
+        {
+            "a_evcc": {
+                "network": {"4712/tcp": 4712, "7090/udp": 7090},
+                "webui": "http://[HOST]:7070/",
+                "host_network": True,
+                "ingress_port": 7070,
+            },
+            "b_mosquitto": {"network": {"1883/tcp": 1883, "8883/tcp": None}, "webui": None},
+            "c_one": {"network": {"80/tcp": 8080}, "ingress_port": 9000},
+            "d_two": {"network": {"80/tcp": 8080}},
+            "e_unread": None,
+        }
+    )
+    assert ports == {4712: "a_evcc", 7070: "a_evcc", 1883: "b_mosquitto"}
+    own = {"192.168.1.2", "localhost"}
+    entries = [
+        _entry("url", "evcc_intg", "evcc", data={"host": "http://192.168.1.2:7070"}),
+        _entry("split", "mqtt", data={"broker": "localhost", "port": 1883}),
+        _entry("other_host", "evcc_intg", data={"host": "http://192.168.1.20:7070"}),
+        _entry("other_port", "x", data={"host": "192.168.1.2", "port": 70}),
+        _entry("shared", "x", data={"url": "http://192.168.1.2:8080"}),
+    ]
+    apps = [{"slug": s} for s in ("a_evcc", "b_mosquitto", "c_one", "d_two")]
+    assert {(e["source"], e["target"]) for e in app_edges(entries, apps, ports, own)} == {
+        ("config_entry:url", "app:a_evcc"),
+        ("config_entry:split", "app:b_mosquitto"),
+    }

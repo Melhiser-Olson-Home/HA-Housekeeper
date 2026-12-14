@@ -121,6 +121,8 @@ class DiagnosisMixin {
         rows.push(this.check(t("status"), tone, item.name, t(`cs_${state}`)));
         if (item.error) rows.push(this.check(t("entryError"), tone, item.error, ""));
         cause = t(item.error ? "cause_entry_problem_error" : "cause_entry_problem", { state: t(`cs_${state}`), error: item.error || "" }); hint = t("hint_integration");
+        const why = this.problemWhy(item);
+        if (why?.app) { rows.push(this.check(t("app"), "red", why.app.name || why.app.object_id, t("stopped"), this.objectKey(why.app))); cause = `${why.text}.`; hint = t("whyAppNote"); }
       }
       const helperBroken = this.data.findings.filter(f => f.rule_id === "config_entry.missing_entity" && f.object_id === item.object_id);
       helperBroken.forEach(f => rows.push(this.check(t("missing_entity"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
