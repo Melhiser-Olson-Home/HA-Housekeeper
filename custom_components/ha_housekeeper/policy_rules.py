@@ -22,10 +22,10 @@ _OCTET = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
 _HEX = r"[0-9a-f]{2}"
 # An address in an id: a private IPv4 (192.168.x.x, 10.x.x.x, 172.16-31.x.x; other four numbers
 # such as ``sensor_1_2_3_4`` are not taken for one), or four or more pairs of hex digits (Eltako
-# 4 bytes, MAC 6, Zigbee 8), or twelve hex digits in a row with at least one digit and one letter.
+# 4 bytes, MAC 6, Zigbee 8) with at least one letter, as pairs of digits alone are a date or a time, or twelve hex digits in a row with at least one digit and one letter.
 ADDRESS = re.compile(
     rf"(?<![0-9a-z])(?:(?:192_168|10_{_OCTET}|172_(?:1[6-9]|2\d|3[01]))_{_OCTET}_{_OCTET}"
-    rf"|{_HEX}(?:_{_HEX}){{3,}}"
+    rf"|(?=[0-9_]*[a-f]){_HEX}(?:_{_HEX}){{3,}}"
     rf"|(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{{12}})(?![0-9a-z])"
 )
 DEFAULT_NAME = re.compile(
@@ -332,15 +332,22 @@ def template_unused(
 
 
 # `| float` or `| int` without a default raises an error when the source has no number.
-UNGUARDED_NUMBER = re.compile(r"\|\s*(?:float|int)\b(?!\s*\()")
-NUMBER_GUARDS = ("is_number", "has_value", "unavailable", "unknown", "default", "availability")
+UNGUARDED_NUMBER = re.compile(
+    r"\|\s*(?:float|int)\b(?!\s*\()|\b(?:float|int)\(\s*states\([^()]*\)\s*\)"
+)
+TEMPLATE_COMMENT = re.compile(r"\{#.*?#\}", re.DOTALL)
+NUMBER_GUARDS = ("is_number", "has_value", "unavailable", "unknown", "default")
 
 
 def template_guard(templates: list[dict[str, Any]]):
-    """Template helpers that turn a value into a number without a default or a check (a hint)."""
+    """Template helpers that turn a value into a number without a default or a check (a hint).
+
+    The check may stand in any template of the helper, for example in its availability.
+    """
     for item in templates:
-        text = str(item.get("state") or "")
-        if UNGUARDED_NUMBER.search(text) and not any(word in text for word in NUMBER_GUARDS):
+        state = TEMPLATE_COMMENT.sub("", str(item.get("state") or ""))
+        every = TEMPLATE_COMMENT.sub("", str(item.get("text") or "")) + state
+        if UNGUARDED_NUMBER.search(state) and not any(word in every for word in NUMBER_GUARDS):
             yield item
 
 
@@ -649,7 +656,9 @@ def _system_item(object_id: str, name: str, also: list[str]) -> dict[str, Any]:
     return {"object_type": "system", "object_id": object_id, "name": name, "also": also}
 
 
-ACCOUNT_DAYS = 90  # days without a login, or a token this old, from which a hint is worth it
+# Days without a login, or a token this old, from which a hint is worth it. Home Assistant forgets
+# a login after 90 days without use, so nothing can be told about a longer time.
+ACCOUNT_DAYS = 90
 
 
 def _days_since(moment: datetime | None, now: datetime) -> int | None:
@@ -657,7 +666,7 @@ def _days_since(moment: datetime | None, now: datetime) -> int | None:
 
 
 def user_inactive(auth: dict[str, Any], now: datetime, limit: int = ACCOUNT_DAYS):
-    """Active people who never logged in or have not for a long time.
+    """Active people without a stored login or whose last one is a long time ago.
 
     Only tokens a person logs in with count. An account that holds nothing but long-lived tokens
     is a service account that never logs in, so it is left out.

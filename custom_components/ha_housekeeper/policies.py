@@ -84,7 +84,7 @@ LIMITS: dict[str, tuple[int, int, int]] = {
     "recorder_unused": (rules_more.RECORDER_MIN_PER_DAY, 10, 100000),
     "recorder_retention": (rules_more.RETENTION_DAYS, 1, 3650),
     "recorder_retention_gb": (rules_more.RETENTION_BYTES // 1024**3, 1, 1000),
-    "user_inactive": (rules_more.ACCOUNT_DAYS, 1, 3650),
+    "user_inactive": (rules_more.ACCOUNT_DAYS, 1, rules_more.ACCOUNT_DAYS),
     "user_old_tokens": (rules_more.ACCOUNT_DAYS, 1, 3650),
     "companion_silent": (rules_more.COMPANION_DAYS, 1, 3650),
 }
@@ -493,6 +493,7 @@ def evaluate(
                         k: item[k]
                         for k in (
                             "also",
+                            "count",
                             "expected",
                             "rate",
                             "keep_days",

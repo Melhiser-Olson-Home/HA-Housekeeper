@@ -64,7 +64,7 @@ def plain_url(http: dict[str, Any]) -> list[str]:
         address = ip_address(host)
     except ValueError:
         return [] if "." not in host or host.endswith(LOCAL_SUFFIXES) else [host]
-    return [] if address.is_private or address.is_loopback or address.is_link_local else [host]
+    return [host] if address.is_global else []
 
 
 def open_proxies(http: dict[str, Any]) -> list[str]:

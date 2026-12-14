@@ -55,6 +55,7 @@ def test_an_address_in_the_id_is_its_own_rule_and_no_counter() -> None:
         obj("entity", "sensor.x_172_40_1_5", name="X"),
         obj("entity", "sensor.sensor_2024_01_15_08", name="Datum"),
         obj("entity", "sensor.temp_123456789012", name="Ziffern"),
+        obj("entity", "sensor.forecast_12_00_18_00", name="Uhrzeit"),
     ]
     assert sorted(ids(run(objects, "entity_id_address"))) == [
         "device_tracker.pc_192_168_79_138",
@@ -364,6 +365,9 @@ def test_template_rules() -> None:
         "{% if is_number(states('sensor.x')) %}1{% endif %}",
     ]
     assert ids(run([], "template_guard", templates=[tpl(bare), *map(tpl, safe)])) == [bare]
+    checked = {**tpl(bare), "text": bare + "{{ has_value('sensor.x') }}"}
+    plain = "{# no default #}{{ float(states('sensor.x')) }}"
+    assert ids(run([], "template_guard", templates=[checked, tpl(plain)])) == [plain]
     own = {"object_type": "entity", "object_id": "sensor.t", "name": "T"}
     assert ids(run([], "template_no_unique_id", template_no_unique_id=[own])) == ["sensor.t"]
 
