@@ -45,6 +45,9 @@
   - Kacheln schneiden ihre Angaben nicht mehr ab.
 - **Regel „HACS-Integration ist archiviert“:** heißt jetzt „Archiviert und in Verwendung“, gilt auch für Karten und meldet nur noch, was benutzt wird. Eingeschaltet bleibt eingeschaltet, Ausnahmen bleiben erhalten.
 - **Regeln & Ziele:** 44 statt 54 Regeln, dafür klarer getrennt von den Befunden.
+  - Die Regeln stehen in sieben Gruppen, mit Suche und Filter. Ausgeschaltete Regeln sagen vorab, wie viel sie finden würden, mit Beispielen.
+  - „Empfohlener Anfang“ schaltet bis zu zehn passende Regeln auf einmal ein, solange noch keine an ist.
+  - „Richtlinie“ heißt überall „Regel“. Regeln, die nur schätzen, tragen die Marke „kann sich irren“.
   - Fehlende Ansichten und Optionen sind jetzt Befunde, die drei HTTP-Prüfungen stehen unter Sicherheit. Ausnahmen bleiben erhalten.
   - Entfallen sind fünf Regeln: Automation ohne Fehlerbehandlung, Automation löst sich selbst aus, unstimmiger Zahlen-Helfer, Custom-Karten ohne Ressource und Template mit fehlendem Attribut (das gibt es schon als Befund).
   - Die Gruppen-Regel meldet nur noch Gruppen mit einem einzigen Mitglied.

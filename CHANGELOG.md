@@ -45,6 +45,9 @@
   - Tiles no longer cut off their details.
 - **Rule “HACS integration is archived”:** is now called “Archived and in use”, also covers cards and only reports what is in use. Switched on stays switched on, exceptions are kept.
 - **Rules & goals:** 44 instead of 54 rules, more clearly separated from the findings.
+  - The rules stand in seven groups, with search and filter. Rules that are off say beforehand how much they would find, with examples.
+  - “Recommended start” switches on up to ten suitable rules at once while none is on yet.
+  - “Policy” is now “rule” everywhere. Rules that only estimate are marked “can be wrong”.
   - Missing views and options are now findings, the three HTTP checks are under Security. Exceptions are kept.
   - Five rules are gone: automation without error handling, automation triggers itself, inconsistent number helper, custom cards without a resource, and template with a missing attribute (already a finding).
   - The group rule only reports groups with a single member.
