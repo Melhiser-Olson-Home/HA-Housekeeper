@@ -301,20 +301,15 @@ def view_keys(view: Any, index: int) -> set[str]:
 
 def dashboard_health(
     config: Mapping[str, Any] | None,
-    views_of: Mapping[str, set[str]],
     resources: int | None,
 ) -> dict[str, Any]:
-    """Structure facts of one dashboard: cards, doubled cards, custom card types, broken navigation.
+    """Structure facts of one dashboard: cards, doubled cards, custom card types.
 
-    ``views_of`` maps the URL path of every dashboard Housekeeper read to the views it has (the
-    default dashboard is ``lovelace``). A navigation target counts as broken only inside a
-    dashboard that was read and only for its view; links to other panels are never judged.
     ``resources`` is the number of registered dashboard resources, ``None`` when unknown.
     """
     cards = 0
     doubles = 0
     custom: set[str] = set()
-    targets: list[str] = []
 
     def walk(value: Any, key: str | None) -> None:
         nonlocal cards, doubles
@@ -326,8 +321,6 @@ def dashboard_health(
             if isinstance(value.get("type"), str) and value["type"].startswith("custom:"):
                 custom.add(value["type"][7:])
             for child_key, child in value.items():
-                if child_key == "navigation_path" and isinstance(child, str):
-                    targets.append(child)
                 walk(child, str(child_key))
         elif isinstance(value, list):
             if key in CARD_LISTS:
@@ -344,17 +337,10 @@ def dashboard_health(
                 walk(child, key)
 
     walk(config or {}, None)
-    broken: list[str] = []
-    for target in targets:
-        parts = target.split("#")[0].split("?")[0].strip("/").split("/")
-        dash, view = parts[0], parts[1] if len(parts) > 1 else ""
-        if dash in views_of and view and view not in views_of[dash]:
-            broken.append(target)
     return {
         "cards": cards,
         "doubles": doubles,
         "custom": sorted(custom)[:LISTED],
         "custom_types": sorted(custom),
         "resources": resources,
-        "broken_navigation": sorted(set(broken))[:LISTED],
     }

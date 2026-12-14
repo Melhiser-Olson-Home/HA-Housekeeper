@@ -35,6 +35,7 @@ UNUSED_RULES: Final = ("automation.never_triggered", "automation.stale", "automa
 _RULES: Final[dict[str, str]] = {
     "entity.not_provided": PROVEN,
     "entity.config_entry_missing": PROVEN,
+    "automation.option_gone": PROVEN,
     "config_entry.reauth": REPORTED,
     "device.down": REPORTED,
     "entity.missing_member": REPORTED,
@@ -52,6 +53,7 @@ _RULES: Final[dict[str, str]] = {
     "automation.goal_missed": DERIVED,
     "automation.run_failing": DERIVED,
     "script.run_failing": DERIVED,
+    "automation.option_never": GUESSED,
     "entity.stale": GUESSED,
     "device.mqtt_silent": GUESSED,
     "entity.possible_duplicate": GUESSED,

@@ -93,6 +93,8 @@ class FindingsMixin {
         ? this.esc(this.goalLine(finding))
       : /\.(run_failing|never_ok)$/.test(finding.rule_id)
         ? this.esc(this.runLine(finding))
+        : this.choiceGone(finding)
+        ? this.esc(this.choiceLine(finding))
         : this.looseGone(finding)
         ? this.esc(this.looseLine(finding))
         : finding.rule_id === "entity.stale"
@@ -529,6 +531,7 @@ class FindingsMixin {
     if (f.rule_id === "config_entry.missing_attribute") return this.t("findingMissingAttr", { attr: ((f.evidence || [])[0]?.attributes || []).join(", "), target: f.affected_object });
     if (this.settingsGone(f)) return this.t("settingsUses", { target: f.affected_object });
     if (this.cardGone(f)) return this.t("cardGoneTitle", { target: f.affected_object });
+    if (this.choiceGone(f)) return this.t(f.rule_id);
     if (this.looseGone(f)) return this.looseTitle(f);
     if (this.trackerGone(f)) return this.t("trackerUses", { target: f.affected_object });
     // A reference that leads nowhere: "Refers to entity sensor.x".

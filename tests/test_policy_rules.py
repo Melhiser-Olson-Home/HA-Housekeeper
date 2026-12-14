@@ -228,20 +228,18 @@ def test_statistics_and_dashboard_rules() -> None:
             {
                 "path": "home",
                 "cards": [
-                    {"type": "custom:fancy-card", "navigation_path": "/lovelace/missing"},
-                    {"type": "custom:fancy-card", "navigation_path": "/lovelace/home"},
-                    {"type": "custom:fancy-card", "navigation_path": "/lovelace/missing"},
+                    {"type": "custom:fancy-card", "name": "missing"},
+                    {"type": "custom:fancy-card", "name": "home"},
+                    {"type": "custom:fancy-card", "name": "missing"},
                 ],
             }
         ]
     }
-    health = dashboard_health(config, {"lovelace": {"0", "home"}}, 0)
+    health = dashboard_health(config, 0)
     assert health["cards"] == 3 and health["doubles"] == 1 and health["custom"] == ["fancy-card"]
-    assert health["broken_navigation"] == ["/lovelace/missing"]
     dash = obj("dashboard", "lovelace", health=health, references=[{"object_id": "light.off"}])
     off = obj("entity", "light.off", status="disabled")
     for rule in (
-        "dashboard_navigation",
         "dashboard_duplicate_cards",
         "dashboard_custom_cards",
         "dashboard_disabled_entities",
@@ -478,27 +476,7 @@ def test_helper_cycle() -> None:
     assert ids(run([*helpers, *items], "helper_cycle", edges=edges)) == ["a", "b"]
 
 
-def test_input_select_options_and_statistic_helper_source() -> None:
-    select = obj(
-        "entity", "input_select.mode", attributes={"options": ["home", "away"]}, state="home"
-    )
-    automation = obj(
-        "automation",
-        "automation.m",
-        source="config",
-        triggers=[{"trigger": "state", "entity_id": "input_select.mode", "to": "vacation"}],
-        conditions=[{"condition": "state", "entity_id": "input_select.mode", "state": "home"}],
-        actions=[
-            {
-                "action": "input_select.select_option",
-                "target": {"entity_id": "input_select.mode"},
-                "data": {"option": "party"},
-            }
-        ],
-    )
-    rule = run([select, automation], "input_select_options")
-    assert ids(rule) == ["input_select.mode"] and rule["items"][0]["also"] == ["party", "vacation"]
-
+def test_statistic_helper_source() -> None:
     sources = [
         obj("entity", "sensor.power", state="5", state_class="measurement", unit=None),
         obj("entity", "sensor.energy", state="5", state_class="total_increasing", unit="kWh"),
@@ -563,7 +541,7 @@ def test_custom_types_are_found_wherever_a_dashboard_names_them() -> None:
             }
         ]
     }
-    health = dashboard_health(config, {}, 4)
+    health = dashboard_health(config, 4)
     assert health["custom_types"] == [
         "button-card",
         "fold-entity-row",

@@ -319,6 +319,8 @@ def ways_for(
             ways.append(_way("catch_error", "panel", enabled=refactor_enabled))
         if finding["rule_id"] == "automation.blocked":
             ways.append(_way("object_actions", "panel"))
+        if finding["rule_id"] in ("automation.option_gone", "automation.option_never"):
+            ways.append(_way("add_option", "link", path="/config/helpers"))
         return ways
     if finding.get("topic") == UNNEEDED:
         return _unneeded_ways(finding)

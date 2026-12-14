@@ -114,6 +114,8 @@ def not_looked(
         return True
     if rule == "dashboard.missing_card":
         return open_cards is None or affected.removeprefix("custom:") in open_cards
+    if rule == "dashboard.missing_view":  # the dashboard it opens has to be read as well
+        return f"dashboard:{affected.strip('/').split('/')[0]}" in unchecked
     gap = {item["source"] for item in report if item["state"] in GAPS}
     return ("automations" in gap and kind in ("automation", "script", "scene")) or (
         "blueprints" in gap and name == "missing_blueprint"

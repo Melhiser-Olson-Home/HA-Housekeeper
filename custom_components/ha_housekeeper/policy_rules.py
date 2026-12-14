@@ -261,44 +261,6 @@ def _values(value: Any) -> list[str]:
     return [v for v in found if isinstance(v, str) and "{{" not in v and "{%" not in v]
 
 
-def _select_values(automations: list[dict[str, Any]]) -> dict[str, set[str]]:
-    """The option each automation compares with or selects, per input_select."""
-    found: dict[str, set[str]] = {}
-    for item in _config_automations(automations):
-        for block in ("triggers", "conditions", "actions"):
-            for entry in _nodes(item.get(block) or []):
-                kind = entry.get("trigger") or entry.get("platform") or entry.get("condition")
-                values: list[str] = []
-                if kind == "state":
-                    values = _values(entry.get("to")) + _values(entry.get("from"))
-                    values += _values(entry.get("state"))
-                elif (entry.get("action") or entry.get("service")) == "input_select.select_option":
-                    values = _values((entry.get("data") or {}).get("option"))
-                if not values:
-                    continue
-                target = entry.get("target") or {}
-                holder = target.get("entity_id") if isinstance(target, dict) else None
-                for entity_id in _ids(entry.get("entity_id") or holder):
-                    if entity_id.startswith("input_select."):
-                        found.setdefault(entity_id, set()).update(values)
-    return found
-
-
-def input_select_options(entities: dict[str, dict[str, Any]], automations: list[dict[str, Any]]):
-    """``input_select`` helpers that an automation compares with or sets to an option they do not have."""
-    wanted = _select_values(automations)
-    for entity_id, values in sorted(wanted.items()):
-        item = entities.get(entity_id)
-        options = (item or {}).get("attributes", {}).get("options")
-        if item is None or not isinstance(options, list) or item.get("disabled_by"):
-            continue
-        missing = sorted(
-            v for v in values if v not in options and v not in ("unavailable", "unknown")
-        )
-        if missing:
-            yield {**item, "also": missing[:ALSO_LIMIT]}
-
-
 STATISTIC_HELPERS = frozenset({"utility_meter", "integration", "derivative"})
 
 
@@ -749,14 +711,6 @@ def statistics_issue(kind: str, issues: list[dict[str, Any]], entities: dict[str
         item = entities.get(issue["object_id"])
         if item is not None and issue["kind"] == kind:
             yield {**item, "also": [f"{issue['was']} → {issue['now']}"]}
-
-
-def dashboard_navigation(dashboards: list[dict[str, Any]]):
-    """Buttons that open a view of a dashboard that has no such view."""
-    for item in dashboards:
-        broken = (item.get("health") or {}).get("broken_navigation")
-        if broken:
-            yield {**item, "also": broken}
 
 
 def dashboard_disabled_entities(

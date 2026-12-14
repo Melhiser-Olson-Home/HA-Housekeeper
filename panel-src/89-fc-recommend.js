@@ -26,7 +26,6 @@ Object.assign(TEXT.de, {
   fcRecLaterLookNone: "Hier spricht etwas dagegen. Erst ansehen, später entscheiden.",
   fcRecMergeText: "Es ist ein Duplikat von {name}; Zusammenführen räumt es sauber auf.",
   fcRecPickAllText: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
- 
   fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanPartial: "Nur teilweise ausgeführt", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
   fcCheckSub: "Wenn es eigentlich laufen sollte: kurz nachsehen.", fcCheck3Power: "Hilft es, das Gerät kurz stromlos zu machen?", fcCheckOpen: "Integration öffnen", fcCheckNewTab: "Was du öffnest, erscheint in einem neuen Tab.", fcCheckOpenDevice: "Gerät öffnen", fcRecSelf1: "{n} Objekt verwendet es, es sollte also laufen.", fcRecSelf: "{n} Objekte verwenden es, es sollte also laufen.", fcCheckAgain: "Erneut prüfen", fcRecSilentUsed1: "{n} Objekt verwendet diese Entitäten.", fcRecSilentUsed: "{n} Objekte verwenden diese Entitäten.", fcRecSilentAlive: "Das Gerät meldet sich, und nichts verwendet diese Entitäten.", fcRecSilentDead: "Nichts kommt mehr an, und nichts verwendet das Gerät. Ist es absichtlich aus? Dann halte das hier fest.", fcRecManyEditor: "Dort behebst du die {n} Befunde selbst.", fcCheckPartSub: "Wenn die Funktionen da sein sollten: kurz nachsehen.", fcCheckPart1: "Ist das normal, solange das Gerät aus ist oder nichts läuft?", fcCheckPart2: "Zeigt die App des Herstellers diese Funktionen gerade an?", fcMarkHintDevice: "Für das Objekt, auch künftig: Die Notiz am Gerät stellt alle seine Ausfälle still, auch wenn es einmal ganz wegbleibt.",
   fcRecNoFixLongLook: "Seit {span} aus, und Housekeeper kann das nicht reparieren. Sollte es laufen, sieh selbst nach.",
@@ -45,7 +44,6 @@ Object.assign(TEXT.de, {
   fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
   fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Passt so“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
- 
 });
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
@@ -71,7 +69,6 @@ Object.assign(TEXT.en, {
   fcRecLaterLookNone: "Something speaks against it. Look at it first, decide later.",
   fcRecMergeText: "It is a duplicate of {name}; merging tidies it up cleanly.",
   fcRecPickAllText: "Nothing refers to them. It only runs at the end as one plan with preview and backup.",
- 
   fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanPartial: "Run only in part", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
   fcCheckSub: "If it should be running: take a look.", fcCheck3Power: "Does it help to cut the power for a moment?", fcCheckOpen: "Open the integration", fcCheckNewTab: "What you open shows in a new tab.", fcCheckOpenDevice: "Open the device", fcRecSelf1: "{n} object uses it, so it should be running.", fcRecSelf: "{n} objects use it, so it should be running.", fcCheckAgain: "Check again", fcRecSilentUsed1: "{n} object uses these entities.", fcRecSilentUsed: "{n} objects use these entities.", fcRecSilentAlive: "The device answers, and nothing uses these entities.", fcRecSilentDead: "Nothing arrives any more, and nothing uses the device. Is it off on purpose? Then record that here.", fcRecManyEditor: "There you repair the {n} findings yourself.", fcCheckPartSub: "If these functions should be there: take a look.", fcCheckPart1: "Is that normal while the device is off or nothing is running?", fcCheckPart2: "Does the maker's app offer these functions right now?", fcMarkHintDevice: "For the object, from now on: a note on the device silences all of its outages, even if it is gone altogether one day.",
   fcRecNoFixLongLook: "Down for {span}, and Housekeeper cannot repair this. If it should be running, check it yourself.",
@@ -90,7 +87,6 @@ Object.assign(TEXT.en, {
   fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
   fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Fine as is” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
- 
 });
 
 // The ways of a finding that end in a plan.
@@ -207,6 +203,7 @@ class FcRecommendMixin {
     if (this.fixDead(f)) return "fcRecFixDead";
     if (this.settingsGone(f)) return "fcRecFixSettings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
+    if (this.choiceGone(f)) return CHOICE_RULES[f.rule_id];
     if (this.cardGone(f)) return "fcRecFixCard";
     if (this.looseGone(f)) return `fcRecFix_${f.rule_id.split(".")[1]}`;
     if (f.rule_id === "device.mqtt_silent") return "fcRecFixMqtt";
@@ -464,7 +461,7 @@ class FcRecommendMixin {
   fcMarkLeaves(html, way, finding = null) {
     // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
     if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
-    if (["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    if (["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine", "add_option"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }

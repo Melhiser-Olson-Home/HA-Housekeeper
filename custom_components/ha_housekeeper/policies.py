@@ -49,7 +49,6 @@ RULES = (
     "template_unused",
     "helper_write_only",
     "helper_area",
-    "input_select_options",
     "statistic_helper_source",
     "helper_cycle",
     "helper_duplicate",
@@ -66,7 +65,6 @@ RULES = (
     "recorder_retention",
     "statistics_unit",
     "statistics_class",
-    "dashboard_navigation",
     "dashboard_disabled_entities",
     "dashboard_duplicate_cards",
     "dashboard_size",
@@ -363,7 +361,6 @@ def evaluate(
         "helper_cycle": lambda: rules_more.helper_cycle(
             integrations, entities, snapshot.get("edges", [])
         ),
-        "input_select_options": lambda: rules_more.input_select_options(entities, automations),
         "statistic_helper_source": lambda: rules_more.statistic_helper_source(
             extra.get("statistic_helpers") or [], entities
         ),
@@ -424,7 +421,6 @@ def evaluate(
         "statistics_class": lambda: rules_more.statistics_issue(
             "class", snapshot.get("statistic_issues") or [], entities
         ),
-        "dashboard_navigation": lambda: rules_more.dashboard_navigation(dashboards),
         "dashboard_disabled_entities": lambda: rules_more.dashboard_disabled_entities(
             dashboards, entities
         ),

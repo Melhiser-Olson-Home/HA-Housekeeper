@@ -34,6 +34,8 @@ _RULES: Final[dict[str, str]] = {
     "config_entry.missing_attribute": BROKEN_REFERENCES,
     "automation.blocked": FAILING_AUTOMATIONS,
     "automation.goal_missed": FAILING_AUTOMATIONS,
+    "automation.option_gone": FAILING_AUTOMATIONS,
+    "automation.option_never": FAILING_AUTOMATIONS,
     "automation.run_failing": FAILING_AUTOMATIONS,
     "automation.never_ok": FAILING_AUTOMATIONS,
     "entity.device_missing": UNNEEDED,

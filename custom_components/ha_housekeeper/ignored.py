@@ -195,6 +195,23 @@ class IgnoreStore:
                 entry["along"] = key
         self._save()
 
+    def take_over(self, key: str, older: str) -> None:
+        """Give a finding the decision that was made while it was still a violation of a rule.
+
+        The older one stays until ``forget``, as it may stand for several findings.
+        """
+        if key not in self._items and older in self._items:
+            self._items[key] = dict(self._items[older])
+            self._save()
+
+    def forget(self, prefixes: tuple[str, ...]) -> None:
+        """Drop the decisions whose key starts with one of these."""
+        gone = [key for key in self._items if key.startswith(prefixes)]
+        for key in gone:
+            del self._items[key]
+        if gone:
+            self._save()
+
     def linked(self, key: str) -> list[str]:
         """The follow-ups that were given the decision of this finding."""
         return [k for k, entry in self._items.items() if entry.get("along") == key]

@@ -108,9 +108,14 @@ from .dashboard_analysis import (
     extract_entry_references,
     extract_helper_references,
     suggest_replacements,
-    view_keys,
 )
 from .db_health import database_summary, growth
+from .dead_choices import (
+    OLDER_RULES,
+    missing_option_findings,
+    missing_view_findings,
+    older_decision,
+)
 from .entry_states import EntryStateHistory
 from .events import EventLog
 from .exceptions import ExceptionStore, entry_traits, traits, verdict
@@ -2252,6 +2257,20 @@ class InventoryScanner:
         )
         # While Home Assistant starts, integrations may still add their cards.
         card_findings = [] if preliminary else await self._card_findings(dashboards)
+        # The helpers are there only once Home Assistant has started.
+        choice_findings = (
+            []
+            if preliminary
+            else missing_view_findings(self._dashboard_configs)
+            + missing_option_findings(
+                automations,
+                {
+                    state.entity_id: state.attributes["options"]
+                    for state in self.hass.states.async_all("input_select")
+                    if isinstance(state.attributes.get("options"), list)
+                },
+            )
+        )
         loose_findings: list[dict[str, Any]] = []
         if not preliminary:
             found_objects, loose_findings = await self._loose_references(existing_objects["entity"])
@@ -2304,6 +2323,7 @@ class InventoryScanner:
             )
             + action_findings
             + card_findings
+            + choice_findings
             + loose_findings
             + _config_entry_findings(
                 integrations,
@@ -2361,6 +2381,8 @@ class InventoryScanner:
         for finding in findings:
             finding["key"] = finding_key(finding)
             self.ignored.carry_over(finding["key"])
+            if older := older_decision(finding):
+                self.ignored.take_over(finding["key"], older)
             self._mark_ignored(finding, entity_registry_entries)
         step("mark_ignored")
         covered = self._apply_marks(objects, findings)
@@ -2454,6 +2476,8 @@ class InventoryScanner:
         # When each finding was first seen; a preliminary scan misses findings and forgets none.
         # A source that could not be read leaves its findings out: what is missing then is not gone.
         complete = picture_complete(self._unchecked, self.scan_coverage.report())
+        if not preliminary and complete:
+            self.ignored.forget(OLDER_RULES)
         if not preliminary:
             self.first_seen.update(
                 {f["key"] for f in findings}, datetime.now(UTC), complete=complete
@@ -4317,21 +4341,12 @@ class InventoryScanner:
                     "references": references,
                 }
             )
-        views_of = {
-            object_id: {
-                key
-                for index, view in enumerate(config.get("views") or [])
-                for key in view_keys(view, index)
-            }
-            for object_id, config in configs.items()
-            if isinstance(config.get("views"), list)
-        }
         try:
             resources: int | None = len(lovelace.resources.async_items())
         except Exception:  # noqa: BLE001 - unknown resources only switch one check off
             resources = None
         for item in dashboards:
-            item["health"] = dashboard_health(configs[item["object_id"]], views_of, resources)
+            item["health"] = dashboard_health(configs[item["object_id"]], resources)
         if unreadable:
             self.scan_coverage.partial(
                 "dashboards",

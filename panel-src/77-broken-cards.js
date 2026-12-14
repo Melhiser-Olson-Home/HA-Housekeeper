@@ -126,6 +126,7 @@ class BrokenCardsMixin {
   placeText(f, inGroup = false) {
     const e = f.evidence?.[0], p = e?.place;
     if (this.cardGone(f)) return this.cardGoneText(e);
+    if (this.choiceGone(f)) return this.choicePlaces(e).join(", ");
     if (this.looseGone(f)) return this.looseText(f, e);
     if (!p) return e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);

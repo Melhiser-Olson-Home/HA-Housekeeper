@@ -215,6 +215,9 @@ def _judge(
         "device.mqtt_silent",
     ):
         return "low", []  # an observation, not a proof: never more than a hint
+    if finding["rule_id"] == "dashboard.missing_view":
+        # Nothing uses a dashboard, but whoever looks at it finds the button.
+        return "low", [{"fact": "on_dashboards", "n": 1}]
     if finding["rule_id"] in LOOSE_RULES:
         level, fact = LOOSE_RULES[finding["rule_id"]]
         devices = (finding.get("evidence") or [{}])[0].get("devices") or []

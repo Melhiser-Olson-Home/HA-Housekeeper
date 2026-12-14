@@ -11287,6 +11287,19 @@ test("a card nothing brings says why and where, and offers the way that fits; th
   assert.equal(el.cardSourcesCard({ ...item, card_sources: [] }), "");
 });
 
+test("a view or an option that is gone says where it is named and what there is instead", () => {
+  const { el } = panel("en");
+  const view = { key: "v", rule_id: "dashboard.missing_view", object_id: "home", classification: "broken_reference", topic: "broken_references", affected_object: "/tech/cellar", evidence: [{ board: "tech", view: "cellar", similar: "cellar-rooms", views: [{ title: "Cellar rooms", path: "cellar-rooms" }], count: 3, places: [{ view: "Main", card: "button" }, { view: "Light" }] }] };
+  const option = { key: "o", rule_id: "automation.option_gone", object_id: "automation.a", classification: "problem", topic: "failing_automations", affected_object: "input_select.mode → party", evidence: [{ options: ["home"], count: 1, places: ["actions/1/choose/0"] }] };
+  el.data = { ...DATA, objects: [{ object_type: "dashboard", object_id: "home", name: "Home" }, { object_type: "automation", object_id: "automation.a", name: "A", status: "active" }], findings: [view, option] };
+  assert.equal(el.findingTitle(view), "Navigation leads nowhere");
+  assert.equal(el.choiceLine(view), "Navigation leads nowhere · /tech/cellar · 3 places");
+  assert.equal(el.choiceLine(option), "Automation selects an option that does not exist · input_select.mode → party · Action 2");
+  const lines = el.choiceLines(el.choiceGone(view), (_, label, body) => `${label}: ${body}`).join("|");
+  assert.ok(lines.includes("Cellar rooms (cellar-rooms)") && lines.includes("/tech/cellar-rooms") && lines.includes("+ 1"));
+  assert.equal(el.fixWayEntry({ way: "add_option", kind: "link", path: "/config/helpers" }, option).effect, "tab");
+});
+
 test("a missing include and a voice assistant without its agent say what is wrong, and open their finding", () => {
   const { el } = panel("en");
   const chain = [{ file: "configuration.yaml", tag: "!include", target: "lights.yaml", line: 4, key: "light" }];

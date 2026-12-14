@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f306f95132"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"fb44f8155d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"03f4f3be2e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"97350021a7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"92cee8fffe"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"69d58b4ca9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"170215e3bf"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e5d9d7085f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a90afdcb24"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"63d0d476bc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c5b0c7458d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"90e4bd8073"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2fef4f5071"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ec48f4ee89"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0574ffcf6e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6fa5042a2e"}];
 
 const TEXT = {
   de: {
@@ -3392,6 +3392,8 @@ class FindingsMixin {
         ? this.esc(this.goalLine(finding))
       : /\.(run_failing|never_ok)$/.test(finding.rule_id)
         ? this.esc(this.runLine(finding))
+        : this.choiceGone(finding)
+        ? this.esc(this.choiceLine(finding))
         : this.looseGone(finding)
         ? this.esc(this.looseLine(finding))
         : finding.rule_id === "entity.stale"
@@ -3828,6 +3830,7 @@ class FindingsMixin {
     if (f.rule_id === "config_entry.missing_attribute") return this.t("findingMissingAttr", { attr: ((f.evidence || [])[0]?.attributes || []).join(", "), target: f.affected_object });
     if (this.settingsGone(f)) return this.t("settingsUses", { target: f.affected_object });
     if (this.cardGone(f)) return this.t("cardGoneTitle", { target: f.affected_object });
+    if (this.choiceGone(f)) return this.t(f.rule_id);
     if (this.looseGone(f)) return this.looseTitle(f);
     if (this.trackerGone(f)) return this.t("trackerUses", { target: f.affected_object });
     // A reference that leads nowhere: "Refers to entity sensor.x".
@@ -6096,7 +6099,6 @@ Object.assign(TEXT.de, {
   polRule_label_unused: "Label ohne Zuordnung", polDesc_label_unused: "Labels, die an keiner Entität, keinem Gerät und keinem Bereich hängen. Das Label housekeeper_ignore zählt nicht.",
   polRule_automation_error_handling: "Automation ohne Fehlerbehandlung (Hinweis)", polDesc_automation_error_handling: "Mindestens zwei Aktionen, keine Bedingung und weder continue_on_error noch Verzweigung. Eine Heuristik: Sie meldet nur, wo ein fehlschlagender Schritt die übrigen mitreißt.",
   polRule_automation_triggers: "Automation mit sehr vielen Auslösern", polDesc_automation_triggers: "Mehr als {n} Auslöser sind schwer zu pflegen. Oft helfen mehrere kleine Automationen.",
-  polRule_input_select_options: "Auswahl-Helfer: Option gibt es nicht (Hinweis)", polDesc_input_select_options: "Eine Automation vergleicht einen input_select mit einer Option, die er nicht hat, oder wählt sie aus. Der Vergleich trifft nie zu; der Fehler bleibt still.", polAlso_input_select_options: "Fehlt: {ids}",
   polRule_statistic_helper_source: "Zähler-Helfer mit unpassender Quelle (Hinweis)", polDesc_statistic_helper_source: "Ein Verbrauchszähler, dessen Quelle weder total noch total_increasing als Zustandsklasse hat, oder ein Integral oder eine Ableitung über eine Quelle ohne Einheit.", polAlso_statistic_helper_source: "Betrifft: {ids}",
   polRule_helper_duplicate: "Helfer doppelt (Hinweis)", polDesc_helper_duplicate: "Zwei Helfer der gleichen Art mit genau denselben Einstellungen, nur der Name unterscheidet sich. Einer von beiden reicht meist; „Verweise ersetzen“ stellt die Verweise um.", polAlso_helper_duplicate: "Gleicht: {ids}",
   polRule_group_members: "Gruppe mit Lücken (Hinweis)", polDesc_group_members: "Eine Gruppe mit nur einem Mitglied oder mit Mitgliedern, die es nicht mehr gibt. Sie schaltet dann weniger als gedacht oder meldet nie einen Zustand.", polAlso_group_members: "Betrifft: {ids}",
@@ -6130,7 +6132,6 @@ Object.assign(TEXT.en, {
   polRule_label_unused: "Label without use", polDesc_label_unused: "Labels that no entity, device or area carries. The label housekeeper_ignore does not count.",
   polRule_automation_error_handling: "Automation without error handling (hint)", polDesc_automation_error_handling: "At least two actions, no condition, and neither continue_on_error nor a branch. A heuristic: it only shows where one failing step takes the others down.",
   polRule_automation_triggers: "Automation with very many triggers", polDesc_automation_triggers: "More than {n} triggers are hard to maintain. Several small automations often help.",
-  polRule_input_select_options: "Select helper: option does not exist (hint)", polDesc_input_select_options: "An automation compares an input_select with an option it does not have, or selects it. The comparison never matches; the error stays silent.", polAlso_input_select_options: "Missing: {ids}",
   polRule_statistic_helper_source: "Meter helper with a source that does not fit (hint)", polDesc_statistic_helper_source: "A utility meter whose source has neither total nor total_increasing as its state class, or an integral or derivative over a source without a unit.", polAlso_statistic_helper_source: "Concerns: {ids}",
   polRule_helper_duplicate: "Helper twice (hint)", polDesc_helper_duplicate: "Two helpers of the same type with exactly the same settings, only the name differs. One of them is usually enough; \"Replace references\" switches the references.", polAlso_helper_duplicate: "Same as: {ids}",
   polRule_group_members: "Group with gaps (hint)", polDesc_group_members: "A group with a single member or with members that no longer exist. It then switches less than expected or never reports a state.", polAlso_group_members: "Affects: {ids}",
@@ -14148,7 +14149,6 @@ Object.assign(TEXT.de, {
   sysTabAppsHint: "CPU, RAM und Daten je App",
   polRule_statistics_unit: "Statistik: Einheit passt nicht mehr", polDesc_statistics_unit: "Die Einheit der Entität weicht von der Einheit der Langzeitstatistik ab, und der Recorder kann sie nicht umrechnen. Neue Werte passen dann nicht zu den alten. Nur Metadaten werden gelesen.", polAlso_statistics_unit: "Statistik → Entität: {ids}",
   polRule_statistics_class: "Statistik: Zustandsklasse passt nicht mehr", polDesc_statistics_class: "Die Zustandsklasse der Entität (Messwert oder Zähler) passt nicht zu den gespeicherten Statistikdaten. Verläufe lassen sich dann nicht zusammen auswerten. Nur Metadaten werden gelesen; Sprünge und Rücksetzer in den Werten prüft Housekeeper nicht.", polAlso_statistics_class: "Statistik → Entität: {ids}",
-  polRule_dashboard_navigation: "Dashboard: Navigation führt ins Leere", polDesc_dashboard_navigation: "Eine Karte öffnet eine Ansicht, die es im gelesenen Dashboard nicht gibt. Links zu anderen Bereichen von Home Assistant werden nicht beurteilt.", polAlso_dashboard_navigation: "Ziele: {ids}",
   polRule_dashboard_disabled_entities: "Dashboard zeigt deaktivierte Entitäten", polDesc_dashboard_disabled_entities: "Das Dashboard enthält Karten für Entitäten, die deaktiviert sind.", polAlso_dashboard_disabled_entities: "Deaktiviert: {ids}",
   polRule_dashboard_duplicate_cards: "Dashboard: doppelte Karten", polDesc_dashboard_duplicate_cards: "Dieselbe Karte mit gleicher Einstellung steht mehrmals in derselben Liste.", polAlso_dashboard_duplicate_cards: "Doppelte Karten: {ids}",
   polRule_dashboard_size: "Sehr großes Dashboard", polDesc_dashboard_size: "Mehr als {n} Karten laden langsam und sind schwer zu pflegen.", polAlso_dashboard_size: "{ids} Karten",
@@ -14168,7 +14168,6 @@ Object.assign(TEXT.en, {
   sysTabAppsHint: "CPU, RAM and data per app",
   polRule_statistics_unit: "Statistics: unit no longer fits", polDesc_statistics_unit: "The unit of the entity differs from the unit of its long-term statistics and the recorder cannot convert it. New values then do not fit the old ones. Only metadata is read.", polAlso_statistics_unit: "Statistics → entity: {ids}",
   polRule_statistics_class: "Statistics: state class no longer fits", polDesc_statistics_class: "The state class of the entity (measurement or total) does not match the stored statistics. Histories cannot be read together. Only metadata is read; jumps and resets in the values are not checked.", polAlso_statistics_class: "Statistics → entity: {ids}",
-  polRule_dashboard_navigation: "Dashboard: navigation leads nowhere", polDesc_dashboard_navigation: "A card opens a view that the dashboard that was read does not have. Links to other parts of Home Assistant are not judged.", polAlso_dashboard_navigation: "Targets: {ids}",
   polRule_dashboard_disabled_entities: "Dashboard shows disabled entities", polDesc_dashboard_disabled_entities: "The dashboard holds cards for entities that are disabled.", polAlso_dashboard_disabled_entities: "Disabled: {ids}",
   polRule_dashboard_duplicate_cards: "Dashboard: doubled cards", polDesc_dashboard_duplicate_cards: "The same card with the same settings appears more than once in the same list.", polAlso_dashboard_duplicate_cards: "Doubled cards: {ids}",
   polRule_dashboard_size: "Very large dashboard", polDesc_dashboard_size: "More than {n} cards load slowly and are hard to keep.", polAlso_dashboard_size: "{ids} cards",
@@ -21926,6 +21925,7 @@ class BrokenCardsMixin {
   placeText(f, inGroup = false) {
     const e = f.evidence?.[0], p = e?.place;
     if (this.cardGone(f)) return this.cardGoneText(e);
+    if (this.choiceGone(f)) return this.choicePlaces(e).join(", ");
     if (this.looseGone(f)) return this.looseText(f, e);
     if (!p) return e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);
@@ -22195,6 +22195,88 @@ class CardSourcesMixin {
     return `<section class="panel"><div class="panelhead"><h2>${this.t("cardListTitle")}</h2>${gone ? `<span class="pill red">${this.tCount("cardListGone", gone)}</span>` : ""}</div>
       <div class="tablewrap"><table><thead><tr><th scope="col">${this.t("cardListCol")}</th><th scope="col">${this.t("cardListSource")}</th></tr></thead><tbody>${list.map(c => `<tr><td><code>${this.esc(c.card)}</code></td><td>${source(c)}</td></tr>`).join("")}</tbody></table></div>
       ${unknown ? `<div class="pad"><p class="factnote">${this.t("cardListUnknownNote")}</p></div>` : ""}</section>`;
+  }
+}
+
+// DeadChoicesMixin: a place that names something its target does not have: a button that opens a view that is gone, and an
+// automation that selects or compares an option its helper does not have (dead_choices.py). Mixed in in 99-register.js.
+Object.assign(TEXT.de, {
+  "dashboard.missing_view": "Navigation führt ins Leere",
+  "automation.option_gone": "Automation wählt eine Option, die es nicht gibt",
+  "automation.option_never": "Automation wartet auf eine Option, die es nicht gibt",
+  missing_view: "Ansicht",
+  choiceAction: "Aktion {n}",
+  choiceTrigger: "Auslöser {n}",
+  choiceCondition: "Bedingung {n}",
+  choiceViews: "Vorhandene Ansichten",
+  choiceOptions: "Vorhandene Optionen",
+  fixWay_add_option: "Option beim Helfer ergänzen",
+  fixWayHint_add_option: "Öffnet die Helfer. Trag die Option dort ein, wenn sie nur beim Helfer fehlt.",
+  fcRecFixView: "Wer darauf tippt, landet nicht am gewünschten Ort, bis das Ziel stimmt.",
+  fcRecFixOption: "Home Assistant bricht an dieser Stelle jedes Mal mit einem Fehler ab.",
+  fcRecFixOptionNever: "Dieser Vergleich trifft nie zu. Es kann ein alter Rest sein, der nicht mehr stört.",
+  plain_dashboard_missing_view_is: "Ein Dashboard öffnet eine Ansicht, die es nicht gibt.",
+  plain_dashboard_missing_view_may: "Gesucht wird {target}. Meist wurde die Ansicht umbenannt oder gelöscht.",
+  plain_automation_option_gone_is: "Eine Automation wählt bei einem Auswahl-Helfer eine Option, die er nicht hat.",
+  plain_automation_option_gone_may: "Es geht um {target}. Meist wurde die Option umbenannt oder gelöscht.",
+  plain_automation_option_never_is: "Eine Automation vergleicht einen Auswahl-Helfer mit einer Option, die er nicht hat.",
+  plain_automation_option_never_may: "Es geht um {target}. Meist wurde die Option umbenannt oder gelöscht.",
+});
+Object.assign(TEXT.en, {
+  "dashboard.missing_view": "Navigation leads nowhere",
+  "automation.option_gone": "Automation selects an option that does not exist",
+  "automation.option_never": "Automation waits for an option that does not exist",
+  missing_view: "View",
+  choiceAction: "Action {n}",
+  choiceTrigger: "Trigger {n}",
+  choiceCondition: "Condition {n}",
+  choiceViews: "Existing views",
+  choiceOptions: "Existing options",
+  fixWay_add_option: "Add the option to the helper",
+  fixWayHint_add_option: "Opens the helpers. Add the option there if it is only missing in the helper.",
+  fcRecFixView: "Whoever taps it does not get to the right place until the target is correct.",
+  fcRecFixOption: "Home Assistant stops at this step with an error every time.",
+  fcRecFixOptionNever: "This comparison never applies. It may be a leftover that no longer matters.",
+  plain_dashboard_missing_view_is: "A dashboard opens a view that does not exist.",
+  plain_dashboard_missing_view_may: "It looks for {target}. Usually the view was renamed or deleted.",
+  plain_automation_option_gone_is: "An automation selects an option that a dropdown helper does not have.",
+  plain_automation_option_gone_may: "This is about {target}. Usually the option was renamed or deleted.",
+  plain_automation_option_never_is: "An automation compares a dropdown helper with an option it does not have.",
+  plain_automation_option_never_may: "This is about {target}. Usually the option was renamed or deleted.",
+});
+
+const CHOICE_RULES = { "dashboard.missing_view": "fcRecFixView", "automation.option_gone": "fcRecFixOption", "automation.option_never": "fcRecFixOptionNever" };
+
+class DeadChoicesMixin {
+  choiceGone(f) { return CHOICE_RULES[f?.rule_id] ? f.evidence?.[0] || {} : null; }
+
+  // The places as text, each once: tab, section and card of a dashboard, or the step of an automation.
+  choicePlaces(e) {
+    const step = path => {
+      const at = /^(action|trigger|condition)s\/(\d+)/.exec(path);
+      return at ? this.t(`choice${at[1][0].toUpperCase()}${at[1].slice(1)}`, { n: Number(at[2]) + 1 }) : path;
+    };
+    const texts = (e.places || []).map(p => (typeof p === "string" ? step(p) : this.placeParts(p).join(" · "))).filter(Boolean);
+    return [...new Set(texts)];
+  }
+
+  // The second line of a row: what is wrong, what it looks for and where.
+  choiceLine(f) {
+    const e = this.choiceGone(f), places = this.choicePlaces(e);
+    return [this.t(f.rule_id), f.affected_object, places.length === 1 ? places[0] : this.tCount("cardPlaces", e.count || 1)].filter(Boolean).join(" · ");
+  }
+
+  // The lines below the head of the page Fix: every place, what there is instead and a close name.
+  choiceLines(e, line) {
+    const places = this.choicePlaces(e).map(x => this.esc(x)), tags = names => `<span class="exptags">${names.map(n => `<span class="tag">${this.esc(n)}</span>`).join("")}</span>`;
+    const more = (e.count || 0) - (e.places || []).length;
+    if (more > 0) places.push(`+ ${this.formatNumber(more)}`);
+    return [
+      places.length ? line("map-marker-outline", this.t("cardWhere"), places.join("<br>")) : "",
+      e.views?.length ? line("view-dashboard-outline", this.t("choiceViews"), tags(e.views.map(v => (v.title === v.path ? v.path : `${v.title} (${v.path})`)))) : "",
+      e.options?.length ? line("form-dropdown", this.t("choiceOptions"), tags(e.options)) : "",
+      e.similar ? line("lightbulb-on-outline", this.t("cardSimilar"), `<code>/${this.esc(e.board)}/${this.esc(e.similar)}</code>`) : "",
+    ];
   }
 }
 
@@ -24749,7 +24831,7 @@ class ObjectGroupsMixin {
 // The ways that act on the object itself: they are shown as its plans; every other way has a card of its own.
 const FIX_OBJECT_WAYS = ["reload", "exchange", "replace_entity", "object_actions"];
 const FIX_SHOWN = 4; // the ways of a finding in view; the rest is in the menu "More ways"
-const FIX_WAY_ICONS = { open_device: "mdi:open-in-new", replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", install_card: "mdi:download-outline", add_resource: "mdi:playlist-plus", choose_engine: "mdi:account-voice", enable_engine: "mdi:toggle-switch-outline", return_engine: "mdi:puzzle-plus-outline", edit_intent: "mdi:file-document-edit-outline", restore_include: "mdi:file-restore-outline", remove_include: "mdi:playlist-remove", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
+const FIX_WAY_ICONS = { open_device: "mdi:open-in-new", replace_target: ACTION_LOOK.replace.icon, replace_entity: ACTION_LOOK.replace.icon, replace_action: ACTION_LOOK.replace.icon, remove_reference: "mdi:link-variant-minus", open_editor: "mdi:open-in-new", install_card: "mdi:download-outline", add_option: "mdi:playlist-plus", add_resource: "mdi:playlist-plus", choose_engine: "mdi:account-voice", enable_engine: "mdi:toggle-switch-outline", return_engine: "mdi:puzzle-plus-outline", edit_intent: "mdi:file-document-edit-outline", restore_include: "mdi:file-restore-outline", remove_include: "mdi:playlist-remove", catch_error: "mdi:shield-check-outline", fix_cause: "mdi:arrow-right", cleanup_round: "mdi:broom", disable_automation: ACTION_LOOK.disableAuto.icon, delete_automation: ACTION_LOOK.deleteAuto.icon, object_actions: "mdi:tools", wait_more: "mdi:clock-plus-outline", mark_clear: "mdi:bookmark-remove-outline", reload: ACTION_LOOK.reload.icon, exchange: ACTION_LOOK.exchange.icon, mark: ACTION_LOOK.mark.icon, open_person: "mdi:open-in-new", person_yaml: "mdi:file-edit-outline" };
 const FIX_WATCH_MS = 15 * 60 * 1000, FIX_WATCH_STEP_MS = 30 * 1000;
 const FIX_COMMON_WORDS = new Set(["mobile", "app", "phone", "handy", "iphone", "ipad"]);
 class FixMixin {
@@ -24874,6 +24956,7 @@ class FixMixin {
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
         ...(this.looseGone(f) ? this.looseLines(f, this.looseGone(f), line) : []),
         ...(object.mqtt && ["device.mqtt_silent", "device.down"].includes(f.rule_id) ? this.mqttRows(object).map(([label, value, icon]) => line(icon, label, icon === "broadcast" && f.rule_id === "device.mqtt_silent" ? `${value}<small class="factnote">${this.esc(this.t("plain_device_mqtt_silent_may"))}</small>` : value)) : []),
+        ...(this.choiceGone(f) ? this.choiceLines(this.choiceGone(f), line) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
         settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",
@@ -25082,7 +25165,7 @@ class FixMixin {
 
   // A way that opens Home Assistant says so under its sentence, as in the cleanup.
   fixNewTab(html, w, f) {
-    if (!["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way)) return html;
+    if (!["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine", "add_option"].includes(w.way)) return html;
     return this.fixLine(html, "fcleaves", this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint"));
   }
 
@@ -25106,7 +25189,7 @@ class FixMixin {
     // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
     if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
     const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
-    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine", "add_option"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
   // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
@@ -25142,7 +25225,7 @@ class FixMixin {
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
       rec = object ? this.fcRecCard(f, key) : null; asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
-      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || OUTAGE_RULES.includes(f.rule_id));
+      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || this.choiceGone(f) || OUTAGE_RULES.includes(f.rule_id));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twinItem = own.find(it => it.plan?.kind === "replace_references");
@@ -25700,7 +25783,6 @@ Object.assign(TEXT.de, {
   fixRoundMore: "Mehr Objekte aufräumen?", fixRoundLink: "Alles Überflüssige durchgehen (Aufräum-Runde)",
   fixWhat: "Was los ist", fixObject: "Objekt", fixFollowers: "{n} abhängige Entitäten", fixFollowers1: "1 abhängige Entität", fixAffects: "Betroffen", fixPattern: "Muster", fixPatternAt: "Fällt immer gegen {hour} Uhr aus", fixRecommended: "empfohlen", fixNoWays: "Für diese Art von Befund gibt es noch keine geführten Wege. Du kannst ihn entscheiden oder das Objekt öffnen.", fixWaysFailed: "Die Wege konnten nicht geladen werden.", fixLiveError: "Die Prüfung ist fehlgeschlagen. Versuche es noch einmal.",
   fixOpenActions: "Alle Aktionen des Objekts", fixCollectTitle: "Gesammelt beheben", fixPickAll: "Alle wählen",
-  
   fixCheckHint: "Housekeeper schaut sich das Objekt jetzt an und danach 15 Minuten lang alle 30 Sekunden, solange diese Seite offen ist. Entscheiden tut erst der nächste reguläre Scan; der Befund bleibt bis dahin „In Arbeit“.", fixLookNow: "Jetzt ansehen", fixCheckNow: "Ganz neu scannen", fixLooksFixed: "Sieht behoben aus. Vorläufig: der nächste reguläre Scan entscheidet.", fixLiveOpen: "Noch nicht behoben ({detail}).", fixLiveUnknown: "Für diese Art von Befund lässt sich das nicht auf einen Blick sagen; der nächste Scan zeigt es.", fixWatching: "Schaut 15 Minuten lang nach, solange diese Seite offen ist.", fixDone: "Behoben: der Befund ist im neuen Scan nicht mehr da.", fixStillOpen: "Bleibt offen: der Befund ist im neuen Scan noch da. Prüfe, ob der gewählte Weg schon durchgelaufen ist, oder warte auf den nächsten Scan.", fixGone: "Der Befund ist nicht mehr da.",
   fixWay_wait: "Abwarten", fixWayHint_wait: "Die Integration versucht es von selbst noch einmal.",
   fixWay_restart_or_update: "Home Assistant neu starten oder aktualisieren", fixWayHint_restart_or_update: "Eine Migration oder das Entladen ist hängen geblieben; meist hilft ein Neustart oder ein Update der Integration.",
@@ -25736,7 +25818,6 @@ Object.assign(TEXT.en, {
   fixRoundMore: "Clean up more objects?", fixRoundLink: "Go through everything unneeded (cleanup round)",
   fixWhat: "What is wrong", fixObject: "Object", fixFollowers: "{n} dependent entities", fixFollowers1: "1 dependent entity", fixAffects: "Affects", fixPattern: "Pattern", fixPatternAt: "Always fails around {hour}:00", fixRecommended: "recommended", fixNoWays: "There are no guided ways for this kind of finding yet. You can decide it or open the object.", fixWaysFailed: "The ways could not be loaded.", fixLiveError: "The check failed. Try again.",
   fixOpenActions: "All actions of this object", fixCollectTitle: "Fix together", fixPickAll: "Pick all",
-  
   fixCheckHint: "Housekeeper looks at the object now and then every 30 seconds for 15 minutes while this page is open. Only the next regular scan decides; until then the finding stays “In work”.", fixLookNow: "Look now", fixCheckNow: "Scan everything again", fixLooksFixed: "Looks fixed. Provisional: the next regular scan decides.", fixLiveOpen: "Not fixed yet ({detail}).", fixLiveUnknown: "For this kind of finding that cannot be told at a glance; the next scan shows it.", fixWatching: "Looks for 15 minutes while this page is open.", fixDone: "Fixed: the finding is gone in the new scan.", fixStillOpen: "Still open: the finding is still there in the new scan. Check whether the chosen way has finished, or wait for the next scan.", fixGone: "The finding is gone.",
   fixWay_wait: "Wait", fixWayHint_wait: "The integration tries again by itself.",
   fixWay_restart_or_update: "Restart or update Home Assistant", fixWayHint_restart_or_update: "A migration or an unload got stuck; a restart or an update of the integration usually helps.",
@@ -29449,7 +29530,6 @@ Object.assign(TEXT.de, {
   fcRecLaterLookNone: "Hier spricht etwas dagegen. Erst ansehen, später entscheiden.",
   fcRecMergeText: "Es ist ein Duplikat von {name}; Zusammenführen räumt es sauber auf.",
   fcRecPickAllText: "Nichts verweist darauf. Es läuft erst am Ende als ein Plan mit Vorschau und Backup.",
- 
   fcPlanPreviewHead: "Das wird geändert", fcPlanNothingYet: "Noch ist nichts geändert. Erst „Ausführen“ ändert etwas; vorher wird ein Backup gemacht, und du kannst es danach rückgängig machen.", fcPlanRun: "Ausführen", fcPlanRunning: "Läuft …", fcPlanRunningText: "Housekeeper führt es aus und prüft danach nach.", fcPlanDone: "Erledigt und nachgeprüft", fcPlanPartial: "Nur teilweise ausgeführt", fcPlanCheckFailed: "Ausgeführt, aber die Nachprüfung meldet eine Abweichung", fcPlanAborted: "Nichts geändert", fcPlanUndone: "Rückgängig gemacht", fcPlanOk: "Weiter",
   fcCheckSub: "Wenn es eigentlich laufen sollte: kurz nachsehen.", fcCheck3Power: "Hilft es, das Gerät kurz stromlos zu machen?", fcCheckOpen: "Integration öffnen", fcCheckNewTab: "Was du öffnest, erscheint in einem neuen Tab.", fcCheckOpenDevice: "Gerät öffnen", fcRecSelf1: "{n} Objekt verwendet es, es sollte also laufen.", fcRecSelf: "{n} Objekte verwenden es, es sollte also laufen.", fcCheckAgain: "Erneut prüfen", fcRecSilentUsed1: "{n} Objekt verwendet diese Entitäten.", fcRecSilentUsed: "{n} Objekte verwenden diese Entitäten.", fcRecSilentAlive: "Das Gerät meldet sich, und nichts verwendet diese Entitäten.", fcRecSilentDead: "Nichts kommt mehr an, und nichts verwendet das Gerät. Ist es absichtlich aus? Dann halte das hier fest.", fcRecManyEditor: "Dort behebst du die {n} Befunde selbst.", fcCheckPartSub: "Wenn die Funktionen da sein sollten: kurz nachsehen.", fcCheckPart1: "Ist das normal, solange das Gerät aus ist oder nichts läuft?", fcCheckPart2: "Zeigt die App des Herstellers diese Funktionen gerade an?", fcMarkHintDevice: "Für das Objekt, auch künftig: Die Notiz am Gerät stellt alle seine Ausfälle still, auch wenn es einmal ganz wegbleibt.",
   fcRecNoFixLongLook: "Seit {span} aus, und Housekeeper kann das nicht reparieren. Sollte es laufen, sieh selbst nach.",
@@ -29468,7 +29548,6 @@ Object.assign(TEXT.de, {
   fcOffRow: "Gerade nicht ausführbar", fcOffNote: "Schutzmodus „{mode}“: Housekeeper führt keine Pläne aus. Vormerken und Vorschau gehen, ausführen nicht.",
   fcOffWelcome: "Housekeeper führt gerade keine Pläne aus (Schutzmodus „{mode}“). „Später“, „Passt so“ und Objekt-Notizen gehen.",
   fcRecPause: "Auto-Pause.", fcRecPauseText: "Die Integration lässt sich immer wieder nicht einrichten. Auto-Pause schaltet sie ab und versucht es nach 1, 3 und 6 Stunden und dann täglich wieder, höchstens 7 Tage lang.",
- 
 });
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
@@ -29494,7 +29573,6 @@ Object.assign(TEXT.en, {
   fcRecLaterLookNone: "Something speaks against it. Look at it first, decide later.",
   fcRecMergeText: "It is a duplicate of {name}; merging tidies it up cleanly.",
   fcRecPickAllText: "Nothing refers to them. It only runs at the end as one plan with preview and backup.",
- 
   fcPlanPreviewHead: "This will be changed", fcPlanNothingYet: "Nothing is changed yet. Only “Run” changes something; a backup is made first, and you can undo it afterwards.", fcPlanRun: "Run", fcPlanRunning: "Running …", fcPlanRunningText: "Housekeeper is running it and checks afterwards.", fcPlanDone: "Done and checked", fcPlanPartial: "Run only in part", fcPlanCheckFailed: "Run, but the check afterwards reports a difference", fcPlanAborted: "Nothing changed", fcPlanUndone: "Undone", fcPlanOk: "Continue",
   fcCheckSub: "If it should be running: take a look.", fcCheck3Power: "Does it help to cut the power for a moment?", fcCheckOpen: "Open the integration", fcCheckNewTab: "What you open shows in a new tab.", fcCheckOpenDevice: "Open the device", fcRecSelf1: "{n} object uses it, so it should be running.", fcRecSelf: "{n} objects use it, so it should be running.", fcCheckAgain: "Check again", fcRecSilentUsed1: "{n} object uses these entities.", fcRecSilentUsed: "{n} objects use these entities.", fcRecSilentAlive: "The device answers, and nothing uses these entities.", fcRecSilentDead: "Nothing arrives any more, and nothing uses the device. Is it off on purpose? Then record that here.", fcRecManyEditor: "There you repair the {n} findings yourself.", fcCheckPartSub: "If these functions should be there: take a look.", fcCheckPart1: "Is that normal while the device is off or nothing is running?", fcCheckPart2: "Does the maker's app offer these functions right now?", fcMarkHintDevice: "For the object, from now on: a note on the device silences all of its outages, even if it is gone altogether one day.",
   fcRecNoFixLongLook: "Down for {span}, and Housekeeper cannot repair this. If it should be running, check it yourself.",
@@ -29513,7 +29591,6 @@ Object.assign(TEXT.en, {
   fcOffRow: "Cannot run right now", fcOffNote: "Protection mode “{mode}”: Housekeeper runs no plans. Adding to a plan and the preview work, running does not.",
   fcOffWelcome: "Housekeeper runs no plans right now (protection mode “{mode}”). “Later”, “Fine as is” and object notes work.",
   fcRecPause: "Auto-pause.", fcRecPauseText: "The integration keeps failing to set up. Auto-pause switches it off and tries again after 1, 3 and 6 hours and then daily, for up to 7 days.",
- 
 });
 
 // The ways of a finding that end in a plan.
@@ -29630,6 +29707,7 @@ class FcRecommendMixin {
     if (this.fixDead(f)) return "fcRecFixDead";
     if (this.settingsGone(f)) return "fcRecFixSettings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
+    if (this.choiceGone(f)) return CHOICE_RULES[f.rule_id];
     if (this.cardGone(f)) return "fcRecFixCard";
     if (this.looseGone(f)) return `fcRecFix_${f.rule_id.split(".")[1]}`;
     if (f.rule_id === "device.mqtt_silent") return "fcRecFixMqtt";
@@ -29887,7 +29965,7 @@ class FcRecommendMixin {
   fcMarkLeaves(html, way, finding = null) {
     // A broken reference has the row "Check" under its answers: after the editor, that is where the person goes on.
     if (way.way === "open_editor" && finding?.topic === "broken_references") return this.fcAddLine(html, "fcleaves", "fcNewTabHintCheck");
-    if (["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
+    if (["open_editor", "open_integration", "open_device", "open_person", "reauth", "start_app", "install_card", "add_resource", "choose_engine", "enable_engine", "return_engine", "add_option"].includes(way.way)) return this.fcAddLine(html, "fcleaves", "fcNewTabHint");
     const out = ["replace_entity", "exchange", "object_actions", "cleanup_round"].includes(way.way) || (way.way === "replace_target" && !way.target_kind);
     return out ? this.fcAddLine(html, "fcleaves", "fcLeaves") : html;
   }
@@ -31821,7 +31899,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
