@@ -4071,6 +4071,13 @@ test("a violation is left out with a reason alone, several at once from the sele
   assert.deepEqual([calls.filter(c => c.type.endsWith("/ignore")).map(c => c.days).join(), el.polSel.size], ["30,30", 0]);
 });
 
+test("the menu names a missed goal before violations, and both in the hint", () => {
+  const { el } = panel("en");
+  const st = (violations, goals) => el.navStatus({}, violations, goals).policies;
+  assert.deepEqual([st(4, 1).tone, st(4, 1).text, st(4, 1).hint], ["red", "1 goal missed", "1 goal missed · 4 violations"]);
+  assert.deepEqual([st(4, 0).tone, st(4, 0).text, st(0, 0)], ["warn", "4 violations", undefined]);
+});
+
 test("a list of violations that was cut says how many there are", () => {
   const { el } = panel("en");
   const item = { object_type: "area", object_id: "a", name: "A", key: "policy.area_empty|a|", ignored: false };

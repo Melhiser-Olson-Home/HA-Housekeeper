@@ -31033,8 +31033,10 @@ class HAHousekeeperPanel extends HTMLElement {
     if (counts.autopause) st.autopause = { tone: "warn", text: this.t("navSt_autopause", { n: n("autopause") }), hint: this.t("navStHint_autopause", { n: n("autopause") }) };
     else if (this.autoPause?.settings && !this.autoPause.settings.enabled) st.autopause = { tone: "mute", text: this.t("navStOff"), hint: this.t("navStHintOff_autopause") };
     if (counts.reminders) st.reminders = { tone: "warn", text: this.t("navSt_reminders", { n: n("reminders") }), hint: this.navCountHint("reminders", counts.reminders) };
-    if (violations) st.policies = { tone: "warn", text: this.t(violations === 1 ? "navSt_policies_1" : "navSt_policies_n", { n: this.formatNumber(violations) }), hint: this.navCountHint("policies", counts.policies) };
-    else if (missedGoals) st.policies = { tone: "red", text: this.t(missedGoals === 1 ? "navSt_goals_1" : "navSt_goals_n", { n: this.formatNumber(missedGoals) }), hint: this.navCountHint("policies", counts.policies) };
+    // A missed goal goes before violations: it is the limit the person set. The hint names both.
+    const broken = violations ? this.t(violations === 1 ? "navSt_policies_1" : "navSt_policies_n", { n: this.formatNumber(violations) }) : "";
+    const missed = missedGoals ? this.t(missedGoals === 1 ? "navSt_goals_1" : "navSt_goals_n", { n: this.formatNumber(missedGoals) }) : "";
+    if (missed || broken) st.policies = { tone: missed ? "red" : "warn", text: missed || broken, hint: [missed, broken].filter(Boolean).join(" · ") };
     if (counts.exceptions) st.exceptions = { tone: "warn", text: this.t("navSt_exceptions", { n: n("exceptions") }), hint: this.navCountHint("exceptions", counts.exceptions) };
     else if (this.data?.meta?.vacation?.active) st.exceptions = { tone: "blue", text: this.t("navStVacation"), hint: this.t("navStHintVacation") };
     return st;
