@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Apps & integrations:** a click on an integration that is set up, under HACS or Marketplace, opens its detail page with entries, devices and entities instead of Home Assistant. HACS or Marketplace and GitHub are in the ⋮ menu of the row. The integrations under “Exposure” and “Access & data flow” now open their detail page too.
+
 ### Fixed
 
 - **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.

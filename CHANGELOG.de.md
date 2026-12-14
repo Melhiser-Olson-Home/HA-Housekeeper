@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Geändert
+
+- **Apps & Integrationen:** Ein Klick auf eine eingerichtete Integration unter HACS bzw. Marketplace öffnet ihre Detailseite mit Einträgen, Geräten und Entitäten statt Home Assistant. HACS bzw. Marketplace und GitHub stehen im ⋮-Menü der Zeile. Auch die Integrationen unter „Freigaben“ und „Zugriffe & Datenfluss“ öffnen jetzt ihre Detailseite.
+
 ### Behoben
 
 - **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
