@@ -16,18 +16,24 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def _credentials(data: dict[str, Any]) -> int:
-    """Entries with a login to renew, an empty field or values kept while switched off; admins
-    without a second factor; tokens that are old or whose account is gone."""
+    """Entries with a login to renew, an empty field or values kept while switched off."""
     entries = 0
     for row in data["entries"]:
         values = [f.get("set") for f in row["fields"]]
         kept = row["disabled"] and any(values)
         if row["reauth"] or (not row["disabled"] and not all(values)) or kept:
             entries += 1
+    return entries
+
+
+def _persons(data: dict[str, Any]) -> int:
+    """Persons something stands out about; admins without a second factor; tokens that are old or
+    whose account is switched off; dashboard views nobody sees any more."""
+    people = sum(1 for p in data["persons"] if p["flags"])
     users = data.get("accounts") or []
     no_mfa = sum(1 for u in users if u.get("active") and u.get("admin") and not u.get("mfa"))
     tokens = sum(1 for t in data.get("tokens") or [] if t.get("old") or not t.get("account_active"))
-    return entries + no_mfa + tokens
+    return people + no_mfa + tokens + len(data["hidden_views"])
 
 
 async def view_counts(
@@ -52,6 +58,9 @@ async def view_counts(
     async def credentials_count() -> int:
         return _credentials(await sensitive_fields(hass))
 
+    async def persons_count() -> int:
+        return _persons(await scanner.persons_report(snapshot))
+
     async def runs_count() -> int:
         data = await runs_report(scanner, snapshot)
         return sum(1 for row in data.get("items", []) if row["findings"])
@@ -59,5 +68,6 @@ async def view_counts(
     await one("exposure", exposure_count)
     await one("dataflow", dataflow_count)
     await one("secrets", credentials_count)
+    await one("persons", persons_count)
     await one("runs", runs_count)
     return counts

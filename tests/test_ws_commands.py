@@ -31,6 +31,7 @@ READS = [
     {"type": D + "starts"},
     {"type": D + "access"},
     {"type": D + "sensitive_fields"},
+    {"type": D + "persons"},
     {"type": D + "open_flows"},
     {"type": D + "recorder_costs"},
     {"type": D + "reliability"},

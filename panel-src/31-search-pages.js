@@ -23,6 +23,7 @@ const SEARCH_WORDS = {
   exposure: "freigabe assist sprachassistent exposure voice",
   dataflow: "zugriff datenfluss webhook zugang access data flow",
   secrets: "zugangsdaten passwörter schlüssel geheimnisse credentials secrets tokens passwords",
+  persons: "personen konten benutzer handy tracker zwei-faktor langzeit-tokens anmeldung persons people accounts users phone two-factor tokens login",
   inventory: "bestand objekte entitäten geräte inventory objects entities devices",
   components: "komponenten integrationen apps add-ons components integrations",
   graph: "abhängigkeiten beziehungen netz graph dependencies relations",

@@ -798,6 +798,8 @@ class HAHousekeeperPanel extends HTMLElement {
     // Auto-pause became a page of its own, the goals moved from Maintenance to Rules & goals.
     if (this.view === "reliability" && this.viewTab?.reliability === "autopause") { delete this.viewTab.reliability; this.view = "autopause"; }
     if (this.view === "maintenance" && this.viewTab?.maintenance === "goals") { delete this.viewTab.maintenance; this.view = "policies"; this.viewTab.policies = "goals"; }
+    // The accounts and the tokens moved from the credentials to a page of their own.
+    if (this.view === "secrets" && ["accounts", "tokens"].includes(this.viewTab?.secrets)) { this.view = "persons"; this.viewTab.persons = this.viewTab.secrets === "tokens" ? "tokens" : "people"; delete this.viewTab.secrets; }
     const obj = this.findObject(params.get("object") || "");
     if (obj) this.openObject(obj);
     else if (this.view === "changes" && !this.compare) this.loadCompare();
@@ -825,7 +827,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // What the scan counted for the views that cost nothing to read; a view without a number is not counted.
   viewCounts() {
     const found = this.data?.meta?.view_counts || {};
-    return Object.fromEntries(["exposure", "dataflow", "secrets", "runs"].map(v => [v, found[v] || undefined]));
+    return Object.fromEntries(["exposure", "dataflow", "secrets", "persons", "runs"].map(v => [v, found[v] || undefined]));
   }
 
   // What the number beside a page in the menu counts: the page opens as it was left, the number names its part.
@@ -968,6 +970,7 @@ class HAHousekeeperPanel extends HTMLElement {
       storage: [this.t("storage"), this.t("storageSubtitle")],
       dataflow: [this.t("dataflow"), this.t("dataflowSubtitle")],
       secrets: [this.t("secrets"), this.t("secretsSubtitle")],
+      persons: [this.t("persons"), this.t("personsSubtitle")],
       exceptions: [this.t("exceptions"), this.t("exceptionsSubtitle")],
     };
     const [title, sub] = titles[this.fcWizOn() ? "firstcleanup" : this.view] || titles.overview;
@@ -1027,6 +1030,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view === "storage") return this.storageView();
     if (this.view === "dataflow") return this.dataflowView();
     if (this.view === "secrets") return this.secretsView();
+    if (this.view === "persons") return this.personsView();
     if (this.view === "graph") return this.graph();
     return this.overview();
   }

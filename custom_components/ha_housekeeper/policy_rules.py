@@ -823,18 +823,16 @@ def user_dead_tokens(auth: dict[str, Any], now: datetime):
 COMPANION_DAYS = 30
 
 
-def companion_silent(
-    devices: dict[str, dict[str, Any]],
-    entities: dict[str, dict[str, Any]],
-    now: datetime,
-    limit: int = COMPANION_DAYS,
-):
-    """Companion app devices none of whose watched sensors has reported for a long time.
+def companion_idle(
+    devices: dict[str, dict[str, Any]], entities: dict[str, dict[str, Any]], now: datetime
+) -> dict[str, int]:
+    """For how many days, at least, no watched sensor of each companion app device has reported.
 
     The last report of a sensor is the one Housekeeper noted (``stale_last_activity``), so the
     time is "at least since": it starts when the sensor was first watched. A device without any
-    watched sensor says nothing.
+    watched sensor says nothing and is left out.
     """
+    idle: dict[str, int] = {}
     seen: dict[str, datetime] = {}
     for item in entities.values():
         moment = item.get("stale_last_activity")
@@ -854,6 +852,21 @@ def companion_silent(
             continue
         last = seen.get(device["object_id"])
         days = None if last is None else _days_since(last, now)
+        if days is not None:
+            idle[device["object_id"]] = days
+    return idle
+
+
+def companion_silent(
+    devices: dict[str, dict[str, Any]],
+    entities: dict[str, dict[str, Any]],
+    now: datetime,
+    limit: int = COMPANION_DAYS,
+):
+    """Companion app devices none of whose watched sensors has reported for a long time."""
+    idle = companion_idle(devices, entities, now)
+    for device in devices.values():
+        days = idle.get(device["object_id"])
         if days is not None and days >= limit:
             also = [str(v) for v in (device.get("model"), device.get("sw_version")) if v]
             yield {**device, "idle_days": days, "also": also}

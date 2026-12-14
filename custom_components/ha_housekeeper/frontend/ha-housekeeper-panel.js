@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a252f5f621"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e6eae49c79"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a03f8d90eb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e1bcce97ec"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6a0c3d032f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ca5cc0c5a7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ee55bb9e82"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0217e8bee3"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4ee4cb831c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"753b793c94"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ad20264388"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"692b1ddcee"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"871f98f271"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e3607ec1da"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"da54aa9243"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"05c360fcce"}];
 
 const TEXT = {
   de: {
@@ -551,6 +551,7 @@ const NAV = [
   ["storage", "mdi:harddisk"],
   ["dataflow", "mdi:transit-connection-variant"],
   ["secrets", "mdi:key-variant"],
+  ["persons", "mdi:account-group-outline"],
   ["maintenance", "mdi:wrench-clock"],
   ["exposure", "mdi:shield-search"],
   ["policies", "mdi:clipboard-check-outline"],
@@ -573,7 +574,7 @@ const NAV_GROUPS = [
   ["navGroupWatch", ["monitor", "autopause", "reminders", "policies", "exceptions", "checklog"]],
   ["navGroupMaintain", ["maintenance", "batteries", "cleanup", "repair", "journal"]],
   ["navGroupOperation", ["reliability", "runs", "recorder", "storage"]],
-  ["navGroupSecurity", ["exposure", "dataflow", "secrets"]],
+  ["navGroupSecurity", ["exposure", "dataflow", "secrets", "persons"]],
   ["navGroupExplore", ["inventory", "components", "graph", "changes"]],
 ];
 // What the simple view shows in the bar; the full view shows NAV_GROUPS. A page that is open stays in the bar in either view,
@@ -628,8 +629,8 @@ const csvCell = v => {
 };
 // Pages whose subtitle only explains what the page does or does not do; it sits behind an (i) after the title.
 // Pages whose subtitle stays visible under the title; the long text sits behind the (i).
-const VIEW_HINT = { storage: "sysHint", dataflow: "accHint", secrets: "secHint", reliability: "relHint", exposure: "expoHint", policies: "polHint", maintenance: "maintHint", recorder: "recorderHint" };
-const INFO_SUB_VIEWS = ["exposure", "maintenance", "repair", "policies", "recorder", "reliability", "storage", "dataflow", "secrets", "components"];
+const VIEW_HINT = { storage: "sysHint", dataflow: "accHint", secrets: "secHint", persons: "persHint", reliability: "relHint", exposure: "expoHint", policies: "polHint", maintenance: "maintHint", recorder: "recorderHint" };
+const INFO_SUB_VIEWS = ["exposure", "maintenance", "repair", "policies", "recorder", "reliability", "storage", "dataflow", "secrets", "persons", "components"];
 
 // From Home Assistant 2026.11 HACS is built in as "Marketplace"; the texts say HACS and are reworded for it.
 // German and English need an article; every other language takes the name as it stands.
@@ -1774,7 +1775,7 @@ class StylesMixin {
       .viewcount{margin-left:auto;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));white-space:nowrap}.toolgap+.viewcount{margin-left:0}
       .kids{margin:4px 0 6px 40px;padding-left:16px;border-left:2px solid var(--hk-border);background:color-mix(in srgb,var(--hk-soft) 45%,transparent);border-radius:0 0 8px 0}.kids .tile{width:28px;height:28px}.foldarrow{--mdc-icon-size:18px;color:var(--hk-muted);flex:none;margin-right:2px}
       .alsopill{margin-left:6px;vertical-align:1px}.corralso{display:grid;gap:6px;padding:8px 12px;border-left:3px solid var(--hk-amber);background:var(--hk-soft);border-radius:0 8px 8px 0}.corralso strong{font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.corralso ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.corralso li{display:flex;align-items:center;gap:8px}.corralso ha-icon{--mdc-icon-size:18px;color:var(--hk-amber);flex:none}
-      .incicon{--mdc-icon-size:18px;color:var(--hk-muted);flex:none}.incdetail{display:grid;gap:2px;padding:0}.incdetail .btn{justify-self:start}.incsec{border-left:3px solid var(--hk-border);padding:2px 0 2px 12px;margin:8px 14px 12px}.inc .remhist td{padding:4px 16px 6px 44px}.incsec .sectionlabel{padding:0 0 4px;margin:0}.incsec .sub{margin:0 0 8px}.incchips{align-items:center}.incchips .btn{margin-left:auto}.incsec{margin:4px 14px 6px}.incsec.obs{border-left-color:var(--hk-amber)}.incfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--hk-border);background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1))}.incfilter b{font-weight:500}.incfilter .chip{margin-left:auto}.incfilter.on{background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));border-color:var(--hk-blue)}
+      .incicon{--mdc-icon-size:18px;color:var(--hk-muted);flex:none}.incdetail{display:grid;gap:2px;padding:0}.incdetail .btn{justify-self:start}.perchain .row{display:flex;flex-wrap:wrap;gap:4px 12px}.perchain .row-text{flex:1 1 200px}.perchain .row-text strong{white-space:normal;overflow-wrap:anywhere}.perchain .row-text small{overflow-wrap:anywhere}.incsec{border-left:3px solid var(--hk-border);padding:2px 0 2px 12px;margin:8px 14px 12px}.inc .remhist td{padding:4px 16px 6px 44px}.incsec .sectionlabel{padding:0 0 4px;margin:0}.incsec .sub{margin:0 0 8px}.incchips{align-items:center}.incchips .btn{margin-left:auto}.incsec{margin:4px 14px 6px}.incsec.obs{border-left-color:var(--hk-amber)}.incfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--hk-border);background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1))}.incfilter b{font-weight:500}.incfilter .chip{margin-left:auto}.incfilter.on{background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));border-color:var(--hk-blue)}
       .sumgroups{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;align-items:stretch}.sumgroup{min-width:0;display:flex;flex-direction:column}@media(min-width:1000px){.sumgroups{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:6px 10px;grid-auto-rows:1fr}.sumgroup{grid-column:span var(--n,1);flex:none}.sumgroup.row2{grid-column:1/span var(--n,1)}}.sumgroup .sumtiles{margin-bottom:0;flex:1}.sumgroup .sumtile .spark-row{margin-top:auto;padding-top:4px}.sumgrouphead{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));margin:0 0 6px 2px}.tilerows{display:grid;gap:10px}.tilerows .sumgrouphead{margin-bottom:-4px}.sumtiles.even{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;margin-bottom:0}.sumtiles.even .sumlabel,.sumtiles.even small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.sumtiles.even{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .sumtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.sumtile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:1px solid var(--hk-border);border-left:4px solid var(--hk-gray);border-radius:12px;background:var(--hk-surface);text-align:left;font:inherit;color:inherit}button.sumtile{cursor:pointer}button.sumtile:hover{background:var(--hk-soft)}.sumtile.ok{border-left-color:var(--hk-green)}.sumtile.warn{border-left-color:var(--hk-amber)}.sumtile.red{border-left-color:var(--hk-red)}.sumlabel{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.sumvalue{font-size:calc(22px*var(--hk-fs,1));font-weight:600;line-height:1.2;overflow-wrap:anywhere}.sumtile small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.sumtile{position:relative}button.sumtile .sumlabel{padding-right:20px}.sumcue{position:absolute;top:10px;right:10px;--mdc-icon-size:16px;color:var(--hk-muted)}div.sumtile,div.sumtile:hover{box-shadow:none;background:var(--hk-soft)}.sumtile.filter[aria-pressed=true]{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));box-shadow:0 0 0 1px var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumcue{color:var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumlabel{color:var(--hk-blue-text)}.sumtile.filter[aria-pressed=true] .sumlabel:before{content:"\\2713";margin-right:.4em}.filteron{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 16px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);background:color-mix(in srgb,var(--hk-blue) 7%,var(--hk-surface));border-bottom:1px solid var(--hk-border)}.filteron ha-icon{--mdc-icon-size:16px;color:var(--hk-blue)}.filteron b{color:var(--hk-text);font-weight:600}.filteron .btn{margin-left:auto}.filteron.statusnote>span:not(.spacer){flex:1 1 280px;min-width:0}.filteron.statusnote>.spacer{display:none}.filteron.statusnote{align-items:flex-start}.filteron.statusnote>ha-icon{margin-top:2px}.filteron.statusnote>.btn{align-self:center}.tabdot{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--hk-gray)}.tabdot.warn{background:var(--hk-amber)}.tabdot.red{background:var(--hk-red)}
       .detailgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px;align-items:start}.pad{padding:16px}.todofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.visitline{display:inline-flex;align-items:center;gap:6px;color:var(--hk-muted)}.visitline ha-icon{--mdc-icon-size:16px}
@@ -10308,6 +10309,7 @@ const SEARCH_WORDS = {
   exposure: "freigabe assist sprachassistent exposure voice",
   dataflow: "zugriff datenfluss webhook zugang access data flow",
   secrets: "zugangsdaten passwörter schlüssel geheimnisse credentials secrets tokens passwords",
+  persons: "personen konten benutzer handy tracker zwei-faktor langzeit-tokens anmeldung persons people accounts users phone two-factor tokens login",
   inventory: "bestand objekte entitäten geräte inventory objects entities devices",
   components: "komponenten integrationen apps add-ons components integrations",
   graph: "abhängigkeiten beziehungen netz graph dependencies relations",
@@ -19958,10 +19960,10 @@ Object.assign(TEXT.de, {
   accInState_on: "an", accInState_off: "aus", accInState_logged_out: "nicht angemeldet", accInState_unknown: "nicht prüfbar", accInState_running: "läuft", accInState_stopped: "gestoppt", accInState_set_up: "eingerichtet", accInState_open: "{n} offen", accInState_local: "nur lokal", accKind_custom_code: "Fremdcode, volle Rechte", accCamera: "Kamera-Entitäten", accDisabled: "deaktiviert",
   accNoneSys: "Keine Integration mit Systemzugriff erkannt.", accNoneCloud: "Kein Datenfluss zu externen Diensten erkannt.",
   accFootnote: "Systemzugriff und Datenfluss leitet Housekeeper aus dem Namen der Integration ab (zha → Zigbee-Funk, mobile_app → Standort), einen Cloud-Datenfluss außerdem aus der IoT-Klasse cloud_polling oder cloud_push; Tracker mit GPS und Kamera-Entitäten zählen als Standort und Kamera; Tracker über Router oder Bluetooth melden nur, ob ein Gerät zu Hause ist („Anwesenheit im Netz“), und heben das Risiko nicht an. Ein Tracker ohne lesbare Quelle zählt vorsichtshalber als Standort. Die Einordnung ist ein Hinweis, kein Beweis. Hoch: Zugriff auf System, Shell oder Funk, Kameras oder Standort. Mittel: Daten gehen nach außen, ein anderer Zugriff oder Fremdcode: eine Integration, die nicht zu Home Assistant gehört (HACS oder custom_components), läuft mit allen Rechten von Home Assistant, auch Housekeeper selbst. Ignorierte Funde fehlen. Die Rechte der Apps meldet der Supervisor; hoch ist, was auf dem Host Root gleichkommt (voller Hardwarezugriff, Privilegien, Docker-API, Host-Prozesse, Supervisor-Rolle admin oder manager, Schutzmodus aus), mittel sind Host-Netzwerk, offene Ports am Host, Zugriff auf Home Assistant oder Logins und ein abgeschaltetes AppArmor. Ein Klick auf eine App öffnet sie in Home Assistant. „Von außen erreichbar“ liest bei Nabu Casa nur, ob der Fernzugriff an ist, erkennt Tunnel-, Proxy-, DynDNS- und VPN-Apps am Namen und zählt den MCP-Server und offene Webhooks. Es wird nichts geändert und nichts gespeichert.",
-  secrets: "Zugangsdaten", secretsSubtitle: "Welche Integrationen Zugangsdaten gespeichert haben, von welcher Art und ob ein Wert hinterlegt ist, und die Konten mit Rolle und Zwei-Faktor. Werte zeigt Housekeeper nie. Liest nur.",
+  secrets: "Zugangsdaten", secretsSubtitle: "Welche Integrationen Zugangsdaten gespeichert haben, von welcher Art und ob ein Wert hinterlegt ist. Werte zeigt Housekeeper nie. Liest nur.",
   secHint: "Gespeicherte Zugangsdaten der Integrationen, ohne Werte", secLoading: "Die Integrationen werden durchgesehen …",
   secSumEntries: "Integrationen mit Zugangsdaten", secSumEntriesSub: "{n} Felder mit Wert", secSumEmptySub: "Feld vorhanden, aber leer",
-  secTabFindings: "Auffälligkeiten", secTabFindingsHint: "Was du prüfen solltest", secTabAccountsHint: "Rolle, Zwei-Faktor und letzter Login", secFieldsN: "Felder ({n})", secOpenMenu: "In Home Assistant öffnen", secFindNone: "Nichts Auffälliges bei den Zugangsdaten.",
+  secTabFindings: "Auffälligkeiten", secTabFindingsHint: "Was du prüfen solltest", secFieldsN: "Felder ({n})", secOpenMenu: "In Home Assistant öffnen", secFindNone: "Nichts Auffälliges bei den Zugangsdaten.",
   secFindT_reauth: "Anmeldung nötig", secFindX_reauth: "{n} Integrationen bitten Home Assistant um eine neue Anmeldung.", secFindA_reauth: "Die Integration über das Menü ⋮ in Home Assistant öffnen und dort neu anmelden.",
   secFindT_gap: "Felder ohne Wert", secFindX_gap: "{fields} Felder sind vorhanden, aber leer (bei {n} Integrationen).", secFindA_gap: "Ein leeres Feld kann gewollt sein, etwa ein optionales Passwort. Prüfe, ob die Integration noch funktioniert.",
   secFindT_disabled: "Deaktiviert, mit gespeichertem Wert", secFindX_disabled: "{n} abgeschaltete Integrationen behalten ihre Zugangsdaten.", secFindA_disabled: "Wer eine Integration nicht mehr braucht, entfernt sie in Home Assistant; dann sind auch ihre Zugangsdaten weg.",
@@ -19982,7 +19984,6 @@ Object.assign(TEXT.de, {
   todoReauthOne: "Anmeldung nötig: {name}", todoReauthMany: "Anmeldung nötig: {n} Integrationen", todoReauthPill: "Neu anmelden",
   flowsTitle: "Offen in Home Assistant", flowsNote: "Information, kein Befund", flowsOpenHa: "In Home Assistant öffnen", flowsCount_discovered: "{n} gefundene Geräte", flowsCount_reconfigure: "{n} Neukonfiguration", flowDiscovered: "Gefunden über {source}", flowReconfigure: "Möchte neu konfiguriert werden", flowPillDiscovered: "Entdeckt", flowPillReconfigure: "Neu konfigurieren",
   entryReauth: "Neue Anmeldung offen", cause_entry_reauth: "Die Integration hat Home Assistant um eine neue Anmeldung gebeten. Bis sie erledigt ist, liefert sie keine Daten.", hint_entry_reauth: "In den Integrationen bei diesem Eintrag „Neu authentifizieren“ wählen und die Zugangsdaten eingeben.",
-  secTabAccounts: "Konten", secAccHint: "Benutzer dieses Home Assistant ohne Systemkonten; ein Klick öffnet die Benutzerverwaltung",
   secSumNoMfa: "Admins ohne Zwei-Faktor", secSumNoMfaSub: "von {n} Admins",
   secColAccount: "Konto", secColRole: "Rolle", secColMfa: "Zwei-Faktor", secColLogin: "Letzte Anmeldung", secColTokens: "Langzeit-Tokens",
   secRoleOwner: "Besitzer", secRoleAdmin: "Admin", secRoleUser: "Benutzer", secRoleLocal: "nur lokal", secRoleOff: "abgeschaltet",
@@ -19993,7 +19994,6 @@ Object.assign(TEXT.de, {
   secColToken: "Token", secColAge: "Alter", secColHint: "Hinweis", secTokDays: "{n} Tage",
   secTokOld: "älter als 90 Tage", secTokDead: "Konto abgeschaltet, wirkungslos", secNoTokens: "Keine Langzeit-Tokens.",
   secTokFootnote: "Wann ein Langzeit-Token zuletzt benutzt wurde, merkt sich Home Assistant nicht; deshalb steht hier nur sein Alter. Gelb ist ein Token ab 90 Tagen oder eines abgeschalteten Kontos, wie in den Richtlinien „Alte Langzeit-Tokens“ und „Langzeit-Tokens abgeschalteter Konten“. Widerrufen kann ein Token nur sein Konto, im eigenen Profil unter Sicherheit. Housekeeper zeigt nur Name, Konto und Alter, nie den Token selbst.",
-  secAccFootnote: "Konten, die Home Assistant für sich selbst anlegt (Supervisor, Apps), fehlen. Die letzte Anmeldung ist die jüngste Nutzung einer Anmeldung im Browser oder in der App; gelb ist sie nach 90 Tagen ohne Anmeldung, wie in der Richtlinie „Benutzer lange nicht angemeldet“. Ein Konto, das nur Langzeit-Tokens hat, meldet sich nie an und zählt dort nicht. Zwei-Faktor heißt: mindestens ein Verfahren wie Einmalcode ist für das Konto eingerichtet. Housekeeper liest nur Namen, Rollen und Zeiten, nie einen Token oder eine Adresse.",
   secFootnote: "Housekeeper erkennt Zugangsdaten am Namen eines Feldes in der Konfiguration einer Integration (password, token, api_key, secret, webhook, pin, auch pass, passcode, cookie, session_id und otp) und prüft nur, ob es leer ist. Werte, Auszüge davon und ihre Länge werden weder gelesen noch angezeigt noch exportiert. Die Erkennung ist ein Hinweis: Zugangsdaten unter einem anderen Namen fehlen, und ein Feld mit so einem Namen kann etwas Harmloses enthalten. „Anmeldung nötig“ heißt: Die Integration hat Home Assistant um eine neue Anmeldung gebeten, etwa weil ein Token abgelaufen oder ein Passwort geändert ist; sie steht dann auch ohne erkanntes Feld in der Liste. Eine deaktivierte Integration behält ihre Zugangsdaten, solange sie eingerichtet ist; wird sie nicht mehr gebraucht, entfernt Löschen der Integration sie mit. Ein Klick auf eine Zeile öffnet die Integration in Home Assistant, dort lassen sich die Zugangsdaten ändern. Es wird nichts geändert und nichts gespeichert.",
 });
 Object.assign(TEXT.en, {
@@ -20049,10 +20049,10 @@ Object.assign(TEXT.en, {
   accInState_on: "on", accInState_off: "off", accInState_logged_out: "not logged in", accInState_unknown: "cannot be checked", accInState_running: "running", accInState_stopped: "stopped", accInState_set_up: "set up", accInState_open: "{n} open", accInState_local: "local only", accKind_custom_code: "Custom code, full rights", accCamera: "Camera entities", accDisabled: "disabled",
   accNoneSys: "No integration with system access found.", accNoneCloud: "No data flow to external services found.",
   accFootnote: "Housekeeper derives system access and data flow from the name of the integration (zha → Zigbee radio, mobile_app → location) and a cloud data flow also from the IoT class cloud_polling or cloud_push; GPS trackers and camera entities count as location and camera; trackers through a router or Bluetooth only tell whether a device is at home (\"presence on the network\") and do not raise the risk. A tracker without a readable source counts as a location to be safe. The classification is a hint, not a proof. High: access to the system, shell or radio, cameras or the location. Medium: data goes outside, another access, or custom code: an integration that is not part of Home Assistant (HACS or custom_components) runs with all the rights of Home Assistant, Housekeeper itself included. Ignored discoveries are left out. The rights of the apps come from the Supervisor; high is what equals root on the host (full hardware access, privileges, Docker API, host processes, Supervisor role admin or manager, protection mode off), medium is the host network, open ports on the host, access to Home Assistant or logins, and AppArmor switched off. A click on an app opens it in Home Assistant. \"Reachable from outside\" reads from Nabu Casa only whether remote access is on, recognises tunnel, proxy, DynDNS and VPN apps by name and counts the MCP server and open webhooks. Nothing is changed and nothing is stored.",
-  secrets: "Credentials", secretsSubtitle: "Which integrations store credentials, of what kind, and whether a value is set, and the accounts with role and two-factor. Housekeeper never shows the values. Only reads.",
+  secrets: "Credentials", secretsSubtitle: "Which integrations store credentials, of what kind, and whether a value is set. Housekeeper never shows the values. Only reads.",
   secHint: "Stored credentials of the integrations, without values", secLoading: "Looking through the integrations …",
   secSumEntries: "Integrations with credentials", secSumEntriesSub: "{n} fields with a value", secSumEmptySub: "field exists but is empty",
-  secTabFindings: "Findings", secTabFindingsHint: "What you should check", secTabAccountsHint: "Role, two-factor and last login", secFieldsN: "Fields ({n})", secOpenMenu: "Open in Home Assistant", secFindNone: "Nothing unusual about the credentials.",
+  secTabFindings: "Findings", secTabFindingsHint: "What you should check", secFieldsN: "Fields ({n})", secOpenMenu: "Open in Home Assistant", secFindNone: "Nothing unusual about the credentials.",
   secFindT_reauth: "Sign-in needed", secFindX_reauth: "{n} integrations ask Home Assistant for a new sign-in.", secFindA_reauth: "Open the integration in Home Assistant through the menu ⋮ and sign in again there.",
   secFindT_gap: "Fields without a value", secFindX_gap: "{fields} fields exist but are empty (in {n} integrations).", secFindA_gap: "An empty field can be meant so, for example an optional password. Check that the integration still works.",
   secFindT_disabled: "Disabled, with a stored value", secFindX_disabled: "{n} switched-off integrations keep their credentials.", secFindA_disabled: "If you no longer need an integration, remove it in Home Assistant; its credentials go with it.",
@@ -20073,7 +20073,6 @@ Object.assign(TEXT.en, {
   todoReauthOne: "Login needed: {name}", todoReauthMany: "Login needed: {n} integrations", todoReauthPill: "Sign in again",
   flowsTitle: "Open in Home Assistant", flowsNote: "information, not a finding", flowsOpenHa: "Open in Home Assistant", flowsCount_discovered: "{n} devices found", flowsCount_reconfigure: "{n} to reconfigure", flowDiscovered: "Found via {source}", flowReconfigure: "Wants to be set up again", flowPillDiscovered: "Discovered", flowPillReconfigure: "Reconfigure",
   entryReauth: "New login open", cause_entry_reauth: "The integration has asked Home Assistant for a new login. Until it is done, it delivers no data.", hint_entry_reauth: "Under integrations, choose “Reauthenticate” on this entry and enter the credentials.",
-  secTabAccounts: "Accounts", secAccHint: "Users of this Home Assistant without system accounts; a click opens the user settings",
   secSumNoMfa: "Admins without two-factor", secSumNoMfaSub: "of {n} admins",
   secColAccount: "Account", secColRole: "Role", secColMfa: "Two-factor", secColLogin: "Last login", secColTokens: "Long-lived tokens",
   secRoleOwner: "Owner", secRoleAdmin: "Admin", secRoleUser: "User", secRoleLocal: "local only", secRoleOff: "switched off",
@@ -20084,7 +20083,6 @@ Object.assign(TEXT.en, {
   secColToken: "Token", secColAge: "Age", secColHint: "Note", secTokDays: "{n} days",
   secTokOld: "older than 90 days", secTokDead: "account switched off, no effect", secNoTokens: "No long-lived tokens.",
   secTokFootnote: "Home Assistant does not record when a long-lived token was last used, so only its age is shown. A token turns amber from 90 days on or when its account is switched off, as in the rules \"Old long-lived tokens\" and \"Long-lived tokens of switched-off accounts\". Only its own account can revoke a token, in its profile under Security. Housekeeper shows only name, account and age, never the token itself.",
-  secAccFootnote: "Accounts Home Assistant makes for itself (Supervisor, apps) are left out. The last login is the latest use of a login in the browser or the app; it turns amber after 90 days without a login, as in the rule \"User not logged in for a long time\". An account that only holds long-lived tokens never logs in and does not count there. Two-factor means at least one method such as a one-time code is set up for the account. Housekeeper reads only names, roles and times, never a token or an address.",
   secFootnote: "Housekeeper recognises credentials by the name of a field in an integration's configuration (password, token, api_key, secret, webhook, pin, also pass, passcode, cookie, session_id and otp) and only checks whether it is empty. Values, parts of them and their length are neither read nor shown nor exported. The detection is a hint: credentials under another name are missing, and a field with such a name may hold something harmless. \"Login needed\" means the integration asked Home Assistant for a new login, for example because a token expired or a password changed; it is then listed even without a recognised field. A disabled integration keeps its credentials as long as it is set up; if it is no longer needed, deleting the integration removes them too. A click on a row opens the integration in Home Assistant, where the credentials can be changed. Nothing is changed and nothing is stored.",
 });
 
@@ -20333,7 +20331,7 @@ class BatteryTableMixin {
 // SystemMixin: the pages "Storage & system", "Access & data flow" and "Credentials" under Operation and Security; mixed in by 99-register.js.
 // All three only read. A page loads on its first visit; its refresh button reads again.
 // A page and the WebSocket command it asks.
-const SYS_COMMANDS = { storage: "system_usage", dataflow: "access", secrets: "sensitive_fields", flows: "open_flows", hacs: "hacs_repositories", starts: "starts" };
+const SYS_COMMANDS = { storage: "system_usage", dataflow: "access", secrets: "sensitive_fields", persons: "persons", flows: "open_flows", hacs: "hacs_repositories", starts: "starts" };
 // What a tile of the credentials page opens: [tab, list, state filter]; "" clears the filters.
 Object.assign(TEXT.de, { sysPending: "Die Größen der Ordner, Apps und Karten werden gerade zum ersten Mal gelesen und erscheinen gleich. CPU, Arbeitsspeicher und Datenträger sind schon aktuell." });
 Object.assign(TEXT.en, { sysPending: "The sizes of the folders, apps and cards are being read for the first time and appear shortly. CPU, memory and disk are already current." });
@@ -20428,12 +20426,13 @@ class SystemMixin {
   sysList(id, items, opt) {
     this.lvState(id, opt.sort, opt.dir || "asc");
     if (opt.exportName) this.setExporter(id, opt.exportName, opt.header, () => refined.map(opt.rows));
-    const refined = this.refine(id, items, { text: opt.text, filters: opt.filterFns || {}, sorts: opt.sorts, tie: opt.tie });
+    const found = this.refine(id, items, { text: opt.text, filters: opt.filterFns || {}, sorts: opt.sorts, tie: opt.tie });
+    const refined = opt.rank ? [...found].sort((a, b) => opt.rank(a) - opt.rank(b)) : found; // groups stay together in either direction
     const bar = !opt.bare && (items.length >= 6 || opt.lead || this.lv[id].q || Object.values(this.lv[id].f).some(Boolean)) ? this.listBar(id, { table: true, dense: true, sorts: opt.sorts, filters: opt.filters || [], lead: opt.lead || "", hits: refined.length }) : "";
     const pg = this.paginate(id, refined, opt.pageSizes);
     this.lv[id].shown = refined.length;
     const table = refined.length
-      ? this.listTable(id, opt.columns, pg.rows, { cls: opt.cls || "", rowAttrs: opt.rowAttrs || (() => 'class="static"'), ...(opt.after ? { after: opt.after } : {}) })
+      ? this.listTable(id, opt.columns, pg.rows, { cls: opt.cls || "", rowAttrs: opt.rowAttrs || (() => 'class="static"'), ...(opt.after ? { after: opt.after } : {}), ...(opt.before ? { before: (item, cols) => opt.before(item, cols, pg.rows.indexOf(item), pg.rows) } : {}) })
       : `<div class="emptymsg">${items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(opt.empty)}`}</div>`;
     return `${bar}${table}${pg.footer}`;
   }
@@ -20932,11 +20931,12 @@ class SystemMixin {
 
   // ---------------------------------------------------------------- Credentials
 
-  // Which integrations hold credentials, of what kind, and whether a value is set, and the accounts. Never a value.
+  // Which integrations hold credentials, of what kind, and whether a value is set. Never a value.
+  // The accounts and the long-lived tokens are on the page "Persons & accounts" (79-persons.js).
   // The cards are the tabs, as on the other pages of Security; "To check" comes first, then the lists.
   secretsView() {
     return this.sysFrame("secrets", "secLoading", (r, head) => {
-      const entries = r.entries || [], users = r.accounts || [], tokens = r.tokens || [];
+      const entries = r.entries || [];
       const count = (e, set) => e.fields.filter(f => f.set === set).length;
       const kinds = e => [...new Set(e.fields.map(f => f.kind))];
       // A switched-off integration keeps what it stored; worth a look only when a value is set.
@@ -20949,29 +20949,19 @@ class SystemMixin {
       // What a leak would reach besides the account: the integration also sends data to the cloud or has access to the system.
       const reachOf = e => [e.reach?.cloud ? this.t("secReachCloud") : "", e.reach?.system ? this.t("secReachSystem") : ""].filter(Boolean);
       const reachPills = e => `${e.secret_new ? ` <span class="pill warn" title="${this.esc(this.formatDate(e.secret_new))}">${this.t("accNewPill")}</span>` : ""}${e.reach?.cloud ? ` <span class="pill mute" title="${this.esc(this.t("secReachCloudTitle"))}">${this.t("secReachCloud")}</span>` : ""}${e.reach?.system ? ` <span class="pill mute" title="${this.esc(this.t("secReachSystemTitle"))}">${this.t("secReachSystem")}</span>` : ""}`;
-      const admins = users.filter(u => u.active && u.admin), noMfa = admins.filter(u => !u.mfa);
-      const oldTokens = tokens.filter(x => x.old || !x.account_active);
       const finds = [
-        { kind: "reauth", tone: "red", level: "warn", list: entries.filter(e => e.reauth), table: "entries" },
-        { kind: "new", tone: "mute", level: "hint", list: entries.filter(e => e.secret_new), table: "entries" },
-        { kind: "gap", tone: "warn", level: "warn", list: entries.filter(e => state(e) !== "set" && !e.gap_known), table: "entries" },
-        { kind: "disabled", tone: "warn", level: "warn", list: entries.filter(kept), table: "entries" },
-        { kind: "nomfa_out", tone: "red", level: "warn", list: r.accounts ? noMfa.filter(u => !u.local_only) : [], table: "users", extra: admins.length },
-        { kind: "nomfa", tone: "warn", level: "warn", list: r.accounts ? noMfa.filter(u => u.local_only) : [], table: "users", extra: admins.length },
-        { kind: "inactive", tone: "warn", level: "warn", list: r.accounts ? users.filter(u => u.inactive && (u.admin || u.token_count > 0)) : [], table: "users", extra: 0 },
-        { kind: "tokens", tone: "warn", level: "warn", list: r.tokens ? oldTokens : [], table: "tokens" },
+        { kind: "reauth", tone: "red", level: "warn", list: entries.filter(e => e.reauth) },
+        { kind: "new", tone: "mute", level: "hint", list: entries.filter(e => e.secret_new) },
+        { kind: "gap", tone: "warn", level: "warn", list: entries.filter(e => state(e) !== "set" && !e.gap_known) },
+        { kind: "disabled", tone: "warn", level: "warn", list: entries.filter(kept) },
       ].filter(f => f.list.length);
       const tabs = [
         { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: finds.some(f => f.tone === "red") ? "red" : finds.length ? "warn" : "ok" },
         { id: "entries", icon: "mdi:key-outline", label: this.t("secListTitle"), hint: this.t("secSumEntriesSub", { n: this.formatNumber(entries.reduce((n, e) => n + count(e, true), 0)) }), count: entries.length, tone: "ok" },
-        ...(r.accounts ? [{ id: "accounts", icon: "mdi:account-outline", label: this.t("secTabAccounts"), hint: this.t("secTabAccountsHint"), count: users.length, tone: noMfa.length ? "warn" : "ok", ...(noMfa.length ? { pill: this.t("secStateNoMfa"), pillTone: "warn" } : {}) }] : []),
-        ...(r.tokens ? [{ id: "tokens", icon: "mdi:key-chain-variant", label: this.t("secTabTokens"), hint: this.t("secSumTokensSub", { n: this.formatNumber(oldTokens.length) }), count: tokens.length, tone: oldTokens.length ? "warn" : "ok" }] : []),
       ];
       const open = this.viewTabOf("secrets", tabs, finds.length ? "findings" : "entries");
       const nav = this.navTiles("secrets", tabs, open, this.t("secListTitle"), true);
       const panel = (title, hint, body, note) => `<div class="panel"><div class="panelhead"><div><h2>${this.t(title)}</h2><p>${this.t(hint)}</p></div></div>${body}${this.howCounted(note)}</div>`;
-      if (open === "tokens") return `<div class="stack">${head}${nav}${panel("secTabTokens", "secTokHint", this.secTokens(tokens), "secTokFootnote")}</div>`;
-      if (open === "accounts") return `<div class="stack">${head}${nav}${panel("secTabAccounts", "secAccHint", this.secAccounts(users), "secAccFootnote")}</div>`;
       // The name of an entry with its fields folded away; a click on the row opens nothing, the three dots lead into Home Assistant.
       const entryColumns = [
         { key: "name", label: "accColIntegration", cell: e => `<div class="statcell"><span class="tile mute"><ha-icon icon="mdi:key-outline"></ha-icon></span><div>${this.accIntegrationCell(e)}${reachPills(e)}${e.fields.length ? `<details class="rowdetails"><summary>${this.t("secFieldsN", { n: e.fields.length })}</summary><small class="u-dim u-block">${this.esc(names(e))}</small></details>` : ""}</div></div>` },
@@ -20998,11 +20988,11 @@ class SystemMixin {
         rows: e => [e.title, e.domain, kindNames(e).join("; "), names(e), count(e, true), count(e, false), e.gap_known && state(e) !== "set" ? this.t("secStGapKnown") : "", reachOf(e).join("; ")],
       });
       if (open === "entries") return `<div class="stack">${head}${nav}${panel("secListTitle", "secListHint", entryList("seclist", entries, false), "secFootnote")}</div>`;
-      // To check: one fold per thing that stands out, with the entries, accounts or tokens it is about.
-      const body = f => (f.table === "users" ? this.secAccounts(f.list, `secfind_${f.kind}`, true) : f.table === "tokens" ? this.secTokens(f.list, "secfind_tokens", true) : entryList(`secfind_${f.kind}`, f.list, true));
-      const folds = finds.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0), admins: this.formatNumber(f.extra || 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
+      // To check: one fold per thing that stands out, with the entries it is about.
+      const body = f => entryList(`secfind_${f.kind}`, f.list, true);
+      const folds = finds.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
       const rows = finds.length ? `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}` : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("secFindNone")}</div>`;
-      return `<div class="stack">${head}${nav}<div class="panel">${rows}${this.howCounted("secFootnote")}</div></div>`;
+      return `<div class="stack">${head}${nav}<div class="panel">${rows}<p class="factnote">${this.t("persMoved")} <button type="button" class="link" data-jump="persons">${this.t("persons")}</button></p>${this.howCounted("secFootnote")}</div></div>`;
     });
   }
 
@@ -21014,8 +21004,10 @@ class SystemMixin {
   }
 
   // The people of this Home Assistant: role, two-factor login and last login. A click opens the user settings.
+  accountRoles(u) { return [u.owner ? this.t("secRoleOwner") : "", this.t(u.admin ? "secRoleAdmin" : "secRoleUser"), u.local_only ? this.t("secRoleLocal") : "", u.active ? "" : this.t("secRoleOff")].filter(Boolean); }
+
   secAccounts(users, id = "secusers", bare = false) {
-    const roles = u => [u.owner ? this.t("secRoleOwner") : "", this.t(u.admin ? "secRoleAdmin" : "secRoleUser"), u.local_only ? this.t("secRoleLocal") : "", u.active ? "" : this.t("secRoleOff")].filter(Boolean);
+    const roles = u => this.accountRoles(u);
     const mfa = u => `<span class="pill ${u.mfa ? "ok" : u.admin && u.active ? "warn" : "mute"}">${this.t(u.mfa ? "secMfaOn" : "secMfaOff")}</span>`;
     const login = u => (!u.logins && u.token_count ? this.t("secLoginTokens") : u.last_login ? this.formatDate(u.last_login) : this.t("secLoginNever"));
     const state = u => (u.active && u.admin && !u.mfa ? "nomfa" : u.inactive ? "inactive" : "");
@@ -22408,6 +22400,263 @@ class IntegrationPageMixin {
       row(this.t("intFirstCreated"), dates("created_at")[0] ? this.formatDate(dates("created_at")[0]) : ""), row(this.t("intLastModified"), dates("modified_at").slice(-1)[0] ? this.formatDate(dates("modified_at").slice(-1)[0]) : ""),
       row(this.t("intIds"), entries.map(e => e.object_id).join(", ")),
     ].join("")}</dl></div></section></div>`;
+  }
+}
+
+// PersonsMixin: the page "Persons & accounts" under Security. Who belongs to which account, phone and tracker, what to check
+// about them, and the long-lived tokens. It only reads, and never says where somebody is or whether somebody is at home.
+Object.assign(TEXT.de, {
+  persons: "Personen & Konten",
+  personsSubtitle: "Wer zu welchem Konto, Handy und Tracker gehört, mit Rolle, Zwei-Faktor und Langzeit-Tokens. Ohne Standorte. Liest nur.",
+  persHint: "Personen, Konten, Handys und Tracker, ohne Standorte",
+  persLoading: "Personen und Konten werden gelesen …",
+  persTabHint: "Personen: {persons} · Konten ohne Person: {accounts}",
+  persListHint: "Eine Zeile je Person oder Konto; aufgeklappt steht, was zusammengehört",
+  persNone: "Keine Personen und Konten gefunden.",
+  persFindNone: "Nichts Auffälliges bei Personen und Konten.",
+  persFindT_tracker: "Tracker fehlt",
+  persFindX_tracker: "Personen mit einem Tracker, den es nicht mehr gibt: {n}",
+  persFindA_tracker: "Über einen fehlenden Tracker erkennt Home Assistant nicht, ob jemand zu Hause ist. Ersetzen geht über das Menü ⋮ der Zeile.",
+  persFindT_account_gone: "Konto gibt es nicht mehr",
+  persFindX_account_gone: "Personen mit einem gelöschten Konto: {n}",
+  persFindA_account_gone: "Weise der Person in Home Assistant ein anderes Konto zu oder nimm es heraus. Bei Personen aus YAML änderst du user_id in der Datei; sonst lädt Home Assistant die Person beim nächsten Start nicht.",
+  persFindT_account_off: "Konto abgeschaltet, Person noch benutzt",
+  persFindX_account_off: "Personen mit abgeschaltetem Konto, die noch verwendet werden: {n}",
+  persFindA_account_off: "Wohnt die Person nicht mehr hier, stelle zuerst ihre Verwendungen um. Lösche das Konto zuletzt, denn damit entfernt Home Assistant auch die Handys des Kontos.",
+  persFindT_old_phone: "Altes Handy noch eingetragen",
+  persFindX_old_phone: "Personen, bei denen ein Handy still ist und ein anderes sich meldet: {n}",
+  persFindA_old_phone: "Nach einem Handywechsel bleibt das alte Handy bei der Person und in Benachrichtigungen stehen. Prüfe, wo es noch benutzt wird, und nimm es heraus.",
+  persFindT_silent: "Kein Handy meldet sich",
+  persFindX_silent: "Personen, deren Tracker alle zu stillen Handys gehören: {n}",
+  persFindA_silent: "Öffne die Companion App auf dem Handy und prüfe, ob sie noch angemeldet ist und Sensoren senden darf.",
+  persFindT_views: "Ansicht nur für gelöschte Konten",
+  persFindX_views: "Teile von Dashboards, die nur gelöschte Konten sehen dürfen: {n}",
+  persFindA_views: "Diese Teile sieht niemand mehr. Ändere die Sichtbarkeit im Dashboard oder entferne sie.",
+  persS_tracker: "Tracker fehlt",
+  persS_account_gone: "Konto fehlt",
+  persS_account_off: "Konto aus",
+  persS_old_phone: "altes Handy",
+  persS_silent: "still",
+  persS_token: "altes Token",
+  persS_ok: "in Ordnung",
+  persFromUi: "Person aus der Oberfläche",
+  persFromYaml: "Person aus YAML",
+  persOnlyTokens: "nur Tokens, meldet sich nie an",
+  persOnlyAccount: "Konto ohne Person",
+  persGroupPersons: "Personen",
+  persGroupAccounts: "Konten ohne Person",
+  persColName: "Person",
+  persColThings: "Handy und Tracker",
+  persAllState: "Zustand: alle",
+  persAllRole: "Rolle: alle",
+  persNoAccount: "kein Konto",
+  persNoPhone: "kein Handy",
+  persPhones: "{n} Handys",
+  persTrackers: "{n} Tracker",
+  persTrackers1: "1 Tracker",
+  persTokens: "{n} Langzeit-Tokens",
+  persTokens1: "1 Langzeit-Token",
+  persPhone: "Handy",
+  persUsedIn: "Verwendet in",
+  persNotify: "Benachrichtigung",
+  persCallers: "Aufrufer: {n}",
+  persP_ok: "meldet sich",
+  persP_quiet: "still seit mindestens {n} Tagen",
+  persP_off: "abgeschaltet",
+  persP_unknown: "nicht beobachtet",
+  persPresent: "vorhanden",
+  persAccountUnknown: "Dieses Konto gibt es nicht mehr",
+  persShowUses: "Verwendungen anzeigen",
+  persShowTokens: "Langzeit-Tokens anzeigen",
+  persMoved: "Konten und Langzeit-Tokens stehen unter",
+  persFootnote: "Die Verbindungen sind belegt, nicht geraten: Eine Person nennt ihr Konto und ihre Tracker, die Companion App das Konto, mit dem sie angemeldet ist. „Still“ heißt: Kein beobachteter Sensor des Handys hat seit mindestens {days} Tagen etwas gemeldet; die Grenze stellst du unter Regeln & Ziele bei „Companion-App-Gerät meldet sich nicht mehr“ ein. „Nicht beobachtet“ heißt: Housekeeper kann es nicht sagen. Konten ohne Person sind kein Fehler, zum Beispiel für Geräte und Dienste; Konten, die Home Assistant für sich selbst anlegt, fehlen. Die letzte Anmeldung ist die jüngste Nutzung einer Anmeldung im Browser oder in der App, ohne Langzeit-Tokens. Housekeeper zeigt nie, wo jemand ist oder ob jemand zu Hause ist, und liest keine Tokens oder Adressen. Konten ändert nur Home Assistant.",
+});
+Object.assign(TEXT.en, {
+  persons: "Persons & accounts",
+  personsSubtitle: "Who belongs to which account, phone and tracker, with role, two-factor and long-lived tokens. No locations. Only reads.",
+  persHint: "Persons, accounts, phones and trackers, without locations",
+  persLoading: "Reading persons and accounts …",
+  persTabHint: "Persons: {persons} · accounts without a person: {accounts}",
+  persListHint: "One row per person or account; unfolded it shows what belongs together",
+  persNone: "No persons and accounts found.",
+  persFindNone: "Nothing unusual about persons and accounts.",
+  persFindT_tracker: "Tracker missing",
+  persFindX_tracker: "Persons with a tracker that no longer exists: {n}",
+  persFindA_tracker: "Through a missing tracker Home Assistant cannot tell whether somebody is at home. Replace it through the menu ⋮ of the row.",
+  persFindT_account_gone: "Account no longer exists",
+  persFindX_account_gone: "Persons with a deleted account: {n}",
+  persFindA_account_gone: "Give the person another account in Home Assistant or take it out. For persons from YAML, change user_id in the file; otherwise Home Assistant does not load the person at the next start.",
+  persFindT_account_off: "Account switched off, person still used",
+  persFindX_account_off: "Persons with a switched-off account that are still used: {n}",
+  persFindA_account_off: "If the person no longer lives here, change what uses the person first. Delete the account last, because Home Assistant then also removes the phones of the account.",
+  persFindT_old_phone: "Old phone still listed",
+  persFindX_old_phone: "Persons with one phone that is silent and another that reports: {n}",
+  persFindA_old_phone: "After changing phones, the old one stays with the person and in notifications. Check where it is still used and take it out.",
+  persFindT_silent: "No phone reports",
+  persFindX_silent: "Persons whose trackers all belong to silent phones: {n}",
+  persFindA_silent: "Open the companion app on the phone and check that it is still signed in and may send sensors.",
+  persFindT_views: "View only for deleted accounts",
+  persFindX_views: "Parts of dashboards only deleted accounts may see: {n}",
+  persFindA_views: "Nobody sees these parts any more. Change their visibility in the dashboard or remove them.",
+  persS_tracker: "Tracker missing",
+  persS_account_gone: "Account missing",
+  persS_account_off: "Account off",
+  persS_old_phone: "old phone",
+  persS_silent: "silent",
+  persS_token: "old token",
+  persS_ok: "fine",
+  persFromUi: "Person from the interface",
+  persFromYaml: "Person from YAML",
+  persOnlyTokens: "tokens only, never signs in",
+  persOnlyAccount: "Account without a person",
+  persGroupPersons: "Persons",
+  persGroupAccounts: "Accounts without a person",
+  persColName: "Person",
+  persColThings: "Phone and tracker",
+  persAllState: "State: all",
+  persAllRole: "Role: all",
+  persNoAccount: "no account",
+  persNoPhone: "no phone",
+  persPhones: "{n} phones",
+  persTrackers: "{n} trackers",
+  persTrackers1: "1 tracker",
+  persTokens: "{n} long-lived tokens",
+  persTokens1: "1 long-lived token",
+  persPhone: "Phone",
+  persUsedIn: "Used in",
+  persNotify: "Notification",
+  persCallers: "Callers: {n}",
+  persP_ok: "reports",
+  persP_quiet: "silent for at least {n} days",
+  persP_off: "switched off",
+  persP_unknown: "not watched",
+  persPresent: "present",
+  persAccountUnknown: "This account no longer exists",
+  persShowUses: "Show uses",
+  persShowTokens: "Show long-lived tokens",
+  persMoved: "Accounts and long-lived tokens are under",
+  persFootnote: "The links are proven, not guessed: a person names its account and its trackers, the companion app the account it is signed in with. “Silent” means no watched sensor of the phone has reported anything for at least {days} days; set the limit under Rules & goals at “Companion app device no longer reports”. “Not watched” means Housekeeper cannot say. Accounts without a person are no mistake, for example for devices and services; accounts Home Assistant makes for itself are left out. The last login is the latest use of a login in the browser or the app, without long-lived tokens. Housekeeper never shows where somebody is or whether somebody is at home, and reads no tokens or addresses. Only Home Assistant changes accounts.",
+});
+
+// What stands out about a person, the worst first, and the tone of its pill; the server finds the first five.
+const PERSON_STATES = { tracker: "red", account_gone: "red", account_off: "warn", old_phone: "warn", silent: "warn", nomfa: "warn", inactive: "warn", token: "warn" };
+
+class PersonsMixin {
+  // One row per person, then one per account without a person, each with its account, phones and tokens.
+  personRows(r) {
+    const users = new Map((r.accounts || []).map(u => [u.id, u])), phones = new Map(r.phones.map(p => [p.entry_id, p])), taken = new Set(r.persons.map(p => p.account_id).filter(Boolean));
+    const tokens = id => (r.tokens || []).filter(x => id && x.account_id === id);
+    return [
+      ...r.persons.map(p => ({ ...p, id: p.entity_id, person: true, user: users.get(p.account_id) || null, phones: p.phones.map(id => phones.get(id)).filter(Boolean), tokens: tokens(p.account_id) })),
+      ...(r.accounts || []).filter(u => !taken.has(u.id)).map(u => ({ id: `user:${u.id}`, person: false, name: u.name, user: u, trackers: [], used: {}, flags: [], phones: r.phones.filter(p => p.account_id === u.id), tokens: tokens(u.id) })),
+    ];
+  }
+
+  personStates(p) {
+    const u = p.user;
+    return [
+      ...p.flags,
+      ...(u?.active && u.admin && !u.mfa ? ["nomfa"] : []),
+      ...(u?.inactive && (u.admin || u.token_count > 0) ? ["inactive"] : []),
+      ...(p.tokens.some(x => x.old || !x.account_active) ? ["token"] : []),
+    ];
+  }
+
+  personStateName(state) { return this.t(state === "nomfa" ? "secStateNoMfa" : state === "inactive" ? "secStateInactive" : `persS_${state}`); }
+
+  personsView() {
+    return this.sysFrame("persons", "persLoading", (r, head) => {
+      const rows = this.personRows(r), persons = rows.filter(p => p.person), users = r.accounts || [], tokens = r.tokens || [];
+      const admins = users.filter(u => u.active && u.admin), noMfa = admins.filter(u => !u.mfa), oldTokens = tokens.filter(x => x.old || !x.account_active);
+      const flagged = flag => persons.filter(p => p.flags.includes(flag));
+      const finds = [
+        ...["tracker", "account_gone", "account_off", "old_phone", "silent"].map(kind => ({ kind, tone: PERSON_STATES[kind], list: flagged(kind), key: "persFind", body: list => this.personList(`persfind_${kind}`, list, true) })),
+        { kind: "nomfa_out", tone: "red", list: noMfa.filter(u => !u.local_only), key: "secFind", body: list => this.secAccounts(list, "secfind_nomfa_out", true) },
+        { kind: "nomfa", tone: "warn", list: noMfa.filter(u => u.local_only), key: "secFind", body: list => this.secAccounts(list, "secfind_nomfa", true) },
+        { kind: "inactive", tone: "warn", list: users.filter(u => u.inactive && (u.admin || u.token_count > 0)), key: "secFind", body: list => this.secAccounts(list, "secfind_inactive", true) },
+        { kind: "tokens", tone: "warn", list: oldTokens, key: "secFind", body: list => this.secTokens(list, "secfind_tokens", true) },
+        { kind: "views", tone: "warn", list: r.hidden_views || [], key: "persFind", body: list => list.map(v => `<button class="row rel" data-object="${this.esc(`dashboard:${v.dashboard}`)}">${this.tile("dashboard", "warn")}<span class="row-text"><strong>${this.esc(v.view)}</strong><small>${this.esc(this.findObject(`dashboard:${v.dashboard}`)?.name || v.dashboard)}</small></span></button>`).join("") },
+      ].filter(f => f.list.length);
+      const red = finds.some(f => f.tone === "red");
+      const tabs = [
+        { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: red ? "red" : finds.length ? "warn" : "ok" },
+        { id: "people", icon: "mdi:account-group-outline", label: this.t("persons"), hint: this.t("persTabHint", { persons: this.formatNumber(persons.length), accounts: this.formatNumber(rows.length - persons.length) }), count: rows.length, tone: "ok" },
+        ...(r.tokens ? [{ id: "tokens", icon: "mdi:key-chain-variant", label: this.t("secTabTokens"), hint: this.t("secSumTokensSub", { n: this.formatNumber(oldTokens.length) }), count: tokens.length, tone: oldTokens.length ? "warn" : "ok" }] : []),
+      ];
+      const open = this.viewTabOf("persons", tabs, finds.length ? "findings" : "people");
+      const nav = this.navTiles("persons", tabs, open, this.t("persons"), true), note = { days: this.formatNumber(r.quiet_days) };
+      const panel = (title, hint, body, key) => `<div class="panel"><div class="panelhead"><div><h2>${this.t(title)}</h2><p>${this.t(hint)}</p></div></div>${body}${this.howCounted(key, note)}</div>`;
+      if (open === "tokens") return `<div class="stack">${head}${nav}${panel("secTabTokens", "secTokHint", this.secTokens(tokens), "secTokFootnote")}</div>`;
+      if (open === "people") return `<div class="stack">${head}${nav}${panel("persons", "persListHint", this.personList("persons", rows), "persFootnote")}</div>`;
+      const folds = finds.map(f => this.fold(`pers_${f.kind}`, { tone: f.tone, title: this.t(`${f.key}T_${f.kind}`), sub: this.t(`${f.key}X_${f.kind}`, { n: this.formatNumber(f.list.length), admins: this.formatNumber(admins.length) }), pill: this.t("expoWarn") }, `<p class="factnote foldadvice">${this.t(`${f.key}A_${f.kind}`)}</p>${f.body(f.list)}`, false)).join("");
+      const body = finds.length ? `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}` : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("persFindNone")}</div>`;
+      return `<div class="stack">${head}${nav}<div class="panel">${body}${this.howCounted("persFootnote", note)}</div></div>`;
+    });
+  }
+
+  personList(id, rows, bare = false) {
+    const roles = p => (p.user ? this.accountRoles(p.user) : []), states = p => this.personStates(p), all = [...Object.keys(PERSON_STATES), "ok"];
+    const fold = p => `per:${id}:${p.id}`, isOpen = p => this.foldOpen(fold(p), false);
+    const origin = p => this.t(p.person ? (p.yaml ? "persFromYaml" : "persFromUi") : !p.user.logins && p.user.token_count ? "persOnlyTokens" : "persOnlyAccount");
+    const things = p => [
+      p.phones.length > 1 ? this.t("persPhones", { n: this.formatNumber(p.phones.length) }) : p.phones[0]?.name || this.t("persNoPhone"),
+      p.trackers.length ? this.tCount("persTrackers", p.trackers.length) : "", !p.person && p.tokens.length ? this.tCount("persTokens", p.tokens.length) : "",
+    ].filter(Boolean);
+    const columns = [
+      { key: "name", label: "persColName", cell: p => `<div class="statcell">${this.expandBtn("data-inc-more", fold(p), isOpen(p), this.t(isOpen(p) ? "incClose" : "incOpen"))}<ha-icon class="incicon" icon="${p.person ? "mdi:account-outline" : "mdi:account-key-outline"}"></ha-icon><div><strong>${this.esc(p.name)}</strong><small class="u-dim u-block">${this.esc(origin(p))}</small></div></div>` },
+      { key: "account", label: "secColAccount", sortable: false, cell: p => (p.user ? `${this.accPills(roles(p))}<small class="u-dim u-block">${this.esc(this.t("secColMfa"))}: ${this.t(p.user.mfa ? "secMfaOn" : "secMfaOff")}</small>` : `<span class="muted">${this.t(p.account_id ? "persAccountUnknown" : "persNoAccount")}</span>`) },
+      { key: "things", label: "persColThings", sortable: false, cell: p => { const [first, ...rest] = things(p); return `${this.esc(first)}${rest.length ? `<small class="u-dim u-block">${this.esc(rest.join(" · "))}</small>` : ""}`; } },
+      { key: "state", label: "sortStatus", dir: "asc", cell: p => states(p).map(s => `<span class="pill ${PERSON_STATES[s]}">${this.esc(this.personStateName(s))}</span>`).join(" ") || `<span class="pill ok">${this.t("persS_ok")}</span>` },
+      { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: p => this.rowMenuHtml(this.personMenu(p)) },
+    ];
+    const groups = !bare && rows.some(p => p.person) && rows.some(p => !p.person);
+    return this.sysList(id, rows, {
+      sort: "name", dir: "asc", cls: "acc", tie: p => p.id, bare,
+      rank: p => (p.person ? 0 : 1),
+      before: groups ? (p, cols, i, page) => (i && page[i - 1].person === p.person ? "" : `<tr class="static daygroup"><td colspan="${cols}">${this.t(p.person ? "persGroupPersons" : "persGroupAccounts")}</td></tr>`) : null,
+      after: p => (isOpen(p) ? `<tr class="static remhist"><td colspan="${columns.length}"><div class="incdetail perchain">${this.personChain(p)}</div></td></tr>` : ""),
+      sorts: [{ key: "name", label: "persColName", dir: "asc", get: p => p.name }, { key: "state", label: "sortStatus", dir: "asc", get: p => all.indexOf(states(p)[0] || "ok") }],
+      filters: [
+        { name: "state", label: "sortStatus", all: this.t("persAllState"), options: all.map(s => [s, this.personStateName(s)]) },
+        { name: "role", label: "secColRole", all: this.t("persAllRole"), options: [["admin", this.t("secRoleAdmin")], ["user", this.t("secRoleUser")], ["none", this.t("persNoAccount")]] },
+      ],
+      filterFns: { state: (p, v) => (v === "ok" ? !states(p).length : states(p).includes(v)), role: (p, v) => (p.user ? (p.user.admin ? "admin" : "user") : "none") === v },
+      text: p => [p.name, p.id, p.user?.name, ...roles(p), ...p.phones.map(x => x.name), ...p.trackers.map(x => x.entity_id)].join(" "), empty: "persNone",
+      rowAttrs: p => `data-inc-row="${this.esc(fold(p))}" tabindex="0" role="button" aria-expanded="${isOpen(p)}"`, columns,
+      exportName: bare ? undefined : "persons-accounts", header: [this.t("persColName"), this.t("secColAccount"), this.t("secColRole"), this.t("secColMfa"), this.t("secColLogin"), this.t("persPhone"), this.t("missing_tracker"), this.t("sortStatus")],
+      rows: p => [p.name, p.user?.name || "", roles(p).join("; "), p.user ? this.t(p.user.mfa ? "secMfaOn" : "secMfaOff") : "", p.user?.last_login || "", p.phones.map(x => x.name).join("; "), p.trackers.map(x => x.entity_id).join("; "), states(p).map(s => this.personStateName(s)).join("; ") || this.t("persS_ok")],
+    });
+  }
+
+  personMenu(p) {
+    const users = ["mdi:home-outline", "secOpenUsers", 'data-ha-path="/config/users"'], known = p.person && this.findObject(`entity:${p.id}`), key = this.esc(`entity:${p.id}`);
+    const tracker = p.trackers.find(x => x.finding && this.findingByKey(x.finding));
+    return [
+      tracker ? ["mdi:wrench-outline", this.byHandGone(this.findingByKey(tracker.finding)) ? "fixWay_person_yaml" : "fixWay_replace_tracker", `data-fix-open="${this.esc(tracker.finding)}"`] : null,
+      known ? ["mdi:open-in-new", "polOpenObject", `data-object="${key}"`] : null,
+      known && Object.keys(p.used).length ? ["mdi:source-fork", "persShowUses", `data-graph-open="${key}"`] : null,
+      p.tokens.length ? ["mdi:key-chain-variant", "persShowTokens", 'data-view-tab="persons|tokens"'] : null,
+      p.person ? ["mdi:home-outline", "fixWay_open_person", 'data-ha-path="/config/person"'] : null,
+      p.user ? users : null,
+    ].filter(Boolean);
+  }
+
+  // Unfolded: the account, each phone and tracker with its state, the tokens, and what uses the person. Never where somebody is.
+  personChain(p) {
+    const line = (label, title, sub, pill = "", tone = "mute") => `<div class="row static"><span class="row-text"><strong>${this.esc(label)}: ${title}</strong>${sub ? `<small>${sub}</small>` : ""}</span>${pill ? `<span class="pill ${tone}">${this.esc(pill)}</span>` : ""}</div>`;
+    const u = p.user, login = u && (!u.logins && u.token_count ? this.t("secLoginTokens") : u.last_login ? this.formatDate(u.last_login) : this.t("secLoginNever"));
+    const account = u
+      ? line(this.t("secColAccount"), this.esc(u.name), this.esc([...this.accountRoles(u), `${this.t("secColMfa")}: ${this.t(u.mfa ? "secMfaOn" : "secMfaOff")}`, `${this.t("secColLogin")}: ${login}`].join(" · ")), u.active ? "" : this.t("secRoleOff"), "warn")
+      : line(this.t("secColAccount"), this.t(p.account_id ? "persAccountUnknown" : "persNoAccount"), "", p.account_id ? this.t("missing") : "", "red");
+    const name = x => (x.device_id && this.findObject(`device:${x.device_id}`) ? `<button class="link" data-object="${this.esc(`device:${x.device_id}`)}">${this.esc(x.name)}</button>` : this.esc(x.name));
+    const phones = p.phones.map(x => line(this.t("persPhone"), name(x), x.notify ? this.esc([`${this.t("persNotify")}: ${x.notify}`, x.notify_used ? this.t("persCallers", { n: this.formatNumber(x.notify_used) }) : ""].filter(Boolean).join(" · ")) : "", this.t(`persP_${x.state}`, { n: this.formatNumber(x.days || 0) }), { ok: "ok", quiet: "warn" }[x.state] || "mute")).join("");
+    const trackers = p.trackers.map(x => {
+      const f = x.finding && this.findingByKey(x.finding);
+      return line(this.t("missing_tracker"), this.esc(x.entity_id), f ? this.esc(this.suggestText(f)) : "", this.t(x.present ? "persPresent" : "missing"), x.present ? "ok" : f ? "red" : "warn");
+    }).join("");
+    const tokens = p.tokens.map(x => line(this.t("secColToken"), this.esc(x.name), "", this.t("secTokDays", { n: this.formatNumber(x.days) }), x.old || !x.account_active ? "warn" : "mute")).join("");
+    const used = Object.keys(p.used).length ? line(this.t("persUsedIn"), this.esc(this.stormUsedText(p.used)), "") : "";
+    return account + phones + trackers + tokens + used;
   }
 }
 
@@ -29806,6 +30055,8 @@ class HAHousekeeperPanel extends HTMLElement {
     // Auto-pause became a page of its own, the goals moved from Maintenance to Rules & goals.
     if (this.view === "reliability" && this.viewTab?.reliability === "autopause") { delete this.viewTab.reliability; this.view = "autopause"; }
     if (this.view === "maintenance" && this.viewTab?.maintenance === "goals") { delete this.viewTab.maintenance; this.view = "policies"; this.viewTab.policies = "goals"; }
+    // The accounts and the tokens moved from the credentials to a page of their own.
+    if (this.view === "secrets" && ["accounts", "tokens"].includes(this.viewTab?.secrets)) { this.view = "persons"; this.viewTab.persons = this.viewTab.secrets === "tokens" ? "tokens" : "people"; delete this.viewTab.secrets; }
     const obj = this.findObject(params.get("object") || "");
     if (obj) this.openObject(obj);
     else if (this.view === "changes" && !this.compare) this.loadCompare();
@@ -29833,7 +30084,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // What the scan counted for the views that cost nothing to read; a view without a number is not counted.
   viewCounts() {
     const found = this.data?.meta?.view_counts || {};
-    return Object.fromEntries(["exposure", "dataflow", "secrets", "runs"].map(v => [v, found[v] || undefined]));
+    return Object.fromEntries(["exposure", "dataflow", "secrets", "persons", "runs"].map(v => [v, found[v] || undefined]));
   }
 
   // What the number beside a page in the menu counts: the page opens as it was left, the number names its part.
@@ -29976,6 +30227,7 @@ class HAHousekeeperPanel extends HTMLElement {
       storage: [this.t("storage"), this.t("storageSubtitle")],
       dataflow: [this.t("dataflow"), this.t("dataflowSubtitle")],
       secrets: [this.t("secrets"), this.t("secretsSubtitle")],
+      persons: [this.t("persons"), this.t("personsSubtitle")],
       exceptions: [this.t("exceptions"), this.t("exceptionsSubtitle")],
     };
     const [title, sub] = titles[this.fcWizOn() ? "firstcleanup" : this.view] || titles.overview;
@@ -30035,6 +30287,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view === "storage") return this.storageView();
     if (this.view === "dataflow") return this.dataflowView();
     if (this.view === "secrets") return this.secretsView();
+    if (this.view === "persons") return this.personsView();
     if (this.view === "graph") return this.graph();
     return this.overview();
   }
@@ -30663,7 +30916,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, RemovalMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, RemovalMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

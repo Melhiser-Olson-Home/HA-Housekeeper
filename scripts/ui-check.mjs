@@ -76,7 +76,7 @@ const VIEWPORTS = { desktop: [1280, 1000], tablet: [768, 1100], mobile: [375, 17
 const VIEWS = {
   overview: "view=overview", findings: "view=findingsNav", firstcleanup: "view=firstcleanup", inventory: "view=inventory", changes: "view=changes", monitor_editor: "view=monitor&editor=1",
   graph: "view=graph&graph=1&gobj=automation%3Aautomation.a1", detail: "object=entity%3Asensor.beispiel_7&tab=overview",
-  attributes: "object=entity%3Asensor.beispiel_7&tab=technical", cleanup: "view=cleanup&plan=running", plan: "view=cleanup&plan=preview", repair: "view=repair", maintenance: "view=maintenance", reliability: "view=reliability", autopause: "view=autopause", checklog: "view=checklog", runs: "view=runs", recorder: "view=recorder", exposure: "view=exposure", policies: "view=policies", storage: "view=storage", dataflow: "view=dataflow", secrets: "view=secrets", settings: "view=settings", decisions: "view=exceptions", batteries: "view=batteries", unreferenced: "view=unreferenced",
+  attributes: "object=entity%3Asensor.beispiel_7&tab=technical", cleanup: "view=cleanup&plan=running", plan: "view=cleanup&plan=preview", repair: "view=repair", maintenance: "view=maintenance", reliability: "view=reliability", autopause: "view=autopause", checklog: "view=checklog", runs: "view=runs", recorder: "view=recorder", exposure: "view=exposure", policies: "view=policies", storage: "view=storage", dataflow: "view=dataflow", secrets: "view=secrets", persons: "view=persons&tab=people", settings: "view=settings", decisions: "view=exceptions", batteries: "view=batteries", unreferenced: "view=unreferenced",
   fix: "fix=1", actions_tab: "object=entity%3Asensor.beispiel_7&tab=actions", settings_look: "view=settings&settings=look",
   settings_scan: "view=settings&settings=scan",
   stats: "view=unreferenced&unref=statistics", xfer: "view=unreferenced&unref=statistics&xfer=1",
@@ -266,6 +266,21 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
         { entry_id: "c2", domain: "tado", title: "Tado", disabled: false, fields: [{ source: "data", key: "api_key", kind: "api_key", set: false }, { source: "data", key: "webhook_id", kind: "webhook", set: true }] },
         { entry_id: "c3", domain: "mqtt", title: "MQTT", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: false }] },
       ] };
+      if (t.endsWith("/persons")) {
+        const user = (id, name, extra = {}) => ({ id, name, active: true, owner: false, admin: false, local_only: false, mfa: false, logins: true, last_login: "2026-12-13T18:00:00+00:00", inactive: false, token_count: 0, ...extra });
+        const phone = (entry_id, name, account_id, extra = {}) => ({ entry_id, device_id: null, name, account_id, state: "ok", days: null, notify: "notify.mobile_app_" + entry_id, notify_used: 0, ...extra });
+        const person = (id, name, extra = {}) => ({ entity_id: "person." + id, name, yaml: false, account_id: "u_" + id, trackers: [], phones: [], used: {}, flags: [], ...extra });
+        const tracker = (entity_id, phone, extra = {}) => ({ entity_id, present: true, phone, finding: null, ...extra });
+        return { schema: 1, quiet_days: 30, hidden_views: [{ dashboard: "lovelace", view: "${language === "en" ? "Kids" : "Kinder"}" }],
+          persons: [
+            person("anna", "Anna", { trackers: [tracker("device_tracker.handy_anna", null, { present: false, finding: "person.anna|entity.missing_tracker" })], phones: ["pixel_9"], used: { automation: 6, dashboard: 2 }, flags: ["tracker"] }),
+            person("ben", "Ben", { trackers: [tracker("device_tracker.galaxy_s26", "galaxy_s26"), tracker("device_tracker.galaxy_s21", "galaxy_s21")], phones: ["galaxy_s26", "galaxy_s21"], used: { automation: 3 }, flags: ["old_phone"] }),
+            person("clara", "Clara", { trackers: [tracker("device_tracker.iphone_13", "iphone_13")], phones: ["iphone_13"], used: { automation: 4, dashboard: 1 }, flags: ["account_off", "silent"] }),
+            person("emil", "Emil", { yaml: true, account_id: null, trackers: [tracker("device_tracker.emil_uhr", null)], used: { automation: 1 } })],
+          phones: [phone("pixel_9", "Pixel 9", "u_anna"), phone("galaxy_s26", "Galaxy S26", "u_ben"), phone("galaxy_s21", "Galaxy S21", "u_ben", { state: "quiet", days: 48, notify_used: 3 }), phone("iphone_13", "iPhone 13", "u_clara", { state: "quiet", days: 35, notify_used: 2 })],
+          accounts: [user("u_anna", "Anna", { owner: true, admin: true, mfa: true }), user("u_ben", "Ben", { admin: true }), user("u_clara", "Clara", { active: false }), user("u_red", "Node-RED", { local_only: true, logins: false, last_login: null, token_count: 1 }), user("u_tab", "Wandtablet", { local_only: true })],
+          tokens: [{ name: "Node-RED", account: "Node-RED", account_id: "u_red", account_active: true, created: "2025-10-28T00:00:00+00:00", days: 412, old: true }] };
+      }
       if (t.endsWith("/access")) return { schema: 1, with_access: 3, external: 3, high: 3, entries: [
         { entry_id: "e4", domain: "hassio", title: "Supervisor", iot_class: "local_polling", disabled: false, access: [{ kind: "system_root", detail: "Supervisor" }], flows: ["local", "system"], gps: false, camera: false, external: false, risk: "high" },
         { entry_id: "e5", domain: "mobile_app", title: "Pixel", iot_class: "local_push", disabled: false, access: [{ kind: "location", detail: "Companion App" }], flows: ["external", "gps", "local"], gps: true, camera: false, external: true, risk: "high" },

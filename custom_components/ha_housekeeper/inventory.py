@@ -164,6 +164,7 @@ from .observations import PERSON_GONE_KEY, PERSON_REFS_KEY, ObservationStore
 from .often import OftenStore
 from .outage_levels import DIRECT_ENTRY_STATES, Levels, outage_level
 from .outage_scan import OutageScans, outage_start
+from .persons import persons_report, viewer_groups
 from .policies import KEY_PREFIX as POLICY_KEY_PREFIX
 from .policies import PolicyStore, _template_strings
 from .policy_rules import ATTRIBUTE_GUARDS, ATTRIBUTE_SKIP_DOMAINS, attribute_refs
@@ -1212,6 +1213,8 @@ class InventoryScanner:
         self._scan_reason = "other"  # what asked for the running scan (debug log only)
         self._snapshot: dict[str, Any] | None = None
         self._details: dict[str, dict[str, Any]] = {}
+        # Per dashboard and view: the accounts it is limited to. Kept apart from the scan, as it holds their IDs.
+        self._viewers: list[tuple[str, str, set[str]]] = []
         self.outage_info_minutes = DEFAULT_OUTAGE_INFO_MINUTES
         self.outage_low_hours = DEFAULT_OUTAGE_LOW_HOURS
         self.outage_medium_hours = DEFAULT_OUTAGE_MEDIUM_HOURS
@@ -1851,6 +1854,15 @@ class InventoryScanner:
                     return await self.async_scan()
         return cast(dict[str, Any], self._snapshot)
 
+    async def persons_report(self, snapshot: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Persons with account, phones and trackers, judged with the limit of the rule for silent phones."""
+        return await persons_report(
+            self.hass,
+            snapshot or self._snapshot,
+            self._viewers,
+            self.policies.limits["companion_silent"],
+        )
+
     def get_details(self, object_type: str, object_id: str) -> dict[str, Any] | None:
         """Return bulky fields of one object from the latest snapshot."""
         if self._snapshot is None:
@@ -2005,6 +2017,11 @@ class InventoryScanner:
         dashboards, dashboard_edges, dashboard_findings = await self._dashboard_inventory(
             existing_objects
         )
+        self._viewers = [
+            (ident, view, users)
+            for ident, config in self._dashboard_configs.items()
+            for view, users in viewer_groups(config)
+        ]
         dashboard_count = len(dashboards)
         energy, energy_edges = await self._energy_inventory(existing_objects)
         self.scan_coverage.checked("automations")

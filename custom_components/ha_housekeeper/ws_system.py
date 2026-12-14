@@ -165,8 +165,7 @@ async def websocket_sensitive_fields(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Which config entries hold credentials, of what kind and whether set, and the accounts.
-    Never a value."""
+    """Which config entries hold credentials, of what kind and whether set. Never a value."""
     result = await sensitive_fields(hass)
     scanner.access_state.annotate_secrets(result.get("entries", []), datetime.now(UTC))
     try:
@@ -211,6 +210,21 @@ def websocket_secret_known(
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/persons"})
+@websocket_api.async_response
+@with_scanner
+async def websocket_persons(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Persons with their account, phones and trackers, the accounts and the tokens. Read-only,
+    and never where somebody is."""
+    connection.send_result(msg["id"], _versioned(await scanner.persons_report()))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/open_flows"})
 @callback
 def websocket_open_flows(
@@ -243,5 +257,6 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_access_known)
     websocket_api.async_register_command(hass, websocket_secret_known)
     websocket_api.async_register_command(hass, websocket_sensitive_fields)
+    websocket_api.async_register_command(hass, websocket_persons)
     websocket_api.async_register_command(hass, websocket_open_flows)
     websocket_api.async_register_command(hass, websocket_hacs_repositories)

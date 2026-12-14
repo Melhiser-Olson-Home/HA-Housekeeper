@@ -5811,13 +5811,20 @@ const SECRETS = { entries: [
   { entry_id: "c1", domain: "demo_cloud", title: "<i>Demo</i>", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: true }, { source: "data", key: "token.access_token", kind: "token", set: false }] },
   { entry_id: "c2", domain: "netatmo", title: "Netatmo", disabled: false, reauth: true, fields: [] },
   { entry_id: "c3", domain: "onvif", title: "Alte Kamera", disabled: true, fields: [{ source: "data", key: "password", kind: "password", set: true }] },
+] };
+
+const PERSONS = { quiet_days: 30, hidden_views: [], persons: [
+  { entity_id: "person.ben", name: "<i>Ben</i>", yaml: false, account_id: "u2", trackers: [{ entity_id: "device_tracker.s21", present: true, phone: "p1", finding: null }], phones: ["p1", "p2"], used: { automation: 2 }, flags: ["old_phone"] },
+], phones: [
+  { entry_id: "p1", device_id: null, name: "Galaxy S21", account_id: "u2", state: "quiet", days: 48, notify: "notify.mobile_app_s21", notify_used: 3 },
+  { entry_id: "p2", device_id: null, name: "Galaxy S26", account_id: "u2", state: "ok", days: null, notify: null, notify_used: 0 },
 ], accounts: [
   { id: "u1", name: "Roberto", active: true, owner: true, admin: true, local_only: false, mfa: true, logins: true, last_login: "2026-10-16T08:00:00+00:00", inactive: false, token_count: 2 },
   { id: "u2", name: "<b>Partner</b>", active: true, owner: false, admin: true, local_only: false, mfa: false, logins: true, last_login: "2026-10-13T08:00:00+00:00", inactive: false, token_count: 0 },
   { id: "u3", name: "Gast", active: true, owner: false, admin: false, local_only: false, mfa: false, logins: true, last_login: "2026-03-01T08:00:00+00:00", inactive: true, token_count: 0 },
 ], tokens: [
-  { name: "Node-RED", account: "Roberto", account_active: true, created: "2025-09-01T00:00:00+00:00", days: 410, old: true },
-  { name: "MCP", account: "Roberto", account_active: true, created: "2026-10-04T00:00:00+00:00", days: 12, old: false },
+  { name: "Node-RED", account: "Roberto", account_id: "u1", account_active: true, created: "2025-09-01T00:00:00+00:00", days: 410, old: true },
+  { name: "MCP", account: "Roberto", account_id: "u1", account_active: true, created: "2026-10-04T00:00:00+00:00", days: 12, old: false },
 ] };
 
 function systemPanel(lang = "en") {
@@ -5828,6 +5835,7 @@ function systemPanel(lang = "en") {
     storage: { data: SYSTEM, requested: true, loading: false, error: "", at: null },
     dataflow: { data: ACCESS, requested: true, loading: false, error: "", at: null },
     secrets: { data: SECRETS, requested: true, loading: false, error: "", at: null },
+    persons: { data: PERSONS, requested: true, loading: false, error: "", at: null },
   };
   return { ...env, calls };
 }
@@ -5981,7 +5989,7 @@ test("the page of an integration covers all its entries for core and custom and 
 test("the three new pages sit under Operation and Security and render in both languages", () => {
   const { NAV_GROUPS, TEXT } = loadPanel();
   const group = label => NAV_GROUPS.find(([name]) => name === label)[1];
-  for (const [view, label] of [["storage", "navGroupOperation"], ["dataflow", "navGroupSecurity"], ["secrets", "navGroupSecurity"]]) {
+  for (const [view, label] of [["storage", "navGroupOperation"], ["dataflow", "navGroupSecurity"], ["secrets", "navGroupSecurity"], ["persons", "navGroupSecurity"]]) {
     assert.ok(group(label).includes(view), view);
     for (const lang of ["de", "en"]) assert.ok(TEXT[lang][view] && TEXT[lang][`${view}Subtitle`], `${lang} ${view}`);
   }
@@ -6086,20 +6094,17 @@ test("the credential overview shows kind and set or empty, links to Home Assista
   assert.ok(shadow.innerHTML.includes('class="filteron fnotes"') && shadow.innerHTML.includes('data-lf-set="seclist||"'), "the filter shows once, as the shared note of the list");
 });
 
-test("the credential page opens with what to check, and every fold names its entries, accounts or tokens", () => {
+test("the credential page opens with what to check, and every fold names its entries", () => {
   const { el, shadow } = systemPanel("de");
   el.view = "secrets";
   el.render();
   let html = shadow.innerHTML;
-  assert.ok(["findings", "entries", "accounts", "tokens"].every(tab => html.includes(`data-view-tab="secrets|${tab}"`)), "the cards are the tabs");
-  assert.ok(html.includes("Zu prüfen") && html.includes("Anmeldung nötig") && html.includes("Felder ohne Wert") && html.includes("Deaktiviert, mit gespeichertem Wert") && html.includes("Admin ohne Zwei-Faktor"));
-  assert.ok(html.includes("Admin von außen erreichbar, ohne Zwei-Faktor") && html.includes("von 2 Admins können sich auch von außen anmelden"), "the fold counts the admins that can sign in from outside");
-  assert.ok(!html.includes("Konto lange nicht angemeldet"), "a guest without tokens is not worth a fold");
-  el.folds = { sec_reauth: true, sec_disabled: true, sec_nomfa_out: true }; el.render();
+  assert.ok(["findings", "entries"].every(tab => html.includes(`data-view-tab="secrets|${tab}"`)), "the cards are the tabs");
+  assert.ok(html.includes("Zu prüfen") && html.includes("Anmeldung nötig") && html.includes("Felder ohne Wert") && html.includes("Deaktiviert, mit gespeichertem Wert"));
+  assert.ok(html.includes('data-jump="persons"') && !html.includes("Admin"), "the accounts are on a page of their own");
+  el.folds = { sec_reauth: true, sec_disabled: true }; el.render();
   html = shadow.innerHTML;
   assert.ok(html.includes("Netatmo") && html.includes("Alte Kamera"), "the folds list the entries they are about");
-  assert.ok(html.includes("&lt;b&gt;Partner&lt;/b&gt;") && !html.includes("Roberto</strong>") && !html.includes("Gast</strong>"), "only the admin without two-factor, escaped");
-  assert.ok(html.includes('data-ha-path="/config/users"'), "a row opens the users in Home Assistant");
 });
 
 test("empty fields that are meant so lose the colour, can be taken back and have a filter", () => {
@@ -6130,19 +6135,40 @@ test("a credential row says when it is new and what else it reaches, and the fil
   assert.ok(html.includes("&lt;i&gt;Demo") && !html.includes("Netatmo</"), "the filter keeps only what reaches the cloud or the system");
 });
 
-test("the accounts tab lists everybody with role and two-factor", () => {
+test("the page of persons opens with what to check: phones, accounts and tokens, each fold with its own", () => {
   const { el, shadow } = systemPanel("de");
-  el.view = "secrets";
-  (el.viewTab ||= {}).secrets = "accounts";
+  el.view = "persons";
+  el.folds = { pers_nomfa_out: true, pers_old_phone: true };
   el.render();
   const html = shadow.innerHTML;
-  assert.ok(html.includes("&lt;b&gt;Partner&lt;/b&gt;") && html.includes("Roberto</strong>") && html.includes("Gast</strong>"));
+  assert.ok(html.includes("Altes Handy noch eingetragen") && html.includes("Langzeit-Tokens alt oder wirkungslos"));
+  assert.ok(html.includes("von 2 Admins können sich auch von außen anmelden"), "the fold counts the admins that can sign in from outside");
+  assert.ok(!html.includes("Konto lange nicht angemeldet"), "a guest without tokens is not worth a fold");
+  assert.ok(html.includes("&lt;b&gt;Partner&lt;/b&gt;") && !html.includes("Roberto</strong>") && !html.includes("Gast</strong>"), "only the admin without two-factor, escaped");
+  assert.ok(html.includes('data-ha-path="/config/users"'), "a row opens the users in Home Assistant");
 });
 
-test("the credential page lists the long-lived tokens by age and never more than name, account and age", () => {
+test("persons come before the accounts without one, and a row unfolds to what belongs together", () => {
   const { el, shadow } = systemPanel("de");
-  el.view = "secrets";
-  (el.viewTab ||= {}).secrets = "tokens";
+  el.view = "persons";
+  (el.viewTab ||= {}).persons = "people";
+  el.lvState("persons", "name", "asc").dir = "desc";
+  el.folds = { "per:persons:person.ben": true };
+  el.render();
+  const html = shadow.innerHTML;
+  assert.ok(html.includes("&lt;i&gt;Ben&lt;/i&gt;") && !html.includes("<i>Ben</i>"), "names are escaped");
+  assert.ok(html.indexOf("&lt;i&gt;Ben") < html.indexOf("Konten ohne Person</td>") && html.indexOf("Konten ohne Person</td>") < html.indexOf("Roberto</strong>"), "also when sorted the other way round");
+  assert.ok(html.includes("still seit mindestens 48 Tagen") && html.includes("notify.mobile_app_s21 · Aufrufer: 3") && html.includes("2 Automationen"));
+});
+
+test("the long-lived tokens are listed by age, and an old link to them leads to the new page", () => {
+  const window = { location: { search: "?view=secrets&tab=tokens", pathname: "/ha-housekeeper" }, history: { replaceState() {} } };
+  const linked = panel("de", { window }).el;
+  linked.applyUrl();
+  assert.equal(`${linked.view}|${linked.viewTab.persons}`, "persons|tokens");
+  const { el, shadow } = systemPanel("de");
+  el.view = "persons";
+  (el.viewTab ||= {}).persons = "tokens";
   el.render();
   const html = shadow.innerHTML;
   assert.ok(html.includes("1 alt oder wirkungslos") && html.includes("410 Tage") && html.includes("älter als 90 Tage"));

@@ -174,6 +174,7 @@ const NAV = [
   ["storage", "mdi:harddisk"],
   ["dataflow", "mdi:transit-connection-variant"],
   ["secrets", "mdi:key-variant"],
+  ["persons", "mdi:account-group-outline"],
   ["maintenance", "mdi:wrench-clock"],
   ["exposure", "mdi:shield-search"],
   ["policies", "mdi:clipboard-check-outline"],
@@ -196,7 +197,7 @@ const NAV_GROUPS = [
   ["navGroupWatch", ["monitor", "autopause", "reminders", "policies", "exceptions", "checklog"]],
   ["navGroupMaintain", ["maintenance", "batteries", "cleanup", "repair", "journal"]],
   ["navGroupOperation", ["reliability", "runs", "recorder", "storage"]],
-  ["navGroupSecurity", ["exposure", "dataflow", "secrets"]],
+  ["navGroupSecurity", ["exposure", "dataflow", "secrets", "persons"]],
   ["navGroupExplore", ["inventory", "components", "graph", "changes"]],
 ];
 // What the simple view shows in the bar; the full view shows NAV_GROUPS. A page that is open stays in the bar in either view,
@@ -251,8 +252,8 @@ const csvCell = v => {
 };
 // Pages whose subtitle only explains what the page does or does not do; it sits behind an (i) after the title.
 // Pages whose subtitle stays visible under the title; the long text sits behind the (i).
-const VIEW_HINT = { storage: "sysHint", dataflow: "accHint", secrets: "secHint", reliability: "relHint", exposure: "expoHint", policies: "polHint", maintenance: "maintHint", recorder: "recorderHint" };
-const INFO_SUB_VIEWS = ["exposure", "maintenance", "repair", "policies", "recorder", "reliability", "storage", "dataflow", "secrets", "components"];
+const VIEW_HINT = { storage: "sysHint", dataflow: "accHint", secrets: "secHint", persons: "persHint", reliability: "relHint", exposure: "expoHint", policies: "polHint", maintenance: "maintHint", recorder: "recorderHint" };
+const INFO_SUB_VIEWS = ["exposure", "maintenance", "repair", "policies", "recorder", "reliability", "storage", "dataflow", "secrets", "persons", "components"];
 
 // From Home Assistant 2026.11 HACS is built in as "Marketplace"; the texts say HACS and are reworded for it.
 // German and English need an article; every other language takes the name as it stands.

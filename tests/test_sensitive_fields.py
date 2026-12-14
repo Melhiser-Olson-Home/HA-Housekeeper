@@ -80,29 +80,6 @@ async def test_overview_has_kind_and_set_but_no_value(hass: HomeAssistant) -> No
     assert VALUE not in json.dumps(result), "no value, no mask, nothing derived from one"
 
 
-async def test_accounts_name_role_and_two_factor_but_never_a_token(hass: HomeAssistant) -> None:
-    admin = await hass.auth.async_create_user("Admin", group_ids=["system-admin"])
-    await hass.auth.async_create_system_user("Supervisor")
-    token = await hass.auth.async_create_refresh_token(
-        admin,
-        client_name="Node-RED",
-        token_type="long_lived_access_token",
-        access_token_expiration=__import__("datetime").timedelta(days=3650),
-    )
-
-    result = await sensitive_fields(hass)
-
-    rows = {row["name"]: row for row in result["accounts"]}
-    assert "Supervisor" not in rows, "accounts the system made are left out"
-    row = rows["Admin"]
-    assert (row["admin"], row["mfa"], row["token_count"], row["logins"]) == (True, False, 1, False)
-    assert row["inactive"] is False, "only tokens: a service account, as the account rule says"
-    assert [(t["name"], t["account"], t["days"], t["old"]) for t in result["tokens"]] == [
-        ("Node-RED", "Admin", 0, False)
-    ]
-    assert token.token not in json.dumps(result) and token.jwt_key not in json.dumps(result)
-
-
 async def test_an_integration_waiting_for_a_new_login_is_marked(hass: HomeAssistant) -> None:
     from unittest.mock import patch
 

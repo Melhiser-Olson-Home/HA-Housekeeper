@@ -1,7 +1,7 @@
 // SystemMixin: the pages "Storage & system", "Access & data flow" and "Credentials" under Operation and Security; mixed in by 99-register.js.
 // All three only read. A page loads on its first visit; its refresh button reads again.
 // A page and the WebSocket command it asks.
-const SYS_COMMANDS = { storage: "system_usage", dataflow: "access", secrets: "sensitive_fields", flows: "open_flows", hacs: "hacs_repositories", starts: "starts" };
+const SYS_COMMANDS = { storage: "system_usage", dataflow: "access", secrets: "sensitive_fields", persons: "persons", flows: "open_flows", hacs: "hacs_repositories", starts: "starts" };
 // What a tile of the credentials page opens: [tab, list, state filter]; "" clears the filters.
 Object.assign(TEXT.de, { sysPending: "Die Größen der Ordner, Apps und Karten werden gerade zum ersten Mal gelesen und erscheinen gleich. CPU, Arbeitsspeicher und Datenträger sind schon aktuell." });
 Object.assign(TEXT.en, { sysPending: "The sizes of the folders, apps and cards are being read for the first time and appear shortly. CPU, memory and disk are already current." });
@@ -96,12 +96,13 @@ class SystemMixin {
   sysList(id, items, opt) {
     this.lvState(id, opt.sort, opt.dir || "asc");
     if (opt.exportName) this.setExporter(id, opt.exportName, opt.header, () => refined.map(opt.rows));
-    const refined = this.refine(id, items, { text: opt.text, filters: opt.filterFns || {}, sorts: opt.sorts, tie: opt.tie });
+    const found = this.refine(id, items, { text: opt.text, filters: opt.filterFns || {}, sorts: opt.sorts, tie: opt.tie });
+    const refined = opt.rank ? [...found].sort((a, b) => opt.rank(a) - opt.rank(b)) : found; // groups stay together in either direction
     const bar = !opt.bare && (items.length >= 6 || opt.lead || this.lv[id].q || Object.values(this.lv[id].f).some(Boolean)) ? this.listBar(id, { table: true, dense: true, sorts: opt.sorts, filters: opt.filters || [], lead: opt.lead || "", hits: refined.length }) : "";
     const pg = this.paginate(id, refined, opt.pageSizes);
     this.lv[id].shown = refined.length;
     const table = refined.length
-      ? this.listTable(id, opt.columns, pg.rows, { cls: opt.cls || "", rowAttrs: opt.rowAttrs || (() => 'class="static"'), ...(opt.after ? { after: opt.after } : {}) })
+      ? this.listTable(id, opt.columns, pg.rows, { cls: opt.cls || "", rowAttrs: opt.rowAttrs || (() => 'class="static"'), ...(opt.after ? { after: opt.after } : {}), ...(opt.before ? { before: (item, cols) => opt.before(item, cols, pg.rows.indexOf(item), pg.rows) } : {}) })
       : `<div class="emptymsg">${items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t(opt.empty)}`}</div>`;
     return `${bar}${table}${pg.footer}`;
   }
@@ -600,11 +601,12 @@ class SystemMixin {
 
   // ---------------------------------------------------------------- Credentials
 
-  // Which integrations hold credentials, of what kind, and whether a value is set, and the accounts. Never a value.
+  // Which integrations hold credentials, of what kind, and whether a value is set. Never a value.
+  // The accounts and the long-lived tokens are on the page "Persons & accounts" (79-persons.js).
   // The cards are the tabs, as on the other pages of Security; "To check" comes first, then the lists.
   secretsView() {
     return this.sysFrame("secrets", "secLoading", (r, head) => {
-      const entries = r.entries || [], users = r.accounts || [], tokens = r.tokens || [];
+      const entries = r.entries || [];
       const count = (e, set) => e.fields.filter(f => f.set === set).length;
       const kinds = e => [...new Set(e.fields.map(f => f.kind))];
       // A switched-off integration keeps what it stored; worth a look only when a value is set.
@@ -617,29 +619,19 @@ class SystemMixin {
       // What a leak would reach besides the account: the integration also sends data to the cloud or has access to the system.
       const reachOf = e => [e.reach?.cloud ? this.t("secReachCloud") : "", e.reach?.system ? this.t("secReachSystem") : ""].filter(Boolean);
       const reachPills = e => `${e.secret_new ? ` <span class="pill warn" title="${this.esc(this.formatDate(e.secret_new))}">${this.t("accNewPill")}</span>` : ""}${e.reach?.cloud ? ` <span class="pill mute" title="${this.esc(this.t("secReachCloudTitle"))}">${this.t("secReachCloud")}</span>` : ""}${e.reach?.system ? ` <span class="pill mute" title="${this.esc(this.t("secReachSystemTitle"))}">${this.t("secReachSystem")}</span>` : ""}`;
-      const admins = users.filter(u => u.active && u.admin), noMfa = admins.filter(u => !u.mfa);
-      const oldTokens = tokens.filter(x => x.old || !x.account_active);
       const finds = [
-        { kind: "reauth", tone: "red", level: "warn", list: entries.filter(e => e.reauth), table: "entries" },
-        { kind: "new", tone: "mute", level: "hint", list: entries.filter(e => e.secret_new), table: "entries" },
-        { kind: "gap", tone: "warn", level: "warn", list: entries.filter(e => state(e) !== "set" && !e.gap_known), table: "entries" },
-        { kind: "disabled", tone: "warn", level: "warn", list: entries.filter(kept), table: "entries" },
-        { kind: "nomfa_out", tone: "red", level: "warn", list: r.accounts ? noMfa.filter(u => !u.local_only) : [], table: "users", extra: admins.length },
-        { kind: "nomfa", tone: "warn", level: "warn", list: r.accounts ? noMfa.filter(u => u.local_only) : [], table: "users", extra: admins.length },
-        { kind: "inactive", tone: "warn", level: "warn", list: r.accounts ? users.filter(u => u.inactive && (u.admin || u.token_count > 0)) : [], table: "users", extra: 0 },
-        { kind: "tokens", tone: "warn", level: "warn", list: r.tokens ? oldTokens : [], table: "tokens" },
+        { kind: "reauth", tone: "red", level: "warn", list: entries.filter(e => e.reauth) },
+        { kind: "new", tone: "mute", level: "hint", list: entries.filter(e => e.secret_new) },
+        { kind: "gap", tone: "warn", level: "warn", list: entries.filter(e => state(e) !== "set" && !e.gap_known) },
+        { kind: "disabled", tone: "warn", level: "warn", list: entries.filter(kept) },
       ].filter(f => f.list.length);
       const tabs = [
         { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: finds.some(f => f.tone === "red") ? "red" : finds.length ? "warn" : "ok" },
         { id: "entries", icon: "mdi:key-outline", label: this.t("secListTitle"), hint: this.t("secSumEntriesSub", { n: this.formatNumber(entries.reduce((n, e) => n + count(e, true), 0)) }), count: entries.length, tone: "ok" },
-        ...(r.accounts ? [{ id: "accounts", icon: "mdi:account-outline", label: this.t("secTabAccounts"), hint: this.t("secTabAccountsHint"), count: users.length, tone: noMfa.length ? "warn" : "ok", ...(noMfa.length ? { pill: this.t("secStateNoMfa"), pillTone: "warn" } : {}) }] : []),
-        ...(r.tokens ? [{ id: "tokens", icon: "mdi:key-chain-variant", label: this.t("secTabTokens"), hint: this.t("secSumTokensSub", { n: this.formatNumber(oldTokens.length) }), count: tokens.length, tone: oldTokens.length ? "warn" : "ok" }] : []),
       ];
       const open = this.viewTabOf("secrets", tabs, finds.length ? "findings" : "entries");
       const nav = this.navTiles("secrets", tabs, open, this.t("secListTitle"), true);
       const panel = (title, hint, body, note) => `<div class="panel"><div class="panelhead"><div><h2>${this.t(title)}</h2><p>${this.t(hint)}</p></div></div>${body}${this.howCounted(note)}</div>`;
-      if (open === "tokens") return `<div class="stack">${head}${nav}${panel("secTabTokens", "secTokHint", this.secTokens(tokens), "secTokFootnote")}</div>`;
-      if (open === "accounts") return `<div class="stack">${head}${nav}${panel("secTabAccounts", "secAccHint", this.secAccounts(users), "secAccFootnote")}</div>`;
       // The name of an entry with its fields folded away; a click on the row opens nothing, the three dots lead into Home Assistant.
       const entryColumns = [
         { key: "name", label: "accColIntegration", cell: e => `<div class="statcell"><span class="tile mute"><ha-icon icon="mdi:key-outline"></ha-icon></span><div>${this.accIntegrationCell(e)}${reachPills(e)}${e.fields.length ? `<details class="rowdetails"><summary>${this.t("secFieldsN", { n: e.fields.length })}</summary><small class="u-dim u-block">${this.esc(names(e))}</small></details>` : ""}</div></div>` },
@@ -666,11 +658,11 @@ class SystemMixin {
         rows: e => [e.title, e.domain, kindNames(e).join("; "), names(e), count(e, true), count(e, false), e.gap_known && state(e) !== "set" ? this.t("secStGapKnown") : "", reachOf(e).join("; ")],
       });
       if (open === "entries") return `<div class="stack">${head}${nav}${panel("secListTitle", "secListHint", entryList("seclist", entries, false), "secFootnote")}</div>`;
-      // To check: one fold per thing that stands out, with the entries, accounts or tokens it is about.
-      const body = f => (f.table === "users" ? this.secAccounts(f.list, `secfind_${f.kind}`, true) : f.table === "tokens" ? this.secTokens(f.list, "secfind_tokens", true) : entryList(`secfind_${f.kind}`, f.list, true));
-      const folds = finds.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0), admins: this.formatNumber(f.extra || 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
+      // To check: one fold per thing that stands out, with the entries it is about.
+      const body = f => entryList(`secfind_${f.kind}`, f.list, true);
+      const folds = finds.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
       const rows = finds.length ? `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}` : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("secFindNone")}</div>`;
-      return `<div class="stack">${head}${nav}<div class="panel">${rows}${this.howCounted("secFootnote")}</div></div>`;
+      return `<div class="stack">${head}${nav}<div class="panel">${rows}<p class="factnote">${this.t("persMoved")} <button type="button" class="link" data-jump="persons">${this.t("persons")}</button></p>${this.howCounted("secFootnote")}</div></div>`;
     });
   }
 
@@ -682,8 +674,10 @@ class SystemMixin {
   }
 
   // The people of this Home Assistant: role, two-factor login and last login. A click opens the user settings.
+  accountRoles(u) { return [u.owner ? this.t("secRoleOwner") : "", this.t(u.admin ? "secRoleAdmin" : "secRoleUser"), u.local_only ? this.t("secRoleLocal") : "", u.active ? "" : this.t("secRoleOff")].filter(Boolean); }
+
   secAccounts(users, id = "secusers", bare = false) {
-    const roles = u => [u.owner ? this.t("secRoleOwner") : "", this.t(u.admin ? "secRoleAdmin" : "secRoleUser"), u.local_only ? this.t("secRoleLocal") : "", u.active ? "" : this.t("secRoleOff")].filter(Boolean);
+    const roles = u => this.accountRoles(u);
     const mfa = u => `<span class="pill ${u.mfa ? "ok" : u.admin && u.active ? "warn" : "mute"}">${this.t(u.mfa ? "secMfaOn" : "secMfaOff")}</span>`;
     const login = u => (!u.logins && u.token_count ? this.t("secLoginTokens") : u.last_login ? this.formatDate(u.last_login) : this.t("secLoginNever"));
     const state = u => (u.active && u.admin && !u.mfa ? "nomfa" : u.inactive ? "inactive" : "");
