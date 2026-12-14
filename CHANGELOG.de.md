@@ -33,6 +33,11 @@
   - Reine Anzeige: „Keine Verwendung gefunden“ ist ein Hinweis, kein Befund.
   - Bei „Problem“ steht jetzt der Grund dabei, auch wenn die zugehörige App gestoppt ist.
   - Nennt archivierte Integrationen und Karten aus HACS bzw. Marketplace, die noch benutzt werden, mit den Folgen. „Ist mir bekannt“ blendet den Hinweis aus.
+- **Regeln & Ziele:** Verstöße über die Zeit.
+  - Neue Verstöße sind 7 Tage lang markiert und lassen sich filtern. Dazu steht, was in 7 Tagen neu war und behoben wurde.
+  - Jede eingeschaltete Regel zeigt ihren Verlauf der letzten 14 Tage als kleine Linie.
+  - Ziele lassen sich aus Regeln machen: höchstens so viele Verstöße.
+  - Auf Wunsch meldet Home Assistant neue Verstöße (Einstellungen → Scan und Meldungen, zunächst aus).
 
 ### Geändert
 

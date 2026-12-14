@@ -33,6 +33,11 @@
   - A display only: “No usage found” is a hint, not a finding.
   - “Problem” now comes with the reason, also when the app it depends on is stopped.
   - Names archived integrations and cards from HACS or Marketplace that are still in use, with the consequences. “I know about this” hides the hint.
+- **Rules & goals:** violations over time.
+  - New violations are marked for 7 days and can be filtered, along with what was new and what was fixed in 7 days.
+  - Each rule that is on shows its last 14 days as a small line.
+  - Goals can be made from rules: at most so many violations.
+  - If you want, Home Assistant tells you about new violations (Settings → Scan and messages, off at first).
 
 ### Changed
 
