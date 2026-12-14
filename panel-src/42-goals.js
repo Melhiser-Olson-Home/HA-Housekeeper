@@ -88,7 +88,7 @@ class GoalsMixin {
     const form = editable && this.goalForm?.id === g.id ? this.goalFormHtml(g) : "";
     const title = `<button class="linklike" ${this.goalJump(g.id)}><strong>${this.esc(this.goalName(g.id))}</strong></button>`;
     const menu = !editable ? "" : g.rule ? this.rowMenuHtml([["mdi:pencil-outline", "goalEdit", `data-goal-open="${g.id}"`], ["mdi:delete-outline", "goalRemove", `data-goal-remove="${g.id}"`]]) : `<button class="btn quiet" data-goal-open="${g.id}">${this.t("goalEdit")}</button>`;
-    return `<div class="row"><span class="tile ${GOAL_TONES[g.state]}"><ha-icon icon="${g.state === "met" ? "mdi:check-circle-outline" : g.state === "missed" ? "mdi:alert-circle-outline" : "mdi:help-circle-outline"}"></ha-icon></span><span class="row-text">${title}<small>${this.esc(this.goalNow(g))} · ${this.esc(this.t("goalLimit", { limit: this.goalAmount(g, g.limit) }))}</small></span><span class="pill ${GOAL_TONES[g.state]}">${this.t(`goalState_${g.state}`)}</span>${menu}</div>${form}`;
+    return `<div class="row"><span class="tile ${GOAL_TONES[g.state]}"><ha-icon icon="${g.state === "met" ? "mdi:check-circle-outline" : g.state === "missed" ? "mdi:alert-circle-outline" : "mdi:help-circle-outline"}"></ha-icon></span><span class="row-text">${title}<small>${this.esc(this.goalNow(g))} · ${this.esc(this.t("goalLimit", { limit: this.goalAmount(g, g.limit) }))}</small></span>${g.rule ? this.polLine(this.policies?.rules?.find(r => r.id === g.rule)) : ""}<span class="pill ${GOAL_TONES[g.state]}">${this.t(`goalState_${g.state}`)}</span>${menu}</div>${form}`;
   }
 
   goalFormHtml(g) {

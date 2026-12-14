@@ -219,8 +219,8 @@ class PolicyWatch:
                 if days:
                     rule["last"] = days[-1][1]
                 for item in rule["items"]:
-                    if at := entry["seen"].get(item["object_id"]):
-                        item["since"] = at
+                    if (at := entry["seen"].get(item["object_id"])) is not None:
+                        item["since"] = at  # empty: it was there when the rule was first looked at
                         item["new"] = at >= horizon and not item["ignored"]
             rule["new"] = sum(bool(item.get("new")) for item in rule["items"])
             if len(rule["items"]) > ITEM_LIMIT:

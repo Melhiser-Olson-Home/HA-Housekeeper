@@ -77,7 +77,7 @@ def _same_shape(english: object, other: object) -> bool:
 
 def test_every_listed_language_has_complete_backend_texts_with_the_same_placeholders() -> None:
     """locales/<code>.json fills the text tables of the code; each entry has the shape of the English one."""
-    from custom_components.ha_housekeeper import audit_report, auto_pause, notify
+    from custom_components.ha_housekeeper import audit_report, auto_pause, notify, policy_watch
     from custom_components.ha_housekeeper.texts import LANGUAGE_CODES
 
     tables = [
@@ -86,6 +86,7 @@ def test_every_listed_language_has_complete_backend_texts_with_the_same_placehol
         MONITOR_REASONS,
         MONITOR_TEXTS,
         notify.TEXTS,
+        policy_watch.TEXTS,
         LOGBOOK_DEVICE,
     ]
     for code in (c for c in LANGUAGE_CODES if c not in ("de", "en")):

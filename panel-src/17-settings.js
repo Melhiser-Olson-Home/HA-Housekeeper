@@ -481,10 +481,11 @@ class SettingsMixin {
         <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
   }
 
-  // The one thing Housekeeper does on its own: tell about a new broken reference. Off until switched on.
+  // What Housekeeper tells on its own: a new broken reference, a new violation of a rule. Both off until switched on.
   notifyCard() {
-    const on = Boolean(this.data?.meta?.notify);
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div><div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t("notifyLabel")}</strong><small>${this.t("notifyDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("notifyLabel"))}" data-notify ${on ? "checked" : ""}></div></section>`;
+    const row = (about, on, label, detail) => `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(detail)}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-notify="${about}" ${on ? "checked" : ""}></div>`;
+    const m = this.data?.meta || {};
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
   }
 
   settingsView() {

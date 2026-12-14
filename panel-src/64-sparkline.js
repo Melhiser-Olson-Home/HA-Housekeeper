@@ -43,12 +43,17 @@ class SparklineMixin {
     const end = stored.length ? Date.parse(stored[stored.length - 1].at) : 0;
     const points = stored.filter(p => end - Date.parse(p.at) <= SPARK_DAYS * 864e5 + 36e5);
     if (points.length < SPARK_MIN_POINTS) return `<span class="spark-hint">${this.t("sparkBuilding")}</span>`;
-    const values = points.map(read), n = values.length;
+    return this.sparkLine(points.map(p => ({ at: p.at, value: read(p) })), rising, key === "health" ? 1 : undefined);
+  }
+
+  // The line itself for any series of { at, value }, oldest first; `least` is the smallest span the scale may have.
+  sparkLine(points, rising, least) {
+    const values = points.map(p => p.value), n = values.length;
     const first = values[0], last = values[n - 1], change = last - first;
     const days = Math.max(1, Math.round((new Date(points[n - 1].at) - new Date(points[0].at)) / 864e5));
     const w = 200, h = 36, pad = 4;
     let lo = Math.min(...values), hi = Math.max(...values);
-    const span = key === "health" ? 1 : Math.max(4, hi * 0.1); // the state of the house moves in tenths of a point
+    const span = least ?? Math.max(4, hi * 0.1); // the state of the house moves in tenths of a point
     if (hi - lo < span) { const mid = (hi + lo) / 2; lo = mid - span / 2; hi = mid + span / 2; }
     const x = i => pad + ((w - 2 * pad) * i) / (n - 1), y = v => h - pad - ((h - 2 * pad) * (v - lo)) / (hi - lo);
     const tone = !rising || !change ? "" : (change > 0) === (rising === "bad") ? "red" : "ok";

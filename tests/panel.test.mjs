@@ -2450,7 +2450,7 @@ test("blueprints tab, notification switch, diagnostics without names and the wee
   el.view = "settings"; el.settingsTab = "scan";
   el.data = { ...DATA, meta: { ...DATA.meta, notify: true } };
   el.render();
-  assert.ok(/data-notify checked/.test(shadow.innerHTML));
+  assert.ok(/data-notify="references" checked/.test(shadow.innerHTML));
   const diag = JSON.stringify(el.diagnosticsData());
   assert.ok(!diag.includes("sensor.a") && diag.includes("findings_by_rule"), "numbers only, no ids");
   el.data = DATA;
@@ -4146,6 +4146,23 @@ test("a goal leads to the list it counts, with the filter set", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(el.lvState("polviol", "name", "asc").f)), { rule: "device_area" });
   el.setListFilter("polviol", "rule", "other");
   assert.equal(el.lv.polviol.f.rule, "other");
+});
+
+test("new violations are marked and filtered, a rule shows its line, and one that cannot be read is not all fine", () => {
+  const { el } = panel("en", { setTimeout: () => 0 });
+  const item = (id, extra) => ({ object_type: "entity", object_id: id, name: id, key: `policy.label_unused|${id}|`, ignored: false, ...extra });
+  const days = [["2026-12-01", 3], ["2026-12-02", 3], ["2026-12-03", 2]];
+  const rule = { id: "label_unused", enabled: true, count: 2, ignored: 0, new: 1, fixed: 2, since: "2026-11-01T00:00:00+00:00", days, items: [item("light.old", { since: "" }), item("light.fresh", { since: "2026-12-03T00:00:00+00:00", new: true })] };
+  el.policies = { rules: [rule], limits: {}, prefixes: {} }; el.goals = { goals: [] };
+  let html = el.polViolations(el.policies);
+  assert.ok(html.includes("In 7 days: 1 new, 2 fixed") && html.includes("New (1)") && (html.match(/newtag/g) || []).length === 1);
+  el.lv.polviol.f = { age: "new", rule: "label_unused" };
+  html = el.polViolations(el.policies);
+  assert.ok(html.includes("light.fresh") && !html.includes("light.old") && html.includes('data-goal-from="label_unused"') && html.includes("<polyline"));
+  assert.ok(el.polSince({ ...rule.items[0], rule: rule.id }).includes("first watched") && el.polSince({ rule: rule.id }) === "", "what no scan has seen yet says nothing");
+  assert.ok(el.polRuleBlock(rule).includes("2 violations · 1 new"));
+  const out = el.polRuleBlock({ ...rule, count: 0, items: [], unread: true, last: 2 });
+  assert.ok(out.includes("cannot be read · last 2") && !out.includes("No violations"));
 });
 
 test("a goal is made from a rule, named like it and taken away with undo", async () => {
@@ -10612,7 +10629,7 @@ test("a watched outage stands in the view of its own, not under Open or in the m
 test("the notification switch keeps its value although the browser clears ev.target during the call", async () => {
   const { el, shadow } = panel("en");
   const handlers = {}, sent = [], failed = [];
-  shadow.querySelector = selector => (selector === "[data-notify]" ? { addEventListener: (name, fn) => { handlers[name] = fn; } } : null);
+  shadow.querySelectorAll = selector => (selector === "[data-notify]" ? [{ dataset: { notify: "policies" }, addEventListener: (name, fn) => { handlers[name] = fn; } }] : []);
   el.data = { ...DATA, meta: { ...DATA.meta } };
   el.render = () => {}; el.failed = err => failed.push(err);
   const ev = { target: { checked: true } };
@@ -10621,7 +10638,7 @@ test("the notification switch keeps its value although the browser clears ev.tar
   await handlers.change(ev);
   assert.equal(failed.length, 0);
   assert.equal(sent.at(-1).enabled, true);
-  assert.equal(el.data.meta.notify, true);
+  assert.equal(el.data.meta.notify_policies, true);
 });
 
 test("entries no longer provided fold by device, and the box of a device picks all its entities", () => {

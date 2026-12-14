@@ -91,7 +91,7 @@ class PolicyRowMixin {
 
   // The folded-open part of a row: why, then the fix that belongs to the rule. Open and hide sit in the row's menu.
   polDetail(item) {
-    const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>`;
+    const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>${this.polSince(item) ? `<p class="polwhy">${this.esc(this.polSince(item))}</p>` : ""}`;
     const fix = item.dead ? this.resRuleDetail(item) : item.used_by ? this.archRuleDetail(item) : item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
       : ["entity", "device"].includes(item.object_type) && POL_AREA_RULES.includes(item.rule) ? this.polAreaBlock(item) : "";
     return `<div class="poldetail">${why}${fix}</div>`;

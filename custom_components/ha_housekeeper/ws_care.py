@@ -1064,6 +1064,7 @@ def websocket_mark_clear(
     {
         vol.Required("type"): f"{DOMAIN}/notify_set",
         vol.Required("enabled"): bool,
+        vol.Optional("about", default="references"): vol.In(("references", "policies")),
     }
 )
 @callback
@@ -1074,7 +1075,13 @@ def websocket_notify_set(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Switch the message about new broken references. Switching on announces nothing old."""
+    """Switch the message about new broken references or new violations; nothing old is announced."""
+    if msg["about"] == "policies":
+        scanner.policy_watch.set_notify(msg["enabled"])
+        if scanner.snapshot:
+            scanner.snapshot["meta"]["notify_policies"] = scanner.policy_watch.notify
+        connection.send_result(msg["id"], {"enabled": scanner.policy_watch.notify})
+        return
     findings = (scanner.snapshot or {}).get("findings", [])
     scanner.notify.set_enabled(msg["enabled"], findings)
     if scanner.snapshot:

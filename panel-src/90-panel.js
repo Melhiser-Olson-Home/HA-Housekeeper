@@ -790,7 +790,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // A link into the findings (a notification, a repair issue) starts from the plain open list, like a jump in the panel:
     // the filters this browser kept from before would change what the link promised.
     if (this.view === "findingsNav") { this.clearFindingFilters(); this.findingStatus = ""; }
-    if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else this.findingFilter = params.get("filter"); }
+    if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else if (this.view === "policies") this.setListFilter("polviol", "age", params.get("filter")); else this.findingFilter = params.get("filter"); }
     if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorSelected = params.get("function");
     this._pendingTab = params.get("tab");
     if (view && params.get("tab") && !params.get("object")) (this.viewTab ||= {})[this.view] = params.get("tab");
@@ -1368,12 +1368,13 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-diagnostics]")?.addEventListener("click", () => this.downloadText("diagnostics.json", JSON.stringify(this.diagnosticsData(), null, 2), "application/json"));
     root.querySelectorAll("[data-view-radio]").forEach(el => el.addEventListener("change", ev => this.setPref("view", ev.target.value)));
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
-    root.querySelector("[data-notify]")?.addEventListener("change", async ev => {
+    root.querySelectorAll("[data-notify]").forEach(el => el.addEventListener("change", async ev => {
       const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)
-      try { await this._hass.callWS({ type: "ha_housekeeper/notify_set", enabled }); this.data.meta.notify = enabled; }
+      const about = el.dataset.notify;
+      try { await this._hass.callWS({ type: "ha_housekeeper/notify_set", enabled, about }); this.data.meta[about === "policies" ? "notify_policies" : "notify"] = enabled; }
       catch (err) { this.failed(err); }
       this.render();
-    });
+    }));
     root.querySelectorAll("[data-bp-open]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, select, input, a, label"); if (inner && inner !== el && el.contains(inner)) return; this.bpOpen = el.dataset.bpOpen; (this.viewTab ||= {}).blueprint = "overview"; this.render(); });
     root.querySelectorAll("tr[data-bp-open]").forEach(openByKey);
     root.querySelector("[data-bp-back]")?.addEventListener("click", () => { this.bpOpen = ""; this.render(); });
@@ -1462,6 +1463,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-pol-would]").forEach(el => el.onclick = () => { this.polWould = this.polWould === el.dataset.polWould ? "" : el.dataset.polWould; this.render(); });
     root.querySelectorAll("[data-pol-switch]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.polSwitch, enabled: true }, el.dataset.polSwitch));
     root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { const st = this.lvState("polviol", "name", "asc"); st.q = ""; st.f = { rule: el.dataset.polViol }; this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
+    root.querySelectorAll("[data-pol-age]").forEach(el => el.onclick = () => { const f = this.lv.polviol.f; if (el.dataset.polAge) f.age = el.dataset.polAge; else delete f.age; this.pages = {}; this.persistLv("polviol"); this.render(); });
     root.querySelectorAll("[data-pol-start]").forEach(el => el.onchange = () => { (this.polStartOff ||= new Set())[el.checked ? "delete" : "add"](el.dataset.polStart); this.render(); });
     root.querySelector("[data-pol-start-go]")?.addEventListener("click", () => this.polStart());
     root.querySelectorAll("[data-pol-draft]").forEach(el => {

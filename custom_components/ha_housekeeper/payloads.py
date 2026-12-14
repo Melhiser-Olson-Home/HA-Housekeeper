@@ -226,7 +226,7 @@ class PolicyItem(TypedDict):
     url: NotRequired[str]  # resource_dead: the address of the resource
     dead: NotRequired[str]  # resource_dead: missing, double or unused
     stays: NotRequired[str | None]  # resource_dead: the later entry with the same file
-    since: NotRequired[str]  # when a scan first saw it (absent: it was there before)
+    since: NotRequired[str]  # when a scan first saw it (empty: before the rule was watched)
     new: NotRequired[bool]
 
 

@@ -13,8 +13,6 @@ const POL_GROUPS = {
 };
 // The recommended start: rules that are seldom wrong and mostly name something worth doing.
 const POL_START = ["device_area", "duplicate_name", "helper_cycle", "statistics_unit", "statistics_class", "dashboard_disabled_entities", "resource_dead", "user_dead_tokens", "hacs_archived", "hacs_blocked"];
-// Rules that conclude from signs instead of reading a fact.
-const POL_ESTIMATES = ["automation_literal_ids", "turn_on_only", "battery_no_automation", "template_unused", "template_guard", "helper_write_only", "statistic_helper_source"];
 // The page that shows the same in full: view and tab.
 const POL_PAGES = {
   user_inactive: ["persons", "people"], user_old_tokens: ["persons", "tokens"], user_dead_tokens: ["persons", "tokens"], companion_silent: ["persons", "people"],
@@ -268,10 +266,10 @@ class PoliciesMixin {
   // One rule on the "Rules" tab: what it checks, how many violations, and its switch. A rule that waits for numbers
   // has found nothing yet, which is no "all fine"; the line below leads to where the numbers are made.
   polRuleBlock(rule) {
-    const tone = !rule.enabled || rule.pending ? "mute" : rule.count ? "warn" : "ok";
+    const tone = !rule.enabled || rule.pending || rule.unread ? "mute" : rule.count ? "warn" : "ok";
     const pill = this.polRulePill(rule, tone), would = !rule.enabled && this.polWould === rule.id ? this.polWouldBox(rule) : "";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${POL_ESTIMATES.includes(rule.id) ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}${this.polPageLink(rule)}</small></span>${pill}${toggle}</div>`;
+    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${rule.estimate ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}${this.polPageLink(rule)}</small></span>${this.polLine(rule)}${pill}${toggle}</div>`;
     const db = rule.id === "recorder_retention";
     const wait = rule.pending ? `<p class="factnote">${this.t(db ? "polPendingDb" : "polPendingLoad")} <button type="button" class="link" data-jump="recorder" data-jump-tab="${db ? "db" : "load"}">${this.t("polPendingGo")}</button></p>` : "";
     // These limits also decide what Persons & accounts points out, so they can be set while the rule is off.
@@ -279,7 +277,8 @@ class PoliciesMixin {
     const limits = rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled || persons ? this.polLimitEditor(rule) : "";
     const note = persons ? `<p class="factnote">${this.t("polLimitPersons")}</p>` : "";
     const error = this.polErr && [rule.id, ...(POL_LIMITS[rule.id] || [])].includes(this.polErr.at) ? this.notice("err", this.polErr.text) : "";
-    return head + would + limits + error + note + wait;
+    const unread = rule.enabled && rule.unread ? `<p class="factnote">${this.t("polUnreadHint")}</p>` : "";
+    return head + would + limits + error + note + wait + unread;
   }
 
   // A rule whose subject has a page of its own leads there; a rule that waits for numbers has its link below.
@@ -295,6 +294,40 @@ class PoliciesMixin {
     return !p || p.pending || (rule.id === "naming_scheme" && !Object.keys(this.policies?.prefixes || {}).length) ? null : p;
   }
 
+  // The violations per day of a rule as a small line, once there are three days of it.
+  polLine(rule) {
+    const points = (rule?.days || []).map(([at, value]) => ({ at, value }));
+    return rule?.enabled && points.length >= SPARK_MIN_POINTS ? `<span class="polspark">${this.sparkLine(points, "bad")}</span>` : "";
+  }
+
+  // How many came and went within a week, or that the watching has only begun.
+  polNews(rules) {
+    const seen = rules.filter(rule => rule.since);
+    if (!seen.length) return "";
+    const sum = key => seen.reduce((n, rule) => n + (rule[key] || 0), 0), fresh = sum("new"), fixed = sum("fixed");
+    const first = seen.map(rule => rule.since).sort()[0];
+    if (!fresh && !fixed && Date.now() - Date.parse(first) < 864e5) return this.t("polWatched", { date: this.formatDate(first) });
+    return this.t("polWeek", { n: this.formatNumber(fresh), fixed: this.formatNumber(fixed) });
+  }
+
+  // What stands above the violations: how many, what changed within a week, and for a single rule its line and its goal.
+  polStrip(rules, picked) {
+    const rule = picked && rules.find(x => x.id === picked), asked = rule ? [rule] : rules;
+    const n = asked.reduce((sum, x) => sum + x.count, 0), text = n === 1 ? this.t("polCountOne") : n ? this.tCount("polCount", n) : this.t("polNone");
+    const goal = rule && this.goals?.goals?.find(g => g.rule === rule.id || (g.id === "devices_without_area" && rule.id === "device_area"));
+    const end = !rule ? "" : goal && goal.state !== "off" ? `<span class="pill ${GOAL_TONES[goal.state]}">${this.esc(this.t("polGoalIs", { limit: this.formatNumber(goal.limit) }))}</span>`
+      : rule.id === "device_area" || goal || !this.goals ? "" : `<button type="button" class="btn" data-goal-from="${rule.id}">${this.t("polGoalSet")}</button>`;
+    const news = this.polNews(asked);
+    return `<div class="polstrip"><span><strong>${rule ? `${this.esc(this.t(`polRule_${rule.id}`))}: ` : ""}${this.esc(text)}</strong>${news ? `<small>${this.esc(news)}</small>` : ""}</span>${rule ? this.polLine(rule) : ""}<span class="spacer"></span>${end}</div>`;
+  }
+
+  // Since when a violation is known, for its opened row; nothing until a scan has seen it.
+  polSince(item) {
+    if (item.since) return this.t("polSeen", { date: this.formatDate(item.since) });
+    const rule = item.since === "" && this.policies?.rules?.find(x => x.id === item.rule);
+    return rule?.since ? this.t("polBefore", { date: this.formatDate(rule.since) }) : "";
+  }
+
   // The state of a rule at the end of its row: violations lead to their list, a rule that is off shows what it would find.
   polRulePill(rule, tone) {
     const plain = text => `<span class="pill ${tone}">${this.esc(text)}</span>`;
@@ -305,8 +338,9 @@ class PoliciesMixin {
       return p.count ? `<button type="button" class="pill mute linkpill" data-pol-would="${rule.id}" aria-expanded="${this.polWould === rule.id}">${this.esc(text)}</button>` : plain(text);
     }
     if (rule.pending) return plain(this.t("polWaits"));
+    if (rule.unread) return plain(`${this.t("polUnread")}${rule.last === undefined ? "" : ` · ${this.t("polLast", { n: this.formatNumber(rule.last) })}`}`);
     if (!rule.count) return plain(this.t("polNone"));
-    const text = rule.count === 1 ? this.t("polCountOne") : this.tCount("polCount", rule.count);
+    const text = `${rule.count === 1 ? this.t("polCountOne") : this.tCount("polCount", rule.count)}${rule.new ? ` · ${this.t("polNew", { n: this.formatNumber(rule.new) })}` : ""}`;
     return `<button type="button" class="pill warn linkpill" data-pol-viol="${rule.id}" title="${this.esc(this.t("polShowViol"))}">${this.esc(text)}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
   }
 
@@ -374,16 +408,18 @@ class PoliciesMixin {
     if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
     if (!on.length) return `<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>${this.t("polNoneOn")}</div></div>`;
     const id = "polviol";
-    this.lvState(id, "name", "asc");
+    const st = this.lvState(id, "name", "asc"), onlyNew = st.f.age === "new";
     const ruleName = item => this.t(`polRule_${item.rule}`);
     const sorts = [
       { key: "name", label: "sortName", dir: "asc", get: item => item.name },
       { key: "rule", label: "polColRule", dir: "asc", get: ruleName },
       { key: "status", label: "sortStatus", dir: "asc", get: item => (item.ignored ? 2 : item.resurfaced ? 0 : 1) },
     ];
-    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [{ name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
+    const picked = this.lfList(this.lv[id].f.rule)[0], fresh = on.filter(rule => !picked || rule.id === picked).reduce((n, rule) => n + (rule.new || 0), 0);
+    const lead = `<div class="dtabs polseg" role="radiogroup" aria-label="${this.esc(this.t("polAge"))}">${[["", this.t("polFilter_all")], ["new", `${this.t("polFilterNew")} (${this.formatNumber(fresh)})`]].map(([v, label]) => `<button type="button" role="radio" aria-checked="${(st.f.age || "") === v}" class="${(st.f.age || "") === v ? "on" : ""}" data-pol-age="${v}">${this.esc(label)}</button>`).join("")}</div>`;
+    const bar = this.listBar(id, { lead, table: true, dense: true, sorts, filters: [{ name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
     const items = on.flatMap(rule => rule.items.map(item => ({ ...item, rule: rule.id }))).filter(item => this.policyShowHidden || !item.ignored);
-    const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
+    const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v, age: item => Boolean(item.new) }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
     this._polPage = pg.rows.filter(i => !i.ignored || i.by === "user").map(i => i.key);
@@ -394,7 +430,7 @@ class PoliciesMixin {
         const { open } = this.polItemParts(item);
         const name = this.nameCell(item.name, item.repository || item.url || item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
         const link = name; // the name cell is the link itself; a button around it would nest controls
-        return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}</div></div>`;
+        return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}${item.new ? `<span class="pill blue newtag">${this.t("polNewTag")}</span>` : ""}</div></div>`;
       } },
       { key: "rule", label: "polColRule", dir: "asc", cell: item => this.esc(ruleName(item)) },
       // Note: a fact of the rule (days unused, retention, expected prefix) or why a row is hidden; status: hidden or due.
@@ -411,12 +447,12 @@ class PoliciesMixin {
     // Showing the hidden rows belongs to the list: the line below it counts them and switches them on and off.
     const note = hidden ? `<p class="factnote pad">${this.policyShowHidden ? "" : `${this.t("polHiddenN", { n: this.formatNumber(hidden) })} · `}<button class="link" data-policy-hidden aria-pressed="${Boolean(this.policyShowHidden)}">${this.t(this.policyShowHidden ? "polHideHidden" : "polShowHidden")}</button></p>` : "";
     // The server lists a rule only up to a limit; the line says when the table holds fewer than were counted.
-    const picked = this.lvState(id, "name", "asc").f?.rule, asked = on.filter(rule => !picked || rule.id === picked);
+    const asked = on.filter(rule => !picked || rule.id === picked);
     const all = asked.reduce((n, rule) => n + rule.count + (this.policyShowHidden ? rule.ignored || 0 : 0), 0);
     const listed = items.filter(item => !picked || item.rule === picked).length;
-    const capped = listed < all ? `<p class="factnote pad">${this.t("polCapped", { shown: this.formatNumber(listed), n: this.formatNumber(all) })}</p>` : "";
-    const table = shown.length ? this.listTable(id, columns, pg.rows, { cls: "pols", rowAttrs: item => `data-pol-row="${this.esc(item.key)}"`, after }) : `<div class="emptymsg">${items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNoViolations")}`}</div>`;
-    return `<div class="panel">${bar}${this.polSelBar(shown.length)}${table}${pg.footer}${capped}${note}</div>`;
+    const capped = listed < all && !onlyNew ? `<p class="factnote pad">${this.t("polCapped", { shown: this.formatNumber(listed), n: this.formatNumber(all) })}</p>` : "";
+    const table = shown.length ? this.listTable(id, columns, pg.rows, { cls: "pols", rowAttrs: item => `data-pol-row="${this.esc(item.key)}"`, after }) : `<div class="emptymsg">${items.length && onlyNew && !st.q.trim() ? `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNothingNew")}` : items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNoViolations")}`}</div>`;
+    return `<div class="panel">${bar}${this.polStrip(on, picked)}${this.polSelBar(shown.length)}${table}${pg.footer}${capped}${note}</div>`;
   }
 
   // Rules & goals: the rules with their violations, and the own limits for what counts as in order (the goals).
@@ -428,11 +464,11 @@ class PoliciesMixin {
     const head = this.pageBar({ at: this.policiesAt, loading: this.policiesLoading, attr: "data-policy-refresh" });
     const on = r ? r.rules.filter(rule => rule.enabled) : [];
     const violations = on.reduce((n, rule) => n + rule.count, 0);
-    const hidden = on.reduce((n, rule) => n + (rule.ignored || 0), 0);
+    const hidden = on.reduce((n, rule) => n + (rule.ignored || 0), 0), fresh = on.reduce((n, rule) => n + (rule.new || 0), 0);
     const missed = (g?.goals || []).filter(goal => goal.state === "missed").length;
     const tabs = [
       { id: "rules", icon: "mdi:clipboard-list-outline", label: this.t("polTabRules"), hint: r ? this.t("polTileRulesHint", { on: this.formatNumber(on.length) }) : "", count: r ? r.rules.length : undefined, tone: on.length ? "ok" : "mute", status: !r },
-      { id: "violations", icon: "mdi:clipboard-alert-outline", label: this.t("polTabViolations"), hint: this.t("polTileViolationsHint"), count: r ? violations : undefined, tone: !on.length ? "mute" : violations ? "warn" : "ok", pill: hidden ? this.t("polTileHidden", { n: this.formatNumber(hidden) }) : "", pillTone: "mute", status: !r },
+      { id: "violations", icon: "mdi:clipboard-alert-outline", label: this.t("polTabViolations"), hint: this.t("polTileViolationsHint"), count: r ? violations : undefined, tone: !on.length ? "mute" : violations ? "warn" : "ok", extra: [...(fresh ? [{ tone: "blue", text: this.t("polNew", { n: this.formatNumber(fresh) }) }] : []), ...(hidden ? [{ tone: "mute", text: this.t("polTileHidden", { n: this.formatNumber(hidden) }) }] : [])], status: !r },
       { id: "goals", icon: "mdi:target", label: this.t("goalsTab"), hint: this.t("maintHintGoals"), count: g ? (g.goals || []).filter(goal => goal.state !== "off").length : undefined, tone: missed ? "red" : g?.goals?.length ? "ok" : "mute", pill: missed ? this.tCount("tilesMissed", missed) : "", status: !g },
     ];
     const open = this.viewTabOf("policies", tabs, violations ? "violations" : "rules");

@@ -56,6 +56,7 @@ WRITES = [
     {"type": D + "vacation_set", "entity": "", "grace_hours": 2},
     {"type": D + "exceptions_set", "rules": []},
     {"type": D + "notify_set", "enabled": False},
+    {"type": D + "notify_set", "enabled": True, "about": "policies"},
     {"type": D + "backup_attest", "kind": "restore_test", "clear": True},
     {"type": D + "auto_pause_set", "action": "never", "entry_id": "nope"},
     {"type": D + "auto_pause_set", "action": "resume", "entry_id": "nope"},

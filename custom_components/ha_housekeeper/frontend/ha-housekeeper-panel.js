@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"fae6682e39"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b2e3fc6178"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4ef6ca8077"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1eef1be88e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ebdc4e05b7"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b5df969089"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0b07fa4418"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0b419dc08d"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1fab64de9f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"38b37e6351"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"597af476b0"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c70774d454"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a3c262387d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"301dd29801"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"82af731497"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7fccc1f573"}];
 
 const TEXT = {
   de: {
@@ -104,7 +104,7 @@ const TEXT = {
     saveOptions: "Speichern", optionsSaved: "Gespeichert. Housekeeper lädt neu …", optionsBusy: "Gerade läuft ein Plan, ein Rückgängigmachen oder eine Löschung. Die Einstellungen lassen sich danach speichern.", optionsInvalid: "Bitte Werte im erlaubten Bereich eingeben.",
     cleanupSubtitle: "Erst deaktivieren, nach der Quarantäne entfernen; Reste in der Datenbank löschen.",
     cleanupCandidates: "Kandidaten", cleanupCandidatesHint: "Verwaiste und lange nicht verfügbare Entitäten.", cleanupNone: "Keine Kandidaten gefunden.",
-    selectPage: "Seite auswählen", successorHint: "Mögliche Nachfolger (nur ein Vorschlag):", purgeTitle: "Statistiken aus dem Recorder löschen", purgeWarn: "{n} Statistik-Reihen werden mit Lang- und Kurzzeitwerten gelöscht. Vorher legt Housekeeper ein Home-Assistant-Backup an und löscht nur, wenn es gelingt. Danach geht es nur noch aus dem Backup zurück. Reihen im Energie-Dashboard sind ausgenommen.", purgeStates: "Auch die gespeicherten Zustände dieser IDs löschen", purgeWord: "LÖSCHEN", purgeRun: "Jetzt löschen", purgeRunning: "Läuft (Backup, dann Löschen) …", purgeDone: "{n} Reihen gelöscht, {skipped} übersprungen.", purgeReason_backup_unavailable: "Backup nicht verfügbar", purgeReason_no_backup_agent: "kein Backup-Ziel eingerichtet", purgeReason_backup_failed: "Backup fehlgeschlagen", purgeReason_failed: "Fehler beim Löschen", purgeReason_busy: "ein Löschvorgang läuft schon", bpTab: "Blueprints", bpMissing: "Blueprint-Datei fehlt", bpBroken: "Blueprint lädt nicht", bpUnused: "wird nicht benutzt", bpFiles: "Dateien", bpNone: "Nichts Auffälliges.", notifyTitle: "Benachrichtigung", notifyHint: "Das Einzige, was Housekeeper von sich aus tut. Standardmäßig aus.", notifyLabel: "Bei neuen defekten Referenzen melden", notifyDetail: "Eine Benachrichtigung in Home Assistant, sobald eine Automation oder ein Skript auf etwas zeigt, das nicht existiert. Jeder Fund wird einmal gemeldet; beim Einschalten wird nichts Altes gemeldet.", diagDownload: "Diagnose-Datei herunterladen", diagCopy: "Angaben für eine Fehlermeldung kopieren", diagCopyHint: "Versionen, Browser oder App und die letzten Fehler im Panel, zum Einfügen in ein GitHub-Issue.", diagCopied: "Kopiert", diagHint: "Nur Zahlen und Versionen, keine Namen, IDs oder Attribute. Passend für eine Fehlermeldung auf GitHub.", weeklyBtn: "Wochenbericht", weeklyHint: "Lädt den Vergleich mit dem Stand von vor etwa einer Woche und speichert ihn als Markdown-Datei.", weeklyTitle: "Housekeeper-Bericht", weeklyRecorder: "Lauteste Entitäten im Recorder", clearSelection: "Auswahl aufheben", createPlan: "Vorschau erstellen ({count})", prepareDelete: "Vorschau erstellen ({count})", selectedCount: "{count} ausgewählt",
+    selectPage: "Seite auswählen", successorHint: "Mögliche Nachfolger (nur ein Vorschlag):", purgeTitle: "Statistiken aus dem Recorder löschen", purgeWarn: "{n} Statistik-Reihen werden mit Lang- und Kurzzeitwerten gelöscht. Vorher legt Housekeeper ein Home-Assistant-Backup an und löscht nur, wenn es gelingt. Danach geht es nur noch aus dem Backup zurück. Reihen im Energie-Dashboard sind ausgenommen.", purgeStates: "Auch die gespeicherten Zustände dieser IDs löschen", purgeWord: "LÖSCHEN", purgeRun: "Jetzt löschen", purgeRunning: "Läuft (Backup, dann Löschen) …", purgeDone: "{n} Reihen gelöscht, {skipped} übersprungen.", purgeReason_backup_unavailable: "Backup nicht verfügbar", purgeReason_no_backup_agent: "kein Backup-Ziel eingerichtet", purgeReason_backup_failed: "Backup fehlgeschlagen", purgeReason_failed: "Fehler beim Löschen", purgeReason_busy: "ein Löschvorgang läuft schon", bpTab: "Blueprints", bpMissing: "Blueprint-Datei fehlt", bpBroken: "Blueprint lädt nicht", bpUnused: "wird nicht benutzt", bpFiles: "Dateien", bpNone: "Nichts Auffälliges.", notifyTitle: "Benachrichtigungen", notifyHint: "Meldungen in Home Assistant, die Housekeeper von sich aus schickt. Standardmäßig aus.", notifyLabel: "Bei neuen defekten Referenzen melden", notifyDetail: "Eine Benachrichtigung in Home Assistant, sobald eine Automation oder ein Skript auf etwas zeigt, das nicht existiert. Jeder Fund wird einmal gemeldet; beim Einschalten wird nichts Altes gemeldet.", diagDownload: "Diagnose-Datei herunterladen", diagCopy: "Angaben für eine Fehlermeldung kopieren", diagCopyHint: "Versionen, Browser oder App und die letzten Fehler im Panel, zum Einfügen in ein GitHub-Issue.", diagCopied: "Kopiert", diagHint: "Nur Zahlen und Versionen, keine Namen, IDs oder Attribute. Passend für eine Fehlermeldung auf GitHub.", weeklyBtn: "Wochenbericht", weeklyHint: "Lädt den Vergleich mit dem Stand von vor etwa einer Woche und speichert ihn als Markdown-Datei.", weeklyTitle: "Housekeeper-Bericht", weeklyRecorder: "Lauteste Entitäten im Recorder", clearSelection: "Auswahl aufheben", createPlan: "Vorschau erstellen ({count})", prepareDelete: "Vorschau erstellen ({count})", selectedCount: "{count} ausgewählt",
     stepsLabel: "Ablauf des Plans", stepSelect: "Auswahl", stepAnalysis: "Auswirkungsanalyse", stepConfirm: "Bestätigung", stepBackup: "Backup", stepRun: "Ausführung", stepVerify: "Verifikation",
     stepDone: "erledigt", stepCurrent: "aktuell", stepTodo: "ausstehend", stepSkipped: "entfällt", stepFailed: "fehlgeschlagen",
     stepAnalysisBlocked: "Keine ausführbare Aktion", stepBackupSkipped: "Nicht nötig: alles lässt sich per Housekeeper rückgängig machen", stepBackupDone: "Erstellt am {date}{name}{job}", stepBackupName: " · „{name}“ in der Backup-Liste", stepBackupJob: " · Job {id}",
@@ -289,7 +289,7 @@ const TEXT = {
     saveOptions: "Save", optionsSaved: "Saved. Housekeeper is reloading …", optionsBusy: "A plan, an undo or a purge is running. The settings can be saved afterwards.", optionsInvalid: "Please enter values within the allowed range.",
     cleanupSubtitle: "Disable first, remove after the quarantine; delete leftovers in the database.",
     cleanupCandidates: "Candidates", cleanupCandidatesHint: "Orphaned and long-unavailable entities.", cleanupNone: "No candidates found.",
-    selectPage: "Select page", successorHint: "Possible successors (a suggestion only):", purgeTitle: "Delete statistics from the recorder", purgeWarn: "{n} statistic series are deleted with their long-term and short-term values. Housekeeper creates a Home Assistant backup first and only deletes if it succeeds. Afterwards the backup is the only way back. Series in the Energy dashboard are left out.", purgeStates: "Also delete the stored states of these IDs", purgeWord: "DELETE", purgeRun: "Delete now", purgeRunning: "Running (backup, then delete) …", purgeDone: "{n} series deleted, {skipped} skipped.", purgeReason_backup_unavailable: "backup not available", purgeReason_no_backup_agent: "no backup location set up", purgeReason_backup_failed: "backup failed", purgeReason_failed: "error while deleting", purgeReason_busy: "a purge is already running", bpTab: "Blueprints", bpMissing: "blueprint file is missing", bpBroken: "blueprint fails to load", bpUnused: "not used", bpFiles: "files", bpNone: "Nothing unusual.", notifyTitle: "Notification", notifyHint: "The only thing Housekeeper does on its own. Off by default.", notifyLabel: "Tell about new broken references", notifyDetail: "A notification in Home Assistant when an automation or script points to something that does not exist. Each finding is announced once; switching it on announces nothing old.", diagDownload: "Download diagnostics file", diagCopy: "Copy details for a bug report", diagCopyHint: "Versions, browser or app and the last panel errors, to paste into a GitHub issue.", diagCopied: "Copied", diagHint: "Numbers and versions only, no names, ids or attributes. Fit to attach to an issue on GitHub.", weeklyBtn: "Weekly report", weeklyHint: "Loads the comparison with the state from about a week ago and saves it as a Markdown file.", weeklyTitle: "Housekeeper report", weeklyRecorder: "Loudest entities in the recorder", clearSelection: "Clear selection", createPlan: "Create preview ({count})", prepareDelete: "Create preview ({count})", selectedCount: "{count} selected",
+    selectPage: "Select page", successorHint: "Possible successors (a suggestion only):", purgeTitle: "Delete statistics from the recorder", purgeWarn: "{n} statistic series are deleted with their long-term and short-term values. Housekeeper creates a Home Assistant backup first and only deletes if it succeeds. Afterwards the backup is the only way back. Series in the Energy dashboard are left out.", purgeStates: "Also delete the stored states of these IDs", purgeWord: "DELETE", purgeRun: "Delete now", purgeRunning: "Running (backup, then delete) …", purgeDone: "{n} series deleted, {skipped} skipped.", purgeReason_backup_unavailable: "backup not available", purgeReason_no_backup_agent: "no backup location set up", purgeReason_backup_failed: "backup failed", purgeReason_failed: "error while deleting", purgeReason_busy: "a purge is already running", bpTab: "Blueprints", bpMissing: "blueprint file is missing", bpBroken: "blueprint fails to load", bpUnused: "not used", bpFiles: "files", bpNone: "Nothing unusual.", notifyTitle: "Notifications", notifyHint: "Messages in Home Assistant that Housekeeper sends on its own. Off by default.", notifyLabel: "Tell about new broken references", notifyDetail: "A notification in Home Assistant when an automation or script points to something that does not exist. Each finding is announced once; switching it on announces nothing old.", diagDownload: "Download diagnostics file", diagCopy: "Copy details for a bug report", diagCopyHint: "Versions, browser or app and the last panel errors, to paste into a GitHub issue.", diagCopied: "Copied", diagHint: "Numbers and versions only, no names, ids or attributes. Fit to attach to an issue on GitHub.", weeklyBtn: "Weekly report", weeklyHint: "Loads the comparison with the state from about a week ago and saves it as a Markdown file.", weeklyTitle: "Housekeeper report", weeklyRecorder: "Loudest entities in the recorder", clearSelection: "Clear selection", createPlan: "Create preview ({count})", prepareDelete: "Create preview ({count})", selectedCount: "{count} selected",
     stepsLabel: "Steps of the plan", stepSelect: "Selection", stepAnalysis: "Impact analysis", stepConfirm: "Confirmation", stepBackup: "Backup", stepRun: "Execution", stepVerify: "Verification",
     stepDone: "done", stepCurrent: "current", stepTodo: "pending", stepSkipped: "not needed", stepFailed: "failed",
     stepAnalysisBlocked: "No executable action", stepBackupSkipped: "Not needed: everything can be undone by Housekeeper", stepBackupDone: "Created {date}{name}{job}", stepBackupName: " · “{name}” in the backup list", stepBackupJob: " · job {id}",
@@ -1228,7 +1228,7 @@ Object.assign(TEXT.en, {
 
 // Texts for the list of Housekeeper's own files (Settings, Info); merged into TEXT.
 const STORE_GROUPS = [
-  ["history", ["observations", "history", "events", "runs", "replies", "load", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
+  ["history", ["observations", "history", "events", "runs", "replies", "load", "policy_watch", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
   ["proof", ["journal", "activity", "attest"]],
   ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "mcp", "protection", "refactor"]],
 ];
@@ -1252,6 +1252,7 @@ Object.assign(TEXT.de, {
   hidColObject: "Objekt", hidColFinding: "Befund",
   storeHintBytes: "Nur Art und Größe, nie Inhalte. Löschen ist hier nicht vorgesehen.",
   store_observations: "Beobachtungen", storeText_observations: "Seit wann ein Objekt in seinem Zustand ist. Bleibt, solange das Objekt existiert.",
+  store_policy_watch: "Regeln im Verlauf", storeText_policy_watch: "Seit wann ein Verstoß bekannt ist und wie viele es je Regel und Tag waren, 120 Tage lang.",
   store_history: "Scanverlauf", storeText_history: "Der letzte Scan jedes Tages als Vergleichspunkt, {days} Tage lang.",
   store_events: "Ereignisse", storeText_events: "Neustarts, Versionswechsel von Home Assistant und Integrationen sowie ausgeführte Pläne, höchstens 5.000 Einträge.",
   store_runs: "Automationsläufe", storeText_runs: "Zähler je Automation und Tag aus den Läufen (ohne Variablen, Auslöserdaten und Fehlertexte), 60 Tage lang.",
@@ -1303,6 +1304,7 @@ Object.assign(TEXT.en, {
   hidColObject: "Object", hidColFinding: "Finding",
   storeHintBytes: "Only kind and size, never contents. Deleting is not offered here.",
   store_observations: "Observations", storeText_observations: "Since when an object has been in its state. Kept as long as the object exists.",
+  store_policy_watch: "Rules over time", storeText_policy_watch: "Since when a violation is known and how many there were per rule and day, for 120 days.",
   store_history: "Scan history", storeText_history: "The last scan of each day as a comparison point, for {days} days.",
   store_events: "Events", storeText_events: "Restarts, version changes of Home Assistant and integrations, and executed plans, at most 5,000 entries.",
   store_runs: "Automation runs", storeText_runs: "Counters per automation and day from the runs (without variables, trigger data and error texts), for 60 days.",
@@ -1751,8 +1753,8 @@ class StylesMixin {
       .bh.open{background:var(--hk-soft)}.bhactions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.bhopen{min-height:30px;padding:4px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit;font-size:calc(11px*var(--hk-fs,1));font-weight:600;white-space:nowrap;cursor:pointer}.bhopen:hover{background:var(--hk-soft);border-color:var(--hk-muted)}.bhopen:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.bhattest{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:4px 16px 14px 62px;background:var(--hk-soft)}.bhattest label{display:flex;align-items:center;gap:8px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.bhattest input{padding:6px 8px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.bhcancel,.bhtake{border:0;background:none;padding:4px 2px;font:inherit;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);cursor:pointer;text-decoration:underline}.bhtake{margin-left:auto;color:var(--hk-red)}.bhcancel:hover{color:var(--hk-text)}
       .viewpop{min-width:220px;gap:2px;padding:6px}.viewrow{display:flex;align-items:center;gap:2px}.viewitem{display:flex;flex:1;gap:8px;align-items:center;padding:8px 10px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.viewitem:hover,.viewdel:hover{background:var(--hk-soft)}.viewitem.on{font-weight:700;color:var(--hk-blue)}.viewdel{display:grid;place-items:center;padding:6px;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer}.viewitem ha-icon,.viewdel ha-icon{--mdc-icon-size:18px}.dirbtn.withname{display:inline-flex;align-items:center;gap:6px;max-width:170px}.viewname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewpop .viewitem[data-lview-save]{border-top:1px solid var(--hk-border);border-radius:0 0 6px 6px;margin-top:4px}.dirbtn[aria-pressed="true"]{border-color:var(--hk-blue);color:var(--hk-blue)}details>summary{display:flex;align-items:center;gap:8px;list-style:none}.storegrp>summary{padding:10px 16px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"";flex:none;box-sizing:border-box;width:7px;height:7px;margin:0 5px 2px 3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.65;transform:rotate(-45deg);transition:transform .15s ease}details[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}.rowmenu>summary::before{display:none}@media(prefers-reduced-motion:reduce){details>summary::before{transition:none}}
       .polstart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;padding:0 16px}.polstart label{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 0;box-sizing:border-box;margin-top:-1px;border-top:1px solid var(--hk-border);cursor:pointer}.polstart .selbox{margin-left:0}.polstart label>span:nth-child(2){flex:1;min-width:0}.polstartgo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--hk-border)}@media(max-width:700px){.polstart{grid-template-columns:minmax(0,1fr)}}
-      .polrules .listbar{align-items:center}.polrules .fold+.fold{border-top:1px solid var(--hk-border)}.polrules .polseg{margin:0}.polrules .foldhead{background:color-mix(in srgb,var(--hk-soft) 50%,var(--hk-surface))}.polrules .fold.open .foldhead{box-shadow:inset 3px 0 0 var(--hk-blue)}.polrules .foldbody .factnote{padding:10px 16px 12px 62px;border-top:0;border-bottom:1px solid var(--hk-border)}.polseg button{white-space:nowrap}.polrules .foldbody{margin:0;border-left:0;background:none}.polrule .linkpill{cursor:pointer}.polrule .pill ha-icon{--mdc-icon-size:14px}.polwould{display:grid;justify-items:start;gap:6px;padding:12px 16px 12px 62px;border-bottom:1px solid var(--hk-border);background:var(--hk-soft)}.polwould{font-size:calc(13px*var(--hk-fs,1))}.polwould .link{padding-left:0;margin-left:0}.polwould ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}.polwould li{overflow-wrap:anywhere}.polwould code{color:var(--hk-muted)}@media(max-width:640px){.polwould,.polrules .foldbody .factnote{padding-left:16px}.polseg{width:100%}.polseg button{flex:1;padding:8px 6px}}
-      .bh .row-text small,.polrule .row-text small,.polrule .row-text strong{overflow:visible;white-space:normal;text-overflow:clip}.row.polform label{flex:0 1 auto}.row.polform input[type=number]{flex:0 1 120px}@media(max-width:640px){.row.polrule{grid-template-columns:auto minmax(0,1fr) auto}.polrule .tile,.polrule .row-text,.polrule .policyswitch{grid-row:1;align-self:start}.polrule .policyswitch{grid-column:3}.polrule .pill{grid-row:2;grid-column:2}}
+      .polrules .listbar{align-items:center}.polrules .fold+.fold{border-top:1px solid var(--hk-border)}.polrules .polseg{margin:0}.polrules .foldhead{background:color-mix(in srgb,var(--hk-soft) 50%,var(--hk-surface))}.polrules .fold.open .foldhead{box-shadow:inset 3px 0 0 var(--hk-blue)}.polrules .foldbody .factnote{padding:10px 16px 12px 62px;border-top:0;border-bottom:1px solid var(--hk-border)}.polseg button{white-space:nowrap}.listbar-actions .polseg{margin:0}.polspark{flex:none;width:120px}.polspark .spark{display:block;width:100%;height:28px;margin:0}.polspark .spark-cap{margin:0}.polrule .spark-cap,.row>.polspark .spark-cap{display:none}.polstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 16px;border-bottom:1px solid var(--hk-border);background:var(--hk-soft)}.polstrip small{display:block;color:var(--hk-muted);margin-top:2px}.polstrip .polspark{width:200px}.polstrip .spacer{flex:1}@media(min-width:641px){.polspark+.pill{box-sizing:border-box;min-width:88px;justify-content:center}.polrule .polspark+.pill{min-width:132px}}.polform label:has(>select){display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}.polform label>select{min-width:0;flex:0 1 auto}@media(max-width:640px){.row:not(.polrule):has(>.polspark){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 12px}.row:not(.polrule):has(>.polspark)>.row-text.row-text{grid-area:1/2;margin:0}.row:not(.polrule):has(>.polspark)>.tile.tile{grid-area:1/1}.row:not(.polrule):has(>.polspark)>.pill.pill{grid-area:1/3;justify-self:end}.row:not(.polrule):has(>.polspark)>.rowmenu.rowmenu{grid-area:1/4;margin:0}.row:not(.polrule):has(>.polspark)>.polspark.polspark{grid-area:2/2/auto/-1}}.polrules .foldbody{margin:0;border-left:0;background:none}.polrule .linkpill{cursor:pointer}.polrule .pill ha-icon{--mdc-icon-size:14px}.polwould{display:grid;justify-items:start;gap:6px;padding:12px 16px 12px 62px;border-bottom:1px solid var(--hk-border);background:var(--hk-soft)}.polwould{font-size:calc(13px*var(--hk-fs,1))}.polwould .link{padding-left:0;margin-left:0}.polwould ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}.polwould li{overflow-wrap:anywhere}.polwould code{color:var(--hk-muted)}@media(max-width:640px){.polwould,.polrules .foldbody .factnote{padding-left:16px}.polseg{width:100%}.polseg button{flex:1;padding:8px 6px}}
+      .bh .row-text small,.polrule .row-text small,.polrule .row-text strong{overflow:visible;white-space:normal;text-overflow:clip}.row.polform label{flex:0 1 auto}.row.polform input[type=number]{flex:0 1 120px}@media(max-width:640px){.row.polrule{grid-template-columns:auto minmax(0,1fr) auto}.polrule .tile,.polrule .row-text,.polrule .policyswitch{grid-row:1;align-self:start}.polrule .policyswitch{grid-column:3}.polrule .pill{grid-row:2;grid-column:2}.polrule .polspark{grid-row:3;grid-column:2}}
       .rmpage h1{margin:0 0 12px}.rmpage .outcome{margin:0 0 14px}.rmpage .row-text small{overflow:visible;white-space:normal;text-overflow:clip}.rmsteps{margin:0;padding:6px 16px 12px 36px}.rmsteps li{padding:7px 0}.rmsteps small{display:block;color:var(--hk-muted)}
       .bhguide{padding:12px 16px;border-top:1px solid var(--hk-border)}.bhguide summary{font-size:calc(12px*var(--hk-fs,1))}.bhguide .factnote{padding:8px 0 0;border:0}
       .graphbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;margin-bottom:14px}.graphbar>.fnotes{flex:1 1 100%;order:-1;margin:-10px -14px 0}.graphctl{display:flex;align-items:center;gap:8px}.graphctl small{color:var(--hk-muted)}.graphwrap{overflow:auto;padding:14px;min-height:360px;display:grid;align-content:center;justify-items:start}.graphphone{margin:0 0 14px;border:0;padding:0 2px}@media(max-width:600px){.node strong{white-space:normal;overflow-wrap:anywhere}.node span.meta{overflow-wrap:anywhere}}.graphsvg{display:block;max-width:none}
@@ -2078,6 +2080,7 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   polExempt: "Ausnehmen …", polExemptGo: "Ausnehmen", polExemptTitle: "Diese Regel hier nicht mehr prüfen", polExemptTitleN: "{n} Verstöße nicht mehr prüfen", polExemptFor: "Dauer", polExemptForever: "Dauerhaft",
   polGroup_names: "Geräte, Namen & Ordnung", polGroup_autos: "Automationen & Skripte", polGroup_helpers: "Helfer & Templates", polGroup_recorder: "Recorder & Statistik", polGroup_dashboards: "Dashboards", polGroup_security: "Sicherheit & Konten", polGroup_hacs: "HACS", polGroup_other: "Weitere", polGroupOn: "{n} von {all} an", polGroupHits: "{n} von {all} Regeln", polSearch: "Regel suchen …", polFilter: "Filter", polFilter_all: "Alle", polFilter_on: "An", polFilter_off: "Aus", polFilter_viol: "Mit Verstößen", polShowViol: "Verstöße dieser Regel zeigen", polWould: "fände {n}", polWouldNone: "fände nichts", polWouldTitle: "Das würde die Regel melden", polWouldMore: "und {n} weitere", polWouldMore1: "und 1 weiteres", polSwitchOn: "Regel einschalten", polStartTitle: "Empfohlener Anfang", polStartHint: "Diese Regeln liegen selten falsch und zeigen meist etwas, das sich lohnt. Du kannst jede später wieder ausschalten.", polStartGo: "{n} Regeln einschalten", polStartGo1: "1 Regel einschalten", polStartSum: "Zusammen: {text}", polStarted: "{n} Regeln eingeschaltet", polStarted1: "1 Regel eingeschaltet", polPage: "Mehr unter „{page}“",
+  polWatched: "Beobachtet seit {date}. Was schon da war, gilt nicht als neu.", polWeek: "In 7 Tagen: {n} neu, {fixed} behoben", polGoalIs: "Ziel: höchstens {limit}", polGoalSet: "Ziel setzen", polSeen: "Zuerst gesehen: {date}.", polBefore: "War schon da, als die Regel ab {date} beobachtet wurde.", polUnread: "nicht lesbar", polLast: "zuletzt {n}", polNew: "{n} neu", polNewTag: "neu", polAge: "Alter der Verstöße", polFilterNew: "Neu", polNothingNew: "In den letzten 7 Tagen kam kein Verstoß dazu.", polUnreadHint: "Die Quelle dieser Regel antwortet gerade nicht. Beim nächsten Scan wird sie wieder gelesen.", notifyPolLabel: "Bei neuen Verstößen gegen deine Regeln melden", notifyPolDetail: "Höchstens eine Benachrichtigung je Scan. Was schon da ist, wird nicht gemeldet. Regeln, die sich irren können, melden nicht.",
   polMayErr: "kann sich irren", polMayErrHint: "Die Regel schließt aus Anzeichen und kann falsch liegen.",
   polSaved: "Gespeichert", polLimitRange: "{min} bis {max}", polLimitBad: "Nicht gespeichert: Erlaubt ist eine ganze Zahl von {min} bis {max}.", polLimitNone: "Nicht gespeichert: Trage eine ganze Zahl ein.", polPrefixBad: "Nicht gespeichert: Erlaubt sind nur Kleinbuchstaben, Ziffern und Unterstrich.", polLimitPersons: "Die Grenze gilt auch für die Seite „Personen & Konten“, selbst wenn die Regel aus ist.",
   polBackN: "Wieder prüfen ({n})", polExempted: "{n} Verstöße ausgenommen", polExempted1: "1 Verstoß ausgenommen", polTakenBack: "{n} Verstöße werden wieder geprüft", polTakenBack1: "1 Verstoß wird wieder geprüft",
@@ -2090,6 +2093,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   polExempt: "Leave out …", polExemptGo: "Leave out", polExemptTitle: "Stop checking this rule here", polExemptTitleN: "Stop checking {n} violations", polExemptFor: "For how long", polExemptForever: "For good",
   polGroup_names: "Devices, names & tidiness", polGroup_autos: "Automations & scripts", polGroup_helpers: "Helpers & templates", polGroup_recorder: "Recorder & statistics", polGroup_dashboards: "Dashboards", polGroup_security: "Security & accounts", polGroup_hacs: "HACS", polGroup_other: "More", polGroupOn: "{n} of {all} on", polGroupHits: "{n} of {all} rules", polSearch: "Search rules …", polFilter: "Filter", polFilter_all: "All", polFilter_on: "On", polFilter_off: "Off", polFilter_viol: "With violations", polShowViol: "Show the violations of this rule", polWould: "would find {n}", polWouldNone: "would find nothing", polWouldTitle: "The rule would report", polWouldMore: "and {n} more", polWouldMore1: "and 1 more", polSwitchOn: "Switch on the rule", polStartTitle: "Recommended start", polStartHint: "These rules are seldom wrong and mostly show something worth doing. You can switch each one off again later.", polStartGo: "Switch on {n} rules", polStartGo1: "Switch on 1 rule", polStartSum: "Together: {text}", polStarted: "{n} rules switched on", polStarted1: "1 rule switched on", polPage: "More under “{page}”",
+  polWatched: "Watched since {date}. What was there already does not count as new.", polWeek: "In 7 days: {n} new, {fixed} fixed", polGoalIs: "Goal: at most {limit}", polGoalSet: "Set a goal", polSeen: "First seen: {date}.", polBefore: "Was there already when the rule was first watched on {date}.", polUnread: "cannot be read", polLast: "last {n}", polNew: "{n} new", polNewTag: "new", polAge: "Age of the violations", polFilterNew: "New", polNothingNew: "No violation was added in the last 7 days.", polUnreadHint: "The source of this rule does not answer right now. The next scan reads it again.", notifyPolLabel: "Tell about new violations of your rules", notifyPolDetail: "At most one notification per scan. What is there already is not announced. Rules that can be wrong announce nothing.",
   polMayErr: "can be wrong", polMayErrHint: "The rule concludes from signs and can be wrong.",
   polSaved: "Saved", polLimitRange: "{min} to {max}", polLimitBad: "Not saved: enter a whole number from {min} to {max}.", polLimitNone: "Not saved: enter a whole number.", polPrefixBad: "Not saved: only lowercase letters, digits and underscore are allowed.", polLimitPersons: "The limit also applies to the page “Persons & accounts”, even while the rule is off.",
   polBackN: "Check again ({n})", polExempted: "{n} violations left out", polExempted1: "1 violation left out", polTakenBack: "{n} violations are checked again", polTakenBack1: "1 violation is checked again",
@@ -4860,10 +4864,11 @@ class SettingsMixin {
         <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
   }
 
-  // The one thing Housekeeper does on its own: tell about a new broken reference. Off until switched on.
+  // What Housekeeper tells on its own: a new broken reference, a new violation of a rule. Both off until switched on.
   notifyCard() {
-    const on = Boolean(this.data?.meta?.notify);
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div><div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t("notifyLabel")}</strong><small>${this.t("notifyDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("notifyLabel"))}" data-notify ${on ? "checked" : ""}></div></section>`;
+    const row = (about, on, label, detail) => `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(detail)}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-notify="${about}" ${on ? "checked" : ""}></div>`;
+    const m = this.data?.meta || {};
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
   }
 
   settingsView() {
@@ -10562,8 +10567,6 @@ const POL_GROUPS = {
 };
 // The recommended start: rules that are seldom wrong and mostly name something worth doing.
 const POL_START = ["device_area", "duplicate_name", "helper_cycle", "statistics_unit", "statistics_class", "dashboard_disabled_entities", "resource_dead", "user_dead_tokens", "hacs_archived", "hacs_blocked"];
-// Rules that conclude from signs instead of reading a fact.
-const POL_ESTIMATES = ["automation_literal_ids", "turn_on_only", "battery_no_automation", "template_unused", "template_guard", "helper_write_only", "statistic_helper_source"];
 // The page that shows the same in full: view and tab.
 const POL_PAGES = {
   user_inactive: ["persons", "people"], user_old_tokens: ["persons", "tokens"], user_dead_tokens: ["persons", "tokens"], companion_silent: ["persons", "people"],
@@ -10817,10 +10820,10 @@ class PoliciesMixin {
   // One rule on the "Rules" tab: what it checks, how many violations, and its switch. A rule that waits for numbers
   // has found nothing yet, which is no "all fine"; the line below leads to where the numbers are made.
   polRuleBlock(rule) {
-    const tone = !rule.enabled || rule.pending ? "mute" : rule.count ? "warn" : "ok";
+    const tone = !rule.enabled || rule.pending || rule.unread ? "mute" : rule.count ? "warn" : "ok";
     const pill = this.polRulePill(rule, tone), would = !rule.enabled && this.polWould === rule.id ? this.polWouldBox(rule) : "";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${POL_ESTIMATES.includes(rule.id) ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}${this.polPageLink(rule)}</small></span>${pill}${toggle}</div>`;
+    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${rule.estimate ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}${this.polPageLink(rule)}</small></span>${this.polLine(rule)}${pill}${toggle}</div>`;
     const db = rule.id === "recorder_retention";
     const wait = rule.pending ? `<p class="factnote">${this.t(db ? "polPendingDb" : "polPendingLoad")} <button type="button" class="link" data-jump="recorder" data-jump-tab="${db ? "db" : "load"}">${this.t("polPendingGo")}</button></p>` : "";
     // These limits also decide what Persons & accounts points out, so they can be set while the rule is off.
@@ -10828,7 +10831,8 @@ class PoliciesMixin {
     const limits = rule.enabled && rule.id === "naming_scheme" ? this.polPrefixEditor() : rule.enabled || persons ? this.polLimitEditor(rule) : "";
     const note = persons ? `<p class="factnote">${this.t("polLimitPersons")}</p>` : "";
     const error = this.polErr && [rule.id, ...(POL_LIMITS[rule.id] || [])].includes(this.polErr.at) ? this.notice("err", this.polErr.text) : "";
-    return head + would + limits + error + note + wait;
+    const unread = rule.enabled && rule.unread ? `<p class="factnote">${this.t("polUnreadHint")}</p>` : "";
+    return head + would + limits + error + note + wait + unread;
   }
 
   // A rule whose subject has a page of its own leads there; a rule that waits for numbers has its link below.
@@ -10844,6 +10848,40 @@ class PoliciesMixin {
     return !p || p.pending || (rule.id === "naming_scheme" && !Object.keys(this.policies?.prefixes || {}).length) ? null : p;
   }
 
+  // The violations per day of a rule as a small line, once there are three days of it.
+  polLine(rule) {
+    const points = (rule?.days || []).map(([at, value]) => ({ at, value }));
+    return rule?.enabled && points.length >= SPARK_MIN_POINTS ? `<span class="polspark">${this.sparkLine(points, "bad")}</span>` : "";
+  }
+
+  // How many came and went within a week, or that the watching has only begun.
+  polNews(rules) {
+    const seen = rules.filter(rule => rule.since);
+    if (!seen.length) return "";
+    const sum = key => seen.reduce((n, rule) => n + (rule[key] || 0), 0), fresh = sum("new"), fixed = sum("fixed");
+    const first = seen.map(rule => rule.since).sort()[0];
+    if (!fresh && !fixed && Date.now() - Date.parse(first) < 864e5) return this.t("polWatched", { date: this.formatDate(first) });
+    return this.t("polWeek", { n: this.formatNumber(fresh), fixed: this.formatNumber(fixed) });
+  }
+
+  // What stands above the violations: how many, what changed within a week, and for a single rule its line and its goal.
+  polStrip(rules, picked) {
+    const rule = picked && rules.find(x => x.id === picked), asked = rule ? [rule] : rules;
+    const n = asked.reduce((sum, x) => sum + x.count, 0), text = n === 1 ? this.t("polCountOne") : n ? this.tCount("polCount", n) : this.t("polNone");
+    const goal = rule && this.goals?.goals?.find(g => g.rule === rule.id || (g.id === "devices_without_area" && rule.id === "device_area"));
+    const end = !rule ? "" : goal && goal.state !== "off" ? `<span class="pill ${GOAL_TONES[goal.state]}">${this.esc(this.t("polGoalIs", { limit: this.formatNumber(goal.limit) }))}</span>`
+      : rule.id === "device_area" || goal || !this.goals ? "" : `<button type="button" class="btn" data-goal-from="${rule.id}">${this.t("polGoalSet")}</button>`;
+    const news = this.polNews(asked);
+    return `<div class="polstrip"><span><strong>${rule ? `${this.esc(this.t(`polRule_${rule.id}`))}: ` : ""}${this.esc(text)}</strong>${news ? `<small>${this.esc(news)}</small>` : ""}</span>${rule ? this.polLine(rule) : ""}<span class="spacer"></span>${end}</div>`;
+  }
+
+  // Since when a violation is known, for its opened row; nothing until a scan has seen it.
+  polSince(item) {
+    if (item.since) return this.t("polSeen", { date: this.formatDate(item.since) });
+    const rule = item.since === "" && this.policies?.rules?.find(x => x.id === item.rule);
+    return rule?.since ? this.t("polBefore", { date: this.formatDate(rule.since) }) : "";
+  }
+
   // The state of a rule at the end of its row: violations lead to their list, a rule that is off shows what it would find.
   polRulePill(rule, tone) {
     const plain = text => `<span class="pill ${tone}">${this.esc(text)}</span>`;
@@ -10854,8 +10892,9 @@ class PoliciesMixin {
       return p.count ? `<button type="button" class="pill mute linkpill" data-pol-would="${rule.id}" aria-expanded="${this.polWould === rule.id}">${this.esc(text)}</button>` : plain(text);
     }
     if (rule.pending) return plain(this.t("polWaits"));
+    if (rule.unread) return plain(`${this.t("polUnread")}${rule.last === undefined ? "" : ` · ${this.t("polLast", { n: this.formatNumber(rule.last) })}`}`);
     if (!rule.count) return plain(this.t("polNone"));
-    const text = rule.count === 1 ? this.t("polCountOne") : this.tCount("polCount", rule.count);
+    const text = `${rule.count === 1 ? this.t("polCountOne") : this.tCount("polCount", rule.count)}${rule.new ? ` · ${this.t("polNew", { n: this.formatNumber(rule.new) })}` : ""}`;
     return `<button type="button" class="pill warn linkpill" data-pol-viol="${rule.id}" title="${this.esc(this.t("polShowViol"))}">${this.esc(text)}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
   }
 
@@ -10923,16 +10962,18 @@ class PoliciesMixin {
     if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
     if (!on.length) return `<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>${this.t("polNoneOn")}</div></div>`;
     const id = "polviol";
-    this.lvState(id, "name", "asc");
+    const st = this.lvState(id, "name", "asc"), onlyNew = st.f.age === "new";
     const ruleName = item => this.t(`polRule_${item.rule}`);
     const sorts = [
       { key: "name", label: "sortName", dir: "asc", get: item => item.name },
       { key: "rule", label: "polColRule", dir: "asc", get: ruleName },
       { key: "status", label: "sortStatus", dir: "asc", get: item => (item.ignored ? 2 : item.resurfaced ? 0 : 1) },
     ];
-    const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [{ name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
+    const picked = this.lfList(this.lv[id].f.rule)[0], fresh = on.filter(rule => !picked || rule.id === picked).reduce((n, rule) => n + (rule.new || 0), 0);
+    const lead = `<div class="dtabs polseg" role="radiogroup" aria-label="${this.esc(this.t("polAge"))}">${[["", this.t("polFilter_all")], ["new", `${this.t("polFilterNew")} (${this.formatNumber(fresh)})`]].map(([v, label]) => `<button type="button" role="radio" aria-checked="${(st.f.age || "") === v}" class="${(st.f.age || "") === v ? "on" : ""}" data-pol-age="${v}">${this.esc(label)}</button>`).join("")}</div>`;
+    const bar = this.listBar(id, { lead, table: true, dense: true, sorts, filters: [{ name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
     const items = on.flatMap(rule => rule.items.map(item => ({ ...item, rule: rule.id }))).filter(item => this.policyShowHidden || !item.ignored);
-    const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
+    const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v, age: item => Boolean(item.new) }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
     this._polPage = pg.rows.filter(i => !i.ignored || i.by === "user").map(i => i.key);
@@ -10943,7 +10984,7 @@ class PoliciesMixin {
         const { open } = this.polItemParts(item);
         const name = this.nameCell(item.name, item.repository || item.url || item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
         const link = name; // the name cell is the link itself; a button around it would nest controls
-        return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}</div></div>`;
+        return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}${item.new ? `<span class="pill blue newtag">${this.t("polNewTag")}</span>` : ""}</div></div>`;
       } },
       { key: "rule", label: "polColRule", dir: "asc", cell: item => this.esc(ruleName(item)) },
       // Note: a fact of the rule (days unused, retention, expected prefix) or why a row is hidden; status: hidden or due.
@@ -10960,12 +11001,12 @@ class PoliciesMixin {
     // Showing the hidden rows belongs to the list: the line below it counts them and switches them on and off.
     const note = hidden ? `<p class="factnote pad">${this.policyShowHidden ? "" : `${this.t("polHiddenN", { n: this.formatNumber(hidden) })} · `}<button class="link" data-policy-hidden aria-pressed="${Boolean(this.policyShowHidden)}">${this.t(this.policyShowHidden ? "polHideHidden" : "polShowHidden")}</button></p>` : "";
     // The server lists a rule only up to a limit; the line says when the table holds fewer than were counted.
-    const picked = this.lvState(id, "name", "asc").f?.rule, asked = on.filter(rule => !picked || rule.id === picked);
+    const asked = on.filter(rule => !picked || rule.id === picked);
     const all = asked.reduce((n, rule) => n + rule.count + (this.policyShowHidden ? rule.ignored || 0 : 0), 0);
     const listed = items.filter(item => !picked || item.rule === picked).length;
-    const capped = listed < all ? `<p class="factnote pad">${this.t("polCapped", { shown: this.formatNumber(listed), n: this.formatNumber(all) })}</p>` : "";
-    const table = shown.length ? this.listTable(id, columns, pg.rows, { cls: "pols", rowAttrs: item => `data-pol-row="${this.esc(item.key)}"`, after }) : `<div class="emptymsg">${items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNoViolations")}`}</div>`;
-    return `<div class="panel">${bar}${this.polSelBar(shown.length)}${table}${pg.footer}${capped}${note}</div>`;
+    const capped = listed < all && !onlyNew ? `<p class="factnote pad">${this.t("polCapped", { shown: this.formatNumber(listed), n: this.formatNumber(all) })}</p>` : "";
+    const table = shown.length ? this.listTable(id, columns, pg.rows, { cls: "pols", rowAttrs: item => `data-pol-row="${this.esc(item.key)}"`, after }) : `<div class="emptymsg">${items.length && onlyNew && !st.q.trim() ? `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNothingNew")}` : items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("polNoViolations")}`}</div>`;
+    return `<div class="panel">${bar}${this.polStrip(on, picked)}${this.polSelBar(shown.length)}${table}${pg.footer}${capped}${note}</div>`;
   }
 
   // Rules & goals: the rules with their violations, and the own limits for what counts as in order (the goals).
@@ -10977,11 +11018,11 @@ class PoliciesMixin {
     const head = this.pageBar({ at: this.policiesAt, loading: this.policiesLoading, attr: "data-policy-refresh" });
     const on = r ? r.rules.filter(rule => rule.enabled) : [];
     const violations = on.reduce((n, rule) => n + rule.count, 0);
-    const hidden = on.reduce((n, rule) => n + (rule.ignored || 0), 0);
+    const hidden = on.reduce((n, rule) => n + (rule.ignored || 0), 0), fresh = on.reduce((n, rule) => n + (rule.new || 0), 0);
     const missed = (g?.goals || []).filter(goal => goal.state === "missed").length;
     const tabs = [
       { id: "rules", icon: "mdi:clipboard-list-outline", label: this.t("polTabRules"), hint: r ? this.t("polTileRulesHint", { on: this.formatNumber(on.length) }) : "", count: r ? r.rules.length : undefined, tone: on.length ? "ok" : "mute", status: !r },
-      { id: "violations", icon: "mdi:clipboard-alert-outline", label: this.t("polTabViolations"), hint: this.t("polTileViolationsHint"), count: r ? violations : undefined, tone: !on.length ? "mute" : violations ? "warn" : "ok", pill: hidden ? this.t("polTileHidden", { n: this.formatNumber(hidden) }) : "", pillTone: "mute", status: !r },
+      { id: "violations", icon: "mdi:clipboard-alert-outline", label: this.t("polTabViolations"), hint: this.t("polTileViolationsHint"), count: r ? violations : undefined, tone: !on.length ? "mute" : violations ? "warn" : "ok", extra: [...(fresh ? [{ tone: "blue", text: this.t("polNew", { n: this.formatNumber(fresh) }) }] : []), ...(hidden ? [{ tone: "mute", text: this.t("polTileHidden", { n: this.formatNumber(hidden) }) }] : [])], status: !r },
       { id: "goals", icon: "mdi:target", label: this.t("goalsTab"), hint: this.t("maintHintGoals"), count: g ? (g.goals || []).filter(goal => goal.state !== "off").length : undefined, tone: missed ? "red" : g?.goals?.length ? "ok" : "mute", pill: missed ? this.tCount("tilesMissed", missed) : "", status: !g },
     ];
     const open = this.viewTabOf("policies", tabs, violations ? "violations" : "rules");
@@ -13168,7 +13209,7 @@ class GoalsMixin {
     const form = editable && this.goalForm?.id === g.id ? this.goalFormHtml(g) : "";
     const title = `<button class="linklike" ${this.goalJump(g.id)}><strong>${this.esc(this.goalName(g.id))}</strong></button>`;
     const menu = !editable ? "" : g.rule ? this.rowMenuHtml([["mdi:pencil-outline", "goalEdit", `data-goal-open="${g.id}"`], ["mdi:delete-outline", "goalRemove", `data-goal-remove="${g.id}"`]]) : `<button class="btn quiet" data-goal-open="${g.id}">${this.t("goalEdit")}</button>`;
-    return `<div class="row"><span class="tile ${GOAL_TONES[g.state]}"><ha-icon icon="${g.state === "met" ? "mdi:check-circle-outline" : g.state === "missed" ? "mdi:alert-circle-outline" : "mdi:help-circle-outline"}"></ha-icon></span><span class="row-text">${title}<small>${this.esc(this.goalNow(g))} · ${this.esc(this.t("goalLimit", { limit: this.goalAmount(g, g.limit) }))}</small></span><span class="pill ${GOAL_TONES[g.state]}">${this.t(`goalState_${g.state}`)}</span>${menu}</div>${form}`;
+    return `<div class="row"><span class="tile ${GOAL_TONES[g.state]}"><ha-icon icon="${g.state === "met" ? "mdi:check-circle-outline" : g.state === "missed" ? "mdi:alert-circle-outline" : "mdi:help-circle-outline"}"></ha-icon></span><span class="row-text">${title}<small>${this.esc(this.goalNow(g))} · ${this.esc(this.t("goalLimit", { limit: this.goalAmount(g, g.limit) }))}</small></span>${g.rule ? this.polLine(this.policies?.rules?.find(r => r.id === g.rule)) : ""}<span class="pill ${GOAL_TONES[g.state]}">${this.t(`goalState_${g.state}`)}</span>${menu}</div>${form}`;
   }
 
   goalFormHtml(g) {
@@ -19437,12 +19478,17 @@ class SparklineMixin {
     const end = stored.length ? Date.parse(stored[stored.length - 1].at) : 0;
     const points = stored.filter(p => end - Date.parse(p.at) <= SPARK_DAYS * 864e5 + 36e5);
     if (points.length < SPARK_MIN_POINTS) return `<span class="spark-hint">${this.t("sparkBuilding")}</span>`;
-    const values = points.map(read), n = values.length;
+    return this.sparkLine(points.map(p => ({ at: p.at, value: read(p) })), rising, key === "health" ? 1 : undefined);
+  }
+
+  // The line itself for any series of { at, value }, oldest first; `least` is the smallest span the scale may have.
+  sparkLine(points, rising, least) {
+    const values = points.map(p => p.value), n = values.length;
     const first = values[0], last = values[n - 1], change = last - first;
     const days = Math.max(1, Math.round((new Date(points[n - 1].at) - new Date(points[0].at)) / 864e5));
     const w = 200, h = 36, pad = 4;
     let lo = Math.min(...values), hi = Math.max(...values);
-    const span = key === "health" ? 1 : Math.max(4, hi * 0.1); // the state of the house moves in tenths of a point
+    const span = least ?? Math.max(4, hi * 0.1); // the state of the house moves in tenths of a point
     if (hi - lo < span) { const mid = (hi + lo) / 2; lo = mid - span / 2; hi = mid + span / 2; }
     const x = i => pad + ((w - 2 * pad) * i) / (n - 1), y = v => h - pad - ((h - 2 * pad) * (v - lo)) / (hi - lo);
     const tone = !rising || !change ? "" : (change > 0) === (rising === "bad") ? "red" : "ok";
@@ -21635,7 +21681,7 @@ class PolicyRowMixin {
 
   // The folded-open part of a row: why, then the fix that belongs to the rule. Open and hide sit in the row's menu.
   polDetail(item) {
-    const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>`;
+    const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>${this.polSince(item) ? `<p class="polwhy">${this.esc(this.polSince(item))}</p>` : ""}`;
     const fix = item.dead ? this.resRuleDetail(item) : item.used_by ? this.archRuleDetail(item) : item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
       : ["entity", "device"].includes(item.object_type) && POL_AREA_RULES.includes(item.rule) ? this.polAreaBlock(item) : "";
     return `<div class="poldetail">${why}${fix}</div>`;
@@ -31292,7 +31338,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // A link into the findings (a notification, a repair issue) starts from the plain open list, like a jump in the panel:
     // the filters this browser kept from before would change what the link promised.
     if (this.view === "findingsNav") { this.clearFindingFilters(); this.findingStatus = ""; }
-    if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else this.findingFilter = params.get("filter"); }
+    if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else if (this.view === "policies") this.setListFilter("polviol", "age", params.get("filter")); else this.findingFilter = params.get("filter"); }
     if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorSelected = params.get("function");
     this._pendingTab = params.get("tab");
     if (view && params.get("tab") && !params.get("object")) (this.viewTab ||= {})[this.view] = params.get("tab");
@@ -31870,12 +31916,13 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-diagnostics]")?.addEventListener("click", () => this.downloadText("diagnostics.json", JSON.stringify(this.diagnosticsData(), null, 2), "application/json"));
     root.querySelectorAll("[data-view-radio]").forEach(el => el.addEventListener("change", ev => this.setPref("view", ev.target.value)));
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
-    root.querySelector("[data-notify]")?.addEventListener("change", async ev => {
+    root.querySelectorAll("[data-notify]").forEach(el => el.addEventListener("change", async ev => {
       const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)
-      try { await this._hass.callWS({ type: "ha_housekeeper/notify_set", enabled }); this.data.meta.notify = enabled; }
+      const about = el.dataset.notify;
+      try { await this._hass.callWS({ type: "ha_housekeeper/notify_set", enabled, about }); this.data.meta[about === "policies" ? "notify_policies" : "notify"] = enabled; }
       catch (err) { this.failed(err); }
       this.render();
-    });
+    }));
     root.querySelectorAll("[data-bp-open]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, select, input, a, label"); if (inner && inner !== el && el.contains(inner)) return; this.bpOpen = el.dataset.bpOpen; (this.viewTab ||= {}).blueprint = "overview"; this.render(); });
     root.querySelectorAll("tr[data-bp-open]").forEach(openByKey);
     root.querySelector("[data-bp-back]")?.addEventListener("click", () => { this.bpOpen = ""; this.render(); });
@@ -31964,6 +32011,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-pol-would]").forEach(el => el.onclick = () => { this.polWould = this.polWould === el.dataset.polWould ? "" : el.dataset.polWould; this.render(); });
     root.querySelectorAll("[data-pol-switch]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.polSwitch, enabled: true }, el.dataset.polSwitch));
     root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { const st = this.lvState("polviol", "name", "asc"); st.q = ""; st.f = { rule: el.dataset.polViol }; this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
+    root.querySelectorAll("[data-pol-age]").forEach(el => el.onclick = () => { const f = this.lv.polviol.f; if (el.dataset.polAge) f.age = el.dataset.polAge; else delete f.age; this.pages = {}; this.persistLv("polviol"); this.render(); });
     root.querySelectorAll("[data-pol-start]").forEach(el => el.onchange = () => { (this.polStartOff ||= new Set())[el.checked ? "delete" : "add"](el.dataset.polStart); this.render(); });
     root.querySelector("[data-pol-start-go]")?.addEventListener("click", () => this.polStart());
     root.querySelectorAll("[data-pol-draft]").forEach(el => {
