@@ -79,6 +79,9 @@ class UsageMixin {
   // The same for a repository; null while the storage report that names the card files is still being read.
   usageOfRepo(r) {
     const na = why => ({ key: "na", sources: [], why });
+    // For an archived repository the list of HACS says itself who uses it, so that it agrees with the rule.
+    const known = r.archived ? (r.used_by || []).map(k => this.findObject(k)).filter(Boolean) : [];
+    if (known.length) return { key: "used", sources: known, unit: r.category === "integration" ? "usagePlaces" : "usageDash" };
     if (r.category === "integration") {
       if (!r.domain || !this.customInstalled()) return na("na");
       return this.usageOfDomain(r.domain, this.findObject(`integration:${r.domain}`)?.entries || []);
@@ -146,6 +149,6 @@ class UsageMixin {
     if (r.category === "plugin") this.sysEnsure("storage");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t("hacsColRepo")}</span></div>
       <div class="panel detailhead">${this.tile("repository")}<div><div class="headpills"><span class="pill mute">${this.esc(this.hacsKind(r))}</span></div><h1>${this.esc(r.name)}</h1><span class="id">${this.esc(r.full_name)}</span></div></div>
-      <div class="stack">${this.usageCard(this.usageOfRepo(r))}${this.intHacsCard(r)}</div>`;
+      <div class="stack">${this.archCard(r)}${this.usageCard(this.usageOfRepo(r))}${this.intHacsCard(r)}</div>`;
   }
 }

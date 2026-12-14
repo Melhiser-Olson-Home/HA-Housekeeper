@@ -129,7 +129,7 @@ class IntegrationPageMixin {
     });
     const usage = item.custom ? this.usageCard(this.usageOfDomain(item.domain, this.intEntries(item)), "used") : "";
     const entries = rows || docs ? `<section class="panel"><div class="panelhead"><h2>${this.t(rows ? "intEntriesTitle" : "intDocs")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>` : "";
-    return `<div class="stack">${usage}${entries}${hacs}${folder}</div>`;
+    return `<div class="stack">${this.archOfIntegration(item)}${usage}${entries}${hacs}${folder}</div>`;
   }
 
   // What HACS says about the integration, for custom integrations that HACS installed.

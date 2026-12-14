@@ -220,6 +220,9 @@ class PolicyItem(TypedDict):
     db_bytes: NotRequired[int]  # recorder_retention: size of the database
     days: NotRequired[int]  # user_inactive: days since the last login (absent: never)
     idle_days: NotRequired[int]  # companion_silent: days without a report, at least
+    used_by: NotRequired[list[str]]  # hacs_archived: the objects that use it
+    category: NotRequired[str]  # hacs_archived: integration or plugin (a card)
+    repository: NotRequired[str]  # hacs_archived: owner/name on GitHub
 
 
 class PolicyRule(TypedDict):

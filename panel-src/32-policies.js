@@ -35,6 +35,7 @@ class PoliciesMixin {
   }
 
   polItemNote(item) {
+    if (item.used_by) return `<small>${this.esc(this.archPlaces(item))}</small>`;
     if (item.keep_days !== undefined) return `<small>${this.esc(this.t("polRetention", { days: item.keep_days, size: this.formatBytes(item.db_bytes) }))}</small>`;
     if (item.also?.length) return `<small>${this.esc(this.t(TEXT[this.lang]?.[`polAlso_${item.rule}`] ? `polAlso_${item.rule}` : "polAlso", { ids: item.also.join(", ") }))}</small>`;
     if (item.idle_days !== undefined) return `<small>${this.esc(this.t("polIdle", { n: this.formatNumber(item.idle_days) }))}</small>`;
@@ -200,6 +201,7 @@ class PoliciesMixin {
   // The violations of all switched-on rules as one table: filter by rule, search, sort, open a row for the fix.
   polViolations(r) {
     const on = r.rules.filter(rule => rule.enabled);
+    if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
     if (!on.length) return `<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>${this.t("polNoneOn")}</div></div>`;
     const id = "polviol";
     this.lvState(id, "name", "asc");
@@ -220,7 +222,7 @@ class PoliciesMixin {
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },
       { key: "name", label: "sortName", dir: "asc", cell: item => {
         const { open } = this.polItemParts(item);
-        const name = this.nameCell(item.name, item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
+        const name = this.nameCell(item.name, item.repository || item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
         const link = name; // the name cell is the link itself; a button around it would nest controls
         return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}</div></div>`;
       } },

@@ -17,8 +17,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from . import policy_rules as rules_more
+from .archived import archived_items
 from .const import DOMAIN, IGNORE_LABEL, POLICIES_STORAGE_KEY, STORAGE_VERSION
 from .dashboard_analysis import HELPER_DOMAINS
+from .hacs import hacs_repositories
 from .hygiene import finding_key
 from .payloads import PoliciesResult
 
@@ -389,7 +391,7 @@ def evaluate(
         "companion_silent": lambda: rules_more.companion_silent(
             devices, entities, now, limits["companion_silent"]
         ),
-        "hacs_archived": lambda: rules_more.hacs_archived(integrations),
+        "hacs_archived": lambda: rules_more.hacs_archived(extra.get("archived") or []),
         "hacs_blocked": lambda: rules_more.hacs_blocked(integrations),
         "recorder_unused": lambda: rules_more.recorder_unused(
             entities, rates or {}, used, limits["recorder_unused"]
@@ -444,6 +446,9 @@ def evaluate(
         items, ignored = [], 0
         for item in found[rule]():
             key = policy_key(rule, item["object_id"])
+            # A decision made when the rule named the object by another id still counts.
+            older = [policy_key(rule, alias) for alias in item.get("aliases") or ()]
+            key = next((k for k in (key, *older) if k in ignored_keys), key)
             hidden = (
                 item["object_id"] in labelled
                 or item["object_id"] in excepted
@@ -476,6 +481,9 @@ def evaluate(
                             "db_bytes",
                             "days",
                             "idle_days",
+                            "used_by",
+                            "category",
+                            "repository",
                         )
                         if k in item
                     },
@@ -547,6 +555,7 @@ def policies(
         + [item["object_id"] for item in facts.get("template_no_unique_id") or []]
         + list(rules_more.SYSTEM_OBJECTS)
         + [user["id"] for user in (auth or {}).get("users") or []]
+        + [item["object_id"] for item in facts.get("archived") or []]
     )
     keys: set[str] = set()
     due: set[str] = set()
@@ -597,6 +606,8 @@ def _extra(
         "battery_percent": battery_percent,
         "battery_low_volts": snapshot["meta"].get("low_voltage_ids") or [],
     }
+    if "hacs_archived" in store.enabled:
+        extra["archived"] = archived_items(snapshot, hacs_repositories(hass) or [])
     if "label_unused" in store.enabled:
         used = {label for entry in registry.entities.values() for label in entry.labels}
         used |= {

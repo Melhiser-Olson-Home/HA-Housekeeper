@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from .access import access_report, entry_reports
 from .access_state import REASON_LIMIT
+from .archived import mark as mark_archived
 from .card_resources import is_editable, mark, used_card_types
 from .const import DOMAIN
 from .hacs import hacs_repositories
@@ -229,11 +230,16 @@ def websocket_open_flows(
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/hacs_repositories"})
 @callback
+@with_scanner
 def websocket_hacs_repositories(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
 ) -> None:
-    """Every installed HACS repository with its versions and whether HACS removed it. Read-only."""
+    """Every installed HACS repository, whether HACS removed it, and who uses an archived one. Read-only."""
     rows = hacs_repositories(hass)
+    mark_archived(rows or [], scanner.snapshot, scanner.ignored)
     connection.send_result(
         msg["id"], _versioned({"available": rows is not None, "repositories": rows or []})
     )

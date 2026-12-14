@@ -884,9 +884,9 @@ def _hacs_integrations(integrations: list[dict[str, Any]], flag: str):
         yield {**item, "name": item.get("integration_name") or item["domain"], "also": also}
 
 
-def hacs_archived(integrations: list[dict[str, Any]]):
-    """Integrations installed through HACS whose GitHub repository is archived (not maintained)."""
-    return _hacs_integrations(integrations, "archived")
+def hacs_archived(archived: list[dict[str, Any]]):
+    """Integrations and cards from HACS that something uses though their repository is archived."""
+    return (item for item in archived if item["used_by"])
 
 
 def hacs_blocked(integrations: list[dict[str, Any]]):

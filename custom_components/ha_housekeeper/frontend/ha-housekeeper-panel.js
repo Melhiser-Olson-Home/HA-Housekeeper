@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f00dfeeabb"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"92f471d15d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"60d7b6f6be"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4c641c779c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"72684b148f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cfddd276f6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"866bea9d21"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"23c13fd246"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"37ce8dbac6"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"da4c5973e2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"05b92a2cb2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"25a9c9d983"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fe98853930"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f86ab823e2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"530c2fcc42"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b49ac27eaf"}];
 
 const TEXT = {
   de: {
@@ -1911,7 +1911,7 @@ class StylesMixin {
       .hamenu{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:0 -10px 0 -6px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.hamenu:hover{background:var(--hk-soft)}.hamenu:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.hamenu ha-icon{--mdc-icon-size:24px}.sysmeter{display:block;height:6px;margin-top:6px;border-radius:99px;background:var(--hk-soft);overflow:hidden}.sysmeter i{display:block;height:100%;border-radius:99px;background:var(--hk-green)}.sysmeter.warn i{background:var(--hk-amber)}.sysmeter.red i{background:var(--hk-red)}.sysmeter.mute i{background:var(--hk-gray)}.sysshare{display:block;width:100%;min-width:120px;height:8px;margin-top:2px;border-radius:99px;background:var(--hk-soft);overflow:hidden}.sysshare i{display:block;height:100%;border-radius:99px;background:var(--hk-green)}.tablewrap.lt.acc td{white-space:normal}@media(min-width:641px){.tablewrap.lt.rel table{table-layout:fixed;width:100%}.tablewrap.lt.rel th:nth-child(1){width:36%}.tablewrap.lt.rel th:nth-child(2){width:14%}.tablewrap.lt.rel th:nth-child(4){width:12%}.tablewrap.lt.rel td{overflow-wrap:anywhere}}.pills{display:flex;flex-wrap:wrap;gap:4px}@media(min-width:641px){.sysnav .navtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1300px){.sysnav .navtiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
       .intentry{margin:4px 2px 0;font-size:15px}.syssec{margin:18px 16px 6px;font-size:15px}.syssec:first-child{margin-top:12px}
       .pill.newtag{padding:1px 7px;vertical-align:1px}.findings-table td.samecell{opacity:.45}.pill.kind{background:none;border:1px solid var(--hk-border);color:var(--hk-muted)}.rowmenu{position:relative;flex:none;margin:0 10px 0 0}.rowmenu>summary{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;list-style:none;cursor:pointer;color:var(--hk-muted)}.rowmenu>summary::-webkit-details-marker{display:none}.rowmenu>summary:hover,.rowmenu[open]>summary{background:var(--hk-soft);color:inherit}.markform .mfield.wide{flex:1 1 100%}.markform .statusopt{font-size:calc(14px*var(--hk-fs,1));font-weight:400;color:var(--hk-text)}.markform .statusopt b{font-weight:700}.markform .statusopt small{font-size:calc(12.5px*var(--hk-fs,1));font-weight:400;color:var(--hk-muted)}.markform .chips.bare{display:flex;flex-wrap:wrap;gap:8px}.markform label.chip{white-space:nowrap}label.chip{cursor:pointer}label.chip:has(:focus-visible){outline:2px solid var(--hk-blue);outline-offset:1px}.markkinds .statusopt small{display:block}@media(max-width:600px){.markkinds .statusopt small{display:none}}
-.actmenu{margin:0}.fbtns>.actmenu{display:grid}.actmenu>summary.btn{display:flex;box-sizing:border-box;width:100%;height:auto;min-height:44px;border-radius:10px;gap:6px;align-items:center;justify-content:center;padding:8px 12px;line-height:1.2;color:var(--hk-on)}.actmenu>summary.btn:not(.primary){color:var(--hk-text)}.actmenu .menupop{min-width:min(340px,86vw)}.actmenu .menuitem{white-space:normal}.menuitem .menuwhy{max-width:270px;white-space:normal;color:var(--hk-muted)}.resack{display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer}.resack .selbox{margin:0}.menusep{height:0;margin:4px 0;border:0;border-top:1px solid var(--hk-border)}.menupop{position:absolute;right:0;top:100%;z-index:20;display:grid;min-width:260px;padding:4px 0;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}.menuitem{white-space:nowrap;display:flex;gap:10px;align-items:center;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.menuitem:hover{background:var(--hk-soft)}.menuitem ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}
+.actmenu{margin:0}.fbtns>.actmenu{display:grid}.actmenu>summary.btn{display:flex;box-sizing:border-box;width:100%;height:auto;min-height:44px;border-radius:10px;gap:6px;align-items:center;justify-content:center;padding:8px 12px;line-height:1.2;color:var(--hk-on)}.actmenu>summary.btn:not(.primary){color:var(--hk-text)}.actmenu .menupop{min-width:min(340px,86vw)}.actmenu .menuitem{white-space:normal}.menuitem .menuwhy{max-width:270px;white-space:normal;color:var(--hk-muted)}.resack{display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer}.resack .selbox{margin:0}.archhint{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--hk-border);box-shadow:inset 3px 0 0 var(--hk-amber)}.archhint>div{flex:1 1 280px}.archhint small{display:block;color:var(--hk-muted);margin-top:2px}.archtext p{margin:0 0 8px}.archtext .actions{justify-content:flex-start;margin-top:12px}.menusep{height:0;margin:4px 0;border:0;border-top:1px solid var(--hk-border)}.menupop{position:absolute;right:0;top:100%;z-index:20;display:grid;min-width:260px;padding:4px 0;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}.menuitem{white-space:nowrap;display:flex;gap:10px;align-items:center;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.menuitem:hover{background:var(--hk-soft)}.menuitem ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}
       .row[data-object]{cursor:pointer}.monitor-meta{margin-top:2px}.monitor-sec{display:flex;align-items:baseline;gap:8px;padding:16px 16px 8px;border-top:1px solid var(--hk-border);margin-top:14px}.monitor-sec h3{margin:0;font-size:calc(14px*var(--hk-fs,1));font-weight:600}.monitor-sec small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.avail-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 16px 4px}.avail-tile{background:var(--hk-soft);border-radius:10px;padding:10px 14px}.avail-tile b{display:block;font-size:calc(22px*var(--hk-fs,1));font-weight:600;line-height:1.25}.avail-tile b.ok{color:var(--hk-green)}.avail-tile span{font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.avail-info{--mdc-icon-size:16px;color:var(--hk-muted);vertical-align:-2px;cursor:help}.monitor-axis{display:flex;justify-content:space-between;padding:6px 16px 0;font-size:calc(11px*var(--hk-fs,1));color:var(--hk-muted)}.avail-since{padding:8px 16px 0;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.monitor-days{display:flex;gap:3px;padding:14px 16px 0}.monitor-days i{flex:1;min-width:3px;height:34px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--hk-soft) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1px var(--hk-border)}.monitor-days i.ok,.monitor-days i.problem,.monitor-days i.unverified,.monitor-days i.flapping{box-shadow:none}.monitor-days i.problem.short{background:var(--hk-amber)}.monitor-legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 16px 0;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.monitor-legend span{display:inline-flex;align-items:center;gap:6px}.monitor-legend i{width:10px;height:10px;border-radius:2px;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.monitor-legend i.ok{background:var(--hk-green);box-shadow:none}.monitor-legend i.problem{background:var(--hk-red);box-shadow:none}.monitor-legend i.problem.short{background:var(--hk-amber)}.monitor-days i.ok{background:var(--hk-green)}.monitor-days i.problem{background:var(--hk-red)}.monitor-days i.unverified,.monitor-days i.flapping{background:var(--hk-amber)}.page-editor{max-width:960px;margin:0 auto}.monitor-fields{display:grid;gap:14px;padding:16px}.monitor-twocol{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}@media(max-width:560px){.monitor-twocol{grid-template-columns:1fr}}.monitor-add{display:grid;gap:10px;padding:12px 16px 16px;border-top:1px solid var(--hk-border)}.monitor-add>input[type=search]{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.monitor-suggest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.chip{font:inherit;font-size:calc(12px*var(--hk-fs,1));padding:3px 10px;border-radius:999px;border:1px solid var(--hk-border);background:none;color:var(--hk-muted);cursor:pointer}.chip.dashed{border-style:dashed}.chip:hover{color:var(--hk-text);border-color:var(--hk-muted)}.iconbtn{border:0;background:none;color:var(--hk-muted);cursor:pointer;padding:4px;border-radius:6px}.iconbtn:hover{background:var(--hk-soft);color:var(--hk-text)}.monitor-fields label{display:grid;gap:6px;font-weight:600}.monitor-fields input,.monitor-fields textarea{width:100%;padding:10px 12px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.monitor-fields textarea{min-height:0;box-sizing:border-box;resize:none;overflow-y:hidden}.monitor-check{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.monitor-check input{width:18px;height:18px}.row.monitor-member{grid-template-columns:auto minmax(0,1fr) auto auto}.monitor-member-actions{display:inline-flex;align-items:center;gap:2px}.monitor-member-actions .iconbtn:disabled{opacity:.3;cursor:default;pointer-events:none}.row.monitor-choice{grid-template-columns:auto minmax(0,1fr) auto}.monitor-choice .btn,.monitor-member .btn{justify-self:end;width:auto;white-space:nowrap}.row.monitor-notify{grid-template-columns:minmax(0,1fr) auto;cursor:pointer}.monitor-notify .policyswitch{justify-self:end}.monitor-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 14px;border-bottom:1px solid var(--hk-border)}.monitor-group h3{display:flex;gap:8px;align-items:center;margin:0;padding:10px 16px;background:var(--hk-soft);font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.monitor-group h3 span{font-weight:400}.monitor-group .row{border-bottom:1px solid var(--hk-border)}.monitor-choice .btn:disabled{opacity:.65}.monitor-results{max-height:420px;overflow:auto}.monitor-search-note{padding:0 16px 18px;color:var(--hk-muted)}.page-editor .savebar{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface)}@media(max-width:600px){.row.monitor-member{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;grid-auto-flow:row;gap:8px}.monitor-member .tile{grid-column:1;grid-row:1}.monitor-member .row-text{grid-column:2;grid-row:1}.monitor-member .monitor-check{grid-column:2;grid-row:2}.monitor-member .btn{grid-column:3;grid-row:1/3}.monitor-member .monitor-member-actions{grid-column:3;grid-row:1/3}}
       .note-editor{min-width:0}.note-fields{display:grid;gap:14px;padding:16px}.note-fields>div{min-width:0}.note-fields h3{margin:0;font-size:calc(15px*var(--hk-fs,1))}.note-fields label{display:block;margin-bottom:6px;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));font-weight:600}.note-fields input,.note-fields textarea{box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.note-fields textarea{resize:vertical}.note-fields .picker{max-width:none}.note-fields .notetwo{grid-template-columns:repeat(2,minmax(0,1fr))}.note-fields .notetwo>div{min-width:0}.note-fields .notemeta{display:flex;align-items:center;align-self:end;gap:8px;flex-wrap:wrap;min-height:42px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));overflow-wrap:anywhere}.note-fields .notemeta strong{color:var(--hk-text)}.note-fields .notehint2{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.page-editor .note-editor .note-actions,.note-editor .note-actions{border:0;border-top:1px solid var(--hk-border);border-radius:0;background:var(--hk-soft)}.note-editor .danger-t{color:var(--hk-red)}.note-editor.inline .notetwo{grid-template-columns:1fr}@media(max-width:700px){.note-fields .notetwo{grid-template-columns:1fr}}
       .monitor-member-wrap{border-bottom:1px solid var(--hk-border)}.monitor-member-wrap:last-child{border-bottom:0}.monitor-member-wrap .row{border-bottom:0}.monitor-rules{padding:0 16px 12px 62px}.monitor-rules summary{color:var(--hk-blue-text);cursor:pointer;font-size:calc(12px*var(--hk-fs,1));font-weight:600}.monitor-rules p{margin:8px 0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.monitor-rule{display:grid;grid-template-columns:16rem 100px 5.5rem minmax(0,1fr);align-items:center;gap:8px 10px;padding:5px 0;font-size:calc(13px*var(--hk-fs,1))}.monitor-rule label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.monitor-rule-unit{color:var(--hk-muted)}.monitor-rule-now{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.monitor-rule input[type=number]{width:100px;padding:7px 9px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.monitor-rule input[type=number]:disabled{opacity:.45}.monitor-preview-body{padding:12px 16px}.monitor-preview-body>p{margin:0;color:var(--hk-muted)}.monitor-preview-body>strong{display:block;margin-bottom:4px}.monitor-preview-body>small{display:block;margin-bottom:8px;color:var(--hk-muted)}.monitor-preview-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--hk-border)}.monitor-preview-row small{grid-column:1/-1;color:var(--hk-muted)}@media(max-width:600px){.monitor-rules{padding-left:16px}.monitor-rule{grid-template-columns:90px minmax(0,1fr)}.monitor-rule label{grid-column:1/-1}.monitor-rule-now{grid-column:1/-1}.monitor-rule input[type=number]{width:90px}}
@@ -10561,6 +10561,7 @@ class PoliciesMixin {
   }
 
   polItemNote(item) {
+    if (item.used_by) return `<small>${this.esc(this.archPlaces(item))}</small>`;
     if (item.keep_days !== undefined) return `<small>${this.esc(this.t("polRetention", { days: item.keep_days, size: this.formatBytes(item.db_bytes) }))}</small>`;
     if (item.also?.length) return `<small>${this.esc(this.t(TEXT[this.lang]?.[`polAlso_${item.rule}`] ? `polAlso_${item.rule}` : "polAlso", { ids: item.also.join(", ") }))}</small>`;
     if (item.idle_days !== undefined) return `<small>${this.esc(this.t("polIdle", { n: this.formatNumber(item.idle_days) }))}</small>`;
@@ -10726,6 +10727,7 @@ class PoliciesMixin {
   // The violations of all switched-on rules as one table: filter by rule, search, sort, open a row for the fix.
   polViolations(r) {
     const on = r.rules.filter(rule => rule.enabled);
+    if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
     if (!on.length) return `<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>${this.t("polNoneOn")}</div></div>`;
     const id = "polviol";
     this.lvState(id, "name", "asc");
@@ -10746,7 +10748,7 @@ class PoliciesMixin {
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },
       { key: "name", label: "sortName", dir: "asc", cell: item => {
         const { open } = this.polItemParts(item);
-        const name = this.nameCell(item.name, item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
+        const name = this.nameCell(item.name, item.repository || item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
         const link = name; // the name cell is the link itself; a button around it would nest controls
         return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}</div></div>`;
       } },
@@ -14135,7 +14137,7 @@ Object.assign(TEXT.de, {
   polRule_user_old_tokens: "Alte Langzeit-Tokens", polDesc_user_old_tokens: "Ein aktives Konto hat Langzeit-Tokens, die mindestens {n} Tage alt sind. Home Assistant merkt sich nicht, wann ein Langzeit-Token benutzt wird; die Regel kann deshalb nur das Alter nennen, nicht, ob es noch gebraucht wird. Nie ein Token-Wert.", polAlso_user_old_tokens: "Alter in Tagen: {ids}",
   polRule_user_dead_tokens: "Langzeit-Tokens abgeschalteter Konten", polDesc_user_dead_tokens: "Ein abgeschaltetes Konto hält noch Langzeit-Tokens. Sie funktionieren nicht mehr und können mit dem Konto gelöscht werden.", polAlso_user_dead_tokens: "Tokens: {ids}",
   polRule_companion_silent: "Companion-App-Gerät meldet sich nicht mehr", polDesc_companion_silent: "Kein beobachteter Sensor eines Companion-App-Geräts hat seit mindestens {n} Tagen etwas gemeldet. Oft ist es ein altes Handy, dessen Eintrag stehen geblieben ist. Die Zeit zählt ab dem Beginn der Beobachtung, \"mindestens\" also. Ein Handy im Energiesparmodus kann ebenfalls still sein. Nur ein Hinweis; entfernt wird in den Einstellungen von Home Assistant.", polIdle: "Seit mindestens {n} Tagen keine Meldung", polAlso_companion_silent: "{ids}",
-  polRule_hacs_archived: "HACS-Integration ist archiviert", polDesc_hacs_archived: "Das GitHub-Repository einer über HACS installierten Integration ist archiviert: Es wird nicht mehr gepflegt und bekommt keine Updates mehr. Stand aus dem Speicher von HACS. Nur ein Hinweis; ob ein Ersatz nötig ist, entscheidest du.", polAlso_hacs_archived: "{ids}",
+  polRule_hacs_archived: "Archiviert und in Verwendung", polDesc_hacs_archived: "Eine Integration oder Karte aus HACS wird benutzt, aber ihr Repository ist archiviert: Es kommen keine Updates mehr. Stand aus dem Speicher von HACS. Nur ein Hinweis; ob ein Ersatz nötig ist, entscheidest du.",
   polRule_hacs_blocked: "HACS-Update braucht neuere Home-Assistant-Version", polDesc_hacs_blocked: "Für eine über HACS installierte Integration wartet ein Update, das HACS nicht installiert, weil es eine neuere Home-Assistant-Version verlangt als die laufende. Nur ein Hinweis; erst Home Assistant aktualisieren.", polAlso_hacs_blocked: "{ids}",
 });
 Object.assign(TEXT.en, {
@@ -14155,7 +14157,7 @@ Object.assign(TEXT.en, {
   polRule_user_old_tokens: "Old long-lived tokens", polDesc_user_old_tokens: "An active account has long-lived tokens that are at least {n} days old. Home Assistant does not record when a long-lived token is used, so the rule can only name the age, not whether it is still needed. Never a token value.", polAlso_user_old_tokens: "Age in days: {ids}",
   polRule_user_dead_tokens: "Long-lived tokens of switched-off accounts", polDesc_user_dead_tokens: "A switched-off account still holds long-lived tokens. They no longer work and can go with the account.", polAlso_user_dead_tokens: "Tokens: {ids}",
   polRule_companion_silent: "Companion app device no longer reports", polDesc_companion_silent: "No watched sensor of a companion app device has reported anything for at least {n} days. Often it is an old phone whose entry was left behind. The time counts from when watching began, so it is \"at least\". A phone in power saving mode can be quiet too. A hint only; removal is done in the Home Assistant settings.", polIdle: "No report for at least {n} days", polAlso_companion_silent: "{ids}",
-  polRule_hacs_archived: "HACS integration is archived", polDesc_hacs_archived: "The GitHub repository of an integration installed through HACS is archived: it is no longer maintained and gets no more updates. Taken from the memory of HACS. A hint only; whether a replacement is needed is up to you.", polAlso_hacs_archived: "{ids}",
+  polRule_hacs_archived: "Archived and in use", polDesc_hacs_archived: "An integration or card from HACS is in use, but its repository is archived: there are no more updates. Taken from the memory of HACS. A hint only; whether a replacement is needed is up to you.",
   polRule_hacs_blocked: "HACS update needs a newer Home Assistant", polDesc_hacs_blocked: "An update waits for an integration installed through HACS, but HACS will not install it because it needs a newer Home Assistant than the one running. A hint only; update Home Assistant first.", polAlso_hacs_blocked: "{ids}",
 });
 
@@ -21284,7 +21286,7 @@ class PolicyRowMixin {
   // The folded-open part of a row: why, then the fix that belongs to the rule. Open and hide sit in the row's menu.
   polDetail(item) {
     const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>`;
-    const fix = item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
+    const fix = item.used_by ? this.archRuleDetail(item) : item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
       : ["entity", "device"].includes(item.object_type) && POL_AREA_RULES.includes(item.rule) ? this.polAreaBlock(item) : "";
     return `<div class="poldetail">${why}${fix}</div>`;
   }
@@ -22239,7 +22241,7 @@ class ComponentsMixin {
   // The state of one HACS repository: what HACS removed comes first, then archived, then an open update.
   hacsState(r) {
     if (r.removed) return { key: r.removed.ignored ? "hacsStateRemovedIgnored" : "hacsStateRemoved", tone: r.removed.ignored ? "mute" : "warn", rank: r.removed.ignored ? 2 : 4 };
-    if (r.archived) return { key: "hacsStateArchived", tone: "warn", rank: 3 };
+    if (r.archived) return { key: "hacsStateArchived", tone: "warn", rank: this.archOpen(r) ? 3.5 : 3 }; // what is still used first
     if (r.pending_update) return { key: "hacsStateUpdate", tone: "warn", rank: 1 };
     return { key: "hacsStateCurrent", tone: "ok", rank: 0 };
   }
@@ -22267,12 +22269,13 @@ class ComponentsMixin {
       { key: "kind", label: "hacsColKind", cell: r => this.esc(this.hacsKind(r)) },
       { key: "installed", label: "hacsColInstalled", cell: r => this.esc(r.installed_version || "–") },
       { key: "latest", label: "hacsColLatest", cell: r => this.esc(r.available_version || "–") },
-      { key: "state", label: "hacsColState", cell: r => `<span class="pill ${st(r).tone}">${this.t(st(r).key)}</span>${r.removed?.reason ? `<small>${this.esc(r.removed.reason)}</small>` : ""}` },
+      { key: "state", label: "hacsColState", cell: r => `<span class="pill ${st(r).tone}">${this.t(st(r).key)}</span>${r.known ? `<small>${this.t("archKnown")}</small>` : ""}${r.removed?.reason ? `<small>${this.esc(r.removed.reason)}</small>` : ""}` },
       use.column,
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: r => this.rowMenuHtml([
         ["mdi:information-outline", "hacsOpenDetails", `data-object="${this.esc(page(r))}"`],
         ["mdi:open-in-new", "hacsOpenInHacs", path(r)],
         ["mdi:github", "intHacsGitHub", `href="${this.esc(`https://github.com/${r.full_name}`)}"`],
+        ...(this.archMenu(r) ? [null, this.archMenu(r)] : []),
       ]) },
     ];
     const kinds = [...new Set(rows.map(r => r.category).filter(Boolean))];
@@ -22286,10 +22289,10 @@ class ComponentsMixin {
       ],
       filters: [
         { name: "kind", label: "hacsColKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) },
-        { name: "state", label: "hacsColState", all: this.t("allStatus"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")]] },
+        { name: "state", label: "hacsColState", all: this.t("allStatus"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")], ["archused", this.t("hacsStateArchUsed")]] },
         use.filter,
       ],
-      filterFns: { usage: use.fn, kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : r.archived) },
+      filterFns: { usage: use.fn, kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : v === "archused" ? this.archUsed(r) : r.archived) },
       text: r => `${r.name} ${r.full_name}`, tie: r => r.id, empty: "hacsNone",
       rowAttrs: r => `data-object="${this.esc(page(r))}" tabindex="0" role="button" aria-label="${this.esc(r.name)}"`,
       columns, exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState"), this.t("usageCol")],
@@ -22374,13 +22377,13 @@ class ComponentsMixin {
     const repos = hacsSt?.data?.repositories || [];
     if (hacsSt) {
       tabs.push({ id: "hacs", icon: "mdi:store-outline", label: this.t("compTabHacs"), hint: this.t("compTabHacsHint"), count: hacsSt.data ? repos.length : null,
-        facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });
+        facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => this.archOpen(r)).length, "compSumArchUsed", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });
     }
     tabs.forEach((t, i) => { tabs[i] = { ...t, facts: t.facts.filter(Boolean), tone: t.facts.some(f => f?.tone === "red") ? "red" : "mute" }; });
     const open = this.viewTabOf("components", tabs, "core");
     if (apps.length || custom.length || repos.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations, the files of the cards
     this.sysEnsure("flows");
-    const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.compHacsList(repos)}`;
+    const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.archHint(repos)}${this.compHacsList(repos)}`;
     const body = open === "apps" ? this.compAppsList(apps) : open === "hacs" ? hacsBody : this.compIntegrationsList(open === "custom" ? custom : core, open);
     const st = this.sysState(open === "hacs" ? "hacs" : "storage");
     const bar = this.pageBar({ at: st.at, loading: st.loading, attr: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"` });
@@ -22449,6 +22452,102 @@ Object.assign(TEXT.en, {
   oftenGroup1: "{device}: 1 entity",
   watchSamples1: "1 check",
 });
+
+// ArchivedMixin: integrations and cards whose repository is archived although something still uses them: the line above the
+// list of HACS, the block on the detail page and the opened row of the rule hacs_archived. Who uses them comes with the
+// repositories (see archived.py), so the list and the rule always agree. Mixed into the panel in 99-register.js.
+Object.assign(TEXT.de, {
+  compSumArchUsed: "archiviert, benutzt", hacsStateArchUsed: "Archiviert, in Verwendung",
+  archHintOne: "1 archiviertes Repository wird noch benutzt", archHintMany: "{n} archivierte Repositories werden noch benutzt",
+  archHintX: "Sie funktionieren weiter, werden aber nicht mehr gepflegt. Such dir in Ruhe einen Ersatz, bevor ein Update von Home Assistant sie stört.", archOnly: "Nur diese zeigen",
+  archTitle: "Wird nicht mehr gepflegt", archWhat: "Das Repository ist archiviert. Es kommen keine Updates mehr, auch keine für neue Versionen von Home Assistant. Installiertes läuft vorerst weiter.",
+  archRiskInt: "Nach einem Update von Home Assistant kann die Integration ausfallen, ohne dass sie noch jemand anpasst. Dann fehlen den Stellen, die sie benutzen, die Werte.",
+  archRiskCard: "Nach einem Update von Home Assistant kann die Karte einen Fehler zeigen. Automationen sind davon nicht betroffen.",
+  archNone: "Housekeeper findet keine Stelle, die es benutzt. Brauchst du es nicht mehr, kannst du es entfernen.", archNa: "Ob es noch benutzt wird, kann Housekeeper nicht feststellen.",
+  archNext: "Ein Nachfolger steht oft in der Beschreibung des Repositorys. Housekeeper kennt ihn nicht.",
+  archKnow: "Ist mir bekannt", archKnown: "Bekannt", archKnownNote: "Du hast das als bekannt vermerkt. Es zählt nicht mehr mit.", archUnknow: "Wieder melden", archUsers: "Wird benutzt von", archUsed: "verwendet",
+});
+Object.assign(TEXT.en, {
+  compSumArchUsed: "archived, in use", hacsStateArchUsed: "Archived, in use",
+  archHintOne: "1 archived repository is still in use", archHintMany: "{n} archived repositories are still in use",
+  archHintX: "They keep working but are no longer maintained. Take your time to find a replacement before an update of Home Assistant breaks them.", archOnly: "Show only these",
+  archTitle: "No longer maintained", archWhat: "The repository is archived. There will be no more updates, not even for new versions of Home Assistant. What is installed keeps running for now.",
+  archRiskInt: "After an update of Home Assistant the integration can fail, and nobody will fix it. The places that use it then miss their values.",
+  archRiskCard: "After an update of Home Assistant the card can show an error. Automations are not affected.",
+  archNone: "Housekeeper finds no place that uses it. If you no longer need it, you can remove it.", archNa: "Housekeeper cannot tell whether it is still in use.",
+  archNext: "A successor is often named in the description of the repository. Housekeeper does not know it.",
+  archKnow: "I know about this", archKnown: "Known", archKnownNote: "You marked this as known. It no longer counts.", archUnknow: "Report again", archUsers: "Used by", archUsed: "used",
+});
+
+class ArchivedMixin {
+  // Archived and used by something; `open` leaves out what the person marked as known.
+  archUsed(r) { return Boolean(r?.archived && r.used_by?.length); }
+
+  archOpen(r) { return this.archUsed(r) && !r.known; }
+
+  archHint(rows) {
+    const n = rows.filter(r => this.archOpen(r)).length;
+    if (!n || this.lfList(this.lv?.hacsrepos?.f?.state).includes("archused")) return "";
+    return `<div class="archhint"><div><strong>${n === 1 ? this.t("archHintOne") : this.t("archHintMany", { n: this.formatNumber(n) })}</strong><small>${this.t("archHintX")}</small></div><button type="button" class="btn" data-lf-set="hacsrepos|state|archused">${this.t("archOnly")}</button></div>`;
+  }
+
+  // "I know about this" or its way back; the key is the one of the rule, so both places follow.
+  archKnowAttr(key, on) { return `data-arch-know="${this.esc(key)}" data-arch-value="${on ? 1 : 0}"`; }
+
+  archMenu(r) {
+    if (!this.archUsed(r) || !r.known_key) return null;
+    return r.known ? ["mdi:eye-outline", "archUnknow", this.archKnowAttr(r.known_key, false)] : ["mdi:check", "archKnow", this.archKnowAttr(r.known_key, true)];
+  }
+
+  archGitHub(name) {
+    return name ? `<a class="btn" href="${this.esc(`https://github.com/${name}`)}" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:github"></ha-icon>${this.t("intHacsGitHub")}</a>` : "";
+  }
+
+  // The block on top of the page of an integration or a repository; nothing while it is maintained.
+  archCard(r) {
+    if (!r?.archived) return "";
+    const used = this.archUsed(r), card = r.category === "plugin";
+    const text = [this.t("archWhat"), used ? this.t(card ? "archRiskCard" : "archRiskInt") : this.t(r.used_by ? "archNone" : "archNa"), ...(used ? [this.t("archNext")] : []), ...(r.known ? [this.t("archKnownNote")] : [])];
+    const know = used && r.known_key ? `<button type="button" class="btn" ${this.archKnowAttr(r.known_key, !r.known)}>${this.t(r.known ? "archUnknow" : "archKnow")}</button>` : "";
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("archTitle")}</h2><span class="pill ${r.known ? "mute" : "warn"}">${this.t(r.known ? "archKnown" : "hacsStateArchived")}</span></div><div class="pad archtext">${text.map(x => `<p>${x}</p>`).join("")}<div class="actions">${this.archGitHub(r.full_name)}${r.used_by ? `<button type="button" class="btn" data-removal>${this.t("rmTitle")}</button>` : ""}${know}</div></div></section>`;
+  }
+
+  // The same for an integration: its repository is found in the list of HACS, which is read once when it is needed.
+  archOfIntegration(item) {
+    if (!item.hacs?.archived) return "";
+    const rows = this.sysEnsure("hacs").data?.repositories || [];
+    return this.archCard(rows.find(r => r.category === "integration" && r.domain === item.domain));
+  }
+
+  // A row of the rule: what it is and how many places use it, and folded open who they are.
+  archPlaces(item) {
+    const n = item.used_by.length, unit = item.category === "plugin" ? "usageDash" : "usagePlaces";
+    return `${this.hacsKind(item)} · ${this.t("archUsed")} ${n === 1 ? this.t(`${unit}1`) : this.t(unit, { n: this.formatNumber(n) })}`;
+  }
+
+  archRuleDetail(item) {
+    const users = item.used_by.map(key => this.findObject(key)).filter(Boolean);
+    const list = users.length ? `<strong>${this.t("archUsers")}</strong>${users.slice(0, USAGE_SHOWN).map(o => this.usageRow(o, this.t(o.object_type))).join("")}${users.length > USAGE_SHOWN ? `<button type="button" class="link" data-object="${this.esc(this.objectKey(item))}">${this.t("usageAll", { n: this.formatNumber(users.length) })}</button>` : ""}` : "";
+    const know = `<button type="button" class="btn" ${this.archKnowAttr(item.key, !item.ignored)}>${this.t(item.ignored ? "archUnknow" : "archKnow")}</button>`;
+    return `${list}<div class="actions">${this.archGitHub(item.repository)}<button type="button" class="btn" data-arch-removal="${this.esc(this.objectKey(item))}">${this.t("rmTitle")}</button>${item.by === "label" || item.by === "rule" ? "" : know}</div>`;
+  }
+
+  async archKnowSet(key, on) {
+    try { await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: on, ...(on ? { kind: "ignore" } : {}) }); }
+    catch (err) { this.toast(this.errText(err), true); return; }
+    await Promise.all([this.sysLoad("hacs"), ...(this.policies ? [this.loadPolicies()] : [])]);
+  }
+
+  bindArchived(root) {
+    root.querySelectorAll("[data-arch-know]").forEach(el => el.onclick = () => this.archKnowSet(el.dataset.archKnow, el.dataset.archValue === "1"));
+    root.querySelectorAll("[data-arch-removal]").forEach(el => el.onclick = async () => {
+      const item = this.findObject(el.dataset.archRemoval);
+      if (!item) return;
+      await this.openObject(item);
+      this.detailTab = "removal"; this.render();
+    });
+  }
+}
 
 // The card recommends the object note for a quiet outage, as the page "Fix" does.
 Object.assign(TEXT.de, { fcRecQuiet: "Seit {span} aus, und kaum etwas hängt daran. Ist das so gewollt, passt eine Objekt-Notiz." });
@@ -22599,7 +22698,7 @@ class IntegrationPageMixin {
     });
     const usage = item.custom ? this.usageCard(this.usageOfDomain(item.domain, this.intEntries(item)), "used") : "";
     const entries = rows || docs ? `<section class="panel"><div class="panelhead"><h2>${this.t(rows ? "intEntriesTitle" : "intDocs")}</h2>${docs ? `<div class="actions">${docs}</div>` : ""}</div>${rows}</section>` : "";
-    return `<div class="stack">${usage}${entries}${hacs}${folder}</div>`;
+    return `<div class="stack">${this.archOfIntegration(item)}${usage}${entries}${hacs}${folder}</div>`;
   }
 
   // What HACS says about the integration, for custom integrations that HACS installed.
@@ -23384,6 +23483,9 @@ class UsageMixin {
   // The same for a repository; null while the storage report that names the card files is still being read.
   usageOfRepo(r) {
     const na = why => ({ key: "na", sources: [], why });
+    // For an archived repository the list of HACS says itself who uses it, so that it agrees with the rule.
+    const known = r.archived ? (r.used_by || []).map(k => this.findObject(k)).filter(Boolean) : [];
+    if (known.length) return { key: "used", sources: known, unit: r.category === "integration" ? "usagePlaces" : "usageDash" };
     if (r.category === "integration") {
       if (!r.domain || !this.customInstalled()) return na("na");
       return this.usageOfDomain(r.domain, this.findObject(`integration:${r.domain}`)?.entries || []);
@@ -23451,7 +23553,7 @@ class UsageMixin {
     if (r.category === "plugin") this.sysEnsure("storage");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t("hacsColRepo")}</span></div>
       <div class="panel detailhead">${this.tile("repository")}<div><div class="headpills"><span class="pill mute">${this.esc(this.hacsKind(r))}</span></div><h1>${this.esc(r.name)}</h1><span class="id">${this.esc(r.full_name)}</span></div></div>
-      <div class="stack">${this.usageCard(this.usageOfRepo(r))}${this.intHacsCard(r)}</div>`;
+      <div class="stack">${this.archCard(r)}${this.usageCard(this.usageOfRepo(r))}${this.intHacsCard(r)}</div>`;
   }
 }
 
@@ -31044,6 +31146,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindCriteriaHistory(root);
     this.bindBackupCleanup(root);
     this.bindCardResources(root);
+    this.bindArchived(root);
     this.bindDetailEdit(root);
     this.bindPolSel(root);
     this.bindPolExempt(root);
@@ -31438,7 +31541,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

@@ -354,20 +354,14 @@ def test_companion_silent_names_only_phones_whose_watched_sensors_all_went_quiet
     assert rule["items"][0]["idle_days"] == 40
 
 
-def test_hacs_rules_name_each_integration_once_not_each_entry() -> None:
-    def entry(object_id: str, **hacs) -> dict:
-        return obj(
-            "config_entry", object_id, domain="demo", integration_name="Demo", hacs=hacs or None
-        )
-
+def test_hacs_blocked_names_each_integration_once_not_each_entry() -> None:
+    blocked = {"archived": False, "blocked": True}
     objects = [
-        entry("e1", archived=True, blocked=False),
-        entry("e2", archived=True, blocked=False),
-        obj("config_entry", "e3", domain="other", hacs={"archived": False, "blocked": True}),
+        obj("config_entry", "e1", domain="demo", integration_name="Demo", hacs=blocked),
+        obj("config_entry", "e2", domain="demo", integration_name="Demo", hacs=blocked),
         obj("config_entry", "e4", domain="builtin"),
     ]
-    assert ids(run(objects, "hacs_archived")) == ["e1"]
-    assert ids(run(objects, "hacs_blocked")) == ["e3"]
+    assert ids(run(objects, "hacs_blocked")) == ["e1"]
 
 
 def test_template_rules() -> None:

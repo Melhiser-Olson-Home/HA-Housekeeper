@@ -5967,6 +5967,26 @@ test("the HACS tab lists every repository, puts what HACS removed first and open
   assert.ok(!shadow.innerHTML.includes("every installed repository"), "without HACS there is no tab");
 });
 
+test("an archived repository something uses is named above the list, on its page and in the rule, until it is known", async () => {
+  const { el, shadow } = systemPanel("en");
+  const repo = (id, category, extra) => ({ id, name: id, full_name: `me/${id}`, category, domain: category === "integration" ? id : null, installed_version: "1", available_version: "1", archived: true, known: null, known_key: `policy.hacs_archived|${id}|`, ...extra });
+  const repos = [repo("heat", "integration", { used_by: ["automation:automation.a"] }), repo("chart", "plugin", { used_by: ["dashboard:d"] }), repo("clock", "plugin", { used_by: [] }), repo("look", "theme", { used_by: null })];
+  el.data = { ...DATA, meta: { ...DATA.meta, hacs_available: true, custom_installed: [{ domain: "heat", name: "Heat", loaded: true, hacs: { id: "heat", archived: true } }] }, edges: [], action_calls: { "heat.boost": ["automation:automation.a"] },
+    objects: [{ object_type: "automation", object_id: "automation.a", name: "Night", status: "active" }, { object_type: "dashboard", object_id: "d", name: "Energy", status: "active" }] };
+  Object.assign(el.sysState("hacs"), { requested: true, data: { available: true, repositories: repos } });
+  el.view = "components"; el.viewTab = { components: "hacs" }; el.render();
+  assert.ok(shadow.innerHTML.includes("2 archived repositories are still in use"));
+  repos[0].known = { kind: "ignore" }; el.render();
+  assert.ok(shadow.innerHTML.includes("1 archived repository is still in use") && shadow.innerHTML.includes('data-arch-value="0"'), "what is known no longer counts and can be taken back");
+  for (const [key, text] of [["integration:heat", "the integration can fail"], ["repository:chart", "Automations are not affected"], ["repository:clock", "finds no place"], ["repository:look", "cannot tell"]]) {
+    await el.openObject(el.findObject(key)); el.render();
+    assert.ok(shadow.innerHTML.includes(text) && !shadow.innerHTML.includes(el.t("renderError")), key);
+  }
+  const item = { object_type: "repository", object_id: "chart", name: "chart", key: "k", rule: "hacs_archived", category: "plugin", repository: "me/chart", used_by: ["dashboard:d"] };
+  assert.ok(el.polItemNote(item).includes("Card · used on 1 dashboard"));
+  assert.ok(el.polDetail(item).includes("Energy") && el.polDetail(item).includes('data-arch-know="k" data-arch-value="1"'));
+});
+
 test("the usage of integrations, repositories and apps says what is known and never more", async () => {
   const { el, shadow } = systemPanel("en");
   const entry = (id, domain) => ({ object_type: "config_entry", object_id: id, name: id, domain, custom: true, status: "active" });
