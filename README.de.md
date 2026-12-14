@@ -46,9 +46,9 @@ Das Ziel ist keine aggressive automatische Bereinigung. Housekeeper hilft zunäc
 | --- | --- |
 | ![Befunde](screenshots/showcase/findings-desktop-light.png) | ![Reparieren](screenshots/showcase/repair-desktop-light.png) |
 
-| Aufräumen | Abhängigkeitspfad |
+| Aufräumen | Abhängigkeiten |
 | --- | --- |
-| ![Aufräumen](screenshots/showcase/cleanup-desktop-light.png) | ![Abhängigkeitspfad](screenshots/showcase/graph-desktop-light.png) |
+| ![Aufräumen](screenshots/showcase/cleanup-desktop-light.png) | ![Abhängigkeiten](screenshots/showcase/graph-desktop-light.png) |
 
 | Automationen | Zuverlässigkeit |
 | --- | --- |

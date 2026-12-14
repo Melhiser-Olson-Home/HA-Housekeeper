@@ -10,15 +10,17 @@ class GraphMixin {
   useGraph() { return this.prefs.graphMode === "graph" && this.canGraph(); }
 
   // Walks the edges level by level from the object. Left: what the object comes from (non-usage
-  // edges pointing at it). Right: what uses it (usage edges pointing at it) and what it uses
-  // (edges leaving it). Returns nodes per level, the edges between included nodes and the notes.
+  // edges pointing at it) and what it uses (usage edges leaving it). Right: what uses it (usage edges pointing at it)
+  // and what it provides (the other edges leaving it). So a value always flows from left to right. Returns nodes per level, the edges between included nodes and the notes.
   graphModel(item, key, { depth = 1, relation = "", certainOnly = false, limit = GRAPH_NODE_STEP, group = true, open = new Set() } = {}) {
     const matches = r => !relation || (relation === "@origin" ? !USAGE_RELATIONS.includes(r) : relation === "@usage" ? USAGE_RELATIONS.includes(r) : r === relation);
     const keep = e => matches(e.relation) && (!certainOnly || e.confidence === "certain");
     const sides = {
-      left: { levels: [], seen: new Map(), next: node => this.edgesTo(node).filter(e => !USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.source, e]) },
+      left: { levels: [], seen: new Map(), next: (node, via) => (via === "out"
+        ? this.edgesFrom(node).filter(e => USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.target, e])
+        : this.edgesTo(node).filter(e => !USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.source, e])) },
       right: { levels: [], seen: new Map(), next: (node, via) => (via === "out"
-        ? this.edgesFrom(node).filter(keep).map(e => [e.target, e])
+        ? this.edgesFrom(node).filter(e => !USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.target, e])
         : this.edgesTo(node).filter(e => USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.source, e])) },
     };
     const edges = [], cycles = new Set(), loops = new Map();
@@ -32,8 +34,9 @@ class GraphMixin {
       for (let level = 1; level <= depth && frontier.length; level++) {
         const found = [];
         for (const parent of frontier) {
-          const candidates = name === "right" && parent.key === key
-            ? [...sides.right.next(key, "in").map(([k, e]) => [k, e, "in"]), ...sides.right.next(key, "out").map(([k, e]) => [k, e, "out"])]
+          // On the left every node is asked both ways: what the object uses has an origin of its own.
+          const candidates = name === "left" || parent.key === key
+            ? [...side.next(parent.key, "in").map(([k, e]) => [k, e, "in"]), ...side.next(parent.key, "out").map(([k, e]) => [k, e, "out"])]
             : side.next(parent.key, parent.via).map(([k, e]) => [k, e, parent.via]);
           for (const [other, edge, via] of candidates) {
             const known = side.seen.get(other);

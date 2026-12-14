@@ -61,7 +61,7 @@ class KnownMixin {
   knownUsage(key) {
     const counts = {};
     for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) { const type = e.source.split(":")[0]; counts[type] = (counts[type] || 0) + 1; }
-    return Object.entries(counts).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
   }
 
   knownLoadRecorder(id, type = "entity") {
@@ -110,7 +110,7 @@ class KnownMixin {
     for (const key of keys) for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) sources.set(e.source, e.source.split(":")[0]);
     const counts = {};
     for (const type of sources.values()) counts[type] = (counts[type] || 0) + 1;
-    return Object.entries(counts).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
   }
 
   knownMarkLine(item) {

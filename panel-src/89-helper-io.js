@@ -8,7 +8,7 @@ Object.assign(TEXT.de, {
   err_not_helper: "Das ist kein Helfer, den Housekeeper exportieren darf.",
   undo_conflict_helper_flow: "nicht wiederhergestellt: Home Assistant konnte den Helfer nicht neu anlegen. Das Backup bringt ihn zurück",
   reason_invalid_helper: "Die Datei enthält für diesen Helfer keine brauchbaren Angaben.",
-  sim_helper_created: "{count} Helfer werden erstellt (rückgängig: werden gelöscht)", check_helper_created: "Helfer ist erstellt", actKind_import_helper: "Helfer erstellt",
+  sim_helper_created: "{count} Helfer werden erstellt (rückgängig: werden gelöscht)", sim_helper_created1: "1 Helfer wird erstellt (rückgängig: wird gelöscht)", check_helper_created: "Helfer ist erstellt", actKind_import_helper: "Helfer erstellt",
   confirmedSummaryHelperImport: "Der Helfer wird aus der Datei neu erstellt, mit den alten Entitäts-IDs und Einstellungen. Das lässt sich rückgängig machen: der neue Helfer wird gelöscht.",
 });
 Object.assign(TEXT.en, {
@@ -20,7 +20,7 @@ Object.assign(TEXT.en, {
   err_not_helper: "This is not a helper Housekeeper may export.",
   undo_conflict_helper_flow: "not restored: Home Assistant could not create the helper anew. The backup brings it back",
   reason_invalid_helper: "The file holds no usable details for this helper.",
-  sim_helper_created: "{count} helper(s) are created (undo deletes them)", check_helper_created: "Helper is created", actKind_import_helper: "Helper created",
+  sim_helper_created: "{count} helpers are created (undo deletes them)", sim_helper_created1: "1 helper is created (undo deletes it)", check_helper_created: "Helper is created", actKind_import_helper: "Helper created",
   confirmedSummaryHelperImport: "The helper is created anew from the file, with the old entity IDs and settings. This can be undone: the new helper is deleted.",
 });
 

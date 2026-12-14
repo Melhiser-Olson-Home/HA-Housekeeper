@@ -14,8 +14,10 @@ class InventoryMixin {
   set statusFilter(v) { this.invSetFilter("status", v); }
   get labelList() { return this.lfList(this.invState().f.label); }
   get reasonList() { return this.lfList(this.invState().f.reason); }
+  // "Enabled" beside the state "Active" says the same twice.
+  invReason(item) { return item.reason === "enabled" ? "" : item.reason; }
   // The reason of the column "Reason" as a value to filter by: the cause of the state, missing references, or why an entity is off.
-  invReasonKey(item) { return item.reason || (item.missing_reference_count ? "missingReferences" : "") || (item.entity_status && item.entity_status !== "active" && item.entity_reason) || ""; }
+  invReasonKey(item) { return this.invReason(item) || (item.missing_reference_count ? "missingReferences" : "") || (item.entity_status && item.entity_status !== "active" && item.entity_reason) || ""; }
   get labelFilter() { return this.labelList.join(","); }
   set labelFilter(v) { this.invSetFilter("label", v); }
   // The origin only means something for integrations: it is dropped with any other type.
@@ -40,7 +42,7 @@ class InventoryMixin {
     const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
     return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
-      const reason = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
+      const reason = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
@@ -146,7 +148,7 @@ class InventoryMixin {
     const integ = this.typeFilter === "config_entry", helperMode = this.typeFilter === "helper";
     const integCols = [...(integ ? ["version", "entities"] : []), ...(helperMode ? ["usedByCol", "changedCol", "helperAreaCol", "helperLabelCol"] : [])];
     const colValue = (item, k) => k === "version" ? (item.object_type === "config_entry" ? item.integration_version || "" : "") : k === "entities" ? (item.object_type === "config_entry" ? item.entity_count ?? 0 : "") : k === "usedByCol" ? this.usedByCount(item) ?? "" : k === "helperAreaCol" ? this.helperPlaceText(item, "areas") : k === "helperLabelCol" ? this.helperPlaceText(item, "labels") : item.last_changed || "";
-    const reasonText = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? `${item.missing_reference_count} ${this.t("missingReferences")}` : item.entity_status && item.entity_status !== "active" && item.entity_reason ? this.t(item.entity_reason) : "");
+    const reasonText = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? `${item.missing_reference_count} ${this.t("missingReferences")}` : item.entity_status && item.entity_status !== "active" && item.entity_reason ? this.t(item.entity_reason) : "");
     this.setExporter("inventory", "inventory", [this.t("name"), "ID", this.t("type"), this.t("status"), this.t("reason"), this.t("since"), ...(integ ? [this.t("origin")] : []), ...integCols.map(k => this.t(k))], () => rows.map(i => [i.name, i.object_id, this.t(i.object_type), this.statusLabel(i.status), reasonText(i), i.status_since || "", ...(integ ? [i.object_type === "config_entry" ? this.t(i.custom ? "originKindCustom" : "originKindCore") : ""] : []), ...integCols.map(k => colValue(i, k))]));
     const sorts = [
       { key: "name", label: "sortName", dir: "asc" }, { key: "type", label: "sortType", dir: "asc" }, { key: "status", label: "status", dir: "asc" },
@@ -223,7 +225,7 @@ class InventoryMixin {
     const table = `<table class="invtypes"><thead><tr><th>${this.t("type")}</th><th>${this.t("invColCount")}</th><th>${this.t("invColShare")}</th><th>${this.statusLabel("unavailable")}</th><th>${this.statusLabel("orphaned")}</th></tr></thead><tbody>${rows.map(lineWithSub).join("")}${others}${allRow}</tbody></table>${more}`;
     const filtered = this.typeFilter || this.statusFilter;
     const shown = this.filtered().length;
-    return `<div class="panel">${this.fold("inv_types", { title: this.esc(this.t("byType")), pill: filtered ? this.t("invOfAll", { n: this.formatNumber(shown), total: this.formatNumber(all.length) }) : "" }, `<div class="invbody">${donut}<div class="tablewrap">${table}</div></div>`, true)}</div>`;
+    return `<div class="panel">${this.fold("inv_types", { title: this.esc(this.t("byType")), pill: filtered ? this.t("invOfAll", { n: this.formatNumber(shown), total: this.formatNumber(all.length) }) : "" }, `<div class="invbody">${donut}<div class="tablewrap">${table}</div></div>`, !this.fcPhone())}</div>`; // on a phone it would fill the screen above the list
   }
 
   // Where an object stands: the floor and area that contain it, or those of the device it comes from. Not part of the origin chain.

@@ -400,10 +400,12 @@ class SystemMixin {
       const panel = (id, body, legend = "accLegend") => `<div class="panel">${legend ? `<p class="factnote">${this.t(legend)}</p>` : ""}${body}${this.howCounted("accFootnote")}</div>`;
       const hi = list => list.filter(e => e.risk === "high").length;
       const tone = (n, level = "red") => (n ? level : "ok");
+      // High is normal for a radio or the companion app; red is only what is new or has risen since the last look.
+      const riskTile = list => { const n = list.filter(e => e.change).length, high = hi(list); return { count: list.length, tone: n ? "red" : "mute", ...(n ? { pill: this.t("accTabNew", { n: this.formatNumber(n) }), pillTone: "red" } : high ? { pill: this.t("accTabHigh", { n: this.formatNumber(high) }), pillTone: "mute" } : {}) }; };
       const tabs = [
-        { id: "sys", icon: "mdi:shield-key-outline", label: this.t("accSysTitle"), hint: this.t("accSysHint"), count: sys.length, tone: tone(hi(sys)), ...(hi(sys) ? { pill: this.t("accTabHigh", { n: this.formatNumber(hi(sys)) }), pillTone: "red" } : {}) },
-        { id: "cloud", icon: "mdi:cloud-outline", label: this.t("accCloudTitle"), hint: this.t("accCloudHint"), count: cloud.length, tone: tone(hi(cloud)), ...(hi(cloud) ? { pill: this.t("accTabHigh", { n: this.formatNumber(hi(cloud)) }), pillTone: "red" } : {}) },
-        r.apps_available ? { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsHint"), count: appList.length, tone: tone(hi(appList)), ...(hi(appList) ? { pill: this.t("accTabHigh", { n: this.formatNumber(hi(appList)) }), pillTone: "red" } : {}) } : { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsNoSupervisor"), disabled: true },
+        { id: "sys", icon: "mdi:shield-key-outline", label: this.t("accSysTitle"), hint: this.t("accSysHint"), ...riskTile(sys) },
+        { id: "cloud", icon: "mdi:cloud-outline", label: this.t("accCloudTitle"), hint: this.t("accCloudHint"), ...riskTile(cloud) },
+        r.apps_available ? { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsHint"), ...riskTile(appList) } : { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsNoSupervisor"), disabled: true },
       ];
       tabs.push({ id: "inbound", icon: "mdi:earth", label: this.t("accInTitle"), hint: this.t("accInHint"), count: inbound.length, tone: tone(inboundWarn, "warn"), ...(inboundWarn ? { pill: this.t("accTabOpen", { n: this.formatNumber(inboundWarn) }), pillTone: "warn" } : {}) });
       if (hooks.length) tabs.push({ id: "hooks", icon: "mdi:webhook", label: this.t("accHooksTitle"), hint: this.t("accHooksHint"), count: hooks.length, tone: tone(hooksOpen, "warn"), ...(hooksOpen ? { pill: this.t("accTabOpen", { n: this.formatNumber(hooksOpen) }), pillTone: "warn" } : {}) });
@@ -625,11 +627,11 @@ class SystemMixin {
       const finds = [
         { kind: "reauth", tone: "red", level: "warn", list: entries.filter(e => e.reauth) },
         { kind: "new", tone: "mute", level: "hint", list: entries.filter(e => e.secret_new) },
-        { kind: "gap", tone: "warn", level: "warn", list: entries.filter(e => state(e) !== "set" && !e.gap_known) },
+        { kind: "gap", tone: "mute", level: "hint", list: entries.filter(e => state(e) !== "set" && !e.gap_known) },
         { kind: "disabled", tone: "warn", level: "warn", list: entries.filter(kept) },
       ].filter(f => f.list.length);
       const tabs = [
-        { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: finds.some(f => f.tone === "red") ? "red" : finds.length ? "warn" : "ok" },
+        { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: finds.some(f => f.tone === "red") ? "red" : finds.some(f => f.tone === "warn") ? "warn" : "ok" },
         { id: "entries", icon: "mdi:key-outline", label: this.t("secListTitle"), hint: this.t("secSumEntriesSub", { n: this.formatNumber(entries.reduce((n, e) => n + count(e, true), 0)) }), count: entries.length, tone: "ok" },
       ];
       const open = this.viewTabOf("secrets", tabs, finds.length ? "findings" : "entries");
@@ -663,8 +665,9 @@ class SystemMixin {
       if (open === "entries") return `<div class="stack">${head}${nav}${panel("secListTitle", "secListHint", entryList("seclist", entries, false), "secFootnote")}</div>`;
       // To check: one fold per thing that stands out, with the entries it is about.
       const body = f => entryList(`secfind_${f.kind}`, f.list, true);
-      const folds = finds.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
-      const rows = finds.length ? `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}` : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("secFindNone")}</div>`;
+      const folds = list => list.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
+      const section = (title, list) => (list.length ? `<h3 class="expohd">${this.t(title)}</h3>${folds(list)}` : "");
+      const rows = finds.length ? section("expoToCheck", finds.filter(f => f.level === "warn")) + section("expoToNote", finds.filter(f => f.level !== "warn")) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("secFindNone")}</div>`;
       return `<div class="stack">${head}${nav}<div class="panel">${rows}<p class="factnote">${this.t("persMoved")} <button type="button" class="link" data-jump="persons">${this.t("persons")}</button></p>${this.howCounted("secFootnote")}</div></div>`;
     });
   }

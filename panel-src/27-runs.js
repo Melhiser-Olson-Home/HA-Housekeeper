@@ -38,8 +38,8 @@ class RunsMixin {
       long_run: () => this.t("rfLongRun", { longest: this.runsDuration(f.longest_ms), normal: this.runsDuration(f.normal_ms) }),
       after_update: () => this.t("rfAfterUpdate", { after: f.rate_after, before: f.rate_before, what: this.esc(f.event === "ha_version" ? this.t("rfWhatHa", { to: f.to || "" }) : this.t("rfWhatEntry", { domain: f.domain || "", to: f.to || "" })) }),
       long_wait: () => this.t("rfLongWait", { duration: this.relDuration(f.seconds) }),
-      wait_no_timeout: () => this.t("rfWaitNoTimeout", { n: f.count }),
-      continue_on_error: () => this.t("rfContinue", { n: f.count }),
+      wait_no_timeout: () => this.tCount("rfWaitNoTimeout", f.count),
+      continue_on_error: () => this.tCount("rfContinue", f.count),
     }[f.kind];
     return p ? p() : "";
   }

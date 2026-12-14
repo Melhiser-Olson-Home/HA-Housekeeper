@@ -31,7 +31,7 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  ratingTitle: "Bewertung", ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingNoReason: "Nichts nutzt dieses Objekt", 
+  ratingTitle: "Bewertung", ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingUses: "{n} Stellen benutzen es", ratingUses1: "1 Stelle benutzt es", ratingNoReason: "Nichts nutzt dieses Objekt", 
   ratingCertMeaning: "Wie gut die Diagnose belegt ist, nicht wie schlimm der Befund ist.", certLevel_proven: "Belegt", certLevel_reported: "Gemeldet", certLevel_derived: "Abgeleitet", certLevel_guessed: "Vermutet", certNote_runtime_reference: "Verweis aus der Laufzeit-Extraktion {delta} %", certNote_pattern: "Wiederkehrendes Muster um {hour} Uhr {delta} %", certNote_duration: "Besteht seit {days} Tagen {delta} %", certNote_cause: "Nie gewisser als die Ursache ({cap} %)", certDisclaimer: "Eine Abschätzung, keine Messung.",
   
   
@@ -40,7 +40,7 @@ Object.assign(TEXT.de, {
 });
 
 Object.assign(TEXT.en, {
-  ratingTitle: "Rating", ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingNoReason: "Nothing uses this object", 
+  ratingTitle: "Rating", ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingUses: "{n} places use it", ratingUses1: "1 place uses it", ratingNoReason: "Nothing uses this object", 
   ratingCertMeaning: "How well the diagnosis is supported, not how bad the finding is.", certLevel_proven: "Proven", certLevel_reported: "Reported", certLevel_derived: "Derived", certLevel_guessed: "Guessed", certNote_runtime_reference: "Reference from the runtime extraction {delta} %", certNote_pattern: "Recurring pattern at {hour}:00 {delta} %", certNote_duration: "Has lasted {days} days {delta} %", certNote_cause: "Never more certain than its cause ({cap} %)", certDisclaimer: "An estimate, not a measurement.",
   
   

@@ -952,7 +952,7 @@ class HAHousekeeperPanel extends HTMLElement {
       batteries: [this.t("batteries"), this.t("batteriesSubtitle")],
       reminders: [this.t("reminders"), this.t("remindersSubtitle")],
       unreferenced: [this.t("unreferenced"), this.t("unreferencedSubtitle")],
-      graph: [this.t("pathTitle"), this.t("pathSubtitle")],
+      graph: [this.t("graph"), this.t("pathSubtitle")],
       settings: [this.t("settings"), this.t("settingsSubtitle")],
       cleanup: [this.t("cleanup"), this.t("cleanupSubtitle")],
       repair: [this.t("repair"), this.t("repairSubtitle")],

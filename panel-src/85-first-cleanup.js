@@ -9,7 +9,7 @@ const FC_BULK_LIMIT = 1000;
 const FC_FINAL_ACTIONS = ["fixed", "limit", "ran", "rule"];
 
 Object.assign(TEXT.de, {
-  fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
+  fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcSimilarTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
   fcPosSkipped: "{n} übersprungen", fcPosSkippedOf: "davon {n} übersprungen", fcPosAgain: "wieder zeigen", fcSkippedShow: "Die übersprungenen Karten zeigen",
   fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} davon neu", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
   fcFollowsHead1: "Daran hängt {n} Folgebefund", fcFollowsHead: "Daran hängen {n} Folgebefunde", fcFollowsCover: "„Später“ und „Passt so“ gelten auch dafür", fcLogFollows1: "{n} Folge", fcLogFollows: "{n} Folgen",
@@ -17,7 +17,7 @@ Object.assign(TEXT.de, {
   fcReleasedLike: "Wie ihren Ausfall behandeln", fcReleasedLikeHint: "Gleiche Antwort und Frist wie beim Gerät oder der Integration. Lässt sich zurücknehmen.", fcReleasedCards: "Einzeln ansehen", fcReleasedCardsHint: "Sie bleiben als Karten im Rundgang.",
 });
 Object.assign(TEXT.en, {
-  fcWelAsk: "How do you want to go about it?", fcForFindings1: "for {n} finding.", fcForFindings: "for {n} findings.", fcTogether: "What belongs together is on one card.", fcAllSuggest1: "Plus {n} suggestion for a note.", fcAllSuggest: "Plus {n} suggestions for notes.", fcPauseAny: "Pause at any time.",
+  fcWelAsk: "How do you want to go about it?", fcForFindings1: "for {n} finding.", fcForFindings: "for {n} findings.", fcSimilarTogether: "What belongs together is on one card.", fcAllSuggest1: "Plus {n} suggestion for a note.", fcAllSuggest: "Plus {n} suggestions for notes.", fcPauseAny: "Pause at any time.",
   fcPosSkipped: "{n} skipped", fcPosSkippedOf: "{n} of them skipped", fcPosAgain: "show again", fcSkippedShow: "Show the skipped cards",
   fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} of them new", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
   fcFollowsHead1: "{n} follow-up hangs on it", fcFollowsHead: "{n} follow-ups hang on it", fcFollowsCover: "“Later” and “Fine as is” cover them too", fcLogFollows1: "{n} follow-up", fcLogFollows: "{n} follow-ups",

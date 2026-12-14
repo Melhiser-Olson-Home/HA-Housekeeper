@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"395d48dc5f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"699055cfe5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cbb4fee224"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c0ff3a6c33"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"1b23aa4bdb"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"37cd454251"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"66a4ad164c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"98d37096b3"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f00dfeeabb"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"92f471d15d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"60d7b6f6be"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4c641c779c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"72684b148f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cfddd276f6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"866bea9d21"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"23c13fd246"}];
 
 const TEXT = {
   de: {
@@ -11,7 +11,7 @@ const TEXT = {
     allStatus: "Alle Zustände", search: "Name, ID, Integration …",
     name: "Name", type: "Typ", status: "Zustand", reason: "Begründung",
     tabsLabel: "Abschnitte des Objekts", tabOverview: "Übersicht", tabRelations: "Abhängigkeiten", tabTechnical: "Technische Daten", tabAttributes: "Attribute",
-    sumCause: "Ursache", sumIntegration: "Integration", sumDevice: "Gerät", sumArea: "Bereich", sumEntity: "Entität", sumBelongsTo: "Gehört zu", sumRisk: "Risiko beim Entfernen", riskNone: "keine Verwendung gefunden", riskHits: "{n} Verwendungen, davon sicher: {c}",
+    sumCause: "Ursache", sumIntegration: "Integration", sumDevice: "Gerät", sumArea: "Bereich", sumEntity: "Entität", sumBelongsTo: "Gehört zu", sumRisk: "Risiko beim Entfernen", riskNone: "keine Verwendung gefunden", riskHits: "{n} Verwendungen, davon sicher: {c}", riskHits1: "1 Verwendung, davon sicher: {c}",
     since: "Beobachtet seit", dependencies: "Beziehungen", objects: "Objekte",
     findings: "Befunde", active: "Aktiv", stopped: "Gestoppt", app: "App", orphaned: "Verwaist",
     unavailable: "Nicht verfügbar", disabled: "Deaktiviert", unknown: "Unbekannt",
@@ -44,9 +44,9 @@ const TEXT = {
     total: "Gesamt",
     recentFindings: "Aktuelle Befunde", affected: "Betroffenes Objekt",
     systemState: "Systemzustand", health: "Housekeeping-Status", healthGood: "In Ordnung", healthCheck: "Offen",
-    healthBad: "Dringend", healthHint: "Zustand in Punkten von 100, nach den Befunden der Objekte", healthTip: "Zustand in Punkten. Betroffen: {affected} von {base} Objekten.",
+    healthBad: "Dringend", healthHint: "Zustand in Punkten von 100, nach den Befunden der Objekte", 
     openFindings: "Befunde",
-    actTitle: "Was muss ich jetzt tun?", actSub: "Nach Wirkung sortiert", actNone: "Nichts zu tun. Letzter Scan: {date}.",
+    actTitle: "Was muss ich jetzt tun?", actSub: "Nach Wirkung sortiert", todoNone: "Nichts zu tun. Letzter Scan: {date}.",
     outagesFilter: "Ausfälle aus der Übersicht ({n})", outagesFilterHigh: "Ausfälle ({n})", outagesFilterMedium: "Weitere Ausfälle ({n})", heldFilter: "Im Urlaub zurückgehalten ({n})",
    
     actQuarantine: "Quarantäne abgelaufen", actQuarantineHint: "Bereit zur Entfernung nach deiner Bestätigung",
@@ -55,7 +55,7 @@ const TEXT = {
     inventoryStatus: "Inventarstatus", byType: "Nach Objekttyp", noFindings: "Keine Befunde – alles unauffällig.",
     openInHA: "In HA öffnen", diagnosis: "Ursachendiagnose", present: "Vorhanden", missing: "Fehlt", notInInventory: "Nicht im Inventar", relPlaces: "{n} Stellen",
     certain: "Bestätigt", probable: "Wahrscheinlich", confidence: "Sicherheit", origin: "Herkunft",
-    usage: "Verwendung", pathTitle: "Abhängigkeitspfad", pathSubtitle: "Herkunft und Verwendung eines Objekts prüfen.",
+    usage: "Verwendung", pathSubtitle: "Herkunft und Verwendung eines Objekts prüfen.",
     searchObject: "Objekt suchen …", noRelations: "Keine Beziehungen gefunden.", firstSeenNote: "seit erster Beobachtung",
     findingsSubtitle: "Was Housekeeper gefunden hat.", inventorySubtitle: "Alle erfassten Objekte der Installation.",
     scanDone: "Scan aktuell", of_total: "von", shown: "angezeigt", integration: "Integration",
@@ -64,8 +64,8 @@ const TEXT = {
     runtimeState: "Laufzeit-Zustand", usedBy: "verwendet von",
     impactTitle: "Auswirkung einer Entfernung", impactSubtitle: "Reine Analyse – Housekeeper entfernt nichts.",
     impactNone: "Keine bekannte Verwendung", impactNoneText: "Keine Automation, kein Skript, keine Szene und kein Dashboard verwendet dieses Objekt oder seine zugehörigen Entitäten.",
-    impactCertain: "Nicht sicher entfernbar", impactCertainText: "{count} Automation(en), Skript(e), Szene(n) oder Dashboard(s) verweisen sicher auf dieses Objekt und würden ins Leere laufen.",
-    impactProbable: "Vorher prüfen", impactProbableText: "{count} Automation(en), Skript(e), Szene(n) oder Dashboard(s) verweisen wahrscheinlich darauf (z. B. über Templates).",
+    impactCertain: "Nicht sicher entfernbar", impactCertainText: "{count} Stellen verweisen sicher auf dieses Objekt und würden ins Leere laufen.", impactCertainText1: "1 Stelle verweist sicher auf dieses Objekt und würde ins Leere laufen.",
+    impactProbable: "Vorher prüfen", impactProbableText: "{count} Stellen verweisen wahrscheinlich darauf (z. B. über Templates).", impactProbableText1: "1 Stelle verweist wahrscheinlich darauf (z. B. über Templates).",
     impactScope: "Betrachtet werden das Objekt und {count} zugehörige Entitäten.", impactScopeOne: "Betrachtet wird nur dieses Objekt.",
     impactLimits: "Nicht geprüft: automatisch erzeugte Dashboards, dynamische Templates, die Zustandshistorie im Recorder und externe Systeme.",
     changes: "Änderungen", changesSubtitle: "Was sich verändert hat: seit einem früheren Scan und was du im Logbuch festgehalten hast.", compareWith: "Vergleichen mit", previousScan: "Letzter Scan davor",
@@ -83,15 +83,15 @@ const TEXT = {
     hint_duplicate: "Die funktionierende Entität öffnen und vergleichen. Erst wenn nichts mehr auf diese Entität verweist, ist sie ein Kandidat zum Entfernen.",
     duplicateTwin: "Funktionierende Entität",
     INCLUDES: "hat als Mitglied", missing_member: "Gruppenmitglied",
-    cause_group_broken: "Die Gruppe enthält {count} Mitglied(er), die nicht mehr existieren.", hint_group_broken: "Die Gruppe bearbeiten und die fehlenden Mitglieder entfernen.",
+    cause_group_broken: "Die Gruppe enthält {count} Mitglieder, die nicht mehr existieren.", cause_group_broken1: "Die Gruppe enthält 1 Mitglied, das nicht mehr existiert.", hint_group_broken: "Die Gruppe bearbeiten und die fehlenden Mitglieder entfernen.",
     cause_helper_broken: "Dieser Helfer baut auf {count} Entität/Entitäten auf, die nicht mehr existieren.", hint_helper_broken: "Den Helfer bearbeiten und die fehlenden Quellen ersetzen.",
     showFinding: "Wieder einblenden", ignoredLabel: "Nicht gezeigt", 
     ignoredByLabel: "Nicht gezeigt: Label housekeeper_ignore („Nicht melden“)", findingsOfObject: "Befunde zu diesem Objekt",
     batteries: "Batterien", batteriesSubtitle: "Stand, Bedarf und Prognose deiner Batterien.", batteryLow: "Niedrig", batteryUnavailable: "Nicht verfügbar", batteryUnavailableShort: "nicht verfügbar", batteryUnavailableSub: "meldet nichts, oft ist die Batterie leer", batteryAll: "Alle",
-    settings: "Einstellungen", settingsSubtitle: "Infos zu Housekeeper und Anpassung der Darstellung.", about: "Über Housekeeper", version: "Version", haVersion: "Home Assistant",
+    settings: "Einstellungen", settingsSubtitle: "Schutzmodus, Ansicht, Scan, KI-Zugriff und Darstellung.", about: "Über Housekeeper", version: "Version", haVersion: "Home Assistant",
     aboutIntro: "Housekeeper zeigt, was in deiner Home-Assistant-Installation nicht mehr passt: ausgefallene Geräte, defekte Verweise, Ungenutztes, leere Batterien und vieles mehr.", aboutIntroSafe: "Es ändert oder löscht nichts von selbst.", aboutIntroPlan: "Jede Änderung läuft über einen Plan mit Vorschau, Backup und deiner Bestätigung.", scanInterval: "Automatischer Scan", unavailableAfter: "Nicht verfügbar gilt als Befund nach", unusedAfter: "Ungenutzte Automationen nach", lowBatteryAt: "Schwache Batterie ab",
     daysValue: "{n} Tage", hoursValue: "alle {n} Stunden", offValue: "Aus", immediately: "sofort", openOptions: "Optionen öffnen", reportIssue: "Fehler melden", changelog: "Änderungsprotokoll", repository: "GitHub", copyInfo: "Info kopieren", copied: "Kopiert",
-    appearance: "Darstellung", fontSize: "Schriftgröße", fontSmall: "Klein", fontNormal: "Normal", fontLarge: "Groß", colorMode: "Modus", modeAuto: "Automatisch", modeLight: "Hell", modeDark: "Dunkel", modeHint: "Automatisch folgt dem Design von Home Assistant.",
+    appearance: "Darstellung", fontSize: "Schriftgröße", fontSmall: "Klein", fontNormal: "Normal", fontLarge: "Groß", colorMode: "Modus", modeAuto: "Automatisch", modeLight: "Hell", modeDark: "Dunkel", colorModeHint: "Automatisch folgt dem Design von Home Assistant.",
     colorScheme: "Farbschema", schemeStandard: "Standard", schemeHousekeeper: "Housekeeper", schemeModern: "Modern", schemeAurora: "Aurora", schemeHoney: "Honig", schemeLagoon: "Lagune", schemeEmerald: "Smaragd", schemeFrost: "Frost", schemeMidnight: "Mitternacht", schemeOlive: "Olive", behavior: "Verhalten", startView: "Startansicht", pageSizeSetting: "Einträge pro Seite", resetPrefs: "Einstellungen zurücksetzen",
     decideKind: "Art der Entscheidung", decideKind_ignore: "Fehlalarm", decideKind_keep: "Passt so", decideKind_snooze: "Später", decideReason: "Begründung (optional)", decideReasonNeeded: "Begründung (nötig)", decideNeedReason: "„Passt so“ braucht eine Begründung.", decideHow: "Wieder melden nach", decideForever: "Nie", decideDays: "{n} Tage", decideUntil: "bis {date}", dueLabel: "Wiedervorlage fällig", dueFilter: "Wiedervorlage fällig",
     sortBy: "Sortieren nach", sortCertainty: "Gewissheit", sortTopic: "Thema", topic_down: "Ausgefallen", topic_broken_references: "Kaputte Verweise", topic_failing_automations: "Fehlerhafte Automationen", topic_unneeded: "Überflüssig", topicHint_down: "Geräte, Integrationen, Apps und Entitäten, die nicht laufen", topicHint_broken_references: "Verweise auf Ziele, die es nicht mehr gibt", topicHint_failing_automations: "Automationen und Skripte, die nicht tun, was sie sollen", topicHint_unneeded: "Reste, die nichts mehr tun und weg können", sortName: "Name", sortId: "Objekt-ID", sortSince: "Erkannt", sortRule: "Regel", sortRuleGrouped: "Befund",
@@ -117,7 +117,7 @@ const TEXT = {
     planChangedTitle: "Seit der Vorschau hat sich etwas geändert", planChangedHint: "Für diese Einträge ergibt die Prüfung jetzt ein anderes Bild. Erneuere die Vorschau und sieh sie dir noch einmal an.", planChangedMore: "… und {count} weitere",
     planSummary: "{total} geprüft: {ok} ohne bekannte Verwendung, {review} zu prüfen, {blocked} blockiert.", planUses: "{count} Verwendungen betroffen", planStats: "{count} mit Langzeitstatistik",
     verdict_ok: "Keine bekannte Verwendung", verdict_review: "Prüfen", verdict_blocked: "Blockiert", journal: "Journal", journalHint: "Vorschauen und ausgeführte Pläne, die neuesten zuerst. Ausgeführte bleiben bis zu einem Jahr (höchstens 300), nie gestartete Vorschauen verfallen früher.", journalEmpty: "Noch keine Vorschau erstellt.",
-    openPlan: "Öffnen", deletePlan: "Löschen", dryRun: "Dry Run", usedBy: "Verwendet von",
+    openPlan: "Öffnen", deletePlan: "Löschen", usedBy: "Verwendet von",
     reason_entity_working: "Die Entität funktioniert noch und ist kein Kandidat.", reason_used_certain: "Wird sicher verwendet – Entfernen würde Verweise brechen.", reason_used_probable: "Wird vermutlich verwendet (Template oder Dashboard).",
     reason_has_statistics: "Hat Langzeitstatistiken im Recorder; sie blieben ohne Entität zurück.", reason_ignored_by_label: "Trägt das Label housekeeper_ignore oder fällt unter eine Ausnahmeregel.", reason_not_found: "Im letzten Scan nicht gefunden.", reason_unsupported_action: "Diese Aktion wird nicht unterstützt.",
     longTermStats: "Langzeitstatistik", yes: "Ja", no: "Nein", statsNote: "Für diese Entität gibt es Langzeitstatistiken im Recorder. Beim Entfernen über Housekeeper kannst du sie mitlöschen (Auswahl „Recorder-Daten“). Sonst bleiben sie zurück und gehören zu keiner Entität mehr; du findest sie dann unter „Verwaiste Statistiken“.",
@@ -140,13 +140,13 @@ const TEXT = {
     abort_entity_changed: "Die Entität wurde nach der Vorschau geändert.", abort_entity_gone: "Die Entität existiert nicht mehr.", abort_now_blocked: "Die Entität wird inzwischen verwendet.", abort_needs_acknowledgement: "Ohne ausdrückliche Bestätigung.", abort_cancelled: "Auf Wunsch abgebrochen.", abort_aborted: "Wegen eines vorherigen Abbruchs.",
     undo_undone: "wieder aktiviert", undo_conflict_changed: "nicht rückgängig gemacht: zwischenzeitlich geändert", undo_conflict_gone: "nicht rückgängig gemacht: Entität existiert nicht mehr",
     verification: "Prüfung nach dem Lauf", check_disabled: "Entität ist deaktiviert", check_no_new_broken_references: "Keine neuen fehlenden Referenzen",
-    err_bad_token: "Bestätigung ungültig oder abgelaufen.", err_wrong_user: "Diesen Plan hat ein anderer Administrator bestätigt.", err_busy: "Gerade läuft schon etwas, zum Beispiel ein Plan oder eine Löschung. Versuche es gleich noch einmal.", err_unsendable_reply: "Die Antwort enthielt Daten, die sich nicht senden lassen. Das Home-Assistant-Protokoll nennt die Ursache.", sourceUndoPerItem: "Datei zu groß für eine Kopie: Rückgängig stellt diese Quelle nur Eintrag für Eintrag wieder her (Kommentare und Formatierung kehren nicht zurück).", snapshotDropped: "Die Dateikopie wurde aus Platzgründen entfernt; Rückgängig stellt nur einzelne Einträge wieder her.", err_cleanup_busy: "Es läuft gerade ein Plan. Scans sind bis zu seinem Ende gesperrt.", err_plan_not_open: "Dieser Plan wurde bereits bestätigt oder ausgeführt.", err_plan_too_old: "Der Plan ist älter als 24 Stunden. Bitte neu erstellen.", err_nothing_to_do: "Nichts auszuführen: blockierte Einträge laufen nie, „Zu prüfen“ braucht eine ausdrückliche Bestätigung.", err_not_found: "Plan nicht gefunden.",
-    quarantine: "Quarantäne", quarantineHint: "Entitäten, die Housekeeper deaktiviert hat. Entfernen ist frühestens nach {days} Tagen möglich (Aktion „Entfernen“). Das Deaktivieren machst du über das Journal rückgängig.",
+    err_bad_token: "Bestätigung ungültig oder abgelaufen.", err_wrong_user: "Diesen Plan hat ein anderer Administrator bestätigt.", err_busy: "Gerade läuft schon etwas, zum Beispiel ein Plan oder eine Löschung. Versuche es gleich noch einmal.", err_unsendable_reply: "Die Antwort enthielt Daten, die sich nicht senden lassen. Das Home-Assistant-Protokoll nennt die Ursache.", sourceUndoPerItem: "Datei zu groß für eine Kopie: Rückgängig stellt diese Quelle nur Eintrag für Eintrag wieder her (Kommentare und Formatierung kehren nicht zurück).", snapshotDropped: "Die Dateikopie wurde aus Platzgründen entfernt; Rückgängig stellt nur einzelne Einträge wieder her.", err_plan_not_open: "Dieser Plan wurde bereits bestätigt oder ausgeführt.", err_plan_too_old: "Der Plan ist älter als 24 Stunden. Bitte neu erstellen.", err_nothing_to_do: "Nichts auszuführen: blockierte Einträge laufen nie, „Zu prüfen“ braucht eine ausdrückliche Bestätigung.", err_not_found: "Plan nicht gefunden.",
+    quarantine: "Quarantäne", 
     quarantineSince: "seit {date} · {days} Tagen", quarantineWait: "Noch {days} Tage", quarantineReady: "Frühestens entfernbar", quarantineFact: "seit {date} ({days} Tage)",
     largeShareEntity: "Ungewöhnlich viel: {count} von {total} Entitäten ({percent} %)", largeShareDevice: "Ungewöhnlich viel: {count} von {total} Geräten ({percent} %)", largeShareHint: "Dieser Plan entfernt mehr als die Hälfte. Prüfe die Auswahl, bevor du fortfährst.",
     confirmWordRemove: "ENTFERNEN", confirmedSummaryRemove: "{count} Entitäten werden entfernt. Wiederherstellen geht, solange die Entitäts-ID frei ist und die Integration noch existiert.",
     reason_not_quarantined: "Nicht in Quarantäne: erst deaktivieren, nach der Quarantänezeit entfernen.", reason_not_provided_returns: "Kam schon nach früheren Neustarts von selbst zurück. Bestätige, dass die Entität wirklich weg ist.", reason_not_provided_recent: "Wird erst seit weniger als einem Tag nicht mehr bereitgestellt. Bestätige, dass die Entität wirklich weg ist: manche Integrationen legen ihre Entitäten erst nach dem Start an.", reason_quarantine_too_short: "Die Quarantäne ist noch zu kurz.", reason_not_restorable: "Nicht wiederherstellbar: Die Integration existiert nicht mehr, das Entfernen wäre endgültig.",
-    abort_backup_failed: "Das Backup ist fehlgeschlagen – es wurde nichts geändert.", abort_backup_small_failed: "Das Backup nur von Home Assistant ist fehlgeschlagen – es wurde nichts geändert.", repeatFull: "Mit vollem Backup wiederholen", repeatFullHint: "Ein volles Backup nach deinen Backup-Einstellungen (mit Apps und Ordnern) dauert länger, zählt aber nicht als automatisches Backup. Oder wiederhole den Plan mit dem kleinen Backup.", backupFullPlanned: "Volles Backup nach deinen Backup-Einstellungen", abort_interrupted: "Der Lauf wurde unterbrochen (Neustart von Home Assistant); dieser Schritt lief nicht.", abort_interrupted_mid: "Der Lauf wurde unterbrochen (Neustart von Home Assistant), während dieser Schritt lief. Prüfe, ob er etwas geändert hat; von hier aus lässt es sich nicht rückgängig machen.", abort_database_corrupt: "Die Recorder-Datenbank ist beschädigt („database disk image is malformed“) – es wurde nichts geändert. Prüfe sie mit PRAGMA integrity_check (zum Beispiel in SQLite Web), repariere betroffene Indizes mit REINDEX oder spiele ein Backup ein.", abort_backup_unverified: "Das Backup wurde gemeldet, ist aber nicht wie erwartet in der Backup-Liste (fehlt, ist leer oder ohne Datenbank) – es wurde nichts geändert. Prüfe Einstellungen → System → Backups.", abort_backup_running: "Home Assistant erstellt gerade selbst ein Backup – es wurde nichts geändert. Versuche es danach noch einmal.", abort_recorder_migrating: "Der Recorder baut gerade die Datenbank um (Migration) – es wurde nichts geändert. Warte, bis er fertig ist.", abort_recorder_backlog: "Der Recorder kommt mit dem Schreiben nicht nach (große Warteschlange) – es wurde nichts geändert. Versuche es später noch einmal.", abort_disk_low: "Auf dem Datenträger der Recorder-Datenbank ist zu wenig Platz frei für das Backup und die Änderung (mindestens 512 MB und etwa die halbe Datenbankgröße) – es wurde nichts geändert. Schaffe zuerst Platz.", abort_backup_unavailable: "Die Backup-Komponente ist nicht verfügbar – es wurde nichts geändert.", abort_no_backup_agent: "Es ist kein Backup-Ziel eingerichtet (Einstellungen → System → Backups) – es wurde nichts geändert.",
+    abort_backup_failed: "Das Backup ist fehlgeschlagen – es wurde nichts geändert.", abort_backup_small_failed: "Das Backup nur von Home Assistant ist fehlgeschlagen – es wurde nichts geändert.", repeatFull: "Mit vollem Backup wiederholen", repeatFullHint: "Ein volles Backup nach deinen Backup-Einstellungen (mit Apps und Ordnern) dauert länger, zählt aber nicht als automatisches Backup. Oder wiederhole den Plan mit dem kleinen Backup.", backupFullPlanned: "Volles Backup nach deinen Backup-Einstellungen", abort_interrupted: "Der Lauf wurde unterbrochen (Neustart von Home Assistant); dieser Schritt lief nicht.", abort_interrupted_mid: "Der Lauf wurde unterbrochen (Neustart von Home Assistant), während dieser Schritt lief. Prüfe, ob er etwas geändert hat; von hier aus lässt es sich nicht rückgängig machen.", abort_database_corrupt: "Die Recorder-Datenbank ist beschädigt („database disk image is malformed“) – es wurde nichts geändert. Prüfe sie mit PRAGMA integrity_check (zum Beispiel in SQLite Web), repariere betroffene Indizes mit REINDEX oder spiele ein Backup ein.", abort_backup_unverified: "Das Backup wurde gemeldet, ist aber nicht wie erwartet in der Backup-Liste (fehlt, ist leer oder ohne Datenbank) – es wurde nichts geändert. Prüfe Einstellungen → System → Backups.", abort_backup_running: "Home Assistant erstellt gerade selbst ein Backup – es wurde nichts geändert. Versuche es danach noch einmal.", abort_recorder_migrating: "Der Recorder baut gerade die Datenbank um (Migration) – es wurde nichts geändert. Warte, bis er fertig ist.", abort_recorder_backlog: "Der Recorder kommt mit dem Schreiben nicht nach (große Warteschlange) – es wurde nichts geändert. Versuche es später noch einmal.", abort_disk_low: "Auf dem Datenträger der Recorder-Datenbank ist zu wenig Platz frei für das Backup und die Änderung (mindestens 512 MB und etwa die halbe Datenbankgröße) – es wurde nichts geändert. Schaffe zuerst Platz.", abort_no_backup_agent: "Es ist kein Backup-Ziel eingerichtet (Einstellungen → System → Backups) – es wurde nichts geändert.",
     result_removed: "Entfernt", undo_restored: "wiederhergestellt (wieder in Quarantäne)", undo_conflict_taken: "nicht wiederhergestellt: inzwischen wieder da oder ID belegt", undo_conflict_unrestorable: "nicht wiederhergestellt: Integration existiert nicht mehr",
     check_removed: "Entität ist entfernt", plan_status_backup: "Backup läuft", backupRunning: "Backup läuft … das kann etwas dauern.", daysLeftShort: "noch {days} Tage", removalCandidatesHint: "Entitäten in Quarantäne. Entfernen ist erst nach {days} Tagen möglich.", removalReady: "Bereit", waitingShort: "Wartet",
     perPage: "Pro Seite", cleanup: "Bereinigen", cleanupHint: "Hinweise, die einen Blick wert sind",
@@ -165,7 +165,7 @@ const TEXT = {
     cause_entity_disabled: "Die Entität wurde deaktiviert und besitzt deshalb keinen Zustand. Das ist kein Fehler.",
     cause_device_disabled: "Das zugehörige Gerät ist deaktiviert, daher liefert die Entität keinen Zustand. Das ist kein Fehler.",
     cause_integration_disabled: "Die zugehörige Integration ist deaktiviert, daher liefert die Entität keinen Zustand. Das ist kein Fehler.",
-    cause_device_missing: "Die Entität verweist auf ein Gerät, das nicht mehr in der Geräte-Registry existiert. Der Registry-Eintrag ist sehr wahrscheinlich ein Überbleibsel.",
+    diagDeviceMissing: "Die Entität verweist auf ein Gerät, das nicht mehr in der Geräte-Registry existiert. Der Registry-Eintrag ist sehr wahrscheinlich ein Überbleibsel.",
     cause_config_entry_missing: "Die Integration, zu der die Entität gehört, wurde entfernt. Der Registry-Eintrag ist verwaist.",
     cause_state_missing: "Die Entität ist registriert, aber die Integration stellt sie nicht mehr bereit. Typisch nach dem Umbau einer Integration, geänderter unique_id oder entferntem Gerät.",
     cause_not_provided: "Die Integration ist geladen, stellt diese Entität aber nicht mehr bereit. Home Assistant hält nur noch einen Platzhalter. Typisch nach dem Umbau einer Integration oder einer geänderten unique_id.",
@@ -185,7 +185,7 @@ const TEXT = {
     cause_entry_off: "Die Integration ist deaktiviert. Das ist kein Fehler.",
     cause_automation_ok: "Alle Referenzen zeigen auf vorhandene Objekte.",
     cause_broken_one: "„{name}“ verweist auf {target}, das es nicht mehr gibt.",
-    cause_automation_broken: "{count} Referenz(en) zeigen auf Objekte, die nicht mehr existieren. An diesen Stellen läuft das Objekt ins Leere.",
+    cause_automation_broken: "{count} Verweise zeigen auf Objekte, die nicht mehr existieren. An diesen Stellen läuft das Objekt ins Leere.", cause_automation_broken1: "1 Verweis zeigt auf ein Objekt, das nicht mehr existiert. An dieser Stelle läuft das Objekt ins Leere.",
     hint_automation_broken: "Die fehlenden Referenzen ersetzen oder entfernen.",
   },
   en: {
@@ -196,7 +196,7 @@ const TEXT = {
     allStatus: "All states", search: "Name, ID, integration …",
     name: "Name", type: "Type", status: "Status", reason: "Reason",
     tabsLabel: "Sections of the object", tabOverview: "Overview", tabRelations: "Dependencies", tabTechnical: "Technical data", tabAttributes: "Attributes",
-    sumCause: "Cause", sumIntegration: "Integration", sumDevice: "Device", sumArea: "Area", sumEntity: "Entity", sumBelongsTo: "Belongs to", sumRisk: "Risk when removed", riskNone: "no use found", riskHits: "{n} uses, certain: {c}",
+    sumCause: "Cause", sumIntegration: "Integration", sumDevice: "Device", sumArea: "Area", sumEntity: "Entity", sumBelongsTo: "Belongs to", sumRisk: "Risk when removed", riskNone: "no use found", riskHits: "{n} uses, certain: {c}", riskHits1: "1 use, certain: {c}",
     since: "Observed since", dependencies: "Relations", objects: "Objects",
     findings: "Findings", active: "Active", stopped: "Stopped", app: "App", orphaned: "Orphaned",
     unavailable: "Unavailable", disabled: "Disabled", unknown: "Unknown",
@@ -229,9 +229,9 @@ const TEXT = {
     total: "Total",
     recentFindings: "Current findings", affected: "Affected object",
     systemState: "System health", health: "Housekeeping status", healthGood: "In order", healthCheck: "Open",
-    healthBad: "Urgent", healthHint: "State in points out of 100, by the findings of the objects", healthTip: "State in points. Affected: {affected} of {base} objects.",
+    healthBad: "Urgent", healthHint: "State in points out of 100, by the findings of the objects", 
     openFindings: "Findings",
-    actTitle: "What needs doing now?", actSub: "Sorted by impact", actNone: "Nothing to do. Last scan: {date}.",
+    actTitle: "What needs doing now?", actSub: "Sorted by impact", todoNone: "Nothing to do. Last scan: {date}.",
     outagesFilter: "Outages from the overview ({n})", outagesFilterHigh: "Outages ({n})", outagesFilterMedium: "Further outages ({n})", heldFilter: "Held back for the vacation ({n})",
    
     actQuarantine: "Quarantine over", actQuarantineHint: "Ready for removal once you confirm",
@@ -240,7 +240,7 @@ const TEXT = {
     inventoryStatus: "Inventory status", byType: "By object type", noFindings: "No findings – everything looks fine.",
     openInHA: "Open in HA", diagnosis: "Root-cause diagnosis", present: "Present", missing: "Missing", notInInventory: "Not in inventory", relPlaces: "{n} places",
     certain: "Confirmed", probable: "Probable", confidence: "Confidence", origin: "Origin",
-    usage: "Usage", pathTitle: "Dependency path", pathSubtitle: "Inspect the origin and usage of an object.",
+    usage: "Usage", pathSubtitle: "Inspect the origin and usage of an object.",
     searchObject: "Search object …", noRelations: "No relationships found.", firstSeenNote: "since first observation",
     findingsSubtitle: "What Housekeeper found.", inventorySubtitle: "All recorded objects of the installation.",
     scanDone: "Scan up to date", of_total: "of", shown: "shown", integration: "Integration",
@@ -249,8 +249,8 @@ const TEXT = {
     runtimeState: "Runtime state", usedBy: "used by",
     impactTitle: "Impact of removal", impactSubtitle: "Analysis only – Housekeeper removes nothing.",
     impactNone: "No known usage", impactNoneText: "No automation, script, scene or dashboard uses this object or its related entities.",
-    impactCertain: "Not safe to remove", impactCertainText: "{count} automation(s), script(s), scene(s) or dashboard(s) reference this object for certain and would run into nothing.",
-    impactProbable: "Check first", impactProbableText: "{count} automation(s), script(s), scene(s) or dashboard(s) probably reference it (for example through templates).",
+    impactCertain: "Not safe to remove", impactCertainText: "{count} places reference this object for certain and would run into nothing.", impactCertainText1: "1 place references this object for certain and would run into nothing.",
+    impactProbable: "Check first", impactProbableText: "{count} places probably reference it (for example through templates).", impactProbableText1: "1 place probably references it (for example through templates).",
     impactScope: "Covers this object and {count} related entities.", impactScopeOne: "Covers only this object.",
     impactLimits: "Not checked: auto-generated dashboards, dynamic templates, the state history in the recorder, and external systems.",
     changes: "Changes", changesSubtitle: "What changed: since an earlier scan, and what you noted in the logbook.", compareWith: "Compare with", previousScan: "Previous scan",
@@ -268,15 +268,15 @@ const TEXT = {
     hint_duplicate: "Open the working entity and compare. Only when nothing references this entity any more is it a candidate for removal.",
     duplicateTwin: "Working entity",
     INCLUDES: "has as member", missing_member: "Group member",
-    cause_group_broken: "The group contains {count} member(s) that no longer exist.", hint_group_broken: "Edit the group and remove the missing members.",
+    cause_group_broken: "The group contains {count} members that no longer exist.", cause_group_broken1: "The group contains 1 member that no longer exists.", hint_group_broken: "Edit the group and remove the missing members.",
     cause_helper_broken: "This helper builds on {count} entity/entities that no longer exist.", hint_helper_broken: "Edit the helper and replace the missing sources.",
     showFinding: "Show again", ignoredLabel: "Not shown", 
     ignoredByLabel: "Not shown: label housekeeper_ignore (“Do not report”)", findingsOfObject: "Findings for this object",
     batteries: "Batteries", batteriesSubtitle: "Level, need and forecast of your batteries.", batteryLow: "Low", batteryUnavailable: "Unavailable", batteryUnavailableShort: "unavailable", batteryUnavailableSub: "reports nothing, often the battery is empty", batteryAll: "All",
-    settings: "Settings", settingsSubtitle: "About Housekeeper and appearance options.", about: "About Housekeeper", version: "Version", haVersion: "Home Assistant",
+    settings: "Settings", settingsSubtitle: "Protection mode, view, scan, AI access and appearance.", about: "About Housekeeper", version: "Version", haVersion: "Home Assistant",
     aboutIntro: "Housekeeper shows what no longer fits in your Home Assistant installation: failed devices, broken references, unused items, empty batteries and much more.", aboutIntroSafe: "It never changes or deletes anything by itself.", aboutIntroPlan: "Every change goes through a plan with a preview, a backup and your confirmation.", scanInterval: "Automatic scan", unavailableAfter: "Unavailable becomes a finding after", unusedAfter: "Unused automations after", lowBatteryAt: "Low battery at",
     daysValue: "{n} days", hoursValue: "every {n} hours", offValue: "Off", immediately: "immediately", openOptions: "Open options", reportIssue: "Report an issue", changelog: "Changelog", repository: "GitHub", copyInfo: "Copy info", copied: "Copied",
-    appearance: "Appearance", fontSize: "Font size", fontSmall: "Small", fontNormal: "Normal", fontLarge: "Large", colorMode: "Mode", modeAuto: "Automatic", modeLight: "Light", modeDark: "Dark", modeHint: "Automatic follows the Home Assistant theme.",
+    appearance: "Appearance", fontSize: "Font size", fontSmall: "Small", fontNormal: "Normal", fontLarge: "Large", colorMode: "Mode", modeAuto: "Automatic", modeLight: "Light", modeDark: "Dark", colorModeHint: "Automatic follows the Home Assistant theme.",
     colorScheme: "Color scheme", schemeStandard: "Standard", schemeHousekeeper: "Housekeeper", schemeModern: "Modern", schemeAurora: "Aurora", schemeHoney: "Honey", schemeLagoon: "Lagoon", schemeEmerald: "Emerald", schemeFrost: "Frost", schemeMidnight: "Midnight", schemeOlive: "Olive", behavior: "Behavior", startView: "Start view", pageSizeSetting: "Entries per page", resetPrefs: "Reset settings",
     decideKind: "Kind of decision", decideKind_ignore: "False alarm", decideKind_keep: "Fine as is", decideKind_snooze: "Later", decideReason: "Reason (optional)", decideReasonNeeded: "Reason (required)", decideNeedReason: "“Fine as is” needs a reason.", decideHow: "Report again after", decideForever: "Never", decideDays: "{n} days", decideUntil: "until {date}", dueLabel: "Due again", dueFilter: "Due again",
     sortBy: "Sort by", sortCertainty: "Certainty", sortTopic: "Topic", topic_down: "Down", topic_broken_references: "Broken references", topic_failing_automations: "Failing automations", topic_unneeded: "Unneeded", topicHint_down: "Devices, integrations, apps and entities that are not running", topicHint_broken_references: "References to targets that no longer exist", topicHint_failing_automations: "Automations and scripts that do not do what they should", topicHint_unneeded: "Leftovers that do nothing any more and can go", sortName: "Name", sortId: "Object ID", sortSince: "Detected", sortRule: "Rule", sortRuleGrouped: "Finding",
@@ -302,7 +302,7 @@ const TEXT = {
     planChangedTitle: "Something changed since the preview", planChangedHint: "The check now gives a different result for these entries. Renew the preview and look at it again.", planChangedMore: "… and {count} more",
     planSummary: "{total} checked: {ok} with no known use, {review} to review, {blocked} blocked.", planUses: "{count} uses affected", planStats: "{count} with long-term statistics",
     verdict_ok: "No known use", verdict_review: "Review", verdict_blocked: "Blocked", journal: "Journal", journalHint: "Previews and plans that ran, newest first. Plans that ran stay up to a year (at most 300); previews that were never started expire sooner.", journalEmpty: "No preview created yet.",
-    openPlan: "Open", deletePlan: "Delete", dryRun: "Dry run", usedBy: "Used by",
+    openPlan: "Open", deletePlan: "Delete", usedBy: "Used by",
     reason_entity_working: "The entity still works and is not a candidate.", reason_used_certain: "Definitely in use – removing it would break references.", reason_used_probable: "Probably in use (template or dashboard).",
     reason_has_statistics: "Has long-term statistics in the recorder; they would be left without an entity.", reason_ignored_by_label: "Carries the label housekeeper_ignore or falls under an exception rule.", reason_not_found: "Not found in the latest scan.", reason_unsupported_action: "This action is not supported.",
     longTermStats: "Long-term statistics", yes: "Yes", no: "No", statsNote: "This entity has long-term statistics in the recorder. When you remove it through Housekeeper you can delete them as well (choice “Recorder data”). Otherwise they stay behind and belong to no entity any more; you then find them under “Orphaned statistics”.",
@@ -325,13 +325,13 @@ const TEXT = {
     abort_entity_changed: "The entity was changed after the preview.", abort_entity_gone: "The entity no longer exists.", abort_now_blocked: "The entity is in use now.", abort_needs_acknowledgement: "Not explicitly confirmed.", abort_cancelled: "Cancelled on request.", abort_aborted: "Because of an earlier abort.",
     undo_undone: "enabled again", undo_conflict_changed: "not undone: changed in the meantime", undo_conflict_gone: "not undone: the entity no longer exists",
     verification: "Check after the run", check_disabled: "Entity is disabled", check_no_new_broken_references: "No new missing references",
-    err_bad_token: "Confirmation invalid or expired.", err_wrong_user: "Another administrator confirmed this plan.", err_busy: "Something is already running, a plan or a deletion for example. Try again in a moment.", err_unsendable_reply: "The reply held data that cannot be sent. The Home Assistant log names the cause.", sourceUndoPerItem: "File too large to copy: undo restores this source item by item only (comments and formatting do not come back).", snapshotDropped: "The file copy was dropped to save space; undo restores single items only.", err_cleanup_busy: "A plan is running right now. Scans are locked until it ends.", err_plan_not_open: "This plan was already confirmed or executed.", err_plan_too_old: "The plan is older than 24 hours. Please create it again.", err_nothing_to_do: "Nothing to execute: blocked entries never run, “to review” needs an explicit confirmation.", err_not_found: "Plan not found.",
-    quarantine: "Quarantine", quarantineHint: "Entities Housekeeper has disabled. Removal is possible no earlier than after {days} days (action “Remove”). You can undo the disabling from the journal.",
+    err_bad_token: "Confirmation invalid or expired.", err_wrong_user: "Another administrator confirmed this plan.", err_busy: "Something is already running, a plan or a deletion for example. Try again in a moment.", err_unsendable_reply: "The reply held data that cannot be sent. The Home Assistant log names the cause.", sourceUndoPerItem: "File too large to copy: undo restores this source item by item only (comments and formatting do not come back).", snapshotDropped: "The file copy was dropped to save space; undo restores single items only.", err_plan_not_open: "This plan was already confirmed or executed.", err_plan_too_old: "The plan is older than 24 hours. Please create it again.", err_nothing_to_do: "Nothing to execute: blocked entries never run, “to review” needs an explicit confirmation.", err_not_found: "Plan not found.",
+    quarantine: "Quarantine", 
     quarantineSince: "since {date} · {days} days", quarantineWait: "{days} days to go", quarantineReady: "Removable at the earliest", quarantineFact: "since {date} ({days} days)",
     largeShareEntity: "Unusually many: {count} of {total} entities ({percent} %)", largeShareDevice: "Unusually many: {count} of {total} devices ({percent} %)", largeShareHint: "This plan removes more than half. Check the selection before you continue.",
     confirmWordRemove: "REMOVE", confirmedSummaryRemove: "{count} entities will be removed. Restoring works while the entity ID is free and the integration still exists.",
     reason_not_quarantined: "Not in quarantine: disable first, remove after the quarantine period.", reason_not_provided_returns: "It came back by itself after earlier restarts. Confirm the entity is really gone.", reason_not_provided_recent: "Not provided for less than a day. Confirm the entity is really gone: some integrations add their entities only after start-up.", reason_quarantine_too_short: "The quarantine is still too short.", reason_not_restorable: "Not restorable: the integration no longer exists, so the removal would be final.",
-    abort_backup_failed: "The backup failed – nothing was changed.", abort_backup_small_failed: "The backup of Home Assistant only failed – nothing was changed.", repeatFull: "Repeat with a full backup", repeatFullHint: "A full backup as your backup settings say (with apps and folders) takes longer but does not count as an automatic backup. Or repeat the plan with the small backup.", backupFullPlanned: "Full backup as your backup settings say", abort_interrupted: "The run was cut off (Home Assistant restarted); this step did not run.", abort_interrupted_mid: "The run was cut off (Home Assistant restarted) while this step was running. Check whether it changed anything; it cannot be undone from here.", abort_database_corrupt: "The recorder database is damaged (“database disk image is malformed”) – nothing was changed. Check it with PRAGMA integrity_check (for example in SQLite Web), repair the affected indexes with REINDEX or restore a backup.", abort_backup_unverified: "The backup was reported but is not in the backup list as expected (missing, empty or without the database) – nothing was changed. Check Settings → System → Backups.", abort_backup_running: "Home Assistant is making a backup itself – nothing was changed. Try again afterwards.", abort_recorder_migrating: "The recorder is migrating the database – nothing was changed. Wait until it is done.", abort_recorder_backlog: "The recorder cannot keep up with writing (a long queue) – nothing was changed. Try again later.", abort_disk_low: "The disk of the recorder database has too little free space for the backup and the change (at least 512 MB and about half the database size) – nothing was changed. Free some space first.", abort_backup_unavailable: "The backup component is not available – nothing was changed.", abort_no_backup_agent: "No backup location is set up (Settings → System → Backups) – nothing was changed.",
+    abort_backup_failed: "The backup failed – nothing was changed.", abort_backup_small_failed: "The backup of Home Assistant only failed – nothing was changed.", repeatFull: "Repeat with a full backup", repeatFullHint: "A full backup as your backup settings say (with apps and folders) takes longer but does not count as an automatic backup. Or repeat the plan with the small backup.", backupFullPlanned: "Full backup as your backup settings say", abort_interrupted: "The run was cut off (Home Assistant restarted); this step did not run.", abort_interrupted_mid: "The run was cut off (Home Assistant restarted) while this step was running. Check whether it changed anything; it cannot be undone from here.", abort_database_corrupt: "The recorder database is damaged (“database disk image is malformed”) – nothing was changed. Check it with PRAGMA integrity_check (for example in SQLite Web), repair the affected indexes with REINDEX or restore a backup.", abort_backup_unverified: "The backup was reported but is not in the backup list as expected (missing, empty or without the database) – nothing was changed. Check Settings → System → Backups.", abort_backup_running: "Home Assistant is making a backup itself – nothing was changed. Try again afterwards.", abort_recorder_migrating: "The recorder is migrating the database – nothing was changed. Wait until it is done.", abort_recorder_backlog: "The recorder cannot keep up with writing (a long queue) – nothing was changed. Try again later.", abort_disk_low: "The disk of the recorder database has too little free space for the backup and the change (at least 512 MB and about half the database size) – nothing was changed. Free some space first.", abort_no_backup_agent: "No backup location is set up (Settings → System → Backups) – nothing was changed.",
     result_removed: "Removed", undo_restored: "restored (back in quarantine)", undo_conflict_taken: "not restored: it is back already, or its ID is taken", undo_conflict_unrestorable: "not restored: the integration no longer exists",
     check_removed: "Entity is removed", plan_status_backup: "Backup running", backupRunning: "Backup running … this can take a while.", daysLeftShort: "{days} days to go", removalCandidatesHint: "Entities in quarantine. Removal is possible only after {days} days.", removalReady: "Ready", waitingShort: "Waiting",
     perPage: "Per page", cleanup: "Clean up", cleanupHint: "Hints worth a look",
@@ -350,7 +350,7 @@ const TEXT = {
     cause_entity_disabled: "The entity was disabled and therefore has no state. This is not an error.",
     cause_device_disabled: "The related device is disabled, so the entity provides no state. This is not an error.",
     cause_integration_disabled: "The related integration is disabled, so the entity provides no state. This is not an error.",
-    cause_device_missing: "The entity points to a device that no longer exists in the device registry. The registry entry is very likely a leftover.",
+    diagDeviceMissing: "The entity points to a device that no longer exists in the device registry. The registry entry is very likely a leftover.",
     cause_config_entry_missing: "The integration this entity belongs to was removed. The registry entry is orphaned.",
     cause_state_missing: "The entity is registered, but the integration no longer provides it. Typical after an integration rework, a changed unique_id or a removed device.",
     cause_not_provided: "The integration is loaded but no longer provides this entity. Home Assistant only keeps a placeholder. Typical after an integration rework or a changed unique_id.",
@@ -370,7 +370,7 @@ const TEXT = {
     cause_entry_off: "The integration is disabled. This is not an error.",
     cause_automation_ok: "All references point to existing objects.",
     cause_broken_one: "“{name}” points to {target}, which no longer exists.",
-    cause_automation_broken: "{count} reference(s) point to objects that no longer exist. At these places the object runs into nothing.",
+    cause_automation_broken: "{count} references point to objects that no longer exist. At these places the object runs into nothing.", cause_automation_broken1: "1 reference points to an object that no longer exists. At this place the object runs into nothing.",
     hint_automation_broken: "Replace or remove the missing references.",
   },
 };
@@ -751,7 +751,7 @@ Object.assign(TEXT.en, {
 
 // Texts for the integration detail page; merged into TEXT.
 Object.assign(TEXT.de, {
-  originKindCore: "Core", originKindCustom: "Custom", invOfCore: "davon Core", invOfCustom: "davon Custom", allOrigins: "Alle Herkünfte", helperKind: "Helfer", usedByCol: "Verwendet von", changedCol: "Zuletzt geändert", helperIdleLabel: "Nutzung", helperIdleAny: "Alle Helfer", helperIdleOpt: "Vermutlich ungenutzt, {days} Tage unverändert", helperIdleHint: "Nur ein Hinweis: Diese Helfer werden in dem, was Housekeeper liest (Automationen, Skripte, Szenen, Dashboards, Gruppen), nicht verwendet. Dashboards außerhalb des Scans, Apps und YAML können sie trotzdem nutzen.",
+  originKindCore: "Core", originKindCustom: "Custom", invOfCore: "davon Core", invOfCustom: "davon Custom", allOrigins: "Alle Herkünfte", usedByCol: "Verwendet von", changedCol: "Zuletzt geändert", helperIdleLabel: "Nutzung", helperIdleAny: "Alle Helfer", helperIdleOpt: "Vermutlich ungenutzt, {days} Tage unverändert", helperIdleHint: "Nur ein Hinweis: Diese Helfer werden in dem, was Housekeeper liest (Automationen, Skripte, Szenen, Dashboards, Gruppen), nicht verwendet. Dashboards außerhalb des Scans, Apps und YAML können sie trotzdem nutzen.",
   ignored: "Ignoriert", integrationCard: "Integration", integrationName: "Integration", origin: "Herkunft", originBuiltIn: "In Home Assistant enthalten", originCustom: "Benutzerdefiniert · {path}{version}",
   entrySource: "Eingerichtet über", entryError: "Fehlermeldung", entryId: "Eintrags-ID", entryUniqueId: "Eindeutige ID", entryCreated: "Angelegt", entryModified: "Geändert", entryEntities: "Entitäten", entryDevices: "Geräte",
   entryDocs: "Dokumentation", entryHaPath: "Pfad in Home Assistant", noneValue: "keine",
@@ -761,7 +761,7 @@ Object.assign(TEXT.de, {
   cause_entry_problem_error: "Die Integration ist nicht geladen ({state}). Meldung: {error}",
 });
 Object.assign(TEXT.en, {
-  originKindCore: "Core", originKindCustom: "Custom", invOfCore: "of which core", invOfCustom: "of which custom", allOrigins: "All origins", helperKind: "Helpers", usedByCol: "Used by", changedCol: "Last changed", helperIdleLabel: "Use", helperIdleAny: "All helpers", helperIdleOpt: "Probably unused, unchanged for {days} days", helperIdleHint: "A hint only: nothing Housekeeper reads (automations, scripts, scenes, dashboards, groups) uses these helpers. Dashboards outside the scan, apps and YAML may still use them.",
+  originKindCore: "Core", originKindCustom: "Custom", invOfCore: "of which core", invOfCustom: "of which custom", allOrigins: "All origins", usedByCol: "Used by", changedCol: "Last changed", helperIdleLabel: "Use", helperIdleAny: "All helpers", helperIdleOpt: "Probably unused, unchanged for {days} days", helperIdleHint: "A hint only: nothing Housekeeper reads (automations, scripts, scenes, dashboards, groups) uses these helpers. Dashboards outside the scan, apps and YAML may still use them.",
   ignored: "Ignored", integrationCard: "Integration", integrationName: "Integration", origin: "Origin", originBuiltIn: "Included with Home Assistant", originCustom: "Custom · {path}{version}",
   entrySource: "Set up via", entryError: "Error message", entryId: "Entry ID", entryUniqueId: "Unique ID", entryCreated: "Created", entryModified: "Modified", entryEntities: "Entities", entryDevices: "Devices",
   entryDocs: "Documentation", entryHaPath: "Path in Home Assistant", noneValue: "none",
@@ -1044,7 +1044,7 @@ Object.assign(TEXT.de, {
   relHintError: "Der Setup steht gerade im Fehler. Das ist meist ein Zugangs- oder Konfigurationsproblem: Integration neu anmelden oder neu einrichten.",
   relHintEarly: "{n} Setup-Fehler in {days} Tagen bei guter Verfügbarkeit. Die Integration startet vielleicht zu früh nach dem Neustart, bevor Netz oder Gerät bereit sind.",
   relHintUnload: "Entladen oder Migration ist fehlgeschlagen. Meist hilft ein Neustart von Home Assistant; danach nach Updates der Integration sehen.",
-  relSumAll: "Alle", relColStatus: "Status", relColLongest: "Längster Ausfall", relLongestSub: "längster {d}", relColLast: "Letzte Störung", relColDelta: "Veränderung (Prozentpunkte)", relColLevel: "Stufe", relColPattern: "Meist um", relPatternCell: "{from}–{to} Uhr",
+  relSumAll: "Alle", relColLongest: "Längster Ausfall", relLongestSub: "längster {d}", relColLast: "Letzte Störung", relColDelta: "Veränderung (Prozentpunkte)", relColLevel: "Stufe", relColPattern: "Meist um", relPatternCell: "{from}–{to} Uhr",
   relSortRank: "Standard", relSortEpisodes: "Ausfälle", relSortRate: "Ausfälle pro Tag", relSortDuration: "Gesamtdauer", relOnlyFlapping: "Nur flatternd", relOnlyUnstable: "Nur instabil",
 });
 Object.assign(TEXT.en, {
@@ -1074,7 +1074,7 @@ Object.assign(TEXT.en, {
   relHintError: "Setup is in an error right now. That is usually an access or configuration problem: sign in again or set the integration up anew.",
   relHintEarly: "{n} setup failures in {days} days with good availability. The integration may start too early after a restart, before the network or device is ready.",
   relHintUnload: "Unloading or migration failed. A restart of Home Assistant usually helps; then look for updates of the integration.",
-  relSumAll: "All", relColStatus: "Status", relColLongest: "Longest outage", relLongestSub: "longest {d}", relColLast: "Last disruption", relColDelta: "Change (percentage points)", relColLevel: "Level", relColPattern: "Mostly at", relPatternCell: "{from}–{to} h",
+  relSumAll: "All", relColLongest: "Longest outage", relLongestSub: "longest {d}", relColLast: "Last disruption", relColDelta: "Change (percentage points)", relColLevel: "Level", relColPattern: "Mostly at", relPatternCell: "{from}–{to} h",
   relSortRank: "Default", relSortEpisodes: "Outages", relSortRate: "Outages per day", relSortDuration: "Total duration", relOnlyFlapping: "Flapping only", relOnlyUnstable: "Unstable only",
 });
 
@@ -1097,8 +1097,8 @@ Object.assign(TEXT.de, {
   rfNoEffect: "{conditions} von {runs} Läufen endeten an einer Bedingung.", rfBurst: "Läuft ungewöhnlich oft: {perDay} pro Tag statt üblich {normal}.",
   rfLongRun: "Ein Lauf dauerte {longest}, üblich sind {normal}.",
   rfAfterUpdate: "Fehlerquote {after} % nach dem Update ({what}) statt {before} % davor. Zeitlich zusammen, nicht als Ursache bewiesen.", rfWhatHa: "Home Assistant {to}", rfWhatEntry: "{domain} {to}",
-  rfLongWait: "Enthält eine Wartezeit von {duration}; sie geht bei einem Neustart verloren.", rfWaitNoTimeout: "{n} Warteschritt(e) ohne Timeout; sie gehen bei einem Neustart verloren.",
-  rfContinue: "{n} Schritt(e) mit „continue_on_error“; Fehler bleiben dort unsichtbar.",
+  rfLongWait: "Enthält eine Wartezeit von {duration}; sie geht bei einem Neustart verloren.", rfWaitNoTimeout: "{n} Warteschritte ohne Timeout; sie gehen bei einem Neustart verloren.", rfWaitNoTimeout1: "1 Warteschritt ohne Timeout; er geht bei einem Neustart verloren.",
+  rfContinue: "{n} Schritte mit „continue_on_error“; Fehler bleiben dort unsichtbar.", rfContinue1: "1 Schritt mit „continue_on_error“; Fehler bleiben dort unsichtbar.",
   runsColAttention: "Auffälligkeit", cfKnown: "Als bekannt markieren", cfReport: "Wieder melden", cfKnownNote: "Als bekannt markiert: zählt nicht in der Bewertung.", cfColStage: "Stufe", cfColKind: "Art", cfColWhat: "Was", cfColAutomations: "Automationen", cfAllKinds: "Alle Arten", cfKind_opposing: "Gegenläufig", cfKind_loop: "Schleife",
   cfTitle: "Konflikte und Schleifen", cfHint: "Aus den Konfigurationen und den Tageszahlen der Läufe. Kein Beweis: Housekeeper führt nichts aus.", cfNone: "Keine möglichen Konflikte oder Schleifen gefunden.",
   cfStage_static: "möglich", cfStage_observed: "beobachtet", cfStage_confirmed: "wiederholt",
@@ -1125,8 +1125,8 @@ Object.assign(TEXT.en, {
   rfNoEffect: "{conditions} of {runs} runs ended at a condition.", rfBurst: "Runs unusually often: {perDay} a day instead of the usual {normal}.",
   rfLongRun: "One run took {longest}; {normal} is usual.",
   rfAfterUpdate: "Error rate {after} % after the update ({what}) instead of {before} % before. Close in time, not proven as the cause.", rfWhatHa: "Home Assistant {to}", rfWhatEntry: "{domain} {to}",
-  rfLongWait: "Contains a wait of {duration}; it is lost on a restart.", rfWaitNoTimeout: "{n} wait step(s) without a timeout; they are lost on a restart.",
-  rfContinue: "{n} step(s) with “continue_on_error”; errors stay invisible there.",
+  rfLongWait: "Contains a wait of {duration}; it is lost on a restart.", rfWaitNoTimeout: "{n} wait steps without a timeout; they are lost on a restart.", rfWaitNoTimeout1: "1 wait step without a timeout; it is lost on a restart.",
+  rfContinue: "{n} steps with “continue_on_error”; errors stay invisible there.", rfContinue1: "1 step with “continue_on_error”; errors stay invisible there.",
   runsColAttention: "Attention", cfKnown: "Mark as known", cfReport: "Report again", cfKnownNote: "Marked as known: not counted in the rating.", cfColStage: "Stage", cfColKind: "Kind", cfColWhat: "What", cfColAutomations: "Automations", cfAllKinds: "All kinds", cfKind_opposing: "Opposing", cfKind_loop: "Loop",
   cfTitle: "Conflicts and loops", cfHint: "From the configurations and the daily numbers of the runs. Not proof: Housekeeper runs nothing.", cfNone: "No possible conflicts or loops found.",
   cfStage_static: "possible", cfStage_observed: "observed", cfStage_confirmed: "repeated",
@@ -1437,7 +1437,7 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   dbKind_disk_low: "Wenig freier Speicherplatz", dbDiskLow: "Auf dem Datenträger der Datenbank sind nur noch {free} von {total} frei.",
   dbAdvice_disk_low: "Ein voller Datenträger beschädigt Datenbanken und lässt Backups scheitern. Schaffe Platz (alte Backups, große Dateien unter Speicher). Unter 512 MB stoppt Housekeeper Pläne, die in den Recorder schreiben.",
-  dbKind_corrupt_files: "Beschädigte Datenbank beiseitegelegt", dbCorruptFiles: "{n} Datei(en) mit {size}: {list}. Home Assistant hat die Datenbank schon einmal als beschädigt ersetzt.",
+  dbKind_corrupt_files: "Beschädigte Datenbank beiseitegelegt", dbCorruptFiles: "{n} Dateien mit {size}: {list}. Home Assistant hat die Datenbank schon einmal als beschädigt ersetzt.", dbCorruptFiles1: "1 Datei mit {size}: {list}. Home Assistant hat die Datenbank schon einmal als beschädigt ersetzt.",
   dbAdvice_corrupt_files: "Die Dateien liegen im Konfigurationsordner und werden nicht mehr benutzt. Lösche sie von Hand, wenn du sie nicht mehr brauchst; Housekeeper löscht sie nicht. Prüfe die Ursache (Datenträger, unsauberes Herunterfahren).",
   dbIntegrityCrash: "Home Assistant wurde in den letzten 30 Tagen {n}-mal nicht sauber heruntergefahren (Absturz, Stromausfall): eine häufige Ursache.",
   dbKind_integrity: "Datenbank beschädigt", dbIntegrity: "Die Prüfung vom {at} meldete: {lines}.",
@@ -1448,7 +1448,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   dbKind_disk_low: "Little free disk space", dbDiskLow: "Only {free} of {total} are free on the database's disk.",
   dbAdvice_disk_low: "A full disk damages databases and makes backups fail. Free some space (old backups, large files under Storage). Below 512 MB Housekeeper stops plans that write into the recorder.",
-  dbKind_corrupt_files: "Damaged database set aside", dbCorruptFiles: "{n} file(s) with {size}: {list}. Home Assistant has replaced the database as damaged before.",
+  dbKind_corrupt_files: "Damaged database set aside", dbCorruptFiles: "{n} files with {size}: {list}. Home Assistant has replaced the database as damaged before.", dbCorruptFiles1: "1 file with {size}: {list}. Home Assistant has replaced the database as damaged before.",
   dbAdvice_corrupt_files: "The files lie in the configuration folder and are no longer used. Delete them by hand when you no longer need them; Housekeeper does not delete them. Look for the cause (storage, unclean shutdown).",
   dbIntegrityCrash: "Home Assistant was not shut down cleanly {n} time(s) in the last 30 days (crash, power cut): a common cause.",
   dbKind_integrity: "Database damaged", dbIntegrity: "The check of {at} reported: {lines}.",
@@ -1553,7 +1553,8 @@ Object.assign(TEXT.de, {
   expoOk: "{n} Entitäten freigegeben", expoInactive: "nicht eingerichtet", expoOff: "in Nabu Casa ausgeschaltet", expoUnavailable: "nicht prüfbar", expoBridge: "{n} Entitäten durch den Filter",
   expoKind_diagnostic_exposed: "Diagnose-Entitäten freigegeben", expoKind_sensitive_exposed: "Sensible Entitäten freigegeben", expoKind_stale_exposed: "Freigabe für deaktivierte oder verwaiste Entitäten", expoKind_alias_duplicate: "Doppelter Sprachname", expoKind_webhook_orphan: "Webhooks ohne Integration",
   expoText_diagnostic_exposed: "{n} Entitäten aus der Kategorie Diagnose oder Konfiguration sind freigegeben. Sie helfen beim Sprechen selten.",
-  expoText_sensitive_exposed: "{n} Schlösser, Alarmanlagen, Kameras, Sirenen, Ventile, Personen, Tracker, Garagentore, Tore oder Türen sind freigegeben. Das kann gewollt sein; prüfe, ob der Assistent sie steuern oder verraten darf.",
+  expoSens_lock: "Schlösser", expoSens_alarm_control_panel: "Alarmanlagen", expoSens_camera: "Kameras", expoSens_siren: "Sirenen", expoSens_valve: "Ventile", expoSens_person: "Personen", expoSens_device_tracker: "Tracker", expoSens_cover: "Tore und Türen",
+  expoText_sensitive_exposed: "Freigegeben: {kinds}. Das kann gewollt sein; prüfe, ob der Assistent sie steuern oder verraten darf.",
   expoText_stale_exposed: "{n} Entitäten sind freigegeben, obwohl sie deaktiviert oder verwaist sind.",
   expoText_alias_duplicate: "„{alias}“ heißt bei {assistant} {n} Entitäten. Der Assistent kann sie nicht auseinanderhalten.",
   expoText_webhook_orphan: "{n} Webhooks gehören zu „{domain}“, einer Integration, die nicht mehr eingerichtet ist. Die IDs zeigt Housekeeper bewusst nicht an.",
@@ -1583,7 +1584,8 @@ Object.assign(TEXT.en, {
   expoOk: "{n} entities exposed", expoInactive: "not set up", expoOff: "switched off in Nabu Casa", expoUnavailable: "cannot be checked", expoBridge: "{n} entities through the filter",
   expoKind_diagnostic_exposed: "Diagnostic entities exposed", expoKind_sensitive_exposed: "Sensitive entities exposed", expoKind_stale_exposed: "Exposed but disabled or orphaned", expoKind_alias_duplicate: "Duplicate voice name", expoKind_webhook_orphan: "Webhooks without integration",
   expoText_diagnostic_exposed: "{n} entities in the diagnostic or configuration category are exposed. They rarely help when speaking.",
-  expoText_sensitive_exposed: "{n} locks, alarm panels, cameras, sirens, valves, persons, trackers, garage doors, gates or doors are exposed. That can be intended; check whether the assistant may control or reveal them.",
+  expoSens_lock: "Locks", expoSens_alarm_control_panel: "Alarm panels", expoSens_camera: "Cameras", expoSens_siren: "Sirens", expoSens_valve: "Valves", expoSens_person: "Persons", expoSens_device_tracker: "Trackers", expoSens_cover: "Gates and doors",
+  expoText_sensitive_exposed: "Exposed: {kinds}. That can be intended; check whether the assistant may control or reveal them.",
   expoText_stale_exposed: "{n} entities are exposed although they are disabled or orphaned.",
   expoText_alias_duplicate: "\"{alias}\" names {n} entities for {assistant}. The assistant cannot tell them apart.",
   expoText_webhook_orphan: "{n} webhooks belong to \"{domain}\", an integration that is no longer set up. Housekeeper deliberately does not show their ids.",
@@ -1811,7 +1813,7 @@ class StylesMixin {
       .code{white-space:pre-wrap;word-break:break-word;background:var(--hk-soft);border-radius:10px;padding:12px;font:calc(11px*var(--hk-fs,1))/1.55 ui-monospace,SFMono-Regular,monospace;max-height:270px;overflow:auto}
       h4{font-size:calc(12px*var(--hk-fs,1));margin:12px 0 6px;color:var(--hk-muted)}
       @media(max-width:1100px){.summary{grid-template-columns:1fr 1fr}.grid2,.detailgrid{grid-template-columns:1fr}}
-      ${navCompactRules(true)}@media(max-width:860px){${navCompactRules(false)}.main{padding:16px 12px 40px}.heading{flex-wrap:wrap}.filters{grid-template-columns:1fr}.row{grid-template-columns:auto minmax(0,1fr) auto}.row:has(>.btn){grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.row:has(>.btn)>.btn{grid-column:1/-1}.row .date{display:none}.tablewrap table,.tablewrap thead,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block}.tablewrap thead{display:none}.tablewrap tr{padding:12px 14px;border-top:1px solid var(--hk-border);cursor:pointer}.tablewrap td{padding:2px 0;border:0}.tablewrap td:nth-child(2),.tablewrap td:nth-child(3){display:inline-block;margin:4px 12px 2px 0}.tablewrap td[data-label]::before{content:attr(data-label) ": ";color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.lt td:not(:first-child){white-space:normal}.tablewrap.lt td{display:block;margin:0}.tablewrap.lt td:first-child{grid-column:1/-1}.tablewrap.lt td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.lt td:first-child{min-width:0}.tablewrap.runs tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.runs td{display:block;margin:0}.tablewrap.runs td:first-child,.tablewrap.runs td:last-child{grid-column:1/-1}.tablewrap.runs td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.inv td:nth-child(3)::before{content:""}.mobsort{display:flex;gap:8px}.msince{display:inline}.row-text strong,.row-text small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.pathcard{grid-template-columns:auto 1fr}.pathcard .btn{grid-column:1/-1}.planrow{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.planrow>span:last-child{grid-column:1/-1;justify-content:flex-start!important}.detailhead{grid-template-columns:auto 1fr}.actions{grid-column:1/-1}.check{grid-template-columns:22px 1fr auto}.check .val{grid-column:2/-1;grid-row:2;white-space:normal}}
+      ${navCompactRules(true)}@media(max-width:860px){${navCompactRules(false)}.main{padding:16px 12px 40px}.heading{flex-wrap:wrap}.filters{grid-template-columns:1fr}.row{grid-template-columns:auto minmax(0,1fr) auto}.row:has(>.btn){grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.row:has(>.btn)>.btn{grid-column:1/-1}.row .date{display:none}.tablewrap table,.tablewrap thead,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block}.tablewrap thead{display:none}.tablewrap tr{padding:12px 14px;border-top:1px solid var(--hk-border);cursor:pointer}.tablewrap td{padding:2px 0;border:0}.tablewrap td:nth-child(2),.tablewrap td:nth-child(3){display:inline-block;margin:4px 12px 2px 0}.tablewrap td[data-label]::before{content:attr(data-label) ": ";color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.lt td .object{min-width:0}.tablewrap.lt td:not(:first-child){white-space:normal}.tablewrap.lt td{display:block;margin:0}.tablewrap.lt td:first-child{grid-column:1/-1}.tablewrap.lt td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.lt td:first-child{min-width:0}.tablewrap.runs tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.runs td{display:block;margin:0}.tablewrap.runs td:first-child,.tablewrap.runs td:last-child{grid-column:1/-1}.tablewrap.runs td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.inv td:nth-child(3)::before{content:""}.mobsort{display:flex;gap:8px}.msince{display:inline}.row-text strong,.row-text small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.pathcard{grid-template-columns:auto 1fr}.pathcard .btn{grid-column:1/-1}.planrow{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.planrow>span:last-child{grid-column:1/-1;justify-content:flex-start!important}.detailhead{grid-template-columns:auto 1fr}.actions{grid-column:1/-1}.check{grid-template-columns:22px 1fr auto}.check .val{grid-column:2/-1;grid-row:2;white-space:normal}}
       /* Fixed sidebar: it stays in view while long content scrolls; Settings sits at the visible bottom edge. */
       /* Equal-width tiles on the overview and the changes view. */
       .card:has(.ring) .card-text em{overflow:visible;white-space:normal;text-overflow:clip;line-height:1.35}
@@ -1887,9 +1889,9 @@ class StylesMixin {
       .pagebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pb-left,.pb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.pb-right{margin-left:auto}.pagebar .btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.pagebar ha-icon{--mdc-icon-size:18px}.pagebar ha-icon.spin{animation:hkspin 1s linear infinite}@keyframes hkspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pagebar ha-icon.spin{animation:none}}
       .navtiles.compact{grid-template-columns:repeat(auto-fit,minmax(max(200px,calc(100%/var(--cols,4) - 12px)),1fr));grid-auto-rows:1fr;gap:10px}.navtiles.compact .taskcard{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto auto auto;column-gap:14px;row-gap:3px;align-content:center;align-items:center;padding:10px 8px 10px 16px}.navtiles.compact .taskcard>ha-icon{grid-row:1 / span 4;margin:0}.navtiles.compact .taskcard>.navfacts{grid-column:2;display:flex;flex-wrap:nowrap;gap:6px;margin-top:4px;min-height:24px;overflow:hidden;min-width:0}.navtiles.compact .taskcard>.navfacts .pill{flex:none}.navtiles.fixed .taskcard>small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(min-width:641px){.navtiles.compact.five{grid-template-columns:repeat(6,minmax(0,1fr))}.navtiles.compact.five .taskcard{grid-column:span 2}.navtiles.compact.five .taskcard:nth-child(n+4){grid-column:span 3}}@media(max-width:640px){.navtiles.compact .taskcard>.navfacts{flex-wrap:wrap;min-height:0}.navtiles.compact .taskcard>.navfacts:empty{display:none}}.navtiles.compact .taskcard>strong{grid-column:2;grid-row:1}.navtiles.compact .taskcard>.setpill{grid-column:2;grid-row:2;flex-wrap:wrap;gap:6px;min-height:0;justify-self:start}.navtiles.compact .taskcard>.setpill:empty{display:none}.navtiles.compact .taskcard>.setpill.slot:empty{display:flex;min-height:24px}.navtiles.compact .taskcard>small{grid-column:2;grid-row:3}
       @media(max-width:640px){.navtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.navtiles .taskcard{grid-template-rows:auto auto;padding:10px}.navtiles .taskcard>ha-icon,.navtiles .taskcard>small{display:none}.navtiles.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.navtiles.compact .taskcard{grid-template-columns:1fr}.navtiles.compact .taskcard>strong,.navtiles.compact .taskcard>.setpill,.navtiles.compact .taskcard>.navfacts{grid-column:1}.toolbar.nosel [data-fsel-clear],.toolbar.nosel [data-sel-clear],.toolbar.nosel [data-sel-only],.toolbar.nosel .fbtns{display:none}}
-      .setgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:860px){.setgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.setgrid3{grid-template-columns:minmax(0,1fr)}}
+      .setgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:860px){.setgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .hkmodal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(10,14,20,.55)}.hkdialog{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--hk-border);border-radius:16px;background:var(--hk-surface);box-shadow:0 14px 40px rgba(0,0,0,.35)}.hkdialog .dhead{padding:16px 18px 4px}.hkdialog .dhead h2{margin:0}.hkdialog .dbody{display:grid;gap:12px;padding:10px 18px 14px}.hkdialog .dbody label{display:block;margin-bottom:4px;font-weight:600;font-size:calc(12.5px*var(--hk-fs,1))}.hkdialog .dbody input[type=text],.hkdialog .dbody input[type=datetime-local],.hkdialog .dbody textarea{width:100%;box-sizing:border-box}.hkdialog .dfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--hk-border);background:var(--hk-soft)}.hkdialog .dbtns,.logsuggest .dbtns{display:flex;gap:8px;margin-left:auto}.hkdialog .dquestion{font-weight:600}.hkdialog .danger-t{color:var(--hk-red)}.notechips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.notechips .chip{cursor:pointer}.notetwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.notetwo{grid-template-columns:1fr}}
-      .kngrp{padding:9px 16px 4px;border-top:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.kngrp:first-child{border-top:0}.knline{display:grid;grid-template-columns:20px minmax(110px,170px) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid var(--hk-border)}.kngrp+.knline{border-top:0}.knline .kk{color:var(--hk-muted)}.knline .kval{min-width:0;overflow-wrap:anywhere}.knline .kval small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.knline .ksrc{padding:1px 6px;border:1px solid var(--hk-border);border-radius:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));white-space:nowrap}.kdot{font-weight:700;text-align:center}.k-ok{color:var(--hk-green)}.k-warn{color:var(--hk-amber)}.k-red{color:var(--hk-red)}.k-mute{color:var(--hk-muted)}@media(max-width:640px){.knline{grid-template-columns:20px minmax(0,1fr)}.knline .kval{grid-column:2}.knline .ksrc{display:none}}
+      .kngrp{padding:9px 16px 4px;border-top:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.kngrp:first-child{border-top:0}.knline{display:grid;grid-template-columns:20px min(170px,28%) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid var(--hk-border)}.kngrp+.knline{border-top:0}.knline .kk{color:var(--hk-muted)}.knline .kval{min-width:0;overflow-wrap:anywhere}.knline .kval small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.knline .ksrc{padding:1px 6px;border:1px solid var(--hk-border);border-radius:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));white-space:nowrap}.kdot{font-weight:700;text-align:center}.k-ok{color:var(--hk-green)}.k-warn{color:var(--hk-amber)}.k-red{color:var(--hk-red)}.k-mute{color:var(--hk-muted)}@media(max-width:640px){.knline{grid-template-columns:20px minmax(0,1fr)}.knline .kval{grid-column:2}.knline .ksrc{display:none}}
       .nextstep{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 16px;background:color-mix(in srgb,var(--hk-blue) 9%,transparent)}.nextstep small{display:block;margin-top:2px;color:var(--hk-muted)}.nextstep .dbtns{display:flex;gap:8px;margin-left:auto}.actgrp{margin:6px 0 -4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}
       .actpanel .actsec{padding:9px 16px 4px;border-top:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.actpanel .actsec:first-child{border-top:0}.actrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--hk-border)}.actsec+.actrow{border-top:0}.actrow .acttext small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.actctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.actctl form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin:0}.actctl .deform{display:flex;padding:0;border:0}.actblock{padding:10px 16px;border-top:1px solid var(--hk-border)}.actsec+.actblock{border-top:0}@media(max-width:640px){.actrow{grid-template-columns:1fr}.actctl,.actctl form{justify-content:flex-start}}
       .actpanel .actsec small{display:block;margin-top:2px;text-transform:none;letter-spacing:0;font-weight:400;font-size:calc(12.5px*var(--hk-fs,1))}.actrow .acttext .acthint{display:block;color:var(--hk-text)}.acttext .acthint.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.acttext .acthint.clamp.open{display:block;overflow:visible}.fcwayhint{color:var(--hk-text)}.fixway .fixwayhint{color:var(--hk-text)}.acttext small.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.actrow .acttext small.clamp.open{display:block;overflow:visible}.actrow .morebtn{margin-top:2px;font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-blue-text)}.unitfield{display:flex;align-items:center;flex:1;min-width:7rem;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);overflow:hidden}.unitfield input{flex:1;min-width:0;width:4rem;border:0;outline:0;background:transparent;color:inherit;font:inherit;padding:0 4px 0 10px;min-height:38px}.unitfield span{padding:0 10px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.unitfield:focus-within{border-color:var(--hk-blue)}
@@ -2891,9 +2893,9 @@ class OverviewMixin {
     if (impaired.length) {
       const first = impaired[0], key = first.state === "unverified" ? first.last_problem_key : first.reason_key, object = key ? this.findObject(key) : null;
       const uncovered = impaired.some(item => !(this.data.findings || []).some(f => !f.ignored && this.findingKey(f) === (item.state === "unverified" ? item.last_problem_key : item.reason_key)));
-      items.push({ key: "monitor_problem", area: uncovered ? "state" : "findings", tone: "red", icon: "mdi:home-alert-outline", text: this.t("monitorOverviewProblem", { n: impaired.length }), hintText: `${first.name} · ${first.incident_open && first.state === "unverified" ? `${this.t("monitorOverviewUnresolved")}: ${this.monitorReason(first.last_problem_reason)}` : [object?.name || key, this.apMonitorReason(first.reason_key, first.reason)].filter(Boolean).join(" · ")} · ${this.t("monitorFindingAt", { date: this.formatDate(first.scanned_at) })}`, view: "monitor", filter: "problem" });
+      items.push({ key: "monitor_problem", area: uncovered ? "state" : "findings", tone: "red", icon: "mdi:home-alert-outline", text: this.tCount("monitorOverviewProblem", impaired.length), hintText: `${first.name} · ${first.incident_open && first.state === "unverified" ? `${this.t("monitorOverviewUnresolved")}: ${this.monitorReason(first.last_problem_reason)}` : [object?.name || key, this.apMonitorReason(first.reason_key, first.reason)].filter(Boolean).join(" · ")} · ${this.t("monitorFindingAt", { date: this.formatDate(first.scanned_at) })}`, view: "monitor", filter: "problem" });
     }
-    if (uncertain.length) items.push({ key: "monitor_unknown", area: "state", tone: "warn", icon: "mdi:home-question-outline", text: this.t("monitorOverviewUnknown", { n: uncertain.length }), hintText: uncertain[0].last_verified_at ? this.t("monitorLastVerified", { date: this.formatDate(uncertain[0].last_verified_at) }) : this.t("monitorNeverVerified"), view: "monitor", filter: "unverified" });
+    if (uncertain.length) items.push({ key: "monitor_unknown", area: "state", tone: "warn", icon: "mdi:home-question-outline", text: this.tCount("monitorOverviewUnknown", uncertain.length), hintText: uncertain[0].last_verified_at ? this.t("monitorLastVerified", { date: this.formatDate(uncertain[0].last_verified_at) }) : this.t("monitorNeverVerified"), view: "monitor", filter: "unverified" });
     const reauth = this.reauthFindings();
     if (reauth.length) {
       const names = reauth.map(f => this.findObject(`config_entry:${f.object_id}`)?.name || f.object_id);
@@ -3061,7 +3063,7 @@ class OverviewMixin {
     // The first entries of the findings list: a look at what matters most, not counted as rows of the headline.
     const top = entries.slice(0, LIMIT).map(entryRow);
     if (top.length) sections.push(`<h3 class="foldhd">${this.t("topFindings")} <small class="muted">${this.t("topFindingsSub")}</small></h3>${top.join("")}`);
-    const body = sections.length ? sections.join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(this.t("actNone", { date: this.formatDate(this.data.meta.scanned_at) }))}</div>`;
+    const body = sections.length ? sections.join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(this.t("todoNone", { date: this.formatDate(this.data.meta.scanned_at) }))}</div>`;
     return `<section class="panel u-mb14" aria-labelledby="hk-todo" id="hk-todo-card" tabindex="-1"><div class="panelhead"><div><h2 id="hk-todo">${this.t("actTitle")}</h2><p>${this.t("actSub")}</p></div>${all}</div>${body}${this.todoFoot()}</section>`;
   }
 
@@ -4469,7 +4471,7 @@ class SettingsMixin {
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("setLanguage")}</h2><p>${this.t("setLanguageHint")}</p></div></div>
       ${row(this.t("setLanguage"), "", this.languageSelect())}
       <div class="panelhead"><h2>${this.t("colorScheme")}</h2></div><div class="tiles schemetiles">${schemes}</div>
-      <div class="panelhead"><div><h2>${this.t("colorMode")}</h2><p>${this.t("modeHint")}</p></div></div><div class="tiles">${modes}</div></section>`;
+      <div class="panelhead"><div><h2>${this.t("colorMode")}</h2><p>${this.t("colorModeHint")}</p></div></div><div class="tiles">${modes}</div></section>`;
   }
 
   // Font size, density and motion; sits in the right column of the look tab, above the behavior card.
@@ -4485,7 +4487,7 @@ class SettingsMixin {
   sidebarCard() {
     const saved = this.data?.meta?.show_in_sidebar !== false, on = this.sidebarDraft ?? saved;
     return `<section class="panel"><div class="panelhead"><h2>${this.t("optGroupSidebar")}</h2></div>
-      <div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:dock-left"></ha-icon></span><span class="row-text"><strong>${this.t("optSidebarTitle")}</strong><small>${this.t("optSidebarHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("optSidebarTitle"))}" data-sidebar-switch ${on ? "checked" : ""}></div>
+      <div class="row static"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:dock-left"></ha-icon></span><span class="row-text"><strong>${this.t("optSidebarTitle")}</strong><small>${this.t("optSidebarHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("optSidebarTitle"))}" data-sidebar-switch ${on ? "checked" : ""}></div>
       ${on !== saved ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-sidebar-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
   }
 
@@ -5042,7 +5044,7 @@ class CleanupMixin {
   modeName() { return this.t(`mode_${this.data.meta.protection}`); }
 
   modeHint(blocked) {
-    return `<div class="factnote"><strong>${this.t("modeBlockTitle", { mode: this.modeName() })}</strong><small>${this.t("modeBlockText", { count: blocked.length })}</small><button class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></div>`;
+    return `<div class="factnote"><strong>${this.t("modeBlockTitle", { mode: this.modeName() })}</strong><small>${this.tCount("modeBlockText", blocked.length)}</small><button class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></div>`;
   }
 
   largeRemovalWarning(plan) {
@@ -6158,8 +6160,10 @@ class InventoryMixin {
   set statusFilter(v) { this.invSetFilter("status", v); }
   get labelList() { return this.lfList(this.invState().f.label); }
   get reasonList() { return this.lfList(this.invState().f.reason); }
+  // "Enabled" beside the state "Active" says the same twice.
+  invReason(item) { return item.reason === "enabled" ? "" : item.reason; }
   // The reason of the column "Reason" as a value to filter by: the cause of the state, missing references, or why an entity is off.
-  invReasonKey(item) { return item.reason || (item.missing_reference_count ? "missingReferences" : "") || (item.entity_status && item.entity_status !== "active" && item.entity_reason) || ""; }
+  invReasonKey(item) { return this.invReason(item) || (item.missing_reference_count ? "missingReferences" : "") || (item.entity_status && item.entity_status !== "active" && item.entity_reason) || ""; }
   get labelFilter() { return this.labelList.join(","); }
   set labelFilter(v) { this.invSetFilter("label", v); }
   // The origin only means something for integrations: it is dropped with any other type.
@@ -6184,7 +6188,7 @@ class InventoryMixin {
     const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
     return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
-      const reason = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
+      const reason = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
@@ -6290,7 +6294,7 @@ class InventoryMixin {
     const integ = this.typeFilter === "config_entry", helperMode = this.typeFilter === "helper";
     const integCols = [...(integ ? ["version", "entities"] : []), ...(helperMode ? ["usedByCol", "changedCol", "helperAreaCol", "helperLabelCol"] : [])];
     const colValue = (item, k) => k === "version" ? (item.object_type === "config_entry" ? item.integration_version || "" : "") : k === "entities" ? (item.object_type === "config_entry" ? item.entity_count ?? 0 : "") : k === "usedByCol" ? this.usedByCount(item) ?? "" : k === "helperAreaCol" ? this.helperPlaceText(item, "areas") : k === "helperLabelCol" ? this.helperPlaceText(item, "labels") : item.last_changed || "";
-    const reasonText = item => (item.reason ? this.t(item.reason) : item.missing_reference_count ? `${item.missing_reference_count} ${this.t("missingReferences")}` : item.entity_status && item.entity_status !== "active" && item.entity_reason ? this.t(item.entity_reason) : "");
+    const reasonText = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? `${item.missing_reference_count} ${this.t("missingReferences")}` : item.entity_status && item.entity_status !== "active" && item.entity_reason ? this.t(item.entity_reason) : "");
     this.setExporter("inventory", "inventory", [this.t("name"), "ID", this.t("type"), this.t("status"), this.t("reason"), this.t("since"), ...(integ ? [this.t("origin")] : []), ...integCols.map(k => this.t(k))], () => rows.map(i => [i.name, i.object_id, this.t(i.object_type), this.statusLabel(i.status), reasonText(i), i.status_since || "", ...(integ ? [i.object_type === "config_entry" ? this.t(i.custom ? "originKindCustom" : "originKindCore") : ""] : []), ...integCols.map(k => colValue(i, k))]));
     const sorts = [
       { key: "name", label: "sortName", dir: "asc" }, { key: "type", label: "sortType", dir: "asc" }, { key: "status", label: "status", dir: "asc" },
@@ -6367,7 +6371,7 @@ class InventoryMixin {
     const table = `<table class="invtypes"><thead><tr><th>${this.t("type")}</th><th>${this.t("invColCount")}</th><th>${this.t("invColShare")}</th><th>${this.statusLabel("unavailable")}</th><th>${this.statusLabel("orphaned")}</th></tr></thead><tbody>${rows.map(lineWithSub).join("")}${others}${allRow}</tbody></table>${more}`;
     const filtered = this.typeFilter || this.statusFilter;
     const shown = this.filtered().length;
-    return `<div class="panel">${this.fold("inv_types", { title: this.esc(this.t("byType")), pill: filtered ? this.t("invOfAll", { n: this.formatNumber(shown), total: this.formatNumber(all.length) }) : "" }, `<div class="invbody">${donut}<div class="tablewrap">${table}</div></div>`, true)}</div>`;
+    return `<div class="panel">${this.fold("inv_types", { title: this.esc(this.t("byType")), pill: filtered ? this.t("invOfAll", { n: this.formatNumber(shown), total: this.formatNumber(all.length) }) : "" }, `<div class="invbody">${donut}<div class="tablewrap">${table}</div></div>`, !this.fcPhone())}</div>`; // on a phone it would fill the screen above the list
   }
 
   // Where an object stands: the floor and area that contain it, or those of the device it comes from. Not part of the origin chain.
@@ -6468,15 +6472,17 @@ class GraphMixin {
   useGraph() { return this.prefs.graphMode === "graph" && this.canGraph(); }
 
   // Walks the edges level by level from the object. Left: what the object comes from (non-usage
-  // edges pointing at it). Right: what uses it (usage edges pointing at it) and what it uses
-  // (edges leaving it). Returns nodes per level, the edges between included nodes and the notes.
+  // edges pointing at it) and what it uses (usage edges leaving it). Right: what uses it (usage edges pointing at it)
+  // and what it provides (the other edges leaving it). So a value always flows from left to right. Returns nodes per level, the edges between included nodes and the notes.
   graphModel(item, key, { depth = 1, relation = "", certainOnly = false, limit = GRAPH_NODE_STEP, group = true, open = new Set() } = {}) {
     const matches = r => !relation || (relation === "@origin" ? !USAGE_RELATIONS.includes(r) : relation === "@usage" ? USAGE_RELATIONS.includes(r) : r === relation);
     const keep = e => matches(e.relation) && (!certainOnly || e.confidence === "certain");
     const sides = {
-      left: { levels: [], seen: new Map(), next: node => this.edgesTo(node).filter(e => !USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.source, e]) },
+      left: { levels: [], seen: new Map(), next: (node, via) => (via === "out"
+        ? this.edgesFrom(node).filter(e => USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.target, e])
+        : this.edgesTo(node).filter(e => !USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.source, e])) },
       right: { levels: [], seen: new Map(), next: (node, via) => (via === "out"
-        ? this.edgesFrom(node).filter(keep).map(e => [e.target, e])
+        ? this.edgesFrom(node).filter(e => !USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.target, e])
         : this.edgesTo(node).filter(e => USAGE_RELATIONS.includes(e.relation) && keep(e)).map(e => [e.source, e])) },
     };
     const edges = [], cycles = new Set(), loops = new Map();
@@ -6490,8 +6496,9 @@ class GraphMixin {
       for (let level = 1; level <= depth && frontier.length; level++) {
         const found = [];
         for (const parent of frontier) {
-          const candidates = name === "right" && parent.key === key
-            ? [...sides.right.next(key, "in").map(([k, e]) => [k, e, "in"]), ...sides.right.next(key, "out").map(([k, e]) => [k, e, "out"])]
+          // On the left every node is asked both ways: what the object uses has an origin of its own.
+          const candidates = name === "left" || parent.key === key
+            ? [...side.next(parent.key, "in").map(([k, e]) => [k, e, "in"]), ...side.next(parent.key, "out").map(([k, e]) => [k, e, "out"])]
             : side.next(parent.key, parent.via).map(([k, e]) => [k, e, parent.via]);
           for (const [other, edge, via] of candidates) {
             const known = side.seen.get(other);
@@ -7357,7 +7364,7 @@ class DiagnosisMixin {
       switch (item.reason) {
         case "state_available": cause = t("cause_ok"); break;
         case "entity_disabled": case "device_disabled": case "integration_disabled": case "device_missing": case "config_entry_missing": case "not_provided":
-          cause = t(`cause_${item.reason}`); break;
+          cause = t(item.reason === "device_missing" ? "diagDeviceMissing" : `cause_${item.reason}`); break;
         case "state_missing": cause = broken ? t("cause_state_missing_integration", broken) : t("cause_state_missing"); break;
         case "state_unavailable": cause = broken ? t("cause_state_unavailable_integration", broken) : t("cause_state_unavailable"); break;
         case "state_unknown": cause = t("cause_state_unknown"); break;
@@ -7390,7 +7397,7 @@ class DiagnosisMixin {
         if (!hint) hint = t("hint_unstable");
       }
       if (brokenMembers.length) {
-        cause = `${t("cause_group_broken", { count: brokenMembers.length })} ${cause}`;
+        cause = `${this.tCount("cause_group_broken", brokenMembers.length)} ${cause}`;
         hint = t("hint_group_broken");
         tone = "red";
       }
@@ -7448,7 +7455,7 @@ class DiagnosisMixin {
       const runRow = this.runsRow(item), runWarn = (runRow?.findings || []).filter(f => f.level !== "info");
       runWarn.forEach(f => rows.push(this.check(t("knownRuns"), f.level, this.runFindingText(f).replace(/<[^>]+>/g, ""), t((RUN_FINDINGS[f.kind] || ["rfLabelFailing"])[0]))));
       const gone = [...new Set(broken.map(f => f.affected_object).filter(Boolean))];
-      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : t("cause_automation_broken", { count: broken.length })) : unused ? t(`cause_${unused.rule_id.split(".")[1]}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
+      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : this.tCount("cause_automation_broken", broken.length)) : unused ? t(`cause_${unused.rule_id.split(".")[1]}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
       if (runWarn.length && !broken.length && !unused) { hint = t(`rfHint_${runWarn[0].kind}`); tone = "warn"; }
       if (unused && !broken.length) { hint = t("hint_unused"); tone = "warn"; }
       if (broken.length) { hint = t("hint_automation_broken"); tone = "red"; }
@@ -7499,7 +7506,7 @@ class DiagnosisMixin {
     const m = this.impact(item, key);
     if (!m) return "";
     const title = m.certain ? "impactCertain" : m.hits.length ? "impactProbable" : "impactNone";
-    const text = m.certain ? this.t("impactCertainText", { count: m.certain }) : m.hits.length ? this.t("impactProbableText", { count: m.probable }) : this.t("impactNoneText");
+    const text = m.certain ? this.tCount("impactCertainText", m.certain) : m.hits.length ? this.tCount("impactProbableText", m.probable) : this.t("impactNoneText");
     const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:alert-octagon" }[m.tone];
     const hitRows = m.hits.map(h => {
       const obj = this.findObject(h.key);
@@ -7639,9 +7646,9 @@ class DiagnosisMixin {
     // An entity names its config entry (the integration page needs one), else the integration itself.
     const entryKey = item.object_type !== "entity" ? null : item.config_entry_id && this.findObject(`config_entry:${item.config_entry_id}`) ? `config_entry:${item.config_entry_id}` : `integration:${item.platform}`;
     const linkTo = (k, text) => k && this.findObject(k) ? `<button class="link" data-object="${this.esc(k)}">${this.esc(text)}</button>` : this.esc(text);
-    const risk = impact ? { tone: impact.tone, text: impact.hits.length ? this.t("riskHits", { n: impact.hits.length, c: impact.certain }) : this.t("riskNone") } : null;
+    const risk = impact ? { tone: impact.tone, text: impact.hits.length ? this.tCount("riskHits", impact.hits.length, { c: impact.certain }) : this.t("riskNone") } : null;
     return [
-      item.reason ? [this.t("sumCause"), this.esc(this.t(item.reason))] : null,
+      item.reason && item.reason !== "enabled" ? [this.t("sumCause"), this.esc(this.t(item.reason))] : null,
       item.status_since ? [this.t("since"), this.esc(this.formatDate(item.status_since))] : null,
       integration ? [this.t("sumIntegration"), item.object_type === "config_entry" && this.findObject(`integration:${item.domain}`) ? `<button class="link" data-object="${this.esc(`integration:${item.domain}`)}" title="${this.esc(this.t("intToIntegration"))}">${this.esc(integration)}</button>` : linkTo(entryKey, integration)] : null,
       device ? [this.t("sumDevice"), linkTo(this.objectKey(device), device.name)] : null,
@@ -7736,7 +7743,7 @@ class DiagnosisMixin {
       const labelOnly = ["automation", "script", "scene", "area"].includes(item.object_type);
       return `<div class="stack">${cards ? `<div class="propgrid">${cards}</div>` : ""}${cards && !labelOnly ? "" : `<section class="panel"><div class="panelhead"><h2>${this.t("registry")}</h2></div><div class="pad"><dl class="kv"><dt>${this.t("type")}</dt><dd>${this.t(item.object_type)}</dd>${fields.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${this.esc(Array.isArray(v) ? v.join(", ") : v)}</dd>`).join("")}</dl></div></section>`}${automation}${this.detailLoading ? `<p class="sub">${this.t("loading")}</p>` : ""}</div>`;
     }
-    if (ACTION_TYPES.includes(item.object_type)) return `<div class="detailgrid"><div class="stack">${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.nextStepBand(item, key)}${this.impactCard(item, key)}</div><div class="stack">${KNOWN_TYPES.includes(item.object_type) ? this.knownCard(item, key) : this.factsCard(item, key)}${this.entityRecorderCard(item)}</div></div>`;
+    if (ACTION_TYPES.includes(item.object_type)) return `<div class="detailgrid"><div class="stack">${this.nextStepBand(item, key)}${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.impactCard(item, key)}</div><div class="stack">${KNOWN_TYPES.includes(item.object_type) ? this.knownCard(item, key) : this.factsCard(item, key)}${this.entityRecorderCard(item)}</div></div>`;
     return `<div class="detailgrid"><div class="stack">${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.actionsCard(item, key)}${this.detailEditCard(item)}${this.impactCard(item, key)}</div><div class="stack">${this.factsCard(item, key)}${this.entityRecorderCard(item)}${this.entityTrimCard(item)}${this.staleCard(item)}</div></div>`;
   }
 }
@@ -9370,8 +9377,8 @@ class RunsMixin {
       long_run: () => this.t("rfLongRun", { longest: this.runsDuration(f.longest_ms), normal: this.runsDuration(f.normal_ms) }),
       after_update: () => this.t("rfAfterUpdate", { after: f.rate_after, before: f.rate_before, what: this.esc(f.event === "ha_version" ? this.t("rfWhatHa", { to: f.to || "" }) : this.t("rfWhatEntry", { domain: f.domain || "", to: f.to || "" })) }),
       long_wait: () => this.t("rfLongWait", { duration: this.relDuration(f.seconds) }),
-      wait_no_timeout: () => this.t("rfWaitNoTimeout", { n: f.count }),
-      continue_on_error: () => this.t("rfContinue", { n: f.count }),
+      wait_no_timeout: () => this.tCount("rfWaitNoTimeout", f.count),
+      continue_on_error: () => this.tCount("rfContinue", f.count),
     }[f.kind];
     return p ? p() : "";
   }
@@ -9878,7 +9885,7 @@ class DbHealthMixin {
     }
     if (f.kind === "statistics_issues") return this.t("dbIssues", { n: n(f.series_total), list: f.series.map(s => `${this.dbSeriesName(s, links)} (${s.types.map(type => this.t(`dbIssue_${type}`) === `dbIssue_${type}` ? type : this.t(`dbIssue_${type}`)).join(", ")})`).join(", ") });
     if (f.kind === "disk_low") return this.t("dbDiskLow", { free: size(f.free_bytes), total: size(f.total_bytes) });
-    if (f.kind === "corrupt_files") return this.t("dbCorruptFiles", { n: n(f.files), size: size(f.bytes), list: f.names.map(x => this.esc(x)).join(", ") });
+    if (f.kind === "corrupt_files") return this.tCount("dbCorruptFiles", f.files, { size: size(f.bytes), list: f.names.map(x => this.esc(x)).join(", ") });
     if (f.kind === "integrity") return this.t("dbIntegrity", { at: this.formatDate(f.at), lines: f.lines.map(l => this.esc(l)).join("; ") }) + (f.unclean_starts ? ` ${this.t("dbIntegrityCrash", { n: n(f.unclean_starts) })}` : "");
     if (f.kind === "recorder_gap") return this.t("dbRecorderGap", { n: n(f.gaps), longest: this.relDuration(f.longest_seconds), latest: this.formatDate(new Date(f.latest[0].start * 1000).toISOString()) });
     return ""; // a kind from a newer backend: the row shows its name and level
@@ -10164,8 +10171,15 @@ class ExposureMixin {
     return (ids || []).map(id => this.expoAssistantName(id)).join(", ");
   }
 
+  // "Locks: 2, Persons: 1": only what is there. The server sends the first entities; when it cut the list, the numbers are left out.
+  expoKinds(f) {
+    const n = {}, whole = (f.items || []).length >= f.count;
+    for (const item of f.items || []) { const d = item.entity_id.split(".")[0]; n[d] = (n[d] || 0) + 1; }
+    return Object.entries(n).map(([d, count]) => { const key = `expoSens_${d}`, name = TEXT.en[key] ? this.t(key) : d; return whole ? `${name}: ${this.formatNumber(count)}` : name; }).join(", ") || this.formatNumber(f.count);
+  }
+
   expoFindingText(f) {
-    return this.t(`expoText_${f.kind}`, { n: this.formatNumber(f.count), alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0) });
+    return this.t(`expoText_${f.kind}`, { n: this.formatNumber(f.count), alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0), kinds: f.kind === "sensitive_exposed" ? this.expoKinds(f) : "" });
   }
 
   // One finding as a fold: the head always shows, the entities (a table of their own, with search, sorting and pages) and the advice only when open.
@@ -12248,7 +12262,7 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  ratingTitle: "Bewertung", ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingNoReason: "Nichts nutzt dieses Objekt", 
+  ratingTitle: "Bewertung", ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingUses: "{n} Stellen benutzen es", ratingUses1: "1 Stelle benutzt es", ratingNoReason: "Nichts nutzt dieses Objekt", 
   ratingCertMeaning: "Wie gut die Diagnose belegt ist, nicht wie schlimm der Befund ist.", certLevel_proven: "Belegt", certLevel_reported: "Gemeldet", certLevel_derived: "Abgeleitet", certLevel_guessed: "Vermutet", certNote_runtime_reference: "Verweis aus der Laufzeit-Extraktion {delta} %", certNote_pattern: "Wiederkehrendes Muster um {hour} Uhr {delta} %", certNote_duration: "Besteht seit {days} Tagen {delta} %", certNote_cause: "Nie gewisser als die Ursache ({cap} %)", certDisclaimer: "Eine Abschätzung, keine Messung.",
   
   
@@ -12257,7 +12271,7 @@ Object.assign(TEXT.de, {
 });
 
 Object.assign(TEXT.en, {
-  ratingTitle: "Rating", ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingNoReason: "Nothing uses this object", 
+  ratingTitle: "Rating", ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingUses: "{n} places use it", ratingUses1: "1 place uses it", ratingNoReason: "Nothing uses this object", 
   ratingCertMeaning: "How well the diagnosis is supported, not how bad the finding is.", certLevel_proven: "Proven", certLevel_reported: "Reported", certLevel_derived: "Derived", certLevel_guessed: "Guessed", certNote_runtime_reference: "Reference from the runtime extraction {delta} %", certNote_pattern: "Recurring pattern at {hour}:00 {delta} %", certNote_duration: "Has lasted {days} days {delta} %", certNote_cause: "Never more certain than its cause ({cap} %)", certDisclaimer: "An estimate, not a measurement.",
   
   
@@ -12323,10 +12337,15 @@ class CausesMixin {
       if (this.causeTotal(cause)) reasons.push(this.tCount("ratingFollowers", this.causeTotal(cause)));
       ["automation", "script", "dashboard"].filter(k => cause.consumers?.[k]).forEach(k => reasons.push(this.tCount(`causeUses_${k}`, cause.consumers[k])));
     }
-    if (!reasons.length) reasons.push(this.t("ratingNoReason"));
+    // Only what is off, a scene or a helper uses it: the server names no reason then, but "nothing uses it" would be wrong.
+    const users = new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
+    if (!reasons.length) reasons.push(users ? this.tCount("ratingUses", users) : this.t("ratingNoReason"));
+    // The band "Next step" above holds the main button; here the way to the page "Fix" is the second one, and left out when the band leads there too.
+    const band = ACTION_TYPES.includes(item.object_type) ? this.nextStepBand(item, key) : "", fixCls = band ? "btn" : "btn primary";
+    const fixable = finding.key && !band.includes(`data-fix-open="${this.esc(finding.key)}"`);
     const why = this.t(`certWhy_${finding.classification}`), kind = why === `certWhy_${finding.classification}` ? "" : why;
     const wait = this.waitLine(finding, hours), next = wait ? `<i class="ratingicon"><ha-icon icon="mdi:timer-sand"></ha-icon></i><span>${this.esc(wait)}</span>` : "";
-    const fixButton = labelKey => (finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t(labelKey)}</button></div>` : "");
+    const fixButton = labelKey => (fixable ? `<div class="mbtns"><button type="button" class="${fixCls}" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t(labelKey)}</button></div>` : "");
     // An outage reads as one answer: how long, what it leaves behind, why it matters. How sure Housekeeper is sits behind "More".
     if (hours !== null) {
       const sentence = cause?.kind === "device_down" ? this.causeDeviceLine(cause) : reasons.slice(1).join(" · "); // escaped once, where the line is written
@@ -12341,7 +12360,7 @@ class CausesMixin {
     return `<div class="rating"><h3 class="ratinghead">${this.t("ratingTitle")}</h3>
       <div class="rrow"><b>${this.t("sortImpact")}</b><div>${this.impactChip(level)}<div class="factnote">${this.esc(this.reachLine(finding))}</div><div class="factnote">${reasons.map(x => this.esc(x)).join(" · ")}</div></div></div>
       <div class="rrow"><b>${this.t("sortCertainty")}</b><div>${Math.round((finding.confidence || 0) * 100)} %${kind ? ` <span class="factnote">${this.esc(kind)}</span>` : ""}<div class="factnote">${this.t("ratingCertMeaning")}</div>${finding.confidence_level ? `<div class="factnote">${this.esc(this.certaintyText(finding))}</div>` : ""}</div></div>
-      ${next ? `<div class="rnext">${next}</div>` : ""}${finding && !finding.ignored && finding.key ? `<div class="mbtns"><button type="button" class="btn primary" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t(this.fixLabelKey(finding))}</button></div>` : ""}</div>`;
+      ${next ? `<div class="rnext">${next}</div>` : ""}${fixButton(this.fixLabelKey(finding))}</div>`;
   }
 
   // The short line of a row: the counts and, for an integration, how long it has been down; reason and log are for the detail page.
@@ -12841,7 +12860,7 @@ Object.assign(TEXT.de, {
   cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
   cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
-  causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewLabel: "Ansicht", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Aktion {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Stellen rufen sie auf", outageServices: "{n} fehlende Aktionen", outageServices1: "1 fehlende Aktion", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
+  causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Aktion {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Stellen rufen sie auf", outageServices: "{n} fehlende Aktionen", outageServices1: "1 fehlende Aktion", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
   findingsOfFollow: "davon {n} Folgen von Ausfällen", ogViewCountOf: "{m} Objekte mit {n} von {total} Befunden", ogViewCountOf1: "1 Objekt mit {n} von {total} Befunden", actOutages: "Ausfälle", ovFoundAt: "erkannt {age}", actOutagesOpen: "Weitere Ausfälle", actMissingTargets: "Fehlende Ziele",
 });
 Object.assign(TEXT.en, {
@@ -12850,7 +12869,7 @@ Object.assign(TEXT.en, {
   cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, most recently {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
   cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
-  causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewLabel: "View", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
+  causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
 
@@ -13015,7 +13034,7 @@ xferPurge: "Danach die alten Statistiken löschen", xferPurgeOn: "Ist das Versch
   allReadiness: "Alle Status", statCounted: "Verwaist, zählt mit", statWaiting: "Wartet noch", statWaitingTitle: "Zuerst {since} ohne Entität gesehen. Nach {days} Tagen zählt sie als verwaist, bis dahin ist die Integration vielleicht nur offline.", reason_recent_orphan: "Erst seit Kurzem ohne Entität: die Integration ist vielleicht nur offline.",
   reason_irreversible: "Nur per Backup umkehrbar.", reason_with_states: "Löscht auch die gespeicherten Zustände.", reason_entity_exists: "Eine Entität trägt diese ID wieder.", reason_not_orphaned: "Die ID ist keine verwaiste Statistik.", reason_in_energy: "Das Energie-Dashboard nutzt diese Statistik.",
   check_statistics_gone: "Statistik ist gelöscht", result_purged: "Gelöscht", undo_irreversible: "nicht rückgängig: nur mit dem Backup", confirmedSummaryPurge: "{count} Statistiken werden gelöscht. Das lässt sich nur mit dem Backup rückgängig machen.",
-  abort_recorder_busy: "Der Recorder war 30 Sekunden lang mit einer Abfrage belegt; nichts wurde gelöscht.", abort_still_there: "Die Statistik war nach dem Löschen noch da.", abort_states_left: "Nach dem Löschen gab es noch gespeicherte Zustände.",
+  abort_still_there: "Die Statistik war nach dem Löschen noch da.", abort_states_left: "Nach dem Löschen gab es noch gespeicherte Zustände.",
 });
 Object.assign(TEXT.en, {
   purgePlanHint: "This becomes a plan under Cleanup: preview, confirmation per ID, backup, verification.",
@@ -13027,7 +13046,7 @@ xferPurge: "Then delete the old statistics", xferPurgeOn: "Once the move is veri
   allReadiness: "State: any", statCounted: "Orphaned, counted", statWaiting: "Still waiting", statWaitingTitle: "First seen without an entity {since}. After {days} days it counts as orphaned; until then the integration may only be offline.", reason_recent_orphan: "Without an entity only for a short time: the integration may just be offline.",
   reason_irreversible: "Reversible only from the backup.", reason_with_states: "Also deletes the stored states.", reason_entity_exists: "An entity carries this ID again.", reason_not_orphaned: "The ID is not an orphaned statistic.", reason_in_energy: "The Energy dashboard uses this statistic.",
   check_statistics_gone: "Statistic is deleted", result_purged: "Deleted", undo_irreversible: "not undone: only with the backup", confirmedSummaryPurge: "{count} statistics will be deleted. It can only be undone with that backup.",
-  abort_recorder_busy: "The recorder was busy with a query for 30 seconds; nothing was deleted.", abort_still_there: "The statistic was still there after deleting.", abort_states_left: "Stored states were still there after deleting.",
+  abort_still_there: "The statistic was still there after deleting.", abort_states_left: "Stored states were still there after deleting.",
 });
 
 // Texts of the opened row of an orphaned statistic: period, cause, origin and what the database holds.
@@ -13073,7 +13092,7 @@ Object.assign(TEXT.de, {
   simTitle: "Erwarteter Endzustand", simPurged: "{count} Statistiken werden gelöscht (nur per Backup umkehrbar)",
   simRemoved: "{count} Entitäten entfernt", simRemovedOne: "1 Entität entfernt", simKind_removed: "{count} {noun} entfernt", simKind_disabled: "{count} {noun} deaktiviert", simKind_enabled: "{count} {noun} werden aktiviert", simKind_hidden: "{count} {noun} werden ausgeblendet", simKind_unhidden: "{count} {noun} werden eingeblendet", simNoun_automation: "Automationen", simNounOne_automation: "Automation", simNoun_script: "Skripte", simNounOne_script: "Skript", simNoun_scene: "Szenen", simNounOne_scene: "Szene", simDisabled: "{count} Entitäten deaktiviert", simDisabledOne: "1 Entität deaktiviert", simDevices: " ({devices} Geräte)", simDevicesOne: " (1 Gerät)", simReplaced: "{count} Referenzen ersetzt", simMeters: "{count} Statistik-Übernahmen",
   simCertain: "{count} sichere Verwendungen bleiben bestehen", simUncertain: "{count} unsichere oder manuelle Verwendungen bleiben bestehen", simOrphaned: "{count} Statistiken voraussichtlich verwaist", simBlocked: "{count} Aktionen laufen nicht",
-  sim_helper_removed: "{count} Helfer werden gelöscht (rückgängig: werden neu erstellt)", sim_reloaded: "{count} Integration(en) werden neu geladen (einige Sekunden nicht erreichbar, nichts wird gelöscht)", sim_labeled: "{count} Entitäten bekommen ein Label", sim_area_set: "{count} Objekte bekommen einen Bereich", sim_refactored: "{count} Automationen werden umgebaut", sim_enabled: "{count} Entitäten werden aktiviert", sim_hidden: "{count} Entitäten werden ausgeblendet", sim_unhidden: "{count} Entitäten werden eingeblendet", sim_backups_deleted: "{count} Backups werden gelöscht", sim_automations_deleted: "{count} Automationen werden gelöscht",
+  sim_helper_removed: "{count} Helfer werden gelöscht (rückgängig: werden neu erstellt)", sim_helper_removed1: "1 Helfer wird gelöscht (rückgängig: wird neu erstellt)", sim_reloaded: "{count} Integrationen werden neu geladen (einige Sekunden nicht erreichbar, nichts wird gelöscht)", sim_reloaded1: "1 Integration wird neu geladen (einige Sekunden nicht erreichbar, nichts wird gelöscht)", sim_labeled: "{count} Entitäten bekommen ein Label", sim_area_set: "{count} Objekte bekommen einen Bereich", sim_refactored: "{count} Automationen werden umgebaut", sim_enabled: "{count} Entitäten werden aktiviert", sim_hidden: "{count} Entitäten werden ausgeblendet", sim_unhidden: "{count} Entitäten werden eingeblendet", sim_backups_deleted: "{count} Backups werden gelöscht", sim_automations_deleted: "{count} Automationen werden gelöscht",
   simLimits: "Grenzen: Die Datenbankdatei schrumpft erst nach einem Repack. Verweise in Vorlagen und außerhalb von Home Assistant sind nicht sicher prüfbar; eine Speicherersparnis wird nicht geschätzt.",
 });
 Object.assign(TEXT.en, {
@@ -13096,7 +13115,7 @@ Object.assign(TEXT.en, {
   simTitle: "Expected end state", simPurged: "{count} statistics will be deleted (reversible only from the backup)",
   simRemoved: "{count} entities removed", simRemovedOne: "1 entity removed", simKind_removed: "{count} {noun} removed", simKind_disabled: "{count} {noun} disabled", simKind_enabled: "{count} {noun} are enabled", simKind_hidden: "{count} {noun} are hidden", simKind_unhidden: "{count} {noun} are shown again", simNoun_automation: "automations", simNounOne_automation: "automation", simNoun_script: "scripts", simNounOne_script: "script", simNoun_scene: "scenes", simNounOne_scene: "scene", simDisabled: "{count} entities disabled", simDisabledOne: "1 entity disabled", simDevices: " ({devices} devices)", simDevicesOne: " (1 device)", simReplaced: "{count} references replaced", simMeters: "{count} statistics takeovers",
   simCertain: "{count} certain uses remain", simUncertain: "{count} uncertain or manual uses remain", simOrphaned: "{count} statistics likely orphaned", simBlocked: "{count} actions will not run",
-  sim_helper_removed: "{count} helper(s) are deleted (undo creates them anew)", sim_reloaded: "{count} integration(s) will be reloaded (unreachable for a few seconds, nothing is deleted)", sim_labeled: "{count} entities get a label", sim_area_set: "{count} objects get an area", sim_refactored: "{count} automations are rewritten", sim_enabled: "{count} entities are enabled", sim_hidden: "{count} entities are hidden", sim_unhidden: "{count} entities are shown again", sim_backups_deleted: "{count} backups are deleted", sim_automations_deleted: "{count} automations are deleted",
+  sim_helper_removed: "{count} helpers are deleted (undo creates them anew)", sim_helper_removed1: "1 helper is deleted (undo creates it anew)", sim_reloaded: "{count} integrations will be reloaded (unreachable for a few seconds, nothing is deleted)", sim_reloaded1: "1 integration will be reloaded (unreachable for a few seconds, nothing is deleted)", sim_labeled: "{count} entities get a label", sim_area_set: "{count} objects get an area", sim_refactored: "{count} automations are rewritten", sim_enabled: "{count} entities are enabled", sim_hidden: "{count} entities are hidden", sim_unhidden: "{count} entities are shown again", sim_backups_deleted: "{count} backups are deleted", sim_automations_deleted: "{count} automations are deleted",
   simLimits: "Limits: the database file only shrinks after a repack. References inside templates and outside Home Assistant cannot be checked for certain; saved storage is not estimated.",
 });
 
@@ -13300,7 +13319,7 @@ class ExchangeMixin {
     if (s.remaining_uncertain) lines.push(this.t("simUncertain", { count: s.remaining_uncertain }));
     if (s.statistics_orphaned_count) lines.push(this.t("simOrphaned", { count: s.statistics_orphaned_count }));
     if (s.rows_counted) { const other = s.purge_rows - (s.purge_stat_rows || 0) - (s.purge_states_rows || 0); if (s.purge_stat_rows) lines.push(this.t("simPurgeStatRows", { count: this.formatNumber(s.purge_stat_rows) })); if (s.purge_states_rows) lines.push(this.t("simPurgeStateRows", { count: this.formatNumber(s.purge_states_rows) })); if (other > 0) lines.push(this.t("simPurgeRows", { count: this.formatNumber(other) })); if (s.history_states_kept === undefined) { if (s.history_rows_kept) lines.push(this.t("simKeptRows", { count: this.formatNumber(s.history_rows_kept) })); } else { if (s.history_states_kept) lines.push(this.t(plan.recorder_auto_purge === false ? "simKeptStatesForever" : plan.recorder_keep_days ? "simKeptStates" : "simKeptStatesOpen", { count: this.formatNumber(s.history_states_kept), days: plan.recorder_keep_days })); if (s.history_stats_kept) lines.push(this.t("simKeptStats", { count: this.formatNumber(s.history_stats_kept) })); } }
-    for (const key of ["reloaded", "helper_removed", "helper_created", "labeled", "area_set", "exposure_set", "resource_removed", "refactored", "enabled", "hidden", "unhidden", "backups_deleted", "automations_deleted"]) if (s[key]) lines.push(this.t(`sim_${key}`, { count: s[key] }));
+    for (const key of ["reloaded", "helper_removed", "helper_created", "labeled", "area_set", "exposure_set", "resource_removed", "refactored", "enabled", "hidden", "unhidden", "backups_deleted", "automations_deleted"]) if (s[key]) lines.push(this.tCount(`sim_${key}`, s[key]));
     if (s.blocked) lines.push(this.t("simBlocked", { count: s.blocked }));
     if (!lines.length) return "";
     return `<div class="simbox"><details ${plan.status === "dry_run" ? "open" : ""}><summary>${this.t("simTitle")}</summary><ul class="simlist">${lines.map(l => `<li>${this.esc(l)}</li>`).join("")}</ul><p class="simlimits">${this.t("simLimits")}</p></details></div>`;
@@ -14045,7 +14064,7 @@ Object.assign(TEXT.de, {
   safeLabel: "Sicherheitsstatus", safeBackup: "Letztes Backup: vor {age}", safeNoBackup: "Kein Backup gefunden",
   safeLast: "Letzter Plan: {when}", safeUndo: "rückgängig möglich", safeNoUndo: "endgültig", safeUndoTip: "Mit dem Backup lässt sich der Plan rückgängig machen. Klick öffnet das Journal.", safeNoUndoTip: "Nicht mehr rückgängig: das Backup dazu ist weg oder zu alt. Klick öffnet das Journal.", safeView: "Ansicht: {view}", safeAi: "KI-Zugriff: {mode}",
   safeRunning: "Ein Plan läuft", safeBackupRunning: "Backup für einen Plan läuft", safeWatching: "{n} Pläne werden nachbeobachtet", safeWatching1: "1 Plan wird nachbeobachtet", safeWatchingTip: "Bis 24 Stunden nach der Ausführung prüft Housekeeper bei jedem Scan, ob neue Befunde dazugekommen sind.", safeRegression: "{n} Rückfall nach Änderung",
-  healthScore: "{percent} / 100 gesund", healthAffected: "{affected} von {base} bewerteten Objekten betroffen",
+  healthAffected: "{affected} von {base} bewerteten Objekten betroffen",
   healthWord_ok: "In Ordnung", healthWord_warn: "Prüfen nötig", healthWord_red: "Handlungsbedarf",
   causeCounts: "{parts} betroffen", causeN_entity: "{n} Entitäten", causeN_automation: "{n} Automationen", causeN_script: "{n} Skripte", causeN_dashboard: "{n} Dashboards", causeN_entity1: "1 Entität", causeN_automation1: "1 Automation", causeN_script1: "1 Skript", causeN_dashboard1: "1 Dashboard",
 });
@@ -14053,7 +14072,7 @@ Object.assign(TEXT.en, {
   safeLabel: "Safety status", safeBackup: "Last backup: {age} ago", safeNoBackup: "No backup found",
   safeLast: "Last plan: {when}", safeUndo: "undo available", safeNoUndo: "final", safeUndoTip: "The plan can be undone with its backup. A click opens the journal.", safeNoUndoTip: "No longer undoable: the backup for it is gone or too old. A click opens the journal.", safeView: "View: {view}", safeAi: "AI access: {mode}",
   safeRunning: "A plan is running", safeBackupRunning: "Backup for a plan is running", safeWatching: "{n} plans are being watched", safeWatching1: "1 plan is being watched", safeWatchingTip: "For up to 24 hours after the run, Housekeeper checks at every scan whether new findings appeared.", safeRegression: "{n} regression after a change",
-  healthScore: "{percent} / 100 healthy", healthAffected: "{affected} of {base} rated objects affected",
+  healthAffected: "{affected} of {base} rated objects affected",
   healthWord_ok: "All good", healthWord_warn: "Needs a look", healthWord_red: "Action needed",
   causeCounts: "{parts} affected", causeN_entity: "{n} entities", causeN_automation: "{n} automations", causeN_script: "{n} scripts", causeN_dashboard: "{n} dashboards", causeN_entity1: "1 entity", causeN_automation1: "1 automation", causeN_script1: "1 script", causeN_dashboard1: "1 dashboard",
 });
@@ -14072,7 +14091,7 @@ Object.assign(TEXT.de, {
   modeMigrated: "Die Stufe „Nur Quarantäne“ gibt es nicht mehr. Housekeeper steht jetzt auf „Beobachten“. Wähle die Stufe, die du willst.",
   plan: "Plan", planPageSubtitle: "Vorschau, Prüfung und Ergebnis eines Plans. Nichts wird geändert, bevor du bestätigst.", planNone: "Dieser Plan ist nicht mehr geöffnet. Alle Pläne stehen im Journal.",
   nothingToRun: "Noch nichts zum Ausführen: Setze oben bei den Einträgen, die du geprüft hast, das Häkchen.",
-  modeBlockTitle: "Der Schutzmodus „{mode}“ erlaubt diesen Plan nicht", modeBlockText: "{count} Schritt(e) darf Housekeeper in diesem Modus nicht ausführen. Du kannst den Plan ansehen, aber erst nach einer Änderung des Modus bestätigen.", modeBlockLink: "Schutzmodus ändern",
+  modeBlockTitle: "Der Schutzmodus „{mode}“ erlaubt diesen Plan nicht", modeBlockText: "{count} Schritte darf Housekeeper in diesem Modus nicht ausführen. Du kannst den Plan ansehen, aber erst nach einer Änderung des Modus bestätigen.", modeBlockText1: "1 Schritt darf Housekeeper in diesem Modus nicht ausführen. Du kannst den Plan ansehen, aber erst nach einer Änderung des Modus bestätigen.", modeBlockLink: "Schutzmodus ändern",
   err_protection_mode: "Der Schutzmodus erlaubt das nicht. Ändere ihn unter Einstellungen → Schutzmodus.",
   eventsTitle: "Ereignisse für eigene Automationen", eventsHint: "Nach jedem Scan löst Housekeeper für jede neue Lage ein Ereignis aus, einmal je Lage, beim ersten Mal still. Nichts verlässt Home Assistant.", eventColName: "Ereignis", eventColWhen: "Wann", eventCopy: "Namen kopieren",
   event_critical_finding: "neuer Befund mit hoher Wirkung", event_backup_overdue: "Backup überfällig", event_quarantine_expired: "Quarantäne abgelaufen", event_followup_regression: "Nachkontrolle: Rückfall", event_integration_down: "Integration nicht geladen",
@@ -14092,7 +14111,7 @@ Object.assign(TEXT.en, {
   modeMigrated: "The step “Quarantine only” no longer exists. Housekeeper is now set to “Watch”. Choose the step you want.",
   plan: "Plan", planPageSubtitle: "Preview, check and result of a plan. Nothing changes before you confirm.", planNone: "This plan is no longer open. All plans are in the journal.",
   nothingToRun: "Nothing to run yet: tick the entries above that you have checked.",
-  modeBlockTitle: "The protection mode “{mode}” does not allow this plan", modeBlockText: "Housekeeper may not run {count} step(s) in this mode. You can look at the plan, but only confirm it after changing the mode.", modeBlockLink: "Change protection mode",
+  modeBlockTitle: "The protection mode “{mode}” does not allow this plan", modeBlockText: "Housekeeper may not run {count} steps in this mode. You can look at the plan, but only confirm it after changing the mode.", modeBlockText1: "Housekeeper may not run 1 step in this mode. You can look at the plan, but only confirm it after changing the mode.", modeBlockLink: "Change protection mode",
   err_protection_mode: "The protection mode does not allow this. Change it under Settings → Protection mode.",
   eventsTitle: "Events for your own automations", eventsHint: "After each scan Housekeeper fires an event for each new situation, once per situation, silent the first time. Nothing leaves Home Assistant.", eventColName: "Event", eventColWhen: "When", eventCopy: "Copy name",
   event_critical_finding: "new finding with high impact", event_backup_overdue: "backup overdue", event_quarantine_expired: "quarantine expired", event_followup_regression: "follow-up: regression", event_integration_down: "integration not loaded",
@@ -14430,7 +14449,7 @@ class CounterMixin {
     const lines = (c.findings || []).map(f => `${this.t("counterFinding", { range: this.counterRange(f), low: n(f.low), high: n(f.high), before: n(f.good_before), after: n(f.good_after), unit })}`);
     const counts = c.counts || {};
     const rows = this.t("counterRows", { states: this.formatNumber(counts.states || 0), short: this.formatNumber(counts.short_term || 0), long: this.formatNumber(counts.long_term || 0), tail: this.formatNumber((counts.tail_long_term || 0) + (counts.tail_short_term || 0)) });
-    const skipped = Object.entries(c.skipped || {}).map(([table, list]) => this.t("counterSkipped", { table: this.t(`counterTable_${table}`), count: list.length })).join(" ");
+    const skipped = Object.entries(c.skipped || {}).map(([table, list]) => this.tCount("counterSkipped", list.length, { table: this.t(`counterTable_${table}`) })).join(" ");
     const undone = action.result?.state === "undone" ? `<small class="u-block">${this.t("counterUndone")}</small>` : "";
     const charts = (c.findings || []).slice(0, 3).map(f => this.counterChart(f.series, unit)).join("");
     return `<span class="u-pt6 u-block"><strong class="u-block">${this.t("rangeChecked")}</strong>${lines.map(l => `<small class="u-block">${this.esc(l)}</small>`).join("")}<small class="u-block">${this.esc(rows)}</small>${skipped ? `<small class="u-amber u-block">${this.esc(skipped)}</small>` : ""}${charts}${undone}</span>`;
@@ -14461,7 +14480,7 @@ class CounterMixin {
     for (const t of ["states", "short_term", "long_term"]) if (c.available && !avail[t]) out.push(warn(this.t("rangeGone", { table: this.t(`counterTable_${t}`) })));
     if (counts.estimated_long_term) out.push(warn(this.t("rangeEstimated", { count: this.formatNumber(counts.estimated_long_term) })));
     if (counts.tail_short_term || counts.tail_long_term) out.push(line(this.t("rangeTail", { short: this.formatNumber(counts.tail_short_term || 0), long: this.formatNumber(counts.tail_long_term || 0) })));
-    const skipped = Object.entries(c.skipped || {}).map(([table, list]) => this.t("counterSkipped", { table: this.t(`counterTable_${table}`), count: list.length })).join(" ");
+    const skipped = Object.entries(c.skipped || {}).map(([table, list]) => this.tCount("counterSkipped", list.length, { table: this.t(`counterTable_${table}`) })).join(" ");
     if (skipped) out.push(warn(skipped));
     const tables = [
       this.rangeTable("states", d.states || [], [], counts.states || 0),
@@ -14645,7 +14664,7 @@ Object.assign(TEXT.de, {
   counterNone: "Keine Ausreißer gefunden.", counterChecked: "{count} Sensoren geprüft.", counterPreview: "Bereinigen: Vorschau", counterFix: "Diesen Fund bereinigen", rangePreview: "Zeitraum bereinigen",
   counterFound: "{range}: niedrigster Wert {low} {unit} statt etwa {good} {unit}", counterFinding: "Fehlerhafte Werte {range}: zwischen {low} und {high} {unit}. Gute Werte davor {before} und danach {after} {unit}.",
   counterRows: "Geändert werden {states} Verlaufswerte, {short} 5-Minuten-Werte und {long} Stundenwerte; die Summe wird in {tail} späteren Statistikzeilen berichtigt.",
-  counterSkipped: "{table}: {count} Fund(e) nicht reparierbar (keine guten Werte davor oder danach).", counterTable_states: "Verlaufswerte", counterTable_short_term: "5-Minuten-Werte", counterTable_long_term: "Stundenwerte",
+  counterSkipped: "{table}: {count} Funde nicht reparierbar (keine guten Werte davor oder danach).", counterSkipped1: "{table}: 1 Fund nicht reparierbar (keine guten Werte davor oder danach).", counterTable_states: "Verlaufswerte", counterTable_short_term: "5-Minuten-Werte", counterTable_long_term: "Stundenwerte",
   counterOriginal: "Original", counterRepaired: "repariert", counterChartLabel: "Verlauf vor und nach der Reparatur", counterUndone: "Die alten Werte sind wieder eingesetzt.",
   reason_counter_write: "Schreibt in die Recorder-Datenbank (Verlauf und Statistik). Ein Backup entsteht zuerst; die alten Werte lassen sich aus dem Journal zurückspielen.", reason_counter_partial: "Eine der Tabellen kann nicht repariert werden (zu wenig Werte davor oder danach); die anderen schon.",
   reason_no_counter_statistics: "Für diese ID gibt es keine Summenstatistik des Recorders.", reason_nothing_found: "Es gibt nichts zu ändern.", reason_too_many_rows: "Zu viele Zeilen für einen Lauf (mehr als 5000); den Zeitraum erst von Hand eingrenzen.",
@@ -14670,7 +14689,7 @@ Object.assign(TEXT.en, {
   counterNone: "No outliers found.", counterChecked: "{count} sensors checked.", counterPreview: "Clean up: preview", counterFix: "Clean up this finding", rangePreview: "Clean up this range",
   counterFound: "{range}: lowest value {low} {unit} instead of about {good} {unit}", counterFinding: "Faulty values {range}: between {low} and {high} {unit}. Good values before {before} and after {after} {unit}.",
   counterRows: "{states} history values, {short} 5-minute rows and {long} hourly rows change; the sum is corrected in {tail} later statistics rows.",
-  counterSkipped: "{table}: {count} finding(s) cannot be repaired (no good values before or after).", counterTable_states: "History values", counterTable_short_term: "5-minute rows", counterTable_long_term: "Hourly rows",
+  counterSkipped: "{table}: {count} findings cannot be repaired (no good values before or after).", counterSkipped1: "{table}: 1 finding cannot be repaired (no good values before or after).", counterTable_states: "History values", counterTable_short_term: "5-minute rows", counterTable_long_term: "Hourly rows",
   counterOriginal: "original", counterRepaired: "repaired", counterChartLabel: "Readings before and after the repair", counterUndone: "The old values are back.",
   reason_counter_write: "Writes into the recorder database (history and statistics). A backup is created first; the old values can be put back from the journal.", reason_counter_partial: "One of the tables cannot be repaired (too few values before or after); the others can.",
   reason_no_counter_statistics: "The recorder has no sum statistics for this ID.", reason_nothing_found: "There is nothing to change.", reason_too_many_rows: "Too many rows for one run (more than 5000); narrow the period down by hand first.",
@@ -18419,7 +18438,7 @@ class KnownMixin {
   knownUsage(key) {
     const counts = {};
     for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) { const type = e.source.split(":")[0]; counts[type] = (counts[type] || 0) + 1; }
-    return Object.entries(counts).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
   }
 
   knownLoadRecorder(id, type = "entity") {
@@ -18468,7 +18487,7 @@ class KnownMixin {
     for (const key of keys) for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) sources.set(e.source, e.source.split(":")[0]);
     const counts = {};
     for (const type of sources.values()) counts[type] = (counts[type] || 0) + 1;
-    return Object.entries(counts).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
   }
 
   knownMarkLine(item) {
@@ -19946,7 +19965,7 @@ Object.assign(TEXT.de, {
 
   accHint: "Systemzugriffe und Cloud-Datenfluss der Integrationen, Rechte der Apps", accLoading: "Die Integrationen werden eingeordnet …",
   accSumTotal: "Integrationen geprüft", accSumAccess: "Mit Systemzugriff", accSumHigh: "Hohes Risiko", accSumExternal: "Cloud-Datenfluss",
-  accSysTitle: "Systemzugriffe & Datenfluss", accSysHint: "Integrationen mit Zugriff auf System, Funk, Hardware, Kamera oder Standort", accCloudTitle: "Cloud-Datenfluss", accCloudHint: "Diese Integrationen tauschen Daten mit externen oder Cloud-Diensten aus.",
+  accTabNew: "{n} neu oder gestiegen", accSysTitle: "Systemzugriffe", accSysHint: "Integrationen mit Zugriff auf System, Funk, Hardware, Kamera oder Standort", accCloudTitle: "Cloud-Datenfluss", accCloudHint: "Diese Integrationen tauschen Daten mit externen oder Cloud-Diensten aus.",
   accColIntegration: "Integration", accColAccess: "Systemzugriff", accColFlow: "Datenfluss", accColRisk: "Risiko", accColTarget: "Ziel", accColIot: "IoT-Klasse", accFindT_new: "Neu oder Stufe gestiegen", accFindX_new: "{n} Integrationen sind in den letzten 14 Tagen dazugekommen oder haben mehr Zugriff.", accFindA_new: "Prüfe, ob du die Integration kennst. Mit „Passt so“ im Zeilenmenü verliert sie die Farbe, bis ihre Stufe wieder steigt.",
   accFindT_disabled: "Deaktiviert, mit Zugriff", accFindX_disabled: "{n} abgeschaltete Integrationen sind eingerichtet und wären beim Einschalten sofort wieder aktiv.", accFindA_disabled: "Wer eine Integration nicht mehr braucht, entfernt sie in Home Assistant.",
   accFindT_custom: "Fremdcode mit vollen Rechten", accFindX_custom: "{n} Integrationen laufen ohne Prüfung durch Home Assistant.", accFindA_custom: "Das ist bei HACS-Integrationen üblich. Prüfe, ob du der Quelle vertraust.", accAllSys: "Alle Systemzugriffe", accAllRisks: "Alle Risiken", accAllStates: "Alle Zustände", accStNew: "Neu oder Stufe gestiegen", accStKnown: "Gewollt", accNewPill: "Neu", accRaisedPill: "Stufe gestiegen", accKnown: "Passt so", accUnknown: "Wieder hervorheben", accKnownSince: "gewollt seit {date}", accColState: "Zustand", accStDisabled: "Deaktiviert, mit Zugriff",
@@ -20035,7 +20054,7 @@ Object.assign(TEXT.en, {
 
   accHint: "System access and cloud data flow of the integrations, rights of the apps", accLoading: "Classifying the integrations …",
   accSumTotal: "Integrations checked", accSumAccess: "With system access", accSumHigh: "High risk", accSumExternal: "Cloud data flow",
-  accSysTitle: "System access & data flow", accSysHint: "Integrations that reach the system, radios, hardware, cameras or the location", accCloudTitle: "Cloud data flow", accCloudHint: "These integrations exchange data with external or cloud services.",
+  accTabNew: "{n} new or risen", accSysTitle: "System access", accSysHint: "Integrations that reach the system, radios, hardware, cameras or the location", accCloudTitle: "Cloud data flow", accCloudHint: "These integrations exchange data with external or cloud services.",
   accColIntegration: "Integration", accColAccess: "System access", accColFlow: "Data flow", accColRisk: "Risk", accColTarget: "Target", accColIot: "IoT class", accFindT_new: "New or level risen", accFindX_new: "{n} integrations were added in the last 14 days or gained access.", accFindA_new: "Check that you know the integration. “Meant to be so” in the row menu takes its colour off until its level rises again.",
   accFindT_disabled: "Disabled, with access", accFindX_disabled: "{n} switched-off integrations are set up and would be active again as soon as they are switched on.", accFindA_disabled: "If you no longer need an integration, remove it in Home Assistant.",
   accFindT_custom: "Custom code with full rights", accFindX_custom: "{n} integrations run without a check by Home Assistant.", accFindA_custom: "That is usual for HACS integrations. Check that you trust the source.", accAllSys: "All system access", accAllRisks: "All risks", accAllStates: "All states", accStNew: "New or level risen", accStKnown: "Meant to be so", accNewPill: "New", accRaisedPill: "Level risen", accKnown: "Fine as is", accUnknown: "Highlight again", accKnownSince: "meant to be so since {date}", accColState: "State", accStDisabled: "Disabled, with access",
@@ -20740,10 +20759,12 @@ class SystemMixin {
       const panel = (id, body, legend = "accLegend") => `<div class="panel">${legend ? `<p class="factnote">${this.t(legend)}</p>` : ""}${body}${this.howCounted("accFootnote")}</div>`;
       const hi = list => list.filter(e => e.risk === "high").length;
       const tone = (n, level = "red") => (n ? level : "ok");
+      // High is normal for a radio or the companion app; red is only what is new or has risen since the last look.
+      const riskTile = list => { const n = list.filter(e => e.change).length, high = hi(list); return { count: list.length, tone: n ? "red" : "mute", ...(n ? { pill: this.t("accTabNew", { n: this.formatNumber(n) }), pillTone: "red" } : high ? { pill: this.t("accTabHigh", { n: this.formatNumber(high) }), pillTone: "mute" } : {}) }; };
       const tabs = [
-        { id: "sys", icon: "mdi:shield-key-outline", label: this.t("accSysTitle"), hint: this.t("accSysHint"), count: sys.length, tone: tone(hi(sys)), ...(hi(sys) ? { pill: this.t("accTabHigh", { n: this.formatNumber(hi(sys)) }), pillTone: "red" } : {}) },
-        { id: "cloud", icon: "mdi:cloud-outline", label: this.t("accCloudTitle"), hint: this.t("accCloudHint"), count: cloud.length, tone: tone(hi(cloud)), ...(hi(cloud) ? { pill: this.t("accTabHigh", { n: this.formatNumber(hi(cloud)) }), pillTone: "red" } : {}) },
-        r.apps_available ? { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsHint"), count: appList.length, tone: tone(hi(appList)), ...(hi(appList) ? { pill: this.t("accTabHigh", { n: this.formatNumber(hi(appList)) }), pillTone: "red" } : {}) } : { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsNoSupervisor"), disabled: true },
+        { id: "sys", icon: "mdi:shield-key-outline", label: this.t("accSysTitle"), hint: this.t("accSysHint"), ...riskTile(sys) },
+        { id: "cloud", icon: "mdi:cloud-outline", label: this.t("accCloudTitle"), hint: this.t("accCloudHint"), ...riskTile(cloud) },
+        r.apps_available ? { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsHint"), ...riskTile(appList) } : { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsNoSupervisor"), disabled: true },
       ];
       tabs.push({ id: "inbound", icon: "mdi:earth", label: this.t("accInTitle"), hint: this.t("accInHint"), count: inbound.length, tone: tone(inboundWarn, "warn"), ...(inboundWarn ? { pill: this.t("accTabOpen", { n: this.formatNumber(inboundWarn) }), pillTone: "warn" } : {}) });
       if (hooks.length) tabs.push({ id: "hooks", icon: "mdi:webhook", label: this.t("accHooksTitle"), hint: this.t("accHooksHint"), count: hooks.length, tone: tone(hooksOpen, "warn"), ...(hooksOpen ? { pill: this.t("accTabOpen", { n: this.formatNumber(hooksOpen) }), pillTone: "warn" } : {}) });
@@ -20965,11 +20986,11 @@ class SystemMixin {
       const finds = [
         { kind: "reauth", tone: "red", level: "warn", list: entries.filter(e => e.reauth) },
         { kind: "new", tone: "mute", level: "hint", list: entries.filter(e => e.secret_new) },
-        { kind: "gap", tone: "warn", level: "warn", list: entries.filter(e => state(e) !== "set" && !e.gap_known) },
+        { kind: "gap", tone: "mute", level: "hint", list: entries.filter(e => state(e) !== "set" && !e.gap_known) },
         { kind: "disabled", tone: "warn", level: "warn", list: entries.filter(kept) },
       ].filter(f => f.list.length);
       const tabs = [
-        { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: finds.some(f => f.tone === "red") ? "red" : finds.length ? "warn" : "ok" },
+        { id: "findings", icon: "mdi:shield-alert-outline", label: this.t("secTabFindings"), hint: this.t("secTabFindingsHint"), count: finds.length, tone: finds.some(f => f.tone === "red") ? "red" : finds.some(f => f.tone === "warn") ? "warn" : "ok" },
         { id: "entries", icon: "mdi:key-outline", label: this.t("secListTitle"), hint: this.t("secSumEntriesSub", { n: this.formatNumber(entries.reduce((n, e) => n + count(e, true), 0)) }), count: entries.length, tone: "ok" },
       ];
       const open = this.viewTabOf("secrets", tabs, finds.length ? "findings" : "entries");
@@ -21003,8 +21024,9 @@ class SystemMixin {
       if (open === "entries") return `<div class="stack">${head}${nav}${panel("secListTitle", "secListHint", entryList("seclist", entries, false), "secFootnote")}</div>`;
       // To check: one fold per thing that stands out, with the entries it is about.
       const body = f => entryList(`secfind_${f.kind}`, f.list, true);
-      const folds = finds.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
-      const rows = finds.length ? `<h3 class="expohd">${this.t("expoToCheck")}</h3>${folds}` : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("secFindNone")}</div>`;
+      const folds = list => list.map(f => this.fold(`sec_${f.kind}`, { tone: f.tone, title: this.t(`secFindT_${f.kind}`), sub: this.t(`secFindX_${f.kind}`, { n: this.formatNumber(f.list.length), fields: this.formatNumber(f.kind === "gap" ? f.list.reduce((n, e) => n + count(e, false), 0) : 0) }), pill: this.t(f.tone === "mute" ? "expoHint2" : "expoWarn") }, `<p class="factnote foldadvice">${this.t(`secFindA_${f.kind}`)}</p>${body(f)}`, false)).join("");
+      const section = (title, list) => (list.length ? `<h3 class="expohd">${this.t(title)}</h3>${folds(list)}` : "");
+      const rows = finds.length ? section("expoToCheck", finds.filter(f => f.level === "warn")) + section("expoToNote", finds.filter(f => f.level !== "warn")) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("secFindNone")}</div>`;
       return `<div class="stack">${head}${nav}<div class="panel">${rows}<p class="factnote">${this.t("persMoved")} <button type="button" class="link" data-jump="persons">${this.t("persons")}</button></p>${this.howCounted("secFootnote")}</div></div>`;
     });
   }
@@ -21629,7 +21651,7 @@ Object.assign(TEXT.de, {
   graphColLeft: "Herkunft · Ebene {n}",
   graphColCenter: "Dieses Objekt",
   graphColRight: "Verwendung · Ebene {n}",
-  graphLegendDir: "Pfeile zeigen in Richtung des Datenflusses: von dem, was liefert, zu dem, was nutzt („Gerät → Entität → Dashboard“). Links steht, woher das Objekt kommt, rechts, wo es verwendet wird. Eine Ebene ist ein Schritt vom gewählten Objekt weg.",
+  graphLegendDir: "Pfeile zeigen in Richtung des Datenflusses: von dem, was liefert, zu dem, was nutzt („Gerät → Entität → Dashboard“). Links steht, woher das Objekt kommt und was es selbst benutzt, rechts, wo es verwendet wird. Eine Ebene ist ein Schritt vom gewählten Objekt weg.",
   graphRelOrigin: "Herkunft (stellt bereit, besitzt, enthält)",
   graphRelUsage: "Verwendung (steuert, zeigt an, reagiert auf)",
   relIn_PROVIDES: "stellt dieses Objekt bereit",
@@ -21663,7 +21685,7 @@ Object.assign(TEXT.en, {
   graphColLeft: "Origin · level {n}",
   graphColCenter: "This object",
   graphColRight: "Usage · level {n}",
-  graphLegendDir: "Arrows point in the direction of the data flow: from what provides to what uses (“device → entity → dashboard”). The left shows where the object comes from, the right where it is used. A level is one step away from the chosen object.",
+  graphLegendDir: "Arrows point in the direction of the data flow: from what provides to what uses (“device → entity → dashboard”). The left shows where the object comes from and what it uses itself, the right where it is used. A level is one step away from the chosen object.",
   graphRelOrigin: "Origin (provides, owns, contains)",
   graphRelUsage: "Usage (controls, shows, triggers on)",
   relIn_PROVIDES: "provides this object",
@@ -23565,7 +23587,7 @@ Object.assign(TEXT.de, {
   monitorSaveFailed: "Funktion konnte nicht gespeichert werden: {reason}", monitorDeleteFailed: "Funktion konnte nicht gelöscht werden: {reason}",
   monitorConfirmDelete: "Die Funktion „{name}“, ihr HA-Sensor und ihre Mitteilung werden entfernt.",
   monitorChoose: "Mindestens ein Objekt auswählen.", monitorRequiredCount: "{n} erforderlich · {m} zusätzlich",
-  monitorOverviewProblem: "{n} wichtige Funktion(en) beeinträchtigt", monitorOverviewUnknown: "Prüfung unvollständig: {n} Funktion(en)",
+  monitorOverviewProblem: "{n} wichtige Funktionen beeinträchtigt", monitorOverviewProblem1: "1 wichtige Funktion beeinträchtigt", monitorOverviewUnknown: "Prüfung unvollständig: {n} Funktionen", monitorOverviewUnknown1: "Prüfung unvollständig: 1 Funktion",
   monitorOverviewUnresolved: "Letzter Defekt ungeklärt", monitorFindingAt: "Befund: {date}",
   monitorReason_missing: "Objekt fehlt", monitorReason_source_unread: "Quelle nicht gelesen",
   monitorReason_scan_unverified: "Scan nicht verlässlich", monitorReason_no_required_members: "Kein erforderliches Objekt",
@@ -23606,7 +23628,7 @@ Object.assign(TEXT.en, {
   monitorSaveFailed: "Could not save function: {reason}", monitorDeleteFailed: "Could not delete function: {reason}",
   monitorConfirmDelete: "The function “{name}”, its HA sensor and notification will be removed.",
   monitorChoose: "Select at least one object.", monitorRequiredCount: "{n} required · {m} additional",
-  monitorOverviewProblem: "{n} important function(s) impaired", monitorOverviewUnknown: "Check incomplete: {n} function(s)",
+  monitorOverviewProblem: "{n} important functions impaired", monitorOverviewProblem1: "1 important function impaired", monitorOverviewUnknown: "Check incomplete: {n} functions", monitorOverviewUnknown1: "Check incomplete: 1 function",
   monitorOverviewUnresolved: "Last fault unresolved", monitorFindingAt: "Finding: {date}",
   monitorReason_missing: "Object missing", monitorReason_source_unread: "Source not read",
   monitorReason_scan_unverified: "Scan not reliable", monitorReason_no_required_members: "No required object",
@@ -26321,7 +26343,7 @@ const FC_BULK_LIMIT = 1000;
 const FC_FINAL_ACTIONS = ["fixed", "limit", "ran", "rule"];
 
 Object.assign(TEXT.de, {
-  fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
+  fcWelAsk: "Wie willst du vorgehen?", fcForFindings1: "für {n} Befund.", fcForFindings: "für {n} Befunde.", fcSimilarTogether: "Ähnliches steht zusammen auf einer Karte.", fcAllSuggest1: "Dazu {n} Vorschlag für eine Notiz.", fcAllSuggest: "Dazu {n} Vorschläge für Notizen.", fcPauseAny: "Pause jederzeit.",
   fcPosSkipped: "{n} übersprungen", fcPosSkippedOf: "davon {n} übersprungen", fcPosAgain: "wieder zeigen", fcSkippedShow: "Die übersprungenen Karten zeigen",
   fcCardsOpen1: "{n} Karte offen", fcCardsOpen: "{n} Karten offen", fcCardsAnswered: "{n} erledigt", fcCardsNew: "{n} davon neu", fcImportantDone: "Alles Wichtige erledigt", fcAllDone: "Alles erledigt", fcCardsTotal1: "{n} Karte", fcCardsTotal: "{n} Karten",
   fcFollowsHead1: "Daran hängt {n} Folgebefund", fcFollowsHead: "Daran hängen {n} Folgebefunde", fcFollowsCover: "„Später“ und „Passt so“ gelten auch dafür", fcLogFollows1: "{n} Folge", fcLogFollows: "{n} Folgen",
@@ -26329,7 +26351,7 @@ Object.assign(TEXT.de, {
   fcReleasedLike: "Wie ihren Ausfall behandeln", fcReleasedLikeHint: "Gleiche Antwort und Frist wie beim Gerät oder der Integration. Lässt sich zurücknehmen.", fcReleasedCards: "Einzeln ansehen", fcReleasedCardsHint: "Sie bleiben als Karten im Rundgang.",
 });
 Object.assign(TEXT.en, {
-  fcWelAsk: "How do you want to go about it?", fcForFindings1: "for {n} finding.", fcForFindings: "for {n} findings.", fcTogether: "What belongs together is on one card.", fcAllSuggest1: "Plus {n} suggestion for a note.", fcAllSuggest: "Plus {n} suggestions for notes.", fcPauseAny: "Pause at any time.",
+  fcWelAsk: "How do you want to go about it?", fcForFindings1: "for {n} finding.", fcForFindings: "for {n} findings.", fcSimilarTogether: "What belongs together is on one card.", fcAllSuggest1: "Plus {n} suggestion for a note.", fcAllSuggest: "Plus {n} suggestions for notes.", fcPauseAny: "Pause at any time.",
   fcPosSkipped: "{n} skipped", fcPosSkippedOf: "{n} of them skipped", fcPosAgain: "show again", fcSkippedShow: "Show the skipped cards",
   fcCardsOpen1: "{n} card open", fcCardsOpen: "{n} cards open", fcCardsAnswered: "{n} done", fcCardsNew: "{n} of them new", fcImportantDone: "All that matters is done", fcAllDone: "All done", fcCardsTotal1: "{n} card", fcCardsTotal: "{n} cards",
   fcFollowsHead1: "{n} follow-up hangs on it", fcFollowsHead: "{n} follow-ups hang on it", fcFollowsCover: "“Later” and “Fine as is” cover them too", fcLogFollows1: "{n} follow-up", fcLogFollows: "{n} follow-ups",
@@ -29696,7 +29718,7 @@ Object.assign(TEXT.de, {
   err_not_helper: "Das ist kein Helfer, den Housekeeper exportieren darf.",
   undo_conflict_helper_flow: "nicht wiederhergestellt: Home Assistant konnte den Helfer nicht neu anlegen. Das Backup bringt ihn zurück",
   reason_invalid_helper: "Die Datei enthält für diesen Helfer keine brauchbaren Angaben.",
-  sim_helper_created: "{count} Helfer werden erstellt (rückgängig: werden gelöscht)", check_helper_created: "Helfer ist erstellt", actKind_import_helper: "Helfer erstellt",
+  sim_helper_created: "{count} Helfer werden erstellt (rückgängig: werden gelöscht)", sim_helper_created1: "1 Helfer wird erstellt (rückgängig: wird gelöscht)", check_helper_created: "Helfer ist erstellt", actKind_import_helper: "Helfer erstellt",
   confirmedSummaryHelperImport: "Der Helfer wird aus der Datei neu erstellt, mit den alten Entitäts-IDs und Einstellungen. Das lässt sich rückgängig machen: der neue Helfer wird gelöscht.",
 });
 Object.assign(TEXT.en, {
@@ -29708,7 +29730,7 @@ Object.assign(TEXT.en, {
   err_not_helper: "This is not a helper Housekeeper may export.",
   undo_conflict_helper_flow: "not restored: Home Assistant could not create the helper anew. The backup brings it back",
   reason_invalid_helper: "The file holds no usable details for this helper.",
-  sim_helper_created: "{count} helper(s) are created (undo deletes them)", check_helper_created: "Helper is created", actKind_import_helper: "Helper created",
+  sim_helper_created: "{count} helpers are created (undo deletes them)", sim_helper_created1: "1 helper is created (undo deletes it)", check_helper_created: "Helper is created", actKind_import_helper: "Helper created",
   confirmedSummaryHelperImport: "The helper is created anew from the file, with the old entity IDs and settings. This can be undone: the new helper is deleted.",
 });
 
@@ -30706,7 +30728,7 @@ class HAHousekeeperPanel extends HTMLElement {
       batteries: [this.t("batteries"), this.t("batteriesSubtitle")],
       reminders: [this.t("reminders"), this.t("remindersSubtitle")],
       unreferenced: [this.t("unreferenced"), this.t("unreferencedSubtitle")],
-      graph: [this.t("pathTitle"), this.t("pathSubtitle")],
+      graph: [this.t("graph"), this.t("pathSubtitle")],
       settings: [this.t("settings"), this.t("settingsSubtitle")],
       cleanup: [this.t("cleanup"), this.t("cleanupSubtitle")],
       repair: [this.t("repair"), this.t("repairSubtitle")],

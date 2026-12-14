@@ -136,8 +136,15 @@ class ExposureMixin {
     return (ids || []).map(id => this.expoAssistantName(id)).join(", ");
   }
 
+  // "Locks: 2, Persons: 1": only what is there. The server sends the first entities; when it cut the list, the numbers are left out.
+  expoKinds(f) {
+    const n = {}, whole = (f.items || []).length >= f.count;
+    for (const item of f.items || []) { const d = item.entity_id.split(".")[0]; n[d] = (n[d] || 0) + 1; }
+    return Object.entries(n).map(([d, count]) => { const key = `expoSens_${d}`, name = TEXT.en[key] ? this.t(key) : d; return whole ? `${name}: ${this.formatNumber(count)}` : name; }).join(", ") || this.formatNumber(f.count);
+  }
+
   expoFindingText(f) {
-    return this.t(`expoText_${f.kind}`, { n: this.formatNumber(f.count), alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0) });
+    return this.t(`expoText_${f.kind}`, { n: this.formatNumber(f.count), alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0), kinds: f.kind === "sensitive_exposed" ? this.expoKinds(f) : "" });
   }
 
   // One finding as a fold: the head always shows, the entities (a table of their own, with search, sorting and pages) and the advice only when open.

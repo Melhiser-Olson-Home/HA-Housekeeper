@@ -116,7 +116,7 @@ class SettingsMixin {
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("setLanguage")}</h2><p>${this.t("setLanguageHint")}</p></div></div>
       ${row(this.t("setLanguage"), "", this.languageSelect())}
       <div class="panelhead"><h2>${this.t("colorScheme")}</h2></div><div class="tiles schemetiles">${schemes}</div>
-      <div class="panelhead"><div><h2>${this.t("colorMode")}</h2><p>${this.t("modeHint")}</p></div></div><div class="tiles">${modes}</div></section>`;
+      <div class="panelhead"><div><h2>${this.t("colorMode")}</h2><p>${this.t("colorModeHint")}</p></div></div><div class="tiles">${modes}</div></section>`;
   }
 
   // Font size, density and motion; sits in the right column of the look tab, above the behavior card.
@@ -132,7 +132,7 @@ class SettingsMixin {
   sidebarCard() {
     const saved = this.data?.meta?.show_in_sidebar !== false, on = this.sidebarDraft ?? saved;
     return `<section class="panel"><div class="panelhead"><h2>${this.t("optGroupSidebar")}</h2></div>
-      <div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:dock-left"></ha-icon></span><span class="row-text"><strong>${this.t("optSidebarTitle")}</strong><small>${this.t("optSidebarHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("optSidebarTitle"))}" data-sidebar-switch ${on ? "checked" : ""}></div>
+      <div class="row static"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:dock-left"></ha-icon></span><span class="row-text"><strong>${this.t("optSidebarTitle")}</strong><small>${this.t("optSidebarHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("optSidebarTitle"))}" data-sidebar-switch ${on ? "checked" : ""}></div>
       ${on !== saved ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-sidebar-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
   }
 

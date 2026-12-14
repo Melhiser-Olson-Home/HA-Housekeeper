@@ -2270,17 +2270,29 @@ const graphPanel = (lang = "en", pref = "graph") => {
 };
 const keysOf = levels => levels.map(level => level.map(n => n.key).sort().join(","));
 
+test("a text key has one text: a later file never overrides another one by accident", () => {
+  const dir = new URL("../panel-src/", import.meta.url), seen = { de: new Map(), en: new Map() }, twice = [];
+  const note = (lang, texts) => { for (const [k, v] of Object.entries(texts)) { if (seen[lang].has(k) && seen[lang].get(k) !== v) twice.push(`${lang}.${k}`); seen[lang].set(k, v); } };
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith(".js")).sort()) {
+    const src = fs.readFileSync(new URL(file, dir), "utf8");
+    if (file === "01-i18n.js") { const base = vm.runInNewContext(`${src};TEXT`); note("de", base.de); note("en", base.en); }
+    for (const [, lang, body] of src.matchAll(/Object\.assign\(TEXT\.(de|en), (\{[\s\S]*?\})\);\n/g)) note(lang, vm.runInNewContext(`(${body})`));
+  }
+  assert.deepEqual(twice, []);
+  assert.ok(seen.de.size > 7000);
+});
+
 test("the graph model walks origin to the left and users to the right, level by level", () => {
   const { el } = graphPanel();
   const item = el.graphSelected, key = "entity:sensor.e";
   const one = el.graphModel(item, key, { depth: 1 });
-  assert.equal(JSON.stringify(keysOf(one.left)), JSON.stringify(["device:D"]));
-  assert.equal(JSON.stringify(keysOf(one.right)), JSON.stringify(["automation:automation.a,entity:sensor.gone,script:script.s"]));
+  assert.equal(JSON.stringify(keysOf(one.left)), JSON.stringify(["device:D,entity:sensor.gone"]));
+  assert.equal(JSON.stringify(keysOf(one.right)), JSON.stringify(["automation:automation.a,script:script.s"]));
   assert.equal(one.missing, 1, "the target without an object is counted");
   assert.equal(one.probable, 1);
   const three = el.graphModel(item, key, { depth: 3 });
-  assert.equal(JSON.stringify(keysOf(three.left)), JSON.stringify(["device:D", "config_entry:C"]));
-  assert.equal(JSON.stringify(keysOf(three.right)), JSON.stringify(["automation:automation.a,entity:sensor.gone,script:script.s", "automation:automation.b"]));
+  assert.equal(JSON.stringify(keysOf(three.left)), JSON.stringify(["device:D,entity:sensor.gone", "config_entry:C"]));
+  assert.equal(JSON.stringify(keysOf(three.right)), JSON.stringify(["automation:automation.a,script:script.s", "automation:automation.b"]));
   assert.equal(three.cycles, 0, "a second way to a node (script S reaches automation A directly and through the entity) is no loop");
   el.data.edges.push({ source: "automation:automation.a", target: "script:script.s", relation: "TARGETS", confidence: "certain" }); el._memo = null;
   assert.equal(el.graphModel(item, key, { depth: 3 }).cycles, 1, "automation A and script S target each other: that is one loop");
@@ -2300,7 +2312,7 @@ test("graph filters by relation and certainty, and limits the nodes", () => {
   assert.equal(trig.left.length, 0, "the origin edge is filtered too");
   const sure = el.graphModel(item, key, { depth: 3, certainOnly: true });
   // The probable edge from script S is gone; S is still reached, one level later, over its certain edge to automation A.
-  assert.equal(JSON.stringify(keysOf(sure.right)), JSON.stringify(["automation:automation.a,entity:sensor.gone", "script:script.s", "automation:automation.b"]));
+  assert.equal(JSON.stringify(keysOf(sure.right)), JSON.stringify(["automation:automation.a", "script:script.s", "automation:automation.b"]));
   assert.equal(sure.probable, 0);
   const small = el.graphModel(item, key, { depth: 3, limit: 1 });
   assert.equal(small.right.flat().length, 1);
@@ -5185,7 +5197,7 @@ test("devices, integrations, automations and scripts sum up what is known in gro
     edges: [{ source: "automation:automation.evening", target: "entity:sensor.a", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "automation:automation.evening", target: "entity:sensor.gone", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "script:script.night", target: "automation:automation.evening", relation: "CALLS", confidence: "certain" }], notes: [] };
   el._rev = (el._rev || 0) + 1;
   const dev = el.knownCard(device, "device:d1");
-  for (const text of ["Known about this device", "1 of 2 entities without a value", "Shelly Plug S", "Firmware 1.14.0", "Living", "1 Automation"]) assert.ok(dev.includes(text), text);
+  for (const text of ["Known about this device", "1 of 2 entities without a value", "Shelly Plug S", "Firmware 1.14.0", "Living", "1 automation"]) assert.ok(dev.includes(text), text);
   el.storms = { available: true, per_day: 1000, entities: [{ entity_id: "sensor.a", entry_id: "c1", per_day: 150 }] };
   el.reliability = { available: true, window_days: 7, entries: [{ entry_id: "c1", availability: 98.7, shared_outages: 3, longest_outage: 2460 }] };
   const ent = el.knownCard(entry, "config_entry:c1");
@@ -6094,7 +6106,7 @@ test("access and data flow show one list at a time, chosen by the tiles, and the
   el.view = "dataflow";
   el.render();
   let html = shadow.innerHTML;
-  assert.ok(html.includes("System access &amp; data flow") && html.includes("Cloud data flow"));
+  assert.ok(html.includes("System access") && html.includes("Cloud data flow"));
   assert.ok(!html.includes('class="sumtiles"'), "the tabs carry the numbers, there is no second row of key figures");
   assert.ok(html.includes("Radio/device (Zigbee)") && html.includes('class="pill red" title="High because: Radio/device (Zigbee)">High'));
   assert.ok(html.includes("Risk: High = access to the system"), "the legend says what the levels mean");

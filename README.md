@@ -46,9 +46,9 @@ The goal is not aggressive automatic cleanup. Housekeeper helps you understand w
 | --- | --- |
 | ![Findings](screenshots/showcase-en/findings-desktop-light.png) | ![Repair](screenshots/showcase-en/repair-desktop-light.png) |
 
-| Tidy up | Dependency path |
+| Tidy up | Dependencies |
 | --- | --- |
-| ![Tidy up](screenshots/showcase-en/cleanup-desktop-light.png) | ![Dependency path](screenshots/showcase-en/graph-desktop-light.png) |
+| ![Tidy up](screenshots/showcase-en/cleanup-desktop-light.png) | ![Dependencies](screenshots/showcase-en/graph-desktop-light.png) |
 
 | Automations | Reliability |
 | --- | --- |
