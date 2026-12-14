@@ -7,6 +7,9 @@
 ### New
 
 - **Findings:** entities that were deleted or renamed but are still named in the settings of an integration are now found, with the new name where it is known. The same goes for the device trackers of persons. New findings are possible at the first scan.
+- **Dashboards:** cards that cannot be shown are now a finding.
+  - Names the reason (file missing, resource not added, no source), the places and the way to fix it.
+  - The detail page of a dashboard shows where each custom card comes from.
 - **Persons & accounts:** new page under Security.
   - Shows account, phones, trackers and use of each person, never the location.
   - Points out missing trackers, old or silent phones, switched-off accounts and parts of dashboards only deleted accounts may see.
