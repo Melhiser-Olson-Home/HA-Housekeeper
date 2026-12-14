@@ -61,7 +61,9 @@ class GoalsMixin {
   }
 
   goalJump(id) {
-    const j = GOAL_JUMPS[id];
+    let j = GOAL_JUMPS[id];
+    // The goal counts the devices also while the rule is off; the list of violations would be empty then.
+    if (id === "devices_without_area" && this.policies?.rules?.some(r => r.id === "device_area" && !r.enabled)) j = { view: "policies", tab: "rules" };
     return `data-jump="${j.view}"${j.tab ? ` data-jump-tab="${j.tab}"` : ""}${j.filter ? ` data-filter="${j.filter}"` : ""}${j.lf ? ` data-jump-lf="${j.lf}"` : ""}${j.battery ? ` data-jump-battery="${j.battery}"` : ""}${j.clear ? ` data-jump-clear="${j.clear}"` : ""}`;
   }
 

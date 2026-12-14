@@ -549,10 +549,15 @@ def policies(
     battery_percent: int = 20,
     auth: dict[str, Any] | None = None,
     resources: list[dict[str, Any]] | None = None,
+    only: frozenset[str] | None = None,
 ) -> PoliciesResult:
-    """The result for the panel: the rules, how many objects break each, and which are hidden."""
+    """The result for the panel: the rules, how many objects break each, and which are hidden.
+
+    ``only`` evaluates these rules, switched on or not, instead of the ones that are on.
+    """
     from homeassistant.helpers import entity_registry as er
 
+    enabled = store.enabled if only is None else only
     registry = er.async_get(hass)
     labelled = {
         item["object_id"]
@@ -576,7 +581,7 @@ def policies(
             entry = registry.async_get(item["object_id"])
             if entry is not None:
                 with_labels[item["object_id"]] = bool(entry.labels)
-    facts = _extra(hass, snapshot, store, registry, replies, battery_percent)
+    facts = _extra(hass, snapshot, enabled, registry, replies, battery_percent)
     object_ids = (
         [item["object_id"] for item in snapshot["objects"]]
         # YAML template entities without a unique id are in no registry, so not in the snapshot.
@@ -588,7 +593,7 @@ def policies(
     )
     keys: set[str] = set()
     due: set[str] = set()
-    for rule in RULES:
+    for rule in enabled:
         for object_id in object_ids:
             key = policy_key(rule, object_id)  # built once: two lookups share it
             if ignored.is_ignored(key):
@@ -598,7 +603,7 @@ def policies(
     decisions = {key: ignored.info(key) for key in keys}
     return evaluate(
         snapshot,
-        store.enabled,
+        enabled,
         keys,
         labelled,
         with_labels,
@@ -620,7 +625,7 @@ def policies(
 def _extra(
     hass: HomeAssistant,
     snapshot: dict[str, Any],
-    store: PolicyStore,
+    enabled: set[str] | frozenset[str],
     registry: Any,
     replies: Any,
     battery_percent: int,
@@ -636,21 +641,21 @@ def _extra(
         "battery_percent": battery_percent,
         "battery_low_volts": snapshot["meta"].get("low_voltage_ids") or [],
     }
-    if "hacs_archived" in store.enabled:
+    if "hacs_archived" in enabled:
         extra["archived"] = archived_items(snapshot, hacs_repositories(hass) or [])
-    if "label_unused" in store.enabled:
+    if "label_unused" in enabled:
         used = {label for entry in registry.entities.values() for label in entry.labels}
         used |= {
             label for dev in _registry_entries(dr.async_get(hass).devices) for label in dev.labels
         }
         used |= {label for area in ar.async_get(hass).async_list_areas() for label in area.labels}
         extra["used_labels"] = used
-    if store.enabled & {"exposure_sensitive", "template_unused", "recorder_unused"}:
+    if enabled & {"exposure_sensitive", "template_unused", "recorder_unused"}:
         result = exposure(hass, snapshot)
         extra["exposed"] = {
             row["entity_id"]: row["assistants"] for row in result["exposed_entities"]
         }
-    if store.enabled & {"helper_duplicate", "group_members"}:
+    if enabled & {"helper_duplicate", "group_members"}:
         extra["helper_entries"] = [
             {
                 "object_type": "config_entry",
@@ -662,11 +667,11 @@ def _extra(
             for domain in HELPER_DOMAINS - {DOMAIN}
             for entry in hass.config_entries.async_entries(domain)
         ]
-    if "group_members" in store.enabled:
+    if "group_members" in enabled:
         extra["state_ids"] = set(hass.states.async_entity_ids())
-    if "duplicate_name" in store.enabled:
+    if "duplicate_name" in enabled:
         extra["display_names"] = {state.entity_id: state.name for state in hass.states.async_all()}
-    if "statistic_helper_source" in store.enabled:
+    if "statistic_helper_source" in enabled:
         extra["statistic_helpers"] = [
             {
                 "object_type": "config_entry",
@@ -678,9 +683,9 @@ def _extra(
             for domain in ("utility_meter", "integration", "derivative")
             for entry in hass.config_entries.async_entries(domain)
         ]
-    if store.enabled & {"template_guard", "template_attribute", "template_no_unique_id"}:
-        extra.update(template_facts(hass, store.enabled))
-    if store.enabled & {"http_trusted_networks", "http_external_url", "http_proxies"}:
+    if enabled & {"template_guard", "template_attribute", "template_no_unique_id"}:
+        extra.update(template_facts(hass, enabled))
+    if enabled & {"http_trusted_networks", "http_external_url", "http_proxies"}:
         extra["http"] = http_facts(hass)
     kept = getattr(replies, "replies", {}).get("db_health")
     if isinstance(kept, dict) and "db_bytes" in kept:
@@ -775,6 +780,14 @@ def http_facts(hass: HomeAssistant) -> dict[str, Any]:
             (getattr(p, "config", None) or {}).get("allow_bypass_login") for p in trusted
         )
     return facts
+
+
+def devices_without_area(
+    hass: HomeAssistant, snapshot: dict[str, Any], store: PolicyStore, ignored: Any
+) -> list[dict[str, Any]]:
+    """The rule ``device_area`` for the goal of the same thing, also while the rule is off."""
+    only = frozenset({"device_area"})
+    return [dict(r) for r in policies(hass, snapshot, store, ignored, only=only)["rules"]]
 
 
 USER_RULES = frozenset({"user_inactive", "user_old_tokens", "user_dead_tokens"})

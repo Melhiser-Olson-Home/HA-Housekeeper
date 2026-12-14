@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 
 pytest.importorskip("homeassistant")
@@ -10,10 +12,13 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.core import HomeAssistant  # noqa: E402
 
 from custom_components.ha_housekeeper import const  # noqa: E402
+from custom_components.ha_housekeeper.goals import measure  # noqa: E402
 from custom_components.ha_housekeeper.hygiene import finding_key  # noqa: E402
+from custom_components.ha_housekeeper.ignored import IgnoreStore  # noqa: E402
 from custom_components.ha_housekeeper.policies import (  # noqa: E402
     RULES,
     PolicyStore,
+    devices_without_area,
     evaluate,
     policy_key,
 )
@@ -189,6 +194,17 @@ async def test_switches_survive_a_reload(hass: HomeAssistant, hass_storage) -> N
     again = PolicyStore(hass)
     await again.async_load()
     assert again.enabled == {"entity_area"}
+
+
+async def test_the_goal_counts_devices_without_area_while_the_rule_is_off(
+    hass: HomeAssistant,
+) -> None:
+    hidden = IgnoreStore(hass)
+    key = policy_key("device_area", "d2")
+    hidden.decide(key, "ignore", datetime.now(UTC))
+    snapshot = {"objects": [device("d1"), device("d2")], "edges": [], "meta": {}}
+    rules = devices_without_area(hass, snapshot, PolicyStore(hass), hidden)
+    assert measure({"findings": [], "meta": {}}, None, None, rules)["devices_without_area"] == 1
 
 
 async def test_only_known_rules_set_to_true_load(hass: HomeAssistant, hass_storage) -> None:

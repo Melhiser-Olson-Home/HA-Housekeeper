@@ -4083,6 +4083,9 @@ test("a goal leads to the list it counts, with the filter set", () => {
   const { el } = panel("en");
   assert.ok(el.goalJump("broken_references").includes('data-jump="findingsNav"') && el.goalJump("broken_references").includes('data-filter="broken_reference"'));
   assert.ok(el.goalJump("devices_without_area").includes('data-jump-tab="violations"') && el.goalJump("devices_without_area").includes('data-jump-lf="polviol|rule|device_area"'));
+  el.policies = { rules: [{ id: "device_area", enabled: false, count: 0, items: [] }] };
+  assert.ok(el.goalJump("devices_without_area").includes('data-jump-tab="rules"'), "no empty list while the rule is off");
+  el.policies = null;
   el.setListFilter("polviol", "rule", "device_area");
   assert.deepEqual(JSON.parse(JSON.stringify(el.lvState("polviol", "name", "asc").f)), { rule: "device_area" });
   el.setListFilter("polviol", "rule", "other");

@@ -42,7 +42,7 @@ from .marks import KINDS as MARK_KINDS
 from .marks import OBJECT_TYPES as MARK_TYPES
 from .notes import NoteError
 from .policies import RULES as POLICY_RULES
-from .policies import auth_facts, policies
+from .policies import auth_facts, devices_without_area, policies
 from .protection import MODES as PROTECTION_MODES
 from .reminders import ReminderError
 from .ws_common import (
@@ -762,15 +762,7 @@ async def websocket_goals(
                 )
         except Exception:  # noqa: BLE001
             backup = None
-        rules = policies(
-            hass,
-            snapshot,
-            scanner.policies,
-            scanner.ignored,
-            scanner.replies,
-            scanner.low_battery_percent,
-            await auth_facts(hass, scanner.policies.enabled),
-        )["rules"]
+        rules = devices_without_area(hass, snapshot, scanner.policies, scanner.ignored)
         grown = growth(scanner.events.sizes, datetime.now(UTC).date())
         month = (datetime.now(UTC) - timedelta(days=30)).date().isoformat()
         errors = (
@@ -781,7 +773,7 @@ async def websocket_goals(
             if scanner.runs.since
             else None
         )
-        measured = measure_goals(snapshot, backup, grown, cast(list[dict[str, Any]], rules), errors)
+        measured = measure_goals(snapshot, backup, grown, rules, errors)
         result = evaluate_goals(measured, scanner.goals.items)
     except Exception as err:
         connection.send_error(msg["id"], "goals_failed", f"{type(err).__name__}: {err}")
