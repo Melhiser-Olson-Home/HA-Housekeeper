@@ -11,6 +11,7 @@ from custom_components.ha_housekeeper.history import (  # noqa: E402
     diff_checkpoints,
     make_checkpoint,
 )
+from custom_components.ha_housekeeper.inventory import listed_objects  # noqa: E402
 
 
 def _snapshot(at: str, objects: list[tuple[str, str, str]], findings: list[dict] | None = None):
@@ -119,6 +120,23 @@ def test_a_finding_that_vanished_unread_or_under_a_changed_setting_is_not_resolv
     del old["rules"]
     new["meta"]["outage_high_hours"] = 216
     assert diff_checkpoints(old, new)["resolved_findings"]["total"] == 2
+
+
+def test_what_exists_only_with_its_finding_is_resolved_and_never_an_object() -> None:
+    gone = {"rule_id": "config_file.missing_file", "object_id": "a.yaml", "classification": "x"}
+    entity = ("entity", "sensor.a", "active")
+    broken = _snapshot(
+        "2026-10-06T10:00:00+00:00", [entity, ("config_file", "a.yaml", "active")], [gone]
+    )
+    whole = _snapshot("2026-10-07T10:00:00+00:00", [entity])
+    came = diff_checkpoints(make_checkpoint(whole), broken)
+    assert came["new_findings"]["total"] == 1 and came["new_objects"]["total"] == 0
+    went = diff_checkpoints(make_checkpoint(broken), whole)
+    assert went["resolved_findings"]["total"] == 1 and went["ended_findings"]["total"] == 0
+    assert went["removed_objects"]["total"] == 0
+    whole["meta"]["unchecked"] = ["config_file"]
+    assert diff_checkpoints(make_checkpoint(broken), whole)["resolved_findings"]["total"] == 0
+    assert [o["object_type"] for o in listed_objects(broken["objects"])] == ["entity"]
 
 
 def test_objects_of_an_unread_source_neither_appear_nor_vanish_between_two_scans() -> None:

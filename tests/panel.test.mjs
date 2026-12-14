@@ -11270,6 +11270,7 @@ test("a missing include and a voice assistant without its agent say what is wron
   assert.equal(el.looseLine(file), "Included file is missing · configuration.yaml, Line 4");
   assert.equal(el.reachLine(file), "Prevents the next normal start");
   assert.equal(el.looseLine(voice), "Voice assistant cannot answer · conversation.gone · Conversation agent: missing");
+  assert.equal(el.looseTitle({ rule_id: voice.rule_id, object_id: "x" }), "A part of a voice assistant is missing.", "a resolved finding has no evidence");
   assert.ok(el.looseBody("remove_include", file, el.looseGone(file)).includes("light: !include lights.yaml"));
   assert.deepEqual(el.invObjects(), []);
   assert.equal(el.looseFinding([{ name: "other", reason: "missing_folder" }, { name: "lights.yaml", reason: "missing_file" }]), file);

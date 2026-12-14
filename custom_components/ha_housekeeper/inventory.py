@@ -82,6 +82,7 @@ from .const import (
     DEFAULT_WATCH_HOURS,
     DOMAIN,
     IGNORE_LABEL,
+    LOOSE_TYPES,
     NO_VALUE_DOMAINS,
     PREFLIGHT_STORAGE_KEY,
     QUARANTINE_DAYS,
@@ -270,9 +271,17 @@ def marked_keys(objects: list[dict[str, Any]]) -> frozenset[str]:
 
 
 def listed_objects(objects: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The objects the inventory lists: an automation, script or scene, not also its entity."""
+    """The objects the inventory lists: an automation, script or scene, not also its entity.
+
+    What exists only to carry a finding (a missing file, a voice assistant) is not listed.
+    """
     own = {i["object_id"] for i in objects if i["object_type"] in ("automation", "script", "scene")}
-    return [i for i in objects if not (i["object_type"] == "entity" and i["object_id"] in own)]
+    return [
+        i
+        for i in objects
+        if i["object_type"] not in LOOSE_TYPES
+        and not (i["object_type"] == "entity" and i["object_id"] in own)
+    ]
 
 
 def marked_status_counts(objects: list[dict[str, Any]]) -> dict[str, int]:

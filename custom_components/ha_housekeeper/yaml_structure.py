@@ -58,6 +58,14 @@ def _includes(text: str) -> list[dict[str, Any]]:
     return found
 
 
+def _target(path: str, include: str) -> str:
+    """Where an include leads. ``..`` after a linked folder leaves the folder it links to, not the link."""
+    raw = os.path.join(os.path.dirname(path), include)
+    plain = os.path.normpath(raw)
+    same = os.path.realpath(os.path.dirname(plain)) == os.path.realpath(os.path.dirname(raw))
+    return plain if same else os.path.realpath(raw)
+
+
 def _files_below(folder: str) -> Iterable[str]:
     """The files Home Assistant loads from an included folder."""
     for root, dirs, files in os.walk(folder):
@@ -131,7 +139,7 @@ class YamlStructure:
                 unreadable.append(shown(path))
                 continue
             for include in includes:
-                target = os.path.normpath(os.path.join(os.path.dirname(path), include["target"]))
+                target = _target(path, include["target"])
                 steps = [*chain, {"file": shown(path), **include}]
                 folder = include["tag"] != INCLUDE
                 if os.path.isdir(target) if folder else os.path.isfile(target):

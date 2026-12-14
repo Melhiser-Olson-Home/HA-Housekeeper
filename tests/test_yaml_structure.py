@@ -52,6 +52,16 @@ def test_includes_are_followed_to_what_is_missing(tmp_path: Path) -> None:
     assert found["unreadable"] == ["lights/hall.yaml"] and not found["complete"]
 
 
+def test_a_linked_folder_is_left_where_it_really_is(tmp_path: Path) -> None:
+    config = tmp_path / "config"
+    _write(config / "configuration.yaml", "p: !include_dir_named packages\n")
+    _write(tmp_path / "repo/packages/x.yaml", "s: !include ../shared/s.yaml\n")
+    _write(tmp_path / "repo/shared/s.yaml", "k: !include t.yaml\n")
+    (config / "packages").symlink_to(tmp_path / "repo/packages")
+    (missing,) = YamlStructure().check(str(config))["missing"]
+    assert missing["full_path"] == str((tmp_path / "repo/shared/t.yaml").resolve())
+
+
 def test_a_missing_file_stops_the_update_a_folder_only_warns() -> None:
     state = {"backup": {}, "repairs": [], "failed_entries": [], "broken": []}
 

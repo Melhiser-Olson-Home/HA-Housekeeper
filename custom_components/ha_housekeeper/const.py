@@ -142,3 +142,6 @@ MAX_PLAN_SNAPSHOTS: Final = 2 * 1024 * 1024
 
 # Domains whose entities say "unknown" until something happens to them; that is no lost value.
 NO_VALUE_DOMAINS: Final = frozenset({"button", "input_button", "scene", "event", "notify"})
+
+# Objects that exist only to carry a finding: they are listed nowhere and leave with it.
+LOOSE_TYPES: Final = ("config_file", "assistant", "intent")

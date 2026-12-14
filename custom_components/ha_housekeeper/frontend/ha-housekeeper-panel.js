@@ -22186,6 +22186,7 @@ class LooseReferencesMixin {
 
   looseTitle(f) {
     const e = this.looseGone(f), rule = f.rule_id.split(".")[1];
+    if (rule === "missing_engine" && !e.location) return this.t("plain_assistant_missing_engine_is"); // a past finding no longer says which part
     return this.t(`looseTitle_${rule === "missing_engine" ? e.location : rule}`);
   }
 
