@@ -68,7 +68,7 @@ test("the overview has one findings link and shows active policy violations amon
     { enabled: false, count: 8, ignored: 0 },
   ] };
   const hints = el.cleanupCard();
-  assert.match(hints, /data-jump="policies"[^>]*>[\s\S]*?Richtlinienverstöße[\s\S]*?1 Regel aktiv[\s\S]*?>3<\/span>/);
+  assert.match(hints, /data-jump="policies"[^>]*>[\s\S]*?Regelverstöße[\s\S]*?1 Regel aktiv[\s\S]*?>3<\/span>/);
   assert.ok(!hints.includes('>8</span>'), "disabled rules do not contribute violations");
   assert.equal(el.t("dbOvHint"), "Größe und Wachstum des Recorders.");
 });
@@ -1248,7 +1248,7 @@ test("policies: rules switch, violations list with hide buttons, hidden ones are
     { id: "device_area", enabled: false, count: 0, ignored: 0, items: [] }] }; } };
   el.view = "policies";
   el.render();
-  assert.ok(shadow.innerHTML.includes("Checking policies"));
+  assert.ok(shadow.innerHTML.includes("Checking rules"));
   await el.loadPolicies();
   let html = shadow.innerHTML;
   assert.ok(html.includes("Entity without an area") && html.includes("light.a") && html.includes("light.b") && !html.includes("light.c"), "hidden ones are folded away");
@@ -4063,7 +4063,7 @@ test("an object shows the rules it breaks on its overview, and nothing when ther
   const mk = (id, ignored) => ({ object_type: "entity", object_id: id, name: id, key: `policy.entity_area|${id}|`, ignored, by: null });
   el.policies = { rules: [{ id: "entity_area", enabled: true, count: 2, ignored: 1, items: [mk("light.a", false), mk("light.b", true)] }] };
   const html = el.polObjectCard({ object_type: "entity", object_id: "light.a" });
-  assert.ok(html.includes("Policies · 1 violation") && html.includes('data-pol-row="policy.entity_area|light.a|"') && html.includes('data-view="policies"') && !html.includes("data-pol-sel"));
+  assert.ok(html.includes("Rules · 1 violation") && html.includes('data-pol-row="policy.entity_area|light.a|"') && html.includes('data-view="policies"') && !html.includes("data-pol-sel"));
   assert.equal(el.polObjectCard({ object_type: "entity", object_id: "light.b" }), "");
   assert.equal(el.polObjectCard({ object_type: "entity", object_id: "light.c" }), "");
 });

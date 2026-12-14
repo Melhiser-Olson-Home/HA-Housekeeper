@@ -1,6 +1,8 @@
 // PoliciesMixin: quality rules you switch on and the objects that break them; mixed into the panel in 99-register.js.
 // Which limits a rule lets the person set; most have one under the rule's own name.
 const POL_LIMITS = Object.fromEntries(["state_rate", "automation_triggers", "dashboard_size", "recorder_unused", "user_inactive", "user_old_tokens", "companion_silent"].map(id => [id, [id]]));
+// Rules that conclude from signs instead of reading a fact.
+const POL_ESTIMATES = ["automation_literal_ids", "turn_on_only", "battery_no_automation", "template_unused", "template_guard", "helper_write_only", "statistic_helper_source"];
 const PERSON_RULES = ["user_inactive", "user_old_tokens", "companion_silent"];
 POL_LIMITS.recorder_retention = ["recorder_retention", "recorder_retention_gb"];
 
@@ -222,7 +224,7 @@ class PoliciesMixin {
     const state = !rule.enabled ? this.t("polOff") : rule.pending ? this.t("polWaits") : rule.count === 1 ? this.t("polCountOne") : rule.count ? this.tCount("polCount", rule.count) : this.t("polNone");
     const tone = !rule.enabled || rule.pending ? "mute" : rule.count ? "warn" : "ok";
     const toggle = `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(`polRule_${rule.id}`))}" data-policy-toggle="${rule.id}" ${rule.enabled ? "checked" : ""}>`;
-    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
+    const head = `<div class="row polrule"><span class="tile ${tone}"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon></span><span class="row-text"><strong>${this.t(`polRule_${rule.id}`)}${POL_ESTIMATES.includes(rule.id) ? ` <span class="pill kind" title="${this.esc(this.t("polMayErrHint"))}">${this.t("polMayErr")}</span>` : ""}</strong><small>${this.polDesc(rule.id)}</small></span><span class="pill ${tone}">${this.esc(state)}</span>${toggle}</div>`;
     const db = rule.id === "recorder_retention";
     const wait = rule.pending ? `<p class="factnote">${this.t(db ? "polPendingDb" : "polPendingLoad")} <button type="button" class="link" data-jump="recorder" data-jump-tab="${db ? "db" : "load"}">${this.t("polPendingGo")}</button></p>` : "";
     // These limits also decide what Persons & accounts points out, so they can be set while the rule is off.
