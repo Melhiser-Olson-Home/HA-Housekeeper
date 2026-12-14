@@ -11,6 +11,7 @@
   - Custom-Integrationen und Karten: ob und wo sie verwendet werden.
   - Apps: welche Integration vermutlich daran hängt.
   - Installierte, aber nicht eingerichtete Integrationen stehen jetzt auch in der Liste.
+  - „Was passiert beim Entfernen?“ zeigt betroffene Stellen, was verschwindet, was zurückbleibt, und die Schritte. Housekeeper entfernt dabei nichts selbst.
   - Reine Anzeige: „Keine Verwendung gefunden“ ist ein Hinweis, kein Befund.
 
 ### Geändert

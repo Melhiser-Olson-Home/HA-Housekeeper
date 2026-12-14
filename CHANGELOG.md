@@ -11,6 +11,7 @@
   - Custom integrations and cards: whether and where they are used.
   - Apps: which integration probably depends on them.
   - Integrations that are installed but not set up are now in the list too.
+  - “What happens when you remove it?” shows the affected places, what goes away, what stays behind, and the steps. Housekeeper removes nothing itself.
   - A display only: “No usage found” is a hint, not a finding.
 
 ### Changed
