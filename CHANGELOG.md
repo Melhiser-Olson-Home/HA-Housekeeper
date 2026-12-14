@@ -13,6 +13,7 @@
 - **Persons & accounts:** new page under Security.
   - Shows account, phones, trackers and use of each person, never the location.
   - Points out missing trackers, old or silent phones, switched-off accounts and parts of dashboards only deleted accounts may see.
+  - Assistant “New phone”: moves notifications, entities and trackers in one plan.
 - **Apps & integrations:** new column “Usage” with a filter.
   - Custom integrations and cards: whether and where they are used.
   - Apps: which integration probably depends on them.

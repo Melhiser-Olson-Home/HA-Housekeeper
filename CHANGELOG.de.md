@@ -13,6 +13,7 @@
 - **Personen & Konten:** neue Seite unter Sicherheit.
   - Zeigt je Person Konto, Handys, Tracker und Verwendung, nie den Standort.
   - Weist hin auf fehlende Tracker, alte oder stille Handys, abgeschaltete Konten und Dashboard-Teile, die nur gelöschte Konten sehen dürfen.
+  - Assistent „Neues Handy“: stellt Benachrichtigungen, Entitäten und Tracker in einem Plan um.
 - **Apps & Integrationen:** neue Spalte „Verwendung“ mit Filter.
   - Custom-Integrationen und Karten: ob und wo sie verwendet werden.
   - Apps: welche Integration vermutlich daran hängt.
