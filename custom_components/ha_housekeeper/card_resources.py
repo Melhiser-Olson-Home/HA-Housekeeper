@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 from .system_usage import card_path, card_status, element_names, read_resources
 
 MARKETPLACE = "/local/community/"
+RULE = "resource_dead"  # the rule under "Rules & goals"
 
 
 def _collection(hass: HomeAssistant) -> Any:
@@ -107,8 +108,8 @@ def is_editable(hass: HomeAssistant) -> bool:
     return _collection(hass) is not None
 
 
-async def prepare(hass: HomeAssistant, snapshot: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
-    """Every resource by its ID as it is now, with a fingerprint of all that speaks for removing it."""
+async def _marked(hass: HomeAssistant, snapshot: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Every resource as it is now, marked."""
     resources = await read_resources(hass) or []
     used = used_card_types(snapshot)
 
@@ -124,7 +125,54 @@ async def prepare(hass: HomeAssistant, snapshot: Mapping[str, Any]) -> dict[str,
             rows.append({**resource, "status": card_status(card, used)})
         return rows
 
-    rows = mark(await hass.async_add_executor_job(read), snapshot, is_editable(hass))
+    return mark(await hass.async_add_executor_job(read), snapshot, is_editable(hass))
+
+
+def dead_items(
+    rows: list[dict[str, Any]], snapshot: Mapping[str, Any] | None
+) -> list[dict[str, Any]]:
+    """The marked resources that load nothing, for the rule ``resource_dead``.
+
+    Left out: a missing file a dashboard still needs (that is a finding), an unused one while a
+    dashboard could not be read, and an unused card of the Marketplace.
+    """
+    items = []
+    for row in rows:
+        if row["stays"]:
+            dead = "double"
+        elif row["status"] == "missing" and not row["used_by"]:
+            dead = "missing"
+        elif (
+            row["status"] == "unused"
+            and _all_read(snapshot)
+            and not _file(row["url"]).startswith(MARKETPLACE)
+        ):
+            dead = "unused"
+        else:
+            continue
+        items.append(
+            {
+                "object_type": "resource",
+                "object_id": row["id"] or row["url"],  # one from YAML has no ID
+                "name": _file(row["url"]).rstrip("/").rsplit("/", 1)[-1] or row["url"],
+                "url": row["url"],
+                "dead": dead,
+                "stays": row["stays"],
+            }
+        )
+    return items
+
+
+async def resource_facts(
+    hass: HomeAssistant, enabled: Any, snapshot: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """What the rule ``resource_dead`` reads; the files are only looked at while it is on."""
+    return dead_items(await _marked(hass, snapshot), snapshot) if RULE in enabled else []
+
+
+async def prepare(hass: HomeAssistant, snapshot: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Every resource by its ID, with a fingerprint of all that speaks for removing it."""
+    rows = await _marked(hass, snapshot)
     for row in rows:
         facts = [row[key] for key in ("url", "type", "status", "stays", "reasons")]
         row["fingerprint"] = hashlib.sha256(json.dumps(facts).encode()).hexdigest()[:16]

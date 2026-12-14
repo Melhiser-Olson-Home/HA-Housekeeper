@@ -11,6 +11,7 @@ from test_cleanup_exec import make_scanner, run
 
 from custom_components.ha_housekeeper import card_resources
 from custom_components.ha_housekeeper.cleanup import build_plan
+from custom_components.ha_housekeeper.policies import policies
 from custom_components.ha_housekeeper.system_usage import card_status
 
 
@@ -60,6 +61,33 @@ def test_only_entries_that_load_nothing_can_go() -> None:
     assert card_resources.mark([dict(rows[0])], snapshot, False)[0]["reasons"] == ["resource_yaml"]
 
 
+def test_the_rule_names_dead_entries_and_leaves_findings_and_the_marketplace_out() -> None:
+    rows = [
+        {**_row("/local/gone.js?v=2", "missing"), "id": "gone"},
+        {**_row("/local/needed.js", "missing"), "id": "needed"},
+        {**_row("/local/twice.js?v=1", "used"), "id": "old"},
+        {**_row("/local/twice.js?v=3", "used"), "id": "new"},
+        {**_row("/local/idle.js", "unused"), "id": ""},
+        {**_row("/hacsfiles/idle/idle.js", "unused"), "id": "store"},
+        {**_row("https://example.com/x.js", "external"), "id": "out"},
+    ]
+    sources = [{"card": "n", "state": "missing_file", "source": "/local/needed.js"}]
+    coverage = {"source": "dashboards", "state": "checked"}
+    snapshot = {
+        "objects": [{"object_type": "dashboard", "object_id": "d", "card_sources": sources}],
+        "meta": {"coverage": [coverage]},
+    }
+
+    def dead(editable: bool) -> dict[str, str]:
+        marked = card_resources.mark([dict(r) for r in rows], snapshot, editable)
+        return {i["object_id"]: i["dead"] for i in card_resources.dead_items(marked, snapshot)}
+
+    found = {"gone": "missing", "old": "double", "/local/idle.js": "unused"}
+    assert dead(True) == dead(False) == found
+    coverage["state"] = "partial"  # a dashboard that was not read may use it
+    assert dead(True) == {"gone": "missing", "old": "double"}
+
+
 def test_extensions_and_open_cards_leave_an_entry_undecided() -> None:
     def card(*elements: str) -> dict:
         return {"local": True, "exists": True, "elements": list(elements)}
@@ -105,6 +133,13 @@ async def test_a_dead_resource_is_removed_and_comes_back(
 
     scanner = await make_scanner(hass)
     snapshot = await scanner.async_scan()
+    facts = await card_resources.resource_facts(hass, {"resource_dead"}, snapshot)
+    scanner.policies.enabled.add("resource_dead")
+    result = policies(hass, snapshot, scanner.policies, scanner.ignored, resources=facts)
+    (broken,) = [r for r in result["rules"] if r["enabled"]]
+    assert {i["object_id"]: i["dead"] for i in broken["items"]} == dict(
+        zip(ids, ("missing", "unused"), strict=True)
+    )
     plan = build_plan(
         snapshot,
         [{"kind": "remove_resource", "object_id": i} for i in ids],

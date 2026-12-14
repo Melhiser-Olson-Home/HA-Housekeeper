@@ -14,6 +14,7 @@ from .auto_pause import AutoPauseError
 from .backup_health import ATTEST_KINDS, backup_health
 from .battery_care import BatteryError, merged_types
 from .battery_forecast import battery_forecast
+from .card_resources import resource_facts
 from .const import DOMAIN
 from .db_health import growth
 from .events import DISMISS_REASONS
@@ -119,6 +120,7 @@ async def websocket_policies(
             scanner.replies,
             scanner.low_battery_percent,
             await auth_facts(hass, scanner.policies.enabled),
+            await resource_facts(hass, scanner.policies.enabled, snapshot),
         )
     except Exception as err:
         connection.send_error(msg["id"], "policies_failed", f"{type(err).__name__}: {err}")

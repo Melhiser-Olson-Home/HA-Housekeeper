@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"52c3884ff1"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"211cae7649"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7c449e1ff7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e3afe4c238"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"84a4b6d469"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"86f653c08a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"d854fb7ff8"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"01f7c70223"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"81178d4b86"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"8976003b0e"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a26d18f22"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"223a4306d2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"15524f1a26"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a35f6baa13"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"514d33f495"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b9a579f0de"}];
 
 const TEXT = {
   de: {
@@ -10573,6 +10573,7 @@ class PoliciesMixin {
   }
 
   polItemNote(item) {
+    if (item.dead) return `<small>${this.t(`resDead_${item.dead}`)}</small>`;
     if (item.used_by) return `<small>${this.esc(this.archPlaces(item))}</small>`;
     if (item.keep_days !== undefined) return `<small>${this.esc(this.t("polRetention", { days: item.keep_days, size: this.formatBytes(item.db_bytes) }))}</small>`;
     if (item.also?.length) return `<small>${this.esc(this.t(TEXT[this.lang]?.[`polAlso_${item.rule}`] ? `polAlso_${item.rule}` : "polAlso", { ids: item.also.join(", ") }))}</small>`;
@@ -10693,7 +10694,7 @@ class PoliciesMixin {
     const open = this.polIsOpen(item), main = this.polMainAction(item);
     // The menu of a row: the fix that folds it open (not once it is open), hide or show, and open the object.
     const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
-    const act = this.rowMenuHtml([!open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null, hide, ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
+    const act = this.rowMenuHtml([!open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null, hide, item.dead ? ["mdi:format-list-bulleted", "resShowList", this.resJump(item)] : ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
     return { pill, due, decision, form, open, act };
   }
 
@@ -10751,7 +10752,7 @@ class PoliciesMixin {
     ];
     const bar = this.listBar(id, { table: true, dense: true, sorts, filters: [{ name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${this.formatNumber(rule.count)})`]) }] });
     const items = on.flatMap(rule => rule.items.map(item => ({ ...item, rule: rule.id }))).filter(item => this.policyShowHidden || !item.ignored);
-    const refined = this.refine(id, items, { text: item => [item.name, item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
+    const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
     this._polPage = pg.rows.filter(i => !i.ignored).map(i => i.key);
@@ -10760,7 +10761,7 @@ class PoliciesMixin {
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },
       { key: "name", label: "sortName", dir: "asc", cell: item => {
         const { open } = this.polItemParts(item);
-        const name = this.nameCell(item.name, item.repository || item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
+        const name = this.nameCell(item.name, item.repository || item.url || item.object_id, "span", null, item.object_type ? this.objectKey(item) : "");
         const link = name; // the name cell is the link itself; a button around it would nest controls
         return `<div class="statcell">${this.expandBtn("data-pol-open", item.key, open, this.t(open ? "polCloseRow" : "polOpenRow"))}<div>${link}</div></div>`;
       } },
@@ -21361,7 +21362,7 @@ class PolicyRowMixin {
   // The folded-open part of a row: why, then the fix that belongs to the rule. Open and hide sit in the row's menu.
   polDetail(item) {
     const why = `<p class="polwhy">${this.polDesc(item.rule)}${item.expected ? ` ${this.t("polExpectedNote", { prefix: item.expected })}` : ""}</p>`;
-    const fix = item.used_by ? this.archRuleDetail(item) : item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
+    const fix = item.dead ? this.resRuleDetail(item) : item.used_by ? this.archRuleDetail(item) : item.ignored ? "" : item.object_type === "entity" && POL_RENAME_RULES.includes(item.rule) ? this.polRenameBlock(item)
       : ["entity", "device"].includes(item.object_type) && POL_AREA_RULES.includes(item.rule) ? this.polAreaBlock(item) : "";
     return `<div class="poldetail">${why}${fix}</div>`;
   }
@@ -21970,6 +21971,8 @@ class BrokenCardsMixin {
 // CardResourcesMixin: takes dashboard resources out that load nothing any more: picks and the three dots in the list of the
 // custom cards (Storage & system), and the rows of the plan (kind remove_resource, see card_resources.py). Mixed in by 99-register.js.
 Object.assign(TEXT.de, {
+  polRule_resource_dead: "Karten-Ressource ohne Nutzen", polDesc_resource_dead: "Ein Eintrag in den Dashboard-Ressourcen bringt nichts mehr: Die Datei fehlt, sie ist doppelt eingetragen, oder kein Dashboard benutzt eine Karte daraus. Externe Adressen und unbenutzte Karten aus HACS bleiben außen vor. Braucht ein Dashboard die fehlende Datei, ist das ein Befund.",
+  resDead_missing: "Datei fehlt", resDead_double: "doppelt eingetragen", resDead_unused: "von keinem Dashboard benutzt", resShowList: "In der Liste zeigen",
   resDouble: "doppelt", resDoubleHint: "Dieselbe Datei ist weiter unten noch einmal eingetragen: {url}", resRemove: "Eintrag entfernen …", resRemoveOff: "Eintrag entfernen", resCopy: "Adresse kopieren",
   resPickNote: "Ein Kästchen haben nur Einträge, die Housekeeper entfernen kann. Den Grund bei den übrigen nennt das Menü der Zeile.",
   resYamlNote: "Die Ressourcen stehen in deiner YAML-Konfiguration. Housekeeper zeigt sie nur; entferne tote Einträge dort von Hand.",
@@ -21986,6 +21989,8 @@ Object.assign(TEXT.de, {
   confirmedSummaryResource1: "1 Eintrag wird aus den Dashboard-Ressourcen entfernt. Die Datei bleibt liegen. Offene Dashboards merken es nach dem Neuladen im Browser. Rückgängig trägt die Adresse wieder ein, am Ende der Liste.",
 });
 Object.assign(TEXT.en, {
+  polRule_resource_dead: "Card resource without use", polDesc_resource_dead: "An entry in the dashboard resources no longer does anything: the file is missing, it is listed twice, or no dashboard uses a card from it. External addresses and unused cards from HACS are left out. If a dashboard needs the missing file, that is a finding.",
+  resDead_missing: "file missing", resDead_double: "listed twice", resDead_unused: "used by no dashboard", resShowList: "Show in the list",
   resDouble: "duplicate", resDoubleHint: "The same file is listed again further down: {url}", resRemove: "Remove entry …", resRemoveOff: "Remove entry", resCopy: "Copy address",
   resPickNote: "Only entries that Housekeeper can remove have a checkbox. The menu of the row gives the reason for the others.",
   resYamlNote: "The resources are in your YAML configuration. Housekeeper only shows them; remove dead entries there by hand.",
@@ -22061,9 +22066,19 @@ class CardResourcesMixin {
     return `<label class="resack"><input type="checkbox" class="selbox" data-res-ack="${this.esc(a.object_id)}" ${this.resWaits(a) ? "" : "checked"}><span>${this.t("resAck")}</span></label>${again}`;
   }
 
-  // The list on the storage page is read again after a run or an undo that changed the resources.
+  // A row of the rule resource_dead leads to the list on the storage page, where a plan takes the entry out.
+  resJump(item) { return `data-jump="storage" data-jump-tab="misc" data-jump-clear="syscards" data-jump-lf="syscards|status|${this.esc(item.dead)}"`; }
+
+  resRuleDetail(item) {
+    const why = item.dead === "double" ? this.t("resStays", { url: item.stays }) : this.t(item.dead === "missing" ? "resGone" : "reason_resource_unused");
+    return `<p>${this.esc(why)}</p><div class="actions"><button type="button" class="btn" ${this.resJump(item)}>${this.t("resShowList")}</button></div>`;
+  }
+
+  // The list on the storage page and the rule are read again after a run or an undo that changed the resources.
   resRefresh(plan) {
-    if (plan?.actions?.some(a => a.kind === "remove_resource") && this.sysState("storage").data) this.sysLoad("storage", false, false);
+    if (!plan?.actions?.some(a => a.kind === "remove_resource")) return;
+    if (this.sysState("storage").data) this.sysLoad("storage", false, false);
+    if (this.policies?.rules?.some(r => r.id === "resource_dead" && r.enabled)) this.loadPolicies();
   }
 
   bindCardResources(root) {

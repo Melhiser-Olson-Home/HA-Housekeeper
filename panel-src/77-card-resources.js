@@ -1,6 +1,8 @@
 // CardResourcesMixin: takes dashboard resources out that load nothing any more: picks and the three dots in the list of the
 // custom cards (Storage & system), and the rows of the plan (kind remove_resource, see card_resources.py). Mixed in by 99-register.js.
 Object.assign(TEXT.de, {
+  polRule_resource_dead: "Karten-Ressource ohne Nutzen", polDesc_resource_dead: "Ein Eintrag in den Dashboard-Ressourcen bringt nichts mehr: Die Datei fehlt, sie ist doppelt eingetragen, oder kein Dashboard benutzt eine Karte daraus. Externe Adressen und unbenutzte Karten aus HACS bleiben außen vor. Braucht ein Dashboard die fehlende Datei, ist das ein Befund.",
+  resDead_missing: "Datei fehlt", resDead_double: "doppelt eingetragen", resDead_unused: "von keinem Dashboard benutzt", resShowList: "In der Liste zeigen",
   resDouble: "doppelt", resDoubleHint: "Dieselbe Datei ist weiter unten noch einmal eingetragen: {url}", resRemove: "Eintrag entfernen …", resRemoveOff: "Eintrag entfernen", resCopy: "Adresse kopieren",
   resPickNote: "Ein Kästchen haben nur Einträge, die Housekeeper entfernen kann. Den Grund bei den übrigen nennt das Menü der Zeile.",
   resYamlNote: "Die Ressourcen stehen in deiner YAML-Konfiguration. Housekeeper zeigt sie nur; entferne tote Einträge dort von Hand.",
@@ -17,6 +19,8 @@ Object.assign(TEXT.de, {
   confirmedSummaryResource1: "1 Eintrag wird aus den Dashboard-Ressourcen entfernt. Die Datei bleibt liegen. Offene Dashboards merken es nach dem Neuladen im Browser. Rückgängig trägt die Adresse wieder ein, am Ende der Liste.",
 });
 Object.assign(TEXT.en, {
+  polRule_resource_dead: "Card resource without use", polDesc_resource_dead: "An entry in the dashboard resources no longer does anything: the file is missing, it is listed twice, or no dashboard uses a card from it. External addresses and unused cards from HACS are left out. If a dashboard needs the missing file, that is a finding.",
+  resDead_missing: "file missing", resDead_double: "listed twice", resDead_unused: "used by no dashboard", resShowList: "Show in the list",
   resDouble: "duplicate", resDoubleHint: "The same file is listed again further down: {url}", resRemove: "Remove entry …", resRemoveOff: "Remove entry", resCopy: "Copy address",
   resPickNote: "Only entries that Housekeeper can remove have a checkbox. The menu of the row gives the reason for the others.",
   resYamlNote: "The resources are in your YAML configuration. Housekeeper only shows them; remove dead entries there by hand.",
@@ -92,9 +96,19 @@ class CardResourcesMixin {
     return `<label class="resack"><input type="checkbox" class="selbox" data-res-ack="${this.esc(a.object_id)}" ${this.resWaits(a) ? "" : "checked"}><span>${this.t("resAck")}</span></label>${again}`;
   }
 
-  // The list on the storage page is read again after a run or an undo that changed the resources.
+  // A row of the rule resource_dead leads to the list on the storage page, where a plan takes the entry out.
+  resJump(item) { return `data-jump="storage" data-jump-tab="misc" data-jump-clear="syscards" data-jump-lf="syscards|status|${this.esc(item.dead)}"`; }
+
+  resRuleDetail(item) {
+    const why = item.dead === "double" ? this.t("resStays", { url: item.stays }) : this.t(item.dead === "missing" ? "resGone" : "reason_resource_unused");
+    return `<p>${this.esc(why)}</p><div class="actions"><button type="button" class="btn" ${this.resJump(item)}>${this.t("resShowList")}</button></div>`;
+  }
+
+  // The list on the storage page and the rule are read again after a run or an undo that changed the resources.
   resRefresh(plan) {
-    if (plan?.actions?.some(a => a.kind === "remove_resource") && this.sysState("storage").data) this.sysLoad("storage", false, false);
+    if (!plan?.actions?.some(a => a.kind === "remove_resource")) return;
+    if (this.sysState("storage").data) this.sysLoad("storage", false, false);
+    if (this.policies?.rules?.some(r => r.id === "resource_dead" && r.enabled)) this.loadPolicies();
   }
 
   bindCardResources(root) {

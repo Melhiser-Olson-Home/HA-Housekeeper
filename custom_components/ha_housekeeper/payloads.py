@@ -223,6 +223,9 @@ class PolicyItem(TypedDict):
     used_by: NotRequired[list[str]]  # hacs_archived: the objects that use it
     category: NotRequired[str]  # hacs_archived: integration or plugin (a card)
     repository: NotRequired[str]  # hacs_archived: owner/name on GitHub
+    url: NotRequired[str]  # resource_dead: the address of the resource
+    dead: NotRequired[str]  # resource_dead: missing, double or unused
+    stays: NotRequired[str | None]  # resource_dead: the later entry with the same file
 
 
 class PolicyRule(TypedDict):

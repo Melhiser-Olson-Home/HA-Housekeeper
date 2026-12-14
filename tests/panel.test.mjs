@@ -5987,6 +5987,15 @@ test("an archived repository something uses is named above the list, on its page
   assert.ok(el.polDetail(item).includes("Energy") && el.polDetail(item).includes('data-arch-know="k" data-arch-value="1"'));
 });
 
+test("a card resource without use says why and leads to the list where a plan removes it", () => {
+  const { el } = systemPanel("en");
+  const item = { object_type: "resource", object_id: "r1", name: "old.js", key: "policy.resource_dead|r1|", rule: "resource_dead", url: "/local/old.js?v=1", dead: "double", stays: "/local/old.js?v=2" };
+  assert.ok(el.polItemNote(item).includes("listed twice"));
+  assert.ok(el.polDetail(item).includes("/local/old.js?v=2 stays"));
+  for (const html of [el.polDetail(item), el.polItemParts(item).act]) assert.ok(html.includes('data-jump="storage" data-jump-tab="misc"') && html.includes('data-jump-lf="syscards|status|double"'));
+  assert.ok(!el.polItemParts(item).act.includes("data-object="), "a resource has no page of its own");
+});
+
 test("the usage of integrations, repositories and apps says what is known and never more", async () => {
   const { el, shadow } = systemPanel("en");
   const entry = (id, domain) => ({ object_type: "config_entry", object_id: id, name: id, domain, custom: true, status: "active" });

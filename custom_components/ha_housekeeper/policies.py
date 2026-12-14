@@ -80,6 +80,7 @@ RULES = (
     "companion_silent",
     "hacs_archived",
     "hacs_blocked",
+    "resource_dead",
 )
 # Rules that wait for numbers the Recorder views keep; they never start a recorder query themselves.
 NEEDS_LOAD = ("state_rate", "recorder_unused")
@@ -393,6 +394,7 @@ def evaluate(
         ),
         "hacs_archived": lambda: rules_more.hacs_archived(extra.get("archived") or []),
         "hacs_blocked": lambda: rules_more.hacs_blocked(integrations),
+        "resource_dead": lambda: extra.get("resources") or [],
         "recorder_unused": lambda: rules_more.recorder_unused(
             entities, rates or {}, used, limits["recorder_unused"]
         ),
@@ -485,6 +487,9 @@ def evaluate(
                             "used_by",
                             "category",
                             "repository",
+                            "url",
+                            "dead",
+                            "stays",
                         )
                         if k in item
                     },
@@ -522,6 +527,7 @@ def policies(
     replies: Any = None,
     battery_percent: int = 20,
     auth: dict[str, Any] | None = None,
+    resources: list[dict[str, Any]] | None = None,
 ) -> PoliciesResult:
     """The result for the panel: the rules, how many objects break each, and which are hidden."""
     from homeassistant.helpers import entity_registry as er
@@ -557,6 +563,7 @@ def policies(
         + list(rules_more.SYSTEM_OBJECTS)
         + [user["id"] for user in (auth or {}).get("users") or []]
         + [item["object_id"] for item in facts.get("archived") or []]
+        + [item["object_id"] for item in resources or []]
     )
     keys: set[str] = set()
     due: set[str] = set()
@@ -581,6 +588,7 @@ def policies(
             **facts,
             "limits": dict(store.limits),
             "auth": auth,
+            "resources": resources,
             "decisions": decisions,
             "due": due,
             "excepted": excepted,
