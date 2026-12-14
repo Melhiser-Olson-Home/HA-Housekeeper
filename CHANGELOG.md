@@ -24,6 +24,7 @@
   - Integrations that are installed but not set up are now in the list too.
   - “What happens when you remove it?” shows the affected places, what goes away, what stays behind, and the steps. Housekeeper removes nothing itself.
   - A display only: “No usage found” is a hint, not a finding.
+  - Names archived integrations and cards from HACS or Marketplace that are still in use, with the consequences. “I know about this” hides the hint.
 
 ### Changed
 
@@ -33,6 +34,7 @@
   - Detail pages start with the next step.
   - Settings, inventory and detail pages make better use of the space on phones.
   - Singular and plural instead of “automation(s)”.
+- **Rule “HACS integration is archived”:** is now called “Archived and in use”, also covers cards and only reports what is in use. Switched on stays switched on, exceptions are kept.
 - **Deleting and renaming:** the warning now names the integration that uses the entity in its settings.
 - **Credentials:** accounts and long-lived tokens are now under “Persons & accounts”.
 - **Device trackers of persons:** they now count as used and can no longer be deleted as long as a person uses them. Renaming or replacing one carries the person along (persons from YAML only by hand).
