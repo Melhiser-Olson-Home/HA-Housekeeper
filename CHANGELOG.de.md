@@ -67,7 +67,12 @@
 - **Darstellung am Handy:** Ein offenes Zeilenmenü verbreitert die Seite nicht mehr, und im Plan überdecken die Kennzeichnungen nicht mehr den Namen.
 - **Regeln & Ziele:**
   - Ein Gerät ohne Bereich zählt nur noch einmal, nicht zusätzlich mit jeder seiner Entitäten.
-  - Weniger Fehlalarme bei „Wird nur eingeschaltet“ und „Batterie niedrig ohne Automation“.
+  - Mehrere Regeln meldeten nichts oder zu viel und prüfen jetzt richtig, zum Beispiel „Wird nur eingeschaltet“, „Feste Entitäts-IDs in Templates“ und „Batterie niedrig ohne Automation“. Neue Verstöße sind möglich.
+  - Entitäten, die Automationen oder Skripte nur in Templates lesen, gelten als verwendet, auch beim Aufräumen. Überall zählt jetzt auch die Schreibweise `states.sensor.name.state`.
+  - „Zustandsänderungen pro Tag“ und ungenutzte Aufzeichnungen prüfen alle Entitäten. Dafür muss Recorder → Last einmal neu geöffnet werden.
+  - Ausnahmen: ziehen beim Umbenennen mit, lassen sich rückgängig machen und gesammelt zurückholen. Bei „Von außen erreichbar“ gelten sie nur für das, was gefunden wurde.
+  - Ziele zählen wie die Sensoren, und alle Seiten nennen dieselben Zahlen.
+  - Die Seite sagt, wenn etwas nicht gespeichert wurde, behält Eingaben und springt beim Einschalten nicht mehr auf einen anderen Reiter.
   - Bei sehr vielen Verstößen sagt die Liste, dass sie gekürzt ist.
   - Das Ziel „Geräte ohne Bereich“ zählt auch, wenn die Regel aus ist.
   - Verfehlte Ziele stehen im Menü vor den Verstößen, und das Protokoll erfasst alle Ziele.

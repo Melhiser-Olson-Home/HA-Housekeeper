@@ -67,7 +67,12 @@
 - **Display on phones:** an open row menu no longer widens the page, and in a plan the labels no longer cover the name.
 - **Rules & goals:**
   - A device without an area counts only once, no longer again with each of its entities.
-  - Fewer false alarms from “Only ever turned on” and “Low battery without an automation”.
+  - Several rules reported nothing or too much and now check correctly, for example “Only ever turned on”, “Literal entity ids in templates” and “Low battery without an automation”. New violations are possible.
+  - Entities that automations or scripts only read in templates count as used, also when tidying up. The spelling `states.sensor.name.state` now counts everywhere too.
+  - “State changes per day” and unused recordings check all entities. Recorder → Load has to be opened once for that.
+  - Exemptions follow a rename, can be undone and taken back together. Under “Reachable from outside” they only cover what was found.
+  - Goals count like the sensors, and all pages give the same numbers.
+  - The page says when something was not saved, keeps what you typed and no longer jumps to another tab when you switch a rule on.
   - With very many violations the list says that it was cut.
   - The goal “Devices without an area” also counts while the rule is off.
   - Missed goals come before violations in the menu, and the log covers all goals.
