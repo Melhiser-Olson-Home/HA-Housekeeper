@@ -7816,5 +7816,7 @@
 "goneKind_remove_resource": "Recurso de cartão removido",
 "goneGroup_resource": "Recursos de cartões",
 "confirmedSummaryResource": "{count} entradas são removidas dos recursos dos painéis. Os ficheiros ficam. Os painéis abertos dão por isso depois de recarregares o navegador. Ao anular, os endereços são adicionados novamente no fim da lista.",
-"confirmedSummaryResource1": "1 entrada é removida dos recursos dos painéis. O ficheiro fica. Os painéis abertos dão por isso depois de recarregares o navegador. Ao anular, o endereço é adicionado novamente no fim da lista."
+"confirmedSummaryResource1": "1 entrada é removida dos recursos dos painéis. O ficheiro fica. Os painéis abertos dão por isso depois de recarregares o navegador. Ao anular, o endereço é adicionado novamente no fim da lista.",
+"statusRingRed": "O anel está vermelho porque há {n} tarefas urgentes. Os pontos só contam as ocorrências em objetos.",
+"statusRingRed1": "O anel está vermelho porque há uma tarefa urgente. Os pontos só contam as ocorrências em objetos."
 }

@@ -7813,5 +7813,7 @@
 "goneKind_remove_resource": "卡片资源已移除",
 "goneGroup_resource": "卡片资源",
 "confirmedSummaryResource": "将从仪表盘资源中移除 {count} 个条目。文件会保留。已打开的仪表盘在浏览器重新加载后才会生效。撤销会把这些地址重新添加到列表末尾。",
-"confirmedSummaryResource1": "将从仪表盘资源中移除 1 个条目。文件会保留。已打开的仪表盘在浏览器重新加载后才会生效。撤销会把该地址重新添加到列表末尾。"
+"confirmedSummaryResource1": "将从仪表盘资源中移除 1 个条目。文件会保留。已打开的仪表盘在浏览器重新加载后才会生效。撤销会把该地址重新添加到列表末尾。",
+"statusRingRed": "圆环为红色，因为有 {n} 项紧急任务。分数只统计对象上的发现项。",
+"statusRingRed1": "圆环为红色，因为有 1 项紧急任务。分数只统计对象上的发现项。"
 }

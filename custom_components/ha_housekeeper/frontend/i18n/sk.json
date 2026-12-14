@@ -8488,5 +8488,7 @@
 "goneKind_remove_resource": "Zdroj karty odstránený",
 "goneGroup_resource": "Zdroje kariet",
 "confirmedSummaryResource": "Počet položiek odstránených zo zdrojov panelov: {count}. Súbory zostanú. Otvorené panely to zaznamenajú po obnovení stránky v prehliadači. Vrátenie adresy znova pridá na koniec zoznamu.",
-"confirmedSummaryResource1": "Zo zdrojov panelov sa odstráni 1 položka. Súbor zostane. Otvorené panely to zaznamenajú po obnovení stránky v prehliadači. Vrátenie adresu znova pridá na koniec zoznamu."
+"confirmedSummaryResource1": "Zo zdrojov panelov sa odstráni 1 položka. Súbor zostane. Otvorené panely to zaznamenajú po obnovení stránky v prehliadači. Vrátenie adresu znova pridá na koniec zoznamu.",
+"statusRingRed": "Kruh je červený, lebo sú naliehavé úlohy (počet: {n}). Body počítajú len nálezy na objektoch.",
+"statusRingRed1": "Kruh je červený, lebo jedna úloha je naliehavá. Body počítajú len nálezy na objektoch."
 }

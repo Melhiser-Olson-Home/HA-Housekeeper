@@ -7816,5 +7816,7 @@
 "goneKind_remove_resource": "Recurso de tarjeta quitado",
 "goneGroup_resource": "Recursos de tarjetas",
 "confirmedSummaryResource": "Se quitan {count} entradas de los recursos de los paneles. Los archivos se quedan. Los paneles abiertos lo notan al recargar el navegador. Al deshacer, las direcciones se añaden de nuevo al final de la lista.",
-"confirmedSummaryResource1": "Se quita 1 entrada de los recursos de los paneles. El archivo se queda. Los paneles abiertos lo notan al recargar el navegador. Al deshacer, la dirección se añade de nuevo al final de la lista."
+"confirmedSummaryResource1": "Se quita 1 entrada de los recursos de los paneles. El archivo se queda. Los paneles abiertos lo notan al recargar el navegador. Al deshacer, la dirección se añade de nuevo al final de la lista.",
+"statusRingRed": "El anillo está en rojo porque hay {n} tareas urgentes. Los puntos solo cuentan los hallazgos en objetos.",
+"statusRingRed1": "El anillo está en rojo porque hay una tarea urgente. Los puntos solo cuentan los hallazgos en objetos."
 }

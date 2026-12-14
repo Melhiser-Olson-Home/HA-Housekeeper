@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4c21f3df4c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0ad113bb48"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3382b9a80f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f0e0f7c99c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2158824821"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0a9048afcb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e340e2211d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dbe3961332"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"395d48dc5f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"699055cfe5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cbb4fee224"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c0ff3a6c33"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"1b23aa4bdb"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"37cd454251"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"66a4ad164c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"98d37096b3"}];
 
 const TEXT = {
   de: {
@@ -3006,6 +3006,11 @@ class OverviewMixin {
     return [restText, this.t("statusObjects", { affected: this.formatNumber(health.affected), base: this.formatNumber(health.base) })].filter(Boolean).map(x => this.esc(x)).join(" · ");
   }
 
+  // A high number in a red ring looks like a contradiction: the colour follows the urgent rows, the points only the findings.
+  ringHint(health) {
+    return health.tone === "red" && health.red && health.percent >= 90 ? `<p>${this.esc(this.tCount("statusRingRed", health.red))}</p>` : "";
+  }
+
   // The calculation behind the ring: the rated objects, minus the weight of each object with a finding, by its worst level,
   // scaled to 100 points.
   healthWhyCard(health) {
@@ -3139,7 +3144,7 @@ class OverviewMixin {
     const groups = this.todoGroups(), headline = this.statusHeadline(groups, true);
     const why = this.healthWhy ? this.healthWhyCard(health) : "";
     return `${this.viewAskCard()}${this.levelsBanner()}<section class="statushead" title="${this.esc(this.t("healthTip", { affected: health.affected, base: health.base }))}"><div class="ringcol"><button type="button" class="ring ${health.tone}" style="--p:${health.percent}" data-health-why aria-expanded="${Boolean(this.healthWhy)}" aria-label="${this.esc(`${this.t(health.label)} · ${this.t("pointsOf100", { n: this.formatNumber(health.percent) })} · ${this.t("healthWhy")}`)}"><b>${Math.floor(health.percent)}</b></button><button type="button" class="link" data-health-why aria-expanded="${Boolean(this.healthWhy)}" title="${this.esc(this.t("healthWhy"))}">${this.t("healthInfo")}</button></div>
-      <div class="statustext"><h2>${headline}</h2><p>${this.statusSubline(health, groups)}</p>${this.series ? `<span class="spark-row">${this.sparkline("health", "good")}</span>` : ""}</div>
+      <div class="statustext"><h2>${headline}</h2><p>${this.statusSubline(health, groups)}</p>${this.ringHint(health)}${this.series ? `<span class="spark-row">${this.sparkline("health", "good")}</span>` : ""}</div>
       <div class="kpis">${[["ratedObjects", health.base, "", "inventory", "", "rated", undefined, "", RATED_TYPE], ["openObjects", openObjects, "", "findingsNav", "", "affected", "bad", [this.t(open.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(open.length) })].filter(Boolean).join(" · ")], ...TOPIC_ORDER.map(topicKpi)].map(kpi).join("")}</div>${fresh || due || quiet || gone ? `<p class="kpiline">${[fresh ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="new">${this.esc(this.t("overviewNew", { n: this.formatNumber(fresh) }))}</button>` : "", due ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="due">${this.esc(this.t("overviewDue", { n: this.formatNumber(due) }))}</button>` : "", quietLink, goneLink].filter(Boolean).join(" · ")}</p>` : ""}</section>${why}${this.watchBand()}
       ${this.scanCoverageLine()}${this.todoCard()}${this.isSimple() ? `${this.hiddenNotesCard()}<div class="ovzone">${this.backupSummaryCard()}</div>` : `<div class="ovzone">${this.cleanupCard()}${this.trendCard()}${this.inventoryStatusCard()}</div>
       <div class="ovzone">${this.systemCard()}${this.databaseCard()}${this.backupSummaryCard()}</div>`}`;
@@ -15983,7 +15988,7 @@ Object.assign(TEXT.de, {
   planResultDone: "Plan", undoYes: "Ja, rückgängig machen", undoAskOne: "Diese Änderung zurücksetzen?", undoAskAll: "Alles rückgängig machen?",
   undoNoneHint: "Nichts davon lässt sich per Housekeeper zurücksetzen: Die zusammengeführte Statistik geht nur mit einem Backup zurück, und für diesen Plan gibt es keines.", undoAllKeepsStats: "Housekeeper macht rückgängig, was dieser Plan an Zuordnungen geändert hat. Die zusammengeführte Statistik bleibt, denn für diesen Plan gibt es kein Backup.", undoAskAllKeepsStats: "Housekeeper stellt die Zuordnungen zurück, soweit sie unverändert sind. Die zusammengeführte Statistik bleibt bestehen, denn es gibt kein Backup.",
   undoAskAllHint: "Housekeeper macht rückgängig, was dieser Plan geändert hat, soweit es unverändert ist.", undoAllHint: "Housekeeper kann rückgängig machen, was dieser Plan geändert hat, solange es unverändert ist.", reportTitle: "Prüfbericht",
-  statusAnd: "{a} und {b}", statusMoreUrgent: "{first} und {n} weitere dringende Punkte", statusNothingUrgent: "Nichts dringend",
+  statusAnd: "{a} und {b}", statusMoreUrgent: "{first} und {n} weitere dringende Punkte", statusRingRed: "Der Ring ist rot, weil {n} Aufgaben dringend sind. Die Punkte zählen nur Befunde an Objekten.", statusRingRed1: "Der Ring ist rot, weil eine Aufgabe dringend ist. Die Punkte zählen nur Befunde an Objekten.", statusNothingUrgent: "Nichts dringend",
   statusPartOpen: "{n} offen", statusPartCare: "{n} in der Wartung", statusJoin: " und ", statusAlso: "Dazu {what}",
   group_red: "Dringend", group_open: "Offen", group_care: "Wartung", topFindings: "Wichtigste Befunde", topFindingsSub: "zählen nicht als eigener Punkt",
   whyHeadTitle: "Die Kopfzeile", whyRingTitle: "Der Ring",
@@ -16039,7 +16044,7 @@ Object.assign(TEXT.en, {
   planResultDone: "Plan", undoYes: "Yes, undo", undoAskOne: "Undo this change?", undoAskAll: "Undo everything?",
   undoNoneHint: "Housekeeper cannot put any of this back: the merged statistics only return from a backup, and this plan has none.", undoAllKeepsStats: "Housekeeper undoes what this plan changed in assignments. The merged statistics stay, because this plan has no backup.", undoAskAllKeepsStats: "Housekeeper puts the assignments back as far as they are unchanged. The merged statistics stay, because there is no backup.",
   undoAskAllHint: "Housekeeper undoes what this plan changed, as far as it is still unchanged.", undoAllHint: "Housekeeper can undo what this plan changed, as long as it is unchanged.", reportTitle: "Audit report",
-  statusAnd: "{a} and {b}", statusMoreUrgent: "{first} and {n} more urgent items", statusNothingUrgent: "Nothing urgent",
+  statusAnd: "{a} and {b}", statusMoreUrgent: "{first} and {n} more urgent items", statusRingRed: "The ring is red because {n} tasks are urgent. The points only count findings on objects.", statusRingRed1: "The ring is red because one task is urgent. The points only count findings on objects.", statusNothingUrgent: "Nothing urgent",
   statusPartOpen: "{n} open", statusPartCare: "{n} in maintenance", statusJoin: " and ", statusAlso: "Plus {what}",
   group_red: "Urgent", group_open: "Open", group_care: "Maintenance", topFindings: "Most important findings", topFindingsSub: "not counted as items of their own",
   whyHeadTitle: "The headline", whyRingTitle: "The ring",

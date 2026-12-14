@@ -7816,5 +7816,7 @@
 "goneKind_remove_resource": "Ressource de carte retirée",
 "goneGroup_resource": "Ressources de cartes",
 "confirmedSummaryResource": "{count} entrées sont retirées des ressources des tableaux de bord. Les fichiers restent en place. Les tableaux de bord ouverts le remarquent après rechargement du navigateur. L’annulation remet les adresses, à la fin de la liste.",
-"confirmedSummaryResource1": "1 entrée est retirée des ressources des tableaux de bord. Le fichier reste en place. Les tableaux de bord ouverts le remarquent après rechargement du navigateur. L’annulation remet l’adresse, à la fin de la liste."
+"confirmedSummaryResource1": "1 entrée est retirée des ressources des tableaux de bord. Le fichier reste en place. Les tableaux de bord ouverts le remarquent après rechargement du navigateur. L’annulation remet l’adresse, à la fin de la liste.",
+"statusRingRed": "L’anneau est rouge parce que {n} tâches sont urgentes. Les points ne comptent que les constats sur les objets.",
+"statusRingRed1": "L’anneau est rouge parce qu’une tâche est urgente. Les points ne comptent que les constats sur les objets."
 }

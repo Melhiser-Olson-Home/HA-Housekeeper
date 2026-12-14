@@ -7816,5 +7816,7 @@
 "goneKind_remove_resource": "Risorsa di scheda rimossa",
 "goneGroup_resource": "Risorse delle schede",
 "confirmedSummaryResource": "{count} voci vengono rimosse dalle risorse delle dashboard. I file restano. Le dashboard aperte se ne accorgono dopo aver ricaricato il browser. L’annullamento inserisce di nuovo gli indirizzi, in fondo all’elenco.",
-"confirmedSummaryResource1": "1 voce viene rimossa dalle risorse delle dashboard. Il file resta. Le dashboard aperte se ne accorgono dopo aver ricaricato il browser. L’annullamento inserisce di nuovo l’indirizzo, in fondo all’elenco."
+"confirmedSummaryResource1": "1 voce viene rimossa dalle risorse delle dashboard. Il file resta. Le dashboard aperte se ne accorgono dopo aver ricaricato il browser. L’annullamento inserisce di nuovo l’indirizzo, in fondo all’elenco.",
+"statusRingRed": "L’anello è rosso perché {n} attività sono urgenti. I punti contano solo i rilievi sugli oggetti.",
+"statusRingRed1": "L’anello è rosso perché un’attività è urgente. I punti contano solo i rilievi sugli oggetti."
 }

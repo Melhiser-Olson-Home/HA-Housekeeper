@@ -5311,6 +5311,8 @@ test("the status is a state in points: each object once by its worst level, weig
   // the calculation opens from the ring
   el.view = "overview"; el.render();
   assert.ok(shadow.innerHTML.includes("data-health-why") && !shadow.innerHTML.includes('class="healthwhy"'));
+  assert.ok(shadow.innerHTML.includes(el.t("statusRingRed1")), "a full score in a red ring is explained");
+  assert.equal(el.ringHint({ tone: "red", red: 2, percent: 60 }) + el.ringHint({ tone: "ok", red: 0, percent: 100 }), "");
   el.healthWhy = true; el.render();
   assert.ok(shadow.innerHTML.includes('class="healthwhy"') && shadow.innerHTML.includes("Total deduction") && shadow.innerHTML.includes("100 of 100") && shadow.innerHTML.includes("Urgent"));
   // the rows say what they count
