@@ -383,6 +383,7 @@ class DiagnosisMixin {
     if (item.object_type === "device") this.ensureLifecycle(item.object_id);
     if (NOTE_TYPES.includes(item.object_type)) this.ensureJournal();
     this.ensureCorrelations();
+    if (this.detailTab === "removal") { const page = this.removalPage(item); if (page) return page; }
     const tabs = this.detailTabs(item, key);
     const tab = tabs.some(([id]) => id === this.detailTab) ? this.detailTab : "overview";
     const path = this.haPath(item), tone = this.tone(item.status) === "ok" ? "" : this.tone(item.status);

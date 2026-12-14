@@ -27,7 +27,8 @@ const USAGE_ORDER = ["idle", "none", "nolink", "na", "link", "used"];
 const USAGE_SHOWN = 5; // places on the overview of a page; the tab "Usage" lists all
 
 class UsageMixin {
-  // domain -> the objects outside it that use one of its entities, devices or entries, or call one of its actions.
+  // domain -> the objects outside it that use one of its entities, devices or entries, or call one of its actions,
+  // each with how: the targets per kind of reference, and whether it calls an action.
   usageIndex() {
     return this.memo("usageIndex", [], () => {
       const found = new Map(), entryDomain = new Map();
@@ -39,23 +40,27 @@ class UsageMixin {
         if (o.object_type === "device") return (o.config_entry_ids || []).map(id => entryDomain.get(id)).filter(Boolean);
         return o.object_type === "entity" ? [entryDomain.get(o.config_entry_id) || o.platform].filter(Boolean) : [];
       };
-      const add = (domain, key) => {
+      const add = (domain, key, relation, target) => {
         const source = this.findObject(key);
         if (!source || domainsOf(source).includes(domain)) return; // a group of the integration itself is no use from outside
         if (!found.has(domain)) found.set(domain, new Map());
-        found.get(domain).set(key, source);
+        const use = found.get(domain).get(key) || { source, targets: {}, calls: false };
+        found.get(domain).set(key, use);
+        if (relation) (use.targets[relation] ||= new Set()).add(target); else use.calls = true;
       };
       for (const o of objects) {
         const domains = domainsOf(o);
         if (!domains.length) continue;
-        for (const edge of this.edgesTo(this.objectKey(o))) if (USAGE_RELATIONS.includes(edge.relation)) domains.forEach(d => add(d, edge.source));
+        for (const edge of this.edgesTo(this.objectKey(o))) if (USAGE_RELATIONS.includes(edge.relation)) domains.forEach(d => add(d, edge.source, edge.relation, this.objectKey(o)));
       }
       for (const [action, keys] of Object.entries(this.data?.action_calls || {})) for (const key of keys) add(action.split(".")[0], key);
       return found;
     });
   }
 
-  usageSources(domain) { return [...(this.usageIndex().get(domain)?.values() || [])]; }
+  usageUses(domain) { return [...(this.usageIndex().get(domain)?.values() || [])]; }
+
+  usageSources(domain) { return this.usageUses(domain).map(u => u.source); }
 
   // The custom integrations Home Assistant found in the folder, by domain; null when that is unknown.
   customInstalled() {
@@ -116,15 +121,17 @@ class UsageMixin {
     };
   }
 
+  usageRow(o, note) { return `<div class="row usagerow" data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button">${this.tile(o.object_type)}<span class="row-text"><strong>${this.esc(o.name || o.object_id)}</strong><small>${this.esc(note)}</small></span></div>`; }
+
   // The card on top of a page: the places, or why there are none. `tab` names the tab that lists all of them.
   usageCard(u, tab = "") {
     if (!u) return `<section class="panel"><div class="panelhead"><h2>${this.t("usageCol")}</h2></div><div class="pad">–</div></section>`;
     const n = u.sources.length, shown = tab ? u.sources.slice(0, USAGE_SHOWN) : u.sources;
-    const rows = shown.map(o => `<div class="row usagerow" data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button">${this.tile(o.object_type)}<span class="row-text"><strong>${this.esc(o.name || o.object_id)}</strong><small>${this.esc(this.t(o.object_type))}</small></span></div>`).join("");
+    const rows = shown.map(o => this.usageRow(o, this.t(o.object_type))).join("");
     const all = tab && n > shown.length ? `<div class="pad"><button type="button" class="link" data-detail-tab-go="${tab}">${this.t("usageAll", { n: this.formatNumber(n) })}</button></div>` : "";
     const why = u.why ? `<div class="pad"><p class="factnote">${this.esc(this.t(`usageX_${u.why}`))}</p></div>` : "";
     const note = u.key === "used" ? `<p>${this.esc(this.usageNote(u))}</p>` : "";
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("usageCol")}</h2>${note}</div>${this.usagePill(u)}</div>${why}${rows}${all}</section>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("usageCol")}</h2>${note}</div>${this.usagePill(u)}</div>${why}${rows}${all}${u.key === "na" ? "" : `<div class="pad"><button type="button" class="link" data-removal>${this.t("rmTitle")}</button></div>`}</section>`;
   }
 
   // The page of a repository without a page of its own (card, theme, ...): an object made from the list of HACS.
@@ -134,6 +141,7 @@ class UsageMixin {
   }
 
   repositoryDetail(item) {
+    if (this.detailTab === "removal") { const page = this.removalPage(item); if (page) return page; }
     const r = item.repo, back = this.trail.length ? this.trail[this.trail.length - 1].name : this.t(this.view);
     if (r.category === "plugin") this.sysEnsure("storage");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t("hacsColRepo")}</span></div>

@@ -350,6 +350,7 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   goBack() {
+    if (this.selected && this.detailTab === "removal") { this.detailTab = "overview"; this.render(); return; } // a page below the page of the object
     this.selected = this.trail.pop() || null;
     this.detailTab = (this.selected && this._tabOf.get(this.objectKey(this.selected))) || "overview";
     this.render();
@@ -1142,6 +1143,7 @@ class HAHousekeeperPanel extends HTMLElement {
       };
     });
     root.querySelectorAll("[data-goto-tab]").forEach(el => el.onclick = () => { this.detailTab = el.dataset.gotoTab; this.render(); });
+    root.querySelectorAll("[data-removal]").forEach(el => el.onclick = () => { this.detailTab = "removal"; this.render(); this.scrollIntoView?.({ block: "start" }); });
     root.querySelectorAll("[data-graph-open]").forEach(el => el.onclick = () => this.openGraph(this.findObject(el.dataset.graphOpen)));
     root.querySelectorAll("[data-goto-protection]").forEach(el => el.onclick = () => { this.settingsTab = "protection"; this.noteJump?.("settings"); this.view = "settings"; this.pages = {}; this.selected = null; this.render(); });
     root.querySelectorAll("[data-safe]").forEach(el => el.onclick = () => {

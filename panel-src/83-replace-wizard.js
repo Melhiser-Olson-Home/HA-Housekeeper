@@ -529,7 +529,7 @@ class ReplaceWizardMixin {
     root.querySelector("[data-rw-call-create]")?.addEventListener("click", () => this.rwCallCreate());
     root.querySelectorAll("[data-rw-one-how]").forEach(el => el.onclick = () => { if (el.hasAttribute("data-off")) return; this.replHow = el.dataset.rwOneHow; this.render(); });
     this.bindReplaceCsv(root);
-    root.querySelectorAll("[data-act-replace-many]").forEach(el => el.onclick = () => this.rwStart([el.dataset.actReplaceMany]));
+    root.querySelectorAll("[data-act-replace-many]").forEach(el => el.onclick = () => this.rwStart(el.dataset.actReplaceMany.split(",")));
   }
 }
 Object.assign(TEXT.de, {

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"15ff3f20fa"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9607d4ef18"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e55daf6d87"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6f0858ee53"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"79bd02f902"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"52cc064401"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4f0eb74484"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"78b1fa6b0d"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"05e338d8be"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"57e6ed05e8"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c53e13edf8"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4f2ec89ef4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2bc4115824"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"83794e44f0"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ee6577f343"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d77dcfd526"}];
 
 const TEXT = {
   de: {
@@ -1743,6 +1743,7 @@ class StylesMixin {
       .bh.open{background:var(--hk-soft)}.bhactions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.bhopen{min-height:30px;padding:4px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit;font-size:calc(11px*var(--hk-fs,1));font-weight:600;white-space:nowrap;cursor:pointer}.bhopen:hover{background:var(--hk-soft);border-color:var(--hk-muted)}.bhopen:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.bhattest{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:4px 16px 14px 62px;background:var(--hk-soft)}.bhattest label{display:flex;align-items:center;gap:8px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.bhattest input{padding:6px 8px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.bhcancel,.bhtake{border:0;background:none;padding:4px 2px;font:inherit;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);cursor:pointer;text-decoration:underline}.bhtake{margin-left:auto;color:var(--hk-red)}.bhcancel:hover{color:var(--hk-text)}
       .viewpop{min-width:220px;gap:2px;padding:6px}.viewrow{display:flex;align-items:center;gap:2px}.viewitem{display:flex;flex:1;gap:8px;align-items:center;padding:8px 10px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.viewitem:hover,.viewdel:hover{background:var(--hk-soft)}.viewitem.on{font-weight:700;color:var(--hk-blue)}.viewdel{display:grid;place-items:center;padding:6px;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer}.viewitem ha-icon,.viewdel ha-icon{--mdc-icon-size:18px}.dirbtn.withname{display:inline-flex;align-items:center;gap:6px;max-width:170px}.viewname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewpop .viewitem[data-lview-save]{border-top:1px solid var(--hk-border);border-radius:0 0 6px 6px;margin-top:4px}.dirbtn[aria-pressed="true"]{border-color:var(--hk-blue);color:var(--hk-blue)}details>summary{display:flex;align-items:center;gap:8px;list-style:none}.storegrp>summary{padding:10px 16px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"";flex:none;box-sizing:border-box;width:7px;height:7px;margin:0 5px 2px 3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.65;transform:rotate(-45deg);transition:transform .15s ease}details[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}.rowmenu>summary::before{display:none}@media(prefers-reduced-motion:reduce){details>summary::before{transition:none}}
       .bh .row-text small{overflow:visible;white-space:normal;text-overflow:clip}
+      .rmpage h1{margin:0 0 12px}.rmpage .outcome{margin:0 0 14px}.rmpage .row-text small{overflow:visible;white-space:normal;text-overflow:clip}.rmsteps{margin:0;padding:6px 16px 12px 36px}.rmsteps li{padding:7px 0}.rmsteps small{display:block;color:var(--hk-muted)}
       .bhguide{padding:12px 16px;border-top:1px solid var(--hk-border)}.bhguide summary{font-size:calc(12px*var(--hk-fs,1))}.bhguide .factnote{padding:8px 0 0;border:0}
       .graphbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;margin-bottom:14px}.graphbar>.fnotes{flex:1 1 100%;order:-1;margin:-10px -14px 0}.graphctl{display:flex;align-items:center;gap:8px}.graphctl small{color:var(--hk-muted)}.graphwrap{overflow:auto;padding:14px;min-height:360px;display:grid;align-content:center;justify-items:start}.graphphone{margin:0 0 14px;border:0;padding:0 2px}@media(max-width:600px){.node strong{white-space:normal;overflow-wrap:anywhere}.node span.meta{overflow-wrap:anywhere}}.graphsvg{display:block;max-width:none}
       .graphlegend{padding:12px 16px 14px;border-top:1px solid var(--hk-border);display:grid;gap:8px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.graphlegend strong{color:var(--hk-text);font-size:calc(12px*var(--hk-fs,1));letter-spacing:.06em;text-transform:uppercase}.graphlegend p{margin:0;line-height:1.5}.glegend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}.glegend li{display:inline-flex;align-items:center;gap:8px}.glegend svg{flex:none}.glegend .lgl{fill:none;stroke:var(--hk-muted);stroke-width:1.5}.glegend .lgl.prob{stroke-dasharray:7 4}.glegend .lgl.cycle{stroke:var(--hk-red);stroke-dasharray:2 3}.glegend .gnode rect{fill:var(--hk-surface);stroke:var(--hk-border);stroke-width:1.5}.glegend .gnode rect.hit{stroke:var(--hk-red);stroke-width:2}.glegend .gnode.missing rect{stroke-dasharray:4 3}.gedge{fill:none;stroke:var(--hk-muted);stroke-width:1.5}.gedge.prob{stroke-dasharray:7 4}.gedge.cycle{stroke:var(--hk-red);stroke-dasharray:2 3}.gedge.hit{stroke:var(--hk-red);stroke-width:2.5}.garrow{fill:var(--hk-muted)}.gdim{opacity:.3}
@@ -7672,6 +7673,7 @@ class DiagnosisMixin {
     if (item.object_type === "device") this.ensureLifecycle(item.object_id);
     if (NOTE_TYPES.includes(item.object_type)) this.ensureJournal();
     this.ensureCorrelations();
+    if (this.detailTab === "removal") { const page = this.removalPage(item); if (page) return page; }
     const tabs = this.detailTabs(item, key);
     const tab = tabs.some(([id]) => id === this.detailTab) ? this.detailTab : "overview";
     const path = this.haPath(item), tone = this.tone(item.status) === "ok" ? "" : this.tone(item.status);
@@ -22337,6 +22339,134 @@ class IntegrationPageMixin {
   }
 }
 
+// "What happens when you remove it?": a page below an integration, a card or an app. It says what is known to break, what
+// goes, what stays and what cannot be seen, then the steps. It only explains: Housekeeper removes nothing here.
+// Built from the usage (79-usage.js), so "nothing found" is grey and never a promise.
+Object.assign(TEXT.de, {
+  rmTitle: "Was passiert beim Entfernen?", rmHit: "Geht danach nicht mehr richtig", rmGone: "Verschwindet", rmStay: "Bleibt zurück", rmUnsure: "Nicht prüfbar", rmSteps: "So entfernst du es", rmNote: "Housekeeper entfernt hier nichts selbst.", rmNoHit: "Keine betroffene Stelle gefunden.",
+  rmVPlaces: "{n} Stellen sind betroffen", rmVPlaces1: "1 Stelle ist betroffen", rmVPlacesX: "Ändere sie zuerst, sonst laufen sie nach dem Entfernen ins Leere.",
+  rmVDash: "{n} Dashboards sind betroffen", rmVDash1: "1 Dashboard ist betroffen", rmVDashX: "An der Stelle der Karte erscheint danach eine Fehlermeldung.",
+  rmVLink: "{n} Einträge hängen vermutlich daran", rmVLink1: "1 Eintrag hängt vermutlich daran", rmVLinkX: "Ohne die App funktioniert die Verbindung wahrscheinlich nicht mehr.",
+  rmVNone: "Keine betroffene Stelle gefunden", rmVNoneX: "Das ist keine Garantie. Sieh dir vorher an, was verschwindet.", rmVIdle: "Es ändert sich voraussichtlich nichts", rmVIdleX: "Die Integration ist nicht geladen und hat keinen Eintrag.",
+  rmEnt: "{n} Entitäten", rmEnt1: "1 Entität", rmDev: "{n} Geräte", rmDev1: "1 Gerät", rmEntry: "{n} Einträge", rmEntry1: "1 Eintrag",
+  rmR_TRIGGERS_ON: "{what} als Auslöser", rmR_USES_AS_CONDITION: "{what} als Bedingung", rmR_TARGETS: "steuert {what}", rmR_REFERENCES: "benutzt {what}", rmR_SHOWS: "zeigt {what}", rmR_INCLUDES: "enthält {what}", rmCalls: "ruft eine Aktion der Integration auf", rmCard: "benutzt eine Karte daraus", rmAssumed: "vermutet aus den Einstellungen",
+  rmUsedOf: "{n} davon werden oben verwendet", rmUsedOf1: "1 davon wird oben verwendet", rmFolder: "Ordner {path}", rmFiles: "Dateien der Karte und ihre Dashboard-Ressource", rmApp: "Die App und ihre Einstellungen", rmAppX: "Je nach App auch ihre Daten.",
+  rmShared: "Gehören auch zu einer anderen Integration.", rmKeepStats: "Langzeitstatistik von {what}", rmStatsX: "Home Assistant behält die Werte, bis du sie löschst.", rmEntryStay: "Meldet danach wahrscheinlich einen Fehler.",
+  rmU_int: "Templates in YAML-Dateien, externe Programme und Node-RED sieht Housekeeper nicht. Auch eine eigene Oberfläche der Integration zählt nicht als Verwendung.", rmU_idle: "Steht die Integration in der YAML-Konfiguration, entferne dort auch ihren Abschnitt.",
+  rmU_card: "Dashboards, die ihre Karten erst im Browser erzeugen, sieht Housekeeper nicht. Hast du die Ressource in YAML eingetragen, entferne sie dort selbst.", rmU_app: "Geräte und Programme, die direkt mit der App sprechen, sieht Home Assistant nicht.",
+  rmS_places: "Betroffene Stellen ändern", rmS_placesX: "Entitäten kannst du mit dem Assistenten ersetzen.", rmS_entry: "Eintrag in Home Assistant löschen", rmS_entryX: "Damit verschwinden auch die Entitäten.", rmS_yaml: "Abschnitt der Integration aus der YAML-Konfiguration nehmen",
+  rmS_hacs: "In HACS entfernen", rmS_folder: "Ordner {path} löschen", rmS_restart: "Home Assistant neu starten", rmS_cards: "Karte in den Dashboards ersetzen oder löschen", rmS_reload: "Seite im Browser neu laden",
+  rmS_backup: "Backup mit dieser App anlegen", rmS_backupX: "Nur so lassen sich ihre Daten zurückholen.", rmS_backupGo: "Backups öffnen", rmS_linked: "Verbundene Integration umstellen oder löschen", rmS_app: "App in Home Assistant deinstallieren",
+});
+Object.assign(TEXT.en, {
+  rmTitle: "What happens when you remove it?", rmHit: "No longer works properly", rmGone: "Goes away", rmStay: "Stays behind", rmUnsure: "Cannot be checked", rmSteps: "How to remove it", rmNote: "Housekeeper removes nothing here itself.", rmNoHit: "No affected place found.",
+  rmVPlaces: "{n} places are affected", rmVPlaces1: "1 place is affected", rmVPlacesX: "Change them first, or they will point to nothing after the removal.",
+  rmVDash: "{n} dashboards are affected", rmVDash1: "1 dashboard is affected", rmVDashX: "An error message will appear in place of the card.",
+  rmVLink: "{n} entries probably depend on it", rmVLink1: "1 entry probably depends on it", rmVLinkX: "Without the app the connection will probably stop working.",
+  rmVNone: "No affected place found", rmVNoneX: "This is no guarantee. Look at what goes away first.", rmVIdle: "Nothing is expected to change", rmVIdleX: "The integration is not loaded and has no entry.",
+  rmEnt: "{n} entities", rmEnt1: "1 entity", rmDev: "{n} devices", rmDev1: "1 device", rmEntry: "{n} entries", rmEntry1: "1 entry",
+  rmR_TRIGGERS_ON: "{what} as trigger", rmR_USES_AS_CONDITION: "{what} as condition", rmR_TARGETS: "controls {what}", rmR_REFERENCES: "uses {what}", rmR_SHOWS: "shows {what}", rmR_INCLUDES: "contains {what}", rmCalls: "calls an action of the integration", rmCard: "uses a card from it", rmAssumed: "assumed from the settings",
+  rmUsedOf: "{n} of them are used above", rmUsedOf1: "1 of them is used above", rmFolder: "Folder {path}", rmFiles: "Files of the card and its dashboard resource", rmApp: "The app and its settings", rmAppX: "Depending on the app, its data too.",
+  rmShared: "Also belong to another integration.", rmKeepStats: "Long-term statistics of {what}", rmStatsX: "Home Assistant keeps the values until you delete them.", rmEntryStay: "Will probably report an error.",
+  rmU_int: "Housekeeper does not see templates in YAML files, external programs and Node-RED. An interface of the integration itself does not count as usage either.", rmU_idle: "If the integration is in the YAML configuration, remove its section there too.",
+  rmU_card: "Housekeeper does not see dashboards that create their cards in the browser. If you added the resource in YAML, remove it there yourself.", rmU_app: "Home Assistant does not see devices and programs that talk to the app directly.",
+  rmS_places: "Change the affected places", rmS_placesX: "You can replace entities with the assistant.", rmS_entry: "Delete the entry in Home Assistant", rmS_entryX: "Its entities go with it.", rmS_yaml: "Take the section of the integration out of the YAML configuration",
+  rmS_hacs: "Remove it in HACS", rmS_folder: "Delete the folder {path}", rmS_restart: "Restart Home Assistant", rmS_cards: "Replace or delete the card on the dashboards", rmS_reload: "Reload the page in the browser",
+  rmS_backup: "Create a backup with this app", rmS_backupX: "Only then can its data be brought back.", rmS_backupGo: "Open backups", rmS_linked: "Change or delete the connected integration", rmS_app: "Uninstall the app in Home Assistant",
+});
+
+const RM_SHOWN = 20;
+
+class RemovalMixin {
+  // "1 entity", "3 entities"
+  rmCount(key, n) { return n === 1 ? this.t(`${key}1`) : this.t(key, { n: this.formatNumber(n) }); }
+
+  // How one object uses the integration, in words: each target counts once, under the most telling kind of reference.
+  rmReason(use) {
+    const seen = new Set(), parts = [];
+    for (const relation of USAGE_RELATIONS.filter(r => r !== "REFERENCES").concat("REFERENCES")) {
+      const left = [...(use.targets[relation] || [])].filter(k => !seen.has(k));
+      left.forEach(k => seen.add(k));
+      const what = [["entity:", "rmEnt"], ["device:", "rmDev"], ["config_entry:", "rmEntry"]].map(([type, key]) => [key, left.filter(k => k.startsWith(type)).length]).filter(([, n]) => n).map(([key, n]) => this.rmCount(key, n)).join(", ");
+      if (what) parts.push(this.t(`rmR_${relation}`, { what }));
+    }
+    if (use.calls) parts.push(this.t("rmCalls"));
+    return parts.join(", ");
+  }
+
+  rmHacsButton(repo) { return repo?.id ? `<button type="button" class="link" data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(repo.id)}`)}">${this.t("intHacsOpen")}</button>` : ""; }
+
+  rmHaButton(item) { const path = this.haPath(item); return path ? `<button type="button" class="link" data-ha-path="${this.esc(path)}">${this.t("openInHA")}</button>` : ""; }
+
+  // { tone, head, text, hits: [[object, reason]], gone/stay: [[text, note]], unsure, steps: [[text, note, button]] }, or null when the usage is not known.
+  removalOf(item) {
+    if (item.object_type === "integration") return item.custom ? this.removalOfIntegration(item) : null;
+    if (item.object_type === "repository") return this.removalOfCard(item.repo);
+    return item.object_type === "app" ? this.removalOfApp(item) : null;
+  }
+
+  removalOfIntegration(item) {
+    const entries = this.intEntries(item), idle = this.usageOfDomain(item.domain, entries).key === "idle";
+    const path = item.integration_dir || `custom_components/${item.domain}`, restart = [this.t("rmS_restart")];
+    const remove = item.hacs?.id ? [this.t("rmS_hacs"), "", this.rmHacsButton(item.hacs)] : [this.t("rmS_folder", { path })];
+    const folder = [this.t("rmFolder", { path })];
+    if (idle) return { tone: "ok", head: this.t("rmVIdle"), text: this.t("rmVIdleX"), hits: [], gone: [folder], stay: [], unsure: "rmU_idle", steps: [remove, restart] };
+    const uses = this.usageUses(item.domain), members = this.intMembers(item), ids = new Set(entries.map(e => e.object_id));
+    const entities = members.filter(o => o.object_type === "entity"), devices = members.filter(o => o.object_type === "device");
+    const shared = devices.filter(d => d.config_entry_ids.some(id => !ids.has(id))).length;
+    const targets = new Set(uses.flatMap(u => Object.values(u.targets).flatMap(s => [...s])));
+    const used = entities.filter(o => targets.has(this.objectKey(o))), stats = entities.filter(o => o.has_statistics).length;
+    const replace = used.length ? `<button type="button" class="link" data-act-replace-many="${this.esc(used.map(o => o.object_id).join(","))}">${this.t("actReplaceMany")}</button>` : "";
+    const row = (key, n, note = "") => (n ? [[this.rmCount(key, n), note]] : []);
+    return {
+      ...(uses.length ? { tone: "red", head: this.rmCount("rmVPlaces", uses.length), text: this.t("rmVPlacesX") } : { tone: "mute", head: this.t("rmVNone"), text: this.t("rmVNoneX") }),
+      hits: uses.map(u => [u.source, this.rmReason(u)]), all: "used",
+      gone: [...row("rmEnt", entities.length, used.length ? this.rmCount("rmUsedOf", used.length) : ""), ...row("rmDev", devices.length - shared), ...row("rmEntry", entries.length), folder],
+      stay: [...row("rmDev", shared, this.t("rmShared")), ...(stats ? [[this.t("rmKeepStats", { what: this.rmCount("rmEnt", stats) }), this.t("rmStatsX")]] : [])],
+      unsure: "rmU_int",
+      steps: [...(uses.length ? [[this.t("rmS_places"), replace ? this.t("rmS_placesX") : "", replace]] : []), entries.length ? [this.t("rmS_entry"), entities.length ? this.t("rmS_entryX") : "", this.rmHaButton(item)] : [this.t("rmS_yaml")], remove, restart],
+    };
+  }
+
+  removalOfCard(repo) {
+    const u = repo.category === "plugin" ? this.usageOfRepo(repo) : null;
+    if (!u || u.key === "na") return null;
+    const n = u.sources.length;
+    return {
+      ...(n ? { tone: "red", head: this.rmCount("rmVDash", n), text: this.t("rmVDashX") } : { tone: "mute", head: this.t("rmVNone"), text: this.t("rmVNoneX") }),
+      hits: u.sources.map(o => [o, this.t("rmCard")]), gone: [[this.t("rmFiles")]], stay: [], unsure: "rmU_card",
+      steps: [...(n ? [[this.t("rmS_cards")]] : []), [this.t("rmS_hacs"), "", this.rmHacsButton(repo)], [this.t("rmS_reload")]],
+    };
+  }
+
+  removalOfApp(item) {
+    const sources = this.usageOfApp(item).sources, n = sources.length;
+    const reason = o => { const places = this.usageSources(o.domain).length; return [this.t("rmAssumed"), places ? this.usageNote({ key: "used", unit: "usagePlaces", sources: { length: places } }) : ""].filter(Boolean).join(" · "); };
+    return {
+      ...(n ? { tone: "red", head: this.rmCount("rmVLink", n), text: this.t("rmVLinkX") } : { tone: "mute", head: this.t("rmVNone"), text: this.t("rmVNoneX") }),
+      hits: sources.map(o => [o, reason(o)]), gone: [[this.t("rmApp"), this.t("rmAppX")]], stay: n ? [[this.rmCount("rmEntry", n), this.t("rmEntryStay")]] : [], unsure: "rmU_app",
+      steps: [[this.t("rmS_backup"), this.t("rmS_backupX"), `<button type="button" class="link" data-jump="maintenance" data-jump-tab="backup">${this.t("rmS_backupGo")}</button>`], ...(n ? [[this.t("rmS_linked"), "", n === 1 ? this.rmHaButton(sources[0]) : ""]] : []), [this.t("rmS_app"), "", this.rmHaButton(item)]],
+    };
+  }
+
+  // The page, or "" when there is nothing to say; then the page of the object itself is shown.
+  removalPage(item) {
+    if (item.object_type === "repository" && item.repo.category === "plugin") this.sysEnsure("storage");
+    const r = this.removalOf(item);
+    if (!r) return "";
+    const line = ([text, note]) => `<div class="row static"><span class="row-text"><strong>${this.esc(text)}</strong>${note ? `<small>${this.esc(note)}</small>` : ""}</span></div>`;
+    const card = (title, body) => `<section class="panel"><div class="panelhead"><h2>${this.t(title)}</h2></div>${body}</section>`;
+    const hits = r.hits.slice(0, r.all ? RM_SHOWN : undefined).map(([o, why]) => this.usageRow(o, `${this.t(o.object_type)} · ${why}`)).join("");
+    const all = r.all && r.hits.length > RM_SHOWN ? `<div class="pad"><button type="button" class="link" data-detail-tab-go="${r.all}">${this.t("usageAll", { n: this.formatNumber(r.hits.length) })}</button></div>` : "";
+    const icon = { red: "mdi:alert-outline", ok: "mdi:check-circle-outline", mute: "mdi:help-circle-outline" }[r.tone];
+    const steps = r.steps.map(([text, note, button]) => `<li><strong>${this.esc(text)}</strong>${button ? ` · ${button}` : ""}${note ? `<small>${this.esc(note)}</small>` : ""}</li>`).join("");
+    return `<div class="crumbs"><button class="btn" data-goto-tab="overview"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(item.name) })}</button><span class="trail">${this.t(this.view)} › ${this.esc(item.name)}</span></div>
+      <div class="rmpage"><h1>${this.t("rmTitle")}</h1>
+      <div class="outcome ${r.tone}"><ha-icon icon="${icon}"></ha-icon><span><strong>${this.esc(r.head)}</strong><small>${this.esc(r.text)}</small></span></div>
+      <div class="stack">${card("rmHit", hits ? hits + all : `<div class="pad"><p class="factnote">${this.t("rmNoHit")}</p></div>`)}${card("rmGone", r.gone.map(line).join(""))}${r.stay.length ? card("rmStay", r.stay.map(line).join("")) : ""}${card("rmUnsure", `<div class="pad"><p class="factnote">${this.esc(this.t(r.unsure))}</p></div>`)}${card("rmSteps", `<ol class="rmsteps">${steps}</ol><p class="factnote">${this.t("rmNote")}</p>`)}</div></div>`;
+  }
+}
+
 // "Usage" of custom integrations, HACS repositories and apps: who uses them, as far as Home Assistant shows it. A display
 // only: no finding, no count, no suggestion to remove anything. "None found" never means "not needed", and the page of each
 // object says why. Everything comes from the scan (edges, calls of actions, card types) and the storage report (card files).
@@ -22366,7 +22496,8 @@ const USAGE_ORDER = ["idle", "none", "nolink", "na", "link", "used"];
 const USAGE_SHOWN = 5; // places on the overview of a page; the tab "Usage" lists all
 
 class UsageMixin {
-  // domain -> the objects outside it that use one of its entities, devices or entries, or call one of its actions.
+  // domain -> the objects outside it that use one of its entities, devices or entries, or call one of its actions,
+  // each with how: the targets per kind of reference, and whether it calls an action.
   usageIndex() {
     return this.memo("usageIndex", [], () => {
       const found = new Map(), entryDomain = new Map();
@@ -22378,23 +22509,27 @@ class UsageMixin {
         if (o.object_type === "device") return (o.config_entry_ids || []).map(id => entryDomain.get(id)).filter(Boolean);
         return o.object_type === "entity" ? [entryDomain.get(o.config_entry_id) || o.platform].filter(Boolean) : [];
       };
-      const add = (domain, key) => {
+      const add = (domain, key, relation, target) => {
         const source = this.findObject(key);
         if (!source || domainsOf(source).includes(domain)) return; // a group of the integration itself is no use from outside
         if (!found.has(domain)) found.set(domain, new Map());
-        found.get(domain).set(key, source);
+        const use = found.get(domain).get(key) || { source, targets: {}, calls: false };
+        found.get(domain).set(key, use);
+        if (relation) (use.targets[relation] ||= new Set()).add(target); else use.calls = true;
       };
       for (const o of objects) {
         const domains = domainsOf(o);
         if (!domains.length) continue;
-        for (const edge of this.edgesTo(this.objectKey(o))) if (USAGE_RELATIONS.includes(edge.relation)) domains.forEach(d => add(d, edge.source));
+        for (const edge of this.edgesTo(this.objectKey(o))) if (USAGE_RELATIONS.includes(edge.relation)) domains.forEach(d => add(d, edge.source, edge.relation, this.objectKey(o)));
       }
       for (const [action, keys] of Object.entries(this.data?.action_calls || {})) for (const key of keys) add(action.split(".")[0], key);
       return found;
     });
   }
 
-  usageSources(domain) { return [...(this.usageIndex().get(domain)?.values() || [])]; }
+  usageUses(domain) { return [...(this.usageIndex().get(domain)?.values() || [])]; }
+
+  usageSources(domain) { return this.usageUses(domain).map(u => u.source); }
 
   // The custom integrations Home Assistant found in the folder, by domain; null when that is unknown.
   customInstalled() {
@@ -22455,15 +22590,17 @@ class UsageMixin {
     };
   }
 
+  usageRow(o, note) { return `<div class="row usagerow" data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button">${this.tile(o.object_type)}<span class="row-text"><strong>${this.esc(o.name || o.object_id)}</strong><small>${this.esc(note)}</small></span></div>`; }
+
   // The card on top of a page: the places, or why there are none. `tab` names the tab that lists all of them.
   usageCard(u, tab = "") {
     if (!u) return `<section class="panel"><div class="panelhead"><h2>${this.t("usageCol")}</h2></div><div class="pad">–</div></section>`;
     const n = u.sources.length, shown = tab ? u.sources.slice(0, USAGE_SHOWN) : u.sources;
-    const rows = shown.map(o => `<div class="row usagerow" data-object="${this.esc(this.objectKey(o))}" tabindex="0" role="button">${this.tile(o.object_type)}<span class="row-text"><strong>${this.esc(o.name || o.object_id)}</strong><small>${this.esc(this.t(o.object_type))}</small></span></div>`).join("");
+    const rows = shown.map(o => this.usageRow(o, this.t(o.object_type))).join("");
     const all = tab && n > shown.length ? `<div class="pad"><button type="button" class="link" data-detail-tab-go="${tab}">${this.t("usageAll", { n: this.formatNumber(n) })}</button></div>` : "";
     const why = u.why ? `<div class="pad"><p class="factnote">${this.esc(this.t(`usageX_${u.why}`))}</p></div>` : "";
     const note = u.key === "used" ? `<p>${this.esc(this.usageNote(u))}</p>` : "";
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("usageCol")}</h2>${note}</div>${this.usagePill(u)}</div>${why}${rows}${all}</section>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("usageCol")}</h2>${note}</div>${this.usagePill(u)}</div>${why}${rows}${all}${u.key === "na" ? "" : `<div class="pad"><button type="button" class="link" data-removal>${this.t("rmTitle")}</button></div>`}</section>`;
   }
 
   // The page of a repository without a page of its own (card, theme, ...): an object made from the list of HACS.
@@ -22473,6 +22610,7 @@ class UsageMixin {
   }
 
   repositoryDetail(item) {
+    if (this.detailTab === "removal") { const page = this.removalPage(item); if (page) return page; }
     const r = item.repo, back = this.trail.length ? this.trail[this.trail.length - 1].name : this.t(this.view);
     if (r.category === "plugin") this.sysEnsure("storage");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t("hacsColRepo")}</span></div>
@@ -24979,7 +25117,7 @@ class ReplaceWizardMixin {
     root.querySelector("[data-rw-call-create]")?.addEventListener("click", () => this.rwCallCreate());
     root.querySelectorAll("[data-rw-one-how]").forEach(el => el.onclick = () => { if (el.hasAttribute("data-off")) return; this.replHow = el.dataset.rwOneHow; this.render(); });
     this.bindReplaceCsv(root);
-    root.querySelectorAll("[data-act-replace-many]").forEach(el => el.onclick = () => this.rwStart([el.dataset.actReplaceMany]));
+    root.querySelectorAll("[data-act-replace-many]").forEach(el => el.onclick = () => this.rwStart(el.dataset.actReplaceMany.split(",")));
   }
 }
 Object.assign(TEXT.de, {
@@ -29146,6 +29284,7 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   goBack() {
+    if (this.selected && this.detailTab === "removal") { this.detailTab = "overview"; this.render(); return; } // a page below the page of the object
     this.selected = this.trail.pop() || null;
     this.detailTab = (this.selected && this._tabOf.get(this.objectKey(this.selected))) || "overview";
     this.render();
@@ -29938,6 +30077,7 @@ class HAHousekeeperPanel extends HTMLElement {
       };
     });
     root.querySelectorAll("[data-goto-tab]").forEach(el => el.onclick = () => { this.detailTab = el.dataset.gotoTab; this.render(); });
+    root.querySelectorAll("[data-removal]").forEach(el => el.onclick = () => { this.detailTab = "removal"; this.render(); this.scrollIntoView?.({ block: "start" }); });
     root.querySelectorAll("[data-graph-open]").forEach(el => el.onclick = () => this.openGraph(this.findObject(el.dataset.graphOpen)));
     root.querySelectorAll("[data-goto-protection]").forEach(el => el.onclick = () => { this.settingsTab = "protection"; this.noteJump?.("settings"); this.view = "settings"; this.pages = {}; this.selected = null; this.render(); });
     root.querySelectorAll("[data-safe]").forEach(el => el.onclick = () => {
@@ -30449,7 +30589,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, RemovalMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

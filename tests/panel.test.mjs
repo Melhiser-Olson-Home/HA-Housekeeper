@@ -5920,13 +5920,40 @@ test("the usage of integrations, repositories and apps says what is known and ne
   assert.equal(el.usageOfRepo(repos[0]), null, "unknown until the files of the cards are read");
   storage.data = { ...report, cards: [["/local/community/Clock-Card/clock.js?v=1", ["clock-card"]], ["/hacsfiles/old-card/old.js", ["old-card"]], ["/hacsfiles/mod/mod.js", []]].map(([url, elements]) => ({ url, elements })) };
   assert.deepEqual(repos.map(r => el.usageOfRepo(r).key), ["used", "none", "na", "na", "idle"]);
+  assert.deepEqual(repos.map(r => el.removalOfCard(r)?.tone), ["red", "mute", undefined, undefined, undefined], "no page about the removal where the usage is not known");
   assert.deepEqual(["broker", "files"].map(id => el.usageOfApp(el.findObject(`app:${id}`)).key), ["link", "nolink"]);
   el.view = "components";
   for (const tab of ["apps", "custom", "hacs"]) { el.viewTab = { components: tab }; el.render(); assert.ok(shadow.innerHTML.includes("Usage") && !shadow.innerHTML.includes(el.t("renderError")), tab); }
-  for (const [key, text] of [["integration:idle", "never set up"], ["integration:used", "in 2 places"], ["repository:look", "per device in the browser"], ["app:files", "used directly"]]) {
-    await el.openObject(el.findObject(key)); el.render();
+  for (const [key, text] of [["integration:idle", "never set up"], ["integration:used", "in 2 places"], ["repository:look", "per device in the browser"], ["app:files", "used directly"], ["repository:clock", "An error message will appear"]]) {
+    await el.openObject(el.findObject(key)); if (key === "repository:clock") el.detailTab = "removal"; el.render();
     assert.ok(shadow.innerHTML.includes(text) && !shadow.innerHTML.includes(el.t("renderError")), key);
   }
+});
+
+test("the removal page names the places with their reason, what goes and what stays, and promises nothing", async () => {
+  const { el, shadow } = systemPanel("en");
+  const entry = (id, domain) => ({ object_type: "config_entry", object_id: id, name: id, domain, custom: true, status: "active" });
+  const entity = (object_id, extra = {}) => ({ object_type: "entity", object_id, name: object_id, status: "active", config_entry_id: "U", platform: "used", ...extra });
+  const device = (object_id, config_entry_ids) => ({ object_type: "device", object_id, name: object_id, status: "active", config_entry_ids });
+  el.data = { ...DATA,
+    meta: { ...DATA.meta, custom_installed: ["used", "calm", "idle"].map(domain => ({ domain, name: domain, loaded: domain !== "idle" })) },
+    objects: [entry("U", "used"), entry("C", "calm"), entity("sensor.a", { has_statistics: true }), entity("sensor.b"), device("own", ["U"]), device("both", ["U", "C"]), { object_type: "app", object_id: "broker", slug: "broker", name: "broker", status: "active" },
+      { object_type: "automation", object_id: "automation.a", name: "Night", status: "active" }],
+    edges: [["automation:automation.a", "entity:sensor.a", "TRIGGERS_ON"], ["automation:automation.a", "entity:sensor.a", "REFERENCES"], ["automation:automation.a", "entity:sensor.b", "TARGETS"], ["config_entry:U", "app:broker", "CONNECTED"]].map(([source, target, relation]) => ({ source, target, relation })),
+    action_calls: { "used.boost": ["automation:automation.a"] } };
+  const of = key => el.removalOf(el.findObject(key)), used = of("integration:used");
+  assert.deepEqual([...used.hits].map(h => h[1]), ["1 entity as trigger, controls 1 entity, calls an action of the integration"], "a target counts once");
+  assert.deepEqual([[...used.gone].map(g => g[0]), [...used.stay].map(g => g[0])], [["2 entities", "1 device", "1 entry", "Folder custom_components/used"], ["1 device", "Long-term statistics of 1 entity"]], "a shared device stays");
+  assert.deepEqual(["used", "calm", "idle"].map(d => of(`integration:${d}`).tone), ["red", "mute", "ok"]);
+  assert.equal(of("app:broker").hits.length, 1);
+  for (const key of ["integration:used", "integration:calm", "integration:idle", "app:broker"]) {
+    el.selected = null; await el.openObject(el.findObject(key)); el.render();
+    assert.ok(shadow.innerHTML.includes("data-removal"), key);
+    el.detailTab = "removal"; el.render();
+    assert.ok(shadow.innerHTML.includes(el.t("rmSteps")) && !shadow.innerHTML.includes(el.t("renderError")), key);
+  }
+  el.goBack();
+  assert.deepEqual([el.selected?.object_id, el.detailTab], ["broker", "overview"], "back leads to the page of the object first");
 });
 
 test("the page of an integration covers all its entries for core and custom and every tab renders", async () => {
