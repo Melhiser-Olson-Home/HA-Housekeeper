@@ -147,6 +147,13 @@ async def _send_inventory_result(
         "resting_decisions": scanner.ignored.resting(
             {f["key"] for f in result.get("findings", [])}
         ),
+        # Exemptions from rules and from the checks of the ways in are listed with those.
+        "policy_decisions": {
+            "inbound": len(scanner.ignored.keys("policy.http_")),
+            "rules": sum(
+                len(scanner.ignored.keys(f"policy.{rule}|")) for rule in scanner.policies.enabled
+            ),
+        },
         "decision_notice": scanner.ignored.notice,
         # The last visit of this user: the base of "new since your last visit".
         "visit": scanner.visits.get(connection.user.id if connection.user else None),

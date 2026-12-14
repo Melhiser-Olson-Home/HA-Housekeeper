@@ -299,7 +299,7 @@ async def test_how_home_assistant_is_reached_is_always_checked_and_can_be_left_o
 ) -> None:
     from homeassistant.util import dt as dt_util
 
-    from custom_components.ha_housekeeper.http_access import http_checks
+    from custom_components.ha_housekeeper.http_access import http_checks, settle_exceptions
     from custom_components.ha_housekeeper.view_counts import _dataflow
 
     private = {
@@ -323,8 +323,11 @@ async def test_how_home_assistant_is_reached_is_always_checked_and_can_be_left_o
         ["home.example.org"],
         ["::/0"],
     ]
-    # An exception made while this was a rule still holds.
+    # An exception made while this was a rule holds for what is open now, not for what comes on top.
     store.decide("policy.http_proxies|http_proxies|", "ignore", dt_util.utcnow(), reason="VPN")
+    settle_exceptions(public, store)
+    more = {"trusted_proxies": [*public["trusted_proxies"], "8.8.8.0/24"]}
+    assert [r["state"] for r in http_checks(more, store)] == ["unsafe"]
     rows = http_checks(public, store)
     assert [r["state"] for r in rows] == ["unsafe", "unsafe", "left_out"]
     assert _dataflow({"high": 1, "apps": [{"risk": "high"}], "inbound": rows}) == 4

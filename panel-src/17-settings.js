@@ -304,7 +304,12 @@ class SettingsMixin {
     const n = sel.size;
     const tools = list.length ? `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("decided", n, "data-dec-clear")}<span class="toolgap"></span>${n ? `<button type="button" class="btn" data-dec-remove><ha-icon icon="mdi:delete-outline"></ha-icon>${this.t("decRemoveN", { n: this.formatNumber(n) })}</button>` : ""}</div>` : "";
     const body = refined.length ? table : `<div class="emptymsg">${list.length ? this.noMatches("decided") : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("decStatusNone")}`}</div>`;
-    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}</section>`;
+    // What was left out under the rules or under the ways in from outside is listed there.
+    const kept = this.data?.policy_decisions || {};
+    const where = [["rules", "polKeptRules", 'data-jump="policies" data-jump-tab="violations" data-policy-hidden-on'], ["inbound", "polKeptInbound", 'data-jump="dataflow"']]
+      .filter(([k]) => kept[k]).map(([k, text, jump]) => `${this.tCount(text, kept[k])} <button type="button" class="link" ${jump}>${this.t("polKeptShow")}</button>`).join(" · ");
+    const elsewhere = where ? `<p class="factnote pad">${where}</p>` : "";
+    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}${elsewhere}</section>`;
   }
 
   // Every mark, also one that hides nothing right now: what it says, when it applies and what it does at the moment.

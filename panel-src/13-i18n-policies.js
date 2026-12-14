@@ -1,6 +1,6 @@
 // Texts for the policies view; merged into TEXT.
 Object.assign(TEXT.de, {
-  polAllRules: "Alle Regeln", polColRule: "Regel", polColNote: "Hinweis", polSelHidden: "Ausgenommen; erst wieder prüfen lassen", polNoViolations: "Keine Verstöße.", polSumRules: "Regeln an", polSumViolations: "Verstöße", polSumHidden: "Ausgeblendet", polTabViolations: "Verstöße", polTabRules: "Regeln",
+  polAllRules: "Alle Regeln", polColRule: "Regel", polColNote: "Hinweis", polSelHidden: "Per Label oder Ausnahmeregel ausgenommen; ändere es dort", polNoViolations: "Keine Verstöße.", polSumRules: "Regeln an", polSumViolations: "Verstöße", polSumHidden: "Ausgeblendet", polTabViolations: "Verstöße", polTabRules: "Regeln",
   policies: "Regeln & Ziele", policiesSubtitle: "Eigene Regeln für Ordnung in Home Assistant und eigene Grenzen für „in Ordnung“. Hinweise, keine Defekte; liest nur.", polOverviewViolations: "Richtlinienverstöße", polOverviewRules: "{n} Regeln aktiv", polOverviewRuleOne: "1 Regel aktiv",
   polObjTitle: "Richtlinien · {n} Verstöße", polObjTitleOne: "Richtlinien · 1 Verstoß", polObjHint: "Regeln, gegen die dieses Objekt verstößt. Ausgenommene Verstöße stehen nicht hier.", polObjAll: "Alle Richtlinien",
   polHint: "Schalte ein, was in deiner Installation gelten soll, und setze eigene Grenzen. Alle Regeln sind zunächst aus.", polLoading: "Richtlinien werden geprüft",
@@ -18,7 +18,7 @@ Object.assign(TEXT.de, {
   polRule_state_rate: "Zustandsänderungen pro Tag", polDesc_state_rate: "Entitäten, die in den zuletzt berechneten Last-Zahlen mindestens so oft am Tag ihren Zustand geändert haben, wie die Grenze sagt. Die Regel startet keine Recorder-Abfrage.", polLimit: "Grenze (Änderungen pro Entität und Tag)", polLimitSave: "Speichern", polPending: "Noch nicht berechnet: Öffne Recorder → Last einmal, dann prüft die Regel diese Zahlen.", polRate: "{n} Änderungen pro Tag",
 });
 Object.assign(TEXT.en, {
-  polAllRules: "All rules", polColRule: "Rule", polColNote: "Note", polSelHidden: "Left out; check it again first", polNoViolations: "No violations.", polSumRules: "Rules on", polSumViolations: "Violations", polSumHidden: "Hidden", polTabViolations: "Violations", polTabRules: "Rules",
+  polAllRules: "All rules", polColRule: "Rule", polColNote: "Note", polSelHidden: "Left out by a label or an exception rule; change it there", polNoViolations: "No violations.", polSumRules: "Rules on", polSumViolations: "Violations", polSumHidden: "Hidden", polTabViolations: "Violations", polTabRules: "Rules",
   policies: "Rules & goals", policiesSubtitle: "Your own rules for tidiness in Home Assistant and your own limits for what in order means. Hints, not defects; only reads.", polOverviewViolations: "Policy violations", polOverviewRules: "{n} active rules", polOverviewRuleOne: "1 active rule",
   polObjTitle: "Policies · {n} violations", polObjTitleOne: "Policies · 1 violation", polObjHint: "Rules this object breaks. Violations you left out are not shown here.", polObjAll: "All policies",
   polHint: "Switch on what should apply to your installation and set your own limits. All rules start off.", polLoading: "Checking policies",
@@ -37,6 +37,8 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, {
   polExempt: "Ausnehmen …", polExemptGo: "Ausnehmen", polExemptTitle: "Diese Regel hier nicht mehr prüfen", polExemptTitleN: "{n} Verstöße nicht mehr prüfen", polExemptFor: "Dauer", polExemptForever: "Dauerhaft",
+  polBackN: "Wieder prüfen ({n})", polExempted: "{n} Verstöße ausgenommen", polExempted1: "1 Verstoß ausgenommen", polTakenBack: "{n} Verstöße werden wieder geprüft", polTakenBack1: "1 Verstoß wird wieder geprüft",
+  polKeptRules: "Dazu {n} Ausnahmen von Regeln.", polKeptRules1: "Dazu 1 Ausnahme von einer Regel.", polKeptInbound: "Dazu {n} Ausnahmen bei den Zugängen von außen.", polKeptInbound1: "Dazu 1 Ausnahme bei den Zugängen von außen.", polKeptShow: "Ansehen",
   polExemptN: "Ausnehmen ({n})", polAreaN: "Bereich zuweisen ({n})", polNoteHint: "Eine Objekt-Notiz wirkt nicht auf Regeln. Verstöße dieses Objekts: {n}", polNoteGo: "Verstöße ansehen",
   polLimit_automation_triggers: "Melden bei mehr als so vielen Auslösern", polLimit_dashboard_size: "Melden bei mehr als so vielen Karten", polLimit_recorder_unused: "Melden ab so vielen Änderungen pro Tag",
   polLimit_recorder_retention: "Melden bei mehr als so vielen Tagen Aufbewahrung", polLimit_recorder_retention_gb: "und einer Datenbank über so vielen GB", polLimit_user_inactive: "Melden ab so vielen Tagen ohne Anmeldung",
@@ -44,6 +46,8 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   polExempt: "Leave out …", polExemptGo: "Leave out", polExemptTitle: "Stop checking this rule here", polExemptTitleN: "Stop checking {n} violations", polExemptFor: "For how long", polExemptForever: "For good",
+  polBackN: "Check again ({n})", polExempted: "{n} violations left out", polExempted1: "1 violation left out", polTakenBack: "{n} violations are checked again", polTakenBack1: "1 violation is checked again",
+  polKeptRules: "Plus {n} exemptions from rules.", polKeptRules1: "Plus 1 exemption from a rule.", polKeptInbound: "Plus {n} exemptions at the ways in from outside.", polKeptInbound1: "Plus 1 exemption at the ways in from outside.", polKeptShow: "Show",
   polExemptN: "Leave out ({n})", polAreaN: "Assign area ({n})", polNoteHint: "An object note has no effect on rules. Violations of this object: {n}", polNoteGo: "Show violations",
   polLimit_automation_triggers: "Report above this many triggers", polLimit_dashboard_size: "Report above this many cards", polLimit_recorder_unused: "Report from this many changes per day",
   polLimit_recorder_retention: "Report above this many days kept", polLimit_recorder_retention_gb: "and a database above this many GB", polLimit_user_inactive: "Report from this many days without a login",

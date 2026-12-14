@@ -4069,6 +4069,12 @@ test("a violation is left out with a reason alone, several at once from the sele
   el.polEx.days = 30;
   await el.commitExempt();
   assert.deepEqual([calls.filter(c => c.type.endsWith("/ignore")).map(c => c.days).join(), el.polSel.size], ["30,30", 0]);
+  // What was left out by hand can be ticked too and is taken back together.
+  calls.length = 0;
+  el.polSel = new Set([key, other]);
+  assert.ok(el.polSelBar(1).includes("Check again (1)") && el.polSelBar(1).includes("Leave out (1)"));
+  await el.polTakeBack(el.polPicked(true));
+  assert.deepEqual([calls[0].finding_key, calls[0].ignored, [...el.polSel]], [key, false, [other]]);
 });
 
 test("the menu names a missed goal before violations, and both in the hint", () => {
@@ -8171,8 +8177,8 @@ test("the policies list shows its note and status columns only while a row has s
 
 test("a policy row that cannot be ticked has a greyed box that says why", () => {
   const { el } = panel("en");
-  const box = el.polSelBox({ object_type: "automation", object_id: "automation.a", name: "A", key: "k", ignored: true });
-  assert.ok(box.includes("disabled") && box.includes("check it again first"));
+  const box = el.polSelBox({ object_type: "automation", object_id: "automation.a", name: "A", key: "k", ignored: true, by: "label" });
+  assert.ok(box.includes("disabled") && box.includes("by a label or an exception rule"));
 });
 
 test("a run finding keeps its figure and its hint apart", () => {

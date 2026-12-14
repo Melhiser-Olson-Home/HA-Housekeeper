@@ -2041,7 +2041,7 @@
 "polAllRules": "9035049d",
 "polColRule": "62845f31",
 "polColNote": "d8da2c49",
-"polSelHidden": "81bade9c",
+"polSelHidden": "5e8d3bf6",
 "polNoViolations": "e2c51c0c",
 "polSumRules": "322f2939",
 "polSumViolations": "3f752920",
@@ -7990,7 +7990,17 @@
 "accHttpNetwork": "56f54d8e",
 "accHttpExempt": "3a210a4f",
 "choiceWanted": "ebafe32d",
-"polNoLogin": "832b6856"
+"polNoLogin": "832b6856",
+"polBackN": "36c2150b",
+"polExempted": "f23635f3",
+"polExempted1": "40f11ec2",
+"polTakenBack": "8ba23d5f",
+"polTakenBack1": "e5e713df",
+"polKeptRules": "7330800b",
+"polKeptRules1": "227922d4",
+"polKeptInbound": "db00247a",
+"polKeptInbound1": "2c04ed2d",
+"polKeptShow": "0df6f1ca"
 },
 "setup": {
 "title": "644c2647",

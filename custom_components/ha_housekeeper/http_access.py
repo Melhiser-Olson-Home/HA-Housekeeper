@@ -80,15 +80,42 @@ CHECKS = (
 )
 
 
+def _prefix(check: str) -> str:
+    return f"policy.{check}|{check}|"
+
+
+def _exception(check: str, found: list[str], ignored: Any) -> str | None:
+    """The key of an exception that covers everything found. One that covers less does not count:
+    what came on top was never accepted."""
+    for key in ignored.keys(_prefix(check)):
+        if set(found) <= set(key.removeprefix(_prefix(check)).split(",")) and ignored.info(key):
+            return key
+    return None
+
+
+def settle_exceptions(http: dict[str, Any], ignored: Any) -> None:
+    """Older exceptions stood for a whole check. Each now names what was found, once."""
+    for check, fact, look in CHECKS:
+        if fact not in http or ignored.entry(older := _prefix(check)) is None:
+            continue
+        if found := look(http):
+            ignored.take_over(older + ",".join(found), older)
+        ignored.restore(older, None)
+
+
 def http_checks(http: dict[str, Any], ignored: Any) -> list[dict[str, Any]]:
-    """One row per check that could be read: open, left out by the person, or fine."""
+    """One row per check that could be read: open, left out by the person, or fine.
+
+    The key names what was found, so an exception ends when something is added.
+    """
     rows = []
     for check, fact, look in CHECKS:
         if fact not in http:
             continue
         found = look(http)
-        key = f"policy.{check}|{check}|"
-        info = ignored.info(key) if found else None
+        held = _exception(check, found, ignored) if found else None
+        key = held or _prefix(check) + ",".join(found)
+        info = ignored.info(held) if held else None
         rows.append(
             {
                 "kind": check,

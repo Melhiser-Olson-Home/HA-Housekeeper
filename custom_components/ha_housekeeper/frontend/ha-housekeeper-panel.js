@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"d4f658ef05"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b19d8294a7"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3e9d0793c0"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9f65f116f4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4342f06764"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"67c14e27ac"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5bb950d9f9"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"017ac239c6"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"414c9ed871"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c2d9454f03"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1c6bb2eee3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a5415794f8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"c9ece59808"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"76ab1964aa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4971ace350"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"09d0a5303c"}];
 
 const TEXT = {
   de: {
@@ -2038,7 +2038,7 @@ Object.assign(TEXT.en, {
 
 // Texts for the policies view; merged into TEXT.
 Object.assign(TEXT.de, {
-  polAllRules: "Alle Regeln", polColRule: "Regel", polColNote: "Hinweis", polSelHidden: "Ausgenommen; erst wieder prüfen lassen", polNoViolations: "Keine Verstöße.", polSumRules: "Regeln an", polSumViolations: "Verstöße", polSumHidden: "Ausgeblendet", polTabViolations: "Verstöße", polTabRules: "Regeln",
+  polAllRules: "Alle Regeln", polColRule: "Regel", polColNote: "Hinweis", polSelHidden: "Per Label oder Ausnahmeregel ausgenommen; ändere es dort", polNoViolations: "Keine Verstöße.", polSumRules: "Regeln an", polSumViolations: "Verstöße", polSumHidden: "Ausgeblendet", polTabViolations: "Verstöße", polTabRules: "Regeln",
   policies: "Regeln & Ziele", policiesSubtitle: "Eigene Regeln für Ordnung in Home Assistant und eigene Grenzen für „in Ordnung“. Hinweise, keine Defekte; liest nur.", polOverviewViolations: "Richtlinienverstöße", polOverviewRules: "{n} Regeln aktiv", polOverviewRuleOne: "1 Regel aktiv",
   polObjTitle: "Richtlinien · {n} Verstöße", polObjTitleOne: "Richtlinien · 1 Verstoß", polObjHint: "Regeln, gegen die dieses Objekt verstößt. Ausgenommene Verstöße stehen nicht hier.", polObjAll: "Alle Richtlinien",
   polHint: "Schalte ein, was in deiner Installation gelten soll, und setze eigene Grenzen. Alle Regeln sind zunächst aus.", polLoading: "Richtlinien werden geprüft",
@@ -2056,7 +2056,7 @@ Object.assign(TEXT.de, {
   polRule_state_rate: "Zustandsänderungen pro Tag", polDesc_state_rate: "Entitäten, die in den zuletzt berechneten Last-Zahlen mindestens so oft am Tag ihren Zustand geändert haben, wie die Grenze sagt. Die Regel startet keine Recorder-Abfrage.", polLimit: "Grenze (Änderungen pro Entität und Tag)", polLimitSave: "Speichern", polPending: "Noch nicht berechnet: Öffne Recorder → Last einmal, dann prüft die Regel diese Zahlen.", polRate: "{n} Änderungen pro Tag",
 });
 Object.assign(TEXT.en, {
-  polAllRules: "All rules", polColRule: "Rule", polColNote: "Note", polSelHidden: "Left out; check it again first", polNoViolations: "No violations.", polSumRules: "Rules on", polSumViolations: "Violations", polSumHidden: "Hidden", polTabViolations: "Violations", polTabRules: "Rules",
+  polAllRules: "All rules", polColRule: "Rule", polColNote: "Note", polSelHidden: "Left out by a label or an exception rule; change it there", polNoViolations: "No violations.", polSumRules: "Rules on", polSumViolations: "Violations", polSumHidden: "Hidden", polTabViolations: "Violations", polTabRules: "Rules",
   policies: "Rules & goals", policiesSubtitle: "Your own rules for tidiness in Home Assistant and your own limits for what in order means. Hints, not defects; only reads.", polOverviewViolations: "Policy violations", polOverviewRules: "{n} active rules", polOverviewRuleOne: "1 active rule",
   polObjTitle: "Policies · {n} violations", polObjTitleOne: "Policies · 1 violation", polObjHint: "Rules this object breaks. Violations you left out are not shown here.", polObjAll: "All policies",
   polHint: "Switch on what should apply to your installation and set your own limits. All rules start off.", polLoading: "Checking policies",
@@ -2075,6 +2075,8 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, {
   polExempt: "Ausnehmen …", polExemptGo: "Ausnehmen", polExemptTitle: "Diese Regel hier nicht mehr prüfen", polExemptTitleN: "{n} Verstöße nicht mehr prüfen", polExemptFor: "Dauer", polExemptForever: "Dauerhaft",
+  polBackN: "Wieder prüfen ({n})", polExempted: "{n} Verstöße ausgenommen", polExempted1: "1 Verstoß ausgenommen", polTakenBack: "{n} Verstöße werden wieder geprüft", polTakenBack1: "1 Verstoß wird wieder geprüft",
+  polKeptRules: "Dazu {n} Ausnahmen von Regeln.", polKeptRules1: "Dazu 1 Ausnahme von einer Regel.", polKeptInbound: "Dazu {n} Ausnahmen bei den Zugängen von außen.", polKeptInbound1: "Dazu 1 Ausnahme bei den Zugängen von außen.", polKeptShow: "Ansehen",
   polExemptN: "Ausnehmen ({n})", polAreaN: "Bereich zuweisen ({n})", polNoteHint: "Eine Objekt-Notiz wirkt nicht auf Regeln. Verstöße dieses Objekts: {n}", polNoteGo: "Verstöße ansehen",
   polLimit_automation_triggers: "Melden bei mehr als so vielen Auslösern", polLimit_dashboard_size: "Melden bei mehr als so vielen Karten", polLimit_recorder_unused: "Melden ab so vielen Änderungen pro Tag",
   polLimit_recorder_retention: "Melden bei mehr als so vielen Tagen Aufbewahrung", polLimit_recorder_retention_gb: "und einer Datenbank über so vielen GB", polLimit_user_inactive: "Melden ab so vielen Tagen ohne Anmeldung",
@@ -2082,6 +2084,8 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   polExempt: "Leave out …", polExemptGo: "Leave out", polExemptTitle: "Stop checking this rule here", polExemptTitleN: "Stop checking {n} violations", polExemptFor: "For how long", polExemptForever: "For good",
+  polBackN: "Check again ({n})", polExempted: "{n} violations left out", polExempted1: "1 violation left out", polTakenBack: "{n} violations are checked again", polTakenBack1: "1 violation is checked again",
+  polKeptRules: "Plus {n} exemptions from rules.", polKeptRules1: "Plus 1 exemption from a rule.", polKeptInbound: "Plus {n} exemptions at the ways in from outside.", polKeptInbound1: "Plus 1 exemption at the ways in from outside.", polKeptShow: "Show",
   polExemptN: "Leave out ({n})", polAreaN: "Assign area ({n})", polNoteHint: "An object note has no effect on rules. Violations of this object: {n}", polNoteGo: "Show violations",
   polLimit_automation_triggers: "Report above this many triggers", polLimit_dashboard_size: "Report above this many cards", polLimit_recorder_unused: "Report from this many changes per day",
   polLimit_recorder_retention: "Report above this many days kept", polLimit_recorder_retention_gb: "and a database above this many GB", polLimit_user_inactive: "Report from this many days without a login",
@@ -4671,7 +4675,12 @@ class SettingsMixin {
     const n = sel.size;
     const tools = list.length ? `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("decided", n, "data-dec-clear")}<span class="toolgap"></span>${n ? `<button type="button" class="btn" data-dec-remove><ha-icon icon="mdi:delete-outline"></ha-icon>${this.t("decRemoveN", { n: this.formatNumber(n) })}</button>` : ""}</div>` : "";
     const body = refined.length ? table : `<div class="emptymsg">${list.length ? this.noMatches("decided") : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("decStatusNone")}`}</div>`;
-    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}</section>`;
+    // What was left out under the rules or under the ways in from outside is listed there.
+    const kept = this.data?.policy_decisions || {};
+    const where = [["rules", "polKeptRules", 'data-jump="policies" data-jump-tab="violations" data-policy-hidden-on'], ["inbound", "polKeptInbound", 'data-jump="dataflow"']]
+      .filter(([k]) => kept[k]).map(([k, text, jump]) => `${this.tCount(text, kept[k])} <button type="button" class="link" ${jump}>${this.t("polKeptShow")}</button>`).join(" · ");
+    const elsewhere = where ? `<p class="factnote pad">${where}</p>` : "";
+    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}${elsewhere}</section>`;
   }
 
   // Every mark, also one that hides nothing right now: what it says, when it applies and what it does at the moment.
@@ -10649,18 +10658,37 @@ class PoliciesMixin {
   }
 
   async commitExempt() {
-    const x = this.polEx;
+    const x = this.polEx, undo = [];
     if (!x || x.busy) return;
     x.busy = true; x.error = ""; this.render();
     try {
       // One by one; what went through leaves the list, so another try only sends the rest.
       for (const key of [...x.keys]) {
-        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "ignore", reason: x.reason.trim(), ...(x.days ? { days: x.days } : {}) });
+        const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "ignore", reason: x.reason.trim(), ...(x.days ? { days: x.days } : {}) });
+        if (reply?.undo) undo.push(reply.undo);
         x.keys = x.keys.filter(k => k !== key);
         this.polSel?.delete(key);
       }
       this.polEx = null;
     } catch (err) { x.busy = false; x.error = this.errText(err); }
+    this.polToast("polExempted", undo);
+    await this.loadPolicies();
+  }
+
+  // Says how many were left out or taken back, with the way back.
+  polToast(text, undo) {
+    if (undo.length) this.toast(this.tCount(text, undo.length), false, 0, { label: this.t("mcpUndo"), run: async () => { await this.undoDecisions(undo); await this.loadPolicies(); } });
+  }
+
+  // Violations that were left out count again.
+  async polTakeBack(keys) {
+    const undo = [];
+    const failed = await this.runBulk(keys, async key => {
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: false });
+      if (reply?.undo) undo.push(reply.undo);
+      this.polSel?.delete(key);
+    });
+    if (!failed) this.polToast("polTakenBack", undo);
     await this.loadPolicies();
   }
 
@@ -10752,7 +10780,7 @@ class PoliciesMixin {
     const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
-    this._polPage = pg.rows.filter(i => !i.ignored).map(i => i.key);
+    this._polPage = pg.rows.filter(i => !i.ignored || i.by === "user").map(i => i.key);
     this._polAll = refined.filter(i => !i.ignored).map(i => i.key);
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },
@@ -19711,19 +19739,26 @@ class AreaAssignMixin {
     return [...(this.polSel || [])].map(key => items.find(i => i.key === key)).filter(Boolean).map(i => ({ id: i.object_id, type: i.object_type }));
   }
 
+  // The ticked violations that are left out already (`out`), or the ones that are not.
+  polPicked(out) {
+    const gone = new Set((this.policies?.rules || []).flatMap(rule => rule.items.filter(i => i.ignored).map(i => i.key)));
+    return [...(this.polSel || [])].filter(key => gone.has(key) === out);
+  }
+
   // The bar over the policy list: how many are ticked and what can be done with them, both from the first tick on.
   // An area goes to entities and devices only; leaving out works for every violation.
   polSelBar(total = 0) {
     const n = this.polSel?.size || 0;
+    const left = n ? this.polPicked(true).length : 0;
     const areas = n ? this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).length : 0;
-    const buttons = n ? `<div class="fbtns">${areas ? `<button class="btn" data-pol-bulk="area">${this.t("polAreaN", { n: this.formatNumber(areas) })}</button>` : ""}<button class="btn" data-pol-exempt>${this.t("polExemptN", { n: this.formatNumber(n) })}</button></div>` : "";
+    const buttons = n ? `<div class="fbtns">${areas ? `<button class="btn" data-pol-bulk="area">${this.t("polAreaN", { n: this.formatNumber(areas) })}</button>` : ""}${left ? `<button class="btn" data-pol-back>${this.t("polBackN", { n: this.formatNumber(left) })}</button>` : ""}${n > left ? `<button class="btn" data-pol-exempt>${this.t("polExemptN", { n: this.formatNumber(n - left) })}</button>` : ""}</div>` : "";
     const form = this.polEx?.bulk ? this.polExemptForm() : this.bulk && this.bulk.kind === "area" ? this.bulkForm() : "";
     return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("areaassign", n, "data-pol-sel-clear", { attr: "data-pol-sel-all", label: this.t("selAllOfList", { count: this.formatNumber((this._polAll || []).length) }), disabled: !(this._polAll || []).length })}<span class="toolgap"></span>${buttons}${this.viewCount(total)}</div>${form}`;
   }
 
-  // Only what is not left out already can be ticked. A greyed box says why.
+  // What a label or an exception rule leaves out is changed there, so it cannot be ticked. A greyed box says why.
   polSelBox(item) {
-    if (item.ignored) {
+    if (item.ignored && item.by !== "user") {
       const why = this.t("polSelHidden");
       return `<input type="checkbox" class="selbox" disabled title="${this.esc(why)}" aria-label="${this.esc(`${item.name}: ${why}`)}">`;
     }
@@ -19736,7 +19771,8 @@ class AreaAssignMixin {
     const pageBox = root.querySelector("[data-pol-page]"); if (pageBox) pageBox.indeterminate = pageBox.hasAttribute("data-partial");
     root.querySelector("[data-pol-sel-all]")?.addEventListener("click", () => { this.polSel = new Set([...(this.polSel || []), ...(this._polAll || [])]); this.render(); });
     root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.polEx = null; this.render(); });
-    root.querySelector("[data-pol-exempt]")?.addEventListener("click", () => this.openExempt([...(this.polSel || [])], true));
+    root.querySelector("[data-pol-exempt]")?.addEventListener("click", () => this.openExempt(this.polPicked(false), true));
+    root.querySelector("[data-pol-back]")?.addEventListener("click", () => this.polTakeBack(this.polPicked(true)));
     root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.polEx = null; this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
   }
 
@@ -31425,6 +31461,7 @@ class HAHousekeeperPanel extends HTMLElement {
       // The quarantine tab shows one kind at a time: the one that has something, entities first.
       if (el.dataset.jumpTab === "quarantine") { this.quarantineType = this.quarantineRows("entity").length || !this.quarantineRows("device").length ? "entity" : "device"; this.cleanupKind = this.quarantineType === "device" ? "remove_device" : "remove_entity"; this.cleanupSel = new Set(); }
       if (el.dataset.jumpTab === "provided") { this.cleanupKind = "remove_entity"; this.cleanupSel = new Set(); }
+      if (el.dataset.policyHiddenOn !== undefined) this.policyShowHidden = true;
       if (el.dataset.jumpLf) { const [id, name, value] = el.dataset.jumpLf.split("|"); this.setListFilter(id, name, value); }
       if (el.dataset.jumpBattery) this.batteryFilter = el.dataset.jumpBattery;
       // A row of "since the last scan" shows its own section against the last scan, whatever base was chosen there before.
@@ -31700,7 +31737,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-policy-limit-save]").forEach(el => el.onclick = () => this.setPolicyLimit(root.querySelector(`#polLimit-${el.dataset.policyLimitSave}`)?.value, el.dataset.policyLimitSave));
     root.querySelector("[data-policy-prefix-add]")?.addEventListener("click", () => this.addPolicyPrefix(root.querySelector("#polDomain")?.value, root.querySelector("#polPrefix")?.value));
     root.querySelectorAll("[data-policy-prefix-remove]").forEach(el => el.onclick = () => this.removePolicyPrefix(el.dataset.policyPrefixRemove));
-    root.querySelectorAll("[data-policy-ignore]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/ignore", finding_key: el.dataset.policyIgnore, ignored: el.dataset.policyValue === "1" }));
+    root.querySelectorAll("[data-policy-ignore]").forEach(el => el.onclick = () => this.polTakeBack([el.dataset.policyIgnore]));
     root.querySelector("[data-db-refresh]")?.addEventListener("click", () => this.loadDbHealth(true));
     root.querySelector("[data-db-check]")?.addEventListener("click", () => this.loadDbHealth(false, true));
     root.querySelector("[data-bh-refresh]")?.addEventListener("click", () => this.loadBackup());

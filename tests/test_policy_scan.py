@@ -86,3 +86,23 @@ async def test_a_template_that_reads_a_helper_is_a_use(hass: HomeAssistant) -> N
     ]
     found = await _violations(hass, automations, "helper_write_only")
     assert found == {"helper_write_only": ["input_boolean.lonely"]}
+
+
+async def test_an_exemption_follows_a_rename_and_goes_with_its_object(hass: HomeAssistant) -> None:
+    from datetime import timedelta
+    from functools import partial
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.ha_housekeeper.ignored import IgnoreStore
+    from custom_components.ha_housekeeper.policies import object_known
+
+    store, now = IgnoreStore(hass), dt_util.utcnow()
+    for key in ("entity_area|light.a|", "user_inactive|u|", "entity_area|light.gone|"):
+        store.decide(f"policy.{key}", "ignore", now)
+    store.renamed("light.a", "light.b")
+    known = partial(object_known, {"light.b"})
+    store.tidy_policies(known, now + timedelta(days=29))
+    assert len(store.entries()) == 3  # a scan or two without the object are no proof
+    store.tidy_policies(known, now + timedelta(days=31))
+    assert set(store.entries()) == {"policy.entity_area|light.b|", "policy.user_inactive|u|"}

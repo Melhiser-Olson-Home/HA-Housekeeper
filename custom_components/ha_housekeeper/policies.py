@@ -113,6 +113,27 @@ REMOVED_KEYS = tuple(
 )
 
 
+# Rules about objects that are not among those a scan lists: accounts, repositories, files, the system.
+NOT_SCANNED = frozenset(
+    {
+        "user_inactive",
+        "user_old_tokens",
+        "user_dead_tokens",
+        "hacs_archived",
+        "resource_dead",
+        "recorder_retention",
+        "http_trusted_networks",
+        "http_external_url",
+        "http_proxies",
+    }
+)
+
+
+def object_known(there: set[str], rule: str, object_id: str) -> bool | None:
+    """Whether the object of an exemption is still there; ``None`` when a scan cannot tell."""
+    return None if rule in NOT_SCANNED else rule in RULES and object_id in there
+
+
 def policy_key(rule: str, object_id: str) -> str:
     """The ignore-list key of one violation; same shape as the key of a finding."""
     return finding_key({"rule_id": f"{KEY_PREFIX}{rule}", "object_id": object_id})

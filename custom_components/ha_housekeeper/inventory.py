@@ -131,6 +131,7 @@ from .goals import measure as measure_goals
 from .hacs import hacs_by_domain, removed_issues, store_kind
 from .hints import HintStore
 from .history import ScanHistory
+from .http_access import http_facts, settle_exceptions
 from .hygiene import (
     automation_hygiene_findings,
     duplicate_findings,
@@ -178,7 +179,13 @@ from .outage_levels import DIRECT_ENTRY_STATES, Levels, outage_level
 from .outage_scan import OutageScans, outage_start
 from .persons import persons_report, viewer_groups
 from .policies import KEY_PREFIX as POLICY_KEY_PREFIX
-from .policies import REMOVED_KEYS, PolicyStore, _template_strings, devices_without_area
+from .policies import (
+    REMOVED_KEYS,
+    PolicyStore,
+    _template_strings,
+    devices_without_area,
+    object_known,
+)
 from .policy_rules import ATTRIBUTE_GUARDS, ATTRIBUTE_SKIP_DOMAINS, attribute_refs
 from .protection import ProtectionStore, protection_rules
 from .queries import ReplyStore, kept_reply
@@ -2483,6 +2490,10 @@ class InventoryScanner:
         complete = picture_complete(self._unchecked, self.scan_coverage.report())
         if not preliminary and complete:
             self.ignored.forget((*OLDER_RULES, *REMOVED_KEYS))
+            settle_exceptions(http_facts(self.hass), self.ignored)
+            there = {o["object_id"] for o in objects} | set(entity_registry_entries.entities)
+            there |= set(self.hass.states.async_entity_ids())
+            self.ignored.tidy_policies(partial(object_known, there), datetime.now(UTC))
         if not preliminary:
             self.first_seen.update(
                 {f["key"] for f in findings}, datetime.now(UTC), complete=complete

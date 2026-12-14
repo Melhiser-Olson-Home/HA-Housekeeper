@@ -117,18 +117,37 @@ class PoliciesMixin {
   }
 
   async commitExempt() {
-    const x = this.polEx;
+    const x = this.polEx, undo = [];
     if (!x || x.busy) return;
     x.busy = true; x.error = ""; this.render();
     try {
       // One by one; what went through leaves the list, so another try only sends the rest.
       for (const key of [...x.keys]) {
-        await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "ignore", reason: x.reason.trim(), ...(x.days ? { days: x.days } : {}) });
+        const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: true, kind: "ignore", reason: x.reason.trim(), ...(x.days ? { days: x.days } : {}) });
+        if (reply?.undo) undo.push(reply.undo);
         x.keys = x.keys.filter(k => k !== key);
         this.polSel?.delete(key);
       }
       this.polEx = null;
     } catch (err) { x.busy = false; x.error = this.errText(err); }
+    this.polToast("polExempted", undo);
+    await this.loadPolicies();
+  }
+
+  // Says how many were left out or taken back, with the way back.
+  polToast(text, undo) {
+    if (undo.length) this.toast(this.tCount(text, undo.length), false, 0, { label: this.t("mcpUndo"), run: async () => { await this.undoDecisions(undo); await this.loadPolicies(); } });
+  }
+
+  // Violations that were left out count again.
+  async polTakeBack(keys) {
+    const undo = [];
+    const failed = await this.runBulk(keys, async key => {
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: false });
+      if (reply?.undo) undo.push(reply.undo);
+      this.polSel?.delete(key);
+    });
+    if (!failed) this.polToast("polTakenBack", undo);
     await this.loadPolicies();
   }
 
@@ -220,7 +239,7 @@ class PoliciesMixin {
     const refined = this.refine(id, items, { text: item => [item.name, item.url || item.object_id, ...(item.also || [])].join(" "), filters: { rule: (item, v) => item.rule === v }, sorts, tie: item => item.key });
     const shown = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? refined.filter(item => this.polSel.has(item.key)) : refined;
     const pg = this.paginate(id, shown);
-    this._polPage = pg.rows.filter(i => !i.ignored).map(i => i.key);
+    this._polPage = pg.rows.filter(i => !i.ignored || i.by === "user").map(i => i.key);
     this._polAll = refined.filter(i => !i.ignored).map(i => i.key);
     const columns = [
       { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.polHeadBox(), cell: item => this.polSelBox(item) },

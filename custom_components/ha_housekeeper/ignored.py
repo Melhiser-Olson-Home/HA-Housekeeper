@@ -32,6 +32,7 @@ REASON_LIMIT = 200  # characters
 SEEN_STEP = timedelta(hours=1)  # "last seen" moves on at most once an hour, so a scan rarely writes
 VIAS = ("mcp",)  # how a decision was made when it was not the panel
 ITEM_LIMIT = 5000
+GONE_DAYS = 30  # an exemption from a rule goes this long after its object was last there
 # One entity reads as one or the other, often just across a restart: a decision holds for both.
 SAME_DECISION = {
     "entity.state_unavailable": "entity.not_provided",
@@ -211,6 +212,47 @@ class IgnoreStore:
             del self._items[key]
         if gone:
             self._save()
+
+    def keys(self, prefix: str) -> list[str]:
+        """The stored keys that start with this."""
+        return [key for key in self._items if key.startswith(prefix)]
+
+    def renamed(self, old: str, new: str) -> None:
+        """An entity got another id: what was decided about its violations of rules goes along."""
+        moved = False
+        for key in self.keys("policy."):
+            rule, object_id, *rest = key.split("|")
+            if object_id == old:
+                self._items["|".join((rule, new, *rest))] = self._items.pop(key)
+                moved = True
+        if moved:
+            self._save()
+
+    def tidy_policies(self, known: Callable[[str, str], bool | None], now: datetime) -> None:
+        """Drop the exemptions from rules whose object has been gone for a month.
+
+        ``known`` says of a rule and an object id whether the object is there, or ``None`` when a
+        scan cannot tell.
+        """
+        there, changed = set(), False
+        for key in self.keys("policy."):
+            rule, object_id, *_ = key.split("|")
+            state = known(rule.removeprefix("policy."), object_id)
+            if state:
+                there.add(key)
+            elif state is False:
+                entry = self._items[key]
+                try:
+                    last = datetime.fromisoformat(entry["seen"] or entry["at"])
+                except (TypeError, ValueError):
+                    last = now
+                    entry["seen"], changed = now.isoformat(), True
+                if now - last > timedelta(days=GONE_DAYS):
+                    del self._items[key]
+                    changed = True
+        if changed:
+            self._save()
+        self.note_seen(there, now)
 
     def linked(self, key: str) -> list[str]:
         """The follow-ups that were given the decision of this finding."""
