@@ -17,7 +17,7 @@ Object.assign(TEXT.de, {
   persFindA_account_gone: "Weise der Person in Home Assistant ein anderes Konto zu oder nimm es heraus. Bei Personen aus YAML änderst du user_id in der Datei; sonst lädt Home Assistant die Person beim nächsten Start nicht.",
   persFindT_account_off: "Konto abgeschaltet, Person noch benutzt",
   persFindX_account_off: "Personen mit abgeschaltetem Konto, die noch verwendet werden: {n}",
-  persFindA_account_off: "Wohnt die Person nicht mehr hier, stelle zuerst ihre Verwendungen um. Lösche das Konto zuletzt, denn damit entfernt Home Assistant auch die Handys des Kontos.",
+  persFindA_account_off: "Wohnt die Person nicht mehr hier, führt dich „Person geht“ im Menü ⋮ der Zeile. Lösche das Konto zuletzt, denn damit entfernt Home Assistant auch die Handys des Kontos.",
   persFindT_old_phone: "Altes Handy noch eingetragen",
   persFindX_old_phone: "Personen, bei denen ein Handy still ist und ein anderes sich meldet: {n}",
   persFindA_old_phone: "Nach einem Handywechsel bleibt das alte Handy bei der Person und in Benachrichtigungen stehen. „Neues Handy“ im Menü ⋮ der Zeile hilft beim Umstellen.",
@@ -83,7 +83,7 @@ Object.assign(TEXT.en, {
   persFindA_account_gone: "Give the person another account in Home Assistant or take it out. For persons from YAML, change user_id in the file; otherwise Home Assistant does not load the person at the next start.",
   persFindT_account_off: "Account switched off, person still used",
   persFindX_account_off: "Persons with a switched-off account that are still used: {n}",
-  persFindA_account_off: "If the person no longer lives here, change what uses the person first. Delete the account last, because Home Assistant then also removes the phones of the account.",
+  persFindA_account_off: "If the person no longer lives here, “Person leaves” in the menu ⋮ of the row guides you. Delete the account last, because Home Assistant then also removes the phones of the account.",
   persFindT_old_phone: "Old phone still listed",
   persFindX_old_phone: "Persons with one phone that is silent and another that reports: {n}",
   persFindA_old_phone: "After changing phones, the old one stays with the person and in notifications. “New phone” in the menu ⋮ of the row helps you move over.",
@@ -162,6 +162,7 @@ class PersonsMixin {
   personsView() {
     return this.sysFrame("persons", "persLoading", (r, head) => {
       if (this.phoneSwap) return this.phoneSwapView(r);
+      if (this.personLeaves) return this.personLeavesView(r);
       const rows = this.personRows(r), persons = rows.filter(p => p.person), users = r.accounts || [], tokens = r.tokens || [];
       const admins = users.filter(u => u.active && u.admin), noMfa = admins.filter(u => !u.mfa), oldTokens = tokens.filter(x => x.old || !x.account_active);
       const flagged = flag => persons.filter(p => p.flags.includes(flag));
@@ -230,6 +231,7 @@ class PersonsMixin {
     return [
       tracker ? ["mdi:wrench-outline", this.byHandGone(this.findingByKey(tracker.finding)) ? "fixWay_person_yaml" : "fixWay_replace_tracker", `data-fix-open="${this.esc(tracker.finding)}"`] : null,
       this.phoneSwapFits(p) ? ["mdi:cellphone-arrow-down", "nphMenu", `data-phone-swap="${this.esc(p.id)}"`] : null,
+      p.person ? ["mdi:account-arrow-right-outline", "plvMenu", `data-person-leaves="${this.esc(p.id)}"`] : null,
       known ? ["mdi:open-in-new", "polOpenObject", `data-object="${key}"`] : null,
       known && Object.keys(p.used).length ? ["mdi:source-fork", "persShowUses", `data-graph-open="${key}"`] : null,
       p.tokens.length ? ["mdi:key-chain-variant", "persShowTokens", 'data-view-tab="persons|tokens"'] : null,

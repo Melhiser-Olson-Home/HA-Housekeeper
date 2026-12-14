@@ -5865,6 +5865,27 @@ test("the assistant New phone moves notification, entities and tracker in one pl
   assert.ok(shadow.innerHTML.includes('data-ha-path="/config/integrations/integration/mobile_app"'));
 });
 
+test("the checklist Person leaves ticks each step off the scan and offers deleting only when nothing is left", () => {
+  const { el, shadow } = systemPanel("en"), phone = { ...PERSONS.phones[0], device_id: "d1", account_id: "u2" };
+  const user = { ...PERSONS.accounts[1] };
+  el._sys.persons.data = { ...PERSONS, phones: [phone, PERSONS.phones[1]], accounts: [PERSONS.accounts[0], user] };
+  const edge = (source, target, relation = "REFERENCES", confidence = "certain") => ({ source, target, relation, confidence });
+  const scan = (edges, calls) => { el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.s21_battery", device_id: "d1", name: "Battery", status: "active" }, { object_type: "automation", object_id: "automation.x", name: "Laundry", status: "active" }], edges, action_calls: calls }; };
+  scan([edge("automation:automation.x", "entity:person.ben"), edge("automation:automation.x", "device:d1"), edge("entity:person.ben", "entity:sensor.s21_battery"), edge("dashboard:home", "entity:sensor.s21_battery", "SHOWS")], { "notify.mobile_app_s21": ["automation:automation.x"] });
+  el.view = "persons"; el.viewTab = { persons: "people" };
+  el.render();
+  assert.ok(shadow.innerHTML.includes('data-person-leaves="person.ben"'));
+  el.personLeavesStart("person.ben");
+  assert.deepEqual(JSON.parse(JSON.stringify(el.personLeavesUses().map(u => u.kind).sort())), ["device", "entity", "notify", "person"], "what the person itself uses does not count");
+  assert.ok(shadow.innerHTML.includes(el.t("plvOffTodo")) && shadow.innerHTML.includes(el.t("plvDeleteWait")) && shadow.innerHTML.includes("Galaxy S21"));
+  assert.ok(!shadow.innerHTML.includes('data-ha-path="/config/person"') && shadow.innerHTML.includes('data-leaves-call="notify.mobile_app_s21"'));
+  user.active = false; scan([], {}); el.render();
+  assert.ok(shadow.innerHTML.includes(el.t("plvUsesDone")) && shadow.innerHTML.includes(el.t("plvDeleteTodo")) && shadow.innerHTML.includes('data-ha-path="/config/person"'));
+  el._sys.persons.data = { ...PERSONS, persons: [], accounts: [PERSONS.accounts[0]], phones: [] };
+  el.render();
+  assert.ok(shadow.innerHTML.includes(el.t("plvDeleteDone")) && !shadow.innerHTML.includes(el.t("renderError")));
+});
+
 test("apps and integrations groups config entries by domain and opens the page of the domain", () => {
   const { el, shadow } = systemPanel("en");
   const entry = (id, domain, extra = {}) => ({ object_type: "config_entry", object_id: id, name: `Hub ${id}`, domain, integration_name: "Demo", status: "active", entity_count: 2, device_count: 1, ...extra });

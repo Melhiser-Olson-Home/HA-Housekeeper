@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"95f9860d7d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d05baef93e"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"63ea40a13c"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"24d32b8037"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5cc5daeb7d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5f181c460a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"fc213e8283"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a4a272813"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"75d81754a9"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c4cfea6bbb"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c4784bdcd5"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6ef946c0b9"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f99cfe159b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"020ff645e2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e1d732ba34"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1a547bae16"}];
 
 const TEXT = {
   de: {
@@ -1775,7 +1775,7 @@ class StylesMixin {
       .viewcount{margin-left:auto;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));white-space:nowrap}.toolgap+.viewcount{margin-left:0}
       .kids{margin:4px 0 6px 40px;padding-left:16px;border-left:2px solid var(--hk-border);background:color-mix(in srgb,var(--hk-soft) 45%,transparent);border-radius:0 0 8px 0}.kids .tile{width:28px;height:28px}.foldarrow{--mdc-icon-size:18px;color:var(--hk-muted);flex:none;margin-right:2px}
       .alsopill{margin-left:6px;vertical-align:1px}.corralso{display:grid;gap:6px;padding:8px 12px;border-left:3px solid var(--hk-amber);background:var(--hk-soft);border-radius:0 8px 8px 0}.corralso strong{font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.corralso ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.corralso li{display:flex;align-items:center;gap:8px}.corralso ha-icon{--mdc-icon-size:18px;color:var(--hk-amber);flex:none}
-      .incicon{--mdc-icon-size:18px;color:var(--hk-muted);flex:none}.incdetail{display:grid;gap:2px;padding:0}.incdetail .btn{justify-self:start}.perchain .row{display:flex;flex-wrap:wrap;gap:4px 12px}.perchain .row-text{flex:1 1 200px}.perchain .row-text strong{white-space:normal;overflow-wrap:anywhere}.perchain .row-text small{overflow-wrap:anywhere}.incsec{border-left:3px solid var(--hk-border);padding:2px 0 2px 12px;margin:8px 14px 12px}.inc .remhist td{padding:4px 16px 6px 44px}.incsec .sectionlabel{padding:0 0 4px;margin:0}.incsec .sub{margin:0 0 8px}.incchips{align-items:center}.incchips .btn{margin-left:auto}.incsec{margin:4px 14px 6px}.incsec.obs{border-left-color:var(--hk-amber)}.incfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--hk-border);background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1))}.incfilter b{font-weight:500}.incfilter .chip{margin-left:auto}.incfilter.on{background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));border-color:var(--hk-blue)}
+      .incicon{--mdc-icon-size:18px;color:var(--hk-muted);flex:none}.incdetail{display:grid;gap:2px;padding:0}.incdetail .btn{justify-self:start}.leavestep small,.row.static .row-text small{white-space:normal;overflow-wrap:anywhere}.leavebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.perchain .row{display:flex;flex-wrap:wrap;gap:4px 12px}.perchain .row-text{flex:1 1 200px}.perchain .row-text strong{white-space:normal;overflow-wrap:anywhere}.perchain .row-text small{overflow-wrap:anywhere}.incsec{border-left:3px solid var(--hk-border);padding:2px 0 2px 12px;margin:8px 14px 12px}.inc .remhist td{padding:4px 16px 6px 44px}.incsec .sectionlabel{padding:0 0 4px;margin:0}.incsec .sub{margin:0 0 8px}.incchips{align-items:center}.incchips .btn{margin-left:auto}.incsec{margin:4px 14px 6px}.incsec.obs{border-left-color:var(--hk-amber)}.incfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--hk-border);background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1))}.incfilter b{font-weight:500}.incfilter .chip{margin-left:auto}.incfilter.on{background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));border-color:var(--hk-blue)}
       .sumgroups{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;align-items:stretch}.sumgroup{min-width:0;display:flex;flex-direction:column}@media(min-width:1000px){.sumgroups{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:6px 10px;grid-auto-rows:1fr}.sumgroup{grid-column:span var(--n,1);flex:none}.sumgroup.row2{grid-column:1/span var(--n,1)}}.sumgroup .sumtiles{margin-bottom:0;flex:1}.sumgroup .sumtile .spark-row{margin-top:auto;padding-top:4px}.sumgrouphead{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));margin:0 0 6px 2px}.tilerows{display:grid;gap:10px}.tilerows .sumgrouphead{margin-bottom:-4px}.sumtiles.even{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;margin-bottom:0}.sumtiles.even .sumlabel,.sumtiles.even small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.sumtiles.even{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .sumtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.sumtile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:1px solid var(--hk-border);border-left:4px solid var(--hk-gray);border-radius:12px;background:var(--hk-surface);text-align:left;font:inherit;color:inherit}button.sumtile{cursor:pointer}button.sumtile:hover{background:var(--hk-soft)}.sumtile.ok{border-left-color:var(--hk-green)}.sumtile.warn{border-left-color:var(--hk-amber)}.sumtile.red{border-left-color:var(--hk-red)}.sumlabel{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.sumvalue{font-size:calc(22px*var(--hk-fs,1));font-weight:600;line-height:1.2;overflow-wrap:anywhere}.sumtile small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.sumtile{position:relative}button.sumtile .sumlabel{padding-right:20px}.sumcue{position:absolute;top:10px;right:10px;--mdc-icon-size:16px;color:var(--hk-muted)}div.sumtile,div.sumtile:hover{box-shadow:none;background:var(--hk-soft)}.sumtile.filter[aria-pressed=true]{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));box-shadow:0 0 0 1px var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumcue{color:var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumlabel{color:var(--hk-blue-text)}.sumtile.filter[aria-pressed=true] .sumlabel:before{content:"\\2713";margin-right:.4em}.filteron{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 16px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);background:color-mix(in srgb,var(--hk-blue) 7%,var(--hk-surface));border-bottom:1px solid var(--hk-border)}.filteron ha-icon{--mdc-icon-size:16px;color:var(--hk-blue)}.filteron b{color:var(--hk-text);font-weight:600}.filteron .btn{margin-left:auto}.filteron.statusnote>span:not(.spacer){flex:1 1 280px;min-width:0}.filteron.statusnote>.spacer{display:none}.filteron.statusnote{align-items:flex-start}.filteron.statusnote>ha-icon{margin-top:2px}.filteron.statusnote>.btn{align-self:center}.tabdot{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--hk-gray)}.tabdot.warn{background:var(--hk-amber)}.tabdot.red{background:var(--hk-red)}
       .detailgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px;align-items:start}.pad{padding:16px}.todofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.visitline{display:inline-flex;align-items:center;gap:6px;color:var(--hk-muted)}.visitline ha-icon{--mdc-icon-size:16px}
@@ -22504,6 +22504,127 @@ class IntegrationPageMixin {
   }
 }
 
+// The checklist "Person leaves" on the page Persons & accounts: switch the account off, change what uses the person and
+// the phones, delete last. Housekeeper reads the steps off the last scan and ticks them; accounts it never changes.
+// Mixed into the panel in 99-register.js.
+Object.assign(TEXT.de, {
+  plvMenu: "Person geht …", plvFor: "Person geht: {name}", plvHint: "In dieser Reihenfolge geht nichts unbemerkt kaputt. Housekeeper hakt ab, was erledigt ist, sobald du neu scannst.",
+  plvLast: "Lösche das Konto erst zum Schluss. Mit dem Konto verschwindet aus Home Assistant auch: {list}.",
+  plvOff: "Konto abschalten", plvOffTodo: "Schalte „Aktiv“ beim Benutzer aus. Anmeldung und Tokens wirken dann nicht mehr, die Handys bleiben eingetragen. Das lässt sich rückgängig machen.",
+  plvOffDone: "{name} kann sich nicht mehr anmelden.", plvOffNone: "Die Person hat kein Konto.", plvOffOwner: "Das Konto des Besitzers lässt sich nicht abschalten oder löschen.", plvOffUnknown: "Housekeeper konnte die Konten nicht lesen.",
+  plvUses: "Verwendungen ändern", plvUsesTodo: "Ersetze jede Stelle unten in der Liste oder entferne sie selbst.", plvUsesDone: "Der letzte Scan findet keine Verwendung mehr.", plvUsesMaybe: "Übrig sind nur unsichere Stellen. Sieh sie dir kurz an.",
+  plvDelete: "Person und Konto löschen", plvDeleteWait: "Das machst du in Home Assistant, sobald Schritt 2 erledigt ist.", plvDeleteTodo: "Lösche in Home Assistant zuerst die Person, dann das Konto. Scanne danach neu.",
+  plvDeleteYaml: "Nimm die Person in der YAML-Datei heraus und lösche dann das Konto. Scanne danach neu.", plvDeleteAccount: "Die Person ist gelöscht, das Konto gibt es noch.", plvDeletePerson: "Das Konto ist gelöscht, die Person gibt es noch.",
+  plvDeleteOwner: "Lösche in Home Assistant nur die Person, das Konto des Besitzers bleibt.", plvDeleteDone: "Person und Konto sind gelöscht.",
+  plvDone: "erledigt", plvOpen: "{n} offen", plvTodo: "offen", plvWaits: "wartet auf Schritt 2", plvNot: "entfällt", plvCheck: "prüfen",
+  plvList: "Wo die Person noch verwendet wird", plvListHint: "Person, Handys und ihre Entitäten in Automationen, Skripten und Dashboards", plvColWhere: "Stelle", plvColWhat: "Benutzt", plvAll: "Benutzt: alle", plvKind_person: "Person", plvKind_notify: "Benachrichtigung", plvKind_entity: "Entität", plvKind_device: "Handy als Gerät",
+  plvReplace: "Ersetzen …", plvUnsure: "unsicher", plvLimits: "Templates in YAML-Dateien, externe Programme und Node-RED sieht Housekeeper nicht. Prüfe sie selbst.", plvOpenPersons: "Personen öffnen",
+});
+Object.assign(TEXT.en, {
+  plvMenu: "Person leaves …", plvFor: "Person leaves: {name}", plvHint: "In this order nothing breaks unnoticed. Housekeeper ticks off what is done as soon as you scan again.",
+  plvLast: "Delete the account last. With the account, this also disappears from Home Assistant: {list}.",
+  plvOff: "Switch off the account", plvOffTodo: "Switch off “Active” for the user. Login and tokens then no longer work, the phones stay listed. This can be undone.",
+  plvOffDone: "{name} can no longer sign in.", plvOffNone: "The person has no account.", plvOffOwner: "The account of the owner cannot be switched off or deleted.", plvOffUnknown: "Housekeeper could not read the accounts.",
+  plvUses: "Change the uses", plvUsesTodo: "Replace each place in the list below or remove it yourself.", plvUsesDone: "The last scan finds no more use.", plvUsesMaybe: "Only uncertain places are left. Have a quick look at them.",
+  plvDelete: "Delete person and account", plvDeleteWait: "You do this in Home Assistant as soon as step 2 is done.", plvDeleteTodo: "In Home Assistant, delete the person first, then the account. Then scan again.",
+  plvDeleteYaml: "Take the person out of the YAML file, then delete the account. Then scan again.", plvDeleteAccount: "The person is deleted, the account still exists.", plvDeletePerson: "The account is deleted, the person still exists.",
+  plvDeleteOwner: "In Home Assistant, delete only the person; the account of the owner stays.", plvDeleteDone: "Person and account are deleted.",
+  plvDone: "done", plvOpen: "{n} open", plvTodo: "open", plvWaits: "waits for step 2", plvNot: "not needed", plvCheck: "check",
+  plvList: "Where the person is still used", plvListHint: "Person, phones and their entities in automations, scripts and dashboards", plvColWhere: "Place", plvColWhat: "Uses", plvAll: "Uses: all", plvKind_person: "Person", plvKind_notify: "Notification", plvKind_entity: "Entity", plvKind_device: "Phone as a device",
+  plvReplace: "Replace …", plvUnsure: "uncertain", plvLimits: "Housekeeper does not see templates in YAML files, external programs and Node-RED. Check them yourself.", plvOpenPersons: "Open persons",
+});
+
+class PersonLeavesMixin {
+  // What goes is noted at the start: once person and account are deleted, only this says what to look for.
+  personLeavesStart(id) {
+    const p = this.personRows(this.sysState("persons").data).find(x => x.id === id);
+    if (!p) return;
+    // Home Assistant deletes the phones signed in with the account; a tracker of a router or of another account stays.
+    const phones = p.phones.filter(x => p.account_id && x.account_id === p.account_id), devices = new Set(phones.map(x => x.device_id).filter(Boolean));
+    const entities = (this.data?.objects || []).filter(o => o.object_type === "entity" && devices.has(o.device_id)).map(o => o.object_id);
+    this.personLeaves = {
+      id, name: p.name, yaml: p.yaml, account_id: p.account_id, scan: this.data?.meta?.scanned_at || "",
+      goes: [...phones.map(x => x.name), ...(p.tokens.length ? [this.tCount("persTokens", p.tokens.length)] : [])],
+      targets: [["person", id], ...phones.filter(x => x.notify).map(x => ["notify", x.notify]), ...entities.map(e => ["entity", e]), ...[...devices].map(d => ["device", d])],
+    };
+    this.render();
+  }
+
+  // One row per place and thing it uses. The person itself goes too, so what it uses does not count.
+  personLeavesUses() {
+    const lv = this.personLeaves, rows = new Map();
+    const add = (kind, target, source, sure) => {
+      if (source === `entity:${lv.id}`) return;
+      const key = `${source}|${target}`, known = rows.get(key);
+      if (known) known.sure ||= sure; else rows.set(key, { id: key, kind, target, source, sure });
+    };
+    for (const [kind, target] of lv.targets) {
+      if (kind === "notify") for (const source of this.data?.action_calls?.[target] || []) add(kind, target, source, true);
+      else for (const e of this.edgesTo(`${kind === "device" ? "device" : "entity"}:${target}`)) if (USAGE_RELATIONS.includes(e.relation)) add(kind, target, e.source, (e.confidence || "certain") === "certain");
+    }
+    return [...rows.values()].map(u => { const object = this.findObject(u.source); return { ...u, object, name: object?.name || u.source.split(":").slice(1).join(":"), what: u.kind === "device" ? this.findObject(`device:${u.target}`)?.name || u.target : u.target }; });
+  }
+
+  personLeavesList(uses) {
+    const kinds = [...new Set(uses.map(u => u.kind))];
+    const type = u => this.t(this.isHelper(u.object || {}) || u.source.startsWith("config_entry:") ? "helperKind" : u.object?.object_type || u.source.split(":")[0]);
+    const menu = u => [
+      // A phone named as a device is the one thing no plan can replace.
+      u.kind === "device" ? null : ["mdi:swap-horizontal", "plvReplace", u.kind === "notify" ? `data-leaves-call="${this.esc(u.target)}"` : `data-act-replace="${this.esc(u.target)}"`],
+      ...(u.object ? this.objectRowMenu({ key: u.source }) : []),
+    ].filter(Boolean);
+    return this.sysList("personleaves", uses, {
+      sort: "name", dir: "asc", tie: u => u.id, empty: "plvUsesDone",
+      sorts: [{ key: "name", label: "plvColWhere", dir: "asc", get: u => u.name }, { key: "what", label: "plvColWhat", dir: "asc", get: u => `${u.kind} ${u.what}` }],
+      filters: kinds.length > 1 ? [{ name: "kind", label: "plvColWhat", all: this.t("plvAll"), options: kinds.map(k => [k, this.t(`plvKind_${k}`)]) }] : [],
+      filterFns: { kind: (u, v) => u.kind === v },
+      text: u => `${u.name} ${u.source} ${u.what}`,
+      columns: [
+        { key: "name", label: "plvColWhere", cell: u => `<strong>${this.esc(u.name)}</strong><small class="u-dim u-block">${this.esc(type(u))}</small>` },
+        { key: "what", label: "plvColWhat", cell: u => `${this.t(`plvKind_${u.kind}`)}${u.sure ? "" : ` <span class="pill warn">${this.t("plvUnsure")}</span>`}<small class="u-dim u-block">${this.esc(u.what)}</small>` },
+        { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: u => this.rowMenuHtml(menu(u)) },
+      ],
+    });
+  }
+
+  // A new scan may have ticked a step: accounts and persons are then read again.
+  personLeavesRefresh() {
+    const lv = this.personLeaves, scan = this.data?.meta?.scanned_at || "";
+    if (lv.scan === scan) return;
+    lv.scan = scan;
+    setTimeout(() => this.sysLoad("persons"), 0);
+  }
+
+  personLeavesView(r) {
+    this.personLeavesRefresh();
+    const lv = this.personLeaves, uses = this.personLeavesUses(), sure = uses.filter(u => u.sure).length;
+    const here = r.persons.some(p => p.entity_id === lv.id), unread = !r.accounts, user = (r.accounts || []).find(u => u.id === lv.account_id);
+    const button = (path, label) => `<button class="btn" data-ha-path="${path}"><ha-icon icon="mdi:home-outline"></ha-icon>${this.t(label)}</button>`;
+    const users = button("/config/users", "secOpenUsers"), persons = button("/config/person", "plvOpenPersons");
+    const step = (n, title, text, pill, tone, buttons = "") => `<div class="row static leavestep"><span class="tile ${tone}">${tone === "ok" ? '<ha-icon icon="mdi:check"></ha-icon>' : n}</span><span class="row-text"><strong>${this.t(title)}</strong><small>${text}</small>${buttons ? `<span class="leavebtns">${buttons}</span>` : ""}</span><span class="pill ${tone}">${pill}</span></div>`;
+    const off = !lv.account_id ? [this.t("plvOffNone"), this.t("plvNot"), "ok"]
+      : unread ? [this.t("plvOffUnknown"), this.t("plvCheck"), "warn", users]
+        : !user || !user.active ? [this.esc(this.t("plvOffDone", { name: lv.name })), this.t("plvDone"), "ok"]
+          : user.owner ? [this.t("plvOffOwner"), this.t("plvNot"), "mute"]
+            : [this.t("plvOffTodo"), this.t("plvTodo"), "warn", users];
+    const change = sure ? [this.t("plvUsesTodo"), this.t("plvOpen", { n: this.formatNumber(uses.length) }), "warn"] : uses.length ? [this.t("plvUsesMaybe"), this.t("plvCheck"), "warn"] : [this.t("plvUsesDone"), this.t("plvDone"), "ok"];
+    const account = Boolean(user && !user.owner) || (unread && Boolean(lv.account_id));
+    const remove = !here && !account ? [this.t("plvDeleteDone"), this.t("plvDone"), "ok"]
+      : sure ? [this.t("plvDeleteWait"), this.t("plvWaits"), "mute"]
+        : [this.t(!here ? "plvDeleteAccount" : lv.yaml ? "plvDeleteYaml" : user?.owner ? "plvDeleteOwner" : lv.account_id && !account ? "plvDeletePerson" : "plvDeleteTodo"), this.t("plvTodo"), "warn", `${here && !lv.yaml ? persons : ""}${account ? users : ""}`];
+    const warn = account && lv.goes.length ? this.notice("warn", this.t("plvLast", { list: lv.goes.join(", ") })) : "";
+    const list = uses.length ? `<div class="panel"><div class="panelhead"><div><h2>${this.t("plvList")}</h2><p>${this.t("plvListHint")}</p></div></div>${this.personLeavesList(uses)}</div>` : "";
+    return `<div class="stack"><div class="crumbs"><button class="btn" data-leaves-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("nphBack")}</button></div>${warn}
+      <div class="panel"><div class="panelhead"><div><h2>${this.esc(this.t("plvFor", { name: lv.name }))}</h2><p>${this.t("plvHint")}</p></div></div>${step(1, "plvOff", ...off)}${step(2, "plvUses", ...change)}${step(3, "plvDelete", ...remove)}<p class="factnote pad">${this.t("plvLimits")}</p></div>${list}</div>`;
+  }
+
+  bindPersonLeaves(root) {
+    root.querySelectorAll("[data-person-leaves]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.personLeavesStart(el.dataset.personLeaves); });
+    root.querySelector("[data-leaves-close]")?.addEventListener("click", () => { this.personLeaves = null; this.render(); });
+    root.querySelectorAll("[data-leaves-call]").forEach(el => el.onclick = () => this.startCleanup("replace_wizard", () => { this.rw = null; Object.assign(this.rwState(), { call: true, calls: [{ old: el.dataset.leavesCall, target: "" }] }); }));
+  }
+}
+
 // PersonsMixin: the page "Persons & accounts" under Security. Who belongs to which account, phone and tracker, what to check
 // about them, and the long-lived tokens. It only reads, and never says where somebody is or whether somebody is at home.
 Object.assign(TEXT.de, {
@@ -22523,7 +22644,7 @@ Object.assign(TEXT.de, {
   persFindA_account_gone: "Weise der Person in Home Assistant ein anderes Konto zu oder nimm es heraus. Bei Personen aus YAML änderst du user_id in der Datei; sonst lädt Home Assistant die Person beim nächsten Start nicht.",
   persFindT_account_off: "Konto abgeschaltet, Person noch benutzt",
   persFindX_account_off: "Personen mit abgeschaltetem Konto, die noch verwendet werden: {n}",
-  persFindA_account_off: "Wohnt die Person nicht mehr hier, stelle zuerst ihre Verwendungen um. Lösche das Konto zuletzt, denn damit entfernt Home Assistant auch die Handys des Kontos.",
+  persFindA_account_off: "Wohnt die Person nicht mehr hier, führt dich „Person geht“ im Menü ⋮ der Zeile. Lösche das Konto zuletzt, denn damit entfernt Home Assistant auch die Handys des Kontos.",
   persFindT_old_phone: "Altes Handy noch eingetragen",
   persFindX_old_phone: "Personen, bei denen ein Handy still ist und ein anderes sich meldet: {n}",
   persFindA_old_phone: "Nach einem Handywechsel bleibt das alte Handy bei der Person und in Benachrichtigungen stehen. „Neues Handy“ im Menü ⋮ der Zeile hilft beim Umstellen.",
@@ -22589,7 +22710,7 @@ Object.assign(TEXT.en, {
   persFindA_account_gone: "Give the person another account in Home Assistant or take it out. For persons from YAML, change user_id in the file; otherwise Home Assistant does not load the person at the next start.",
   persFindT_account_off: "Account switched off, person still used",
   persFindX_account_off: "Persons with a switched-off account that are still used: {n}",
-  persFindA_account_off: "If the person no longer lives here, change what uses the person first. Delete the account last, because Home Assistant then also removes the phones of the account.",
+  persFindA_account_off: "If the person no longer lives here, “Person leaves” in the menu ⋮ of the row guides you. Delete the account last, because Home Assistant then also removes the phones of the account.",
   persFindT_old_phone: "Old phone still listed",
   persFindX_old_phone: "Persons with one phone that is silent and another that reports: {n}",
   persFindA_old_phone: "After changing phones, the old one stays with the person and in notifications. “New phone” in the menu ⋮ of the row helps you move over.",
@@ -22668,6 +22789,7 @@ class PersonsMixin {
   personsView() {
     return this.sysFrame("persons", "persLoading", (r, head) => {
       if (this.phoneSwap) return this.phoneSwapView(r);
+      if (this.personLeaves) return this.personLeavesView(r);
       const rows = this.personRows(r), persons = rows.filter(p => p.person), users = r.accounts || [], tokens = r.tokens || [];
       const admins = users.filter(u => u.active && u.admin), noMfa = admins.filter(u => !u.mfa), oldTokens = tokens.filter(x => x.old || !x.account_active);
       const flagged = flag => persons.filter(p => p.flags.includes(flag));
@@ -22736,6 +22858,7 @@ class PersonsMixin {
     return [
       tracker ? ["mdi:wrench-outline", this.byHandGone(this.findingByKey(tracker.finding)) ? "fixWay_person_yaml" : "fixWay_replace_tracker", `data-fix-open="${this.esc(tracker.finding)}"`] : null,
       this.phoneSwapFits(p) ? ["mdi:cellphone-arrow-down", "nphMenu", `data-phone-swap="${this.esc(p.id)}"`] : null,
+      p.person ? ["mdi:account-arrow-right-outline", "plvMenu", `data-person-leaves="${this.esc(p.id)}"`] : null,
       known ? ["mdi:open-in-new", "polOpenObject", `data-object="${key}"`] : null,
       known && Object.keys(p.used).length ? ["mdi:source-fork", "persShowUses", `data-graph-open="${key}"`] : null,
       p.tokens.length ? ["mdi:key-chain-variant", "persShowTokens", 'data-view-tab="persons|tokens"'] : null,
@@ -30559,7 +30682,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.phoneSwap) this.phoneSwapClose(); if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });
@@ -30769,6 +30892,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindGoals(root);
     this.bindExchange(root);
     this.bindPhoneSwap(root);
+    this.bindPersonLeaves(root);
     this.bindReplaceWizard(root);
     this.bindDiagnostics(root);
     this.bindTraceDiag(root);
@@ -31170,7 +31294,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, RemovalMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
