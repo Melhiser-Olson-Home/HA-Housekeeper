@@ -12,6 +12,7 @@
   - Die Detailseite eines Dashboards zeigt, woher jede eigene Karte kommt.
 - **Konfiguration:** Eingebundene YAML-Dateien und Ordner, die fehlen, sind jetzt ein Befund, mit Datei, Zeile und gesuchtem Pfad. „Vor dem Update“ prüft sie ebenfalls.
 - **Sprachassistenten:** Befunde für fehlende oder deaktivierte Bestandteile (Agent, Spracherkennung, Sprachausgabe, Aktivierungswort) und für eigene Sprachbefehle mit fehlenden Entitäten.
+- **MQTT:** Geräte, die lange nichts mehr senden, aber noch im Broker angemeldet sind, erscheinen als Hinweis. Die Frist (30 Tage ab der ersten Beobachtung) ist einstellbar.
 - **Speicher & System:** Tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.
   - Einträge, deren Datei fehlt, die doppelt sind oder deren Karte kein Dashboard nutzt. Dateien bleiben liegen.
   - Ressourcen aus YAML, externe Adressen und ungenutzte Karten aus HACS bzw. Marketplace werden nur angezeigt.
