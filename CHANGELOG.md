@@ -43,6 +43,7 @@
 ### Fixed
 
 - **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
+- **“Later”:** a finding that gets worse now also comes back when a scan could not check it in between.
 - **Translations:** from Home Assistant 2026.11, texts about the Marketplace no longer contain an English “the” in the other languages.
 - **Dependencies:** in the graph the left now also shows what an object uses itself; so far it stood on the right with the users.
 - **Rating:** “Nothing uses this object” no longer appears for objects that are still in use.

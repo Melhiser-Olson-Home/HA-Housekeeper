@@ -43,6 +43,7 @@
 ### Behoben
 
 - **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
+- **„Später“:** Wird ein Befund schlimmer, kommt er auch dann zurück, wenn ein Scan ihn zwischendurch nicht prüfen konnte.
 - **Übersetzungen:** Ab Home Assistant 2026.11 steht in Texten zum Marketplace in den anderen Sprachen kein englisches „the“ mehr.
 - **Abhängigkeiten:** Im Graph steht links jetzt auch, was ein Objekt selbst benutzt; bisher stand es rechts bei den Verwendungen.
 - **Bewertung:** „Nichts nutzt dieses Objekt“ steht nicht mehr bei Objekten, die noch benutzt werden.
