@@ -27,7 +27,12 @@
 
 ### Changed
 
-- **Overview:** A sentence explains why the status ring is red despite a high score.
+- **Interface:** many small improvements, among them:
+  - The overview explains why the status ring is red despite a high score.
+  - Under Security only what is new or has risen is red. Exposure names the kinds of sensitive entities.
+  - Detail pages start with the next step.
+  - Settings, inventory and detail pages make better use of the space on phones.
+  - Singular and plural instead of “automation(s)”.
 - **Deleting and renaming:** the warning now names the integration that uses the entity in its settings.
 - **Credentials:** accounts and long-lived tokens are now under “Persons & accounts”.
 - **Device trackers of persons:** they now count as used and can no longer be deleted as long as a person uses them. Renaming or replacing one carries the person along (persons from YAML only by hand).
@@ -37,6 +42,9 @@
 
 - **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
 - **Translations:** from Home Assistant 2026.11, texts about the Marketplace no longer contain an English “the” in the other languages.
+- **Dependencies:** in the graph the left now also shows what an object uses itself; so far it stood on the right with the users.
+- **Rating:** “Nothing uses this object” no longer appears for objects that are still in use.
+- **Swapped texts:** four places showed a wrong text, for example light/dark in the settings.
 - **Display on phones:** an open row menu no longer widens the page, and in a plan the labels no longer cover the name.
 
 ## 2.5.0 - 2026-12-12

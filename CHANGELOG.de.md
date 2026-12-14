@@ -27,7 +27,12 @@
 
 ### Geändert
 
-- **Übersicht:** Ein Satz erklärt, warum der Zustandsring trotz hoher Punktzahl rot ist.
+- **Oberfläche:** Viele kleine Verbesserungen, unter anderem:
+  - Die Übersicht erklärt, warum der Zustandsring trotz hoher Punktzahl rot ist.
+  - Unter Sicherheit ist nur noch rot, was neu oder gestiegen ist. Freigaben nennen die Art der sensiblen Entitäten.
+  - Detailseiten beginnen mit dem nächsten Schritt.
+  - Einstellungen, Inventar und Detailseiten nutzen den Platz am Handy besser.
+  - Einzahl und Mehrzahl statt „Automation(en)“.
 - **Löschen und Umbenennen:** Die Warnung nennt jetzt die Integration, die die Entität in ihren Einstellungen benutzt.
 - **Zugangsdaten:** Konten und Langzeit-Tokens stehen jetzt unter „Personen & Konten“.
 - **Gerätetracker von Personen:** Sie gelten jetzt als verwendet und lassen sich nicht mehr löschen, solange eine Person sie benutzt. Beim Umbenennen oder Ersetzen zieht die Person mit (Personen aus YAML nur von Hand).
@@ -37,6 +42,9 @@
 
 - **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
 - **Übersetzungen:** Ab Home Assistant 2026.11 steht in Texten zum Marketplace in den anderen Sprachen kein englisches „the“ mehr.
+- **Abhängigkeiten:** Im Graph steht links jetzt auch, was ein Objekt selbst benutzt; bisher stand es rechts bei den Verwendungen.
+- **Bewertung:** „Nichts nutzt dieses Objekt“ steht nicht mehr bei Objekten, die noch benutzt werden.
+- **Vertauschte Texte:** An vier Stellen stand ein falscher Text, zum Beispiel bei Hell/Dunkel in den Einstellungen.
 - **Darstellung am Handy:** Ein offenes Zeilenmenü verbreitert die Seite nicht mehr, und im Plan überdecken die Kennzeichnungen nicht mehr den Namen.
 
 ## 2.5.0 - 2026-12-12
