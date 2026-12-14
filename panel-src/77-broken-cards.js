@@ -125,6 +125,7 @@ class BrokenCardsMixin {
   // Tab and card of a reference as text; inside a group the part below the card, because the card is the heading.
   placeText(f, inGroup = false) {
     const e = f.evidence?.[0], p = e?.place;
+    if (this.cardGone(f)) return this.cardGoneText(e);
     if (!p) return e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);
     return this.placeParts(p).join(" · ");

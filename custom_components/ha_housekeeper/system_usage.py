@@ -663,20 +663,25 @@ async def supervisor_part(
 
 
 async def dashboard_resources(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """The dashboard resources (custom cards): id, type and URL."""
+    """The dashboard resources (custom cards): id, type and URL; empty when they cannot be read."""
+    return await read_resources(hass) or []
+
+
+async def read_resources(hass: HomeAssistant) -> list[dict[str, Any]] | None:
+    """The same, with None when Home Assistant does not give them: nothing is known then."""
     lovelace = hass.data.get("lovelace")
     resources = getattr(lovelace, "resources", None)
     if resources is None and isinstance(lovelace, dict):
         resources = lovelace.get("resources")
     if resources is None:
-        return []
+        return None
     try:
         if hasattr(resources, "async_get_info"):
             await resources.async_get_info()
         items = resources.async_items() or []
     except Exception as err:
         _LOGGER.debug("Dashboard resources cannot be read: %s", err)
-        return []
+        return None
     return [
         {
             "id": str(item.get("id", "")),

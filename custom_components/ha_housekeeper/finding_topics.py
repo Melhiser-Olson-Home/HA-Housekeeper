@@ -25,6 +25,7 @@ _RULES: Final[dict[str, str]] = {
     "app.stopped_in_use": DOWN,
     "entity.missing_member": BROKEN_REFERENCES,
     "entity.missing_tracker": BROKEN_REFERENCES,
+    "dashboard.missing_card": BROKEN_REFERENCES,
     "config_entry.missing_attribute": BROKEN_REFERENCES,
     "automation.blocked": FAILING_AUTOMATIONS,
     "automation.goal_missed": FAILING_AUTOMATIONS,

@@ -525,6 +525,7 @@ class CausesMixin {
     const [domain, kind] = f.rule_id.split(".missing_");
     if (this.settingsGone(f)) return "open_settings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "person_yaml" : "replace_tracker";
+    if (this.cardGone(f)) return this.cardGone(f).reason === "unregistered" ? "add_resource" : this.cardGone(f).store ? "install_card" : "remove_card";
     if (f.classification === "broken_reference") {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
       return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";

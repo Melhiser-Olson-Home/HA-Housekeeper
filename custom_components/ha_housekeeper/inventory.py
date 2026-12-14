@@ -52,6 +52,7 @@ from .battery_hint import apply_battery_hints, battery_levels
 from .battery_kind import apply_battery_kinds
 from .battery_kind import excluded as battery_excluded
 from .blueprints import async_available, blueprint_path, missing_blueprint_findings
+from .card_sources import CardSources, custom_cards, missing_card_findings
 from .causes import apply_causes, counts, device_down_findings
 from .certainty import DEFAULT_WAIT, apply_certainty
 from .cleanup import (
@@ -193,7 +194,7 @@ from .stale import StaleStore
 from .start_times import StartStore
 from .state_returns import read_returns
 from .system_checks import goal_checks, service_checks
-from .system_usage import has_supervisor, supervisor_get
+from .system_usage import has_supervisor, read_resources, supervisor_get
 from .urgency import apply_urgency, chain_keys, linked_devices
 from .view_counts import view_counts
 from .visits import VisitStore
@@ -1163,6 +1164,7 @@ class InventoryScanner:
         self.activity = ActivityStore(hass)
         self.often = OftenStore(hass)
         self.batteries = BatteryStore(hass)
+        self._card_sources = CardSources()
         self.notify = NotifyStore(hass)
         self.hints = HintStore(hass)
         self.backup_auto = BackupAutoStore(hass)
@@ -2185,6 +2187,8 @@ class InventoryScanner:
             if preliminary
             else self._dashboard_action_findings(dashboards, dashboard_findings, unloaded_domains)
         )
+        # While Home Assistant starts, integrations may still add their cards.
+        card_findings = [] if preliminary else await self._card_findings(dashboards)
         windows = self._counts_from()
         _count_from_windows(entities, windows)
         findings = (
@@ -2232,6 +2236,7 @@ class InventoryScanner:
                 )
             )
             + action_findings
+            + card_findings
             + _config_entry_findings(
                 integrations,
                 observed_at,
@@ -4076,6 +4081,35 @@ class InventoryScanner:
             same = [f for f in (*broken, *found) if f["object_id"] == ident]
             annotate_findings(same, self._dashboard_configs[ident], known[ident]["references"])
         return found
+
+    async def _card_findings(self, dashboards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The custom cards of the dashboards no file brings; each dashboard learns its card sources."""
+        names = {
+            name for config in self._dashboard_configs.values() for name in custom_cards(config)
+        }
+        resources = await read_resources(self.hass) if names else None
+        if resources is None:
+            return []
+        modules = [
+            str(url)
+            for key in ("frontend_extra_module_url", "frontend_extra_js_url_es5")
+            for url in getattr(self.hass.data.get(key), "urls", ())
+        ]
+        sources = await self.hass.async_add_executor_job(
+            self._card_sources.find,
+            self.hass.config.config_dir,
+            [resource["url"] for resource in resources],
+            modules,
+            names,
+        )
+        for item in dashboards:
+            config = self._dashboard_configs.get(item["object_id"])
+            item["card_sources"] = [
+                {"card": name, **sources[name]} for name in sorted(custom_cards(config))
+            ]
+        return missing_card_findings(
+            self._dashboard_configs, sources, store_kind(self.hass) is not None
+        )
 
     async def _dashboard_inventory(
         self, existing: dict[str, set[str]]

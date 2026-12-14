@@ -11158,6 +11158,23 @@ test("an entity gone from the settings of an integration leads there, says what 
   assert.equal(el.brokenEntityFinding(helper), true, "a helper is still rewritten");
 });
 
+test("a card nothing brings says why and where, and offers the way that fits; the dashboard lists the sources", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "dashboard.missing_card", object_id: "home", classification: "broken_reference", topic: "broken_references", affected_object: "custom:lost-card", evidence: [{ location: "views/0/cards/0", reason: "unregistered", file: "/local/lost-card.js", count: 1, places: [{ view: "Main", section: 1 }], store: true }] };
+  const item = { object_type: "dashboard", object_id: "home", name: "Home", card_sources: [{ card: "fine", state: "resource", source: "/local/fine.js?v=1" }, { card: "lost-card", state: "unregistered", source: "/local/lost-card.js" }] };
+  el.data = { ...DATA, objects: [item], findings: [f] };
+  assert.equal(el.findingTitle(f), "Card custom:lost-card cannot be shown");
+  assert.equal(el.placeText(f), "Resource not added · Tab “Main” · Section 1");
+  assert.equal(el.rowWay(f), "add_resource");
+  const add = el.fixWayEntry({ way: "add_resource", kind: "link", recommended: true, path: "/config/lovelace/resources" }, f);
+  assert.ok(add.body.includes("<code>/local/lost-card.js</code>") && add.action.includes("Open resources") && add.effect === "tab");
+  assert.equal(el.fixWayEntry({ way: "open_editor", kind: "panel" }, f).name, "Take the card off the dashboard");
+  assert.equal(el.rowWay({ ...f, evidence: [{ ...f.evidence[0], reason: "none" }] }), "install_card");
+  const html = el.cardSourcesCard(item);
+  assert.ok(html.includes("1 without a source") && html.indexOf("lost-card") < html.indexOf("fine.js"));
+  assert.equal(el.cardSourcesCard({ ...item, card_sources: [] }), "");
+});
+
 test("a person with a tracker that is gone says what became of it and offers replacing, one from YAML the steps by hand", () => {
   const { el } = panel("en");
   const f = { key: "k", rule_id: "entity.missing_tracker", object_id: "person.anna", classification: "broken_reference", topic: "broken_references", affected_object: "device_tracker.old", suggestions: ["device_tracker.new"], evidence: [{ location: "device_trackers", gone: "renamed", new_id: "device_tracker.new" }] };

@@ -143,6 +143,12 @@ def _broken_ways(
             suggestion=suggestions[0] if suggestions else None,
         )
         return [replace, _way("open_person", "link", path="/config/person")]
+    if kind == "card":
+        evidence = (finding.get("evidence") or [{}])[0]
+        if evidence.get("reason") == "unregistered":
+            ways.append(_way("add_resource", "link", True, path="/config/lovelace/resources"))
+        elif evidence.get("store"):
+            ways.append(_way("install_card", "link", True, path="/hacs/dashboard"))
     if kind == "entity" and finding.get("affected_object"):
         suggestions = finding.get("suggestions") or []
         ways.append(
