@@ -11072,3 +11072,17 @@ test("after a capped plan of stage 4 the rest stays marked, and several silent s
   assert.equal(el.staleSuggestion([silent(400, 48), silent(50)]).hours, 432, "the longest silence counts too");
   assert.equal(el.staleSuggestion([silent(200), silent(50)]).hours, 224, "without a pause: a week, or a day beyond the silence");
 });
+
+test("an entity gone from the settings of an integration leads there, says what became of it and is not offered for replacing", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "config_entry.missing_entity", object_id: "e1", classification: "broken_reference", topic: "broken_references", affected_object: "sensor.old", suggestions: ["sensor.new"], evidence: [{ location: "options/co2", integration_settings: true, gone: "renamed", new_id: "sensor.new" }] };
+  el.data = { ...DATA, objects: [{ object_type: "config_entry", object_id: "e1", name: "Proxon", domain: "proxon" }], findings: [f] };
+  assert.equal(el.findingTitle(f), "Uses sensor.old in its settings");
+  assert.equal(el.suggestHtml(f), "Renamed: is now called sensor.new");
+  assert.equal(el.brokenEntityFinding(f), false);
+  assert.equal(el.rowWay(f), "open_settings");
+  const entry = el.fixWayEntry({ way: "open_integration", kind: "link", recommended: true, path: "/config/integrations/integration/proxon" }, f);
+  assert.ok(entry.hint === "Pick sensor.new there." && entry.body.includes("Proxon") && entry.action.includes("Open the integration") && entry.effect === "tab");
+  const helper = { ...f, evidence: [{ location: "source" }] };
+  assert.equal(el.brokenEntityFinding(helper), true, "a helper is still rewritten");
+});

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"dce619ae1e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7d7b3c287f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"06a47dd427"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8284ff7ac8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"aaeeecb4ac"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c3d93f441c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a0b1f2718"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5f0d4df7b3"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"15ff3f20fa"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9607d4ef18"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e55daf6d87"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6f0858ee53"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"79bd02f902"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"52cc064401"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4f0eb74484"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"78b1fa6b0d"}];
 
 const TEXT = {
   de: {
@@ -1976,7 +1976,7 @@ class StylesMixin {
 .lfname{padding-top:7px;font-weight:600}
 .lfsection{padding:14px 16px 6px;border-bottom:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .lfchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lfchip{border-radius:99px}.lfchip{display:inline-flex;align-items:center;gap:6px}.fixwhy{display:block;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));margin-top:3px}.fixrecline{margin:0 0 10px}.fixrecline b{color:var(--hk-text)}.lfchip.none{opacity:.55}.lfchip:hover{border-color:var(--hk-blue)}.lfchip.on{background:var(--hk-blue-solid,var(--hk-blue));border-color:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-weight:600}.lfchip.on::before{content:"\\2713"}
+.lfchip{border-radius:99px}.lfchip{display:inline-flex;align-items:center;gap:6px}.fixwhy{display:block;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));margin-top:3px}.fixrecline{margin:0 0 10px}.setsteps{margin:0;padding-left:20px;display:grid;gap:4px;overflow-wrap:anywhere}.fixrecline b{color:var(--hk-text)}.lfchip.none{opacity:.55}.lfchip:hover{border-color:var(--hk-blue)}.lfchip.on{background:var(--hk-blue-solid,var(--hk-blue));border-color:var(--hk-blue-solid,var(--hk-blue));color:var(--hk-on,#fff);font-weight:600}.lfchip.on::before{content:"\\2713"}
 .lffind{flex:1 1 100%;min-width:0;padding:7px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}
 .lfchip i{font-style:normal;color:var(--hk-muted);background:var(--hk-soft);border-radius:99px;padding:0 8px;font-weight:500;font-size:calc(12px*var(--hk-fs,1))}.lfchip.on i{background:rgba(255,255,255,.22);color:inherit}
 .lffoot{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--hk-soft)}.lffoot strong{font-size:calc(15px*var(--hk-fs,1))}
@@ -3808,6 +3808,7 @@ class FindingsMixin {
   findingTitle(f) {
     const sub = f.rule_id.split(".")[1] || f.rule_id;
     if (f.rule_id === "config_entry.missing_attribute") return this.t("findingMissingAttr", { attr: ((f.evidence || [])[0]?.attributes || []).join(", "), target: f.affected_object });
+    if (this.settingsGone(f)) return this.t("settingsUses", { target: f.affected_object });
     // A reference that leads nowhere: "Refers to entity sensor.x".
     if (sub.startsWith("missing_")) return this.t("refersTo", { kind: languageInfo(this.lang).lowerKind ? this.t(sub).toLowerCase() : this.t(sub), target: f.affected_object });
     if (f.rule_id === "entity.possible_duplicate") return `${this.t("duplicateOf")} ${f.affected_object}`;
@@ -7409,7 +7410,8 @@ class DiagnosisMixin {
       }
       const helperBroken = this.data.findings.filter(f => f.rule_id === "config_entry.missing_entity" && f.object_id === item.object_id);
       helperBroken.forEach(f => rows.push(this.check(t("missing_entity"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
-      if (helperBroken.length) { cause = t("cause_helper_broken", { count: helperBroken.length }); hint = t("hint_helper_broken"); tone = "red"; }
+      if (helperBroken.some(f => this.settingsGone(f))) { cause = this.tCount("causeSettingsGone", helperBroken.length); hint = t("hintSettingsGone"); tone = "red"; }
+      else if (helperBroken.length) { cause = t("cause_helper_broken", { count: helperBroken.length }); hint = t("hint_helper_broken"); tone = "red"; }
       const helperCalls = this.data.findings.filter(f => f.rule_id === "config_entry.missing_service" && f.object_id === item.object_id);
       helperCalls.forEach(f => rows.push(this.check(t("missing_service"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
       if (helperCalls.length) {
@@ -12437,7 +12439,7 @@ class CausesMixin {
 
   // A reference to an entity that is gone: the entity can be replaced by another, with the first suggestion filled in when there is one.
   brokenEntityFinding(f) {
-    return Boolean(f) && !f.ignored && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object || "").includes(".");
+    return Boolean(f) && !f.ignored && !this.settingsGone(f) && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object || "").includes(".");
   }
 
   // What an object note does for a finding: it keeps an outage quiet (the kinds of finding marks.py hides), and for any other
@@ -12770,6 +12772,7 @@ class CausesMixin {
   // "Fix" names no way, so the row names the one the page Fix recommends (fix_ways.py); "" where there is none to name.
   rowWay(f) {
     const [domain, kind] = f.rule_id.split(".missing_");
+    if (this.settingsGone(f)) return "open_settings";
     if (f.classification === "broken_reference") {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
       return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";
@@ -21688,8 +21691,50 @@ Object.assign(TEXT.en, {
   brokenOrphanHint: "The card {card} (tab “{view}”) looks abandoned: {missing} of {total} references are broken. Check whether you can remove it as a whole instead of repairing each line.",
   brokenOrphan: "The card looks abandoned: {missing} of {total} references are broken. Check whether it can be removed as a whole instead of repairing each line.",
 });
+// An entity that is gone but still named in the settings of an integration: only the integration itself can change them.
+Object.assign(TEXT.de, {
+  settingsUses: "Benutzt {target} in den Einstellungen",
+  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in",
+  fixWay_open_settings: "In der Integration ändern", fixWayHint_open_settings: "Dort eine andere Entität wählen.", fixWayHint_open_settings_new: "Dort {id} wählen.",
+  settingsOpen: "Integration öffnen", settingsStep1: "Öffne die Integration und wähle bei „{name}“ Konfigurieren.", settingsStep2: "Wähle statt {old} eine Entität, die es gibt.", settingsStep2New: "Wähle statt {old} die Entität {id}.",
+  settingsSimilar: "Ähnliche Namen: {ids}", settingsDone: "Geändert, neu prüfen",
+  fcRecFixSettings: "Die Einstellungen einer Integration kann nur sie selbst ändern, Housekeeper schreibt dort nichts um.",
+  causeSettingsGone: "Diese Integration benutzt in ihren Einstellungen {count} Entitäten, die es nicht mehr gibt.", causeSettingsGone1: "Diese Integration benutzt in ihren Einstellungen 1 Entität, die es nicht mehr gibt.",
+  hintSettingsGone: "Öffne bei der Integration „Konfigurieren“ und wähle eine andere Entität.",
+});
+Object.assign(TEXT.en, {
+  settingsUses: "Uses {target} in its settings",
+  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in",
+  fixWay_open_settings: "Change it in the integration", fixWayHint_open_settings: "Pick another entity there.", fixWayHint_open_settings_new: "Pick {id} there.",
+  settingsOpen: "Open the integration", settingsStep1: "Open the integration and choose Configure at “{name}”.", settingsStep2: "Instead of {old}, pick an entity that exists.", settingsStep2New: "Instead of {old}, pick the entity {id}.",
+  settingsSimilar: "Similar names: {ids}", settingsDone: "Changed, check again",
+  fcRecFixSettings: "Only the integration itself can change its settings; Housekeeper rewrites nothing there.",
+  causeSettingsGone: "This integration uses {count} entities in its settings that no longer exist.", causeSettingsGone1: "This integration uses 1 entity in its settings that no longer exists.",
+  hintSettingsGone: "Open “Configure” at the integration and pick another entity.",
+});
 
 class BrokenCardsMixin {
+  // What the scan knows of an entity that is gone from the settings of an integration (no helper); null for any other finding.
+  settingsGone(f) {
+    const e = f?.evidence?.[0];
+    return e?.integration_settings ? e : null;
+  }
+
+  // What became of it: "is now called sensor.x" or "on 30 Nov 2026, came from “eltako”".
+  settingsFate(e) {
+    if (e.gone === "renamed") return this.t("settingsNow", { id: e.new_id });
+    return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
+  }
+
+  settingsState(e) { return `${this.t(e.gone === "renamed" ? "settingsRenamed" : "settingsDeleted")}: ${this.settingsFate(e)}`; }
+
+  // The steps by hand on the page Fix, with the look afterwards.
+  settingsBody(f, e) {
+    const name = this.findObject(this.findingKey(f))?.name || f.object_id;
+    const similar = e.gone !== "renamed" && f.suggestions?.length ? `<p class="factnote">${this.esc(this.t("settingsSimilar", { ids: f.suggestions.join(", ") }))}</p>` : "";
+    return `<ol class="setsteps"><li>${this.esc(this.t("settingsStep1", { name }))}</li><li>${this.esc(this.t(e.gone === "renamed" ? "settingsStep2New" : "settingsStep2", { old: f.affected_object, id: e.new_id }))}</li></ol>${similar}<div><button type="button" class="btn small" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("settingsDone")}</button></div>`;
+  }
+
   // Tab and card of a reference as text; inside a group the part below the card, because the card is the heading.
   placeText(f, inGroup = false) {
     const e = f.evidence?.[0], p = e?.place;
@@ -21705,12 +21750,14 @@ class BrokenCardsMixin {
 
   suggestText(f) {
     if (f.runtime_created) return this.t("brokenRuntimeScene");
+    const gone = this.settingsGone(f);
+    if (gone) return this.settingsState(gone);
     return f.suggestions?.length ? this.t("brokenMaybe", { ids: f.suggestions.join(", ") }) : "";
   }
 
   // The same as HTML: each suggestion opens the replacement with the missing ID and this one filled in.
   suggestHtml(f) {
-    if (f.runtime_created || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
+    if (f.runtime_created || this.settingsGone(f) || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
     const ids = f.suggestions.map(id => `<button type="button" class="linkbtn" data-act-replace="${this.esc(f.affected_object)}" data-repl-new="${this.esc(id)}">${this.esc(id)}</button>`);
     return this.t("brokenMaybe", { ids: ids.join(", ") });
   }
@@ -23456,7 +23503,7 @@ class FixMixin {
     const kinds = ["automation", "script", "dashboard", "config_entry"].map(k => [k, all.filter(x => x.rule_id.startsWith(`${k}.`)).length]).filter(([, n]) => n).map(([k, n]) => this.tCount(`fixAllKind_${k}`, n)).join(", ");
     const [R, A, B, G, M] = ["alert-circle-outline:red", "progress-wrench:amber", "clock-outline:blue", "eye-off-outline:green", "link-variant:blue"];
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
-    const object = this.findObject(this.findingKey(f));
+    const object = this.findObject(this.findingKey(f)), gone = this.settingsGone(f);
     const outage = OUTAGE_RULES.includes(f.rule_id) && Boolean(since), lead = !allCause && object;
     const span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     // The question names the object once, as the link to its page (a placeholder stands for it until the name is set in).
@@ -23477,6 +23524,8 @@ class FixMixin {
         this.fixFailure?.failure ? line("alert-circle-outline", this.t("fixLastFailure"), this.esc(this.fixFailureText(this.fixFailure.failure))) : "",
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
+        gone ? line(gone.gone === "renamed" ? "rename-outline" : "delete-outline", this.t(gone.gone === "renamed" ? "settingsRenamed" : "settingsDeleted"), this.esc(this.settingsFate(gone))) : "",
+        gone ? line("map-marker-outline", this.t("settingsPlace"), this.esc((gone.locations || [gone.location]).join(", "))) : "",
       ].join("");
       return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question), quiet: true }) + extra, question, lines);
     }
@@ -23610,9 +23659,11 @@ class FixMixin {
     const key = this.findingKey(f), object = this.findObject(key);
     let action = "";
     // Replacing a called action is the way "replace the target" with a name and a sentence of its own.
-    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : w.way;
+    const gone = w.way === "open_integration" ? this.settingsGone(f) : null;
+    const slug = w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : gone ? "open_settings" : w.way;
+    const hint = gone?.gone === "renamed" ? this.t("fixWayHint_open_settings_new", { id: gone.new_id }) : this.t(`fixWayHint_${slug}`);
     const name = this.t(`fixWay_${slug}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
-    if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${name}</button>`;
+    if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${gone ? this.t("settingsOpen") : name}</button>`;
     else if (w.way === "catch_error") {
       const step = this.fixFailure?.failure?.step;
       action = this.fixFailure?.failed ? `<small class="factnote">${this.t("fixCatchLoadFailed")}</small><button type="button" class="btn small" data-fix-failure-retry>${this.t("actRetry")}</button>`
@@ -23641,23 +23692,23 @@ class FixMixin {
     // On the page Fix the note is the field "objects" of the dialog below the ways, as in the menu of a row.
     else if (w.way === "mark" && object && MARK_TYPES.includes(object.object_type)) action = `<button type="button" class="btn" ${this.view === "fix" && f?.key ? this.dsegAttrs([f.key], "object", "note") : `data-watch-mark="${this.esc(key)}"`}><ha-icon icon="${FSEL_ICONS.mark}"></ha-icon>${name}</button>`;
     else if (w.kind === "panel" && object) action = `<button type="button" class="btn" data-fix-object="${this.esc(key)}"><ha-icon icon="mdi:tools"></ha-icon>${name}</button>`;
-    return { action, name, slug };
+    return { action, name, slug, hint };
   }
 
   // One way as a card: its name, what it does, and the button that starts it; the recommended one is marked.
   // ``opts.queue``: the plans of the way are marked for the end of the stage (the cleanup); ``opts.badge`` false leaves the "recommended" badge out.
   fixWayCard(w, f, list = false, opts = {}) {
-    const { action, name, slug } = this.fixWayAction(w, f, opts);
+    const { action, name, hint } = this.fixWayAction(w, f, opts);
     const badge = opts.badge ?? w.recommended;
     // A way with a button says what it does once, on the button; the explanation stands beside it. One without (wait, restart) keeps its name as the title.
     // In the cleanup every way is one row: icon, what it does, and the button; only the recommended button is filled.
     if (list) {
-      if (!action) return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:information-outline"></ha-icon></span><span class="fctxt"><strong>${this.esc(name)}${badge ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${slug}`))}</small></span></div>`;
+      if (!action) return `<div class="fcway"><span class="fcii fcii-mute"><ha-icon icon="mdi:information-outline"></ha-icon></span><span class="fctxt"><strong>${this.esc(name)}${badge ? ` <span class="pill ok">${this.t("fixRecommended")}</span>` : ""}</strong><small>${this.esc(hint)}</small></span></div>`;
       const icon = FIX_WAY_ICONS[w.way] || "mdi:wrench-outline";
-      return this.fixRow(icon, this.t(`fixWayHint_${slug}`), action.replace('class="btn', w.recommended ? 'class="btn primary' : 'class="btn'), w.recommended, badge);
+      return this.fixRow(icon, hint, action.replace('class="btn', w.recommended ? 'class="btn primary' : 'class="btn'), w.recommended, badge);
     }
     const pill = w.recommended ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : "";
-    const text = action ? `${pill}<span class="fixwayhint">${this.esc(this.t(`fixWayHint_${slug}`))}</span>` : `<strong>${this.esc(name)}${pill ? ` ${pill.trim()}` : ""}</strong><small>${this.esc(this.t(`fixWayHint_${slug}`))}</small>`;
+    const text = action ? `${pill}<span class="fixwayhint">${this.esc(hint)}</span>` : `<strong>${this.esc(name)}${pill ? ` ${pill.trim()}` : ""}</strong><small>${this.esc(hint)}</small>`;
     return `<div class="row fixway"><span class="row-text">${text}</span>${action}</div>`;
   }
 
@@ -23689,17 +23740,18 @@ class FixMixin {
   // One way of the finding as an entry of the choice: the row (icon, name, its first sentence), the details beside it
   // (what it does, a select it needs) and the button of the foot that starts it.
   fixWayEntry(w, f) {
-    const found = this.fixWayAction(w, f), { name, slug } = found;
+    const found = this.fixWayAction(w, f), { name, slug, hint } = found;
     let body = "", action = found.action;
     if (w.way === "replace_target" && w.target_kind) {
       const pick = this.fixReplacePick(w, name);
       body = pick.select ? `<label class="mfield fixpick"><span>${this.t("fixReplaceWith")}</span>${pick.select}</label>` : pick.none;
       action = pick.button;
     } else if (action && !action.startsWith("<button")) { body = action; action = ""; }
+    if (slug === "open_settings") body = this.settingsBody(f, this.settingsGone(f));
     // A way that is only advice (wait, restart) is done by the person: its button leads to the check.
     if (!action && w.kind === "info") action = `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`;
     const effect = /data-fix-self-done/.test(action) ? "check" : /data-fc-plan|data-fix-id-replace|data-fix-remove|data-fix-catch/.test(action) ? "preview" : /data-ha-path/.test(action) ? "tab" : /data-fix-object|data-fix-replace|data-fix-round|data-fix-open/.test(action) ? "page" : "";
-    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint: this.t(`fixWayHint_${slug}`), body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
+    return { id: `way:${slug}`, way: w.way, rec: Boolean(w.recommended), icon: FIX_WAY_ICONS[w.way] || (w.kind === "info" ? "mdi:information-outline" : "mdi:wrench-outline"), name, hint, body, action, effect, off: FC_PLAN_WAYS.includes(w.way) && this.fcReadOnly(), leaves: ["open_editor", "open_integration", "reauth", "start_app"].includes(w.way) ? this.t(w.way === "open_editor" && f.topic === "broken_references" ? "fcNewTabHintCheck" : "fcNewTabHint") : "" };
   }
 
   // A step the object itself offers (a plan with its preview, the auto-pause) as an entry of the choice.
@@ -23773,7 +23825,7 @@ class FixMixin {
       if (lead && whyOk && rec?.body && !["stale", "check"].includes(lead.id)) whyText = rec.body;
       else if (!lead && rec?.body && asked !== "fix" && !this.fixSortRec(asked, sortEntries)) recLine = `<p class="fixwhy fixrecline"><b>${this.esc(this.t("fcRecLabel"))}: ${this.esc(rec.head)}</b> ${this.esc(rec.body)}</p>`;
       // After a reference was repaired by hand, Housekeeper looks again: an entry of the menu, which stays whatever the list does.
-      if (!this.fixAll && f.topic === "broken_references") menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
+      if (!this.fixAll && f.topic === "broken_references" && !this.settingsGone(f)) menu.push({ icon: "mdi:check", name: this.t("fcRecheckBtn"), hint: this.t("fcRecheckAsk"), attrs: "data-fix-self-done" });
       if (roundLink && !this.fixAll) menu.push({ icon: "mdi:broom", name: this.t("fixRoundLink"), hint: this.t("fixRoundMore"), attrs: "data-fix-round" });
       if (!entries.length) note = this.fixWaysFailed ? `<p class="factnote">${this.t("fixWaysFailed")}</p><button type="button" class="btn small" data-fix-ways-retry>${this.t("actRetry")}</button>` : `<p class="factnote">${this.t("fixNoWays")}</p>`;
     }
@@ -28221,6 +28273,7 @@ class FcRecommendMixin {
     // Judged from the runs of the last days: it can end on its own, so it is not called permanent.
     if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
+    if (this.settingsGone(f)) return "fcRecFixSettings";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.

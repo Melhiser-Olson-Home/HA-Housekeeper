@@ -190,7 +190,7 @@ class CausesMixin {
 
   // A reference to an entity that is gone: the entity can be replaced by another, with the first suggestion filled in when there is one.
   brokenEntityFinding(f) {
-    return Boolean(f) && !f.ignored && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object || "").includes(".");
+    return Boolean(f) && !f.ignored && !this.settingsGone(f) && f.classification === "broken_reference" && f.rule_id.endsWith("_entity") && String(f.affected_object || "").includes(".");
   }
 
   // What an object note does for a finding: it keeps an outage quiet (the kinds of finding marks.py hides), and for any other
@@ -523,6 +523,7 @@ class CausesMixin {
   // "Fix" names no way, so the row names the one the page Fix recommends (fix_ways.py); "" where there is none to name.
   rowWay(f) {
     const [domain, kind] = f.rule_id.split(".missing_");
+    if (this.settingsGone(f)) return "open_settings";
     if (f.classification === "broken_reference") {
       if (kind === "service") return domain !== "dashboard" || f.evidence?.[0]?.rewritable ? "replace_action" : "open_editor";
       return f.affected_object && (kind === "entity" || ["area", "floor", "label"].includes(kind) && ["automation", "script", "scene", "dashboard"].includes(domain)) ? "replace_target" : "open_editor";

@@ -205,6 +205,7 @@ class FcRecommendMixin {
     // Judged from the runs of the last days: it can end on its own, so it is not called permanent.
     if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
+    if (this.settingsGone(f)) return "fcRecFixSettings";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
