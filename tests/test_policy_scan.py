@@ -1,0 +1,63 @@
+"""The rules on what a real scan leaves, not on objects made by hand."""
+
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("homeassistant")
+pytest.importorskip("pytest_homeassistant_custom_component")
+
+from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.helpers import entity_registry as er  # noqa: E402
+from homeassistant.setup import async_setup_component  # noqa: E402
+
+from custom_components.ha_housekeeper.inventory import InventoryScanner  # noqa: E402
+from custom_components.ha_housekeeper.policies import policies  # noqa: E402
+
+
+async def _violations(hass: HomeAssistant, automations: list[dict], *rules: str) -> dict:
+    assert await async_setup_component(hass, "automation", {"automation": automations})
+    await hass.async_block_till_done()
+    scanner = InventoryScanner(hass)
+    await scanner.async_initialize()
+    snapshot = await scanner.async_scan()
+    result = policies(
+        hass,
+        snapshot,
+        scanner.policies,
+        scanner.ignored,
+        only=frozenset(rules),
+        details=scanner.get_details,
+    )
+    return {r["id"]: [i["object_id"] for i in r["items"]] for r in result["rules"] if r["enabled"]}
+
+
+async def test_rules_see_triggers_and_actions(hass: HomeAssistant) -> None:
+    registry = er.async_get(hass)
+    registry.async_get_or_create("light", "test", "l1", suggested_object_id="a")
+    registry.async_get_or_create(
+        "sensor", "test", "b1", suggested_object_id="phone", original_device_class="battery"
+    )
+    hass.states.async_set("light.a", "off")
+    hass.states.async_set("sensor.x", "1")
+    hass.states.async_set("sensor.phone", "5", {"device_class": "battery"})
+    lit = {
+        "id": "a1",
+        "alias": "Lit",
+        "triggers": [{"trigger": "template", "value_template": "{{ is_state('sensor.x', '1') }}"}],
+        "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.a"}}],
+    }
+    every = "{{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | list }}"
+    watch = {
+        "id": "a2",
+        "alias": "Watch",
+        "triggers": [{"trigger": "event", "event_type": "check"}],
+        "conditions": [{"condition": "template", "value_template": every}],
+        "actions": [{"action": "homeassistant.check_config"}],
+    }
+    rules = ("automation_literal_ids", "turn_on_only", "battery_no_automation")
+    assert await _violations(hass, [lit, watch], *rules) == {
+        "automation_literal_ids": ["automation.lit"],
+        "turn_on_only": ["light.a"],
+        "battery_no_automation": [],
+    }

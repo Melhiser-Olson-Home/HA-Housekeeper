@@ -135,6 +135,11 @@ def test_turning_off_by_area_or_group_counts() -> None:
     group = script("light", target={"entity_id": "light.all"})
     edge = {"source": "entity:light.all", "target": "entity:light.a", "relation": "INCLUDES"}
     assert ids(run([*base, group], "turn_on_only", edges=[edge])) == []
+    scene = obj(
+        "script", "script.s", actions=[{"action": "scene.turn_on", "entity_id": "scene.night"}]
+    )
+    edge = {"source": "scene:scene.night", "target": "entity:light.a", "relation": "REFERENCES"}
+    assert ids(run([*base, scene], "turn_on_only", edges=[edge])) == []
 
 
 def test_exposure_and_battery_rules() -> None:

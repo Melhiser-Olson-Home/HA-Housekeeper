@@ -121,6 +121,7 @@ async def websocket_policies(
             scanner.low_battery_percent,
             await auth_facts(hass, scanner.policies.enabled),
             await resource_facts(hass, scanner.policies.enabled, snapshot),
+            details=scanner.get_details,
         )
     except Exception as err:
         connection.send_error(msg["id"], "policies_failed", f"{type(err).__name__}: {err}")

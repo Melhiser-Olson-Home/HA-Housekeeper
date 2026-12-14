@@ -9,7 +9,7 @@ list of Housekeeper (the key is ``policy.<rule>|<object id>|``).
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
@@ -93,6 +93,13 @@ DOMAIN_SHAPE = re.compile(r"^[a-z0-9_]{1,40}$")
 PREFIX_SHAPE = re.compile(r"^[a-z0-9_]{1,30}$")
 ALSO_LIMIT = 3
 KEY_PREFIX = "policy."
+# Rules that read the configuration of an object, which the scan keeps apart from the snapshot.
+NEEDS_DETAILS = {
+    "automation_literal_ids": ("automation",),
+    "turn_on_only": ("automation", "script"),
+    "battery_no_automation": ("automation", "script"),
+    "dashboard_disabled_entities": ("dashboard",),
+}
 # Rules that no longer exist: what was decided about them is cleared away.
 REMOVED_KEYS = tuple(
     f"{KEY_PREFIX}{rule}|"
@@ -537,14 +544,29 @@ def policies(
     auth: dict[str, Any] | None = None,
     resources: list[dict[str, Any]] | None = None,
     only: frozenset[str] | None = None,
+    details: Callable[[str, str], dict[str, Any] | None] | None = None,
 ) -> PoliciesResult:
     """The result for the panel: the rules, how many objects break each, and which are hidden.
+
+    ``details`` gives the triggers, conditions, actions and references of an object, which the
+    snapshot leaves out; without it the rules in ``NEEDS_DETAILS`` find nothing.
 
     ``only`` evaluates these rules, switched on or not, instead of the ones that are on.
     """
     from homeassistant.helpers import entity_registry as er
 
     enabled = store.enabled if only is None else only
+    wanted = {kind for rule in enabled for kind in NEEDS_DETAILS.get(rule, ())}
+    if details is not None and wanted:
+        snapshot = {
+            **snapshot,
+            "objects": [
+                {**item, **(details(item["object_type"], item["object_id"]) or {})}
+                if item["object_type"] in wanted
+                else item
+                for item in snapshot["objects"]
+            ],
+        }
     registry = er.async_get(hass)
     labelled = {
         item["object_id"]

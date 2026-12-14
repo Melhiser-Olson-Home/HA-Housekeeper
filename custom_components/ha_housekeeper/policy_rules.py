@@ -420,38 +420,49 @@ def _named(node: dict[str, Any], key: str) -> set[str]:
     return {i for block in blocks if isinstance(block, dict) for i in _ids(block.get(key))}
 
 
-def _reached(
-    service: str,
-    node: dict[str, Any],
-    entities: dict[str, dict[str, Any]],
-    devices: dict[str, dict[str, Any]],
-    areas: list[dict[str, Any]],
-) -> set[str]:
-    """The entities a call reaches through a device, an area, a floor, a label or ``all``."""
-    device_ids, area_ids = _named(node, "device_id"), _named(node, "area_id")
-    floors, labels = _named(node, "floor_id"), _named(node, "label_id")
-    everything = "all" in _named(node, "entity_id")
-    if not (device_ids or area_ids or floors or labels or everything):
-        return set()
-    area_ids |= {
-        a["object_id"]
-        for a in areas
-        if a.get("floor_id") in floors or labels & set(a.get("labels") or [])
-    }
-    domain = service.split(".", 1)[0]
-    found: set[str] = set()
-    for entity_id, item in entities.items():
-        if domain not in ("homeassistant", "device", entity_id.split(".", 1)[0]):
-            continue
-        device = devices.get(item.get("device_id") or "") or {}
-        if (
-            everything
-            or item.get("device_id") in device_ids
-            or (item.get("area_id") or device.get("area_id")) in area_ids
-            or labels & {*(item.get("labels") or []), *(device.get("labels") or [])}
+class _Reach:
+    """The entities by device, area and label, collected once for all calls that turn something off."""
+
+    def __init__(
+        self,
+        entities: dict[str, dict[str, Any]],
+        devices: dict[str, dict[str, Any]],
+        areas: list[dict[str, Any]],
+    ) -> None:
+        self.entities, self.areas = entities, areas
+        self.by: dict[tuple[str, str], set[str]] = {}
+        for entity_id, item in entities.items():
+            device = devices.get(item.get("device_id") or "") or {}
+            places = [("device", item.get("device_id"))]
+            places.append(("area", item.get("area_id") or device.get("area_id")))
+            labels = {*(item.get("labels") or []), *(device.get("labels") or [])}
+            places += [("label", label) for label in labels]
+            for kind, place in places:
+                if place:
+                    self.by.setdefault((kind, place), set()).add(entity_id)
+
+    def of(self, service: str, node: dict[str, Any]) -> set[str]:
+        """The entities a call reaches through a device, an area, a floor, a label or ``all``."""
+        floors, labels = _named(node, "floor_id"), _named(node, "label_id")
+        area_ids = _named(node, "area_id") | {
+            a["object_id"]
+            for a in self.areas
+            if a.get("floor_id") in floors or labels & set(a.get("labels") or [])
+        }
+        found: set[str] = set()
+        if "all" in _named(node, "entity_id"):
+            found.update(self.entities)
+        for kind, places in (
+            ("device", _named(node, "device_id")),
+            ("area", area_ids),
+            ("label", labels),
         ):
-            found.add(entity_id)
-    return found
+            for place in places:
+                found |= self.by.get((kind, place), set())
+        domain = service.split(".", 1)[0]
+        if domain in ("homeassistant", "device"):
+            return found
+        return {entity_id for entity_id in found if entity_id.split(".", 1)[0] == domain}
 
 
 def turn_on_only(
@@ -465,22 +476,25 @@ def turn_on_only(
     """Entities that automations or scripts turn on and nothing ever turns off (a hint).
 
     Turning off counts however the entity is reached: by its id, its device, area, floor or label,
-    or as a member of a group.
+    as a member of a group or in a scene, which may switch it off.
     """
+    reach = _Reach(entities, devices or {}, areas or [])
     on: set[str] = set()
     off: set[str] = set()
     for item in [*_config_automations(automations), *scripts]:
         # Also what sits inside "choose", "if", "repeat" and "parallel".
         for service, node in _call_nodes(item.get("actions") or []):
             ids = _entity_ids(node)
-            if service.endswith(".turn_on"):
+            if service.startswith("scene.") or service.endswith((".turn_off", ".toggle")):
+                off |= ids | reach.of(service, node)
+            elif service.endswith(".turn_on"):
                 on |= ids
-            elif service.endswith((".turn_off", ".toggle")) or service.startswith("scene."):
-                off |= ids | _reached(service, node, entities, devices or {}, areas or [])
     members: dict[str, set[str]] = {}
     for edge in edges or []:
         source, target = str(edge.get("source", "")), str(edge.get("target", ""))
-        if edge.get("relation") == "INCLUDES" and source.startswith("entity:"):
+        if (
+            edge.get("relation") == "INCLUDES" and source.startswith("entity:")
+        ) or source.startswith("scene:"):
             members.setdefault(source.split(":", 1)[1], set()).add(target.split(":", 1)[1])
     todo = list(off)
     while todo:
