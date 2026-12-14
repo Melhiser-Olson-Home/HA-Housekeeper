@@ -124,6 +124,15 @@ def test_who_a_dashboard_view_is_limited_to() -> None:
     }
     assert viewer_groups(config) == [("A", {"u1"}), ("A", {"u2"})]
 
+    def seen(kind: str, *parts: dict) -> list[set[str]]:
+        card = {"visibility": [{"condition": kind, "conditions": list(parts)}]}
+        return [users for _, users in viewer_groups({"views": [{"cards": [card]}]})]
+
+    one, two = ({"condition": "user", "users": [u]} for u in ("u1", "u2"))
+    light = {"condition": "state", "entity": "light.a", "state": "on"}
+    assert seen("not", one) == [] and seen("or", one, light) == [], "others see these as well"
+    assert seen("or", one, two) == [{"u1", "u2"}] and seen("and", one, light) == [{"u1"}]
+
 
 async def test_the_same_sensor_of_two_phones_is_matched_by_the_name_of_the_app(
     hass: HomeAssistant,

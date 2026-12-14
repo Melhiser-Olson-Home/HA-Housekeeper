@@ -70,11 +70,19 @@ def mark(
     last = {(_file(row["url"]), row["type"]): row["url"] for row in rows}
     latest = {(_file(row["url"]), row["type"]): index for index, row in enumerate(rows)}
     unread = [] if _all_read(snapshot) else ["resource_dashboards_unread"]
+    # A card whose file was not found for certain may come from any of the scripts.
+    open_cards = any(
+        card.get("state") == "unknown"
+        for item in _dashboards(snapshot)
+        for card in item.get("card_sources") or []
+    )
     for index, row in enumerate(rows):
         used_by = users.get(_file(row["url"]), [])
         # The scan reads a script more closely than the list of its elements.
         if used_by and row["status"] in ("unused", "unknown"):
             row["status"] = "used"
+        elif open_cards and row["status"] == "unused":
+            row["status"] = "unknown"
         status, same = row["status"], (_file(row["url"]), row["type"])
         double = status not in ("missing", "external") and latest[same] != index
         row["stays"] = last[same] if double else None
@@ -130,7 +138,14 @@ async def listed(hass: HomeAssistant, resource_id: str) -> bool:
 async def remove(hass: HomeAssistant, resource_id: str, info: Mapping[str, Any]) -> dict[str, Any]:
     """Take one entry out; returns what undo needs."""
     await _collection(hass).async_delete_item(resource_id)
-    return {"resource": {"url": info["url"], "type": info["res_type"]}}
+    resource = {"url": info["url"], "type": info["res_type"]}
+    return {"resource": resource, "same": await _same(hass, resource)}
+
+
+async def _same(hass: HomeAssistant, resource: Mapping[str, Any]) -> int:
+    """How many entries have exactly this address and type."""
+    rows = await read_resources(hass) or []
+    return sum((r["url"], r["type"]) == (resource["url"], resource["type"]) for r in rows)
 
 
 async def undo(hass: HomeAssistant, result: Mapping[str, Any]) -> str:
@@ -138,6 +153,7 @@ async def undo(hass: HomeAssistant, result: Mapping[str, Any]) -> str:
     collection, resource = _collection(hass), result["resource"]
     if collection is None:
         return "conflict_gone"
-    if not any(item["url"] == resource["url"] for item in await read_resources(hass) or []):
+    # An exact double was left over on purpose: it is not the entry that was taken out.
+    if await _same(hass, resource) <= result.get("same", 0):
         await collection.async_create_item({"res_type": resource["type"], "url": resource["url"]})
     return "undone"

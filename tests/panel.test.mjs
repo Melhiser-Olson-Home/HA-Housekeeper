@@ -6008,6 +6008,11 @@ test("the usage of integrations, repositories and apps says what is known and ne
   assert.equal(el.usageOfRepo(repos[0]), null, "unknown until the files of the cards are read");
   storage.data = { ...report, cards: [["/local/community/Clock-Card/clock.js?v=1", ["clock-card"]], ["/hacsfiles/old-card/old.js", ["old-card"]], ["/hacsfiles/mod/mod.js", []]].map(([url, elements]) => ({ url, elements })) };
   assert.deepEqual(repos.map(r => el.usageOfRepo(r).key), ["used", "none", "na", "na", "idle"]);
+  storage.data.cards[1] = { ...storage.data.cards[1], used_by: ["dashboard:d"] };
+  assert.equal(el.usageOfRepo(repos[1]).key, "used", "what the scan found in the script counts, not only its plain elements");
+  storage.data.cards[1] = { ...storage.data.cards[1], used_by: [], status: "unknown" };
+  assert.equal(el.usageOfRepo(repos[1]).key, "na", "an extension or an open card is no proof of no usage");
+  delete storage.data.cards[1].status;
   assert.deepEqual(repos.map(r => el.removalOfCard(r)?.tone), ["red", "mute", undefined, undefined, undefined], "no page about the removal where the usage is not known");
   assert.deepEqual(["broker", "files"].map(id => el.usageOfApp(el.findObject(`app:${id}`)).key), ["link", "nolink"]);
   el.view = "components";

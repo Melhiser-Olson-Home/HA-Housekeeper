@@ -6929,6 +6929,7 @@
 "rwOld_delete": "Eliminar",
 "rwOldHint": "A desativação pode ser desfeita. Não é preciso com «Assumir o ID»: a entidade antiga recebe outro ID de qualquer forma.",
 "rwOldWarn": "Só para uma entidade que a integração já não fornece; caso contrário voltaria. Se pertencer a um auxiliar, o auxiliar inteiro é eliminado. «Anular» só repõe a entrada. Antes é feita uma cópia de segurança.",
+"reason_old_kept_manual": "A entidade antiga fica: locais que tens de ajustar à mão ainda a referem. Remove-a depois.",
 "reason_delete_old": "A entidade antiga é eliminada. «Anular» só repõe a entrada.",
 "reason_delete_old_helper": "A entidade antiga pertence a um auxiliar: é eliminado com todas as suas entidades.",
 "reason_delete_old_provided": "A integração ainda fornece a entidade antiga, voltaria. Só pode ser desativada.",

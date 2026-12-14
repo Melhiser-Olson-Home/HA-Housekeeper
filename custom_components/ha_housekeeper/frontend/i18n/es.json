@@ -6929,6 +6929,7 @@
 "rwOld_delete": "Eliminar",
 "rwOldHint": "La desactivación se puede deshacer. No hace falta con «Asumir el ID»: la entidad antigua recibe otro ID de todos modos.",
 "rwOldWarn": "Solo para una entidad que su integración ya no proporciona; si no, volvería. Si pertenece a un ayudante, se elimina todo el ayudante. «Deshacer» solo restaura la entrada. Antes se hace una copia de seguridad.",
+"reason_old_kept_manual": "La entidad antigua se queda: lugares que tienes que ajustar a mano aún la nombran. Elimínala después.",
 "reason_delete_old": "La entidad antigua se elimina. «Deshacer» solo restaura la entrada.",
 "reason_delete_old_helper": "La entidad antigua pertenece a un ayudante: se elimina con todas sus entidades.",
 "reason_delete_old_provided": "La integración aún proporciona la entidad antigua, volvería. Solo se puede desactivar.",

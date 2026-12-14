@@ -181,12 +181,19 @@ async def test_a_later_keeps_its_start_while_the_scan_could_not_look(hass: HomeA
         "dashboard.missing_card|other|x": False,
         "automation.stale|automation.a|": True,  # left out because an outage explains it
         "automation.stale|automation.b|": False,
+        "dashboard.missing_card|other|custom:open-card": True,  # its file could not be looked for
         "automation.missing_blueprint|automation.b|": True,  # the list of blueprints was not read
     }
     for key in keys:
         store.decide(key, "snooze", now, until=now + timedelta(days=7), followers=1, impact="low")
     report = [{"source": "blueprints", "state": "skipped", "reason": "unreadable"}]
-    unseen = partial(not_looked, unchecked={"dashboard:home"}, report=report, idle={"automation.a"})
+    unseen = partial(
+        not_looked,
+        unchecked={"dashboard:home"},
+        report=report,
+        idle={"automation.a"},
+        open_cards={"open-card"},
+    )
     store.drop_spent(set(), now, unseen)
     worse = {key: ("low", 3) for key in keys}
     assert set(store.review(worse, now)) == {key for key, kept in keys.items() if kept}

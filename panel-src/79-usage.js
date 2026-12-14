@@ -93,8 +93,10 @@ class UsageMixin {
     const own = (st.data.cards || []).filter(c => ["/hacsfiles", "/local/community"].some(base => String(c.url).toLowerCase().startsWith(base + folder)));
     const names = new Set(own.flatMap(c => c.elements || []));
     const dashboards = (this.data?.objects || []).filter(o => o.object_type === "dashboard" && o.health);
-    if (!names.size || !dashboards.length) return na("naCard");
-    const sources = dashboards.filter(d => (d.health.custom_types || []).some(x => names.has(x)));
+    // The scan reads a script more closely than the list of its elements, so what it found counts as well.
+    const seen = new Set(own.flatMap(c => c.used_by || []));
+    const sources = dashboards.filter(d => seen.has(this.objectKey(d)) || (d.health.custom_types || []).some(x => names.has(x)));
+    if (!sources.length && (!names.size || !dashboards.length || own.some(c => c.status === "unknown"))) return na("naCard");
     return sources.length ? { key: "used", sources, unit: "usageDash" } : { key: "none", sources, why: "card" };
   }
 

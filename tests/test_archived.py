@@ -81,6 +81,10 @@ def test_only_archived_repositories_something_uses_break_the_rule() -> None:
     assert {i["object_id"] for i in rule(set())["items"]} == {"heat", "yaml_only", "Chart"}
     # The rule named an integration by its first entry before: that decision still hides it.
     assert (rule({key_of("e1")})["count"], rule({key_of("Chart")})["ignored"]) == (2, 1)
+    extra = {"archived": items, "due": {key_of("e1")}}
+    ran_out = evaluate(SNAPSHOT, {"hacs_archived"}, set(), set(), extra=extra)["rules"]
+    shown = {i["object_id"]: i["resurfaced"] for r in ran_out for i in r["items"]}
+    assert shown == {"heat": True, "yaml_only": False, "Chart": False}
 
 
 def test_the_list_of_repositories_learns_the_usage_and_the_decision() -> None:

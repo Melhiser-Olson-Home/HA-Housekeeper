@@ -1815,6 +1815,19 @@ def test_deleting_a_helper_looks_at_its_other_entities_and_at_marks() -> None:
     assert "marked_keep" in action["reasons"] and action["verdict"] == "blocked"
 
 
+def test_the_old_entity_stays_while_a_place_housekeeper_cannot_write_names_it() -> None:
+    from custom_components.ha_housekeeper.cleanup import _judge_delete_old
+
+    objects = {"sensor.a": {"object_id": "sensor.a", "reason": "not_provided"}}
+    person = {"source": "person:anna", "writable": False, "changes": [], "manual": []}
+    for request in ({"delete_old": True}, {"disable_old": True}):
+        action = {"object_id": "sensor.a", "reasons": [], "sources": [person], **request}
+        action.pop("delete_old", None)
+        _judge_delete_old(action, request, objects, True)
+        assert not action.get("delete_old") and not action["disable_old"]
+        assert action["reasons"] == ["old_kept_manual"] and action["verdict"] == "review"
+
+
 async def test_a_person_keeps_its_trackers_through_rename_replace_and_undo(
     hass: HomeAssistant,
 ) -> None:

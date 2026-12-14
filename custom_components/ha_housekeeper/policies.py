@@ -448,7 +448,8 @@ def evaluate(
             key = policy_key(rule, item["object_id"])
             # A decision made when the rule named the object by another id still counts.
             older = [policy_key(rule, alias) for alias in item.get("aliases") or ()]
-            key = next((k for k in (key, *older) if k in ignored_keys), key)
+            due = extra.get("due") or ()
+            key = next((k for k in (key, *older) if k in ignored_keys or k in due), key)
             hidden = (
                 item["object_id"] in labelled
                 or item["object_id"] in excepted
@@ -470,7 +471,7 @@ def evaluate(
                     if hidden
                     else None,
                     "ignore_info": (extra.get("decisions") or {}).get(key),
-                    "resurfaced": key in (extra.get("due") or ()),
+                    "resurfaced": key in due,
                     **{
                         k: item[k]
                         for k in (

@@ -39,12 +39,27 @@ def viewer_groups(config: Any) -> list[tuple[str, set[str]]]:
         rows = values if isinstance(values, list) else [values]
         return {v for v in rows if isinstance(v, str)}
 
+    def limits(condition: Any, depth: int = 0) -> list[set[str]]:
+        """The accounts a condition lets through, one set for each limit; empty when it limits none."""
+        if not isinstance(condition, Mapping) or depth > VIEW_DEPTH:
+            return []
+        kind, parts = condition.get("condition"), condition.get("conditions")
+        if kind == "user":
+            return [users] if (users := ids(condition.get("users"))) else []
+        parts = [limits(part, depth + 1) for part in parts] if isinstance(parts, list) else []
+        if kind == "and":
+            return [users for part in parts for users in part]
+        if kind == "or" and parts and all(parts):  # one way in without an account is open to all
+            return [set[str]().union(*(set.intersection(*part) for part in parts))]
+        return []  # "not" keeps accounts out and lets every other one in
+
     def walk(node: Any, view: str, depth: int) -> None:
         if depth > VIEW_DEPTH:
             return
         if isinstance(node, Mapping):
-            if node.get("condition") == "user" and (users := ids(node.get("users"))):
-                found.append((view, users))
+            if isinstance(node.get("condition"), str):
+                found.extend((view, users) for users in limits(node))
+                return
             for child in node.values():
                 walk(child, view, depth + 1)
         elif isinstance(node, list):

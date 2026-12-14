@@ -25,6 +25,11 @@ MAX_LOOSE_FILES = 3000  # scripts below www that no resource names
 PLACES = 20
 SCRIPTS = (".js", ".mjs")
 SIMILAR = 0.7
+# ``import "./a.js"``, ``from "./a.js"`` and ``import("./a.js")``; a path put together at run time keeps its ``${``.
+IMPORT = re.compile(r"""\b(?:import|from)\s*\(?\s*["'`]([^"'`\s]+)["'`]""")
+PLACEHOLDER = re.compile(
+    r"\[\[|\{\{|\$\{"
+)  # of a template: the name is only known once it is filled in
 OWN_PANEL = "ha-housekeeper-panel.js"  # names cards in its texts, defines none
 
 
@@ -35,7 +40,12 @@ def custom_cards(config: Any) -> dict[str, list[str]]:
     def walk(value: Any, path: str) -> None:
         if isinstance(value, Mapping):
             kind = value.get("type")
-            if isinstance(kind, str) and kind.startswith("custom:") and kind[7:].strip():
+            if (
+                isinstance(kind, str)
+                and kind.startswith("custom:")
+                and kind[7:].strip()
+                and not PLACEHOLDER.search(kind)
+            ):
                 found.setdefault(kind[7:].strip(), []).append(path)
             for key, child in value.items():
                 walk(child, f"{path}/{key}" if path else str(key))
@@ -51,7 +61,9 @@ class _Scripts:
     """Reads scripts once per version: what is known of a file stays until the file changes."""
 
     def __init__(self) -> None:
-        self._known: dict[str, tuple[tuple[int, int], dict[str, bool], frozenset[str]]] = {}
+        self._known: dict[
+            str, tuple[tuple[int, int], dict[str, bool], frozenset[str], tuple[str, ...]]
+        ] = {}
         self._seen: set[str] = set()
 
     def look(self, path: str, names: Iterable[str]) -> tuple[set[str], frozenset[str]] | None:
@@ -69,12 +81,22 @@ class _Scripts:
                 with open(path, encoding="utf-8", errors="ignore") as file:
                     text = file.read()
                 answers = {name: holds(text, name) for name in wanted}
-                known = (stamp, answers, frozenset(ELEMENT_NAME.findall(text)))
+                known = (
+                    stamp,
+                    answers,
+                    frozenset(ELEMENT_NAME.findall(text)),
+                    tuple(dict.fromkeys(IMPORT.findall(text))),
+                )
                 self._known[path] = known
         except OSError:
             return None
         self._seen.add(path)
         return {name for name in wanted if known[1][name]}, known[2]
+
+    def imports(self, path: str) -> tuple[str, ...]:
+        """What a script that was looked at loads by itself, as it is written there."""
+        known = self._known.get(path)
+        return known[3] if known else ()
 
     def forget_unseen(self) -> None:
         self._known = {path: known for path, known in self._known.items() if path in self._seen}
@@ -114,6 +136,17 @@ def _scripts_below(folder: str, limit: int | None = None) -> list[str]:
                 if limit is not None and len(found) >= limit:
                     return found
     return found
+
+
+def _imported(config_dir: str, path: str, address: str) -> str | None:
+    """The local file an import leads to; None for a package, an address elsewhere or no script."""
+    if address.startswith(("./", "../")):
+        clean = os.path.normpath(os.path.join(os.path.dirname(path), _clean(address)))
+        www = os.path.realpath(os.path.join(config_dir, "www"))
+        found = os.path.realpath(clean) if clean.startswith(www + os.sep) else None
+    else:
+        found = card_path(config_dir, address)
+    return found if found and found.endswith(SCRIPTS) and os.path.isfile(found) else None
 
 
 def _clean(url: str) -> str:
@@ -203,6 +236,17 @@ class CardSources:
         first: dict[str, str] = {}
         for path, url in loaded:
             first.setdefault(path, url)
+        # A script may load the cards from other files: they are there through the same resource.
+        queue = list(first)
+        while queue:
+            path = queue.pop()
+            self._scripts.look(path, names)
+            for address in self._scripts.imports(path):
+                if "${" in address and os.path.dirname(path) == www:
+                    unread.append(address)  # which file that is shows only in the browser
+                elif (part := _imported(config_dir, path, address)) and part not in first:
+                    first[part] = first[path]
+                    queue.append(part)
         search((p, {"state": "resource", "source": u}) for p, u in first.items())
         root = os.path.join(config_dir, "custom_components")
         search(

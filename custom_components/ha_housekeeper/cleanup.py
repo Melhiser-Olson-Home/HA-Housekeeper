@@ -1590,6 +1590,12 @@ def _judge_delete_old(
     delete = bool(request.get("delete_old"))
     if not (possible and (delete or action.get("disable_old"))):
         return
+    # A person from YAML or the settings of an integration still name it after the replacement.
+    if any(not source["writable"] for source in action.get("sources") or []):
+        action["disable_old"] = False
+        action["reasons"].append("old_kept_manual")
+        _verdict(action)
+        return
     item = objects.get(action["object_id"]) or {}
     helper = bool(item.get("config_entry_id")) and item.get("platform") in HELPER_DOMAINS
     # What the person marked as to keep, or as critical, is not removed or switched off on the side.

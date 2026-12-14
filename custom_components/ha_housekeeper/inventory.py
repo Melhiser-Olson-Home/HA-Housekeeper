@@ -1209,6 +1209,9 @@ class InventoryScanner:
         self._statistics_readable = True  # false when a scan could not read the list
         # What the scan in progress could not read: "dashboard", "dashboard:<id>" or "app".
         self._unchecked: set[str] = set()
+        self._open_cards: set[str] | None = (
+            None  # cards the scan could not judge; None: none of them
+        )
         self.scan_coverage = ScanCoverage()
         self._lock = asyncio.Lock()
         self._marks_generation = 0  # counts the changes of decisions and notes
@@ -2342,6 +2345,7 @@ class InventoryScanner:
                     unchecked=self._unchecked,
                     report=self.scan_coverage.report(),
                     idle=idle,
+                    open_cards=self._open_cards,
                 ),
             )
         # A blocked or dead automation may be switched off by a plan, though its entity is "working".
@@ -4148,7 +4152,8 @@ class InventoryScanner:
         names = {
             name for config in self._dashboard_configs.values() for name in custom_cards(config)
         }
-        resources = await read_resources(self.hass) if names else None
+        self._open_cards = None
+        resources = await read_resources(self.hass) if names else []
         if resources is None:
             return []
         modules = [
@@ -4163,6 +4168,7 @@ class InventoryScanner:
             modules,
             names,
         )
+        self._open_cards = {name for name, card in sources.items() if card["state"] == "unknown"}
         for item in dashboards:
             config = self._dashboard_configs.get(item["object_id"])
             item["card_sources"] = [

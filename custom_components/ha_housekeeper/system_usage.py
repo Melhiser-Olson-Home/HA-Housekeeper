@@ -187,6 +187,10 @@ def card_path(config_dir: str, url: str) -> str | None:
 
 
 ELEMENT_NAME = re.compile(r"customElements\.define\(\s*[\"']([a-z][a-z0-9]*(?:-[a-z0-9]+)+)[\"']")
+# Elements of extensions: they work without a ``custom:`` card, through keys of other cards, themes or by themselves.
+EXTENSION_ELEMENTS = frozenset(
+    {"card-mod", "mod-card", "card-tools", "browser-player", "kiosk-mode"}
+)
 MAX_SCRIPT_BYTES = 2 * 1024 * 1024  # a larger file is not read; its card names stay unknown
 
 
@@ -209,7 +213,8 @@ def card_status(card: dict[str, Any], used: set[str] | None) -> str:
     """``missing`` (local file gone), ``external``, ``unused``, ``used`` or ``unknown``.
 
     ``used`` holds the ``custom:`` card types of all dashboards, ``None`` when they are unknown.
-    A script is ``unused`` only when its element names are known and no dashboard uses one.
+    A script is ``unused`` only when its element names are known and no dashboard uses one; that
+    does not hold for an extension, which no dashboard names.
     """
     if not card.get("local"):
         return "external"
@@ -218,7 +223,9 @@ def card_status(card: dict[str, Any], used: set[str] | None) -> str:
     names = card.get("elements") or []
     if used is None or not names:
         return "unknown"
-    return "used" if used.intersection(names) else "unused"
+    if used.intersection(names):
+        return "used"
+    return "unknown" if EXTENSION_ELEMENTS.intersection(names) else "unused"
 
 
 def card_sizes(

@@ -11,6 +11,7 @@ from test_cleanup_exec import make_scanner, run
 
 from custom_components.ha_housekeeper import card_resources
 from custom_components.ha_housekeeper.cleanup import build_plan
+from custom_components.ha_housekeeper.system_usage import card_status
 
 
 def _row(url: str, status: str) -> dict:
@@ -59,6 +60,36 @@ def test_only_entries_that_load_nothing_can_go() -> None:
     assert card_resources.mark([dict(rows[0])], snapshot, False)[0]["reasons"] == ["resource_yaml"]
 
 
+def test_extensions_and_open_cards_leave_an_entry_undecided() -> None:
+    def card(*elements: str) -> dict:
+        return {"local": True, "exists": True, "elements": list(elements)}
+
+    assert card_status(card("card-mod", "mod-card"), set()) == "unknown"
+    assert card_status(card("idle-card"), set()) == "unused"
+    dashboard = {
+        "object_type": "dashboard",
+        "object_id": "d",
+        "card_sources": [{"card": "x-card", "state": "unknown"}],
+    }
+    snapshot = {
+        "objects": [dashboard],
+        "meta": {"coverage": [{"source": "dashboards", "state": "checked"}]},
+    }
+    (row,) = card_resources.mark([_row("/local/idle.js", "unused")], snapshot, True)
+    assert row["reasons"] == ["resource_unknown"]
+
+
+async def test_the_second_of_two_equal_entries_comes_back(hass: HomeAssistant) -> None:
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data["lovelace"].resources
+    info = {"res_type": "module", "url": "/local/twice.js"}
+    ids = [(await resources.async_create_item(dict(info)))["id"] for _ in range(2)]
+    result = await card_resources.remove(hass, ids[0], info)
+    for _ in range(2):  # the second undo finds it back already
+        assert await card_resources.undo(hass, result) == "undone"
+        assert len(resources.async_items()) == 2
+
+
 async def test_a_dead_resource_is_removed_and_comes_back(
     hass: HomeAssistant, tmp_path: Path
 ) -> None:
@@ -91,3 +122,13 @@ async def test_a_dead_resource_is_removed_and_comes_back(
     assert undone["results"] == [{"object_id": ids[0], "outcome": "undone"}]
     back = resources.async_items()[-1]
     assert (back["url"], back["type"]) == ("/local/gone.js?v=2", "module")
+
+
+async def test_without_custom_cards_every_dashboard_has_none_instead_of_unknown(
+    hass: HomeAssistant,
+) -> None:
+    scanner = await make_scanner(hass)
+    scanner._dashboard_configs = {"d": {"views": []}}
+    dashboards = [{"object_type": "dashboard", "object_id": "d"}]
+    assert await scanner._card_findings(dashboards) == []
+    assert dashboards[0]["card_sources"] == [] and scanner._open_cards == set()

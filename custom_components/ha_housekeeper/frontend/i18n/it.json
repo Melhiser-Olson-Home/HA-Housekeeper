@@ -6556,6 +6556,7 @@
 "rwOld_delete": "Elimina",
 "rwOldHint": "La disabilitazione si può annullare. Non serve per “prendere l'ID”: lì la vecchia entità riceve comunque un altro ID.",
 "rwOldWarn": "Solo per un'entità che la sua integrazione non fornisce più; altrimenti tornerebbe. Se appartiene a un helper, viene eliminato l'intero helper. “Annulla” ripristina solo la voce. Prima viene fatto un backup.",
+"reason_old_kept_manual": "La vecchia entità resta: punti che devi modificare a mano la nominano ancora. Rimuovila dopo.",
 "reason_delete_old": "La vecchia entità viene eliminata. Annulla ripristina solo la voce.",
 "rwRecTitle": "Cronologia della vecchia entità",
 "rwRecHint": "“Conserva” la lascia come statistica orfana nel Recorder, eliminabile poi una per una.",

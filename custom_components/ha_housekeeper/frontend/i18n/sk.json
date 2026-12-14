@@ -7454,6 +7454,7 @@
 "rwOld_delete": "Odstrániť",
 "rwOldHint": "Vypnutie sa dá vziať späť. Pri „Prevziať ID“ to odpadá, stará entita dostane aj tak iné ID.",
 "rwOldWarn": "Len pre entitu, ktorú jej integrácia už neposkytuje; inak by sa vrátila. Ak patrí pomocníkovi, odstráni sa celý pomocník. „Vrátiť späť“ obnoví len záznam. Predtým sa vytvorí záloha.",
+"reason_old_kept_manual": "Stará entita zostáva: miesta, ktoré musíš upraviť ručne, ju stále uvádzajú. Odstráň ju potom.",
 "reason_delete_old": "Stará entita sa odstráni. „Vrátiť späť“ obnoví len záznam.",
 "reason_delete_old_helper": "Stará entita patrí pomocníkovi: odstráni sa so všetkými svojimi entitami.",
 "reason_delete_old_provided": "Integrácia starú entitu stále poskytuje, vrátila by sa. Dá sa len vypnúť.",
