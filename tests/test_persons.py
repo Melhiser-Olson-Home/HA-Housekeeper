@@ -16,6 +16,7 @@ from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
+from custom_components.ha_housekeeper.inventory import InventoryScanner  # noqa: E402
 from custom_components.ha_housekeeper.persons import (  # noqa: E402
     persons_report,
     phone_matches,
@@ -44,6 +45,28 @@ async def test_accounts_name_role_and_two_factor_but_never_a_token(hass: HomeAss
         ("Node-RED", "Admin", 0, False)
     ]
     assert token.token not in json.dumps(result) and token.jwt_key not in json.dumps(result)
+
+
+async def test_accounts_and_tokens_are_judged_by_the_limits_of_their_rules(
+    hass: HomeAssistant,
+) -> None:
+    user = await hass.auth.async_create_user("Ben")
+    for name, kind in (("Script", "long_lived_access_token"), (None, "normal")):
+        token = await hass.auth.async_create_refresh_token(
+            user,
+            client_id=None if name else "https://example.org",
+            client_name=name,
+            token_type=kind,
+            access_token_expiration=timedelta(days=3650),
+        )
+        token.created_at = dt_util.utcnow() - timedelta(days=40)
+    scanner = InventoryScanner(hass)
+    result = await scanner.persons_report()
+    assert (result["accounts"][0]["inactive"], result["tokens"][0]["old"]) == (False, False)
+    scanner.policies.limits.update(user_inactive=30, user_old_tokens=35)
+    result = await scanner.persons_report()
+    assert (result["accounts"][0]["inactive"], result["tokens"][0]["old"]) == (True, True)
+    assert result["token_days"] == 35
 
 
 async def test_the_chain_of_a_person_and_what_stands_out(hass: HomeAssistant) -> None:

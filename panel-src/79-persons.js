@@ -181,7 +181,7 @@ class PersonsMixin {
         ...(r.tokens ? [{ id: "tokens", icon: "mdi:key-chain-variant", label: this.t("secTabTokens"), hint: this.t("secSumTokensSub", { n: this.formatNumber(oldTokens.length) }), count: tokens.length, tone: oldTokens.length ? "warn" : "ok" }] : []),
       ];
       const open = this.viewTabOf("persons", tabs, finds.length ? "findings" : "people");
-      const nav = this.navTiles("persons", tabs, open, this.t("persons"), true), note = { days: this.formatNumber(r.quiet_days) };
+      const nav = this.navTiles("persons", tabs, open, this.t("persons"), true), note = { days: this.formatNumber(open === "tokens" ? r.token_days ?? 90 : r.quiet_days) };
       const panel = (title, hint, body, key) => `<div class="panel"><div class="panelhead"><div><h2>${this.t(title)}</h2><p>${this.t(hint)}</p></div></div>${body}${this.howCounted(key, note)}</div>`;
       if (open === "tokens") return `<div class="stack">${head}${nav}${panel("secTabTokens", "secTokHint", this.secTokens(tokens), "secTokFootnote")}</div>`;
       if (open === "people") return `<div class="stack">${head}${nav}${panel("persons", "persListHint", this.personList("persons", rows), "persFootnote")}</div>`;

@@ -21,7 +21,7 @@ from homeassistant.util import slugify
 
 from .cleanup import USAGE_RELATIONS
 from .entry_name import entry_name
-from .policy_rules import COMPANION_DAYS, companion_idle
+from .policy_rules import ACCOUNT_DAYS, COMPANION_DAYS, companion_idle
 from .sensitive_fields import account_facts, accounts, long_lived_tokens
 
 PHONE_DOMAIN = "mobile_app"
@@ -196,6 +196,8 @@ async def persons_report(
     snapshot: dict[str, Any] | None,
     viewers: Iterable[tuple[str, str, set[str]]] = (),
     limit: int = COMPANION_DAYS,
+    login_days: int = ACCOUNT_DAYS,
+    token_days: int = ACCOUNT_DAYS,
 ) -> dict[str, Any]:
     """Persons with account, phones and trackers, the accounts, the tokens, and the dashboard views
     that are only shown to accounts which no longer exist. Read-only."""
@@ -205,7 +207,7 @@ async def persons_report(
         known = {user.id for user in await hass.auth.async_get_users()}
     except Exception:  # noqa: BLE001 - no readable accounts, the persons still show
         facts, known = None, set()
-    people = None if facts is None else {user["id"]: user for user in accounts(facts)}
+    people = None if facts is None else {user["id"]: user for user in accounts(facts, login_days)}
     by_entry = phones(hass, snapshot, dt_util.utcnow(), limit)
     states = hass.states.async_all("person")
     used = _used_by(snapshot.get("edges", []), {state.entity_id for state in states})
@@ -253,8 +255,9 @@ async def persons_report(
         "persons": rows,
         "phones": list(by_entry.values()),
         "quiet_days": limit,
+        "token_days": token_days,
         "accounts": None if people is None else list(people.values()),
-        "tokens": None if facts is None else long_lived_tokens(facts),
+        "tokens": None if facts is None else long_lived_tokens(facts, token_days),
         "hidden_views": []
         if people is None
         else [

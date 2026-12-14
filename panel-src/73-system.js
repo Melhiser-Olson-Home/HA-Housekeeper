@@ -728,11 +728,12 @@ class SystemMixin {
   // The long-lived tokens by name, account and age. Home Assistant does not record their use, so the age is all there is.
   secTokens(tokens, id = "sectokens", bare = false) {
     const state = x => (!x.account_active ? "dead" : x.old ? "old" : "");
-    const hint = x => ({ dead: this.t("secTokDead"), old: this.t("secTokOld") })[state(x)] || "";
+    const oldLabel = this.t("secTokOld", { days: this.formatNumber(this.sysState("persons").data?.token_days ?? 90) });
+    const hint = x => ({ dead: this.t("secTokDead"), old: oldLabel })[state(x)] || "";
     return this.sysList(id, tokens, {
       sort: "age", dir: "desc", cls: "acc", tie: x => `${x.account} ${x.name} ${x.created}`, bare,
       sorts: [{ key: "age", label: "secColAge", dir: "desc", get: x => x.days }, { key: "name", label: "secColToken", dir: "asc", get: x => x.name }, { key: "account", label: "secColAccount", dir: "asc", get: x => x.account }],
-      filters: [{ name: "account", label: "secColAccount", all: this.t("secAllAccount"), options: [["dead", this.t("secTokDead")]] }, { name: "age", label: "secColAge", all: this.t("secAllAge"), options: [["old", this.t("secTokOld")]] }],
+      filters: [{ name: "account", label: "secColAccount", all: this.t("secAllAccount"), options: [["dead", this.t("secTokDead")]] }, { name: "age", label: "secColAge", all: this.t("secAllAge"), options: [["old", oldLabel]] }],
       filterFns: { account: (x, v) => v === "dead" && !x.account_active, age: (x, v) => v === "old" && Boolean(x.old) },
       text: x => `${x.name} ${x.account}`, empty: "secNoTokens",
       columns: [

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"146009f73e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f4a1ac08f7"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"275610be57"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f6bc86af13"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e6c2b62f5e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e71573db3f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"98ba4fc7bd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f3ec0b1730"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c2751a6a42"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"aa4e3b38a9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2788c69f7a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6705e41583"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5927686467"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c97a3ed64f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b396fddfff"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"17d585196d"}];
 
 const TEXT = {
   de: {
@@ -20090,8 +20090,8 @@ Object.assign(TEXT.de, {
   secTabTokens: "Langzeit-Tokens", secTokHint: "Name, Konto und Alter; widerrufen lässt sich ein Token im Profil seines Kontos unter Sicherheit",
   secSumTokens: "Langzeit-Tokens", secSumTokensSub: "{n} alt oder wirkungslos",
   secColToken: "Token", secColAge: "Alter", secColHint: "Hinweis", secTokDays: "{n} Tage",
-  secTokOld: "älter als 90 Tage", secTokDead: "Konto abgeschaltet, wirkungslos", secNoTokens: "Keine Langzeit-Tokens.",
-  secTokFootnote: "Wann ein Langzeit-Token zuletzt benutzt wurde, merkt sich Home Assistant nicht; deshalb steht hier nur sein Alter. Gelb ist ein Token ab 90 Tagen oder eines abgeschalteten Kontos, wie in den Richtlinien „Alte Langzeit-Tokens“ und „Langzeit-Tokens abgeschalteter Konten“. Widerrufen kann ein Token nur sein Konto, im eigenen Profil unter Sicherheit. Housekeeper zeigt nur Name, Konto und Alter, nie den Token selbst.",
+  secTokOld: "älter als {days} Tage", secTokDead: "Konto abgeschaltet, wirkungslos", secNoTokens: "Keine Langzeit-Tokens.",
+  secTokFootnote: "Wann ein Langzeit-Token zuletzt benutzt wurde, merkt sich Home Assistant nicht; deshalb steht hier nur sein Alter. Gelb ist ein Token ab {days} Tagen oder eines abgeschalteten Kontos, wie in den Richtlinien „Alte Langzeit-Tokens“ und „Langzeit-Tokens abgeschalteter Konten“. Widerrufen kann ein Token nur sein Konto, im eigenen Profil unter Sicherheit. Housekeeper zeigt nur Name, Konto und Alter, nie den Token selbst.",
   secFootnote: "Housekeeper erkennt Zugangsdaten am Namen eines Feldes in der Konfiguration einer Integration (password, token, api_key, secret, webhook, pin, auch pass, passcode, cookie, session_id und otp) und prüft nur, ob es leer ist. Werte, Auszüge davon und ihre Länge werden weder gelesen noch angezeigt noch exportiert. Die Erkennung ist ein Hinweis: Zugangsdaten unter einem anderen Namen fehlen, und ein Feld mit so einem Namen kann etwas Harmloses enthalten. „Anmeldung nötig“ heißt: Die Integration hat Home Assistant um eine neue Anmeldung gebeten, etwa weil ein Token abgelaufen oder ein Passwort geändert ist; sie steht dann auch ohne erkanntes Feld in der Liste. Eine deaktivierte Integration behält ihre Zugangsdaten, solange sie eingerichtet ist; wird sie nicht mehr gebraucht, entfernt Löschen der Integration sie mit. Ein Klick auf eine Zeile öffnet die Integration in Home Assistant, dort lassen sich die Zugangsdaten ändern. Es wird nichts geändert und nichts gespeichert.",
 });
 Object.assign(TEXT.en, {
@@ -20178,8 +20178,8 @@ Object.assign(TEXT.en, {
   secTabTokens: "Long-lived tokens", secTokHint: "Name, account and age; a token is revoked in the profile of its account under Security",
   secSumTokens: "Long-lived tokens", secSumTokensSub: "{n} old or without effect",
   secColToken: "Token", secColAge: "Age", secColHint: "Note", secTokDays: "{n} days",
-  secTokOld: "older than 90 days", secTokDead: "account switched off, no effect", secNoTokens: "No long-lived tokens.",
-  secTokFootnote: "Home Assistant does not record when a long-lived token was last used, so only its age is shown. A token turns amber from 90 days on or when its account is switched off, as in the rules \"Old long-lived tokens\" and \"Long-lived tokens of switched-off accounts\". Only its own account can revoke a token, in its profile under Security. Housekeeper shows only name, account and age, never the token itself.",
+  secTokOld: "older than {days} days", secTokDead: "account switched off, no effect", secNoTokens: "No long-lived tokens.",
+  secTokFootnote: "Home Assistant does not record when a long-lived token was last used, so only its age is shown. A token turns amber from {days} days on or when its account is switched off, as in the rules \"Old long-lived tokens\" and \"Long-lived tokens of switched-off accounts\". Only its own account can revoke a token, in its profile under Security. Housekeeper shows only name, account and age, never the token itself.",
   secFootnote: "Housekeeper recognises credentials by the name of a field in an integration's configuration (password, token, api_key, secret, webhook, pin, also pass, passcode, cookie, session_id and otp) and only checks whether it is empty. Values, parts of them and their length are neither read nor shown nor exported. The detection is a hint: credentials under another name are missing, and a field with such a name may hold something harmless. \"Login needed\" means the integration asked Home Assistant for a new login, for example because a token expired or a password changed; it is then listed even without a recognised field. A disabled integration keeps its credentials as long as it is set up; if it is no longer needed, deleting the integration removes them too. A click on a row opens the integration in Home Assistant, where the credentials can be changed. Nothing is changed and nothing is stored.",
 });
 
@@ -21155,11 +21155,12 @@ class SystemMixin {
   // The long-lived tokens by name, account and age. Home Assistant does not record their use, so the age is all there is.
   secTokens(tokens, id = "sectokens", bare = false) {
     const state = x => (!x.account_active ? "dead" : x.old ? "old" : "");
-    const hint = x => ({ dead: this.t("secTokDead"), old: this.t("secTokOld") })[state(x)] || "";
+    const oldLabel = this.t("secTokOld", { days: this.formatNumber(this.sysState("persons").data?.token_days ?? 90) });
+    const hint = x => ({ dead: this.t("secTokDead"), old: oldLabel })[state(x)] || "";
     return this.sysList(id, tokens, {
       sort: "age", dir: "desc", cls: "acc", tie: x => `${x.account} ${x.name} ${x.created}`, bare,
       sorts: [{ key: "age", label: "secColAge", dir: "desc", get: x => x.days }, { key: "name", label: "secColToken", dir: "asc", get: x => x.name }, { key: "account", label: "secColAccount", dir: "asc", get: x => x.account }],
-      filters: [{ name: "account", label: "secColAccount", all: this.t("secAllAccount"), options: [["dead", this.t("secTokDead")]] }, { name: "age", label: "secColAge", all: this.t("secAllAge"), options: [["old", this.t("secTokOld")]] }],
+      filters: [{ name: "account", label: "secColAccount", all: this.t("secAllAccount"), options: [["dead", this.t("secTokDead")]] }, { name: "age", label: "secColAge", all: this.t("secAllAge"), options: [["old", oldLabel]] }],
       filterFns: { account: (x, v) => v === "dead" && !x.account_active, age: (x, v) => v === "old" && Boolean(x.old) },
       text: x => `${x.name} ${x.account}`, empty: "secNoTokens",
       columns: [
@@ -23404,7 +23405,7 @@ class PersonsMixin {
         ...(r.tokens ? [{ id: "tokens", icon: "mdi:key-chain-variant", label: this.t("secTabTokens"), hint: this.t("secSumTokensSub", { n: this.formatNumber(oldTokens.length) }), count: tokens.length, tone: oldTokens.length ? "warn" : "ok" }] : []),
       ];
       const open = this.viewTabOf("persons", tabs, finds.length ? "findings" : "people");
-      const nav = this.navTiles("persons", tabs, open, this.t("persons"), true), note = { days: this.formatNumber(r.quiet_days) };
+      const nav = this.navTiles("persons", tabs, open, this.t("persons"), true), note = { days: this.formatNumber(open === "tokens" ? r.token_days ?? 90 : r.quiet_days) };
       const panel = (title, hint, body, key) => `<div class="panel"><div class="panelhead"><div><h2>${this.t(title)}</h2><p>${this.t(hint)}</p></div></div>${body}${this.howCounted(key, note)}</div>`;
       if (open === "tokens") return `<div class="stack">${head}${nav}${panel("secTabTokens", "secTokHint", this.secTokens(tokens), "secTokFootnote")}</div>`;
       if (open === "people") return `<div class="stack">${head}${nav}${panel("persons", "persListHint", this.personList("persons", rows), "persFootnote")}</div>`;

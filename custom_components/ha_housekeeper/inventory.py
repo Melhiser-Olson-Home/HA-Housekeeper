@@ -1919,12 +1919,16 @@ class InventoryScanner:
         return cast(dict[str, Any], self._snapshot)
 
     async def persons_report(self, snapshot: dict[str, Any] | None = None) -> dict[str, Any]:
-        """Persons with account, phones and trackers, judged with the limit of the rule for silent phones."""
+        """Persons with account, phones and trackers, judged with the limits of the rules for silent
+        phones, accounts and tokens."""
+        limits = self.policies.limits
         return await persons_report(
             self.hass,
             snapshot or self._snapshot,
             self._viewers,
-            self.policies.limits["companion_silent"],
+            limits["companion_silent"],
+            limits["user_inactive"],
+            limits["user_old_tokens"],
         )
 
     def get_details(self, object_type: str, object_id: str) -> dict[str, Any] | None:

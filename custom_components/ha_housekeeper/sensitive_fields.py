@@ -128,9 +128,11 @@ async def account_facts(hass: HomeAssistant) -> list[dict[str, Any]]:
     return facts
 
 
-def accounts(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The accounts as the page of persons and accounts shows them; ``inactive`` as the account rule says."""
-    inactive = {item["object_id"] for item in user_inactive({"users": facts}, dt_util.utcnow())}
+def accounts(facts: list[dict[str, Any]], limit: int = ACCOUNT_DAYS) -> list[dict[str, Any]]:
+    """The accounts as the page of persons and accounts shows them; ``inactive`` as the account rule
+    says, with its limit in days."""
+    now = dt_util.utcnow()
+    inactive = {item["object_id"] for item in user_inactive({"users": facts}, now, limit)}
     return [
         {
             "id": user["id"],
@@ -149,9 +151,11 @@ def accounts(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def long_lived_tokens(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def long_lived_tokens(
+    facts: list[dict[str, Any]], limit: int = ACCOUNT_DAYS
+) -> list[dict[str, Any]]:
     """Every long-lived token by name, account and age. Home Assistant does not record when one is
-    used, so the age is all there is; ``old`` from ACCOUNT_DAYS on, as the token rule says."""
+    used, so the age is all there is; ``old`` from the limit of the token rule on."""
     now = dt_util.utcnow()
     rows = []
     for user in facts:
@@ -165,7 +169,7 @@ def long_lived_tokens(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "account_active": user["active"],
                     "created": token["created"].isoformat(),
                     "days": days,
-                    "old": days >= ACCOUNT_DAYS,
+                    "old": days >= limit,
                 }
             )
     return sorted(rows, key=lambda row: -row["days"])
