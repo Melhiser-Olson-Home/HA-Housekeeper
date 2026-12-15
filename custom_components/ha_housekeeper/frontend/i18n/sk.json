@@ -6451,6 +6451,7 @@
 "brokenCard": "Karta {card}",
 "brokenSection": "Sekcia {n}",
 "brokenMaybe": "Možno: {ids}",
+"brokenMoved": "To isté zariadenie, teraz: {ids}",
 "brokenRuntimeScene": "Túto scénu vytvára automatizácia alebo skript (scene.create). Existuje až po vykonaní akcie a po reštarte až po ďalšom spustení.",
 "brokenCount": {
 "one": "{n} neplatný odkaz",
@@ -8287,6 +8288,7 @@
 "settingsDeleted": "Odstránená",
 "settingsRenamed": "Premenovaná",
 "settingsNow": "teraz sa volá {id}",
+"settingsMoved": "to isté zariadenie, teraz {id}",
 "settingsDeletedOn": "{date}",
 "settingsCameFrom": "pochádzala z „{name}“",
 "settingsGone": "už neexistuje",

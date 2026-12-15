@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterable
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from functools import partial
+from itertools import chain
 from pathlib import Path
 from typing import Any, Final, cast
 
@@ -170,6 +171,7 @@ from .marks import (
 )
 from .mcp_access import McpStore
 from .monitor import MonitorStore
+from .moved_entities import MovedEntities, mark_moved
 from .mqtt_silent import MqttSilentStore, read_mqtt
 from .notes import NoteStore
 from .notify import NotifyStore, async_announce
@@ -2120,6 +2122,20 @@ class InventoryScanner:
         person_edges, person_findings = await self._person_inventory(
             existing_objects["entity"], observed_at, preliminary
         )
+        if not preliminary:
+            mark_moved(
+                chain(
+                    automation_findings,
+                    dashboard_findings,
+                    helper_findings,
+                    group_findings,
+                    person_findings,
+                ),
+                MovedEntities(
+                    er.async_get(self.hass).entities.values(), existing_objects["entity"]
+                ),
+                self._deleted_entities(),
+            )
         step("helpers_groups")
         known_automation_ids = {item["object_id"] for item in automations}
         automations.extend(

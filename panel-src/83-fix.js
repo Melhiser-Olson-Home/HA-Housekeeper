@@ -269,7 +269,7 @@ class FixMixin {
     const gone = w.way === "open_integration" ? this.settingsGone(f) : null;
     const card = this.cardWay(w, f);
     const slug = card ? card.slug : w.way === "replace_target" && w.target_kind === "action" ? "replace_action" : w.way === "replace_target" && this.trackerGone(f) ? "replace_tracker" : gone ? "open_settings" : w.way;
-    const hint = card ? card.hint : gone?.gone === "renamed" ? this.t("fixWayHint_open_settings_new", { id: gone.new_id }) : this.t(`fixWayHint_${slug}`);
+    const hint = card ? card.hint : this.goneNewId(gone) ? this.t("fixWayHint_open_settings_new", { id: this.goneNewId(gone) }) : this.t(`fixWayHint_${slug}`);
     const name = this.t(`fixWay_${slug}`), planName = opts.queue ? this.t("fcQueueBtn", { label: name }) : name;
     if (w.kind === "link") action = `<button type="button" class="btn" data-ha-path="${this.esc(card?.path || w.path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${card ? card.label : gone ? this.t("settingsOpen") : name}</button>`;
     else if (w.way === "catch_error") {

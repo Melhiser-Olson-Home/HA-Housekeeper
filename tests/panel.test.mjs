@@ -11421,6 +11421,11 @@ test("an entity gone from the settings of an integration leads there, says what 
   const named = { ...f, evidence: [{ ...f.evidence[0], location: "options/room_co2/3", locations: ["options/room_co2/3"], entry_names: { "options/room_co2/3": "Bedroom" } }] };
   assert.equal(el.placeText(named), "Setting room_co2, entry 4 (Bedroom)");
   assert.ok(el.settingsBody(named, named.evidence[0]).includes("In entry 4 (Bedroom), pick the entity sensor.new instead of sensor.old."));
+  const moved = { ...f, evidence: [{ location: "options/co2", integration_settings: true, gone: "deleted", platform: "eltako", moved_to: "sensor.new" }] };
+  assert.equal(el.suggestHtml(moved), "Deleted: came from “eltako”, same device, now sensor.new");
+  const steps = el.settingsBody(moved, moved.evidence[0]);
+  assert.ok(steps.includes("pick the entity sensor.new") && !steps.includes("Similar names"));
+  assert.ok(el.suggestHtml({ ...f, evidence: [{ location: "source", moved_to: "sensor.new" }] }).startsWith("Same device, now: <button"));
   el.data = { ...el.data, edges: [{ source: "config_entry:e1", target: "entity:sensor.old", relation: "REFERENCES", confidence: "certain", location: "options/room_co2/3" }] };
   assert.ok(el.usesList("sensor.old").includes("Rewritten automatically: 0. Left unchanged: 1."));
   el.data = { ...el.data, objects: [{ ...item, domain: "template" }] };

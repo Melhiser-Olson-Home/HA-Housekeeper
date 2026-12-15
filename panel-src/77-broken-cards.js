@@ -1,13 +1,13 @@
 // BrokenCardsMixin: where a broken dashboard reference sits (tab and card instead of a raw path), the close names that
 // do exist, and one row per card instead of one per reference. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  brokenView: "Tab „{view}“", brokenCard: "Karte {card}", brokenSection: "Abschnitt {n}", brokenMaybe: "Vielleicht: {ids}", brokenRuntimeScene: "Diese Szene legt eine Automation oder ein Skript selbst an (scene.create); sie existiert erst nach dem ersten Lauf und nach jedem Neustart wieder erst dann.",
+  brokenView: "Tab „{view}“", brokenCard: "Karte {card}", brokenSection: "Abschnitt {n}", brokenMaybe: "Vielleicht: {ids}", brokenMoved: "Gleiches Gerät, jetzt: {ids}", brokenRuntimeScene: "Diese Szene legt eine Automation oder ein Skript selbst an (scene.create); sie existiert erst nach dem ersten Lauf und nach jedem Neustart wieder erst dann.",
   brokenCount: "{n} defekte Referenzen", brokenCardLabel: "Karte", brokenOrphanShort: "wirkt verwaist",
   brokenOrphanHint: "Die Karte {card} (Tab „{view}“) wirkt verwaist: {missing} von {total} Referenzen sind defekt. Prüfe, ob du sie ganz entfernen kannst, statt jede Zeile einzeln zu reparieren.",
   brokenOrphan: "Die Karte wirkt verwaist: {missing} von {total} Referenzen sind defekt. Prüfen, ob sie ganz entfernt werden kann, statt jede Zeile einzeln zu reparieren.",
 });
 Object.assign(TEXT.en, {
-  brokenView: "Tab “{view}”", brokenCard: "Card {card}", brokenSection: "Section {n}", brokenMaybe: "Maybe: {ids}", brokenRuntimeScene: "An automation or script creates this scene itself (scene.create); it only exists after that action has run, and again only after the next run following a restart.",
+  brokenView: "Tab “{view}”", brokenCard: "Card {card}", brokenSection: "Section {n}", brokenMaybe: "Maybe: {ids}", brokenMoved: "Same device, now: {ids}", brokenRuntimeScene: "An automation or script creates this scene itself (scene.create); it only exists after that action has run, and again only after the next run following a restart.",
   brokenCount: "{n} broken references", brokenCardLabel: "Card", brokenOrphanShort: "looks abandoned",
   brokenOrphanHint: "The card {card} (tab “{view}”) looks abandoned: {missing} of {total} references are broken. Check whether you can remove it as a whole instead of repairing each line.",
   brokenOrphan: "The card looks abandoned: {missing} of {total} references are broken. Check whether it can be removed as a whole instead of repairing each line.",
@@ -15,7 +15,7 @@ Object.assign(TEXT.en, {
 // An entity that is gone but still named in the settings of an integration: only the integration itself can change them.
 Object.assign(TEXT.de, {
   settingsUses: "Benutzt {target} in den Einstellungen",
-  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in", settingsSpot: "Einstellung {key}", settingsSpotEntry: "{key}, {n}. Eintrag", settingsLabel: "„{name}“", settingsSpotNamed: "{key}, {n}. Eintrag ({name})", settingsStep2Entry: "Wähle beim {n}. Eintrag ({name}) statt {old} eine Entität, die es gibt.", settingsStep2NewEntry: "Wähle beim {n}. Eintrag ({name}) statt {old} die Entität {id}.",
+  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsMoved: "gleiches Gerät, jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in", settingsSpot: "Einstellung {key}", settingsSpotEntry: "{key}, {n}. Eintrag", settingsLabel: "„{name}“", settingsSpotNamed: "{key}, {n}. Eintrag ({name})", settingsStep2Entry: "Wähle beim {n}. Eintrag ({name}) statt {old} eine Entität, die es gibt.", settingsStep2NewEntry: "Wähle beim {n}. Eintrag ({name}) statt {old} die Entität {id}.",
   fixWay_open_settings: "In der Integration ändern", fixWayHint_open_settings: "Dort eine andere Entität wählen.", fixWayHint_open_settings_new: "Dort {id} wählen.",
   settingsOpen: "Integration öffnen", settingsStep1: "Öffne die Integration und wähle bei „{name}“ Konfigurieren.", settingsStep2: "Wähle statt {old} eine Entität, die es gibt.", settingsStep2New: "Wähle statt {old} die Entität {id}.",
   settingsSimilar: "Ähnliche Namen: {ids}", settingsDone: "Geändert, neu prüfen",
@@ -25,7 +25,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   settingsUses: "Uses {target} in its settings",
-  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in", settingsSpot: "Setting {key}", settingsSpotEntry: "{key}, entry {n}", settingsLabel: "“{name}”", settingsSpotNamed: "{key}, entry {n} ({name})", settingsStep2Entry: "In entry {n} ({name}), pick an entity that exists instead of {old}.", settingsStep2NewEntry: "In entry {n} ({name}), pick the entity {id} instead of {old}.",
+  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsMoved: "same device, now {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in", settingsSpot: "Setting {key}", settingsSpotEntry: "{key}, entry {n}", settingsLabel: "“{name}”", settingsSpotNamed: "{key}, entry {n} ({name})", settingsStep2Entry: "In entry {n} ({name}), pick an entity that exists instead of {old}.", settingsStep2NewEntry: "In entry {n} ({name}), pick the entity {id} instead of {old}.",
   fixWay_open_settings: "Change it in the integration", fixWayHint_open_settings: "Pick another entity there.", fixWayHint_open_settings_new: "Pick {id} there.",
   settingsOpen: "Open the integration", settingsStep1: "Open the integration and choose Configure at “{name}”.", settingsStep2: "Instead of {old}, pick an entity that exists.", settingsStep2New: "Instead of {old}, pick the entity {id}.",
   settingsSimilar: "Similar names: {ids}", settingsDone: "Changed, check again",
@@ -93,11 +93,14 @@ class BrokenCardsMixin {
     return e?.integration_settings ? e : null;
   }
 
+  // The entity to use instead, when the scan is sure: the new name, or the one its device has under another integration now.
+  goneNewId(e) { return (e?.gone === "renamed" ? e.new_id : e?.moved_to) || ""; }
+
   // What became of it: "is now called sensor.x" or "on 30 Nov 2026, came from “eltako”".
   settingsFate(e) {
     if (e.gone === "renamed") return this.t("settingsNow", { id: e.new_id });
-    if (e.gone === "missing") return this.t("trackerSince", { date: this.formatDate(e.since) });
-    return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
+    if (e.gone === "missing") return [this.t("trackerSince", { date: this.formatDate(e.since) }), e.moved_to ? this.t("settingsMoved", { id: e.moved_to }) : ""].filter(Boolean).join(", ");
+    return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : "", e.moved_to ? this.t("settingsMoved", { id: e.moved_to }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
   }
 
   // "options/room_co2/3" as a person reads it: "Setting room_co2, entry 4" (the path counts from 0). A sub-entry starts with its title.
@@ -166,17 +169,17 @@ class BrokenCardsMixin {
 
   trackerBody(f, e) {
     const name = this.findObject(this.findingKey(f))?.name || f.object_id;
-    const steps = [this.t("trackerStep1"), this.t(e.gone === "renamed" ? "trackerStep2New" : "trackerStep2", { name, old: f.affected_object, id: e.new_id }), this.t("trackerStep3")];
+    const steps = [this.t("trackerStep1"), this.t(this.goneNewId(e) ? "trackerStep2New" : "trackerStep2", { name, old: f.affected_object, id: this.goneNewId(e) }), this.t("trackerStep3")];
     return `<ol class="setsteps">${steps.map(s => `<li>${this.esc(s)}</li>`).join("")}</ol>`;
   }
 
   // The steps by hand on the page Fix, with the look afterwards.
   settingsBody(f, e) {
     const name = this.findObject(this.findingKey(f))?.name || f.object_id;
-    const similar = e.gone !== "renamed" && f.suggestions?.length ? `<p class="factnote">${this.esc(this.t("settingsSimilar", { ids: f.suggestions.join(", ") }))}</p>` : "";
+    const newId = this.goneNewId(e), similar = !newId && f.suggestions?.length ? `<p class="factnote">${this.esc(this.t("settingsSimilar", { ids: f.suggestions.join(", ") }))}</p>` : "";
     // One place with a name: the step says which entry it is.
     const places = e.locations || [e.location], entry = places.length === 1 ? e.entry_names?.[places[0]] : "";
-    const step = this.t(`settingsStep2${e.gone === "renamed" ? "New" : ""}${entry ? "Entry" : ""}`, { old: f.affected_object, id: e.new_id, n: Number(String(places[0]).split("/").pop()) + 1, name: entry });
+    const step = this.t(`settingsStep2${newId ? "New" : ""}${entry ? "Entry" : ""}`, { old: f.affected_object, id: newId, n: Number(String(places[0]).split("/").pop()) + 1, name: entry });
     return `<ol class="setsteps"><li>${this.esc(this.t("settingsStep1", { name }))}</li><li>${this.esc(step)}</li></ol>${similar}<div><button type="button" class="btn small" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("settingsDone")}</button></div>`;
   }
 
@@ -200,14 +203,14 @@ class BrokenCardsMixin {
     if (f.runtime_created) return this.t("brokenRuntimeScene");
     const gone = this.settingsGone(f) || this.trackerGone(f);
     if (gone) return this.settingsState(gone);
-    return f.suggestions?.length ? this.t("brokenMaybe", { ids: f.suggestions.join(", ") }) : "";
+    return f.suggestions?.length ? this.t(f.evidence?.[0]?.moved_to ? "brokenMoved" : "brokenMaybe", { ids: f.suggestions.join(", ") }) : "";
   }
 
   // The same as HTML: each suggestion opens the replacement with the missing ID and this one filled in.
   suggestHtml(f) {
     if (f.runtime_created || this.settingsGone(f) || this.trackerGone(f) || !f.suggestions?.length || !f.affected_object) return this.esc(this.suggestText(f));
     const ids = f.suggestions.map(id => `<button type="button" class="linkbtn" data-act-replace="${this.esc(f.affected_object)}" data-repl-new="${this.esc(id)}">${this.esc(id)}</button>`);
-    return this.t("brokenMaybe", { ids: ids.join(", ") });
+    return this.t(f.evidence?.[0]?.moved_to ? "brokenMoved" : "brokenMaybe", { ids: ids.join(", ") });
   }
 
   // One entry per card for broken dashboard references with a known card; a card with a single one stays a plain row.

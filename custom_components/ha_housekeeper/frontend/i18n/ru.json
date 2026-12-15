@@ -7160,6 +7160,7 @@
 "brokenCard": "Карточка {card}",
 "brokenSection": "Секция {n}",
 "brokenMaybe": "Возможно: {ids}",
+"brokenMoved": "То же устройство, теперь: {ids}",
 "brokenRuntimeScene": "Эту сцену динамически создаёт автоматизация или сценарий (scene.create): она появляется только после выполнения соответствующего действия и пропадает при перезапуске системы до следующего срабатывания.",
 "brokenCount": {
 "one": "{n} битая ссылка",
@@ -9032,6 +9033,7 @@
 "settingsDeleted": "Удалена",
 "settingsRenamed": "Переименована",
 "settingsNow": "теперь называется {id}",
+"settingsMoved": "то же устройство, теперь {id}",
 "settingsDeletedOn": "{date}",
 "settingsCameFrom": "из «{name}»",
 "settingsGone": "больше не существует",
