@@ -3725,6 +3725,38 @@ test("the follow-ups of a chain sit indented below it, and one button opens or c
   assert.ok(!el.findingsView().includes("og lvl1"));
 });
 
+test("the object stands above its broken references, and a target others miss too leads to all of them", () => {
+  const { el } = panel("en");
+  const cause = (id, n) => ({ id: `entity_missing:${id}`, kind: "entity_missing", object_type: "entity", object_id: id, name: id, virtual: true, follower_count: n, total_followers: n, consumers: {}, impact: "low", parent_id: null, child_ids: [] });
+  const f = (rule, object_id, target) => ({ key: `${object_id}|${target}`, rule_id: rule, object_id, classification: "broken_reference", topic: "broken_references", confidence: 0.98, ignored: false, impact: "low", affected_object: target, cause_id: `entity_missing:${target}`, evidence: [{ location: "actions/1/target" }] });
+  const list = [f("config_entry.missing_entity", "e1", "sensor.co2"), f("config_entry.missing_entity", "e1", "sensor.hum"), f("automation.missing_entity", "automation.a", "sensor.gone"), f("automation.missing_entity", "automation.b", "sensor.gone")];
+  el.data = { ...DATA, edges: [], objects: [{ object_type: "config_entry", object_id: "e1", name: "Proxon", domain: "proxon", status: "active" }], causes: [cause("sensor.co2", 1), cause("sensor.hum", 1), cause("sensor.gone", 2)], findings: list };
+  assert.deepEqual([...el.objectTree(list, list, true)].map(n => [n.key, n.findings.length]), [["config_entry:e1", 2], ["automation:automation.a", 1], ["automation:automation.b", 1]], "no missing target is a head");
+  el.view = "findingsNav"; el.folds = { "og:config_entry:e1": true };
+  const html = el.findingsView();
+  assert.ok(html.includes("<strong>Entity sensor.co2 does not exist</strong>") && html.includes("<strong>Entity sensor.hum does not exist</strong>"), "the rows below the head name the problem");
+  assert.equal((html.match(/also in 1 more/g) || []).length, 2, "only the target two objects miss is shared");
+  assert.ok(!html.includes("follow-up"), "a broken reference is no follow-up");
+  el.findingCause = "entity_missing:sensor.gone";
+  const narrowed = el.findingsView();
+  assert.ok(narrowed.includes("Fix all 2") && !narrowed.includes("also in 1 more") && !narrowed.includes("Proxon"));
+  assert.deepEqual([...el.findingEntries()].map(e => e.cause?.name || e.finding.object_id).sort(), ["e1", "e1", "sensor.gone"], "the overview keeps one row for the shared target only");
+});
+
+test("an automation with a problem of its own stands beside the outage, which says where its follow-up is", () => {
+  const { el } = panel("en");
+  const cause = { id: "device_down:d1", kind: "device_down", object_type: "device", object_id: "d1", name: "Keypad", follower_count: 2, total_followers: 2, consumers: {}, impact: "high", parent_id: null, child_ids: [], finding_key: "own" };
+  const f = (key, rule_id, object_id, extra = {}) => ({ key, rule_id, object_id, classification: "problem", topic: "down", confidence: 0.9, ignored: false, impact: "high", cause_id: "device_down:d1", evidence: [], ...extra });
+  const list = [f("own", "device.down", "d1"), f("b1", "automation.blocked", "automation.only"), f("b2", "automation.blocked", "automation.mixed"), f("m", "automation.missing_entity", "automation.mixed", { classification: "broken_reference", topic: "broken_references", cause_id: undefined, affected_object: "light.gone" })];
+  el.data = { ...DATA, edges: [], objects: [{ object_type: "automation", object_id: "automation.mixed", name: "Night light" }], causes: [cause], findings: list };
+  const tree = el.objectTree(list, list, true);
+  assert.deepEqual([...tree].map(n => [n.key, [...n.kids].map(k => k.key)]), [["device:d1", ["automation:automation.only"]], ["automation:automation.mixed", []]]);
+  assert.equal(el.objectTree([list[0], list[2]], list, false).length, 2, "a filter does not move it below the outage");
+  el.view = "findingsNav"; el.folds = { "og:device:d1": true, "og:automation:automation.mixed": true };
+  const html = el.findingsView();
+  assert.ok(html.includes("1 more follow-up is listed at “Night light”") && html.includes('data-og-goto="automation:automation.mixed"') && html.includes("Follow-up of Keypad"));
+});
+
 test("an outage opened under a status or filter still shows the follow-ups the list leaves out", () => {
   const { el } = panel("en");
   const cause = { id: "device_down:d1", kind: "device_down", object_type: "device", object_id: "d1", name: "Keypad", follower_count: 2, total_followers: 2, consumers: {}, impact: "high", parent_id: null, child_ids: [], finding_key: "own" };
@@ -5848,7 +5880,7 @@ test("broken references of one dashboard card form one row with a readable place
   const html = el.findingsView();
   assert.ok(html.includes(`data-fold="bg:technik|${place.card_path}"`) && html.includes("Card custom:charger-card (Section 2)") && html.includes("3 broken references"));
   assert.ok(html.includes("looks abandoned: 3 of 4") && html.includes("Maybe: sensor.b_new") && html.includes("details/b"));
-  assert.ok(html.includes("sensor.a · details/a"), "inside the card only the part below it shows");
+  assert.ok(html.includes("Entity sensor.a does not exist") && html.includes("<small>details/a<"), "inside the card a row names what is missing and only the part below the card");
   assert.equal(el.placeText(list[0]), 'Tab “Archiv” · Card custom:charger-card (Section 2)');
   const diag = el.diagnose(el.data.objects[0]);
   assert.equal(diag.rows.filter(r => r.tone === "red").length, 1, "one diagnosis row per card");
@@ -8563,11 +8595,11 @@ test("a missing target has Fix all n in its menu, and its page replaces or remov
   const calls = [];
   const f = (key, rule, object_id) => ({ key, rule_id: rule, object_id, topic: "broken_references", classification: "broken_reference", affected_object: "sensor.gone", cause_id: "entity_missing:sensor.gone", impact: "medium" });
   const findings = [f("k1", "automation.missing_entity", "automation.a"), f("k2", "script.missing_entity", "script.b"), f("k3", "automation.missing_entity", "automation.c")];
-  const cause = { id: "entity_missing:sensor.gone", kind: "entity_missing", object_type: "entity", object_id: "sensor.gone", name: "sensor.gone", virtual: true, total_followers: 3, follower_keys: ["k1", "k2", "k3"], parent_id: null, child_ids: [] };
+  const cause = { id: "entity_missing:sensor.gone", kind: "entity_missing", object_type: "entity", object_id: "sensor.gone", name: "sensor.gone", virtual: true, follower_count: 3, total_followers: 3, follower_keys: ["k1", "k2", "k3"], parent_id: null, child_ids: [] };
   el.data = { ...DATA, findings, causes: [cause], objects: [] };
   el._hass = { language: "en", callWS: async msg => { calls.push(msg); return msg.type.endsWith("/fix_ways") ? { ways: [{ way: "replace_target", kind: "panel", target: "sensor.gone", suggestion: "sensor.new", enabled: true }, { way: "remove_reference", kind: "panel", target: "sensor.gone", enabled: true }, { way: "open_editor", kind: "panel" }] } : {}; } };
   el.render = () => {};
-  assert.ok(el.causeMenu(cause, null).includes('data-fix-all="entity_missing:sensor.gone"') && el.causeMenu(cause, null).includes("Fix all 3"));
+  assert.ok(el.rowMenu(findings[0]).includes('data-fix-all="entity_missing:sensor.gone"') && el.rowMenu(findings[0]).includes("Fix all 3"));
   el.openFixAll(cause.id);
   assert.equal(el.fixKey, "k1", "an automation stands for the page");
   await new Promise(r => setTimeout(r, 0));

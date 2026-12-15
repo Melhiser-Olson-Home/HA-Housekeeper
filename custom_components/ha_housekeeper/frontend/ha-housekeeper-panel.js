@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1cf4701444"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f8d488dca9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0036c3c863"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"48c3c640d2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"1a37458cab"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e97175ed84"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e635b53e3d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7b0ff0f5d8"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6ff17f90c3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5ed9480181"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"48a9c8cd22"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d8bef319c6"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"34e1a2b5ab"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"9359750ad9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"38426091dc"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"65a8f76a93"}];
 
 const TEXT = {
   de: {
@@ -1733,7 +1733,7 @@ class StylesMixin {
       .dot.ok,.bar .ok{background:var(--hk-green)}.dot.warn,.bar .warn{background:var(--hk-amber)}.dot.red,.bar .red{background:var(--hk-red)}.dot.mute,.bar .mute{background:var(--hk-gray)}.dot.violet,.bar .violet{background:var(--hk-violet)}
       .types{display:grid}.type{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:transparent;text-align:left;font-size:calc(13px*var(--hk-fs,1))}.type:hover{background:var(--hk-soft)}.type .tile{width:30px;height:30px}.type b{font-weight:600}
       .mobsort,.msince{display:none}
-      .rowwrap .row.politem{padding-left:12px}.row.politem{padding-left:44px;background:color-mix(in srgb,var(--hk-soft) 45%,transparent)}.row.politem .tile{width:28px;height:28px}.tablewrap.lt td:not(:first-child){white-space:nowrap}.tablewrap.lt tr.static{cursor:default}.searchpanel{margin-bottom:14px;overflow:visible}.link-label.flat{margin:0;border:0;padding:0 0 4px}.depcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.depcol{min-width:0}.depcol+.depcol{border-left:1px solid var(--hk-border)}.dephead{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase}.dephead span{margin-left:auto;font-weight:400}.deprow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.deprow.static{cursor:default}.deprow:hover:not(.static){background:color-mix(in srgb,var(--hk-blue) 6%,var(--hk-soft))}.deprow .tile{width:30px;height:30px;flex:none}.deptext{min-width:0;display:grid;gap:1px}.deptext strong{font-size:calc(13px*var(--hk-fs,1));font-weight:600;overflow-wrap:anywhere}.deptext span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deppath{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.depchip{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}.deprow{position:relative}.deprow.ind1{padding-left:44px}.deprow.ind2{padding-left:72px}.deprow.ind3{padding-left:100px}.deprow.ind1:before,.deprow.ind2:before,.deprow.ind3:before{content:"";position:absolute;top:-9px;height:calc(50% + 9px);width:13px;border-left:2px solid var(--hk-border);border-bottom:2px solid var(--hk-border);border-bottom-left-radius:6px;box-sizing:border-box}.deprow.ind1:before{left:29px}.deprow.ind2:before{left:57px}.deprow.ind3:before{left:85px}.dephead.sub{margin-top:6px;border-top:1px solid var(--hk-border);padding-top:12px}.depcol .deprow.ind1,.depcol .deprow.ind2,.depcol .deprow.ind3{border-top-color:transparent}.depdot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--hk-green);flex:none;display:inline-block}.depdot.prob{background:transparent;border:1.5px dashed var(--hk-amber);box-sizing:border-box}.deplegend{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deplegend span{display:inline-flex;align-items:center;gap:6px}.deplegend .depdot{margin-left:0}.deplink{position:relative;min-height:30px;padding:4px 0 4px 48px;display:flex;align-items:center;gap:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.deplink:before{content:"";position:absolute;left:30px;top:0;bottom:0;border-left:2px solid var(--hk-border)}.deplink.label{font-weight:600;letter-spacing:.06em;text-transform:uppercase}.deptree{margin:0 0 0 30px;display:grid;gap:8px}.depbranch{position:relative;padding-left:22px}.depbranch:before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:2px solid var(--hk-border)}.depbranch:after{content:"";position:absolute;left:0;top:-8px;bottom:-8px;border-left:2px solid var(--hk-border)}.depbranch:first-child:after{top:0}.depbranch:last-child:after{bottom:50%}.depplace{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.depplace .linkbtn{font-size:inherit}.node .sent{display:block;color:var(--hk-text);font-size:calc(12px*var(--hk-fs,1))}.emptyrel{padding:6px 16px;color:var(--hk-muted)}.emptyrel.sm{font-size:calc(12px*var(--hk-fs,1))}.chips.bare{padding:0;border:0}.propicon{--mdc-icon-size:18px;vertical-align:-3px;margin-right:6px;color:var(--hk-muted)}.w460{max-width:460px}.dim7{display:block;opacity:.7}.refactext{width:100%;max-width:520px}.errpad{padding:6px 16px;display:block}.bar.mt4{margin-top:4px}.evtable{width:100%;border-collapse:collapse}.evtable td{padding:9px 16px;border-top:1px solid var(--hk-border)}.evtable code{white-space:nowrap}.evtable .evcopy{width:1%;text-align:right}.evtable th:first-child,.evtable td:first-child{width:1%;white-space:nowrap}.tablewrap.lt tr[data-plan-open],.tablewrap.lt tr[data-rem-row],.tablewrap.lt tr[data-note-edit]{cursor:pointer}.tablewrap.lt .jsum{display:block;white-space:normal;min-width:180px;max-width:300px}.selhead{padding:6px 16px;min-height:44px}.selhead .actmenu>summary.btn,.selhead .fbtns>.btn{min-height:32px;padding:4px 14px;border-radius:8px}.selclear{color:var(--hk-muted);font-weight:400}.selall{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--hk-muted);cursor:pointer}.tablewrap.lt th.selcol,.tablewrap.lt td.selcol,.tablewrap.lt td.selcol:first-child{box-sizing:border-box;width:44px;min-width:44px;max-width:44px;padding-left:12px;padding-right:0;text-align:center}.lt th.selcol ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.tablewrap.lt tr.static:hover{background:transparent}.tablewrap.lt td .idline{display:flex;align-items:center;gap:2px;min-width:0}.idline>.id{min-width:0;flex:0 1 auto}.idcp{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer;opacity:.55;--mdc-icon-size:14px}tr:hover .idcp,.row:hover .idcp,.idline:hover .idcp,.idcp:focus-visible{opacity:1}.idcp:hover{background:var(--hk-soft);color:var(--hk-text)}.tablewrap.dense-list .idcp{display:none}@media(max-width:860px){.tablewrap.dense-list .idcp{display:inline-grid}}.id.idcopy{display:flex;align-items:center;gap:2px}.idcopy .iconbtn{margin-left:0}.objlink{cursor:pointer}.objlink:hover,.objlink:focus-visible{text-decoration:underline;outline:none}.id{display:block;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-family:var(--hk-mono,monospace);margin-top:2px}.tablewrap.lt td small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt td:first-child{min-width:220px}.tip{position:fixed;z-index:50;display:grid;width:max-content;gap:2px;max-width:min(520px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:calc(12px*var(--hk-fs,1));pointer-events:none;overflow-wrap:anywhere}.tip[hidden]{display:none}.tip strong{font-weight:700}.tip span{font-family:ui-monospace,SFMono-Regular,monospace;color:var(--hk-muted)}.tip em{font-style:normal;line-height:1.4}.infotip{display:inline-flex;align-items:center;justify-content:center;line-height:0;width:24px;height:24px;margin:-4px 0 -4px 6px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);vertical-align:middle;cursor:help}.infotip.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-text))}.infotip:hover,.infotip:focus-visible{background:var(--hk-soft);color:inherit}.infotip ha-icon{--mdc-icon-size:18px;display:flex}.fflow{padding:6px 14px 12px}.fstep{margin:6px 0;padding:8px 10px;border:1px solid var(--hk-border);border-left:3px solid var(--hk-blue);border-radius:8px;background:var(--hk-surface)}.fstep.broken{border-left-color:var(--hk-red,#b3261e);background:color-mix(in srgb,var(--hk-red,#b3261e) 6%,var(--hk-surface))}.fstep>summary{cursor:pointer;list-style-position:inside}.fhead{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:calc(100% - 20px);vertical-align:middle}.fhead ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.ffacts{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fpath{margin-left:auto;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.fkids{margin:8px 0 2px 14px;padding-left:10px;border-left:1px dashed var(--hk-border)}.fgroup>small{display:block;margin:6px 0 2px;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(10px*var(--hk-fs,1))}.fbranch{margin:6px 0}.chip.flowref{cursor:pointer;padding:2px 8px;font-size:calc(12px*var(--hk-fs,1))}.chip.flowref.missing{border-color:var(--hk-red,#b3261e);color:var(--hk-red,#b3261e);cursor:default}.listtools{display:flex;gap:8px;justify-content:flex-end;align-items:stretch;padding:10px 14px}.listtools .btn,.listtools .dirbtn{height:40px;min-height:40px;box-sizing:border-box;border:1px solid var(--hk-border);border-radius:8px;box-shadow:none}.listtools .btn:hover{border-color:var(--hk-blue)}.listtools .colwrap{display:flex}.colwrap{position:relative;display:inline-flex}.colpop{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;justify-items:stretch;gap:2px;min-width:180px;max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:6px;text-align:left;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}.colpop label{display:flex;gap:16px;align-items:center;justify-content:space-between;text-align:left;min-height:36px;padding:0 10px;border-radius:6px;white-space:nowrap;font-size:calc(13px*var(--hk-fs,1));cursor:pointer}.colpop label:hover,.colpop label:focus-within{background:var(--hk-soft)}.colpop label input{flex:0 0 auto;width:16px;min-width:0;max-width:none;margin:0}.dirbtn.on{border-color:var(--hk-blue);color:var(--hk-blue)}.namecell{display:block;min-width:0;max-width:280px}.namecell .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:860px){.namecell{max-width:none}.namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}}.tablewrap.dense-list td{padding-top:4px;padding-bottom:4px}.tablewrap.dense-list .namecell .id,.dense-list .statsucc,.dense-list .agestamp{display:none}.tablewrap.lt .muted{color:var(--hk-muted)}.polform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.polform input{flex:1 1 140px;min-width:0;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.policyswitch{appearance:none;-webkit-appearance:none;position:relative;width:38px;height:22px;margin:0;border:1px solid var(--hk-border);border-radius:11px;background:var(--hk-soft);flex:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.policyswitch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--hk-muted);transition:transform .15s ease,background-color .15s ease}.policyswitch:checked{border-color:var(--hk-blue);background:var(--hk-blue)}.policyswitch:checked::after{background:#fff;transform:translateX(16px)}.policyswitch:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+      .rowwrap .row.politem{padding-left:12px}.row.politem{padding-left:44px;background:color-mix(in srgb,var(--hk-soft) 45%,transparent)}.row.politem .tile{width:28px;height:28px}.tablewrap.lt td:not(:first-child){white-space:nowrap}.tablewrap.lt tr.static{cursor:default}.searchpanel{margin-bottom:14px;overflow:visible}.link-label.flat{margin:0;border:0;padding:0 0 4px}.depcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.depcol{min-width:0}.depcol+.depcol{border-left:1px solid var(--hk-border)}.dephead{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase}.dephead span{margin-left:auto;font-weight:400}.deprow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.deprow.static{cursor:default}.deprow:hover:not(.static){background:color-mix(in srgb,var(--hk-blue) 6%,var(--hk-soft))}.deprow .tile{width:30px;height:30px;flex:none}.deptext{min-width:0;display:grid;gap:1px}.deptext strong{font-size:calc(13px*var(--hk-fs,1));font-weight:600;overflow-wrap:anywhere}.deptext span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deppath{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.depchip{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}.deprow{position:relative}.deprow.ind1{padding-left:44px}.deprow.ind2{padding-left:72px}.deprow.ind3{padding-left:100px}.deprow.ind1:before,.deprow.ind2:before,.deprow.ind3:before{content:"";position:absolute;top:-9px;height:calc(50% + 9px);width:13px;border-left:2px solid var(--hk-border);border-bottom:2px solid var(--hk-border);border-bottom-left-radius:6px;box-sizing:border-box}.deprow.ind1:before{left:29px}.deprow.ind2:before{left:57px}.deprow.ind3:before{left:85px}.dephead.sub{margin-top:6px;border-top:1px solid var(--hk-border);padding-top:12px}.depcol .deprow.ind1,.depcol .deprow.ind2,.depcol .deprow.ind3{border-top-color:transparent}.depdot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--hk-green);flex:none;display:inline-block}.depdot.prob{background:transparent;border:1.5px dashed var(--hk-amber);box-sizing:border-box}.deplegend{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deplegend span{display:inline-flex;align-items:center;gap:6px}.deplegend .depdot{margin-left:0}.deplink{position:relative;min-height:30px;padding:4px 0 4px 48px;display:flex;align-items:center;gap:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.deplink:before{content:"";position:absolute;left:30px;top:0;bottom:0;border-left:2px solid var(--hk-border)}.deplink.label{font-weight:600;letter-spacing:.06em;text-transform:uppercase}.deptree{margin:0 0 0 30px;display:grid;gap:8px}.depbranch{position:relative;padding-left:22px}.depbranch:before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:2px solid var(--hk-border)}.depbranch:after{content:"";position:absolute;left:0;top:-8px;bottom:-8px;border-left:2px solid var(--hk-border)}.depbranch:first-child:after{top:0}.depbranch:last-child:after{bottom:50%}.depplace{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.depplace .linkbtn{font-size:inherit}.node .sent{display:block;color:var(--hk-text);font-size:calc(12px*var(--hk-fs,1))}.emptyrel{padding:6px 16px;color:var(--hk-muted)}.emptyrel.sm{font-size:calc(12px*var(--hk-fs,1))}.chips.bare{padding:0;border:0}.propicon{--mdc-icon-size:18px;vertical-align:-3px;margin-right:6px;color:var(--hk-muted)}.w460{max-width:460px}.dim7{display:block;opacity:.7}.refactext{width:100%;max-width:520px}.errpad{padding:6px 16px;display:block}.bar.mt4{margin-top:4px}.evtable{width:100%;border-collapse:collapse}.evtable td{padding:9px 16px;border-top:1px solid var(--hk-border)}.evtable code{white-space:nowrap}.evtable .evcopy{width:1%;text-align:right}.evtable th:first-child,.evtable td:first-child{width:1%;white-space:nowrap}.tablewrap.lt tr[data-plan-open],.tablewrap.lt tr[data-rem-row],.tablewrap.lt tr[data-note-edit]{cursor:pointer}.tablewrap.lt .jsum{display:block;white-space:normal;min-width:180px;max-width:300px}.selhead{padding:6px 16px;min-height:44px}.selhead .actmenu>summary.btn,.selhead .fbtns>.btn{min-height:32px;padding:4px 14px;border-radius:8px}.selclear{color:var(--hk-muted);font-weight:400}.selall{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--hk-muted);cursor:pointer}.tablewrap.lt th.selcol,.tablewrap.lt td.selcol,.tablewrap.lt td.selcol:first-child{box-sizing:border-box;width:44px;min-width:44px;max-width:44px;padding-left:12px;padding-right:0;text-align:center}.lt th.selcol ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.tablewrap.lt tr.static:hover{background:transparent}.tablewrap.lt td .idline{display:flex;align-items:center;gap:2px;min-width:0}.idline>.id{min-width:0;flex:0 1 auto}.idcp{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer;opacity:.55;--mdc-icon-size:14px}tr:hover .idcp,.row:hover .idcp,.idline:hover .idcp,.idcp:focus-visible{opacity:1}.idcp:hover{background:var(--hk-soft);color:var(--hk-text)}.tablewrap.dense-list .idcp{display:none}@media(max-width:860px){.tablewrap.dense-list .idcp{display:inline-grid}}.id.idcopy{display:flex;align-items:center;gap:2px}.idcopy .iconbtn{margin-left:0}.objlink{cursor:pointer}.sharedlink{color:var(--hk-blue);white-space:nowrap}.objlink:hover,.objlink:focus-visible{text-decoration:underline;outline:none}.id{display:block;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-family:var(--hk-mono,monospace);margin-top:2px}.tablewrap.lt td small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt td:first-child{min-width:220px}.tip{position:fixed;z-index:50;display:grid;width:max-content;gap:2px;max-width:min(520px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:calc(12px*var(--hk-fs,1));pointer-events:none;overflow-wrap:anywhere}.tip[hidden]{display:none}.tip strong{font-weight:700}.tip span{font-family:ui-monospace,SFMono-Regular,monospace;color:var(--hk-muted)}.tip em{font-style:normal;line-height:1.4}.infotip{display:inline-flex;align-items:center;justify-content:center;line-height:0;width:24px;height:24px;margin:-4px 0 -4px 6px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);vertical-align:middle;cursor:help}.infotip.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-text))}.infotip:hover,.infotip:focus-visible{background:var(--hk-soft);color:inherit}.infotip ha-icon{--mdc-icon-size:18px;display:flex}.fflow{padding:6px 14px 12px}.fstep{margin:6px 0;padding:8px 10px;border:1px solid var(--hk-border);border-left:3px solid var(--hk-blue);border-radius:8px;background:var(--hk-surface)}.fstep.broken{border-left-color:var(--hk-red,#b3261e);background:color-mix(in srgb,var(--hk-red,#b3261e) 6%,var(--hk-surface))}.fstep>summary{cursor:pointer;list-style-position:inside}.fhead{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:calc(100% - 20px);vertical-align:middle}.fhead ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.ffacts{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fpath{margin-left:auto;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.fkids{margin:8px 0 2px 14px;padding-left:10px;border-left:1px dashed var(--hk-border)}.fgroup>small{display:block;margin:6px 0 2px;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(10px*var(--hk-fs,1))}.fbranch{margin:6px 0}.chip.flowref{cursor:pointer;padding:2px 8px;font-size:calc(12px*var(--hk-fs,1))}.chip.flowref.missing{border-color:var(--hk-red,#b3261e);color:var(--hk-red,#b3261e);cursor:default}.listtools{display:flex;gap:8px;justify-content:flex-end;align-items:stretch;padding:10px 14px}.listtools .btn,.listtools .dirbtn{height:40px;min-height:40px;box-sizing:border-box;border:1px solid var(--hk-border);border-radius:8px;box-shadow:none}.listtools .btn:hover{border-color:var(--hk-blue)}.listtools .colwrap{display:flex}.colwrap{position:relative;display:inline-flex}.colpop{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;justify-items:stretch;gap:2px;min-width:180px;max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:6px;text-align:left;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}.colpop label{display:flex;gap:16px;align-items:center;justify-content:space-between;text-align:left;min-height:36px;padding:0 10px;border-radius:6px;white-space:nowrap;font-size:calc(13px*var(--hk-fs,1));cursor:pointer}.colpop label:hover,.colpop label:focus-within{background:var(--hk-soft)}.colpop label input{flex:0 0 auto;width:16px;min-width:0;max-width:none;margin:0}.dirbtn.on{border-color:var(--hk-blue);color:var(--hk-blue)}.namecell{display:block;min-width:0;max-width:280px}.namecell .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:860px){.namecell{max-width:none}.namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}}.tablewrap.dense-list td{padding-top:4px;padding-bottom:4px}.tablewrap.dense-list .namecell .id,.dense-list .statsucc,.dense-list .agestamp{display:none}.tablewrap.lt .muted{color:var(--hk-muted)}.polform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.polform input{flex:1 1 140px;min-width:0;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.policyswitch{appearance:none;-webkit-appearance:none;position:relative;width:38px;height:22px;margin:0;border:1px solid var(--hk-border);border-radius:11px;background:var(--hk-soft);flex:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.policyswitch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--hk-muted);transition:transform .15s ease,background-color .15s ease}.policyswitch:checked{border-color:var(--hk-blue);background:var(--hk-blue)}.policyswitch:checked::after{background:#fff;transform:translateX(16px)}.policyswitch:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
       .exppop{min-width:280px;max-width:calc(100vw - 32px)}.viareason{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--hk-amber);border-radius:0 8px 8px 0;background:var(--hk-soft);white-space:pre-wrap}.viareason small{display:block;margin-top:4px;color:var(--hk-muted)}.popleft .colpop{right:auto;left:0}.expitem{display:grid;gap:2px;justify-items:start;width:100%;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.expitem small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.expitem:hover,.expitem:focus-visible{background:var(--hk-soft)}.listbar-actions .expbtn{height:40px;min-height:40px;gap:6px;white-space:nowrap}.expbtn.on{border-color:var(--hk-blue)}
       .markform{display:grid;gap:12px}.markform .mrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.markform .mfield{display:grid;gap:4px;min-width:150px;flex:0 1 190px;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.markform .mfield.grow{flex:1 1 260px}.markform .mfield select,.markform .mfield input:not([type=radio]):not([type=checkbox]){width:100%;min-height:40px;font-weight:400;color:var(--hk-text)}.markform .mfield:focus-within>span{color:var(--hk-blue-text)}.markform .mbtns{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--hk-border)}.markform .factnote{display:block}
       @media(max-width:600px){.markform .mfield,.markform .mfield.grow{flex:1 1 100%}.markform .mbtns .btn{flex:1}}
@@ -1955,7 +1955,7 @@ class StylesMixin {
       .findsum{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:10px 14px;align-items:start;margin-bottom:12px}.sumall{display:grid;gap:4px;margin-top:22px}.sumrows{display:grid;gap:8px;min-width:0}.findsum .sumgroup{display:grid;gap:4px}.findsum .sumgrouphead{margin:0 0 0 2px;font-weight:600}.sumtile.zero{background:transparent;border-style:dashed;border-left-style:solid;box-shadow:none}.sumtile.zero .sumvalue{color:var(--hk-muted);font-weight:500}.findsum .sumgrouphead.zero{color:var(--hk-muted)}.dbfold{display:grid;gap:6px;padding:8px 16px 12px}.dbfold .sectionlabel{margin-top:4px}.dbshare{display:flex;align-items:center;gap:10px;min-width:140px}.foldhead .dbshare{width:260px}@media(max-width:600px){.foldhead .dbshare{width:140px}}.dbshare .sysshare{flex:1}.dbshare b{min-width:3.2em;text-align:right;font-weight:500}.findsum{grid-template-columns:repeat(calc(var(--k,5) + 1),minmax(0,1fr));grid-template-rows:auto 1fr auto 1fr;gap:6px 8px;align-items:stretch}.findsum .sumall{grid-column:1;grid-row:2/5;margin-top:0;display:grid}.findsum .sumhead{grid-column:2/-1;display:flex;align-items:end}.findsum .sumrow{display:contents}.findsum .sumrow>.sumtile{grid-row:var(--r)}.findsum .sumtile{grid-template-rows:auto auto 1fr 12px auto}.findsum .sumtile>.ibar{grid-row:4;align-self:end;margin-top:0}.findsum .sumtile>.spark-row{grid-row:5}.findsum .sumtile .sumlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.findsum .sumtile .sumlabel{white-space:normal;overflow:visible}}.sumtotal{position:relative}.sumtotal .sumstretch{position:absolute;inset:0;border:0;border-radius:inherit;background:none;cursor:pointer;padding:0}.sumtotal:hover{background:var(--hk-soft)}.sumtotal>.sumsubs{grid-row:3;align-self:start;display:grid;gap:2px;justify-items:start;position:relative;z-index:1;pointer-events:none}.sumtotal>.sumsubs .sumfollow{pointer-events:auto;text-align:left;padding:0;margin:0}@media(max-width:760px){.findsum{display:block}.findsum .sumall{margin-bottom:8px}.findsum .sumhead{margin:8px 0 4px}.findsum .sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}.findsum .sumrow>.sumtile{grid-row:auto}}.findsum button.sumgrouphead{justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 7px;border:1px solid var(--hk-border);border-radius:999px;background:var(--hk-surface);box-shadow:var(--hk-sh1);font:inherit;font-size:calc(12px*var(--hk-fs,1));font-weight:600;cursor:pointer;margin-left:0}.findsum button.sumgrouphead:hover{background:var(--hk-soft)}.findsum button.sumgrouphead[aria-pressed=true]{border-color:var(--hk-blue);color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}.findsum button.sumgrouphead ha-icon{--mdc-icon-size:14px}.findsum button.sumgrouphead[aria-pressed=true] ha-icon{display:none}.findsum button.sumgrouphead[aria-pressed=true]:before{content:"\\2713";margin-right:.2em}.findsum .sumgrouphead.red{color:color-mix(in srgb,var(--hk-red) 75%,var(--hk-muted))}.findsum .sumgrouphead.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-muted))}.sumtiles.compact{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sumtiles.compact .sumtile{padding:8px 10px;gap:0}.sumtiles.compact .sumvalue{font-size:calc(19px*var(--hk-fs,1))}.sumtiles.compact .spark{height:24px}.sumtiles.compact .spark-row{padding-top:2px}.sumtiles.compact small{font-size:calc(11.5px*var(--hk-fs,1))}/* Every tile of a row shares four lines: title, figure, the text that may run over several lines, and the curve at the bottom; the free space sits between text and curve. */.sumtiles,.sumtiles.even{grid-auto-rows:auto}.sumtile{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:2px;align-content:start}.sumtiles.compact .sumtile{row-gap:0}.sumtile>.sumlabel{grid-row:1}.sumtile>.sumvalue{grid-row:2}.sumtile>small{grid-row:3;align-self:start}.sumtile>.spark-row{grid-row:4;align-self:end;margin-top:0}.kpis{grid-auto-rows:auto}.kpis>.kpi{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:2px;align-content:start}.kpis>.kpi>.kpilabel{grid-row:1}.kpis>.kpi>strong{grid-row:2}.kpis>.kpi>.kpisub{grid-row:3;align-self:start}.kpis>.kpi>.ibar{grid-row:4;align-self:end}.kpis>.kpi>.spark-row{grid-row:5;align-self:end;margin-top:0}.navtiles.compact{grid-auto-rows:auto}.navtiles.compact .taskcard{grid-row:span 4;grid-template-rows:subgrid;align-content:start;align-items:start}.navtiles.compact .taskcard>ha-icon{align-self:center}.navtiles.compact .taskcard>strong{grid-row:1}.navtiles.compact .taskcard>.setpill{grid-row:2}.navtiles.compact .taskcard>small{grid-row:3}.navtiles.compact .taskcard>.navfacts{grid-row:4;align-self:start}.navtiles.compact.equal{grid-auto-rows:1fr}.navtiles.compact.equal .taskcard{grid-row:auto;grid-template-rows:auto auto auto auto;align-content:start;align-items:start}.sumfollow{justify-self:start;font-size:calc(12.5px*var(--hk-fs,1))}.sumfollow.on{text-decoration:underline}@media(max-width:700px){.findsum{grid-template-columns:1fr}.sumall{margin-top:0}}.hintrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin-bottom:0}.hintbtn .hshort{display:none}@media(max-width:600px){.hintrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.hintrow::-webkit-scrollbar{display:none}.hintlabel{display:none}.hintbtn{flex:none}.hintbtn .hlong{display:none}.hintbtn .hshort{display:inline}}.hintlabel{font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.04em}.hintbtn{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:99px;border:1px solid var(--hk-border);background:var(--hk-soft);font:inherit;color:inherit;cursor:pointer}.hintbtn.warn{background:color-mix(in srgb,var(--hk-amber) 14%,var(--hk-surface))}.hintbtn.act{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on);font-weight:600}.hintbtn.on{border-color:var(--hk-blue-solid)}.hintbtn ha-icon{--mdc-icon-size:18px}.chip.sub{border-style:dashed}.chip.sub:not(.active){color:var(--hk-text)}
       .chip.warn:not(.active){border-color:var(--hk-amber)}
       .ibar{display:flex;gap:2px;height:6px;margin-top:6px;border-radius:3px;overflow:hidden}.ibar i{display:block;min-width:4px;border-radius:2px;background:var(--hk-muted)}.ibar .high{background:var(--hk-red)}.ibar .medium{background:var(--hk-amber)}.ibar .low{background:var(--hk-gray)}
-      .findsum.topics{grid-template-rows:auto}.findsum.topics .sumall{grid-row:1;margin-top:0}.findsum.topics .sumrow>.sumtile{grid-row:1}@media(max-width:760px){.findsum.topics .sumall,.findsum.topics .sumrow>.sumtile{grid-row:auto}}.ctxrow{opacity:.7}.ctxnote .factnote{margin:0;padding-left:44px}.listmenu{margin:0}.listmenu .menuitem[aria-pressed="true"]{font-weight:600;color:var(--hk-blue)}.listmenu>summary.btn{display:inline-flex;align-items:center;gap:4px;width:auto;height:auto;padding:7px 10px;list-style:none;white-space:nowrap;border-radius:8px;color:var(--hk-blue-text)}.listmenu>summary::-webkit-details-marker{display:none}.listmenu .menupop{right:0;left:auto;min-width:220px}@media(max-width:560px){.listbar:has(.listmenu){position:relative}.listmenu{position:static}.listmenu .menupop{left:12px;right:12px;min-width:0}}.menuhead{padding:6px 14px 2px 42px;font-size:calc(11.5px*var(--hk-fs,1));font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted)}.chipsep{width:1px;align-self:stretch;background:var(--hk-border);margin:0 4px}.fnotes{flex-wrap:wrap;gap:6px}.fchip{display:inline-flex;gap:4px;align-items:center}.fchip ha-icon{--mdc-icon-size:14px}
+      .findsum.topics{grid-template-rows:auto}.findsum.topics .sumall{grid-row:1;margin-top:0}.findsum.topics .sumrow>.sumtile{grid-row:1}@media(max-width:760px){.findsum.topics .sumall,.findsum.topics .sumrow>.sumtile{grid-row:auto}}.ctxrow{opacity:.7}.ctxnote .factnote{margin:0;display:block;padding-left:44px}.listmenu{margin:0}.listmenu .menuitem[aria-pressed="true"]{font-weight:600;color:var(--hk-blue)}.listmenu>summary.btn{display:inline-flex;align-items:center;gap:4px;width:auto;height:auto;padding:7px 10px;list-style:none;white-space:nowrap;border-radius:8px;color:var(--hk-blue-text)}.listmenu>summary::-webkit-details-marker{display:none}.listmenu .menupop{right:0;left:auto;min-width:220px}@media(max-width:560px){.listbar:has(.listmenu){position:relative}.listmenu{position:static}.listmenu .menupop{left:12px;right:12px;min-width:0}}.menuhead{padding:6px 14px 2px 42px;font-size:calc(11.5px*var(--hk-fs,1));font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted)}.chipsep{width:1px;align-self:stretch;background:var(--hk-border);margin:0 4px}.fnotes{flex-wrap:wrap;gap:6px}.fchip{display:inline-flex;gap:4px;align-items:center}.fchip ha-icon{--mdc-icon-size:14px}
       .spacebox{padding:4px 0 10px 22px}.spacehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}.spacehead .factnote{margin:0}.spacehead .btn{flex:none}.spacekeys{padding:4px 0 10px 12px}.spaceacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.spacechev{--mdc-icon-size:18px;color:var(--hk-muted);vertical-align:middle;margin-right:4px;float:left}
       .fccounter{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.fceyebrow{color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(11px*var(--hk-fs,1))}.fchead h2{margin:2px 0 4px}.fchead p{margin:0;color:var(--hk-muted)}.fcpanel .pad>p{margin:0 0 12px}.fcpanel .mbtns{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0}.fcpanel .pad>.mbtns:first-child{margin-top:0}.fcfoot{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}@media(max-width:600px){.fcfoot{position:static}}.fccard h3{margin:4px 0 2px;font-size:calc(20px*var(--hk-fs,1))}.fcfacts{margin:0 0 14px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       /* On a low window the foot would cover the answers of a card: it scrolls with the page, the note stays at the bottom. */
@@ -3397,10 +3397,16 @@ class FindingsMixin {
     return { percent, tone, label, affected, base, tasks, red, later: tasks - red, load, lines, stateRed, entries: levels.length };
   }
 
-  findingRowContent(finding, inGroup = false) {
+  // `as`, for the grouped list: `problem` is a row below the head of its object, so it names what is wrong instead of the
+  // object again; `own` is an object that is a single row, so it says what is wrong below its name; `follow` names the
+  // outage a finding follows when it does not stand below it.
+  findingRowContent(finding, inGroup = false, as = {}) {
     const key = this.findingKey(finding), object = this.findObject(key);
-    const title = object?.name || finding.object_id;
-    const subtitle = finding.rule_id === "entity.possible_duplicate"
+    const title = as.problem ? this.problemTitle(finding) : object?.name || finding.object_id;
+    const missing = this.missingKind(finding);
+    let subtitle = missing && (as.problem || (as.own && (this.findTech() || !/^(automation|script)\./.test(finding.rule_id))))
+      ? [as.problem ? "" : this.textWithIdLink(this.problemTitle(finding), finding.affected_object), this.esc(this.findTech() ? this.placeText(finding, inGroup) : this.stepText(finding) || this.placeText(finding, inGroup)), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
+      : finding.rule_id === "entity.possible_duplicate"
       ? `${this.t("duplicateOf")} ${this.idLink(finding.affected_object)}`
       : ["automation.blocked", "automation.dead_actions", "script.dead_actions", "automation.dead_condition"].includes(finding.rule_id)
         ? (finding.evidence?.[0]?.entities || []).slice(0, 3).map(id => this.idLink(id)).join(", ") + ((finding.evidence?.[0]?.total || 0) > 3 ? " …" : "")
@@ -3421,7 +3427,31 @@ class FindingsMixin {
         : finding.affected_object
           ? [this.idLink(finding.affected_object), this.esc(this.placeText(finding, inGroup)), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
           : this.esc(object?.reason ? this.t(object.reason) : this.findingTitle(finding));
-    return { key, object, title, subtitle: `${subtitle}${finding.ignored ? ` · ${this.hiddenWhy(finding)}` : ""}${finding.resurfaced ? ` · ${this.esc(this.dueLine(finding))}` : ""}${finding.work_expired ? ` · ${this.esc(this.t("workExpired", { date: this.formatDate(finding.work_expired.started_at) }))}` : ""}${finding.mark_outside_window ? ` · ${this.t("markOutside")}` : ""}<span class="fextra">${this.findingStatus === "quiet" ? ` · ${this.esc(this.quietWhy(finding))}` : ""}${this.statusTags(finding)}${this.followOf(finding)}${this.ownerNote(finding)}${this.oftenChip(finding)}</span>` };
+    if (as.problem && subtitle === this.esc(title)) subtitle = "";
+    const notes = [this.sharedLink(finding), as.follow ? this.esc(this.t("causeFollowOf", { name: this.outageOf(finding).name })) : ""].filter(Boolean).join(" · ");
+    subtitle = [subtitle, notes].filter(Boolean).join(" · ");
+    const text = `${subtitle}${finding.ignored ? ` · ${this.hiddenWhy(finding)}` : ""}${finding.resurfaced ? ` · ${this.esc(this.dueLine(finding))}` : ""}${finding.work_expired ? ` · ${this.esc(this.t("workExpired", { date: this.formatDate(finding.work_expired.started_at) }))}` : ""}${finding.mark_outside_window ? ` · ${this.t("markOutside")}` : ""}<span class="fextra">${this.findingStatus === "quiet" ? ` · ${this.esc(this.quietWhy(finding))}` : ""}${this.statusTags(finding)}${this.followOf(finding)}${this.ownerNote(finding)}${this.oftenChip(finding)}</span>`;
+    // A row that names the problem itself may have nothing before its notes: no separator and no empty line then.
+    return { key, object, title, subtitle: subtitle ? text : text.replace(/^((?:<span class="fextra">)?) · /, "$1").replace(/^<span class="fextra"><\/span>$/, "") };
+  }
+
+  // What a broken reference misses ("entity", "area", ...), where one short sentence says it: "Entity sensor.x does not exist".
+  missingKind(f) {
+    const kind = f.rule_id.split(".missing_")[1];
+    return f.affected_object && TEXT.en[`cause_${kind}_missing`] && !this.looseGone(f) && !this.cardGone(f) && !this.choiceGone(f) ? kind : "";
+  }
+
+  // What is wrong, as the title of a row below its object.
+  problemTitle(f) { const kind = this.missingKind(f); return kind ? this.t(`cause_${kind}_missing`, { name: f.affected_object }) : this.findingTitle(f); }
+
+  // The missing target of a finding that others miss too; undefined for one of its own.
+  sharedTarget(f) { const c = f.cause_id && !f.ignored ? this.causeById(f.cause_id) : null; return c?.virtual && c.follower_count > 1 ? c : undefined; }
+
+  // "also in 11 more": narrows the list to everything that misses the same.
+  sharedLink(f) {
+    const c = this.sharedTarget(f);
+    if (!c || this.findingCause === c.id) return "";
+    return `<span class="objlink sharedlink" data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}" tabindex="0" role="link" title="${this.esc(this.t("sharedTargetHint"))}">${this.esc(this.t("sharedTarget", { n: this.formatNumber(c.follower_count - 1) }))}</span>`;
   }
 
   // pick = false outside the findings list: there is no bar for the actions on a selection there.
@@ -3446,10 +3476,11 @@ class FindingsMixin {
 
   // One finding as a row of the table; below a head (depth) it is indented and keeps the room of the fold arrow.
   // `head` holds the topic, level, certainty and date of the head above: a cell that says the same again is dimmed.
-  findingTableRow(f, depth = 0, inGroup = false, gap = false, head = null) {
-    const { key, object, title, subtitle } = this.findingRowContent(f, inGroup);
+  findingTableRow(f, depth = 0, inGroup = false, gap = false, head = null, as = {}) {
+    const { key, object, title, subtitle } = this.findingRowContent(f, inGroup, as);
+    const kind = as.problem ? this.missingKind(f) : "", icon = ICONS[kind] ? kind : object?.object_type || "entity";
     const pick = `<input type="checkbox" class="selbox" data-fsel="${this.esc(f.key)}" ${this.findSel.has(f.key) ? "checked" : ""} aria-label="${this.esc(title)}">`;
-    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.levelTone(this.rowLevel(f), this.tone(f.classification)))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored ? "" : this.reachRow(f)}${depth ? "" : this.placeRow(key)}</span></button>`;
+    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(icon, this.levelTone(this.rowLevel(f), this.tone(f.classification)))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}${as.problem ? "" : `<span class="id tech">${this.esc(f.object_id)}</span>`}${subtitle ? `<small>${subtitle}</small>` : ""}${this.findTech() || f.ignored ? "" : this.reachRow(f)}${depth ? "" : this.placeRow(key)}</span></button>`;
     const name = depth || gap ? `<div class="finding-link-group"><span class="finding-fold-gap" aria-hidden="true"></span>${link}</div>` : link;
     const detail = this.rowDecide(f);
     const same = (on, cls = "") => (on ? ` class="${cls ? `${cls} ` : ""}samecell"` : cls ? ` class="${cls}"` : "");
@@ -3472,12 +3503,20 @@ class FindingsMixin {
 
   // A broken reference of an automation or script as a sentence: which step uses what is gone. The path itself is a technical detail.
   brokenLine(f) {
-    const at = /^(actions?|sequence|triggers?|conditions?)(?:\/|\[)(\d+)/.exec(f.evidence?.[0]?.location || "");
-    const part = !at ? "" : at[1].startsWith("trigger") ? "Trigger" : at[1].startsWith("condition") ? "Condition" : "Action";
+    const { part, step } = this.brokenStep(f);
     const call = f.rule_id.endsWith(".missing_service");
     const key = call ? (part === "Action" ? "rowCallsAction" : "rowCalls") : `rowUses${part}`;
-    return this.esc(this.t(key, { step: at ? Number(at[2]) + 1 : "", target: "\u0001" })).replace("\u0001", () => this.idLink(f.affected_object));
+    return this.esc(this.t(key, { step, target: "\u0001" })).replace("\u0001", () => this.idLink(f.affected_object));
   }
+
+  // The step of an automation or script a broken reference sits in.
+  brokenStep(f) {
+    const at = /^(automation|script)\./.test(f.rule_id) && /^(actions?|sequence|triggers?|conditions?)(?:\/|\[)(\d+)/.exec(f.evidence?.[0]?.location || "");
+    return at ? { part: at[1].startsWith("trigger") ? "Trigger" : at[1].startsWith("condition") ? "Condition" : "Action", step: Number(at[2]) + 1 } : { part: "", step: "" };
+  }
+
+  // "Action 2", or nothing where the place is no step.
+  stepText(f) { const { part, step } = this.brokenStep(f); return part ? this.t(`rowStep${part}`, { n: step }) : ""; }
 
   // The area and the integrations of an object, a quiet line below its name.
   placeRow(key) {
@@ -3599,7 +3638,10 @@ class FindingsMixin {
     for (const f of filters) for (const x of this.lfList(st.f[f.name])) notes.push([`lf:${f.name}|${x}`, `${this.lfName(f)}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`]);
     if (!notes.length) return "";
     const chips = notes.map(([key, label]) => `<button type="button" class="chip fchip" data-fclear="${this.esc(key)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`).join("");
-    return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-finding-reset>${this.t("filterResetAll")}</button></div>`;
+    // Narrowed to a missing target, the list offers to mend all its places at once.
+    const target = this.findingCause ? this.causeById(this.findingCause) : null;
+    const fixAll = target?.virtual && target.total_followers > 1 ? `<button type="button" class="btn" data-fix-all="${this.esc(target.id)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixAllOpen", { n: this.formatNumber(target.total_followers) })}</button>` : "";
+    return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span>${fixAll}<button class="btn quiet" data-finding-reset>${this.t("filterResetAll")}</button></div>`;
   }
 
   // Back to the plain list of the chosen status: the tiles, the notes and the list bar start empty.
@@ -3689,6 +3731,7 @@ class FindingsMixin {
     // Grouped: the heads of the objects, sorted by the chosen column. Flat: every finding for itself, in the same order.
     const nodes = grouped ? this.sortNodes(this.objectTree(sorted, all, open)) : [];
     this._nodeFoldIds = this.nodeFoldIds(nodes);
+    this._nodeOrder = nodes.map(n => n.key);
     const items = grouped ? nodes : sorted;
     // The same count in both views: findings and the objects they belong to.
     const objects = this.countObjects(grouped ? nodes : this.objectTree(sorted, all, open));
@@ -3732,8 +3775,8 @@ class FindingsMixin {
     return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.esc(this.t("statusNoteText", { status: name }) + extra + (s === "known" ? ` ${this.t("statusNoteHidden")}` : s === "hidden" ? ` ${this.t("statusNoteWrong")}` : s === "quiet" ? ` ${this.t("statusNoteQuiet")}` : ""))}</span><span class="spacer"></span><button class="btn quiet" data-fstatus="open">${this.t("statusNoteBack")}</button></div>`;
   }
 
-  // The objects of a grouped list: every head that is an object, the ones below a cause too, not the causes themselves.
-  countObjects(nodes) { return nodes.filter(n => !n.key.startsWith("cause:")).length + nodes.reduce((s, n) => s + this.nodeFoldIds(n.kids).filter(id => !id.startsWith("og:cause:")).length, 0); }
+  // The objects of a grouped list: every head, the ones below an outage too.
+  countObjects(nodes) { return this.nodeFoldIds(nodes).length; }
 
   // The two hints above the list as one row: suggestions for marks and incidents after updates. A button opens its card below.
   findingHints(afterCount, afterFollows) {
@@ -12624,10 +12667,14 @@ class CausesMixin {
     return this.t(`cause_${c.kind}`, { name: c.name });
   }
 
+  // The entities among the follow-ups: automations and scripts that cannot run because of the outage follow it too.
+  causeEntities(c) { return Math.max(0, (c.follower_count || 0) - (c.follower_keys || []).filter(key => /^(automation|script)\./.test(key)).length); }
+
   // What a device that is down leaves behind, in one line: the entities that lost their value and who uses them.
   causeDeviceLine(c) {
     const used = ["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, c.consumers[k]));
-    return [c.follower_count ? this.tCount("causeDeviceEntities", c.follower_count) : this.t("causeNone"), ...(used.length ? used : c.follower_count ? [this.t("causeUnused")] : [])].join(" · ");
+    const entities = this.causeEntities(c);
+    return [entities ? this.tCount("causeDeviceEntities", entities) : this.t("causeNone"), ...(used.length ? used : entities ? [this.t("causeUnused")] : [])].join(" · ");
   }
 
   causeShort(c) { if (c.kind === "device_down") return this.causeDeviceLine(c); return c.kind === "integration_down" ? [this.causeCounts(c), this.outageLine(c)].filter(Boolean).join(" · ") : [this.causeCounts(c), this.causeLine(c)].filter(Boolean).join(" · "); }
@@ -12645,7 +12692,7 @@ class CausesMixin {
     if (c.virtual) return this.tCount("causeUsers", c.follower_count);
     if (c.kind === "app_down") return this.t("causeBelow", { n: this.formatNumber(c.child_ids.length) });
     if (!c.follower_count && !Object.keys(c.consumers || {}).length) return this.t("causeNone");
-    const parts = [this.tCount("causeN_entity", c.follower_count), ...["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeN_${k}`, c.consumers[k]))];
+    const parts = [this.tCount("causeN_entity", this.causeEntities(c)), ...["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeN_${k}`, c.consumers[k]))];
     return this.t("causeCounts", { parts: parts.join(", ") });
   }
 
@@ -12798,6 +12845,8 @@ class CausesMixin {
       // A due finding has "Postpone again …" already; the 30 days in one click would be a second "later" beside it.
       const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
       // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
+      const target = this.sharedTarget(f);
+      if (target) quick.splice(1, 0, { ...e("mdi:wrench-outline", "fixAllOpen", `data-fix-all="${this.esc(target.id)}"`, this.problemTitle(f)), vars: { n: this.formatNumber(target.total_followers) } });
       return [due, quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
     }
     return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
@@ -12819,7 +12868,7 @@ class CausesMixin {
 
   // One entry of such a group as a line of a menu.
   actionMenuItem(a) {
-    return `<button type="button" class="menuitem" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${a.sub ? `<span>${this.t(a.label)}<small>${this.esc(a.sub)}</small></span>` : this.t(a.label)}</button>`;
+    return `<button type="button" class="menuitem" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${a.sub ? `<span>${this.t(a.label, a.vars)}<small>${this.esc(a.sub)}</small></span>` : this.t(a.label, a.vars)}</button>`;
   }
 
   rowMenu(f) {
@@ -12849,8 +12898,6 @@ class CausesMixin {
     const link = `${c.object_type}:${c.object_id}`;
     const canMark = c.kind === "device_down" && this.findObject(link) && !this.findObject(link).mark;
     if (own) return this.rowMenu(own);
-    // A missing target is a cause without a finding of its own: its menu leads to the Fix page for all places naming it.
-    if (c.virtual && c.kind.endsWith("_missing") && c.total_followers) return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop"><button type="button" class="menuitem" data-fix-all="${this.esc(c.id)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixAllOpen", { n: this.formatNumber(c.total_followers) })}</button></div></details>`;
     return canMark ? this.objectMenu(link) : "";
   }
 
@@ -12906,10 +12953,12 @@ class CausesMixin {
     return `${own}${parts ? `<div class="kids">${parts}</div>` : ""}`;
   }
 
-  // The entries at the top of the findings list, as the overview shows them: by impact, a chain once at its top.
+  // The entries of the overview: by impact, a chain once at its top. A target missing at several places is one row, so it
+  // does not fill the short list; missing at one, its object stands there, as in the findings list.
   findingEntries() {
+    const single = c => c.virtual && c.follower_count < 2;
     const score = e => e.cause ? this.levelRank(e.cause) * 10 + (IMPACT_RANK[e.cause.impact] ?? 0) + 0.5 + Math.min(this.causeTotal(e.cause), 999) / 2000 : this.impactScore(e.finding);
-    return [...this.causeEntries().map(cause => ({ cause })), ...this.sortedFindings().filter(f => !f.cause_id).map(finding => ({ finding }))].sort((a, b) => score(b) - score(a));
+    return [...this.causeEntries().filter(c => !single(c)).map(cause => ({ cause })), ...this.sortedFindings().filter(f => !f.cause_id || single(this.causeById(f.cause_id) || {})).map(finding => ({ finding }))].sort((a, b) => score(b) - score(a));
   }
 
   // A cause as a compact row of the overview: the counter says how many findings it explains.
@@ -12920,7 +12969,7 @@ class CausesMixin {
     const target = c.virtual ? `data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}"` : `data-object="${this.esc(`${c.object_type}:${c.object_id}`)}"`;
     const down = c.kind === "integration_down" && !c.virtual && c.object_type === "config_entry";
     const hint = down && this.apWouldPause(c.object_id) ? this.t("apWouldPause") : "", act = down && this.apPausedItem(c.object_id) ? this.apRowAction(c.object_id, "not_loaded") : "", menu = down ? this.apRowMenu(c.object_id) : "";
-    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
+    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total && !c.virtual ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
     return `<div class="rowwrap">${row}${act ? `<span class="apact">${act}</span>` : ""}${menu || '<span class="rowmenu rowslot"></span>'}</div>`;
   }
 
@@ -12938,7 +12987,7 @@ class CausesMixin {
   followOf(f) {
     if (!this.showFollowers) return "";
     const own = this.causeById(f.cause_id), c = this.isFollowUp(f) ? (CAUSE_OWN_RULES.includes(f.rule_id) ? this.causeById(own?.parent_id) : own) : null;
-    return this.showFollowers && c ? ` · ${this.esc(this.t("causeFollowOf", { name: c.name }))}` : "";
+    return c && !c.virtual ? ` · ${this.esc(this.t("causeFollowOf", { name: c.name }))}` : "";
   }
 
   // The number the findings are counted by: every chain of outages once, at its top, and every finding without an outage behind it; the follow-up findings of an outage are not counted again.
@@ -24872,22 +24921,24 @@ class MonitorMixin {
 }
 
 // ObjectGroupsMixin: the grouped findings list. Every finding stands below the object it belongs to (an entity with a
-// device below the device, everything else below itself), from one finding on. A cause (integration, app, device that
-// is down, missing target) is the head of its object, and the objects it explains hang below it:
-// app › integration › device › findings. Mixed into the panel in 99-register.js.
+// device below the device, everything else below itself), from one finding on: at the top stands what a person repairs.
+// Only an outage (integration, app, device that is down) stands above what it explains: app › integration › device ›
+// findings. A missing target is no head: it cannot be opened or repaired, its callers are. Mixed in by 99-register.js.
 Object.assign(TEXT.de, {
   ogOutside: "{n} Folgen passen nicht zu dieser Liste und stehen nur zur Orientierung hier.", ogOutside1: "1 Folge passt nicht zu dieser Liste und steht nur zur Orientierung hier.",
   ogNoValue: "{n} von {m} Entitäten ohne Wert", ogNoValue1: "1 von {m} Entitäten ohne Wert", ogKind: "{label} ({n})",
   ogMatch: "{n} von {m} Befunden der Gruppe passen zum Filter", ogMatch1: "{n} von {m} Befunden der Gruppe passt zum Filter", ogMarkHides: "{mark} · {n} Ausfälle ausgeblendet", ogMarkHides1: "{mark} · 1 Ausfall ausgeblendet",
   ogFindings: "{n} Befunde", ogFindings1: "1 Befund", ogViewCount: "{m} Objekte mit {n} Befunden", ogViewCount1: "1 Objekt mit {n} Befunden", ogViewCountOne: "1 Objekt mit 1 Befund", ogViewOutages: "{o} Ausfälle mit {n} Befunden", ogViewOutage1: "1 Ausfall mit {n} Befunden", ogViewOutageOne: "1 Ausfall mit 1 Befund",
-  ogNew: "jüngster: {age}", selectObjectFindings: "Alle Befunde von {name} auswählen", certSpanHint: "Sicherheit des unsichersten bis zum sichersten Befund dieses Objekts", ogOf: "Gerät {name}", fselPart: "{n} von {m}",
+  ogNew: "jüngster: {age}", selectObjectFindings: "Alle Befunde von {name} auswählen", certSpanHint: "Sicherheit des unsichersten bis zum sichersten Befund dieses Objekts", ogOf: "Gerät {name}", ogApart: "{n} weitere Folgen stehen bei „{name}“: Dort ist noch etwas anderes offen.", ogApart1: "1 weitere Folge steht bei „{name}“: Dort ist noch etwas anderes offen.", ogGoto: "Anzeigen",
+  sharedTarget: "auch in {n} weiteren", sharedTargetHint: "Alle zeigen, denen dasselbe fehlt", rowStepAction: "{n}. Aktion", rowStepTrigger: "{n}. Auslöser", rowStepCondition: "{n}. Bedingung", fselPart: "{n} von {m}",
 });
 Object.assign(TEXT.en, {
   ogOutside: "{n} follow-ups do not belong to this list and are only shown here for orientation.", ogOutside1: "1 follow-up does not belong to this list and is only shown here for orientation.",
   ogNoValue: "{n} of {m} entities without a value", ogNoValue1: "1 of {m} entities without a value", ogKind: "{label} ({n})",
   ogMatch: "{n} of {m} findings of the group match the filter", ogMatch1: "{n} of {m} findings of the group matches the filter", ogMarkHides: "{mark} · {n} outages hidden", ogMarkHides1: "{mark} · 1 outage hidden",
   ogFindings: "{n} findings", ogFindings1: "1 finding", ogViewCount: "{m} objects with {n} findings", ogViewCount1: "1 object with {n} findings", ogViewCountOne: "1 object with 1 finding", ogViewOutages: "{o} outages with {n} findings", ogViewOutage1: "1 outage with {n} findings", ogViewOutageOne: "1 outage with 1 finding",
-  ogNew: "latest: {age}", selectObjectFindings: "Select all findings of {name}", certSpanHint: "Certainty of the least to the most certain finding of this object", ogOf: "Device {name}", fselPart: "{n} of {m}",
+  ogNew: "latest: {age}", selectObjectFindings: "Select all findings of {name}", certSpanHint: "Certainty of the least to the most certain finding of this object", ogOf: "Device {name}", ogApart: "{n} more follow-ups are listed at “{name}”, which has another open problem.", ogApart1: "1 more follow-up is listed at “{name}”, which has another open problem.", ogGoto: "Show",
+  sharedTarget: "also in {n} more", sharedTargetHint: "Show everything that misses the same", rowStepAction: "Action {n}", rowStepTrigger: "Trigger {n}", rowStepCondition: "Condition {n}", fselPart: "{n} of {m}",
 });
 
 const OG_NO_VALUE = ["unavailable", "unknown"];
@@ -24957,26 +25008,36 @@ class ObjectGroupsMixin {
     return ` · ${this.esc(this.t("ogOf", { name: this.findObject(owner)?.name || owner.slice(7) }))}`;
   }
 
-  // The tree of the grouped list: the visible findings below their objects, the objects below their causes.
+  // The outage a finding follows, undefined for one that stands for itself (a missing target explains, but is no outage).
+  outageOf(f) { const c = f.cause_id ? this.causeById(f.cause_id) : null; return c && !c.virtual ? c : undefined; }
+
+  // The tree of the grouped list: the visible findings below their objects, the objects below their outages.
+  // An automation or script hangs below an outage only while that explains all its findings; with another problem it
+  // stands for itself, and the outage names it (`apart`). That goes by all findings, so a filter never moves it.
   // `all` is the list without the filters, for "2 of 6 findings match"; `keepCauses` keeps a cause that explains
   // nothing visible (the open list without filters shows every outage). A watched one with nothing visible is not open.
   objectTree(list, all, keepCauses) {
     const nodes = new Map();
     const node = key => {
       let n = nodes.get(key);
-      if (!n) { n = { key, findings: [], kids: [], parent: null, cause: null, total: 0 }; nodes.set(key, n); }
+      if (!n) { n = { key, findings: [], kids: [], parent: null, cause: null, total: 0, causes: new Set(), apart: [] }; nodes.set(key, n); }
       return n;
     };
-    const causeKey = c => (c.virtual ? `cause:${c.id}` : `${c.object_type}:${c.object_id}`);
+    const causeKey = c => `${c.object_type}:${c.object_id}`;
     for (const f of list) node(this.ownerKey(f)).findings.push(f);
-    for (const f of all) node(this.ownerKey(f)).total += 1;
-    for (const c of this.causeList()) node(causeKey(c)).cause = c;
+    for (const f of list) node(this.ownerKey(f)).causes.add(this.outageOf(f)?.id);
+    for (const f of all) { const n = node(this.ownerKey(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
+    for (const c of this.causeList()) if (!c.virtual) node(causeKey(c)).cause = c;
     for (const n of nodes.values()) {
       let above = n.cause?.parent_id && this.causeById(n.cause.parent_id);
       if (!above) {
         // An object whose findings a cause explains hangs below it; with several, below the one that explains most.
-        const ids = [...new Set(n.findings.map(f => f.cause_id).filter(id => id && id !== n.cause?.id))];
-        above = ids.map(id => this.causeById(id)).filter(Boolean).sort((a, b) => this.causeTotal(b) - this.causeTotal(a))[0];
+        const outages = [...new Set(n.findings.map(f => this.outageOf(f)).filter(c => c && c !== n.cause))];
+        if (/^(automation|script):/.test(n.key) && n.causes.size > 1) {
+          for (const c of outages) node(causeKey(c)).apart.push({ key: n.key, count: n.findings.filter(f => f.cause_id === c.id).length });
+          continue;
+        }
+        above = outages.sort((a, b) => this.causeTotal(b) - this.causeTotal(a))[0];
       }
       if (!above) continue;
       const parent = node(causeKey(above));
@@ -25094,7 +25155,7 @@ class ObjectGroupsMixin {
   // The rows of a node in the findings table: its head, and while open the nodes and findings below it, indented.
   nodeRows(n, depth = 0) {
     // An object with a single finding of its own is that finding's row: no head that says the same again.
-    if (!n.cause && !n.kids.length && n.findings.length === 1 && this.findingKey(n.findings[0]) === n.key && !n.key.startsWith("dashboard:")) return this.findingTableRow(n.findings[0], depth, false, true);
+    if (!n.cause && !n.kids.length && n.findings.length === 1 && this.findingKey(n.findings[0]) === n.key && !n.key.startsWith("dashboard:")) return this.findingTableRow(n.findings[0], depth, false, true, null, { own: true, follow: this.standsApart(n, n.findings[0]) }).replace(/^<tr class="[^"]*"/, m => `${m} data-og="${this.esc(n.key)}"`);
     const f = this.nodeFacts(n), id = `og:${n.key}`, open = this.foldOpen(id, false), object = this.findObject(n.key);
     const keys = f.list.map(x => x.key);
     (this._findGroups ||= {})[id] = keys;
@@ -25113,7 +25174,7 @@ class ObjectGroupsMixin {
     // What a person reads first: the reason in words, or how many findings the object has; the rule ID small below.
     const rule = f.own ? `<span class="finding-label" title="${this.esc(f.own.rule_id)}">${this.t("chip_outage")}</span>` : `<span class="finding-label">${this.esc(this.t(f.list.length === 1 ? "ogFindings1" : "ogFindings", { n: this.formatNumber(f.list.length) }))}</span>`;
     const menu = n.cause ? this.causeMenu(n.cause, f.own) : f.list.length === 1 ? this.rowMenu(f.list[0]) : object ? this.objectMenu(n.key, MARK_TYPES.includes(type) && !object.mark, true, { id, list: f.list }) : "";
-    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td class="tech" data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(f.level) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
+    const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}" data-og="${this.esc(n.key)}"><td class="selcol">${pick}</td><td><div class="finding-link-group">${fold}${link}</div></td><td class="tech" data-label="${this.t("sortTopic")}">${f.topic ? this.esc(this.t(`topic_${f.topic}`)) : `<span class="muted">–</span>`}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(f.level) || `<span class="muted">–</span>`}</td><td class="tech" data-label="${this.t("sortCertainty")}">${conf}</td><td data-label="${this.t("sortSince")}">${since}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}">${rule}</td><td class="finding-action">${menu}</td></tr>`;
     const decision = n.cause && f.own ? this.rowDecide(f.own) : "";
     const decide = decision ? `<tr class="finding-detail"><td colspan="8">${decision}</td></tr>` : "";
     if (!open) return head + decide;
@@ -25121,8 +25182,34 @@ class ObjectGroupsMixin {
     const cards = n.key.startsWith("dashboard:") ? this.groupBroken(own) : own;
     // What the head already says (topic, level, one certainty, one date) is dimmed in the rows below it.
     const same = { topic: f.topic, level: f.level, conf: f.conf[0] != null && f.conf[0] === f.conf[1] ? f.conf[0] : undefined, since: f.since[0] && (!f.since[1] || f.since[0] === f.since[1]) ? this.ageCell(f.since[0]) : undefined };
-    const below = cards.map(x => (x.members ? this.cardRows(x, depth + 1) : this.findingTableRow(x, depth + 1, false, false, same))).join("");
-    return head + decide + this.sortNodes(n.kids).map(k => this.nodeRows(k, depth + 1)).join("") + below + this.outsideRows(n, depth + 1);
+    const below = cards.map(x => (x.members ? this.cardRows(x, depth + 1) : this.findingTableRow(x, depth + 1, false, false, same, { problem: this.findingKey(x) === n.key, follow: this.standsApart(n, x) }))).join("");
+    return head + decide + this.sortNodes(n.kids).map(k => this.nodeRows(k, depth + 1)).join("") + below + this.apartRows(n) + this.outsideRows(n, depth + 1);
+  }
+
+  // A follow-up of an outage whose object does not hang below that outage.
+  standsApart(n, f) { const c = this.outageOf(f); return Boolean(c && !n.parent && c !== n.cause); }
+
+  // The follow-ups of an outage that stand at an object with another problem: the red counter counts them, so the open
+  // outage says where they are.
+  apartRows(n) {
+    return (n.apart || []).map(x => {
+      const name = this.findObject(x.key)?.name || x.key.slice(x.key.indexOf(":") + 1);
+      return `<tr class="finding-detail ctxnote"><td colspan="8"><span class="factnote">${this.esc(this.tCount("ogApart", x.count, { name }))} <button type="button" class="link" data-og-goto="${this.esc(x.key)}">${this.t("ogGoto")}</button></span></td></tr>`;
+    }).join("");
+  }
+
+  // Opens the head of an object in the grouped list, on the page it is on, and brings it into view.
+  gotoObjectGroup(key) {
+    const at = (this._nodeOrder || []).indexOf(key);
+    if (at < 0) return;
+    this.pages.findings = Math.floor(at / this.pageSize) + 1;
+    this.folds = { ...this.folds, [`og:${key}`]: true };
+    this.render();
+    requestAnimationFrame(() => {
+      const row = [...(this.shadowRoot?.querySelectorAll("[data-og]") || [])].find(el => el.dataset.og === key);
+      row?.scrollIntoView?.({ block: "center" });
+      row?.querySelector(".finding-fold, .finding-link")?.focus?.({ preventScroll: true });
+    });
   }
 
   // The follow-ups of an outage that the list leaves out (a status or a filter is set): the red counter on the head counts them, so
@@ -25148,7 +25235,7 @@ class ObjectGroupsMixin {
     const fold = `<button type="button" class="finding-fold" data-fold="${this.esc(id)}" aria-expanded="${open}" aria-label="${this.esc(this.t(open ? "foldGroupClose" : "foldGroupOpen", { name: title }))}"><ha-icon class="foldarrow" icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button>`;
     const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol"><input type="checkbox" class="selbox" data-fsel-group="${this.esc(id)}" ${keys.every(k => this.findSel.has(k)) ? "checked" : ""} aria-label="${this.esc(title)}"></td><td><div class="finding-link-group">${fold}<button type="button" class="finding-link" data-fold="${this.esc(id)}">${this.tile("dashboard", this.levelTone(this.levelOf(f), "red"))}<span class="finding-name"><strong>${this.esc(title)}</strong><small>${this.esc(sub)}</small></span></button></div></td><td class="tech" data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || "–"}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `${Math.round(f.confidence * 100)} %`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}"><span class="finding-label" title="${this.esc(f.rule_id)}">${this.esc(this.reasonLabel(this.findingReason(f)))}</span></td><td class="finding-action"></td></tr>`;
     const hint = open && this.isOrphan(p) ? `<tr class="finding-detail"><td colspan="8"><div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><p>${this.esc(this.t("brokenOrphan", { missing: p.card_missing, total: p.card_refs }))}</p></div></div></td></tr>` : "";
-    return head + hint + (open ? g.members.map(m => this.findingTableRow(m, depth + 1, true)).join("") : "");
+    return head + hint + (open ? g.members.map(m => this.findingTableRow(m, depth + 1, true, false, null, { problem: true })).join("") : "");
   }
 }
 
@@ -31864,6 +31951,8 @@ class HAHousekeeperPanel extends HTMLElement {
       input.focus();
     });
     root.querySelectorAll("[data-decide-cancel]").forEach(el => el.onclick = () => this.closeDecide());
+    root.querySelectorAll("[data-og-goto]").forEach(el => el.onclick = () => this.gotoObjectGroup(el.dataset.ogGoto));
+    root.querySelectorAll(".sharedlink").forEach(el => el.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); el.onclick(ev); } });
     root.querySelectorAll("[data-fold-all]").forEach(el => el.onclick = () => this.foldAllFindings(el.dataset.foldAll === "open"));
     root.querySelectorAll("[data-finding-after]").forEach(el => el.onclick = () => { this.findingAfter = !this.findingAfter; this.pages = {}; this.render(); this.showList(); });
     root.querySelectorAll("[data-lf-set]").forEach(el => el.onclick = () => {

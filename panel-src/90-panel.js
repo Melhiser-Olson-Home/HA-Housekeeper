@@ -1304,6 +1304,8 @@ class HAHousekeeperPanel extends HTMLElement {
       input.focus();
     });
     root.querySelectorAll("[data-decide-cancel]").forEach(el => el.onclick = () => this.closeDecide());
+    root.querySelectorAll("[data-og-goto]").forEach(el => el.onclick = () => this.gotoObjectGroup(el.dataset.ogGoto));
+    root.querySelectorAll(".sharedlink").forEach(el => el.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); el.onclick(ev); } });
     root.querySelectorAll("[data-fold-all]").forEach(el => el.onclick = () => this.foldAllFindings(el.dataset.foldAll === "open"));
     root.querySelectorAll("[data-finding-after]").forEach(el => el.onclick = () => { this.findingAfter = !this.findingAfter; this.pages = {}; this.render(); this.showList(); });
     root.querySelectorAll("[data-lf-set]").forEach(el => el.onclick = () => {

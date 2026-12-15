@@ -90,10 +90,14 @@ class CausesMixin {
     return this.t(`cause_${c.kind}`, { name: c.name });
   }
 
+  // The entities among the follow-ups: automations and scripts that cannot run because of the outage follow it too.
+  causeEntities(c) { return Math.max(0, (c.follower_count || 0) - (c.follower_keys || []).filter(key => /^(automation|script)\./.test(key)).length); }
+
   // What a device that is down leaves behind, in one line: the entities that lost their value and who uses them.
   causeDeviceLine(c) {
     const used = ["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, c.consumers[k]));
-    return [c.follower_count ? this.tCount("causeDeviceEntities", c.follower_count) : this.t("causeNone"), ...(used.length ? used : c.follower_count ? [this.t("causeUnused")] : [])].join(" · ");
+    const entities = this.causeEntities(c);
+    return [entities ? this.tCount("causeDeviceEntities", entities) : this.t("causeNone"), ...(used.length ? used : entities ? [this.t("causeUnused")] : [])].join(" · ");
   }
 
   causeShort(c) { if (c.kind === "device_down") return this.causeDeviceLine(c); return c.kind === "integration_down" ? [this.causeCounts(c), this.outageLine(c)].filter(Boolean).join(" · ") : [this.causeCounts(c), this.causeLine(c)].filter(Boolean).join(" · "); }
@@ -111,7 +115,7 @@ class CausesMixin {
     if (c.virtual) return this.tCount("causeUsers", c.follower_count);
     if (c.kind === "app_down") return this.t("causeBelow", { n: this.formatNumber(c.child_ids.length) });
     if (!c.follower_count && !Object.keys(c.consumers || {}).length) return this.t("causeNone");
-    const parts = [this.tCount("causeN_entity", c.follower_count), ...["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeN_${k}`, c.consumers[k]))];
+    const parts = [this.tCount("causeN_entity", this.causeEntities(c)), ...["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeN_${k}`, c.consumers[k]))];
     return this.t("causeCounts", { parts: parts.join(", ") });
   }
 
@@ -264,6 +268,8 @@ class CausesMixin {
       // A due finding has "Postpone again …" already; the 30 days in one click would be a second "later" beside it.
       const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
       // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
+      const target = this.sharedTarget(f);
+      if (target) quick.splice(1, 0, { ...e("mdi:wrench-outline", "fixAllOpen", `data-fix-all="${this.esc(target.id)}"`, this.problemTitle(f)), vars: { n: this.formatNumber(target.total_followers) } });
       return [due, quick, about.filter(a => a && a.label !== "actMark"), [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
     }
     return [solve, [...due, ...status, ...about], [...ha, ...note], go].map(g => g.filter(Boolean)).filter(g => g.length);
@@ -285,7 +291,7 @@ class CausesMixin {
 
   // One entry of such a group as a line of a menu.
   actionMenuItem(a) {
-    return `<button type="button" class="menuitem" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${a.sub ? `<span>${this.t(a.label)}<small>${this.esc(a.sub)}</small></span>` : this.t(a.label)}</button>`;
+    return `<button type="button" class="menuitem" ${a.attr}><ha-icon icon="${a.icon}"></ha-icon>${a.sub ? `<span>${this.t(a.label, a.vars)}<small>${this.esc(a.sub)}</small></span>` : this.t(a.label, a.vars)}</button>`;
   }
 
   rowMenu(f) {
@@ -315,8 +321,6 @@ class CausesMixin {
     const link = `${c.object_type}:${c.object_id}`;
     const canMark = c.kind === "device_down" && this.findObject(link) && !this.findObject(link).mark;
     if (own) return this.rowMenu(own);
-    // A missing target is a cause without a finding of its own: its menu leads to the Fix page for all places naming it.
-    if (c.virtual && c.kind.endsWith("_missing") && c.total_followers) return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop"><button type="button" class="menuitem" data-fix-all="${this.esc(c.id)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixAllOpen", { n: this.formatNumber(c.total_followers) })}</button></div></details>`;
     return canMark ? this.objectMenu(link) : "";
   }
 
@@ -372,10 +376,12 @@ class CausesMixin {
     return `${own}${parts ? `<div class="kids">${parts}</div>` : ""}`;
   }
 
-  // The entries at the top of the findings list, as the overview shows them: by impact, a chain once at its top.
+  // The entries of the overview: by impact, a chain once at its top. A target missing at several places is one row, so it
+  // does not fill the short list; missing at one, its object stands there, as in the findings list.
   findingEntries() {
+    const single = c => c.virtual && c.follower_count < 2;
     const score = e => e.cause ? this.levelRank(e.cause) * 10 + (IMPACT_RANK[e.cause.impact] ?? 0) + 0.5 + Math.min(this.causeTotal(e.cause), 999) / 2000 : this.impactScore(e.finding);
-    return [...this.causeEntries().map(cause => ({ cause })), ...this.sortedFindings().filter(f => !f.cause_id).map(finding => ({ finding }))].sort((a, b) => score(b) - score(a));
+    return [...this.causeEntries().filter(c => !single(c)).map(cause => ({ cause })), ...this.sortedFindings().filter(f => !f.cause_id || single(this.causeById(f.cause_id) || {})).map(finding => ({ finding }))].sort((a, b) => score(b) - score(a));
   }
 
   // A cause as a compact row of the overview: the counter says how many findings it explains.
@@ -386,7 +392,7 @@ class CausesMixin {
     const target = c.virtual ? `data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}"` : `data-object="${this.esc(`${c.object_type}:${c.object_id}`)}"`;
     const down = c.kind === "integration_down" && !c.virtual && c.object_type === "config_entry";
     const hint = down && this.apWouldPause(c.object_id) ? this.t("apWouldPause") : "", act = down && this.apPausedItem(c.object_id) ? this.apRowAction(c.object_id, "not_loaded") : "", menu = down ? this.apRowMenu(c.object_id) : "";
-    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
+    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total && !c.virtual ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
     return `<div class="rowwrap">${row}${act ? `<span class="apact">${act}</span>` : ""}${menu || '<span class="rowmenu rowslot"></span>'}</div>`;
   }
 
@@ -404,7 +410,7 @@ class CausesMixin {
   followOf(f) {
     if (!this.showFollowers) return "";
     const own = this.causeById(f.cause_id), c = this.isFollowUp(f) ? (CAUSE_OWN_RULES.includes(f.rule_id) ? this.causeById(own?.parent_id) : own) : null;
-    return this.showFollowers && c ? ` · ${this.esc(this.t("causeFollowOf", { name: c.name }))}` : "";
+    return c && !c.virtual ? ` · ${this.esc(this.t("causeFollowOf", { name: c.name }))}` : "";
   }
 
   // The number the findings are counted by: every chain of outages once, at its top, and every finding without an outage behind it; the follow-up findings of an outage are not counted again.

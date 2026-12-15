@@ -82,10 +82,16 @@ class FindingsMixin {
     return { percent, tone, label, affected, base, tasks, red, later: tasks - red, load, lines, stateRed, entries: levels.length };
   }
 
-  findingRowContent(finding, inGroup = false) {
+  // `as`, for the grouped list: `problem` is a row below the head of its object, so it names what is wrong instead of the
+  // object again; `own` is an object that is a single row, so it says what is wrong below its name; `follow` names the
+  // outage a finding follows when it does not stand below it.
+  findingRowContent(finding, inGroup = false, as = {}) {
     const key = this.findingKey(finding), object = this.findObject(key);
-    const title = object?.name || finding.object_id;
-    const subtitle = finding.rule_id === "entity.possible_duplicate"
+    const title = as.problem ? this.problemTitle(finding) : object?.name || finding.object_id;
+    const missing = this.missingKind(finding);
+    let subtitle = missing && (as.problem || (as.own && (this.findTech() || !/^(automation|script)\./.test(finding.rule_id))))
+      ? [as.problem ? "" : this.textWithIdLink(this.problemTitle(finding), finding.affected_object), this.esc(this.findTech() ? this.placeText(finding, inGroup) : this.stepText(finding) || this.placeText(finding, inGroup)), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
+      : finding.rule_id === "entity.possible_duplicate"
       ? `${this.t("duplicateOf")} ${this.idLink(finding.affected_object)}`
       : ["automation.blocked", "automation.dead_actions", "script.dead_actions", "automation.dead_condition"].includes(finding.rule_id)
         ? (finding.evidence?.[0]?.entities || []).slice(0, 3).map(id => this.idLink(id)).join(", ") + ((finding.evidence?.[0]?.total || 0) > 3 ? " …" : "")
@@ -106,7 +112,31 @@ class FindingsMixin {
         : finding.affected_object
           ? [this.idLink(finding.affected_object), this.esc(this.placeText(finding, inGroup)), this.esc(this.suggestText(finding))].filter(Boolean).join(" · ")
           : this.esc(object?.reason ? this.t(object.reason) : this.findingTitle(finding));
-    return { key, object, title, subtitle: `${subtitle}${finding.ignored ? ` · ${this.hiddenWhy(finding)}` : ""}${finding.resurfaced ? ` · ${this.esc(this.dueLine(finding))}` : ""}${finding.work_expired ? ` · ${this.esc(this.t("workExpired", { date: this.formatDate(finding.work_expired.started_at) }))}` : ""}${finding.mark_outside_window ? ` · ${this.t("markOutside")}` : ""}<span class="fextra">${this.findingStatus === "quiet" ? ` · ${this.esc(this.quietWhy(finding))}` : ""}${this.statusTags(finding)}${this.followOf(finding)}${this.ownerNote(finding)}${this.oftenChip(finding)}</span>` };
+    if (as.problem && subtitle === this.esc(title)) subtitle = "";
+    const notes = [this.sharedLink(finding), as.follow ? this.esc(this.t("causeFollowOf", { name: this.outageOf(finding).name })) : ""].filter(Boolean).join(" · ");
+    subtitle = [subtitle, notes].filter(Boolean).join(" · ");
+    const text = `${subtitle}${finding.ignored ? ` · ${this.hiddenWhy(finding)}` : ""}${finding.resurfaced ? ` · ${this.esc(this.dueLine(finding))}` : ""}${finding.work_expired ? ` · ${this.esc(this.t("workExpired", { date: this.formatDate(finding.work_expired.started_at) }))}` : ""}${finding.mark_outside_window ? ` · ${this.t("markOutside")}` : ""}<span class="fextra">${this.findingStatus === "quiet" ? ` · ${this.esc(this.quietWhy(finding))}` : ""}${this.statusTags(finding)}${this.followOf(finding)}${this.ownerNote(finding)}${this.oftenChip(finding)}</span>`;
+    // A row that names the problem itself may have nothing before its notes: no separator and no empty line then.
+    return { key, object, title, subtitle: subtitle ? text : text.replace(/^((?:<span class="fextra">)?) · /, "$1").replace(/^<span class="fextra"><\/span>$/, "") };
+  }
+
+  // What a broken reference misses ("entity", "area", ...), where one short sentence says it: "Entity sensor.x does not exist".
+  missingKind(f) {
+    const kind = f.rule_id.split(".missing_")[1];
+    return f.affected_object && TEXT.en[`cause_${kind}_missing`] && !this.looseGone(f) && !this.cardGone(f) && !this.choiceGone(f) ? kind : "";
+  }
+
+  // What is wrong, as the title of a row below its object.
+  problemTitle(f) { const kind = this.missingKind(f); return kind ? this.t(`cause_${kind}_missing`, { name: f.affected_object }) : this.findingTitle(f); }
+
+  // The missing target of a finding that others miss too; undefined for one of its own.
+  sharedTarget(f) { const c = f.cause_id && !f.ignored ? this.causeById(f.cause_id) : null; return c?.virtual && c.follower_count > 1 ? c : undefined; }
+
+  // "also in 11 more": narrows the list to everything that misses the same.
+  sharedLink(f) {
+    const c = this.sharedTarget(f);
+    if (!c || this.findingCause === c.id) return "";
+    return `<span class="objlink sharedlink" data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}" tabindex="0" role="link" title="${this.esc(this.t("sharedTargetHint"))}">${this.esc(this.t("sharedTarget", { n: this.formatNumber(c.follower_count - 1) }))}</span>`;
   }
 
   // pick = false outside the findings list: there is no bar for the actions on a selection there.
@@ -131,10 +161,11 @@ class FindingsMixin {
 
   // One finding as a row of the table; below a head (depth) it is indented and keeps the room of the fold arrow.
   // `head` holds the topic, level, certainty and date of the head above: a cell that says the same again is dimmed.
-  findingTableRow(f, depth = 0, inGroup = false, gap = false, head = null) {
-    const { key, object, title, subtitle } = this.findingRowContent(f, inGroup);
+  findingTableRow(f, depth = 0, inGroup = false, gap = false, head = null, as = {}) {
+    const { key, object, title, subtitle } = this.findingRowContent(f, inGroup, as);
+    const kind = as.problem ? this.missingKind(f) : "", icon = ICONS[kind] ? kind : object?.object_type || "entity";
     const pick = `<input type="checkbox" class="selbox" data-fsel="${this.esc(f.key)}" ${this.findSel.has(f.key) ? "checked" : ""} aria-label="${this.esc(title)}">`;
-    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.levelTone(this.rowLevel(f), this.tone(f.classification)))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}<span class="id tech">${this.esc(f.object_id)}</span><small>${subtitle}</small>${this.findTech() || f.ignored ? "" : this.reachRow(f)}${depth ? "" : this.placeRow(key)}</span></button>`;
+    const link = `<button type="button" class="finding-link" data-object="${this.esc(key)}">${this.tile(icon, this.levelTone(this.rowLevel(f), this.tone(f.classification)))}<span class="finding-name"><strong>${this.esc(title)}</strong>${this.findingWaitingPill(f)}${as.problem ? "" : `<span class="id tech">${this.esc(f.object_id)}</span>`}${subtitle ? `<small>${subtitle}</small>` : ""}${this.findTech() || f.ignored ? "" : this.reachRow(f)}${depth ? "" : this.placeRow(key)}</span></button>`;
     const name = depth || gap ? `<div class="finding-link-group"><span class="finding-fold-gap" aria-hidden="true"></span>${link}</div>` : link;
     const detail = this.rowDecide(f);
     const same = (on, cls = "") => (on ? ` class="${cls ? `${cls} ` : ""}samecell"` : cls ? ` class="${cls}"` : "");
@@ -157,12 +188,20 @@ class FindingsMixin {
 
   // A broken reference of an automation or script as a sentence: which step uses what is gone. The path itself is a technical detail.
   brokenLine(f) {
-    const at = /^(actions?|sequence|triggers?|conditions?)(?:\/|\[)(\d+)/.exec(f.evidence?.[0]?.location || "");
-    const part = !at ? "" : at[1].startsWith("trigger") ? "Trigger" : at[1].startsWith("condition") ? "Condition" : "Action";
+    const { part, step } = this.brokenStep(f);
     const call = f.rule_id.endsWith(".missing_service");
     const key = call ? (part === "Action" ? "rowCallsAction" : "rowCalls") : `rowUses${part}`;
-    return this.esc(this.t(key, { step: at ? Number(at[2]) + 1 : "", target: "\u0001" })).replace("\u0001", () => this.idLink(f.affected_object));
+    return this.esc(this.t(key, { step, target: "\u0001" })).replace("\u0001", () => this.idLink(f.affected_object));
   }
+
+  // The step of an automation or script a broken reference sits in.
+  brokenStep(f) {
+    const at = /^(automation|script)\./.test(f.rule_id) && /^(actions?|sequence|triggers?|conditions?)(?:\/|\[)(\d+)/.exec(f.evidence?.[0]?.location || "");
+    return at ? { part: at[1].startsWith("trigger") ? "Trigger" : at[1].startsWith("condition") ? "Condition" : "Action", step: Number(at[2]) + 1 } : { part: "", step: "" };
+  }
+
+  // "Action 2", or nothing where the place is no step.
+  stepText(f) { const { part, step } = this.brokenStep(f); return part ? this.t(`rowStep${part}`, { n: step }) : ""; }
 
   // The area and the integrations of an object, a quiet line below its name.
   placeRow(key) {
@@ -284,7 +323,10 @@ class FindingsMixin {
     for (const f of filters) for (const x of this.lfList(st.f[f.name])) notes.push([`lf:${f.name}|${x}`, `${this.lfName(f)}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`]);
     if (!notes.length) return "";
     const chips = notes.map(([key, label]) => `<button type="button" class="chip fchip" data-fclear="${this.esc(key)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`).join("");
-    return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-finding-reset>${this.t("filterResetAll")}</button></div>`;
+    // Narrowed to a missing target, the list offers to mend all its places at once.
+    const target = this.findingCause ? this.causeById(this.findingCause) : null;
+    const fixAll = target?.virtual && target.total_followers > 1 ? `<button type="button" class="btn" data-fix-all="${this.esc(target.id)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t("fixAllOpen", { n: this.formatNumber(target.total_followers) })}</button>` : "";
+    return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span>${fixAll}<button class="btn quiet" data-finding-reset>${this.t("filterResetAll")}</button></div>`;
   }
 
   // Back to the plain list of the chosen status: the tiles, the notes and the list bar start empty.
@@ -374,6 +416,7 @@ class FindingsMixin {
     // Grouped: the heads of the objects, sorted by the chosen column. Flat: every finding for itself, in the same order.
     const nodes = grouped ? this.sortNodes(this.objectTree(sorted, all, open)) : [];
     this._nodeFoldIds = this.nodeFoldIds(nodes);
+    this._nodeOrder = nodes.map(n => n.key);
     const items = grouped ? nodes : sorted;
     // The same count in both views: findings and the objects they belong to.
     const objects = this.countObjects(grouped ? nodes : this.objectTree(sorted, all, open));
@@ -417,8 +460,8 @@ class FindingsMixin {
     return `<div class="filteron statusnote" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.esc(this.t("statusNoteText", { status: name }) + extra + (s === "known" ? ` ${this.t("statusNoteHidden")}` : s === "hidden" ? ` ${this.t("statusNoteWrong")}` : s === "quiet" ? ` ${this.t("statusNoteQuiet")}` : ""))}</span><span class="spacer"></span><button class="btn quiet" data-fstatus="open">${this.t("statusNoteBack")}</button></div>`;
   }
 
-  // The objects of a grouped list: every head that is an object, the ones below a cause too, not the causes themselves.
-  countObjects(nodes) { return nodes.filter(n => !n.key.startsWith("cause:")).length + nodes.reduce((s, n) => s + this.nodeFoldIds(n.kids).filter(id => !id.startsWith("og:cause:")).length, 0); }
+  // The objects of a grouped list: every head, the ones below an outage too.
+  countObjects(nodes) { return this.nodeFoldIds(nodes).length; }
 
   // The two hints above the list as one row: suggestions for marks and incidents after updates. A button opens its card below.
   findingHints(afterCount, afterFollows) {
