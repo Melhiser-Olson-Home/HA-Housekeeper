@@ -41,6 +41,9 @@
 
 ### Geändert
 
+- **Befundliste:** Oben steht jetzt das Objekt, das du reparierst, darunter seine Probleme. Bisher stand eine fehlende Entität über den Objekten, die sie benutzen.
+  - Fehlt dasselbe an mehreren Stellen, führt „auch in 2 weiteren“ zu allen, mit „Alle 3 beheben“.
+  - Nur echte Ausfälle stehen weiter über ihren Folgen. Hat eine Automation noch ein anderes Problem, steht sie für sich, und der Ausfall verweist auf sie.
 - **Oberfläche:** Viele kleine Verbesserungen, unter anderem:
   - Die Übersicht erklärt, warum der Zustandsring trotz hoher Punktzahl rot ist.
   - Unter Sicherheit ist nur noch rot, was neu oder gestiegen ist. Freigaben nennen die Art der sensiblen Entitäten.
@@ -65,7 +68,10 @@
 
 ### Behoben
 
-- **Befunde:** Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
+- **Befunde:**
+  - Bei einer fehlenden Aktion riet die Begründung, die Stelle selbst anzupassen, obwohl „Aktion ersetzen“ empfohlen war.
+  - Fehlten einem Objekt mehrere Entitäten, standen alle Befunde unter einer davon.
+  - Bei einem Ausfall zählten betroffene Automationen und Skripte als Entitäten mit.
 - **Verweise ersetzen:** Die alte Entität wird nicht mehr gelöscht oder deaktiviert, solange eine Stelle sie noch nennt, die Housekeeper nicht bearbeiten kann.
 - **Abgebrochene Pläne:** Startet Home Assistant mitten in einer Umstellung neu, lässt sich das bereits Geänderte jetzt zurücknehmen. Nach einem unerwarteten Fehler steht bei jedem Schritt, was mit ihm passiert ist, samt Grund.
 - **„Später“:** Wird ein Befund schlimmer, kommt er auch dann zurück, wenn ein Scan ihn zwischendurch nicht prüfen konnte.

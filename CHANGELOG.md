@@ -41,6 +41,9 @@
 
 ### Changed
 
+- **Findings list:** at the top now stands the object you repair, with its problems below it. Until now a missing entity stood above the objects that use it.
+  - Where several places miss the same, “also in 2 more” leads to all of them, with “Fix all 3”.
+  - Only real outages still stand above their follow-ups. An automation with another problem stands for itself, and the outage points to it.
 - **Interface:** many small improvements, among them:
   - The overview explains why the status ring is red despite a high score.
   - Under Security only what is new or has risen is red. Exposure names the kinds of sensitive entities.
@@ -65,7 +68,10 @@
 
 ### Fixed
 
-- **Findings:** for a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
+- **Findings:**
+  - For a missing action the reason advised adjusting the spot yourself although “Replace the action” was recommended.
+  - When an object missed several entities, all its findings stood below one of them.
+  - For an outage, affected automations and scripts were counted as entities too.
 - **Replace references:** the old entity is no longer deleted or disabled while a place Housekeeper cannot edit still names it.
 - **Cancelled plans:** if Home Assistant restarts while places are being changed, what was already changed can now be undone. After an unexpected error every step says what became of it, with the reason.
 - **“Later”:** a finding that gets worse now also comes back when a scan could not check it in between.
