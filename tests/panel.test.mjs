@@ -3170,6 +3170,20 @@ test("open previews can be selected and merged into one plan; a ran plan cannot"
   assert.ok(el.mergeNote.includes("1 objects were left out") && el.mergeNote.includes("sensor.x"));
 });
 
+test("a click on the row menu of the journal does not open the plan", () => {
+  const { el, shadow } = panel("en");
+  const row = { dataset: { planOpen: "a" }, tagName: "TR", contains: () => true };
+  shadow.querySelectorAll = selector => (selector === "[data-plan-open]" ? [row] : []);
+  const opened = [];
+  el.openPlan = id => opened.push(id);
+  el.render();
+  const click = hit => row.onclick({ target: { closest: list => (list.split(", ").includes(hit) ? {} : null) } });
+  click("summary"); click(".menupop");
+  assert.equal(opened.length, 0);
+  click("td");
+  assert.equal(opened.join(), "a");
+});
+
 test("picked previews can be deleted at once; a ran plan is not among them", async () => {
   const { el } = panel("en");
   el.data = { ...DATA, objects: [], edges: [], findings: [], quarantine: [] };

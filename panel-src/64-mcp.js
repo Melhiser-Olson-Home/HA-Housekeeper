@@ -205,7 +205,7 @@ class McpMixin {
     root.querySelectorAll("[data-mcp-writelimit]").forEach(el => el.addEventListener("click", () => set({ write_limit: Number(el.dataset.mcpWritelimit) })));
     root.querySelectorAll("[data-mcp-readlimit]").forEach(el => el.addEventListener("click", () => set({ read_limit: Number(el.dataset.mcpReadlimit) })));
     root.querySelectorAll("[data-mcp-more], [data-mcp-row]").forEach(el => el.addEventListener("click", ev => {
-      const inner = ev.target?.closest?.("button, select, input, a, label");
+      const inner = ev.target?.closest?.("button, select, input, a, label, summary, .menupop");
       if (el.dataset.mcpRow !== undefined && inner && inner !== el && el.contains(inner)) return;
       const key = el.dataset.mcpMore ?? el.dataset.mcpRow, open = this.mcpOpen || [];
       this.mcpOpen = open.includes(key) ? open.filter(x => x !== key) : [...open, key];
