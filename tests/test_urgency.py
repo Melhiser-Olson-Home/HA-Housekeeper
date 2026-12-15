@@ -243,3 +243,35 @@ def test_what_came_back_after_restarts_is_watched_longer_but_never_what_is_safet
     assert not gone["watching"], "not provided is watched a day"
     assert back["watching"] and back["waits_longer"] and back["watch_until"] == _ago(-50)
     assert not lock["watching"]
+
+
+def test_a_gone_entity_in_the_settings_of_a_running_entry_counts_by_use_of_what_it_provides() -> (
+    None
+):
+    def entry(status: str) -> dict:
+        return {"object_type": "config_entry", "object_id": "e1", "status": status}
+
+    def missing(**evidence) -> dict:
+        return {
+            "rule_id": "config_entry.missing_entity",
+            "object_id": "e1",
+            "classification": "broken_reference",
+            "affected_object": "sensor.gone",
+            "evidence": [{"kind": "missing_reference", **evidence}],
+        }
+
+    provides = {"source": "config_entry:e1", "target": "entity:sensor.own", "relation": "PROVIDES"}
+    objects = [entry("active"), _entity("sensor.own"), AUTO]
+    used = [provides, _uses("automation:automation.x", "sensor.own")]
+    helper, settings, unused = (
+        _run(objects, used, [missing()])[0],
+        _run(objects, used, [missing(integration_settings=True)])[0],
+        _run(objects, [provides], [missing()])[0],
+    )
+    assert (helper["urgency"], settings["urgency"], unused["urgency"]) == (
+        "now",
+        "soon",
+        "whenever",
+    )
+    off = _run([entry("problem"), _entity("sensor.own"), AUTO], used, [missing()])[0]
+    assert off["urgency"] == "whenever", "an entry that is not loaded has no use"

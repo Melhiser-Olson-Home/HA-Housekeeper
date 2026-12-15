@@ -107,9 +107,14 @@ def apply_impact(
             sharing[key] = sharing.get(key, 0) + 1
     for finding in findings:
         used = users
-        if finding["rule_id"] == "config_entry.missing_service":
+        helper = f"config_entry:{finding['object_id']}"
+        if finding["rule_id"] == "config_entry.missing_service" or (
+            # The same for a gone entity in its settings, while the entry runs: it counts as far as what it
+            # provides is used. An entry that is off or not loaded has no use.
+            finding["rule_id"] == "config_entry.missing_entity"
+            and (by_key.get(helper) or {}).get("status") == "active"
+        ):
             # Nothing uses a helper itself: a dead action matters as much as the use of its entities.
-            helper = f"config_entry:{finding['object_id']}"
             used = {helper: [s for e in provided.get(helper, []) for s in users.get(e, [])]}
         level, facts = _judge(finding, by_key, used, controls, critical)
         if finding["rule_id"].endswith(".missing_blueprint"):

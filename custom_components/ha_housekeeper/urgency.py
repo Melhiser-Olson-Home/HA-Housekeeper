@@ -270,6 +270,13 @@ def _urgency(finding: dict[str, Any]) -> str:
         and ((finding["guess"] and not finding.get("reach_lifted")) or finding.get("switch_off"))
     ):
         level = "soon"
+    # One option of an integration is missing, the rest still works: use of any of its entities is no "now".
+    if (
+        level == "now"
+        and finding["rule_id"] == "config_entry.missing_entity"
+        and ((finding.get("evidence") or [{}])[0]).get("integration_settings")
+    ):
+        level = "soon"
     if finding["rule_id"] in FLOOR_RULES and URGENCY_RANK[level] < URGENCY_RANK["soon"]:
         level = "soon"
     return level
