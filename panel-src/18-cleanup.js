@@ -670,7 +670,9 @@ class CleanupMixin {
       // A meter that cannot join its statistics has two ways on; they are shown once, as cards under the reasons.
       const fromExchange = this.cleanupKind === "exchange_device", wayBtn = (way, rec) => `<button class="blockopt${rec ? " rec" : ""}" data-block-way="${way}" data-block-obj="${this.esc(a.object_id)}" ${this.cleanupBusy ? "disabled" : ""}><strong>${this.t(way === "replace" ? "exHow_replace" : fromExchange ? "exHow_id" : "meterModeId")}${rec ? `<em>${this.t("blkRecommended")}</em>` : ""}</strong><small>${this.t(way === "replace" ? "blkOptReplaceText" : "blkOptIdText")}</small></button>`;
       const waysOn = blocking.some(r => STATS_BLOCKS.includes(r)) && !a.result ? `<span class="blockopts">${wayBtn("replace", true)}${wayBtn("id", false)}</span>` : "";
-      const blockWhy = blocking.length ? `<span class="blockwhy">${blocking.map(r => `<span><strong>${this.esc(this.t(`reason_${r}`))}</strong>${TEXT.de[`hint_${r}`] ? `<small>${this.esc(this.t(`hint_${r}`))}</small>` : ""}</span>`).join("")}${waysOn ? `<span>${waysOn}</span>` : ""}</span>` : "";
+      // "Nothing uses it" is only true when no place is left to the person.
+      const byHand = (a.sources || []).some(s => !s.writable || s.manual?.length), hintOf = r => `hint_${r === "nothing_to_replace" && byHand ? "replace_by_hand" : r}`;
+      const blockWhy = blocking.length ? `<span class="blockwhy">${blocking.map(r => `<span><strong>${this.esc(this.t(`reason_${r}`))}</strong>${TEXT.de[hintOf(r)] ? `<small>${this.esc(this.t(hintOf(r)))}</small>` : ""}</span>`).join("")}${waysOn ? `<span>${waysOn}</span>` : ""}</span>` : "";
       const reasons = (a.reasons || []).filter(r => !blocking.includes(r) && !(a.kind === "purge_statistics" && ["irreversible", "with_states"].includes(r))).map(r => (r === "quarantine_too_short" && a.quarantine_days_left ? `${this.t("reason_quarantine_too_short")} (${this.t("daysLeftShort", { days: a.quarantine_days_left })})` : this.t(`reason_${r}`))).join(" ");
       const type = a.object_type || "entity", obj = this.findObject(`${type}:${a.object_id}`);
       const result = a.result;

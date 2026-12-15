@@ -74,6 +74,7 @@
   - For an outage, affected automations and scripts were counted as entities too.
   - A broken reference in the settings of a running integration was always “can wait”. It now counts by what uses the entities of the integration, at most “soon” for settings of an integration.
   - A missing entity, card or action on a dashboard was “can wait”. It now counts as “soon”, as a missing view did; a lock or alarm stays “now”.
+- **Settings of an integration:** when an entity is missing there, the next step now leads to the integration instead of offering “Replace”, which the plan then blocks. The place reads “Setting …, entry 4” instead of a path.
 - **Replace references:** the old entity is no longer deleted or disabled while a place Housekeeper cannot edit still names it.
 - **Cancelled plans:** if Home Assistant restarts while places are being changed, what was already changed can now be undone. After an unexpected error every step says what became of it, with the reason.
 - **“Later”:** a finding that gets worse now also comes back when a scan could not check it in between.

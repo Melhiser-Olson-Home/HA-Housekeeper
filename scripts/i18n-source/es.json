@@ -8092,7 +8092,10 @@
 "sharedTargetHint": "935308d3",
 "rowStepAction": "6c6e99f2",
 "rowStepTrigger": "7d2d2709",
-"rowStepCondition": "09f27920"
+"rowStepCondition": "09f27920",
+"settingsSpot": "640ee4b1",
+"settingsSpotEntry": "b46d251c",
+"hint_replace_by_hand": "3f58806a"
 },
 "setup": {
 "title": "644c2647",

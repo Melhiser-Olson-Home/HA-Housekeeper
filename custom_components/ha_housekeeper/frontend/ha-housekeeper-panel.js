@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6ff17f90c3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5ed9480181"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"48a9c8cd22"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d8bef319c6"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"34e1a2b5ab"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"9359750ad9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"38426091dc"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"65a8f76a93"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"269176d530"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c9fcbde251"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3714250c9b"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7dbb39022f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"cea78a4217"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a1b847b4a8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"027d1fc4e3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"54da5e5c56"}];
 
 const TEXT = {
   de: {
@@ -820,6 +820,7 @@ Object.assign(TEXT.de, {
   hint_different_domain: "Beide müssen von derselben Art sein, etwa beide Sensor. Wähle ein anderes Ziel.",
   hint_target_not_working: "Die neue Entität liefert noch keine Werte. Warte, bis sie arbeitet, oder wähle eine andere.",
   hint_target_no_value: "Einheit und Statistik-Klasse lassen sich erst nach dem ersten Wert prüfen. Ohne Statistik-Klasse schreibt Home Assistant keine Langzeitstatistik.",
+  hint_replace_by_hand: "Die alte Entität wird nur an Stellen verwendet, die du von Hand ändern musst.",
   hint_nothing_to_replace: "Die alte Entität wird nirgends verwendet, also gibt es nichts zu ersetzen.",
   reason_no_references: "Es gibt keine Verweise zu ersetzen; die Statistik wird trotzdem übernommen.",
   reason_no_recorder: "Der Recorder läuft nicht.", reason_old_not_in_registry: "Die alte Entität ist nicht (mehr) in der Entitäts-Registry; die ID lässt sich nicht tauschen.",
@@ -876,6 +877,7 @@ Object.assign(TEXT.en, {
   hint_different_domain: "Both must be of the same kind, for example both sensors. Pick another target.",
   hint_target_not_working: "The new entity does not report values yet. Wait until it works, or pick another one.",
   hint_target_no_value: "Unit and state class can only be checked after the first value. Without a state class, Home Assistant records no long-term statistics.",
+  hint_replace_by_hand: "The old entity is only used in places you have to change by hand.",
   hint_nothing_to_replace: "Nothing uses the old entity, so there is nothing to replace.",
   reason_no_references: "There are no references to replace; the statistics are still carried over.",
   reason_no_recorder: "The recorder is not running.", reason_old_not_in_registry: "The old entity is not (any more) in the entity registry; the ID cannot be swapped.",
@@ -5624,7 +5626,9 @@ class CleanupMixin {
       // A meter that cannot join its statistics has two ways on; they are shown once, as cards under the reasons.
       const fromExchange = this.cleanupKind === "exchange_device", wayBtn = (way, rec) => `<button class="blockopt${rec ? " rec" : ""}" data-block-way="${way}" data-block-obj="${this.esc(a.object_id)}" ${this.cleanupBusy ? "disabled" : ""}><strong>${this.t(way === "replace" ? "exHow_replace" : fromExchange ? "exHow_id" : "meterModeId")}${rec ? `<em>${this.t("blkRecommended")}</em>` : ""}</strong><small>${this.t(way === "replace" ? "blkOptReplaceText" : "blkOptIdText")}</small></button>`;
       const waysOn = blocking.some(r => STATS_BLOCKS.includes(r)) && !a.result ? `<span class="blockopts">${wayBtn("replace", true)}${wayBtn("id", false)}</span>` : "";
-      const blockWhy = blocking.length ? `<span class="blockwhy">${blocking.map(r => `<span><strong>${this.esc(this.t(`reason_${r}`))}</strong>${TEXT.de[`hint_${r}`] ? `<small>${this.esc(this.t(`hint_${r}`))}</small>` : ""}</span>`).join("")}${waysOn ? `<span>${waysOn}</span>` : ""}</span>` : "";
+      // "Nothing uses it" is only true when no place is left to the person.
+      const byHand = (a.sources || []).some(s => !s.writable || s.manual?.length), hintOf = r => `hint_${r === "nothing_to_replace" && byHand ? "replace_by_hand" : r}`;
+      const blockWhy = blocking.length ? `<span class="blockwhy">${blocking.map(r => `<span><strong>${this.esc(this.t(`reason_${r}`))}</strong>${TEXT.de[hintOf(r)] ? `<small>${this.esc(this.t(hintOf(r)))}</small>` : ""}</span>`).join("")}${waysOn ? `<span>${waysOn}</span>` : ""}</span>` : "";
       const reasons = (a.reasons || []).filter(r => !blocking.includes(r) && !(a.kind === "purge_statistics" && ["irreversible", "with_states"].includes(r))).map(r => (r === "quarantine_too_short" && a.quarantine_days_left ? `${this.t("reason_quarantine_too_short")} (${this.t("daysLeftShort", { days: a.quarantine_days_left })})` : this.t(`reason_${r}`))).join(" ");
       const type = a.object_type || "entity", obj = this.findObject(`${type}:${a.object_id}`);
       const result = a.result;
@@ -15939,9 +15943,10 @@ Object.assign(TEXT.en, { effMarkOneShort: "outages, future ones too", effAutoEnd
 // already offer for this one object: decide its findings, and start a plan (replace, disable, label) that opens under
 // Cleanup with a preview. Nothing here changes anything by itself.
 class DetailActionsMixin {
-  // The entity ids a missing reference points to; only entities can be replaced by another entity.
+  // The entity ids a missing reference points to; only entities can be replaced by another entity, and only where
+  // Housekeeper may write (not in the settings of an integration or a person from YAML).
   missingEntities(key) {
-    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || this.trackerGone(f)) && String(f.affected_object).includes(".")).map(f => f.affected_object))];
+    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && !this.byHandGone(f) && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || this.trackerGone(f)) && String(f.affected_object).includes(".")).map(f => f.affected_object))];
   }
 
   // The buttons this object offers; `finding` is the key of the open finding a button answers (the
@@ -15949,7 +15954,7 @@ class DetailActionsMixin {
   fixItems(item, key) {
     const open = this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key);
     const out = this.missingEntities(key).map(id => ({ attr: `data-act-replace="${this.esc(id)}"`, icon: ACTION_LOOK.replace.icon, label: `${this.t("actReplace")} ${this.esc(id)}`, shortLabel: this.t("actReplace").replace(/\s*[:：]\s*$/, ""), hint: "actHintReplace", finding: open.find(f => f.affected_object === id && f.classification === "broken_reference")?.key || true }));
-    const broken = open.some(f => f.classification === "broken_reference");
+    const broken = open.some(f => f.classification === "broken_reference" && !this.byHandGone(f));
     const dup = item.object_type === "entity" ? open.find(f => f.rule_id === "entity.possible_duplicate" && f.affected_object) : null;
     const down = item.object_type === "entity" ? open.find(f => this.downEntityFinding(f)) : null;
     const steps = down ? this.findingSteps(down, item) : {};
@@ -16003,9 +16008,18 @@ class DetailActionsMixin {
 
   fixTile(it) { return `<button class="taskcard" ${it.attr}><ha-icon icon="${it.icon}"></ha-icon><strong>${it.label}</strong><small>${this.t(it.hint)}</small></button>`; }
 
+  // What is left to the person: an entity gone from the settings of an integration, or the tracker of a person from YAML.
+  // The page Fix holds the steps.
+  byHandStep(key) {
+    const f = this.data.findings.find(x => !x.ignored && this.findingKey(x) === key && this.byHandGone(x));
+    if (!f) return null;
+    const way = this.rowWay(f);
+    return { attr: `data-fix-open="${this.esc(f.key)}"`, label: this.t(`fixWay_${way}`), hint: `fixWayHint_${way}`, finding: f.key };
+  }
+
   // On the overview of an entity: the one step that answers its open finding, with a way to the other actions.
   nextStepBand(item, key) {
-    const first = this.fixItems(item, key).items.find(it => it.finding);
+    const first = this.fixItems(item, key).items.find(it => it.finding) || this.byHandStep(key);
     if (!first) return "";
     // Where the recommendation says something else (look, wait, note it), it is what stands here, as on the page "Fix".
     const finding = this.data.findings.find(f => f.key === first.finding);
@@ -22188,7 +22202,7 @@ Object.assign(TEXT.en, {
 // An entity that is gone but still named in the settings of an integration: only the integration itself can change them.
 Object.assign(TEXT.de, {
   settingsUses: "Benutzt {target} in den Einstellungen",
-  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in",
+  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in", settingsSpot: "Einstellung {key}", settingsSpotEntry: "{key}, {n}. Eintrag",
   fixWay_open_settings: "In der Integration ändern", fixWayHint_open_settings: "Dort eine andere Entität wählen.", fixWayHint_open_settings_new: "Dort {id} wählen.",
   settingsOpen: "Integration öffnen", settingsStep1: "Öffne die Integration und wähle bei „{name}“ Konfigurieren.", settingsStep2: "Wähle statt {old} eine Entität, die es gibt.", settingsStep2New: "Wähle statt {old} die Entität {id}.",
   settingsSimilar: "Ähnliche Namen: {ids}", settingsDone: "Geändert, neu prüfen",
@@ -22198,7 +22212,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   settingsUses: "Uses {target} in its settings",
-  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in",
+  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in", settingsSpot: "Setting {key}", settingsSpotEntry: "{key}, entry {n}",
   fixWay_open_settings: "Change it in the integration", fixWayHint_open_settings: "Pick another entity there.", fixWayHint_open_settings_new: "Pick {id} there.",
   settingsOpen: "Open the integration", settingsStep1: "Open the integration and choose Configure at “{name}”.", settingsStep2: "Instead of {old}, pick an entity that exists.", settingsStep2New: "Instead of {old}, pick the entity {id}.",
   settingsSimilar: "Similar names: {ids}", settingsDone: "Changed, check again",
@@ -22273,6 +22287,16 @@ class BrokenCardsMixin {
     return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
   }
 
+  // "options/room_co2/3" as a person reads it: "Setting room_co2, entry 4" (the path counts from 0). A sub-entry starts with its title.
+  settingsSpot(path) {
+    const [root, ...rest] = String(path || "").split("/");
+    if (!rest.length) return root;
+    let key = "";
+    for (const part of rest) key = /^\d+$/.test(part) && key ? this.t("settingsSpotEntry", { key, n: Number(part) + 1 }) : [key, part].filter(Boolean).join(" › ");
+    const text = this.t("settingsSpot", { key });
+    return ["data", "options"].includes(root) ? text : `${root} · ${text}`;
+  }
+
   goneLabel(e) { return this.t({ renamed: "settingsRenamed", missing: "trackerMissing" }[e.gone] || "settingsDeleted"); }
 
   settingsState(e) { return `${this.goneLabel(e)}: ${this.settingsFate(e)}`; }
@@ -22301,7 +22325,7 @@ class BrokenCardsMixin {
     if (this.cardGone(f)) return this.cardGoneText(e);
     if (this.choiceGone(f)) return this.choicePlaces(e).join(", ");
     if (this.looseGone(f)) return this.looseText(f, e);
-    if (!p) return e?.location || "";
+    if (!p) return this.settingsGone(f) && !this.findTech() ? this.settingsSpot(e.location) : e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);
     return this.placeParts(p).join(" · ");
   }
@@ -25373,7 +25397,7 @@ class FixMixin {
         ...(this.choiceGone(f) ? this.choiceLines(f, line) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
-        settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).join(", "))) : "",
+        settings ? line("map-marker-outline", this.t("settingsPlace"), this.esc((settings.locations || [settings.location]).map(p => (this.findTech() ? p : this.settingsSpot(p))).join("; "))) : "",
       ].join("");
       return this.fixHead(f, object, this.fixChips(f, object, { since, outage, cause, own, asked: Boolean(question), quiet: true }) + extra, question, lines);
     }
@@ -26582,12 +26606,22 @@ class ReplaceWizardMixin {
     return `<button type="button" class="linklike usetoggle" data-use-more="${this.esc(pair.object_id)}" aria-expanded="${open}" title="${this.esc(label)}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.esc(this.t(pair.used === 1 ? "exUsedOne" : "exUsed", { count: pair.used }))}</button>`;
   }
 
+  // The settings of an integration (no helper) or of one of its sub-entries: only the integration itself changes them.
+  settingsSource(key) {
+    const obj = this.findObject(key);
+    return Boolean(obj) && ["config_entry", "device"].includes(obj.object_type) && !this.isHelper(obj);
+  }
+
+  // A place Housekeeper does not write to, as references.py decides it for the plan.
+  useByHand(key) { return this.settingsSource(key) || this.data.findings.some(f => this.findingKey(f) === key && this.trackerGone(f)?.person_yaml); }
+
   // The places that use an entity, one line each, and whether Housekeeper rewrites them or leaves them for a manual check.
   usesList(objectId, cap = 0) {
     const uses = this.mergePlaces(this.edgesTo(`entity:${objectId}`).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => ({ other: e.source, label: this.t(e.relation), edge: e })));
-    const sure = x => (x.edge.confidence || "certain") === "certain";
+    const sure = x => (x.edge.confidence || "certain") === "certain" && !this.useByHand(x.other);
     const row = x => {
-      const places = x.places.filter(Boolean).map(pl => `<code>${this.esc(pl)}</code>`).join("");
+      const spot = this.settingsSource(x.other) && !this.findTech();
+      const places = x.places.filter(Boolean).map(pl => (spot ? `<span title="${this.esc(pl)}">${this.esc(this.settingsSpot(pl))}</span>` : `<code>${this.esc(pl)}</code>`)).join("");
       return `<li class="useitem"><span class="userole">${this.esc(x.label)}</span><span class="useplace">${places}</span><span class="pill ${sure(x) ? "ok" : "warn"}">${this.t(sure(x) ? "rwUseReplaced" : "rwUseManual")}</span></li>`;
     };
     // One head per object (an automation that uses the entity twice is named once), its places below.

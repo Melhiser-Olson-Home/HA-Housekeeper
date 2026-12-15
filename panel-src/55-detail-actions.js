@@ -2,9 +2,10 @@
 // already offer for this one object: decide its findings, and start a plan (replace, disable, label) that opens under
 // Cleanup with a preview. Nothing here changes anything by itself.
 class DetailActionsMixin {
-  // The entity ids a missing reference points to; only entities can be replaced by another entity.
+  // The entity ids a missing reference points to; only entities can be replaced by another entity, and only where
+  // Housekeeper may write (not in the settings of an integration or a person from YAML).
   missingEntities(key) {
-    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || this.trackerGone(f)) && String(f.affected_object).includes(".")).map(f => f.affected_object))];
+    return [...new Set(this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key && !this.byHandGone(f) && f.classification === "broken_reference" && (f.rule_id.endsWith("_entity") || this.trackerGone(f)) && String(f.affected_object).includes(".")).map(f => f.affected_object))];
   }
 
   // The buttons this object offers; `finding` is the key of the open finding a button answers (the
@@ -12,7 +13,7 @@ class DetailActionsMixin {
   fixItems(item, key) {
     const open = this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key);
     const out = this.missingEntities(key).map(id => ({ attr: `data-act-replace="${this.esc(id)}"`, icon: ACTION_LOOK.replace.icon, label: `${this.t("actReplace")} ${this.esc(id)}`, shortLabel: this.t("actReplace").replace(/\s*[:：]\s*$/, ""), hint: "actHintReplace", finding: open.find(f => f.affected_object === id && f.classification === "broken_reference")?.key || true }));
-    const broken = open.some(f => f.classification === "broken_reference");
+    const broken = open.some(f => f.classification === "broken_reference" && !this.byHandGone(f));
     const dup = item.object_type === "entity" ? open.find(f => f.rule_id === "entity.possible_duplicate" && f.affected_object) : null;
     const down = item.object_type === "entity" ? open.find(f => this.downEntityFinding(f)) : null;
     const steps = down ? this.findingSteps(down, item) : {};
@@ -66,9 +67,18 @@ class DetailActionsMixin {
 
   fixTile(it) { return `<button class="taskcard" ${it.attr}><ha-icon icon="${it.icon}"></ha-icon><strong>${it.label}</strong><small>${this.t(it.hint)}</small></button>`; }
 
+  // What is left to the person: an entity gone from the settings of an integration, or the tracker of a person from YAML.
+  // The page Fix holds the steps.
+  byHandStep(key) {
+    const f = this.data.findings.find(x => !x.ignored && this.findingKey(x) === key && this.byHandGone(x));
+    if (!f) return null;
+    const way = this.rowWay(f);
+    return { attr: `data-fix-open="${this.esc(f.key)}"`, label: this.t(`fixWay_${way}`), hint: `fixWayHint_${way}`, finding: f.key };
+  }
+
   // On the overview of an entity: the one step that answers its open finding, with a way to the other actions.
   nextStepBand(item, key) {
-    const first = this.fixItems(item, key).items.find(it => it.finding);
+    const first = this.fixItems(item, key).items.find(it => it.finding) || this.byHandStep(key);
     if (!first) return "";
     // Where the recommendation says something else (look, wait, note it), it is what stands here, as on the page "Fix".
     const finding = this.data.findings.find(f => f.key === first.finding);

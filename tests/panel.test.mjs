@@ -11400,6 +11400,17 @@ test("an entity gone from the settings of an integration leads there, says what 
   assert.ok(entry.hint === "Pick sensor.new there." && entry.body.includes("Proxon") && entry.action.includes("Open the integration") && entry.effect === "tab");
   const helper = { ...f, evidence: [{ location: "source" }] };
   assert.equal(el.brokenEntityFinding(helper), true, "a helper is still rewritten");
+  const item = el.data.objects[0], band = el.nextStepBand(item, "config_entry:e1");
+  assert.ok(band.includes("Change it in the integration") && band.includes('data-fix-open="k"') && !band.includes("data-act-replace"), "the next step is no replacement");
+  assert.equal(el.placeText({ ...f, evidence: [{ ...f.evidence[0], location: "options/room_co2/3" }] }), "Setting room_co2, entry 4");
+  assert.equal(el.settingsSpot("Water heater/power"), "Water heater · Setting power");
+  el.data = { ...el.data, edges: [{ source: "config_entry:e1", target: "entity:sensor.old", relation: "REFERENCES", confidence: "certain", location: "options/room_co2/3" }] };
+  assert.ok(el.usesList("sensor.old").includes("Rewritten automatically: 0. Left unchanged: 1."));
+  el.data = { ...el.data, objects: [{ ...item, domain: "template" }] };
+  assert.ok(el.usesList("sensor.old").includes("Rewritten automatically: 1. Left unchanged: 0."), "a helper is rewritten");
+  const card = sources => el.planCard({ plan_id: "p", status: "dry_run", summary: {}, actions: [{ kind: "replace_references", object_id: "sensor.old", target: "sensor.new", name: "sensor.old", verdict: "blocked", reasons: ["nothing_to_replace"], blocking: ["nothing_to_replace"], sources }] });
+  assert.ok(card([{ name: "Proxon", type: "config_entry", writable: false, reason: "integration_settings" }]).includes("only used in places you have to change by hand"));
+  assert.ok(card([]).includes("Nothing uses the old entity"));
 });
 
 test("a card nothing brings says why and where, and offers the way that fits; the dashboard lists the sources", () => {

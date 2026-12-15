@@ -15,7 +15,7 @@ Object.assign(TEXT.en, {
 // An entity that is gone but still named in the settings of an integration: only the integration itself can change them.
 Object.assign(TEXT.de, {
   settingsUses: "Benutzt {target} in den Einstellungen",
-  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in",
+  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in", settingsSpot: "Einstellung {key}", settingsSpotEntry: "{key}, {n}. Eintrag",
   fixWay_open_settings: "In der Integration ändern", fixWayHint_open_settings: "Dort eine andere Entität wählen.", fixWayHint_open_settings_new: "Dort {id} wählen.",
   settingsOpen: "Integration öffnen", settingsStep1: "Öffne die Integration und wähle bei „{name}“ Konfigurieren.", settingsStep2: "Wähle statt {old} eine Entität, die es gibt.", settingsStep2New: "Wähle statt {old} die Entität {id}.",
   settingsSimilar: "Ähnliche Namen: {ids}", settingsDone: "Geändert, neu prüfen",
@@ -25,7 +25,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   settingsUses: "Uses {target} in its settings",
-  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in",
+  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in", settingsSpot: "Setting {key}", settingsSpotEntry: "{key}, entry {n}",
   fixWay_open_settings: "Change it in the integration", fixWayHint_open_settings: "Pick another entity there.", fixWayHint_open_settings_new: "Pick {id} there.",
   settingsOpen: "Open the integration", settingsStep1: "Open the integration and choose Configure at “{name}”.", settingsStep2: "Instead of {old}, pick an entity that exists.", settingsStep2New: "Instead of {old}, pick the entity {id}.",
   settingsSimilar: "Similar names: {ids}", settingsDone: "Changed, check again",
@@ -100,6 +100,16 @@ class BrokenCardsMixin {
     return [e.deleted_at ? this.t("settingsDeletedOn", { date: this.formatDay(e.deleted_at) }) : "", e.platform ? this.t("settingsCameFrom", { name: e.platform }) : ""].filter(Boolean).join(", ") || this.t("settingsGone");
   }
 
+  // "options/room_co2/3" as a person reads it: "Setting room_co2, entry 4" (the path counts from 0). A sub-entry starts with its title.
+  settingsSpot(path) {
+    const [root, ...rest] = String(path || "").split("/");
+    if (!rest.length) return root;
+    let key = "";
+    for (const part of rest) key = /^\d+$/.test(part) && key ? this.t("settingsSpotEntry", { key, n: Number(part) + 1 }) : [key, part].filter(Boolean).join(" › ");
+    const text = this.t("settingsSpot", { key });
+    return ["data", "options"].includes(root) ? text : `${root} · ${text}`;
+  }
+
   goneLabel(e) { return this.t({ renamed: "settingsRenamed", missing: "trackerMissing" }[e.gone] || "settingsDeleted"); }
 
   settingsState(e) { return `${this.goneLabel(e)}: ${this.settingsFate(e)}`; }
@@ -128,7 +138,7 @@ class BrokenCardsMixin {
     if (this.cardGone(f)) return this.cardGoneText(e);
     if (this.choiceGone(f)) return this.choicePlaces(e).join(", ");
     if (this.looseGone(f)) return this.looseText(f, e);
-    if (!p) return e?.location || "";
+    if (!p) return this.settingsGone(f) && !this.findTech() ? this.settingsSpot(e.location) : e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);
     return this.placeParts(p).join(" · ");
   }

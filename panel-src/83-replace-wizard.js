@@ -282,12 +282,22 @@ class ReplaceWizardMixin {
     return `<button type="button" class="linklike usetoggle" data-use-more="${this.esc(pair.object_id)}" aria-expanded="${open}" title="${this.esc(label)}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.esc(this.t(pair.used === 1 ? "exUsedOne" : "exUsed", { count: pair.used }))}</button>`;
   }
 
+  // The settings of an integration (no helper) or of one of its sub-entries: only the integration itself changes them.
+  settingsSource(key) {
+    const obj = this.findObject(key);
+    return Boolean(obj) && ["config_entry", "device"].includes(obj.object_type) && !this.isHelper(obj);
+  }
+
+  // A place Housekeeper does not write to, as references.py decides it for the plan.
+  useByHand(key) { return this.settingsSource(key) || this.data.findings.some(f => this.findingKey(f) === key && this.trackerGone(f)?.person_yaml); }
+
   // The places that use an entity, one line each, and whether Housekeeper rewrites them or leaves them for a manual check.
   usesList(objectId, cap = 0) {
     const uses = this.mergePlaces(this.edgesTo(`entity:${objectId}`).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => ({ other: e.source, label: this.t(e.relation), edge: e })));
-    const sure = x => (x.edge.confidence || "certain") === "certain";
+    const sure = x => (x.edge.confidence || "certain") === "certain" && !this.useByHand(x.other);
     const row = x => {
-      const places = x.places.filter(Boolean).map(pl => `<code>${this.esc(pl)}</code>`).join("");
+      const spot = this.settingsSource(x.other) && !this.findTech();
+      const places = x.places.filter(Boolean).map(pl => (spot ? `<span title="${this.esc(pl)}">${this.esc(this.settingsSpot(pl))}</span>` : `<code>${this.esc(pl)}</code>`)).join("");
       return `<li class="useitem"><span class="userole">${this.esc(x.label)}</span><span class="useplace">${places}</span><span class="pill ${sure(x) ? "ok" : "warn"}">${this.t(sure(x) ? "rwUseReplaced" : "rwUseManual")}</span></li>`;
     };
     // One head per object (an automation that uses the entity twice is named once), its places below.
