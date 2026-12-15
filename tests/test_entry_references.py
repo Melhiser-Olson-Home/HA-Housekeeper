@@ -12,6 +12,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 
+from custom_components.ha_housekeeper.dashboard_analysis import entry_list_name  # noqa: E402
 from custom_components.ha_housekeeper.inventory import InventoryScanner  # noqa: E402
 
 
@@ -36,3 +37,25 @@ async def test_sub_entry_reference_hangs_on_its_device(hass: HomeAssistant, monk
         ("device:D1", "entity:sensor.t", "thermostat_sensor", "certain"),
         ("config_entry:E", "entity:sensor.t", "Ohne Gerät/room", "certain"),
     }
+
+
+def test_list_entry_gets_its_name_only_when_it_is_sure() -> None:
+    options = {
+        "room_names": ["Bad", "Küche", ""],
+        "co2_sensor_names": ["A", "B", "C"],
+        "room_co2_entities": [None, "sensor.t", "sensor.u"],
+        "room_short": ["sensor.t"],
+        "other": ["sensor.t", "sensor.t", "sensor.t"],
+    }
+    parts = [("data", {}), ("options", options)]
+    assert entry_list_name(parts, "options/room_co2_entities/1") == "Küche"
+    for location in (
+        "options/room_co2_entities/2",  # the name is empty
+        "options/room_short/0",  # the lists differ in length
+        "options/other/1",  # no list of names belongs to it
+        "options/room_co2_entities",
+        "data/room_co2_entities/1",
+    ):
+        assert entry_list_name(parts, location) is None
+    twice = [("options", {**options, "names": ["x", "y", "z"]})]
+    assert entry_list_name(twice, "options/room_co2_entities/1") is None

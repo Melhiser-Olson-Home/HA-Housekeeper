@@ -15,7 +15,7 @@ Object.assign(TEXT.en, {
 // An entity that is gone but still named in the settings of an integration: only the integration itself can change them.
 Object.assign(TEXT.de, {
   settingsUses: "Benutzt {target} in den Einstellungen",
-  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in", settingsSpot: "Einstellung {key}", settingsSpotEntry: "{key}, {n}. Eintrag",
+  settingsDeleted: "Gelöscht", settingsRenamed: "Umbenannt", settingsNow: "heißt jetzt {id}", settingsDeletedOn: "am {date}", settingsCameFrom: "kam von „{name}“", settingsGone: "gibt es nicht mehr", settingsPlace: "Steht in", settingsSpot: "Einstellung {key}", settingsSpotEntry: "{key}, {n}. Eintrag", settingsLabel: "„{name}“", settingsSpotNamed: "{key}, {n}. Eintrag ({name})", settingsStep2Entry: "Wähle beim {n}. Eintrag ({name}) statt {old} eine Entität, die es gibt.", settingsStep2NewEntry: "Wähle beim {n}. Eintrag ({name}) statt {old} die Entität {id}.",
   fixWay_open_settings: "In der Integration ändern", fixWayHint_open_settings: "Dort eine andere Entität wählen.", fixWayHint_open_settings_new: "Dort {id} wählen.",
   settingsOpen: "Integration öffnen", settingsStep1: "Öffne die Integration und wähle bei „{name}“ Konfigurieren.", settingsStep2: "Wähle statt {old} eine Entität, die es gibt.", settingsStep2New: "Wähle statt {old} die Entität {id}.",
   settingsSimilar: "Ähnliche Namen: {ids}", settingsDone: "Geändert, neu prüfen",
@@ -25,7 +25,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   settingsUses: "Uses {target} in its settings",
-  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in", settingsSpot: "Setting {key}", settingsSpotEntry: "{key}, entry {n}",
+  settingsDeleted: "Deleted", settingsRenamed: "Renamed", settingsNow: "is now called {id}", settingsDeletedOn: "on {date}", settingsCameFrom: "came from “{name}”", settingsGone: "no longer exists", settingsPlace: "Named in", settingsSpot: "Setting {key}", settingsSpotEntry: "{key}, entry {n}", settingsLabel: "“{name}”", settingsSpotNamed: "{key}, entry {n} ({name})", settingsStep2Entry: "In entry {n} ({name}), pick an entity that exists instead of {old}.", settingsStep2NewEntry: "In entry {n} ({name}), pick the entity {id} instead of {old}.",
   fixWay_open_settings: "Change it in the integration", fixWayHint_open_settings: "Pick another entity there.", fixWayHint_open_settings_new: "Pick {id} there.",
   settingsOpen: "Open the integration", settingsStep1: "Open the integration and choose Configure at “{name}”.", settingsStep2: "Instead of {old}, pick an entity that exists.", settingsStep2New: "Instead of {old}, pick the entity {id}.",
   settingsSimilar: "Similar names: {ids}", settingsDone: "Changed, check again",
@@ -101,13 +101,58 @@ class BrokenCardsMixin {
   }
 
   // "options/room_co2/3" as a person reads it: "Setting room_co2, entry 4" (the path counts from 0). A sub-entry starts with its title.
-  settingsSpot(path) {
+  // With the `domain` of the integration the setting is called as in its form, with `names` (by path) the entry gets its name.
+  settingsSpot(path, { domain = "", names = {} } = {}) {
     const [root, ...rest] = String(path || "").split("/");
     if (!rest.length) return root;
-    let key = "";
-    for (const part of rest) key = /^\d+$/.test(part) && key ? this.t("settingsSpotEntry", { key, n: Number(part) + 1 }) : [key, part].filter(Boolean).join(" › ");
+    const own = ["data", "options"].includes(root), at = rest.findIndex(p => /^\d+$/.test(p)), head = at > 0 ? rest.slice(0, at) : rest;
+    const label = this.settingLabel(domain, own ? root : "config_subentries", head.join("/"));
+    let key = label ? this.t("settingsLabel", { name: label }) : head.join(" › ");
+    rest.slice(head.length).forEach((part, i, tail) => {
+      const name = i === tail.length - 1 ? names?.[path] : "", n = Number(part) + 1;
+      key = !/^\d+$/.test(part) ? `${key} › ${part}` : name ? this.t("settingsSpotNamed", { key, n, name }) : this.t("settingsSpotEntry", { key, n });
+    });
     const text = this.t("settingsSpot", { key });
-    return ["data", "options"].includes(root) ? text : `${root} · ${text}`;
+    return own ? text : `${root} · ${text}`;
+  }
+
+  // The places of a finding about the settings of an integration, each as a person reads it.
+  settingsSpots(f, e) {
+    const domain = this.findObject(this.findingKey(f))?.domain;
+    return (e.locations || [e.location]).map(p => this.settingsSpot(p, { domain, names: e.entry_names }));
+  }
+
+  // What the form of the integration calls a setting ("key", or "section/key"), from its own translations. Only a text that is the
+  // same in every step of the form counts; "" until the texts are here, and when there is none.
+  settingLabel(domain, root, key) {
+    if (!domain || !key) return "";
+    const texts = this.settingTexts(domain);
+    for (const kind of root === "options" ? ["options", "config"] : root === "data" ? ["config", "options"] : [root]) {
+      const found = texts?.[kind]?.get(key);
+      if (found?.size === 1) return [...found][0];
+      if (found) return "";
+    }
+    return "";
+  }
+
+  // Home Assistant has the texts of the forms; they are asked for once for each integration and language.
+  settingTexts(domain) {
+    const id = `${this.lang}|${domain}`, all = (this._settingTexts ||= {});
+    if (id in all || !this._hass?.callWS) return all[id];
+    all[id] = null;
+    const load = async kind => {
+      const out = new Map();
+      const { resources } = await this._hass.callWS({ type: "frontend/get_translations", language: this.lang, category: kind, integration: [domain] }) || {};
+      for (const [path, text] of Object.entries(resources || {})) {
+        const m = path.match(/\.step\.[^.]+\.(?:sections\.([^.]+)\.)?data\.([^.]+)$/);
+        if (!m || !path.startsWith(`component.${domain}.${kind}.`) || typeof text !== "string" || !text.trim() || text.includes("{")) continue;
+        const key = m[1] ? `${m[1]}/${m[2]}` : m[2];
+        out.set(key, (out.get(key) || new Set()).add(text.trim()));
+      }
+      return [kind, out];
+    };
+    Promise.all(["options", "config", "config_subentries"].map(load)).then(found => { all[id] = Object.fromEntries(found); this.scheduleRender(); }, () => { /* the key stays */ });
+    return null;
   }
 
   goneLabel(e) { return this.t({ renamed: "settingsRenamed", missing: "trackerMissing" }[e.gone] || "settingsDeleted"); }
@@ -129,7 +174,10 @@ class BrokenCardsMixin {
   settingsBody(f, e) {
     const name = this.findObject(this.findingKey(f))?.name || f.object_id;
     const similar = e.gone !== "renamed" && f.suggestions?.length ? `<p class="factnote">${this.esc(this.t("settingsSimilar", { ids: f.suggestions.join(", ") }))}</p>` : "";
-    return `<ol class="setsteps"><li>${this.esc(this.t("settingsStep1", { name }))}</li><li>${this.esc(this.t(e.gone === "renamed" ? "settingsStep2New" : "settingsStep2", { old: f.affected_object, id: e.new_id }))}</li></ol>${similar}<div><button type="button" class="btn small" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("settingsDone")}</button></div>`;
+    // One place with a name: the step says which entry it is.
+    const places = e.locations || [e.location], entry = places.length === 1 ? e.entry_names?.[places[0]] : "";
+    const step = this.t(`settingsStep2${e.gone === "renamed" ? "New" : ""}${entry ? "Entry" : ""}`, { old: f.affected_object, id: e.new_id, n: Number(String(places[0]).split("/").pop()) + 1, name: entry });
+    return `<ol class="setsteps"><li>${this.esc(this.t("settingsStep1", { name }))}</li><li>${this.esc(step)}</li></ol>${similar}<div><button type="button" class="btn small" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("settingsDone")}</button></div>`;
   }
 
   // Tab and card of a reference as text; inside a group the part below the card, because the card is the heading.
@@ -138,7 +186,7 @@ class BrokenCardsMixin {
     if (this.cardGone(f)) return this.cardGoneText(e);
     if (this.choiceGone(f)) return this.choicePlaces(e).join(", ");
     if (this.looseGone(f)) return this.looseText(f, e);
-    if (!p) return this.settingsGone(f) && !this.findTech() ? this.settingsSpot(e.location) : e?.location || "";
+    if (!p) return this.settingsGone(f) && !this.findTech() ? this.settingsSpots(f, { ...e, locations: null })[0] : e?.location || "";
     if (inGroup && p.card_path && e.location.startsWith(`${p.card_path}/`)) return e.location.slice(p.card_path.length + 1);
     return this.placeParts(p).join(" · ");
   }

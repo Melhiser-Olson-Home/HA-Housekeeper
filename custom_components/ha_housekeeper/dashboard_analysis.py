@@ -187,6 +187,39 @@ def extract_entry_references(
     return found
 
 
+def entry_list_name(parts: Iterable[tuple[str, Any]], location: str) -> str | None:
+    """Return the name the settings give the list entry at ``location``, if they plainly do.
+
+    Some integrations keep parallel lists: entry 4 of ``room_co2_entities`` belongs to entry 4 of
+    ``room_names``. Only a list of texts beside it, of the same length, called ``names`` or like
+    the start of the key plus ``_names`` counts, and only when there is exactly one.
+    """
+    for label, data in parts:
+        if not location.startswith(f"{label}/"):
+            continue
+        *above, key, index = ["", *location[len(label) + 1 :].split("/")]
+        if not key or not index.isdecimal():
+            continue
+        box: Any = data
+        for part in above[1:]:
+            box = box.get(part) if isinstance(box, Mapping) else None
+        values = box.get(key) if isinstance(box, Mapping) else None
+        if not isinstance(values, (list, tuple)) or int(index) >= len(values):
+            continue
+        lists = [
+            other
+            for name, other in box.items()
+            if isinstance(name, str)
+            and (name == "names" or (name.endswith("_names") and key.startswith(name[:-5])))
+            and isinstance(other, (list, tuple))
+            and len(other) == len(values)
+            and all(isinstance(text, str) for text in other)
+        ]
+        if len(lists) == 1:
+            return lists[0][int(index)].strip()[:60] or None
+    return None
+
+
 CARD_LISTS = ("cards", "card", "elements")
 LISTED = 20
 BUILTIN_PANELS = frozenset({"lovelace"})

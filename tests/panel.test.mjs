@@ -11418,6 +11418,9 @@ test("an entity gone from the settings of an integration leads there, says what 
   assert.ok(band.includes("Change it in the integration") && band.includes('data-fix-open="k"') && !band.includes("data-act-replace"), "the next step is no replacement");
   assert.equal(el.placeText({ ...f, evidence: [{ ...f.evidence[0], location: "options/room_co2/3" }] }), "Setting room_co2, entry 4");
   assert.equal(el.settingsSpot("Water heater/power"), "Water heater · Setting power");
+  const named = { ...f, evidence: [{ ...f.evidence[0], location: "options/room_co2/3", locations: ["options/room_co2/3"], entry_names: { "options/room_co2/3": "Bedroom" } }] };
+  assert.equal(el.placeText(named), "Setting room_co2, entry 4 (Bedroom)");
+  assert.ok(el.settingsBody(named, named.evidence[0]).includes("In entry 4 (Bedroom), pick the entity sensor.new instead of sensor.old."));
   el.data = { ...el.data, edges: [{ source: "config_entry:e1", target: "entity:sensor.old", relation: "REFERENCES", confidence: "certain", location: "options/room_co2/3" }] };
   assert.ok(el.usesList("sensor.old").includes("Rewritten automatically: 0. Left unchanged: 1."));
   el.data = { ...el.data, objects: [{ ...item, domain: "template" }] };
@@ -11425,6 +11428,24 @@ test("an entity gone from the settings of an integration leads there, says what 
   const card = sources => el.planCard({ plan_id: "p", status: "dry_run", summary: {}, actions: [{ kind: "replace_references", object_id: "sensor.old", target: "sensor.new", name: "sensor.old", verdict: "blocked", reasons: ["nothing_to_replace"], blocking: ["nothing_to_replace"], sources }] });
   assert.ok(card([{ name: "Proxon", type: "config_entry", writable: false, reason: "integration_settings" }]).includes("only used in places you have to change by hand"));
   assert.ok(card([]).includes("Nothing uses the old entity"));
+});
+
+test("a setting of an integration is called as in its form, when the form has one text for it", async () => {
+  const { el } = panel("en");
+  const step = "component.proxon.options.step";
+  const options = { [`${step}.init.data.outdoor`]: "Outdoor sensor", [`${step}.a.data.power`]: "Power", [`${step}.b.data.power`]: "Output", [`${step}.a.sections.room.data.co2`]: "CO2 sensor" };
+  const asked = [];
+  el._hass = { language: "en", callWS: async msg => { asked.push(msg.category); return { resources: msg.category === "options" ? options : {} }; } };
+  el.scheduleRender = () => {};
+  const spot = path => el.settingsSpot(path, { domain: "proxon" });
+  assert.equal(spot("options/outdoor"), "Setting outdoor", "the key until the texts are here");
+  await new Promise(done => setTimeout(done, 0));
+  assert.equal(spot("options/outdoor"), "Setting “Outdoor sensor”");
+  assert.equal(spot("options/outdoor/1"), "Setting “Outdoor sensor”, entry 2");
+  assert.equal(spot("options/power"), "Setting power", "two texts: none is sure");
+  assert.equal(spot("options/room/co2"), "Setting “CO2 sensor”");
+  assert.equal(spot("options/other/co2"), "Setting other › co2");
+  assert.equal(asked.length, 3, "asked once");
 });
 
 test("a card nothing brings says why and where, and offers the way that fits; the dashboard lists the sources", () => {

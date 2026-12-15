@@ -103,6 +103,7 @@ from .dashboard_analysis import (
     HELPER_DOMAINS,
     annotate_findings,
     dashboard_health,
+    entry_list_name,
     extract_dashboard_references,
     extract_entity_references,
     extract_entry_references,
@@ -3848,6 +3849,9 @@ class InventoryScanner:
             evidence = finding["evidence"][0]
             evidence["integration_settings"] = True
             evidence["locations"] = [ref["location"] for ref in places[entity_id]]
+            names = {at: entry_list_name(parts, at) for at in evidence["locations"]}
+            if known_names := {at: name for at, name in names.items() if name}:
+                evidence["entry_names"] = known_names
             registry_id = before.get(entity_id)
             if registry_id:
                 remembered.setdefault(entry.entry_id, {})[entity_id] = registry_id

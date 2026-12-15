@@ -297,7 +297,7 @@ class ReplaceWizardMixin {
     const sure = x => (x.edge.confidence || "certain") === "certain" && !this.useByHand(x.other);
     const row = x => {
       const spot = this.settingsSource(x.other) && !this.findTech();
-      const places = x.places.filter(Boolean).map(pl => (spot ? `<span title="${this.esc(pl)}">${this.esc(this.settingsSpot(pl))}</span>` : `<code>${this.esc(pl)}</code>`)).join("");
+      const places = x.places.filter(Boolean).map(pl => (spot ? `<span title="${this.esc(pl)}">${this.esc(this.settingsSpot(pl, { domain: this.findObject(x.other)?.domain }))}</span>` : `<code>${this.esc(pl)}</code>`)).join("");
       return `<li class="useitem"><span class="userole">${this.esc(x.label)}</span><span class="useplace">${places}</span><span class="pill ${sure(x) ? "ok" : "warn"}">${this.t(sure(x) ? "rwUseReplaced" : "rwUseManual")}</span></li>`;
     };
     // One head per object (an automation that uses the entity twice is named once), its places below.
