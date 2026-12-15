@@ -275,3 +275,26 @@ def test_a_gone_entity_in_the_settings_of_a_running_entry_counts_by_use_of_what_
     )
     off = _run([entry("problem"), _entity("sensor.own"), AUTO], used, [missing()])[0]
     assert off["urgency"] == "whenever", "an entry that is not loaded has no use"
+
+
+def test_what_is_missing_on_a_dashboard_is_seen_and_a_critical_target_stays_now() -> None:
+    def broken(rule: str, target: str) -> dict:
+        return {
+            "rule_id": rule,
+            "object_id": "d",
+            "classification": "broken_reference",
+            "affected_object": target,
+            "evidence": [{"kind": "missing_reference"}],
+        }
+
+    dash = {"object_type": "dashboard", "object_id": "d", "status": "active"}
+    card, service, lock = _run(
+        [dash],
+        [],
+        [
+            broken("dashboard.missing_entity", "sensor.gone"),
+            broken("dashboard.missing_service", "light.turn_on"),
+            broken("dashboard.missing_entity", "lock.gone"),
+        ],
+    )
+    assert (card["urgency"], service["urgency"], lock["urgency"]) == ("soon", "soon", "now")

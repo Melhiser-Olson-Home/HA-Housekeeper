@@ -73,6 +73,7 @@
   - Fehlten einem Objekt mehrere Entitäten, standen alle Befunde unter einer davon.
   - Bei einem Ausfall zählten betroffene Automationen und Skripte als Entitäten mit.
   - Ein defekter Verweis in den Einstellungen einer laufenden Integration stand immer auf „Kann warten“. Jetzt zählt, was die Entitäten der Integration nutzt, bei Einstellungen einer Integration höchstens „Bald“.
+  - Eine fehlende Entität, Karte oder Aktion auf einem Dashboard stand auf „Kann warten“. Jetzt ist es „Bald“, wie schon bei einer fehlenden Ansicht; ein Schloss oder eine Alarmanlage bleibt „Jetzt“.
 - **Verweise ersetzen:** Die alte Entität wird nicht mehr gelöscht oder deaktiviert, solange eine Stelle sie noch nennt, die Housekeeper nicht bearbeiten kann.
 - **Abgebrochene Pläne:** Startet Home Assistant mitten in einer Umstellung neu, lässt sich das bereits Geänderte jetzt zurücknehmen. Nach einem unerwarteten Fehler steht bei jedem Schritt, was mit ihm passiert ist, samt Grund.
 - **„Später“:** Wird ein Befund schlimmer, kommt er auch dann zurück, wenn ein Scan ihn zwischendurch nicht prüfen konnte.

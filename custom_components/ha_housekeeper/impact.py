@@ -38,6 +38,9 @@ LOOSE_RULES = {
     "assistant.missing_engine": ("medium", "voice_assistant"),
     "intent.missing_target": ("medium", "voice_command"),
 }
+DASHBOARD_RULES = frozenset(
+    {"dashboard.missing_entity", "dashboard.missing_card", "dashboard.missing_service"}
+)
 IDLE_RULES = ("automation.never_triggered", "automation.stale")
 
 
@@ -260,6 +263,10 @@ def _judge(
         facts.append({"fact": "used_by_active", "n": len(active)})
     if boards:
         facts.append({"fact": "on_dashboards", "n": len(boards)})
+    elif finding["rule_id"] in DASHBOARD_RULES:
+        # Nothing uses a dashboard, but whoever looks at it sees the card or finds the button.
+        boards = [key]
+        facts.append({"fact": "on_dashboards", "n": 1})
     # A voice assistant that may use it: seen like a dashboard, not more (exposed is not yet spoken to).
     voice = (item or {}).get("exposed_to") or []
     if voice:
@@ -277,6 +284,6 @@ def _judge(
         return "high", facts
     if active or own_active:
         return "medium", facts
-    if sources or voice or kind in CONSUMERS:
+    if sources or boards or voice or kind in CONSUMERS:
         return "low", facts
     return "info", facts
