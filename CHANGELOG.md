@@ -51,6 +51,7 @@
   - Settings, inventory and detail pages make better use of the space on phones.
   - Singular and plural instead of “automation(s)”.
   - Tiles no longer cut off their details.
+  - The ⋮ menu in the journal and in the AI access log opens again, for example to delete a preview.
 - **Rule “HACS integration is archived”:** is now called “Archived and in use”, also covers cards and only reports what is in use. Switched on stays switched on, exceptions are kept.
 - **Rules & goals:** 44 instead of 54 rules, more clearly separated from the findings.
   - The rules stand in seven groups, with search and filter. Rules that are off say beforehand how much they would find, with examples.

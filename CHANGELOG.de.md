@@ -51,6 +51,7 @@
   - Einstellungen, Inventar und Detailseiten nutzen den Platz am Handy besser.
   - Einzahl und Mehrzahl statt „Automation(en)“.
   - Kacheln schneiden ihre Angaben nicht mehr ab.
+  - Das ⋮-Menü im Journal und im Protokoll des KI-Zugriffs lässt sich wieder öffnen, etwa zum Löschen einer Vorschau.
 - **Regel „HACS-Integration ist archiviert“:** heißt jetzt „Archiviert und in Verwendung“, gilt auch für Karten und meldet nur noch, was benutzt wird. Eingeschaltet bleibt eingeschaltet, Ausnahmen bleiben erhalten.
 - **Regeln & Ziele:** 44 statt 54 Regeln, dafür klarer getrennt von den Befunden.
   - Die Regeln stehen in sieben Gruppen, mit Suche und Filter. Ausgeschaltete Regeln sagen vorab, wie viel sie finden würden, mit Beispielen.
