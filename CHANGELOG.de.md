@@ -61,6 +61,7 @@
 - **Zugangsdaten:** Konten und Langzeit-Tokens stehen jetzt unter „Personen & Konten“.
 - **Gerätetracker von Personen:** Sie gelten jetzt als verwendet und lassen sich nicht mehr löschen, solange eine Person sie benutzt. Beim Umbenennen oder Ersetzen zieht die Person mit (Personen aus YAML nur von Hand).
 - **Apps & Integrationen:** Ein Klick unter HACS bzw. Marketplace öffnet eine Detailseite im Panel statt Home Assistant, bei Integrationen mit Einträgen, Geräten und Entitäten. HACS bzw. Marketplace und GitHub stehen im ⋮-Menü der Zeile. Auch die Integrationen unter „Freigaben“ und „Zugriffe & Datenfluss“ öffnen jetzt ihre Detailseite.
+- **Historie übertragen und Zählerwechsel:** Umrechenbare Einheiten (etwa kB/s und Mbit/s oder Wh und kWh) sperren nicht mehr, die alten Werte werden beim Kopieren umgerechnet. Unpassende Einheiten stehen schon vor der Vorschau da.
 
 ### Behoben
 
@@ -84,6 +85,7 @@
   - Bei sehr vielen Verstößen sagt die Liste, dass sie gekürzt ist.
   - Das Ziel „Geräte ohne Bereich“ zählt auch, wenn die Regel aus ist.
   - Verfehlte Ziele stehen im Menü vor den Verstößen, und das Protokoll erfasst alle Ziele.
+- **Historie übertragen und Zählerwechsel:** Werte werden richtig kopiert, wenn eine Entität eine andere Einheit anzeigt, als ihre Statistik gespeichert ist. Bei Messwerten zeigt die Vorschau den Mittelwert statt 0.
 
 ## 2.5.0 - 2026-12-12
 

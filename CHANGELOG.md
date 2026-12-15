@@ -61,6 +61,7 @@
 - **Credentials:** accounts and long-lived tokens are now under “Persons & accounts”.
 - **Device trackers of persons:** they now count as used and can no longer be deleted as long as a person uses them. Renaming or replacing one carries the person along (persons from YAML only by hand).
 - **Apps & integrations:** a click under HACS or Marketplace opens a detail page in the panel instead of Home Assistant, for integrations with entries, devices and entities. HACS or Marketplace and GitHub are in the ⋮ menu of the row. The integrations under “Exposure” and “Access & data flow” now open their detail page too.
+- **Moving the history and meter change:** units that can be converted (such as kB/s and Mbit/s or Wh and kWh) no longer block; the old values are converted while copying. Units that do not fit are named before the preview.
 
 ### Fixed
 
@@ -84,6 +85,7 @@
   - With very many violations the list says that it was cut.
   - The goal “Devices without an area” also counts while the rule is off.
   - Missed goals come before violations in the menu, and the log covers all goals.
+- **Moving the history and meter change:** values are copied correctly when an entity shows another unit than its statistics are stored in. For measurements the preview shows the mean instead of 0.
 
 ## 2.5.0 - 2026-12-12
 
