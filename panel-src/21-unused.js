@@ -286,7 +286,7 @@ class UnusedMixin {
     this._hass.callWS({ type: "ha_housekeeper/statistics_last", ids: want })
       .then(res => {
         if (!res?.available || res.busy) { want.forEach(id => delete x.spans[id]); return; }
-        for (const id of want) x.spans[id] = { first: res.first?.[id] ?? null, last: res.last?.[id] ?? null, rows: res.rows?.[id] ?? 0 };
+        for (const id of want) x.spans[id] = { first: res.first?.[id] ?? null, last: res.last?.[id] ?? null, rows: res.rows?.[id] ?? 0, ...res.units?.[id] };
       })
       .catch(() => want.forEach(id => delete x.spans[id]))
       .then(() => { if (this.xfer === x) this.render(); });
@@ -302,6 +302,19 @@ class UnusedMixin {
     if (old.last >= neu.first) return [{ tone: "mute", text: this.t("xferOverlap") }];
     const gap = Math.round((neu.first - old.last) / 3600) - 1;
     return gap > 0 ? [{ tone: "mute", text: this.t("xferGap", { hours: gap }) }] : [];
+  }
+
+  // The stored units decide: one kind is converted while copying, anything else is refused by the preview, so it is red here.
+  // Before they are read (or without statistics at the target) only the units shown by the entities can be compared.
+  xferUnitNotes(pair, target) {
+    const x = this.xfer, old = x.spans[pair.object_id], neu = x.spans[target];
+    const note = (tone, key, a, b) => [{ tone, text: this.t(key, { old: a || "–", new: b || "–" }) }];
+    if (old?.rows && neu?.rows && "unit" in old && "unit" in neu) {
+      if (this.sameUnit(old.unit, neu.unit)) return [];
+      return old.family && old.family === neu.family ? note("mute", "xferUnitConverted", old.unit, neu.unit) : note("red", "xferUnitBlocked", old.unit, neu.unit);
+    }
+    const picked = this.findObject(`entity:${target}`);
+    return picked && this.sameUnit(picked.unit, pair.unit) === false ? note("warn", "rwWarnUnit", pair.unit, picked.unit) : [];
   }
 
   // The best proposal for every row that has none yet; a new entity is never proposed twice.
@@ -338,9 +351,7 @@ class UnusedMixin {
     if (!target) return [];
     const out = [], other = x.pairs.find(p => p.object_id !== pair.object_id && x.choices[p.object_id] === target);
     if (other) out.push({ tone: "red", text: this.t("rwErrDuplicate", { name: other.name }) });
-    const picked = this.findObject(`entity:${target}`);
-    if (picked && this.sameUnit(picked.unit, pair.unit) === false) out.push({ tone: "warn", text: this.t("rwWarnUnit", { old: pair.unit || "–", new: picked.unit || "–" }) });
-    return [...out, ...this.xferSpanNotes(pair)];
+    return [...out, ...this.xferUnitNotes(pair, target), ...this.xferSpanNotes(pair)];
   }
 
   async xferCreate() {

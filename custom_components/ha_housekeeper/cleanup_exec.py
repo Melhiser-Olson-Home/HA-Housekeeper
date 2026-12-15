@@ -130,7 +130,14 @@ from .db_health import (
 )
 from .helper_backup import HelperError, create_helper, export_helper, taken_ids
 from .issues import async_sync_database_issue
-from .meter import analyse, existing_statistics, prepare_meter, read_series, recorder_ready
+from .meter import (
+    analyse,
+    existing_statistics,
+    in_unit_of,
+    prepare_meter,
+    read_series,
+    recorder_ready,
+)
 from .notes import NoteError
 from .protection import allows, allows_undo
 from .recorder_purge import (
@@ -1725,7 +1732,11 @@ class CleanupRunner:
         if blocking & set(analysis["reasons"]) or not analysis["import_count"]:
             raise StepAbort("statistics_changed")
         switch = new_rows[0]["start"] if new_rows else None
-        rows = [row for row in old_rows if switch is None or row["start"] < switch]
+        rows = [
+            row
+            for row in in_unit_of(old_meta, new_meta, old_rows)
+            if switch is None or row["start"] < switch
+        ]
         metadata = {
             key: value for key, value in (new_meta or old_meta or {}).items() if key != "has_mean"
         }

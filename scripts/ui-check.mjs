@@ -342,7 +342,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     const cand = n => [{ object_id: target(n), name: target(n), score: 5, reasons: ["same_unit"] }];
     el.xfer = { loading: false, error: "", followEnergy: true, texts: {}, choices: { [a.statistic_id]: target(0), [b.statistic_id]: target(1) },
       pairs: [a, b, c].map((o, i) => ({ object_id: o.statistic_id, name: o.statistic_id, unit: o.unit, candidates: cand(i) })),
-      spans: { [a.statistic_id]: { first: 0, last: 3600 * 40, rows: 40 }, [target(0)]: { first: 3600 * 100, last: 3600 * 200, rows: 100 }, [b.statistic_id]: { first: 0, last: 3600 * 40, rows: 40 }, [target(1)]: { first: 3600 * 20, last: 3600 * 200, rows: 180 } } };
+      spans: { [a.statistic_id]: { first: 0, last: 3600 * 40, rows: 40, unit: "kB/s", family: "data_rate" }, [target(0)]: { first: 3600 * 20, last: 3600 * 200, rows: 180, unit: "Mbit/s", family: "data_rate" }, [b.statistic_id]: { first: 0, last: 3600 * 40, rows: 40, unit: "°C", family: "temperature" }, [target(1)]: { first: 3600 * 100, last: 3600 * 200, rows: 100, unit: "kWh", family: "energy" } } };
   }
   if (q.get("bulk")) {
     const ids = ["sensor.beispiel_1", "sensor.beispiel_2", "sensor.beispiel_3"], kind = q.get("bulk");

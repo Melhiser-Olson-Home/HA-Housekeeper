@@ -181,6 +181,7 @@ class StatisticsLastResult(TypedDict):
     last: dict[str, float | None]  # statistic_id -> start of the newest hourly row (epoch seconds)
     first: dict[str, float | None]  # statistic_id -> start of the oldest hourly row
     rows: dict[str, int]  # statistic_id -> number of hourly rows
+    units: dict[str, dict[str, str | None]]  # statistic_id -> stored unit, family it converts in
 
 
 class StatisticDetailResult(TypedDict):

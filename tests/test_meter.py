@@ -110,7 +110,7 @@ def test_analyse_blocks_what_cannot_be_joined() -> None:
         "units that differ only in spaces are one unit"
     )
     assert "stats_missing_old" in analyse(None, [], meta(NEW), old)["reasons"]
-    assert "stats_unit_differs" in analyse(meta(OLD), old, meta(NEW, unit="Wh"), old)["reasons"]
+    assert "stats_unit_differs" in analyse(meta(OLD), old, meta(NEW, unit="°C"), old)["reasons"]
     assert "stats_type_differs" in analyse(meta(OLD), old, meta(NEW, has_sum=False), old)["reasons"]
     inside = stat_rows(START, 4)  # the new series starts with the old one: nothing to copy
     assert "stats_nothing_to_import" in analyse(meta(OLD), old, meta(NEW), inside)["reasons"]
@@ -120,6 +120,17 @@ def test_analyse_without_a_new_series_copies_everything_and_asks_for_a_look() ->
     result = analyse(meta(OLD), stat_rows(START, 5), None, [])
     assert result["import_count"] == 5 and result["offset"] is None
     assert "stats_new_empty" in result["reasons"]
+
+
+def test_analyse_converts_units_of_one_kind_and_refuses_reciprocal_ones() -> None:
+    new = stat_rows(START + timedelta(hours=4), 2)
+    result = analyse(meta(OLD), stat_rows(START, 4), meta(NEW, unit="Wh"), new)
+    assert "stats_unit_converted" in result["reasons"]
+    assert "stats_unit_differs" not in result["reasons"]
+    assert (result["converted_from"], result["unit"]) == ("kWh", "Wh")
+    assert result["offset"] == 3000.0 and result["preview"]["before"][-1]["sum"] == 3000.0
+    per_km = analyse(meta(OLD, unit="kWh/100km"), new, meta(NEW, unit="km/kWh"), new)
+    assert "stats_unit_differs" in per_km["reasons"]
 
 
 # ---- judging -------------------------------------------------------------------------------
@@ -223,6 +234,40 @@ async def make_meter_plan(scanner, hass: HomeAssistant, mode: str = "both") -> d
     scanner.journal.add(plan)
     assert registry.async_get(OLD) is not None
     return plan
+
+
+async def test_a_measurement_in_another_unit_is_converted_while_copying(
+    recorder_mock, hass: HomeAssistant
+) -> None:
+    """kB/s in front of Mbit/s; the entity shows kbit/s, which must not leak into the stored rows."""
+    two_meters(hass)
+    hass.states.async_set(NEW, "5", {"unit_of_measurement": "kbit/s"})
+    later = START + timedelta(hours=2)
+    for statistic_id, first, unit, value in (
+        (OLD, START, "kB/s", 1000.0),
+        (NEW, later, "Mbit/s", 9.0),
+    ):
+        get_instance(hass).async_clear_statistics([statistic_id])
+        data = [
+            {"start": first + timedelta(hours=h), "mean": value, "min": value / 2, "max": value * 2}
+            for h in range(2)
+        ]
+        metadata = {**meta(statistic_id, has_sum=False, unit=unit), "unit_class": "data_rate"}
+        async_import_statistics(hass, metadata, data)
+    await async_wait_recording_done(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    with patch("homeassistant.components.backup.async_get_manager", return_value=manager):
+        plan = await make_meter_plan(scanner, hass, "statistics")
+        assert plan["actions"][0]["verdict"] == "review"
+        await run(scanner, plan, [OLD])
+
+    joined = await series(hass, NEW)
+    assert [(r["mean"], r["min"], r["max"]) for r in joined] == [
+        pytest.approx(v) for v in ((8, 4, 16), (8, 4, 16), (9, 4.5, 18), (9, 4.5, 18))
+    ]
+    assert plan["actions"][0]["result"]["statistics"]["verified"] is True
+    assert (await series(hass, OLD))[0]["mean"] == 1000.0
 
 
 async def test_the_statistics_of_the_old_meter_are_joined_in_front_of_the_new_one(

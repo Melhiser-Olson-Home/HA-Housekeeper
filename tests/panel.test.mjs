@@ -4737,6 +4737,11 @@ test("orphaned statistics can be moved to proposed entities in one preview", asy
   const notes = el.orphanStatsView();
   assert.ok(notes.includes("panel ovvis"), "the list of the target field must not be cut off by the panel");
   assert.ok(notes.includes("Gap of 8 h") && notes.includes("Nothing to copy"), "the join is described before the preview: a gap for one row, nothing to copy for the other");
+  Object.assign(el.xfer.spans["sensor.old"], { unit: "Wh", family: "energy" }); Object.assign(el.xfer.spans["sensor.new"], { unit: "kWh", family: "energy" });
+  assert.ok(el.orphanStatsView().includes("Will be converted (Wh → kWh)"), "units of one kind are converted");
+  el.xfer.spans["sensor.old"].family = "power";
+  assert.ok(el.xferProblems(el.xfer.pairs[0]).some(p => p.tone === "red" && p.text.startsWith("Unit does not fit")), "what the preview would refuse is red");
+  el.xfer.spans["sensor.old"].family = "energy";
   await el.xferCreate();
   const made = sent.find(m => m.type === "ha_housekeeper/plan_create");
   assert.equal(JSON.stringify(made.actions), JSON.stringify([{ kind: "migrate_meter", object_id: "sensor.old", target: "sensor.new", mode: "statistics" }, { kind: "migrate_meter", object_id: "sensor.grid", target: "sensor.new_grid", mode: "replace_statistics" }]));

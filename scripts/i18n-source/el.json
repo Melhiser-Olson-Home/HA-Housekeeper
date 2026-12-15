@@ -8070,7 +8070,10 @@
 "notifyPolLabel": "34ef539c",
 "notifyPolDetail": "0de0c0d7",
 "store_policy_watch": "92ad9174",
-"storeText_policy_watch": "043a04d0"
+"storeText_policy_watch": "043a04d0",
+"reason_stats_unit_converted": "75f4f0b4",
+"xferUnitConverted": "0d35421a",
+"xferUnitBlocked": "0ac72235"
 },
 "setup": {
 "title": "644c2647",

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1fab64de9f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"38b37e6351"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"597af476b0"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c70774d454"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a3c262387d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"301dd29801"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"82af731497"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7fccc1f573"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1cf4701444"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f8d488dca9"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0036c3c863"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"48c3c640d2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"1a37458cab"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e97175ed84"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e635b53e3d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7b0ff0f5d8"}];
 
 const TEXT = {
   de: {
@@ -811,7 +811,7 @@ Object.assign(TEXT.de, {
   meterIdMove: "{old} → {alt}, danach {new} → {old}. Home Assistant verschiebt Historie und Statistik mit der ID.", meterPreviewRows: "Übergang (Summe)",
   meterStatsKept: "IDs zurückgegeben; die zusammengeführte Statistik bleibt bestehen und lässt sich nur mit dem Backup zurücksetzen.",
   reason_nothing_to_do: "Nichts auszuführen.", reason_stats_missing_old: "Für die alte Entität gibt es keine Langzeitstatistik.", reason_stats_unit_differs: "Die Einheiten der Statistiken unterscheiden sich.",
-  reason_stats_type_differs: "Die Statistik-Arten (Summe oder Mittelwert) unterscheiden sich.", reason_stats_nothing_to_import: "Es gibt keine alten Werte vor dem Start der neuen Statistik.",
+  reason_stats_unit_converted: "Die alten Werte werden in die Einheit der neuen Statistik umgerechnet.", reason_stats_type_differs: "Die Statistik-Arten (Summe oder Mittelwert) unterscheiden sich.", reason_stats_nothing_to_import: "Es gibt keine alten Werte vor dem Start der neuen Statistik.",
   blkRecommended: "empfohlen",
   blkOptReplaceText: "Automationen, Dashboards und Energie zeigen danach auf die neue Entität. IDs und Statistik bleiben unberührt.",
   blkOptIdText: "Die neue Entität erhält die alte ID, die Statistiken bleiben getrennt. Prüfe, ob Karten und Auswertungen damit zurechtkommen.",
@@ -867,7 +867,7 @@ Object.assign(TEXT.en, {
   meterIdMove: "{old} → {alt}, then {new} → {old}. Home Assistant moves history and statistics along with the ID.", meterPreviewRows: "Transition (total)",
   meterStatsKept: "IDs given back; the joined statistics remain and can only be reset with the backup.",
   reason_nothing_to_do: "Nothing to do.", reason_stats_missing_old: "The old entity has no long-term statistics.", reason_stats_unit_differs: "The units of the statistics differ.",
-  reason_stats_type_differs: "The statistic types (total or mean) differ.", reason_stats_nothing_to_import: "There are no old values before the new series starts.",
+  reason_stats_unit_converted: "The old values are converted into the unit of the new statistics.", reason_stats_type_differs: "The statistic types (total or mean) differ.", reason_stats_nothing_to_import: "There are no old values before the new series starts.",
   blkRecommended: "recommended",
   blkOptReplaceText: "Automations, dashboards and energy then point to the new entity. IDs and statistics stay untouched.",
   blkOptIdText: "The new entity takes the old ID and the statistics stay separate. Check that cards and reports cope with it.",
@@ -5155,6 +5155,7 @@ class CleanupMixin {
       timeline = `<div class="mtl"><div class="mtlbar"><div class="a">${this.t("meterTlOld")}</div>${gap ? `<div class="gap">${this.t("meterTlGap", { hours: s.gap_hours })}</div>` : ""}<div class="b">${this.t("meterTlNew")}</div></div><div class="mtlaxis"><span>${this.esc(day(s.old_first))}</span><span>${s.switch ? this.esc(day(s.switch)) : ""}</span><span>${this.t("meterTlNow")}</span></div></div>`;
       const fact = (head, text) => `<div class="mfact"><b>${head}</b><small>${this.esc(text)}</small></div>`;
       const list = [fact(this.t("meterFactCopy", { count: this.formatNumber(s.import_count) }), this.t("meterFactCopyText", { from: day(s.old_first), to: day(s.old_last) }))];
+      if (s.converted_from) list.push(fact(this.esc(`${s.converted_from} → ${s.unit}`), this.t("reason_stats_unit_converted")));
       if (s.offset !== null && s.offset !== undefined) list.push(fact(`+${this.formatNumber(Math.round(s.offset * 1000) / 1000)} ${this.esc(s.unit || "")}`, this.t("meterFactOffset")));
       if (s.dropped_overlap) list.push(fact(this.t("meterFactOverlap", { count: s.dropped_overlap }), this.t("meterFactOverlapText")));
       if (s.gap_hours > 0) list.push(fact(this.t("meterFactGap", { hours: s.gap_hours }), this.t("meterFactGapText")));
@@ -5162,7 +5163,7 @@ class CleanupMixin {
     }
     if (["both", "id"].includes(action.mode) && action.alt_id) lines.push(this.t("meterIdMove", { old: action.object_id, alt: action.alt_id, new: action.target }));
     const before = (s.preview?.before || []), after = (s.preview?.after || []);
-    const cell = row => `${this.esc(day(row.start))}: ${this.esc(this.formatNumber(Math.round((row.sum_after ?? row.sum ?? 0) * 1000) / 1000))}`;
+    const cell = row => `${this.esc(day(row.start))}: ${this.esc(this.formatNumber(Math.round((row.sum_after ?? row.sum ?? row.mean ?? 0) * 1000) / 1000))}${s.unit ? ` ${this.esc(s.unit)}` : ""}`;
     const rows = before.length || after.length ? `<details class="rowdetails"><summary>${this.t("meterPreviewRows")}</summary><small class="u-dim u-block">${[...before, ...after].map(cell).join(" · ")}</small></details>` : "";
     const kept = action.result?.statistics_kept ? `<small class="u-block">${this.t("meterStatsKept")}</small>` : "";
     return `<span class="u-pt6 u-block">${timeline}${facts}${lines.map(l => `<small class="u-block">${this.esc(l)}</small>`).join("")}${rows}${kept}</span>`;
@@ -7043,7 +7044,7 @@ class UnusedMixin {
     this._hass.callWS({ type: "ha_housekeeper/statistics_last", ids: want })
       .then(res => {
         if (!res?.available || res.busy) { want.forEach(id => delete x.spans[id]); return; }
-        for (const id of want) x.spans[id] = { first: res.first?.[id] ?? null, last: res.last?.[id] ?? null, rows: res.rows?.[id] ?? 0 };
+        for (const id of want) x.spans[id] = { first: res.first?.[id] ?? null, last: res.last?.[id] ?? null, rows: res.rows?.[id] ?? 0, ...res.units?.[id] };
       })
       .catch(() => want.forEach(id => delete x.spans[id]))
       .then(() => { if (this.xfer === x) this.render(); });
@@ -7059,6 +7060,19 @@ class UnusedMixin {
     if (old.last >= neu.first) return [{ tone: "mute", text: this.t("xferOverlap") }];
     const gap = Math.round((neu.first - old.last) / 3600) - 1;
     return gap > 0 ? [{ tone: "mute", text: this.t("xferGap", { hours: gap }) }] : [];
+  }
+
+  // The stored units decide: one kind is converted while copying, anything else is refused by the preview, so it is red here.
+  // Before they are read (or without statistics at the target) only the units shown by the entities can be compared.
+  xferUnitNotes(pair, target) {
+    const x = this.xfer, old = x.spans[pair.object_id], neu = x.spans[target];
+    const note = (tone, key, a, b) => [{ tone, text: this.t(key, { old: a || "–", new: b || "–" }) }];
+    if (old?.rows && neu?.rows && "unit" in old && "unit" in neu) {
+      if (this.sameUnit(old.unit, neu.unit)) return [];
+      return old.family && old.family === neu.family ? note("mute", "xferUnitConverted", old.unit, neu.unit) : note("red", "xferUnitBlocked", old.unit, neu.unit);
+    }
+    const picked = this.findObject(`entity:${target}`);
+    return picked && this.sameUnit(picked.unit, pair.unit) === false ? note("warn", "rwWarnUnit", pair.unit, picked.unit) : [];
   }
 
   // The best proposal for every row that has none yet; a new entity is never proposed twice.
@@ -7095,9 +7109,7 @@ class UnusedMixin {
     if (!target) return [];
     const out = [], other = x.pairs.find(p => p.object_id !== pair.object_id && x.choices[p.object_id] === target);
     if (other) out.push({ tone: "red", text: this.t("rwErrDuplicate", { name: other.name }) });
-    const picked = this.findObject(`entity:${target}`);
-    if (picked && this.sameUnit(picked.unit, pair.unit) === false) out.push({ tone: "warn", text: this.t("rwWarnUnit", { old: pair.unit || "–", new: picked.unit || "–" }) });
-    return [...out, ...this.xferSpanNotes(pair)];
+    return [...out, ...this.xferUnitNotes(pair, target), ...this.xferSpanNotes(pair)];
   }
 
   async xferCreate() {
@@ -13343,7 +13355,7 @@ Object.assign(TEXT.en, {
 Object.assign(TEXT.de, {
   purgePlanHint: "Daraus wird ein Plan unter Bereinigen: Vorschau, Bestätigung je ID, Backup, Nachprüfung.",
   purgeOldHint: "Die alten Statistiken ({n}) sind noch da. Sie lassen sich jetzt löschen; das ist ein eigener Plan, der noch einmal fragt.", purgeOldGo: "Alte Statistiken löschen ({n})",
-  xferNothing: "Nichts zu kopieren: Die Statistik des Ziels beginnt früher als die alte.", xferOverlap: "Überlappung: nur Werte vor dem Beginn des Ziels werden kopiert.", xferGap: "Lücke von {hours} Std. zwischen alter und neuer Statistik.", xferNewEmpty: "Das Ziel hat noch keine Statistik: alles wird kopiert, die Summe lässt sich nicht fortführen.",
+  xferNothing: "Nichts zu kopieren: Die Statistik des Ziels beginnt früher als die alte.", xferOverlap: "Überlappung: nur Werte vor dem Beginn des Ziels werden kopiert.", xferUnitConverted: "Wird umgerechnet ({old} → {new})", xferUnitBlocked: "Einheit passt nicht ({old} → {new}): nicht übertragbar", xferGap: "Lücke von {hours} Std. zwischen alter und neuer Statistik.", xferNewEmpty: "Das Ziel hat noch keine Statistik: alles wird kopiert, die Summe lässt sich nicht fortführen.",
   xferEnergy: "Energie-Dashboard mit umstellen", xferEnergyOn: "Im Energie-Dashboard stehen: {n}. Es zeigt danach auf die neue Entität. Die Vorschau zeigt die Änderung; rückgängig machen lässt sie sich, die kopierte Statistik nur per Backup.", xferEnergyOff: "Nur die Statistik wird kopiert. Das Energie-Dashboard zeigt weiter auf die alte ID und muss von Hand umgestellt werden.",
 xferPurge: "Danach die alten Statistiken löschen", xferPurgeOn: "Ist das Verschieben geprüft, öffnet sich die Vorschau zum Löschen der alten Statistiken ({n}). Sie fragt noch einmal; gelöscht wird erst nach deiner Bestätigung.", xferPurgeOff: "Die alten Statistiken bleiben zunächst stehen. Du kannst sie danach löschen, wenn du das Ergebnis geprüft hast.",
   xferOpenCount: "Auf Nachfolger übertragen ({n})", xferTitle: "Historie auf andere Entitäten übertragen", xferHint: "Die Langzeitstatistik jeder gewählten Statistik wird vor die der neuen Entität kopiert; bei Zählern wird deren Summe um den alten Endstand verschoben. Überlappende Werte werden nie überschrieben, die alte Statistik bleibt und lässt sich danach löschen. Vor dem Lauf entsteht ein Backup.", xferTarget: "Neue Entität", xferTake: "Vorschläge übernehmen", xferBack: "Zurück", xferCreate: "Vorschau erstellen ({count})", xferLoading: "Nachfolger werden gesucht …",
@@ -13355,7 +13367,7 @@ xferPurge: "Danach die alten Statistiken löschen", xferPurgeOn: "Ist das Versch
 Object.assign(TEXT.en, {
   purgePlanHint: "This becomes a plan under Cleanup: preview, confirmation per ID, backup, verification.",
   purgeOldHint: "The old statistics ({n}) are still there. They can be deleted now; that is a plan of its own, which asks again.", purgeOldGo: "Delete the old statistics ({n})",
-  xferNothing: "Nothing to copy: the target's statistics start earlier than the old ones.", xferOverlap: "Overlap: only values before the target's start are copied.", xferGap: "Gap of {hours} h between the old and the new statistics.", xferNewEmpty: "The target has no statistics yet: everything is copied, the sum cannot be continued.",
+  xferNothing: "Nothing to copy: the target's statistics start earlier than the old ones.", xferOverlap: "Overlap: only values before the target's start are copied.", xferUnitConverted: "Will be converted ({old} → {new})", xferUnitBlocked: "Unit does not fit ({old} → {new}): cannot be moved", xferGap: "Gap of {hours} h between the old and the new statistics.", xferNewEmpty: "The target has no statistics yet: everything is copied, the sum cannot be continued.",
   xferEnergy: "Switch the Energy dashboard too", xferEnergyOn: "In the Energy dashboard: {n}. It then points to the new entity. The preview shows the change; it can be undone, the copied statistics only from the backup.", xferEnergyOff: "Only the statistics are copied. The Energy dashboard keeps pointing to the old ID and has to be switched by hand.",
 xferPurge: "Then delete the old statistics", xferPurgeOn: "Once the move is verified, the preview for deleting the old statistics ({n}) opens. It asks again; nothing is deleted until you confirm.", xferPurgeOff: "The old statistics stay for now. You can delete them afterwards, once you have checked the result.",
   xferOpenCount: "Move to a successor ({n})", xferTitle: "Move the history to other entities", xferHint: "The long-term statistics of each chosen statistic are copied in front of those of the new entity; for counters its sum is shifted by the old final total. Overlapping values are never overwritten, the old statistic stays and can be deleted afterwards. A backup is made before the run.", xferTarget: "New entity", xferTake: "Take the proposals", xferBack: "Back", xferCreate: "Create preview ({count})", xferLoading: "Looking for successors …",
