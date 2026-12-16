@@ -261,9 +261,16 @@ async def test_a_measurement_in_another_unit_is_converted_while_copying(
     manager, _ = fake_backup()
     write = ImportStatisticsTask.run
 
-    def slow_write(task, instance) -> None:  # the check must wait for a write already under way
+    attempts = []
+
+    def slow_write(task, instance) -> None:
+        """The check must wait for a write under way, and for one the recorder queued again."""
         time.sleep(0.2)
-        write(task, instance)
+        attempts.append(task)
+        if len(attempts) < 3:  # what the recorder does after a lock in MariaDB
+            instance.queue_task(task)
+        else:
+            write(task, instance)
 
     with (
         patch("homeassistant.components.backup.async_get_manager", return_value=manager),

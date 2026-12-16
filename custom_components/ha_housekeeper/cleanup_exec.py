@@ -168,6 +168,7 @@ from .writelock import WriteBusy, acquire_write, release_write, write_holder
 
 TOKEN_TTL = timedelta(minutes=5)
 ID_FREE_TIMEOUT = 10.0  # seconds to wait until Home Assistant has removed a renamed entity's state
+STATISTICS_ATTEMPTS = 10  # how often a write may be tried before it counts as failed
 STATISTIC_KEYS = ("state", "sum", "min", "max", "mean")
 _LOGGER = logging.getLogger(__name__)
 
@@ -1761,21 +1762,27 @@ class CleanupRunner:
                 offset,
                 cast(str, metadata.get("unit_of_measurement")),
             )
-        await wait_for_recorder(instance)
-        _, after = await instance.async_add_executor_job(read_series, self.hass, new)
-        # The new series is live: an hourly value compiled meanwhile is no failure.
-        present = {row["start"] for row in after}
-        verified = (
-            bool(after)
-            and after[0]["start"] == rows[0]["start"]
-            and all(row["start"] in present for row in (*rows, *new_rows))
-        )
-        if verified and offset is not None and new_rows:
-            moved = next((r for r in after if r["start"] == switch), None)
-            verified = (
-                moved is not None
-                and abs((moved.get("sum") or 0) - ((new_rows[0].get("sum") or 0) + offset)) < 1e-6
-            )
+
+        def joined(after: list[dict[str, Any]]) -> bool:
+            # The new series is live: an hourly value compiled meanwhile is no failure.
+            present = {row["start"]: row for row in after}
+            if not after or after[0]["start"] != rows[0]["start"]:
+                return False
+            if not all(row["start"] in present for row in (*rows, *new_rows)):
+                return False
+            if offset is None or not new_rows:
+                return True
+            moved = present[switch].get("sum") or 0
+            return abs(moved - ((new_rows[0].get("sum") or 0) + offset)) < 1e-6
+
+        # After a passing database error (a lock in MariaDB) the recorder queues the write again,
+        # behind whoever waits. Each round therefore covers one more attempt.
+        verified = False
+        for _ in range(STATISTICS_ATTEMPTS):
+            await wait_for_recorder(instance)
+            _, after = await instance.async_add_executor_job(read_series, self.hass, new)
+            if verified := joined(after):
+                break
         return {
             "imported": len(rows),
             "dropped_overlap": analysis["dropped_overlap"],
