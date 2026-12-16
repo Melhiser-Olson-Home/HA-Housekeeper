@@ -11451,6 +11451,11 @@ test("a setting of an integration is called as in its form, when the form has on
   assert.equal(spot("options/room/co2"), "Setting “CO2 sensor”");
   assert.equal(spot("options/other/co2"), "Setting other › co2");
   assert.equal(asked.length, 3, "asked once");
+  el.prefs = { ...el.prefs, language: "en" };
+  let language = "";
+  el._hass = { language: "de", callWS: async msg => { language = msg.language; return {}; } };
+  el.settingTexts("other");
+  assert.equal(language, "de", "the form speaks the language of Home Assistant, not the one of the panel");
 });
 
 test("a card nothing brings says why and where, and offers the way that fits; the dashboard lists the sources", () => {

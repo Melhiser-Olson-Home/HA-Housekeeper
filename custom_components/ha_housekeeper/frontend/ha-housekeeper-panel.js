@@ -7462,7 +7462,7 @@ class DiagnosisMixin {
         }
       }
       const brokenMembers = this.data.findings.filter(f => f.rule_id === "entity.missing_member" && f.object_id === item.object_id);
-      brokenMembers.forEach(f => rows.push(this.check(t("missing_member"), "red", f.affected_object, t("missing"))));
+      brokenMembers.forEach(f => rows.push(this.check(t("missing_member"), "red", [f.affected_object, this.suggestText(f)].filter(Boolean).join(" · "), t("missing"))));
       const trackers = this.data.findings.filter(f => this.trackerGone(f) && f.object_id === item.object_id);
       trackers.forEach(f => rows.push(this.check(t("missing_tracker"), "red", [f.affected_object, this.suggestText(f)].join(" · "), t("missing"))));
       if (trackers.length) { cause = this.tCount("causeTrackerGone", trackers.length); hint = t("hintTrackerGone"); tone = "red"; }
@@ -22325,14 +22325,15 @@ class BrokenCardsMixin {
     return "";
   }
 
-  // Home Assistant has the texts of the forms; they are asked for once for each integration and language.
+  // Home Assistant has the texts of the forms; they are asked for once for each integration and language. The language is the one of
+  // Home Assistant, which shows the form, not the one chosen for the panel.
   settingTexts(domain) {
-    const id = `${this.lang}|${domain}`, all = (this._settingTexts ||= {});
+    const language = this._hass?.language || this.lang, id = `${language}|${domain}`, all = (this._settingTexts ||= {});
     if (id in all || !this._hass?.callWS) return all[id];
     all[id] = null;
     const load = async kind => {
       const out = new Map();
-      const { resources } = await this._hass.callWS({ type: "frontend/get_translations", language: this.lang, category: kind, integration: [domain] }) || {};
+      const { resources } = await this._hass.callWS({ type: "frontend/get_translations", language, category: kind, integration: [domain] }) || {};
       for (const [path, text] of Object.entries(resources || {})) {
         const m = path.match(/\.step\.[^.]+\.(?:sections\.([^.]+)\.)?data\.([^.]+)$/);
         if (!m || !path.startsWith(`component.${domain}.${kind}.`) || typeof text !== "string" || !text.trim() || text.includes("{")) continue;
