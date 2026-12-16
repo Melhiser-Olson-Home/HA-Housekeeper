@@ -97,7 +97,7 @@
   - With very many violations the list says that it was cut.
   - The goal “Devices without an area” also counts while the rule is off.
   - Missed goals come before violations in the menu, and the log covers all goals.
-- **Moving the history and meter change:** values are copied correctly when an entity shows another unit than its statistics are stored in. For measurements the preview shows the mean instead of 0.
+- **Moving the history and meter change:** values are copied correctly when an entity shows another unit than its statistics are stored in. For measurements the preview shows the mean instead of 0. The check after copying or deleting statistics no longer reports a failure only because the database is still writing.
 
 ## 2.5.0 - 2026-12-12
 

@@ -97,7 +97,7 @@
   - Bei sehr vielen Verstößen sagt die Liste, dass sie gekürzt ist.
   - Das Ziel „Geräte ohne Bereich“ zählt auch, wenn die Regel aus ist.
   - Verfehlte Ziele stehen im Menü vor den Verstößen, und das Protokoll erfasst alle Ziele.
-- **Historie übertragen und Zählerwechsel:** Werte werden richtig kopiert, wenn eine Entität eine andere Einheit anzeigt, als ihre Statistik gespeichert ist. Bei Messwerten zeigt die Vorschau den Mittelwert statt 0.
+- **Historie übertragen und Zählerwechsel:** Werte werden richtig kopiert, wenn eine Entität eine andere Einheit anzeigt, als ihre Statistik gespeichert ist. Bei Messwerten zeigt die Vorschau den Mittelwert statt 0. Die Prüfung nach dem Kopieren oder Löschen von Statistiken meldet keinen Fehler mehr, nur weil die Datenbank noch schreibt.
 
 ## 2.5.0 - 2026-12-12
 
