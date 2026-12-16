@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 2.6.0 - 2026-12-16
+
 ### Neu
 
 - **Befunde:** Gelöschte oder umbenannte Entitäten, die noch in den Einstellungen einer Integration stehen, werden jetzt gefunden, mit dem neuen Namen, sofern bekannt. Dasselbe gilt für Gerätetracker von Personen. Beim ersten Scan sind neue Befunde möglich. Die Stelle wird so benannt wie im Formular der Integration, bei Listen mit dem Namen des Eintrags, sofern bekannt. Läuft ein Gerät inzwischen über eine andere Integration, nennt der Befund die neue Entität, erkannt an der Geräteadresse.

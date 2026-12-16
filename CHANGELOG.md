@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 2.6.0 - 2026-12-16
+
 ### New
 
 - **Findings:** entities that were deleted or renamed but are still named in the settings of an integration are now found, with the new name where it is known. The same goes for the device trackers of persons. New findings are possible at the first scan. The place is called as in the form of the integration, in lists with the name of the entry, where known. If a device now runs through another integration, the finding names its new entity, recognised by the address of the device.
