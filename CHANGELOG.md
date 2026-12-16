@@ -45,6 +45,7 @@
   - Where several places miss the same, “also in 2 more” leads to all of them, with “Fix all 3”.
   - Only real outages still stand above their follow-ups. An automation with another problem stands for itself, and the outage points to it.
 - **Interface:** many small improvements, among them:
+  - “Handle finding” shows the three steps only where there are any. “Change the limit” leads back to the list after saving and takes the longest pause so far into account.
   - The overview explains why the status ring is red despite a high score.
   - Under Security only what is new or has risen is red. Exposure names the kinds of sensitive entities.
   - Detail pages start with the next step.

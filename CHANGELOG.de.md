@@ -45,6 +45,7 @@
   - Fehlt dasselbe an mehreren Stellen, führt „auch in 2 weiteren“ zu allen, mit „Alle 3 beheben“.
   - Nur echte Ausfälle stehen weiter über ihren Folgen. Hat eine Automation noch ein anderes Problem, steht sie für sich, und der Ausfall verweist auf sie.
 - **Oberfläche:** Viele kleine Verbesserungen, unter anderem:
+  - „Befund behandeln“ zeigt die drei Schritte nur noch, wo es welche gibt. „Limit ändern“ führt nach dem Speichern zurück zur Liste und berücksichtigt die längste bisherige Pause.
   - Die Übersicht erklärt, warum der Zustandsring trotz hoher Punktzahl rot ist.
   - Unter Sicherheit ist nur noch rot, was neu oder gestiegen ist. Freigaben nennen die Art der sensiblen Entitäten.
   - Detailseiten beginnen mit dem nächsten Schritt.
