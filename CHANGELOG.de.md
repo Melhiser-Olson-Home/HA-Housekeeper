@@ -19,7 +19,7 @@
 - **Speicher & System:** Tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.
   - Einträge, deren Datei fehlt, die doppelt sind oder deren Karte kein Dashboard nutzt. Dateien bleiben liegen.
   - Ressourcen aus YAML, externe Adressen und ungenutzte Karten aus HACS bzw. Marketplace werden nur angezeigt.
-  - Neue Regel „Karten-Ressource ohne Nutzen“ unter Regeln & Ziele (zunächst aus) meldet solche Einträge.
+  - Neue Regel „Karten-Ressource ohne Nutzen“ unter Regeln & Ziele meldet solche Einträge.
 - **Personen & Konten:** neue Seite unter Sicherheit.
   - Zeigt je Person Konto, Handys, Tracker und Verwendung, nie den Standort.
   - Weist hin auf fehlende Tracker, alte oder stille Handys, abgeschaltete Konten und Dashboard-Teile, die nur gelöschte Konten sehen dürfen.
@@ -53,10 +53,11 @@
   - Einzahl und Mehrzahl statt „Automation(en)“.
   - Kacheln schneiden ihre Angaben nicht mehr ab.
   - Das ⋮-Menü im Journal und im Protokoll des KI-Zugriffs lässt sich wieder öffnen, etwa zum Löschen einer Vorschau.
-- **Regel „HACS-Integration ist archiviert“:** heißt jetzt „Archiviert und in Verwendung“, gilt auch für Karten und meldet nur noch, was benutzt wird. Eingeschaltet bleibt eingeschaltet, Ausnahmen bleiben erhalten.
+- **Regel „HACS-Integration ist archiviert“:** heißt jetzt „Archiviert und in Verwendung“, gilt auch für Karten und meldet nur noch, was benutzt wird. Ausnahmen bleiben erhalten.
 - **Regeln & Ziele:** 44 statt 54 Regeln, dafür klarer getrennt von den Befunden.
   - Die Regeln stehen in sieben Gruppen, mit Suche und Filter. Ausgeschaltete Regeln sagen vorab, wie viel sie finden würden, mit Beispielen.
-  - „Empfohlener Anfang“ schaltet bis zu zehn passende Regeln auf einmal ein, solange noch keine an ist.
+  - „Empfohlener Anfang“ schaltet bis zu drei passende Regeln auf einmal ein, solange du noch keine eingeschaltet hast.
+  - Sieben Regeln (Archiviert und in Verwendung, Update braucht neuere Home-Assistant-Version, Dashboard zeigt deaktivierte Entitäten, zwei zur Statistik, Karten-Ressource ohne Nutzen, abgeschaltetes Konto mit Tokens) sind jetzt von Anfang an eingeschaltet, nach dem Update einmalig auch in bestehenden Installationen. Ausgeschaltet bleiben sie aus.
   - „Richtlinie“ heißt überall „Regel“. Regeln, die nur schätzen, tragen die Marke „kann sich irren“.
   - Fehlende Ansichten und Optionen sind jetzt Befunde, die drei HTTP-Prüfungen stehen unter Sicherheit. Ausnahmen bleiben erhalten.
   - Entfallen sind fünf Regeln: Automation ohne Fehlerbehandlung, Automation löst sich selbst aus, unstimmiger Zahlen-Helfer, Custom-Karten ohne Ressource und Template mit fehlendem Attribut (das gibt es schon als Befund).

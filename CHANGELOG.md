@@ -19,7 +19,7 @@
 - **Storage & system:** dead card resources can be removed through a plan with preview and undo.
   - Entries whose file is missing, that are duplicates, or whose card no dashboard uses. Files stay.
   - Resources from YAML, external addresses and unused cards from HACS or Marketplace are only shown.
-  - New rule “Card resource without use” under Rules & goals (off at first) reports such entries.
+  - New rule “Card resource without use” under Rules & goals reports such entries.
 - **Persons & accounts:** new page under Security.
   - Shows account, phones, trackers and use of each person, never the location.
   - Points out missing trackers, old or silent phones, switched-off accounts and parts of dashboards only deleted accounts may see.
@@ -53,10 +53,11 @@
   - Singular and plural instead of “automation(s)”.
   - Tiles no longer cut off their details.
   - The ⋮ menu in the journal and in the AI access log opens again, for example to delete a preview.
-- **Rule “HACS integration is archived”:** is now called “Archived and in use”, also covers cards and only reports what is in use. Switched on stays switched on, exceptions are kept.
+- **Rule “HACS integration is archived”:** is now called “Archived and in use”, also covers cards and only reports what is in use. Exceptions are kept.
 - **Rules & goals:** 44 instead of 54 rules, more clearly separated from the findings.
   - The rules stand in seven groups, with search and filter. Rules that are off say beforehand how much they would find, with examples.
-  - “Recommended start” switches on up to ten suitable rules at once while none is on yet.
+  - “Recommended start” switches on up to three suitable rules at once while you have not switched any on yet.
+  - Seven rules (archived and in use, update needs a newer Home Assistant, dashboard shows disabled entities, two about statistics, card resource without use, switched-off account with tokens) are now on from the start, after the update once in existing installations too. Switched off, they stay off.
   - “Policy” is now “rule” everywhere. Rules that only estimate are marked “can be wrong”.
   - Missing views and options are now findings, the three HTTP checks are under Security. Exceptions are kept.
   - Five rules are gone: automation without error handling, automation triggers itself, inconsistent number helper, custom cards without a resource, and template with a missing attribute (already a finding).
