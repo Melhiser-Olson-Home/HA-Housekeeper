@@ -9653,6 +9653,30 @@ test("the page Fix has the auto-pause and the longer limit as rows, as the clean
   assert.ok(el.fixDecide(stale).includes("data-fc-stale="));
 });
 
+test("the longer limit on the page Fix stands under Sort it out, shows no steps and leads back to the list", async () => {
+  const { el } = panel("en");
+  const stale = { key: "k2", rule_id: "entity.stale", object_id: "sensor.a", topic: "stale", impact: "low", ignored: false, evidence: [{ idle_hours: 354, limit_hours: 48, longest_pause_hours: 700 }] };
+  el._hass = { language: "en", callWS: async () => ({ ways: [] }) };
+  el.render = () => {};
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "sensor.a", name: "A" }], causes: [], findings: [stale] };
+  el.view = "findingsNav";
+  el.openFix("k2");
+  await new Promise(r => setTimeout(r, 0));
+  el.fixWayPick("stale");
+  const html = el.headAndContent(), group = html.slice(html.indexOf('id="fxg-sort"'), html.indexOf('id="fxg-fix"') > html.indexOf('id="fxg-sort"') ? html.indexOf('id="fxg-fix"') : undefined);
+  assert.ok(group.includes('data-fix-way="stale"') && html.includes('value="1056"') && html.includes('class="fixsteps idle"'));
+  el.fixGo(3);
+  assert.ok(el.headAndContent().includes('class="fixsteps"'), "steps once one was begun");
+  el.openFix("k2");
+  el.refreshData = async () => { el.data = { ...el.data, findings: [] }; };
+  const gone = async () => { await el.refreshData(); return el.headAndContent(); };
+  const before = el.data, page = await gone();
+  assert.ok(page.includes("fixcard") && !page.includes("fixsteps") && !page.includes("Step 3 of 3"), "gone by a scan: no step");
+  el.data = before;
+  await el.fcStaleSet("sensor.a", 1056);
+  assert.equal(el.view, "findingsNav");
+});
+
 test("the page Fix has the check list for an outage Housekeeper cannot repair, with the page of the integration only there", async () => {
   const { el } = panel("en");
   el._hass = { language: "en", callWS: async () => ({ ways: [{ way: "open_integration", kind: "panel", path: "/config/integrations", enabled: true }] }) };
@@ -10970,7 +10994,7 @@ test("a sensor that reports nothing new gets a longer limit as the answer, and t
   assert.match(el.fcStaleTile(stale(72), null), /data-fc-stale="sensor\.x"[\s\S]*value="168"/);
   const paused = stale(72);
   paused.evidence[0].longest_pause_hours = 120; // came back after 5 days before: the limit comes from that
-  assert.match(el.fcStaleForm(paused), /Längste Pause bisher: 5 [\s\S]*value="192"/);
+  assert.match(el.fcStaleForm(paused), /Bisher Pausen von bis zu 5 [\s\S]*value="192"/);
 });
 
 test("the editor way of a broken reference points to the row Check, other findings keep the plain hint", () => {

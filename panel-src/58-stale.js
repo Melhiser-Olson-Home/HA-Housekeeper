@@ -3,7 +3,7 @@ Object.assign(TEXT.de, {
   stale: "Meldet nicht mehr", staleIdle: "seit {hours} h keine neue Meldung (Limit {limit} h)",
   staleTitle: "Meldet nicht mehr", staleHint: "Ein Sensor, der seinen letzten Wert behält, aber länger als das Limit nichts Neues meldet, erscheint als Befund. Überwacht werden standardmäßig Sensoren mit Messwerten; alle anderen nur mit eigenem Limit (z. B. ein Türkontakt, der mindestens täglich meldet).",
   staleStateDefault: "Standardlimit: {hours} h", staleStateOwn: "Eigenes Limit: {hours} h", staleStateOff: "Nicht überwacht (ausgeschaltet)", staleStateNone: "Nicht überwacht: kein Messwert-Sensor. Mit eigenem Limit einschalten.",
-  staleLast: "Letzte Aktivität: {date}", fcStalePause: "Längste Pause bisher: {span}", staleHeard: "Gerät zuletzt gehört: {date}, das zählt als Lebenszeichen", staleSet: "Limit setzen", staleOff: "Ausschalten", staleDefault: "Standard verwenden", staleHours: "Stunden", staleFailed: "Das Limit konnte nicht gespeichert werden: {reason}",
+  staleLast: "Letzte Aktivität: {date}", fcStalePause: "Bisher Pausen von bis zu {span}", staleHeard: "Gerät zuletzt gehört: {date}, das zählt als Lebenszeichen", staleSet: "Limit setzen", staleOff: "Ausschalten", staleDefault: "Standard verwenden", staleHours: "Stunden", staleFailed: "Das Limit konnte nicht gespeichert werden: {reason}",
   optStaleTitle: "Sensoren ohne neue Werte", optStaleHint: "Nach so vielen Stunden ohne neue Meldung erscheint ein Sensor mit Messwerten als Befund. 0 schaltet die Erkennung aus. Pro Sensor änderbar.",
 });
 Object.assign(TEXT.en, {

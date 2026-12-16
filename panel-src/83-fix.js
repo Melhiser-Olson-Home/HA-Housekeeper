@@ -420,15 +420,15 @@ class FixMixin {
       }
       // A sensor that reports rarely on purpose: a longer limit, the same form as in the cleanup.
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
-        const hours = Math.min(8760, Math.max(FC_STALE_HOURS, (f.evidence?.[0]?.idle_hours || 0) + 24));
-        entries.push({ id: "stale", rec: asked === "limit", icon: "mdi:timer-cog-outline", name: this.t("fcStaleHead"), hint: asked === "limit" && rec?.body ? rec.body : this.t("fcStaleSub"),
-          body: `<form class="polform" id="fixwayform" data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span></form>`,
+        // It changes only Housekeeper and is saved at once: it stands under "Sort it out", with the limit the cleanup suggests.
+        entries.push({ id: "stale", own: true, rec: asked === "limit", icon: "mdi:timer-cog-outline", name: this.t("fcStaleHead"), hint: asked === "limit" && rec?.body ? rec.body : this.t("fcStaleSub"),
+          body: this.fcStaleForm(f, null, "fixwayform"),
           action: `<button type="submit" form="fixwayform" class="btn"${this.busy ? " disabled" : ""}>${this.t("staleSet")}</button>`, effect: "" });
       }
       if (lookTile) entries.push({ id: "check", rec: asked === "check", icon: "mdi:magnify", name: this.t("fcCheckHead"), hint: asked === "check" && rec?.body ? rec.body : this.t("fcCheckSub"), body: this.fcCheckBody(f, shown, object),
         action: `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`, effect: "check" });
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
-      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ id: "unknown", rec: asked === "unknown", icon: FSEL_ICONS.exc, name: this.t("unknownNormal"), hint: this.t("fcUnknownHint"), body: "", action: `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, effect: "" });
+      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ id: "unknown", own: true, rec: asked === "unknown", icon: FSEL_ICONS.exc, name: this.t("unknownNormal"), hint: this.t("fcUnknownHint"), body: "", action: `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, effect: "" });
       // The rest of the object's actions has a page of its own: an entry of the menu.
       if (object && !this.looseGone(f) && !this.fixAll && (items.length > items.filter(it => it.plan || it.ap).length || !items.length)) menu.push({ icon: "mdi:tools", name: this.t("fixOpenActions"), hint: this.t("fixMoreActionsHint"), attrs: `data-fix-object="${this.esc(key)}"` });
       // The reason stands with the recommended way; an answer that is no way here (later, look yourself) stands as a line above the choice.
@@ -451,7 +451,7 @@ class FixMixin {
     const due = f.resurfaced && !this.fixAll && !object ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
     const sortRec = f.ignored ? "" : this.fixSortRec(asked, sortEntries);
     // The group with the recommendation comes first; without one, sorting it out does.
-    return `${error}${decided}${due}${recLine}${this.fixChoice(f, { sort: sorting ? sortEntries : null, sortRec, recBody: f.ignored ? "" : rec?.body || "", ways: entries, menu, note, why: whyText, fixFirst: Boolean(lead) })}`;
+    return `${error}${decided}${due}${recLine}${this.fixChoice(f, { sort: sorting ? sortEntries : null, sortRec, recBody: f.ignored ? "" : rec?.body || "", ways: entries, menu, note, why: whyText, fixFirst: Boolean(lead && !lead.own) })}`;
   }
 
   // The entries of "Sort it out": each one says what it does, and its fields open below it when it is picked.
@@ -505,7 +505,7 @@ class FixMixin {
   }
 
   // The choice of step 1. ``sort``: the entries of "Sort it out" (null where the finding is changed elsewhere), ``ways``: the
-  // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
+  // entries of "Fix" (one with ``own`` changes only Housekeeper and stands under "Sort it out"), ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
   // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
     const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "", noHint: Boolean(e.noHint) && !(e.k === sortRec && recBody) }));
@@ -513,17 +513,19 @@ class FixMixin {
     // Without anything to sort out (the page for all places of a missing target) the first way is picked.
     const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
-    const fixList = [...ways].sort((a, b) => Number(b.rec) - Number(a.rec));
+    const fixList = ways.filter(e => !e.own).sort((a, b) => Number(b.rec) - Number(a.rec)), own = ways.filter(e => e.own);
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
     if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
     const more = [...over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fix-way="${this.esc(e.id)}"` })), ...menu];
     const rows = list => list.map(e => ({ ...e, attr: e.k ? `data-fix-sort="${e.k}"` : `data-fix-way="${this.esc(e.id)}"` }));
-    const sortRows = rows(sorts), wayRows = rows(visible);
+    const sortRows = rows([...own.filter(e => e.rec), ...sorts, ...own.filter(e => !e.rec)]), wayRows = rows(visible);
     const sortPart = sortRows.length ? { id: "fxg-sort", name: this.t("fixGroupSort"), sub: this.t("fixGroupSortSub"), rows: sortRows } : null;
-    const fixPart = { id: "fxg-fix", name: this.t("fixGroupFix"), sub: this.t("fixGroupFixShort"), rows: wayRows, more, note, always: true };
+    const fixPart = { id: "fxg-fix", name: this.t("fixGroupFix"), sub: this.t("fixGroupFixShort"), rows: wayRows, more, note, always: !own.length || Boolean(note) };
     const groups = (fixFirst ? [fixPart, sortPart] : [sortPart, fixPart]).filter(Boolean);
     // The details of the picked entry: its name, what it does, why it is recommended; then its fields. The buttons go to the foot.
     const sel = [...sortRows, ...wayRows].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
+    // What is saved at once has no steps: the head of the page shows them only for a way that goes on, or once one was begun.
+    this._fixNoSteps = (this.fixMax || 1) < 2 && (!sel || Boolean(sel.k || sel.own)) ? "idle" : "";
     let body = "", foot = "";
     if (sel?.k === "keepon") foot = `<div class="fixfoot"><span class="fcprogress"></span><button type="button" class="btn quiet" data-action="view-back">${this.t("cancelRun")}</button><button type="button" class="btn primary" data-fix-keepon>${this.t("dueKeepOn")}</button></div>`;
     else if (sel?.k) {
@@ -647,14 +649,16 @@ class FixMixin {
     this.render();
   }
 
-  // The three steps as small pills in the head of the page; a step reached once can be gone back to.
+  // The three steps as small pills in the head of the page; a step reached once can be gone back to. The page says before
+  // whether there are any (``_fixNoSteps``): "idle" keeps their room, so that picking another answer moves nothing.
   fixSteps() {
+    if (this._fixNoSteps === "gone") return "";
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
     const items = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"].map((name, i) => {
       const n = i + 1, label = this.t(name);
       return `${i ? '<li class="sep" aria-hidden="true"></li>' : ""}<li><button type="button" class="fixstep${n === cur ? " on" : n < cur ? " past" : ""}" data-fix-step="${n}" aria-label="${this.esc(`${this.t("stepNOfM", { n, total: 3 })} · ${label}`)}"${n === cur ? ' aria-current="step"' : ""}${n > max ? " disabled" : ""}><b aria-hidden="true">${n < cur ? "✓" : n}</b><span>${this.esc(label)}</span></button></li>`;
     });
-    return `<ol class="fixsteps" aria-label="${this.esc(this.t(this.fixMany ? "fixTitleN" : "fixTitle"))}">${items.join("")}</ol>`;
+    return `<ol class="fixsteps${this._fixNoSteps === "idle" ? " idle" : ""}" aria-label="${this.esc(this.t(this.fixMany ? "fixTitleN" : "fixTitle"))}">${items.join("")}</ol>`;
   }
 
   // W3: the recommendation is picked when the page opens, where it is an entry of "Sort it out"; the focus stays at the heading.
@@ -870,10 +874,16 @@ class FixMixin {
   fixView() {
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
+    this._fixNoSteps = "";
     this.fcPlanOwn();
     if (this.fixMany) return this.fixManyView();
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
+    // Gone while the check ran: its result. Gone otherwise (a scan): only that, without a step nobody took.
+    if (!f && this.fixStep !== 3) {
+      this._fixNoSteps = "gone";
+      return `<div class="stack"><section class="panel fccard fixcard"><div class="pad"><div class="fixbody">${this.notice("info", this.t("fixGone"))}</div></div></section><div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
+    }
     if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), planOpen = Boolean(this.fcPlanKey && this.plan);
     const nav = (back, next) => !back && !next ? "" : `<div class="panel fcfoot"><button type="button" class="btn" ${back ? `data-fix-step="${back}"` : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button><span class="fcprogress"></span>${next ? `<button type="button" class="btn primary" data-fix-step="${next}">${this.t("fixNext")}</button>` : ""}</div>`;

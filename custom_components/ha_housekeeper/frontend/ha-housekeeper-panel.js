@@ -2008,7 +2008,7 @@ class StylesMixin {
       .fcpage>.fixhead{grid-template-columns:auto minmax(0,1fr) auto}.fcpage>.fixhead>div{position:relative;min-width:0}.fcpage>.fixhead:last-child{border-bottom:0;border-radius:14px}.fccard2.fcpage>.fixhead:last-child{border-radius:0 0 14px 14px}.fcpagebody{display:grid;gap:10px;padding:12px 18px}.fcpagebody>.fcrows{margin-top:0}.fcpagebody>.notice{margin:0}.fcpagebody>.notice .btn{margin-left:auto}.fcpagebody>.factnote{margin:0}.fcpagebody .fchist{max-height:max(200px,calc(100vh - 400px));overflow:auto;padding:0}.fcpagebody .fchist li{padding:7px 0}.fcpagebody .fchist li:first-child{border-top:0}.fcpagebody .fcitems{max-height:max(160px,calc(100vh - 460px));overflow:auto}div.fcitem{cursor:default}div.fcitem:hover{background:none}.fcqitem>.rowmenu{align-self:center}.fcstages .fcrow{cursor:default}.fcstages .fcrow:hover{background:none}.fcstages .fcrres{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcstar{--mdc-icon-size:14px;color:var(--hk-amber);vertical-align:-2px}.objline .linkbtn.go{color:var(--hk-blue-text,var(--hk-blue))}.fixchip.lvl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hk-gray)}.fixchip.lvl-now::before{background:var(--hk-red)}.fixchip.lvl-soon::before{background:var(--hk-amber)}.fixchip.lvl.none{font-weight:400;color:var(--hk-muted)}.fixchip.lvl.none::before{background:var(--hk-border)}.fixchip.lvl strong{font-variant-numeric:tabular-nums}.fixfoot>.rowmenu{flex:none}.fixfoot .fcmenu .menupop{top:auto;bottom:calc(100% + 4px);right:0;min-width:min(320px,86vw)}.fcmenu .menuitem{align-items:flex-start;white-space:normal}.fcmenu .menuitem small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:400}.fcmenu .menuitem ha-icon{margin-top:1px}.fcstack .fcpage .fixfoot>p.effectline{max-width:none}.fixfoot>.effectline+.rowmenu{margin-left:auto}.fixhead>.fcii-mute{background:var(--hk-surface)}.fcpagebody .fcrow{min-height:38px}@media(min-width:861px){.fclocked .popover{top:auto;bottom:calc(100% + 6px)}}@media(max-width:600px){.fcstack:has(.fcend) .tourtop .fixsteps{display:none}.tourtop>.toastband{flex-wrap:wrap}.tourtop>.toastband>span{flex:1 1 140px}.tourtop>.toastband>.btn:first-of-type{margin-left:auto}.fccard2>.fixfoot>.fcprogress:empty,.fcpage>.fixfoot>.fcprogress:empty{display:none}.fixone>.fixfoot>.fcmenu{position:static}.fixone>.fixfoot>.fcmenu>.menupop{left:0;right:0;min-width:0}.fcstack.stack{grid-template-columns:minmax(0,1fr)}.fccard2 .fixpane label.nw{white-space:normal}.fccard2 .fixpane{min-width:0}.fccard2 .fixpane .chips{flex-wrap:wrap}.fccard2 .fixpane select{max-width:100%}.fcstack>.tourtop{gap:6px 4px}.fcstack>.tourtop>.rowmenu{margin-right:0}.fcstack>.tourtop h1{font-size:calc(17px*var(--hk-fs,1))}.fccard2.fixone>.fixhead{grid-template-columns:minmax(0,1fr)}.fccard2>.fixhead>.fcii{display:none}.fccard2>.fixhead>.cardpos{grid-column:1}.fixopt .t>i{flex:1 1 100%}.fixopt.on .t>i{display:none}.fixopt.more .t>i{flex:none}.fccard2 .fixfoot>.btn{flex:1 1 auto;white-space:normal;line-height:1.2}.fcstack.stack{gap:10px}.fcstack>.panel.fixone{margin-bottom:0}.fccard2 .fixpane{padding:8px 10px}.fccard2.fixone>.fixhead{padding:8px 12px}.fccard2 .fixfoot{padding:8px 12px}.fccard2 .fixfoot>.effectline{font-size:calc(12px*var(--hk-fs,1))}.fixpane>.panehead{display:block}.fixpane>.panehead>.stico,.fixpane>.panehead>div>b#fxpane,.fixpane>.panehead>div>.pill{display:none}.fixpane>.panehead>div>p{margin-top:0}.fcpage.fclocked .fixfoot{flex-wrap:nowrap}.fcpage.fclocked .fixfoot>.effectline{flex:1 1 0}.fcpage.fclocked .fixfoot>.btn{flex:none}.fcpage.fixone>.fixhead{grid-template-columns:minmax(0,1fr);padding:10px 14px}.fcpage>.fixhead>.fcii{display:none}.fcpage>.fixhead>.cardpos{grid-column:1}.fcpage .fixchip,.fccard2 .fixchip{padding:1px 7px;font-size:calc(12px*var(--hk-fs,1))}.fcpage .fixchips,.fccard2 .fixchips{gap:4px}.fclocked>.fixhead .objline{display:none}.fcpage .fcpagebody{gap:8px;padding:10px 12px}.fcpage .fcpending{flex-wrap:wrap;padding:8px 12px}.fcpage .fcpending .btn{min-height:32px;margin-left:auto}.fcpage .fcrows{grid-template-columns:22px minmax(0,1fr) auto 16px;column-gap:8px}.fcpage .fcrres{display:none}.fcpage .fcrow{min-height:34px;padding:0 10px}.fcpage .fixfoot{padding:8px 12px}.fcpage .fixfoot>.effectline{flex:1 1 100%;font-size:calc(12px*var(--hk-fs,1))}.fcpage .fixfoot>.btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;padding:6px 10px}.fcpage .fixfoot>.rowmenu{flex:none}.fcpage .fcrow{font-size:calc(14px*var(--hk-fs,1))}.fcpage .fcrow small{display:none}.fcpage .fcpending{gap:6px 10px}.fcend .fcpct{display:none}}
       @media(max-width:860px){.tourtop{flex-wrap:wrap}.tourtop .fixsteps{order:3;flex:1 1 100%;margin:0}.tourcount{order:4;margin-left:0}.tourtop>.btn[data-fc-exit],.tourtop>.btn[data-action="view-back"]{margin-left:auto}.toastband.over{position:static;order:5;width:100%}.fccard2.fixone>.fixhead{grid-template-columns:auto minmax(0,1fr)}.cardpos{grid-column:2;padding:0}.fccard2 .popover,.fcpage .popover{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto}}@media(max-width:640px){.tourtop h1{white-space:normal}}
       /* Page "Handle finding": more air; the steps on their own row, two-line choices that are no longer cut off, labelled fields. */
-      .heading.fixheading{gap:10px 14px;margin-bottom:14px}.heading.fixheading .fixsteps{order:3;flex:1 1 100%;margin:2px 0 0}
+      .heading.fixheading{gap:10px 14px;margin-bottom:14px}.heading.fixheading .fixsteps{order:3;flex:1 1 100%;margin:2px 0 0}.fixsteps.idle{visibility:hidden}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead{padding:18px 24px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixchips{gap:8px;margin-top:10px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixchip{padding:3px 10px;font-size:calc(12.5px*var(--hk-fs,1))}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead .fixline{margin-top:10px}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrid{grid-template-columns:minmax(340px,5fr) minmax(0,7fr)}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopts{padding:18px 18px 18px 24px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixq{margin-bottom:10px;font-size:calc(15px*var(--hk-fs,1))}
@@ -16960,7 +16960,7 @@ Object.assign(TEXT.de, {
   stale: "Meldet nicht mehr", staleIdle: "seit {hours} h keine neue Meldung (Limit {limit} h)",
   staleTitle: "Meldet nicht mehr", staleHint: "Ein Sensor, der seinen letzten Wert behält, aber länger als das Limit nichts Neues meldet, erscheint als Befund. Überwacht werden standardmäßig Sensoren mit Messwerten; alle anderen nur mit eigenem Limit (z. B. ein Türkontakt, der mindestens täglich meldet).",
   staleStateDefault: "Standardlimit: {hours} h", staleStateOwn: "Eigenes Limit: {hours} h", staleStateOff: "Nicht überwacht (ausgeschaltet)", staleStateNone: "Nicht überwacht: kein Messwert-Sensor. Mit eigenem Limit einschalten.",
-  staleLast: "Letzte Aktivität: {date}", fcStalePause: "Längste Pause bisher: {span}", staleHeard: "Gerät zuletzt gehört: {date}, das zählt als Lebenszeichen", staleSet: "Limit setzen", staleOff: "Ausschalten", staleDefault: "Standard verwenden", staleHours: "Stunden", staleFailed: "Das Limit konnte nicht gespeichert werden: {reason}",
+  staleLast: "Letzte Aktivität: {date}", fcStalePause: "Bisher Pausen von bis zu {span}", staleHeard: "Gerät zuletzt gehört: {date}, das zählt als Lebenszeichen", staleSet: "Limit setzen", staleOff: "Ausschalten", staleDefault: "Standard verwenden", staleHours: "Stunden", staleFailed: "Das Limit konnte nicht gespeichert werden: {reason}",
   optStaleTitle: "Sensoren ohne neue Werte", optStaleHint: "Nach so vielen Stunden ohne neue Meldung erscheint ein Sensor mit Messwerten als Befund. 0 schaltet die Erkennung aus. Pro Sensor änderbar.",
 });
 Object.assign(TEXT.en, {
@@ -25737,15 +25737,15 @@ class FixMixin {
       }
       // A sensor that reports rarely on purpose: a longer limit, the same form as in the cleanup.
       if (f.rule_id === "entity.stale" && object && !this.fixAll && (f.evidence?.[0]?.idle_hours || 0) < 8760) {
-        const hours = Math.min(8760, Math.max(FC_STALE_HOURS, (f.evidence?.[0]?.idle_hours || 0) + 24));
-        entries.push({ id: "stale", rec: asked === "limit", icon: "mdi:timer-cog-outline", name: this.t("fcStaleHead"), hint: asked === "limit" && rec?.body ? rec.body : this.t("fcStaleSub"),
-          body: `<form class="polform" id="fixwayform" data-fc-stale="${this.esc(f.object_id)}" data-key="${this.esc(f.key)}"><span class="unitfield"><input type="number" min="1" max="8760" data-fc-stale-hours value="${hours}" aria-label="${this.esc(this.t("staleHours"))}"><span>${this.t("staleHours")}</span></span></form>`,
+        // It changes only Housekeeper and is saved at once: it stands under "Sort it out", with the limit the cleanup suggests.
+        entries.push({ id: "stale", own: true, rec: asked === "limit", icon: "mdi:timer-cog-outline", name: this.t("fcStaleHead"), hint: asked === "limit" && rec?.body ? rec.body : this.t("fcStaleSub"),
+          body: this.fcStaleForm(f, null, "fixwayform"),
           action: `<button type="submit" form="fixwayform" class="btn"${this.busy ? " disabled" : ""}>${this.t("staleSet")}</button>`, effect: "" });
       }
       if (lookTile) entries.push({ id: "check", rec: asked === "check", icon: "mdi:magnify", name: this.t("fcCheckHead"), hint: asked === "check" && rec?.body ? rec.body : this.t("fcCheckSub"), body: this.fcCheckBody(f, shown, object),
         action: `<button type="button" class="btn" data-fix-self-done><ha-icon icon="mdi:check"></ha-icon>${this.t("fixFootDone")}</button>`, effect: "check" });
       // Unknown while the device delivers other values: the rule for exactly that, as in the cleanup.
-      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ id: "unknown", rec: asked === "unknown", icon: FSEL_ICONS.exc, name: this.t("unknownNormal"), hint: this.t("fcUnknownHint"), body: "", action: `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, effect: "" });
+      if (!sorting && f.rule_id === "entity.state_unknown" && object && !this.fixAll && this.excTargetOf(object)) entries.push({ id: "unknown", own: true, rec: asked === "unknown", icon: FSEL_ICONS.exc, name: this.t("unknownNormal"), hint: this.t("fcUnknownHint"), body: "", action: `<button type="button" class="btn" ${this.dsegAttrs([f.key], "object", "unknown")}>${this.t("excUnknownFor")}</button>`, effect: "" });
       // The rest of the object's actions has a page of its own: an entry of the menu.
       if (object && !this.looseGone(f) && !this.fixAll && (items.length > items.filter(it => it.plan || it.ap).length || !items.length)) menu.push({ icon: "mdi:tools", name: this.t("fixOpenActions"), hint: this.t("fixMoreActionsHint"), attrs: `data-fix-object="${this.esc(key)}"` });
       // The reason stands with the recommended way; an answer that is no way here (later, look yourself) stands as a line above the choice.
@@ -25768,7 +25768,7 @@ class FixMixin {
     const due = f.resurfaced && !this.fixAll && !object ? this.notice("warn", `${this.t("dueLabel")}: ${this.dueLine(f)}`) : "";
     const sortRec = f.ignored ? "" : this.fixSortRec(asked, sortEntries);
     // The group with the recommendation comes first; without one, sorting it out does.
-    return `${error}${decided}${due}${recLine}${this.fixChoice(f, { sort: sorting ? sortEntries : null, sortRec, recBody: f.ignored ? "" : rec?.body || "", ways: entries, menu, note, why: whyText, fixFirst: Boolean(lead) })}`;
+    return `${error}${decided}${due}${recLine}${this.fixChoice(f, { sort: sorting ? sortEntries : null, sortRec, recBody: f.ignored ? "" : rec?.body || "", ways: entries, menu, note, why: whyText, fixFirst: Boolean(lead && !lead.own) })}`;
   }
 
   // The entries of "Sort it out": each one says what it does, and its fields open below it when it is picked.
@@ -25822,7 +25822,7 @@ class FixMixin {
   }
 
   // The choice of step 1. ``sort``: the entries of "Sort it out" (null where the finding is changed elsewhere), ``ways``: the
-  // entries of "Fix", ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
+  // entries of "Fix" (one with ``own`` changes only Housekeeper and stands under "Sort it out"), ``menu``: what only the menu "More ways" holds (it acts at once), ``note``: a line under the ways.
   // The picked entry is the open form of "Sort it out", else the way picked last, else the recommended way.
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
     const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "", noHint: Boolean(e.noHint) && !(e.k === sortRec && recBody) }));
@@ -25830,17 +25830,19 @@ class FixMixin {
     // Without anything to sort out (the page for all places of a missing target) the first way is picked.
     const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
-    const fixList = [...ways].sort((a, b) => Number(b.rec) - Number(a.rec));
+    const fixList = ways.filter(e => !e.own).sort((a, b) => Number(b.rec) - Number(a.rec)), own = ways.filter(e => e.own);
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
     if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
     const more = [...over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fix-way="${this.esc(e.id)}"` })), ...menu];
     const rows = list => list.map(e => ({ ...e, attr: e.k ? `data-fix-sort="${e.k}"` : `data-fix-way="${this.esc(e.id)}"` }));
-    const sortRows = rows(sorts), wayRows = rows(visible);
+    const sortRows = rows([...own.filter(e => e.rec), ...sorts, ...own.filter(e => !e.rec)]), wayRows = rows(visible);
     const sortPart = sortRows.length ? { id: "fxg-sort", name: this.t("fixGroupSort"), sub: this.t("fixGroupSortSub"), rows: sortRows } : null;
-    const fixPart = { id: "fxg-fix", name: this.t("fixGroupFix"), sub: this.t("fixGroupFixShort"), rows: wayRows, more, note, always: true };
+    const fixPart = { id: "fxg-fix", name: this.t("fixGroupFix"), sub: this.t("fixGroupFixShort"), rows: wayRows, more, note, always: !own.length || Boolean(note) };
     const groups = (fixFirst ? [fixPart, sortPart] : [sortPart, fixPart]).filter(Boolean);
     // The details of the picked entry: its name, what it does, why it is recommended; then its fields. The buttons go to the foot.
     const sel = [...sortRows, ...wayRows].find(e => e.id === picked) || (on ? { id: picked, k: on, icon: on === "note" ? FSEL_ICONS.mark : STATUS_TONES[on]?.icon || FSEL_ICONS.exc, tone: STATUS_TONES[on]?.tone || "", name: this.esc(on === "note" ? this.t("fixWay_mark") : on === "unknown" ? this.t("unknownNormal") : this.t(`decideKind_${on}`)), hint: "" } : null);
+    // What is saved at once has no steps: the head of the page shows them only for a way that goes on, or once one was begun.
+    this._fixNoSteps = (this.fixMax || 1) < 2 && (!sel || Boolean(sel.k || sel.own)) ? "idle" : "";
     let body = "", foot = "";
     if (sel?.k === "keepon") foot = `<div class="fixfoot"><span class="fcprogress"></span><button type="button" class="btn quiet" data-action="view-back">${this.t("cancelRun")}</button><button type="button" class="btn primary" data-fix-keepon>${this.t("dueKeepOn")}</button></div>`;
     else if (sel?.k) {
@@ -25964,14 +25966,16 @@ class FixMixin {
     this.render();
   }
 
-  // The three steps as small pills in the head of the page; a step reached once can be gone back to.
+  // The three steps as small pills in the head of the page; a step reached once can be gone back to. The page says before
+  // whether there are any (``_fixNoSteps``): "idle" keeps their room, so that picking another answer moves nothing.
   fixSteps() {
+    if (this._fixNoSteps === "gone") return "";
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), max = this.fixMax || 1;
     const items = ["fixStepUnderstand", "fixStepRun", "fixStepCheck"].map((name, i) => {
       const n = i + 1, label = this.t(name);
       return `${i ? '<li class="sep" aria-hidden="true"></li>' : ""}<li><button type="button" class="fixstep${n === cur ? " on" : n < cur ? " past" : ""}" data-fix-step="${n}" aria-label="${this.esc(`${this.t("stepNOfM", { n, total: 3 })} · ${label}`)}"${n === cur ? ' aria-current="step"' : ""}${n > max ? " disabled" : ""}><b aria-hidden="true">${n < cur ? "✓" : n}</b><span>${this.esc(label)}</span></button></li>`;
     });
-    return `<ol class="fixsteps" aria-label="${this.esc(this.t(this.fixMany ? "fixTitleN" : "fixTitle"))}">${items.join("")}</ol>`;
+    return `<ol class="fixsteps${this._fixNoSteps === "idle" ? " idle" : ""}" aria-label="${this.esc(this.t(this.fixMany ? "fixTitleN" : "fixTitle"))}">${items.join("")}</ol>`;
   }
 
   // W3: the recommendation is picked when the page opens, where it is an entry of "Sort it out"; the focus stays at the heading.
@@ -26187,10 +26191,16 @@ class FixMixin {
   fixView() {
     const f = this.data?.findings?.find(x => x.key === this.fixKey);
     const step = (n, title, body) => `<section class="panel fccard fixcard"><div class="pad"><small class="fceyebrow">${this.t("fixStepOf", { n })}</small><h3>${this.t(title)}</h3><div class="fixbody">${body}</div></div></section>`;
+    this._fixNoSteps = "";
     this.fcPlanOwn();
     if (this.fixMany) return this.fixManyView();
     // The plan of this page outlives its finding: once it has fixed it, the result and "undo" stay until the plan is closed.
     if (!f && this.fcPlanKey && this.plan) return `<div class="stack">${this.fcPlanBlock()}</div>`;
+    // Gone while the check ran: its result. Gone otherwise (a scan): only that, without a step nobody took.
+    if (!f && this.fixStep !== 3) {
+      this._fixNoSteps = "gone";
+      return `<div class="stack"><section class="panel fccard fixcard"><div class="pad"><div class="fixbody">${this.notice("info", this.t("fixGone"))}</div></div></section><div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
+    }
     if (!f) return `<div class="stack">${step(3, "fixStepCheck", `${this.fixCheckedFrom ? this.notice("info", this.t("fixDone")) : this.notice("info", this.t("fixGone"))}`)}<div class="pad"><button class="btn" data-action="view-back">${this.viewBackLabel()}</button></div></div>`;
     const cur = Math.min(this.fixStep || 1, this.fixMax || 1), planOpen = Boolean(this.fcPlanKey && this.plan);
     const nav = (back, next) => !back && !next ? "" : `<div class="panel fcfoot"><button type="button" class="btn" ${back ? `data-fix-step="${back}"` : "disabled"}><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fixBack")}</button><span class="fcprogress"></span>${next ? `<button type="button" class="btn primary" data-fix-step="${next}">${this.t("fixNext")}</button>` : ""}</div>`;
@@ -30280,7 +30290,8 @@ class FcRecommendMixin {
     if (!still && f && this.data && !this.error) {
       this.toast(this.t("fcStaleDone"));
       if (this.view !== "fix") this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
-      this.render();
+      // Saved on the page Fix: back to the list, as after sorting in.
+      if (this.view === "fix" && !this.fixMany && !this.selected && this.fixKey === f.key) this.fixOneDone(); else this.render();
     }
   }
 
@@ -31472,7 +31483,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // A view that throws shows a message under the top bar instead of freezing the panel on the last page.
     let page;
     if (this.view !== "maintenance") this.bpOpen = "";
-    try { page = this.fcBand() + this.loadErrorBar() + (this.selected && this.data ? this.detail() : this.bpOpen ? this.blueprintPage() : `${this.heading()}${this.content()}`); } catch (err) { page = this.renderFailed(err); }
+    try { page = this.fcBand() + this.loadErrorBar() + (this.selected && this.data ? this.detail() : this.bpOpen ? this.blueprintPage() : this.headAndContent()); } catch (err) { page = this.renderFailed(err); }
     const shell = `<div class="shell${this.prefs.details ? "" : " nodetails"}"><div class="stickyhead">${this.topbar()}${this.safetyBar()}${this.vacationBar()}</div><main class="main">${page}</main>${this.confirmDialog()}<div class="sr-only" role="status" aria-live="polite" data-live>${this.esc(this.liveStatus())}</div></div>`;
     // The style sheet is only parsed again when the theme changed; otherwise just the page is replaced.
     const root = this.shadowRoot, css = this.themeCss(), current = root.querySelector?.(".shell");
@@ -31673,6 +31684,12 @@ class HAHousekeeperPanel extends HTMLElement {
 
   headActions(ago) {
     return `<div class="head-actions">${ago}<button class="btn primary" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div>`;
+  }
+
+  // The page Fix is built before its head, which shows the steps only where the picked answer has any.
+  headAndContent() {
+    const content = this.view === "fix" ? this.content() : null, head = this.heading();
+    return `${head}${content ?? this.content()}`;
   }
 
   heading() {

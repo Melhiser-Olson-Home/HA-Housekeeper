@@ -276,7 +276,8 @@ class FcRecommendMixin {
     if (!still && f && this.data && !this.error) {
       this.toast(this.t("fcStaleDone"));
       if (this.view !== "fix") this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
-      this.render();
+      // Saved on the page Fix: back to the list, as after sorting in.
+      if (this.view === "fix" && !this.fixMany && !this.selected && this.fixKey === f.key) this.fixOneDone(); else this.render();
     }
   }
 

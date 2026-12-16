@@ -739,7 +739,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // A view that throws shows a message under the top bar instead of freezing the panel on the last page.
     let page;
     if (this.view !== "maintenance") this.bpOpen = "";
-    try { page = this.fcBand() + this.loadErrorBar() + (this.selected && this.data ? this.detail() : this.bpOpen ? this.blueprintPage() : `${this.heading()}${this.content()}`); } catch (err) { page = this.renderFailed(err); }
+    try { page = this.fcBand() + this.loadErrorBar() + (this.selected && this.data ? this.detail() : this.bpOpen ? this.blueprintPage() : this.headAndContent()); } catch (err) { page = this.renderFailed(err); }
     const shell = `<div class="shell${this.prefs.details ? "" : " nodetails"}"><div class="stickyhead">${this.topbar()}${this.safetyBar()}${this.vacationBar()}</div><main class="main">${page}</main>${this.confirmDialog()}<div class="sr-only" role="status" aria-live="polite" data-live>${this.esc(this.liveStatus())}</div></div>`;
     // The style sheet is only parsed again when the theme changed; otherwise just the page is replaced.
     const root = this.shadowRoot, css = this.themeCss(), current = root.querySelector?.(".shell");
@@ -940,6 +940,12 @@ class HAHousekeeperPanel extends HTMLElement {
 
   headActions(ago) {
     return `<div class="head-actions">${ago}<button class="btn primary" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div>`;
+  }
+
+  // The page Fix is built before its head, which shows the steps only where the picked answer has any.
+  headAndContent() {
+    const content = this.view === "fix" ? this.content() : null, head = this.heading();
+    return `${head}${content ?? this.content()}`;
   }
 
   heading() {
