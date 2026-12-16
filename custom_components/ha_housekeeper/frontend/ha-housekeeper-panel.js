@@ -10625,7 +10625,9 @@ const POL_GROUPS = {
   hacs: ["hacs_archived", "hacs_blocked"],
 };
 // The recommended start: rules that are seldom wrong and mostly name something worth doing.
-const POL_START = ["device_area", "duplicate_name", "helper_cycle", "statistics_unit", "statistics_class", "dashboard_disabled_entities", "resource_dead", "user_dead_tokens", "hacs_archived", "hacs_blocked"];
+const POL_START = ["device_area", "duplicate_name", "helper_cycle"];
+// On from the start (DEFAULT_ON on the server): they alone do not end the recommended start.
+const POL_DEFAULT = ["hacs_archived", "hacs_blocked", "dashboard_disabled_entities", "statistics_unit", "statistics_class", "resource_dead", "user_dead_tokens"];
 // The page that shows the same in full: view and tab.
 const POL_PAGES = {
   user_inactive: ["persons", "people"], user_old_tokens: ["persons", "tokens"], user_dead_tokens: ["persons", "tokens"], companion_silent: ["persons", "people"],
@@ -10968,9 +10970,9 @@ class PoliciesMixin {
     return `<div class="polwould"><strong>${this.t("polWouldTitle")}</strong><ul>${rows}</ul>${more > 0 ? `<small>${this.tCount("polWouldMore", more)}</small>` : ""}<button type="button" class="link" data-pol-switch="${rule.id}">${this.t("polSwitchOn")}</button></div>`;
   }
 
-  // The recommended start, as long as no rule is on.
+  // The recommended start, as long as no rule is on but those that are from the start.
   polStartCard(r) {
-    if (r.rules.some(rule => rule.enabled)) return "";
+    if (r.rules.some(rule => rule.enabled && !POL_DEFAULT.includes(rule.id))) return "";
     const known = POL_START.map(id => r.rules.find(rule => rule.id === id)).filter(Boolean);
     const picked = known.filter(rule => !this.polStartOff?.has(rule.id)), n = picked.length;
     const found = picked.map(rule => this.polWouldOf(rule)), sum = found.every(Boolean) ? found.reduce((a, p) => a + p.count, 0) : null;

@@ -1308,10 +1308,12 @@ test("the rules stand in groups, say what they would find and start with a recom
   const listed = [...shadow.innerHTML.matchAll(/data-policy-toggle="(\w+)"/g)].map(m => m[1]);
   assert.equal(listed.slice().sort().join(), ids.slice().sort().join(), "each once");
   assert.ok(shadow.innerHTML.includes("off · would find 7") && shadow.innerHTML.includes("light.a") && shadow.innerHTML.includes("and 6 more") && shadow.innerHTML.includes("off · would find nothing"));
-  el.polStartOff = new Set(["hacs_blocked"]);
+  rules.find(r => r.id === "hacs_archived").enabled = true; el.render();
+  assert.ok(shadow.innerHTML.includes("data-pol-start-go"), "a rule that is on from the start does not end the recommended start");
+  el.polStartOff = new Set(["helper_cycle"]);
   await el.polStart();
   const sent = calls.find(c => c.type.endsWith("/set_policies"));
-  assert.ok(sent.enabled && sent.rules.length === 9 && !sent.rules.includes("hacs_blocked") && sent.rules.every(id => ids.includes(id)));
+  assert.ok(sent.enabled && sent.rules.length === 2 && !sent.rules.includes("helper_cycle") && sent.rules.every(id => ids.includes(id)));
 });
 
 test("policies, second stage: duplicate names, labels and the naming scheme with its prefix editor", async () => {

@@ -85,6 +85,18 @@ ESTIMATES = frozenset(
         "statistic_helper_source",
     }
 )
+# Rules that are on until somebody switches them off; all others start off.
+DEFAULT_ON = frozenset(
+    {
+        "hacs_archived",
+        "hacs_blocked",
+        "dashboard_disabled_entities",
+        "statistics_unit",
+        "statistics_class",
+        "resource_dead",
+        "user_dead_tokens",
+    }
+)
 # Rules that wait for numbers the Recorder views keep; they never start a recorder query themselves.
 NEEDS_LOAD = ("state_rate", "recorder_unused")
 NEEDS_DB = ("recorder_retention",)
@@ -162,19 +174,22 @@ class PolicyStore:
 
     def __init__(self, hass: HomeAssistant) -> None:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, POLICIES_STORAGE_KEY)
-        self.enabled: set[str] = set()
+        self.enabled: set[str] = set(DEFAULT_ON)
         self.prefixes: dict[str, str] = {}  # domain -> the prefix its entity ids must start with
         self.limits = {rule: default for rule, (default, _, _) in LIMITS.items()}
 
     async def async_load(self) -> None:
-        """Load the switches; anything that is not a known rule set to ``true`` is dropped."""
+        """Load the switches; anything that is not a known rule set to ``true`` is dropped.
+
+        A rule of ``DEFAULT_ON`` is off only where that was stored.
+        """
         data = await self._store.async_load()
         if not isinstance(data, dict):
             return
         if isinstance(data.get("enabled"), dict):
             self.enabled = {
                 rule for rule, on in data["enabled"].items() if rule in RULES and on is True
-            }
+            } | {rule for rule in DEFAULT_ON if data["enabled"].get(rule) is not False}
         stored = data.get("limits")
         stored = dict(stored) if isinstance(stored, dict) else {}
         stored["state_rate"] = data.get("limit")  # the key of the one limit older versions know
@@ -245,7 +260,7 @@ class PolicyStore:
                 for rule, value in sorted(self.limits.items())
                 if rule != "state_rate" and value != LIMITS[rule][0]
             },
-            "enabled": {rule: True for rule in sorted(self.enabled)},
+            "enabled": {rule: rule in self.enabled for rule in sorted(self.enabled | DEFAULT_ON)},
             "prefixes": dict(sorted(self.prefixes.items())),
         }
 

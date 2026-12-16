@@ -16,6 +16,7 @@ from custom_components.ha_housekeeper.goals import measure  # noqa: E402
 from custom_components.ha_housekeeper.hygiene import finding_key  # noqa: E402
 from custom_components.ha_housekeeper.ignored import IgnoreStore  # noqa: E402
 from custom_components.ha_housekeeper.policies import (  # noqa: E402
+    DEFAULT_ON,
     RULES,
     PolicyStore,
     devices_without_area,
@@ -188,12 +189,13 @@ async def test_switches_survive_a_reload(hass: HomeAssistant, hass_storage) -> N
     store.set_enabled("entity_area", True)
     store.set_enabled("device_area", True)
     store.set_enabled("device_area", False)
+    store.set_enabled("hacs_blocked", False)  # on from the start
     with pytest.raises(ValueError):
         store.set_enabled("unknown", True)
     await store._store.async_save(store._data())
     again = PolicyStore(hass)
     await again.async_load()
-    assert again.enabled == {"entity_area"}
+    assert again.enabled == {"entity_area"} | DEFAULT_ON - {"hacs_blocked"}
 
 
 async def test_the_goal_counts_devices_without_area_while_the_rule_is_off(
@@ -216,7 +218,7 @@ async def test_only_known_rules_set_to_true_load(hass: HomeAssistant, hass_stora
     }
     store = PolicyStore(hass)
     await store.async_load()
-    assert store.enabled == {"entity_area"}
+    assert store.enabled == {"entity_area"} | DEFAULT_ON
 
 
 # --- second stage ---------------------------------------------------------------------------

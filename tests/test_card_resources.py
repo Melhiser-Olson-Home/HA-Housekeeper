@@ -136,7 +136,7 @@ async def test_a_dead_resource_is_removed_and_comes_back(
     facts = await card_resources.resource_facts(hass, {"resource_dead"}, snapshot)
     scanner.policies.enabled.add("resource_dead")
     result = policies(hass, snapshot, scanner.policies, scanner.ignored, resources=facts)
-    (broken,) = [r for r in result["rules"] if r["enabled"]]
+    (broken,) = [r for r in result["rules"] if r["id"] == "resource_dead"]
     assert {i["object_id"]: i["dead"] for i in broken["items"]} == dict(
         zip(ids, ("missing", "unused"), strict=True)
     )
