@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +16,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.components.recorder import get_instance  # noqa: E402
 from homeassistant.components.recorder.models import StatisticMeanType  # noqa: E402
 from homeassistant.components.recorder.statistics import async_import_statistics  # noqa: E402
+from homeassistant.components.recorder.tasks import ImportStatisticsTask  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util.yaml import load_yaml  # noqa: E402
@@ -257,7 +259,16 @@ async def test_a_measurement_in_another_unit_is_converted_while_copying(
     await async_wait_recording_done(hass)
     scanner = await make_scanner(hass)
     manager, _ = fake_backup()
-    with patch("homeassistant.components.backup.async_get_manager", return_value=manager):
+    write = ImportStatisticsTask.run
+
+    def slow_write(task, instance) -> None:  # the check must wait for a write already under way
+        time.sleep(0.2)
+        write(task, instance)
+
+    with (
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+        patch.object(ImportStatisticsTask, "run", slow_write),
+    ):
         plan = await make_meter_plan(scanner, hass, "statistics")
         assert plan["actions"][0]["verdict"] == "review"
         await run(scanner, plan, [OLD])

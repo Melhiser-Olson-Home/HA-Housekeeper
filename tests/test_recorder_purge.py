@@ -79,13 +79,13 @@ def _recorder(monkeypatch: pytest.MonkeyPatch):
     instance = MagicMock()
     instance.async_clear_statistics = cleared.append
 
-    async def done():
+    async def done(_instance):
         return None
 
     async def run_job(job):
         return job()
 
-    instance.async_block_till_done = done
+    monkeypatch.setattr("custom_components.ha_housekeeper.recorder_purge.wait_for_recorder", done)
     instance.async_add_executor_job = run_job
     monkeypatch.setattr("homeassistant.components.recorder.get_instance", lambda hass: instance)
     monkeypatch.setattr(
@@ -138,17 +138,15 @@ async def test_a_failing_state_purge_keeps_the_finished_statistics_removal_and_s
 async def test_trimming_waits_for_every_batch_and_stops_when_nothing_moves(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from homeassistant.components import recorder
-
     from custom_components.ha_housekeeper import recorder_purge
 
     hass, _ = _recorder(monkeypatch)
     rows = {"n": 9000, "batch": 4000}
 
-    async def done():  # each wait lets the recorder run one more batch
+    async def done(_instance):  # each wait lets the recorder run one more batch
         rows["n"] = max(0, rows["n"] - rows["batch"])
 
-    recorder.get_instance(hass).async_block_till_done = done
+    monkeypatch.setattr(recorder_purge, "wait_for_recorder", done)
 
     async def call(*args, **kwargs):  # the service would delete the members of a group
         raise AssertionError("recorder.purge_entities must not be used for a trim")

@@ -147,6 +147,7 @@ from .recorder_purge import (
     statistics_left,
     trim_extra,
     trim_states,
+    wait_for_recorder,
 )
 from .references import (
     ENERGY_PARTS,
@@ -1760,7 +1761,7 @@ class CleanupRunner:
                 offset,
                 cast(str, metadata.get("unit_of_measurement")),
             )
-        await instance.async_block_till_done()
+        await wait_for_recorder(instance)
         _, after = await instance.async_add_executor_job(read_series, self.hass, new)
         # The new series is live: an hourly value compiled meanwhile is no failure.
         present = {row["start"] for row in after}
@@ -1835,7 +1836,7 @@ class CleanupRunner:
         if recorder_ready(self.hass):
             from homeassistant.components.recorder import get_instance
 
-            await get_instance(self.hass).async_block_till_done()
+            await wait_for_recorder(get_instance(self.hass))
         return {
             "old_id": old,
             "alt_id": alt,
@@ -1900,7 +1901,7 @@ class CleanupRunner:
         if recorder_ready(self.hass):
             from homeassistant.components.recorder import get_instance
 
-            await get_instance(self.hass).async_block_till_done()
+            await wait_for_recorder(get_instance(self.hass))
         return "undone"
 
     # -- references ------------------------------------------------------------------------
