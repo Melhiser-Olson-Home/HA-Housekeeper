@@ -16,13 +16,15 @@ their serial. Text matches only count for objects that exist, so code can never 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 
+from .const import NODERED_STORAGE_KEY, STORAGE_VERSION
 from .dashboard_analysis import ENTITY_ID
 
 OBJECT_TYPE = "nodered_flow"
@@ -50,6 +52,28 @@ SKIP_FIELDS = frozenset({"id", "type", "z", "g", "wires", "x", "y", "name", "inf
 
 class NodeRedError(Exception):
     """Node-RED could not be read; the message is a reason code."""
+
+
+class NodeRedStore:
+    """The flows of the last successful read, for a scan that cannot reach Node-RED."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, NODERED_STORAGE_KEY)
+        self._data: dict[str, Any] | None = None
+
+    async def async_load(self) -> None:
+        """Load the store; anything of an unknown shape is dropped."""
+        data = await self._store.async_load()
+        if isinstance(data, dict) and isinstance(data.get("flows"), list):
+            self._data = data
+
+    def of(self, url: str) -> dict[str, Any] | None:
+        """``{"url", "read_at", "flows"}`` of this address; the flows of another one never count."""
+        return self._data if self._data and self._data.get("url") == url else None
+
+    def keep(self, url: str, read_at: str, flows: list[dict[str, Any]]) -> None:
+        self._data = data = {"url": url, "read_at": read_at, "flows": flows}
+        self._store.async_delay_save(lambda: data, 1)
 
 
 def _url(base: str, path: str) -> str:
@@ -104,7 +128,7 @@ async def async_fetch_flows(
         flows = flows.get("flows")
     if not isinstance(flows, list):
         raise NodeRedError("invalid_response")
-    return [node for node in flows if isinstance(node, Mapping)]
+    return [node for node in flows if isinstance(node, dict)]
 
 
 def device_serials(devices: Iterable[Any]) -> dict[str, set[str]]:
@@ -246,7 +270,7 @@ def _node_references(node: Mapping[str, Any], collect: _Collector) -> None:
 
 
 def analyze_flows(
-    flows: list[Mapping[str, Any]],
+    flows: Sequence[Mapping[str, Any]],
     existing: Mapping[str, set[str]],
     serials: Mapping[str, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
@@ -267,7 +291,7 @@ def analyze_flows(
                 "collector": _Collector(existing, serials or {}),
             }
     for node in flows:
-        flow = containers.get(node.get("z"))
+        flow = containers.get(str(node.get("z")))
         if flow is None or node.get("d") or node.get("type") in ("group", "comment"):
             continue
         flow["node_count"] += 1
@@ -303,7 +327,7 @@ def _companion_ids(unique_id: Any) -> tuple[str, str] | None:
 
 
 def created_entities(
-    flows: list[Mapping[str, Any]], entities: Iterable[Mapping[str, Any]]
+    flows: Sequence[Mapping[str, Any]], entities: Iterable[Mapping[str, Any]]
 ) -> list[dict[str, Any]]:
     """Match the entities Node-RED created to the enabled flows whose nodes create them.
 

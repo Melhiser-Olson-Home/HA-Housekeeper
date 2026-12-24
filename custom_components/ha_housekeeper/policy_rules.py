@@ -6,10 +6,13 @@ objects that break the rule. Several rules are heuristics; their texts in the pa
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterable
+from datetime import datetime
 from typing import Any
 
+from .dashboard_analysis import HELPER_DOMAINS
 from .exposure import SENSITIVE_COVERS, SENSITIVE_DOMAINS
 from .hygiene import low_battery_ids
 
@@ -19,10 +22,10 @@ _OCTET = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
 _HEX = r"[0-9a-f]{2}"
 # An address in an id: a private IPv4 (192.168.x.x, 10.x.x.x, 172.16-31.x.x; other four numbers
 # such as ``sensor_1_2_3_4`` are not taken for one), or four or more pairs of hex digits (Eltako
-# 4 bytes, MAC 6, Zigbee 8), or twelve hex digits in a row with at least one digit and one letter.
+# 4 bytes, MAC 6, Zigbee 8) with at least one letter, as pairs of digits alone are a date or a time, or twelve hex digits in a row with at least one digit and one letter.
 ADDRESS = re.compile(
     rf"(?<![0-9a-z])(?:(?:192_168|10_{_OCTET}|172_(?:1[6-9]|2\d|3[01]))_{_OCTET}_{_OCTET}"
-    rf"|{_HEX}(?:_{_HEX}){{3,}}"
+    rf"|(?=[0-9_]*[a-f]){_HEX}(?:_{_HEX}){{3,}}"
     rf"|(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{{12}})(?![0-9a-z])"
 )
 DEFAULT_NAME = re.compile(
@@ -38,8 +41,6 @@ RETENTION_BYTES = 2 * 1024**3
 DASHBOARD_CARDS = 200  # cards from which one dashboard is slow to load and hard to keep
 LISTED = 20
 SWITCHABLE = ("switch", "light", "fan", "input_boolean", "humidifier")
-ERROR_HANDLING_KEYS = ("continue_on_error", "on_error")
-BRANCHING_KEYS = ("choose", "if", "condition", "wait_template", "wait_for_trigger")
 
 
 def _walk(value: Any) -> Iterable[tuple[str, Any]]:
@@ -78,6 +79,11 @@ def _entity_ids(value: Any) -> set[str]:
 
 def _config_automations(automations: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [item for item in automations if item.get("source") != "state_fallback"]
+
+
+def _own_automations(automations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Without blueprint automations: how one is built is the blueprint's business."""
+    return [item for item in _config_automations(automations) if not item.get("blueprint")]
 
 
 def has_address(object_id: str) -> bool:
@@ -157,29 +163,229 @@ def label_unused(labels: list[dict[str, Any]], used: set[str], ignore_label: str
             yield item
 
 
-def automation_error_handling(automations: list[dict[str, Any]]):
-    """Two or more actions, no condition and nothing that handles a failing step (a hint)."""
-    for item in _config_automations(automations):
-        actions = item.get("actions") or []
-        keys = {key for key, _ in _walk(actions)}
-        if (
-            len(actions) >= 2
-            and not item.get("conditions")
-            and not keys & set(ERROR_HANDLING_KEYS)
-            and not keys & set(BRANCHING_KEYS)
-        ):
+ALSO_LIMIT = 3
+INPUT_PLATFORMS = frozenset(
+    {
+        "input_boolean", "input_button", "input_datetime", "input_number", "input_select",
+        "input_text", "counter", "timer", "schedule",
+    }
+)  # fmt: skip
+READ_RELATIONS = frozenset({"TRIGGERS_ON", "USES_AS_CONDITION", "REFERENCES", "SHOWS", "INCLUDES"})
+
+
+def helper_write_only(entities: dict[str, dict[str, Any]], edges: list[dict[str, Any]]):
+    """Input helpers that something sets but nothing reads (a hint: the value goes nowhere)."""
+    written: set[str] = set()
+    read: set[str] = set()
+    for edge in edges:
+        target = str(edge.get("target", ""))
+        if not target.startswith("entity:"):
+            continue
+        entity_id = target.split(":", 1)[1]
+        if edge.get("relation") == "TARGETS":
+            written.add(entity_id)
+        elif edge.get("relation") in READ_RELATIONS:
+            read.add(entity_id)
+    for entity_id in sorted(written - read):
+        item = entities.get(entity_id)
+        if item is not None and item.get("platform") in INPUT_PLATFORMS:
             yield item
 
 
-def automation_triggers(automations: list[dict[str, Any]]):
-    for item in _config_automations(automations):
-        if (item.get("trigger_count") or 0) > TRIGGER_LIMIT:
+def helper_cycle(
+    integrations: list[dict[str, Any]],
+    entities: dict[str, dict[str, Any]],
+    edges: list[dict[str, Any]],
+):
+    """Helper entries that read their own entities, directly or through other helpers (a hint)."""
+    owner = {
+        i["object_id"]: i["config_entry_id"] for i in entities.values() if i.get("config_entry_id")
+    }
+    follows: dict[str, set[str]] = {}
+    for edge in edges:
+        source, target = str(edge.get("source", "")), str(edge.get("target", ""))
+        # Only what an entry reads: every entry also "provides" its own entities.
+        if (
+            source.startswith("config_entry:")
+            and target.startswith("entity:")
+            and edge.get("relation") in READ_RELATIONS
+        ):
+            other = owner.get(target.split(":", 1)[1])
+            if other:
+                follows.setdefault(source.split(":", 1)[1], set()).add(other)
+
+    def reaches_itself(start: str) -> bool:
+        seen: set[str] = set()
+        todo = list(follows.get(start, ()))
+        while todo:
+            node = todo.pop()
+            if node == start:
+                return True
+            if node not in seen:
+                seen.add(node)
+                todo.extend(follows.get(node, ()))
+        return False
+
+    for item in integrations:
+        if item.get("domain") in HELPER_DOMAINS and reaches_itself(item["object_id"]):
+            yield item
+
+
+def _nodes(value: Any) -> Iterable[dict[str, Any]]:
+    """Every dict of nested dicts and lists."""
+    if isinstance(value, dict):
+        yield value
+        for inner in value.values():
+            yield from _nodes(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from _nodes(inner)
+
+
+def _ids(value: Any) -> list[str]:
+    """Entity ids from a string or a list of strings."""
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
+    if isinstance(value, list):
+        return [part for part in value if isinstance(part, str)]
+    return []
+
+
+STATISTIC_HELPERS = frozenset({"utility_meter", "integration", "derivative"})
+
+
+def statistic_helper_source(helpers: list[dict[str, Any]], entities: dict[str, dict[str, Any]]):
+    """Meter, integration and derivative helpers over a source that does not suit them (a hint)."""
+    for helper in helpers:
+        source = entities.get(str(helper.get("source") or ""))
+        if source is None or source.get("state") in (None, "unavailable", "unknown"):
+            continue
+        problems = []
+        if helper.get("domain") == "utility_meter" and source.get("state_class") not in (
+            "total",
+            "total_increasing",
+        ):
+            problems.append("state_class")
+        if helper.get("domain") in {"integration", "derivative"} and not source.get("unit"):
+            problems.append("unit")
+        if problems:
+            yield {**helper, "also": problems}
+
+
+DUPLICATE_IGNORED = frozenset({"name", "hide_members"})
+
+
+def helper_duplicate(helpers: list[dict[str, Any]]):
+    """Helper entries of one type with exactly the same settings, apart from the name (a hint)."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for helper in helpers:
+        options = {
+            k: v for k, v in (helper.get("options") or {}).items() if k not in DUPLICATE_IGNORED
+        }
+        if options:
+            key = json.dumps([helper.get("domain"), options], sort_keys=True, default=str)
+            groups.setdefault(key, []).append(helper)
+    for twins in groups.values():
+        if len(twins) > 1:
+            for helper in twins:
+                yield {
+                    **{k: v for k, v in helper.items() if k != "options"},
+                    "also": [t["object_id"] for t in twins if t is not helper][:5],
+                }
+
+
+def group_members(helpers: list[dict[str, Any]]):
+    """Groups with a single member (a hint); members that are gone are findings."""
+    for helper in helpers:
+        if helper.get("domain") != "group":
+            continue
+        members = _ids((helper.get("options") or {}).get("entities"))
+        if len(members) == 1:
+            yield {**{k: v for k, v in helper.items() if k != "options"}, "also": members}
+
+
+def helper_area(entities: dict[str, dict[str, Any]], devices: dict[str, dict[str, Any]]):
+    """Helpers (input helpers, counters, timers, helper entries) that belong to no area (a hint)."""
+    for item in entities.values():
+        if item.get("disabled_by") or item.get("area_id"):
+            continue
+        helper = item.get("platform") in INPUT_PLATFORMS or item.get("platform") in HELPER_DOMAINS
+        device = devices.get(item.get("device_id") or "")
+        if helper and not (device and device.get("area_id")):
+            yield item
+
+
+def template_unused(
+    integrations: list[dict[str, Any]], entities: dict[str, dict[str, Any]], used: set[str]
+):
+    """Template helpers whose entities nothing refers to (a hint: the helper may be a leftover)."""
+    members: dict[str, list[str]] = {}
+    for item in entities.values():
+        if item.get("config_entry_id"):
+            members.setdefault(item["config_entry_id"], []).append(item["object_id"])
+    for item in integrations:
+        if item.get("domain") != "template":
+            continue
+        own = members.get(item["object_id"], [])
+        if own and not any(entity_id in used for entity_id in own):
+            yield item
+
+
+# `| float` or `| int` without a default raises an error when the source has no number.
+UNGUARDED_NUMBER = re.compile(
+    r"\|\s*(?:float|int)\b(?!\s*\()|\b(?:float|int)\(\s*states\([^()]*\)\s*\)"
+)
+TEMPLATE_COMMENT = re.compile(r"\{#.*?#\}", re.DOTALL)
+NUMBER_GUARDS = ("is_number", "has_value", "unavailable", "unknown", "default")
+
+
+def template_guard(templates: list[dict[str, Any]]):
+    """Template helpers that turn a value into a number without a default or a check (a hint).
+
+    The check may stand in any template of the helper, for example in its availability.
+    """
+    for item in templates:
+        state = TEMPLATE_COMMENT.sub("", str(item.get("state") or ""))
+        every = TEMPLATE_COMMENT.sub("", str(item.get("text") or "")) + state
+        if UNGUARDED_NUMBER.search(state) and not any(word in every for word in NUMBER_GUARDS):
+            yield item
+
+
+# `state_attr('sensor.x', 'a')`, `is_state_attr('sensor.x', 'a', ...)` and `states.sensor.x.attributes.a`: the entity
+# and the attribute are written out, so the pair can be checked. Names built from variables are left alone.
+ATTRIBUTE_CALL = re.compile(
+    r"""\b(?:state_attr|is_state_attr)\(\s*['"]([a-z0-9_]+\.[a-z0-9_]+)['"]\s*,\s*['"]([A-Za-z0-9_]+)['"]"""
+    r"""|\bstates\.([a-z0-9_]+\.[a-z0-9_]+)\.attributes\.([A-Za-z0-9_]+)"""
+)
+ATTRIBUTE_GUARDS = ("is defined", "default", "is none", "is not none", "has_value", "availability")
+# Attributes of these come and go with what is playing.
+ATTRIBUTE_SKIP_DOMAINS = ("media_player",)
+
+
+def attribute_refs(text: str) -> list[tuple[str, str]]:
+    """The (entity id, attribute) pairs a template names, each once, in order."""
+    found: list[tuple[str, str]] = []
+    for match in ATTRIBUTE_CALL.finditer(text):
+        pair = (match.group(1) or match.group(3), match.group(2) or match.group(4))
+        if pair not in found:
+            found.append(pair)
+    return found
+
+
+def template_no_unique_id(entities: list[dict[str, Any]]):
+    """Template entities without a ``unique_id``: the interface cannot rename or disable them."""
+    yield from entities
+
+
+def automation_triggers(automations: list[dict[str, Any]], limit: int = TRIGGER_LIMIT):
+    for item in _own_automations(automations):
+        if (item.get("trigger_count") or 0) > limit:
             yield {**item, "count": item["trigger_count"]}
 
 
 def automation_literal_ids(automations: list[dict[str, Any]]):
     """Templates that name an entity id as text; a rename breaks them without a warning."""
-    for item in _config_automations(automations):
+    for item in _own_automations(automations):
         ids = sorted(
             {
                 found
@@ -193,62 +399,134 @@ def automation_literal_ids(automations: list[dict[str, Any]]):
             yield {**item, "also": ids[:3]}
 
 
-def automation_self_trigger(automations: list[dict[str, Any]]):
-    """A state trigger on an entity the same automation changes (a possible loop)."""
-    for item in _config_automations(automations):
-        triggered = set()
-        for trigger in item.get("triggers") or []:
-            if (
-                isinstance(trigger, dict)
-                and (trigger.get("platform") or trigger.get("trigger")) == "state"
-            ):
-                triggered |= _entity_ids(trigger)
-        changed = _entity_ids(item.get("actions") or [])
-        both = sorted(triggered & changed)
-        if both:
-            yield {**item, "also": both[:3]}
+def _call_nodes(actions: Any) -> Iterable[tuple[str, dict[str, Any]]]:
+    """Every service call or device action anywhere in the actions, with its block.
+
+    Conditions and waits inside the actions only read, so they are no call.
+    """
+    for node in _nodes(actions):
+        service = node.get("action") or node.get("service")
+        if not isinstance(service, str):
+            if not (node.get("device_id") and node.get("type")) or node.get("condition"):
+                continue
+            if node.get("platform") or node.get("trigger"):
+                continue
+            service = f"device.{node['type']}"
+        yield service, node
+
+
+def _calls(actions: Any) -> Iterable[tuple[str, set[str]]]:
+    """Like ``_call_nodes``, with the entities each call names."""
+    for service, node in _call_nodes(actions):
+        yield service, _entity_ids(node)
+
+
+def _named(node: dict[str, Any], key: str) -> set[str]:
+    """The ids a call names under ``key``: itself, in its target or in its data."""
+    blocks = [node, node.get("target"), node.get("data")]
+    return {i for block in blocks if isinstance(block, dict) for i in _ids(block.get(key))}
+
+
+class _Reach:
+    """The entities by device, area and label, collected once for all calls that turn something off."""
+
+    def __init__(
+        self,
+        entities: dict[str, dict[str, Any]],
+        devices: dict[str, dict[str, Any]],
+        areas: list[dict[str, Any]],
+    ) -> None:
+        self.entities, self.areas = entities, areas
+        self.by: dict[tuple[str, str], set[str]] = {}
+        for entity_id, item in entities.items():
+            device = devices.get(item.get("device_id") or "") or {}
+            places = [("device", item.get("device_id"))]
+            places.append(("area", item.get("area_id") or device.get("area_id")))
+            labels = {*(item.get("labels") or []), *(device.get("labels") or [])}
+            places += [("label", label) for label in labels]
+            for kind, place in places:
+                if place:
+                    self.by.setdefault((kind, place), set()).add(entity_id)
+
+    def of(self, service: str, node: dict[str, Any]) -> set[str]:
+        """The entities a call reaches through a device, an area, a floor, a label or ``all``."""
+        floors, labels = _named(node, "floor_id"), _named(node, "label_id")
+        area_ids = _named(node, "area_id") | {
+            a["object_id"]
+            for a in self.areas
+            if a.get("floor_id") in floors or labels & set(a.get("labels") or [])
+        }
+        found: set[str] = set()
+        if "all" in _named(node, "entity_id"):
+            found.update(self.entities)
+        for kind, places in (
+            ("device", _named(node, "device_id")),
+            ("area", area_ids),
+            ("label", labels),
+        ):
+            for place in places:
+                found |= self.by.get((kind, place), set())
+        domain = service.split(".", 1)[0]
+        if domain in ("homeassistant", "device"):
+            return found
+        return {entity_id for entity_id in found if entity_id.split(".", 1)[0] == domain}
 
 
 def turn_on_only(
     automations: list[dict[str, Any]],
     scripts: list[dict[str, Any]],
     entities: dict[str, dict[str, Any]],
+    devices: dict[str, dict[str, Any]] | None = None,
+    areas: list[dict[str, Any]] | None = None,
+    edges: list[dict[str, Any]] | None = None,
 ):
-    """Entities that automations or scripts turn on and nothing ever turns off (a hint)."""
+    """Entities that automations or scripts turn on and nothing ever turns off (a hint).
+
+    Turning off counts however the entity is reached: by its id, its device, area, floor or label,
+    as a member of a group or in a scene, which may switch it off.
+    """
+    reach = _Reach(entities, devices or {}, areas or [])
     on: set[str] = set()
     off: set[str] = set()
     for item in [*_config_automations(automations), *scripts]:
-        for block in item.get("actions") or []:
-            if not isinstance(block, dict):
-                continue
-            service = str(block.get("action") or block.get("service") or "")
-            ids = _entity_ids(block)
-            if service.endswith(".turn_on"):
+        # Also what sits inside "choose", "if", "repeat" and "parallel".
+        for service, node in _call_nodes(item.get("actions") or []):
+            ids = _entity_ids(node)
+            if service.startswith("scene.") or service.endswith((".turn_off", ".toggle")):
+                off |= ids | reach.of(service, node)
+            elif service.endswith(".turn_on"):
                 on |= ids
-            elif service.endswith((".turn_off", ".toggle")) or service.startswith("scene."):
-                off |= ids
+    members: dict[str, set[str]] = {}
+    for edge in edges or []:
+        source, target = str(edge.get("source", "")), str(edge.get("target", ""))
+        if (
+            edge.get("relation") == "INCLUDES" and source.startswith("entity:")
+        ) or source.startswith("scene:"):
+            members.setdefault(source.split(":", 1)[1], set()).add(target.split(":", 1)[1])
+    todo = list(off)
+    while todo:
+        for member in members.get(todo.pop(), set()) - off:
+            off.add(member)
+            todo.append(member)
     for entity_id in sorted(on - off):
-        item = entities.get(entity_id)
-        if item is not None and entity_id.split(".", 1)[0] in SWITCHABLE:
-            yield item
+        found = entities.get(entity_id)
+        if found is not None and entity_id.split(".", 1)[0] in SWITCHABLE:
+            yield found
 
 
-def referenced(edges: list[dict[str, Any]]) -> set[str]:
-    """Entity ids that something refers to."""
+# Edges that only say where an entity belongs; they are no use of it.
+STRUCTURE_RELATIONS = frozenset({"PROVIDES", "OWNS", "CONTAINS", "VIA_DEVICE"})
+
+
+def referenced(edges: list[dict[str, Any]], sources: tuple[str, ...] = ()) -> set[str]:
+    """Entity ids that something refers to; with ``sources`` only what those types refer to."""
     return {
         e["target"].split(":", 1)[1]
         for e in edges
         if str(e.get("target", "")).startswith("entity:")
+        and e.get("relation") not in STRUCTURE_RELATIONS
+        and (not sources or str(e.get("source", "")).split(":", 1)[0] in sources)
     }
-
-
-def exposure_unused(
-    exposed: dict[str, list[str]], entities: dict[str, dict[str, Any]], used: set[str]
-):
-    for entity_id in sorted(exposed):
-        item = entities.get(entity_id)
-        if item is not None and entity_id not in used:
-            yield {**item, "also": exposed[entity_id][:3]}
 
 
 def exposure_sensitive(exposed: dict[str, list[str]], entities: dict[str, dict[str, Any]]):
@@ -263,33 +541,66 @@ def exposure_sensitive(exposed: dict[str, list[str]], entities: dict[str, dict[s
             yield {**item, "also": exposed[entity_id][:3]}
 
 
-def battery_no_automation(entities: dict[str, dict[str, Any]], used: set[str], threshold: int):
-    for entity_id in low_battery_ids(list(entities.values()), threshold):
+# A template that goes through all sensors instead of naming one.
+ALL_SENSORS = re.compile(r"\bdevice_class\b|\bstates(?:\.(?:binary_)?sensor)?\s*(?:\||%\})")
+
+
+def watches_batteries(items: list[dict[str, Any]]) -> bool:
+    """Whether a running automation (or a script) looks at batteries in general: a template over all
+    sensors that asks for batteries, or a blueprint made for them."""
+    for item in items:
+        if item.get("status") in ("disabled", "unavailable"):
+            continue
+        if "batter" in str(item.get("blueprint") or "").lower():
+            return True
+        for block in ("triggers", "conditions", "actions"):
+            for text in _strings(item.get(block) or []):
+                if (
+                    ("{{" in text or "{%" in text)
+                    and "batter" in text.lower()
+                    and ALL_SENSORS.search(text)
+                ):
+                    return True
+    return False
+
+
+def battery_no_automation(
+    entities: dict[str, dict[str, Any]],
+    used: set[str],
+    threshold: int,
+    low_volts: list[str] | None = None,
+):
+    """A weak battery nothing reacts to; also one in volts the forecast calls low."""
+    weak = [*low_battery_ids(list(entities.values()), threshold)]
+    weak += [e for e in low_volts or [] if e in entities and e not in weak]
+    for entity_id in weak:
         if entity_id not in used:
             yield entities[entity_id]
 
 
-def recorder_unused(entities: dict[str, dict[str, Any]], rates: dict[str, int], used: set[str]):
+def recorder_unused(
+    entities: dict[str, dict[str, Any]],
+    rates: dict[str, int],
+    used: set[str],
+    limit: int = RECORDER_MIN_PER_DAY,
+):
     for entity_id, per_day in sorted(rates.items()):
         item = entities.get(entity_id)
         if (
             item is not None
-            and per_day >= RECORDER_MIN_PER_DAY
+            and per_day >= limit
             and entity_id not in used
             and not item.get("disabled_by")
         ):
             yield {**item, "rate": per_day}
 
 
-def recorder_retention(db: dict[str, Any]):
+def recorder_retention(
+    db: dict[str, Any], keep: int = RETENTION_DAYS, size_bytes: int = RETENTION_BYTES
+):
     """One item for the recorder when it keeps long and the database is big."""
     days, size = db.get("keep_days"), db.get("db_bytes")
-    if (
-        isinstance(days, int)
-        and isinstance(size, int)
-        and days > RETENTION_DAYS
-        and size > RETENTION_BYTES
-    ):
+    if isinstance(days, int) and isinstance(size, int) and days > keep and size > size_bytes:
         yield {
             "object_type": "recorder",
             "object_id": "recorder",
@@ -305,14 +616,6 @@ def statistics_issue(kind: str, issues: list[dict[str, Any]], entities: dict[str
         item = entities.get(issue["object_id"])
         if item is not None and issue["kind"] == kind:
             yield {**item, "also": [f"{issue['was']} → {issue['now']}"]}
-
-
-def dashboard_navigation(dashboards: list[dict[str, Any]]):
-    """Buttons that open a view of a dashboard that has no such view."""
-    for item in dashboards:
-        broken = (item.get("health") or {}).get("broken_navigation")
-        if broken:
-            yield {**item, "also": broken}
 
 
 def dashboard_disabled_entities(
@@ -338,19 +641,144 @@ def dashboard_duplicate_cards(dashboards: list[dict[str, Any]]):
             yield {**item, "also": [str(doubles)]}
 
 
-def dashboard_size(dashboards: list[dict[str, Any]]):
+def dashboard_size(dashboards: list[dict[str, Any]], limit: int = DASHBOARD_CARDS):
     for item in dashboards:
         cards = (item.get("health") or {}).get("cards") or 0
-        if cards > DASHBOARD_CARDS:
+        if cards > limit:
             yield {**item, "also": [str(cards)]}
 
 
-def dashboard_custom_cards(dashboards: list[dict[str, Any]]):
-    """Custom cards although no dashboard resource is registered at all.
+# Objects that exist only for a rule about the system itself; they are not in the snapshot.
+SYSTEM_OBJECTS = ("recorder",)
 
-    Whether a given card is loaded cannot be told from the server, so only this sure case counts.
+
+def _system_item(object_id: str, name: str, also: list[str]) -> dict[str, Any]:
+    return {"object_type": "system", "object_id": object_id, "name": name, "also": also}
+
+
+# Days without a login, or a token this old, from which a hint is worth it. Home Assistant forgets
+# a login after 90 days without use, so nothing can be told about a longer time.
+ACCOUNT_DAYS = 90
+
+
+def _days_since(moment: datetime | None, now: datetime) -> int | None:
+    return None if moment is None else max(0, (now - moment).days)
+
+
+def user_inactive(auth: dict[str, Any], now: datetime, limit: int = ACCOUNT_DAYS):
+    """Active people without a stored login or whose last one is a long time ago.
+
+    Only tokens a person logs in with count. An account that holds nothing but long-lived tokens
+    is a service account that never logs in, so it is left out.
     """
-    for item in dashboards:
-        health = item.get("health") or {}
-        if health.get("custom") and health.get("resources") == 0:
-            yield {**item, "also": health["custom"]}
+    for user in auth.get("users") or []:
+        if not user["active"] or (user["tokens"] and not user["logins"]):
+            continue
+        days = _days_since(user["last_login"], now)
+        if days is None or days >= limit:
+            item = {"object_type": "user", "object_id": user["id"], "name": user["name"]}
+            yield item if days is None else {**item, "days": days}
+
+
+def user_old_tokens(auth: dict[str, Any], now: datetime, limit: int = ACCOUNT_DAYS):
+    """Active accounts with long-lived tokens that are old. Home Assistant does not record when
+    such a token is used, so this is the age, never a statement about use."""
+    for user in auth.get("users") or []:
+        old = [
+            f"{token['name']}: {_days_since(token['created'], now)}"
+            for token in user["tokens"]
+            if (_days_since(token["created"], now) or 0) >= limit
+        ]
+        if user["active"] and old:
+            yield {
+                "object_type": "user",
+                "object_id": user["id"],
+                "name": user["name"],
+                "also": old,
+            }
+
+
+def user_dead_tokens(auth: dict[str, Any], now: datetime):
+    """Switched-off accounts that still hold long-lived tokens; the tokens no longer work."""
+    for user in auth.get("users") or []:
+        if not user["active"] and user["tokens"]:
+            yield {
+                "object_type": "user",
+                "object_id": user["id"],
+                "name": user["name"],
+                "also": [token["name"] for token in user["tokens"]],
+            }
+
+
+COMPANION_DAYS = 30
+
+
+def companion_idle(
+    devices: dict[str, dict[str, Any]], entities: dict[str, dict[str, Any]], now: datetime
+) -> dict[str, int]:
+    """For how many days, at least, no watched sensor of each companion app device has reported.
+
+    The last report of a sensor is the one Housekeeper noted (``stale_last_activity``), so the
+    time is "at least since": it starts when the sensor was first watched. A device without any
+    watched sensor says nothing and is left out.
+    """
+    idle: dict[str, int] = {}
+    seen: dict[str, datetime] = {}
+    for item in entities.values():
+        moment = item.get("stale_last_activity")
+        if not moment or item.get("status") != "active" or not item.get("device_id"):
+            continue
+        try:
+            at = datetime.fromisoformat(moment)
+        except ValueError:
+            continue
+        at = at if at.tzinfo else at.replace(tzinfo=now.tzinfo)
+        if item["device_id"] not in seen or at > seen[item["device_id"]]:
+            seen[item["device_id"]] = at
+    for device in devices.values():
+        if device.get("device_kind") == "child" or device.get("status") == "disabled":
+            continue
+        if not any(str(i).startswith("mobile_app:") for i in device.get("identifiers") or []):
+            continue
+        last = seen.get(device["object_id"])
+        days = None if last is None else _days_since(last, now)
+        if days is not None:
+            idle[device["object_id"]] = days
+    return idle
+
+
+def companion_silent(
+    devices: dict[str, dict[str, Any]],
+    entities: dict[str, dict[str, Any]],
+    now: datetime,
+    limit: int = COMPANION_DAYS,
+):
+    """Companion app devices none of whose watched sensors has reported for a long time."""
+    idle = companion_idle(devices, entities, now)
+    for device in devices.values():
+        days = idle.get(device["object_id"])
+        if days is not None and days >= limit:
+            also = [str(v) for v in (device.get("model"), device.get("sw_version")) if v]
+            yield {**device, "idle_days": days, "also": also}
+
+
+def _hacs_integrations(integrations: list[dict[str, Any]], flag: str):
+    """One item per HACS integration (not per entry) whose HACS data carries ``flag``."""
+    seen: set[str] = set()
+    for item in integrations:
+        info = item.get("hacs")
+        if not info or not info.get(flag) or item["domain"] in seen:
+            continue
+        seen.add(item["domain"])
+        also = [str(v) for v in (info.get("installed_version"), info.get("available_version")) if v]
+        yield {**item, "name": item.get("integration_name") or item["domain"], "also": also}
+
+
+def hacs_archived(archived: list[dict[str, Any]]):
+    """Integrations and cards from HACS that something uses though their repository is archived."""
+    return (item for item in archived if item["used_by"])
+
+
+def hacs_blocked(integrations: list[dict[str, Any]]):
+    """HACS integrations with an update waiting that needs a newer Home Assistant than runs."""
+    return _hacs_integrations(integrations, "blocked")

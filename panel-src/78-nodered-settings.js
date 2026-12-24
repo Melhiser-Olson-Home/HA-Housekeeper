@@ -8,6 +8,28 @@ class NodeRedSettingsMixin {
     return [this.t("nrConnected"), "ok"];
   }
 
+  // Whether the last scan knew the flows (read now or kept from before), so "Node-RED is not seen" would be wrong.
+  noderedRead() { const nr = this.data?.meta?.nodered; return Boolean(nr?.configured && (!nr.error || nr.cached)); }
+
+  // The editor address comes from the settings; anything but http(s) is never made a link.
+  noderedLink(item) {
+    return /^https?:\/\//.test(item?.editor_url || "") ? `<a class="btn" href="${this.esc(item.editor_url)}" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("openInNodeRed")}</a>` : "";
+  }
+
+  // Overview: Node-RED is set up but could not be read, so its uses are missing or from an older read.
+  noderedProblem() {
+    const nr = this.data?.meta?.nodered;
+    if (!nr?.configured || !nr.error) return "";
+    const text = nr.cached ? this.t("noderedCached", { date: this.formatDate(nr.read_at) }) : this.t("noderedMissing");
+    return `<div class="panel u-mb14"><div class="row"><span class="tile warn"><ha-icon icon="mdi:sitemap-outline"></ha-icon></span><span class="row-text"><strong>${this.t("noderedUnreachable")}</strong><small>${this.esc(text)} ${this.esc(this.t(`nodered_${nr.error}`))}</small></span></div></div>`;
+  }
+
+  // The page Fix: what to do by hand in the flow, and the way there.
+  noderedFixBody(f) {
+    const flow = this.findObject(this.findingKey(f));
+    return `<ol class="setsteps"><li>${this.esc(this.t("nrFix1", { name: flow?.name || f.object_id, place: f.evidence?.[0]?.location || "" }))}</li><li>${this.esc(this.t("nrFix2", { target: f.affected_object || "" }))}</li></ol>${this.noderedLink(flow)}`;
+  }
+
   async loadNodeRed() {
     if (this._nrLoading) return;
     this._nrLoading = true;
@@ -54,9 +76,9 @@ class NodeRedSettingsMixin {
       this.nrMessage = disconnect ? this.t("nrDisconnected") : this.t("nrSaved", { n: result.tabs });
       this.data = null; // the integration reloads and scans with the new connection
       this.render();
-      setTimeout(() => { this.busy = false; this.load(false); }, 4000);
+      setTimeout(() => this.reloadAfterOptions(), 4000);
     } catch (err) {
-      this.nrMessage = err?.code?.startsWith?.("nodered_") ? this.t(err.code) : err?.code === "busy" ? this.t("optionsBusy") : err?.message || String(err);
+      this.nrMessage = err?.code?.startsWith?.("nodered_") ? this.t(err.code) : err?.code === "busy" ? this.t("optionsBusy") : this.errText(err);
       this.render();
     }
   }

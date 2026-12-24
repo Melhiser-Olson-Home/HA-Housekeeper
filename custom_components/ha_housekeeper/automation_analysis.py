@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from enum import Enum
@@ -13,11 +14,15 @@ REFERENCE_KEYS = {
     "area_id": "area",
     "floor_id": "floor",
     "label_id": "label",
+    "tag_id": "tag",
 }
 
 
 # Service targets accept these selectors instead of IDs; blueprint inputs are placeholders.
 SELECTOR_VALUES = frozenset({"all", "none"})
+
+
+DEVICE_ID = re.compile(r"[0-9a-f]{32}")
 
 
 def is_concrete_id(reference: Any) -> bool:
@@ -30,8 +35,23 @@ def is_concrete_id(reference: Any) -> bool:
     )
 
 
-def json_safe(value: Any) -> Any:
-    """Convert runtime configuration values to JSON-safe diagnostic data."""
+INT_MIN, INT_MAX = -(2**63), 2**64 - 1  # what orjson writes; a larger number fails the whole reply
+BAD_PATHS_LIMIT = 10  # enough to find the source; more only lengthens the log line
+
+
+def _note(bad: list[str] | None, path: str) -> None:
+    if bad is not None and len(bad) < BAD_PATHS_LIMIT:
+        bad.append(path)
+
+
+def json_safe(value: Any, path: str = "", bad: list[str] | None = None) -> Any:
+    """Convert runtime values to JSON-safe data; ``bad`` collects the paths turned into text.
+
+    The paths are only built while ``bad`` is given.
+    """
+    if isinstance(value, int) and not isinstance(value, bool) and not INT_MIN <= value <= INT_MAX:
+        _note(bad, path)
+        return str(value)
     if value is None or isinstance(value, (bool, int, float, str)):
         return value
     if isinstance(value, (datetime, date)):
@@ -39,20 +59,37 @@ def json_safe(value: Any) -> Any:
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, Mapping):
-        return {str(key): json_safe(child) for key, child in value.items()}
+        if bad is None:
+            return {str(key): json_safe(child) for key, child in value.items()}
+        out = {}
+        for key, child in value.items():
+            name = key if isinstance(key, (str, int)) else repr(key)
+            if name is not key:
+                _note(bad, f"{path}/{name}")
+            out[str(key)] = json_safe(child, f"{path}/{name}", bad)
+        return out
+    if isinstance(value, (set, frozenset)):
+        value = sorted(value, key=str)
     if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
-        return [json_safe(child) for child in value]
+        if bad is None:
+            return [json_safe(child) for child in value]
+        return [json_safe(child, f"{path}[{i}]", bad) for i, child in enumerate(value)]
+    _note(bad, path)
     return str(value)
 
 
-def _relation(path: str) -> str:
+# Keys under which a block of actions only reads.
+READING_KEYS = frozenset({"conditions", "condition", "if", "while", "until", "wait_for_trigger"})
+
+
+def _relation(path: str, reading: bool = False) -> str:
     root = path.split("/", 1)[0]
     if root in {"trigger", "triggers"}:
         return "TRIGGERS_ON"
     if root in {"condition", "conditions"}:
         return "USES_AS_CONDITION"
     if root in {"action", "actions", "sequence"}:
-        return "TARGETS"
+        return "USES_AS_CONDITION" if reading else "TARGETS"
     return "REFERENCES"
 
 
@@ -63,15 +100,24 @@ def extract_references(config: Mapping[str, Any] | None) -> list[dict[str, str]]
     found: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
 
-    def walk(value: Any, path: str) -> None:
+    def walk(value: Any, path: str, reading: bool = False) -> None:
         if isinstance(value, Mapping):
+            # A condition written as a step of its own ("- condition: state").
+            if isinstance(value.get("condition"), str) and not (
+                "action" in value or "service" in value
+            ):
+                reading = True
             for key, child in value.items():
+                inside = reading or str(key) in READING_KEYS
                 child_path = f"{path}/{key}" if path else str(key)
                 kind = REFERENCE_KEYS.get(str(key))
                 if kind:
                     values = child if isinstance(child, list) else [child]
                     for reference in values:
                         if not is_concrete_id(reference):
+                            continue
+                        # Integrations such as SpotifyPlus use a device_id field for their own names.
+                        if kind == "device" and not DEVICE_ID.fullmatch(reference):
                             continue
                         marker = (kind, reference, child_path)
                         if marker not in seen:
@@ -80,15 +126,15 @@ def extract_references(config: Mapping[str, Any] | None) -> list[dict[str, str]]
                                 {
                                     "kind": kind,
                                     "object_id": reference,
-                                    "relation": _relation(child_path),
+                                    "relation": _relation(child_path, inside),
                                     "location": child_path,
                                     "confidence": "certain",
                                 }
                             )
-                walk(child, child_path)
+                walk(child, child_path, inside)
         elif isinstance(value, list):
             for index, child in enumerate(value):
-                walk(child, f"{path}/{index}")
+                walk(child, f"{path}/{index}", reading)
 
     walk(config, "")
     return found
@@ -142,6 +188,12 @@ def missing_references(
         object_id = reference["object_id"]
         # Templates and selectors can contain dynamic or non-ID strings.
         if kind == "entity" and "." not in object_id:
+            continue
+        # `scene.none` and the like are the usual "nothing chosen" default of blueprint inputs.
+        if kind == "entity" and object_id.partition(".")[2] == "none":
+            continue
+        # Only a trigger waiting for a tag is broken without it: scanning an unknown tag creates it.
+        if kind == "tag" and reference.get("relation") != "TRIGGERS_ON":
             continue
         known = existing.get(kind)
         if known is not None and object_id not in known:

@@ -49,11 +49,24 @@ def test_template_mentions_are_probable_and_only_for_existing_entities() -> None
     assert not any(ref["object_id"] == "sensor.not_real" for ref in refs)
 
 
+def test_a_template_that_spells_out_the_state_object_names_its_entity() -> None:
+    config = {"content": "{{ states.light.kitchen.state }}"}
+    refs = extract_dashboard_references(config, {"light.kitchen"})
+    assert [ref["object_id"] for ref in refs] == ["light.kitchen"]
+
+
 def test_free_text_values_are_not_references() -> None:
     refs = extract_dashboard_references(CONFIG, KNOWN)
 
     assert not any(ref["location"].endswith("/name") for ref in refs)
     assert extract_dashboard_references(None, KNOWN) == []
+
+
+def test_auto_entities_placeholder_is_not_a_reference() -> None:
+    card = {"type": "custom:auto-entities", "card": {"entity": "this.entity_id"}}
+    config = {"views": [{"cards": [card]}]}
+
+    assert extract_dashboard_references(config, KNOWN) == []
 
 
 def test_helper_options_reference_their_source_entities() -> None:
@@ -63,7 +76,7 @@ def test_helper_options_reference_their_source_entities() -> None:
         "name": "Energy",
         "source": "sensor.temp",
         "entity_ids": ["light.kitchen", "sensor.gone"],
-        "state": "{{ states('sun.sun') }} {{ states('sensor.unknown_thing') }}",
+        "state": "{{ states('sun.sun') }} {{ states('sensor.unknown_thing') }} sensor.free_text",
     }
     refs = {(r["object_id"], r["confidence"]) for r in extract_helper_references(options, KNOWN)}
 
@@ -72,4 +85,117 @@ def test_helper_options_reference_their_source_entities() -> None:
         ("light.kitchen", "certain"),
         ("sensor.gone", "certain"),
         ("sun.sun", "probable"),
+        ("sensor.unknown_thing", "probable"),  # named by a state function: reported though missing
     }
+
+
+def test_mold_indicator_and_bayesian_options_reference_their_sources() -> None:
+    from custom_components.ha_housekeeper.dashboard_analysis import (
+        HELPER_DOMAINS,
+        extract_helper_references,
+    )
+
+    assert {"bayesian", "mold_indicator"} <= HELPER_DOMAINS
+    options = {
+        "indoor_temp_sensor": "sensor.temp",
+        "indoor_humidity_sensor": "light.kitchen",
+        "outdoor_temp_sensor": "sensor.gone",
+        "observations": [{"platform": "state", "entity_id": "sun.sun", "to_state": "on"}],
+    }
+    refs = {r["object_id"] for r in extract_helper_references(options, KNOWN)}
+
+    assert refs == {"sensor.temp", "light.kitchen", "sensor.gone", "sun.sun"}
+
+
+def test_location_names_view_section_and_card() -> None:
+    from custom_components.ha_housekeeper.dashboard_analysis import describe_location
+
+    config = {
+        "views": [
+            {"title": "A"},
+            {
+                "path": "archiv",
+                "sections": [
+                    {"cards": []},
+                    {
+                        "cards": [
+                            {
+                                "type": "custom:charger-card",
+                                "details": {"x": [{"entity_id": "a.b"}]},
+                            }
+                        ]
+                    },
+                ],
+            },
+        ]
+    }
+
+    place = describe_location(config, "views/1/sections/1/cards/0/details/x/0/entity_id")
+
+    assert place == {
+        "view": "archiv",
+        "view_index": 1,
+        "section": 2,
+        "card": "custom:charger-card",
+        "card_path": "views/1/sections/1/cards/0",
+    }
+    assert describe_location(config, "preferences/0") == {}
+
+
+def test_suggestions_need_close_names_and_findings_count_the_card() -> None:
+    from custom_components.ha_housekeeper.dashboard_analysis import (
+        annotate_findings,
+        suggest_replacements,
+    )
+
+    known = {
+        "sensor.keba_p30_charging_power",
+        "sensor.keba_p30_maximum_current_system",
+        "sensor.keba_p30_status",
+    }
+
+    assert suggest_replacements("sensor.keba_p30_power", known) == [
+        "sensor.keba_p30_charging_power"
+    ]
+    assert suggest_replacements("sensor.keba_p30_max_current", known) == [
+        "sensor.keba_p30_maximum_current_system"
+    ]
+    assert suggest_replacements("binary_sensor.keba_p30_status", known) == [
+        "sensor.keba_p30_status"
+    ]
+    assert suggest_replacements("binary_sensor.keba_p30_basic_schedule", known) == []
+
+    config = {"views": [{"cards": [{"type": "entities", "entities": ["a.gone", "a.here"]}]}]}
+    refs = [
+        {"location": "views/0/cards/0/entities/0", "object_id": "a.gone"},
+        {"location": "views/0/cards/0/entities/1", "object_id": "a.here"},
+    ]
+    findings = [{"evidence": [{"location": "views/0/cards/0/entities/0"}]}]
+    annotate_findings(findings, config, refs)
+
+    place = findings[0]["evidence"][0]["place"]
+    assert (place["card"], place["card_refs"], place["card_missing"]) == ("entities", 2, 1)
+
+
+def test_every_helper_of_the_installed_home_assistant_is_known() -> None:
+    """A helper type Home Assistant adds must be added to HELPER_DOMAINS (the panel gets the list from there)."""
+    from homeassistant.generated.config_flows import FLOWS
+
+    from custom_components.ha_housekeeper.dashboard_analysis import HELPER_DOMAINS
+
+    # otp keeps a secret in its options: it must never be exported to a file.
+    assert set(FLOWS["helper"]) - HELPER_DOMAINS - {"otp"} == set()
+
+
+def test_config_entry_values_that_are_entity_ids_count_as_references() -> None:
+    from custom_components.ha_housekeeper.dashboard_analysis import extract_entry_references
+
+    parts = [
+        ("data", {"host": "10.0.0.2", "token": "sensor.temp.x"}),
+        ("Konvektor", {"thermostat": {"room_sensor": "sensor.temp", "own": "light.kitchen"}}),
+    ]
+    refs = extract_entry_references(parts, KNOWN, own={"light.kitchen"})
+
+    assert [(r["object_id"], r["location"], r["confidence"]) for r in refs] == [
+        ("sensor.temp", "Konvektor/thermostat/room_sensor", "certain")
+    ]

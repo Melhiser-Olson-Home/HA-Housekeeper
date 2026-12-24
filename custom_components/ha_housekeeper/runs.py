@@ -23,7 +23,7 @@ _LOGGER = logging.getLogger(__name__)
 SAVE_DELAY = 300
 RETENTION_DAYS = 60
 SEEN_KEEP = 20  # run ids remembered per automation at least, so a run is counted once
-SEEN_CAP = 500  # and at most, however large a trace bucket is configured
+SEEN_CAP = 2000  # and at most; below the bucket it would count the same runs again each time
 DEFAULT_BUCKET = 5  # Home Assistant keeps this many run traces per automation unless configured
 MAX_STEPS_PER_DAY = 10
 DOMAINS = ("automation", "script")
@@ -97,7 +97,7 @@ def aggregate(
         day = days.setdefault(start.date().isoformat(), {"c": [0] * FIELDS})
         counters = day["c"]
         counters[RUNS] += 1
-        outcome = _OUTCOME.get(head.get("script_execution"))
+        outcome = _OUTCOME.get(str(head.get("script_execution")))
         if outcome is not None:
             counters[outcome] += 1
         if head.get("script_execution") == "finished":
@@ -108,8 +108,10 @@ def aggregate(
                 counters[DUR_MAX] = max(counters[DUR_MAX], millis)
                 counters[DUR_N] += 1
         step = head.get("last_step")
-        if head.get("script_execution") in ("error", "failed_conditions") and isinstance(step, str):
-            steps = day.setdefault("s", {})
+        execution = head.get("script_execution")
+        if execution in ("error", "failed_conditions", "aborted") and isinstance(step, str):
+            # An aborted run keeps its step apart: a condition inside the actions ends this way.
+            steps = day.setdefault("a" if execution == "aborted" else "s", {})
             if step in steps or len(steps) < MAX_STEPS_PER_DAY:
                 steps[step] = steps.get(step, 0) + 1
         seen.append(head["run_id"])
@@ -235,11 +237,12 @@ def _clean_item(item: Any) -> dict[str, Any] | None:
             and all(isinstance(n, int) and n >= 0 for n in counters)
         ):
             clean: dict[str, Any] = {"c": counters}
-            steps = entry.get("s")
-            if isinstance(steps, dict):
-                clean["s"] = {
-                    k: v for k, v in steps.items() if isinstance(k, str) and isinstance(v, int)
-                }
+            for field in ("s", "a"):
+                steps = entry.get(field)
+                if isinstance(steps, dict):
+                    clean[field] = {
+                        k: v for k, v in steps.items() if isinstance(k, str) and isinstance(v, int)
+                    }
             if entry.get("lo"):
                 clean["lo"] = 1
             days[day] = clean

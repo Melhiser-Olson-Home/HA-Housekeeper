@@ -10,6 +10,7 @@ pytest.importorskip("homeassistant")
 
 from custom_components.ha_housekeeper.cleanup import (  # noqa: E402
     JOURNAL_MAX_BYTES,
+    MAX_OPEN_AI_PREVIEWS,
     MAX_OPEN_PREVIEWS,
     build_plan,
     judge_action,
@@ -60,6 +61,7 @@ def test_certain_use_blocks_and_probable_use_needs_review() -> None:
     a, b = verdict(objects, edges, "sensor.a"), verdict(objects, edges, "sensor.b")
     assert a["verdict"] == "blocked" and "used_certain" in a["reasons"]
     assert b["verdict"] == "review" and "used_probable" in b["reasons"]
+    assert a["blocking"] == ["used_certain"] and "blocking" not in b
     assert a["used_by"][0]["source"] == "automation:automation.x"
 
 
@@ -93,6 +95,7 @@ def test_plan_summary_dedupes_and_never_executes() -> None:
         "blocked": 1,
         "uses": 0,
         "statistics": 0,
+        "totals": {"entity": 2, "device": 0},
     }
     assert plan["events"][0]["type"] == "created"
 
@@ -133,6 +136,17 @@ def test_journal_limits_only_previews_and_removes_only_dry_runs() -> None:
     journal.plans[0]["executed"] = True
     assert journal.remove(journal.plans[0]["plan_id"]) is False
     assert journal.remove(journal.plans[1]["plan_id"]) is True
+
+
+def test_previews_made_through_the_service_never_push_out_those_of_the_person() -> None:
+    journal = _journal()
+    for number in range(5):
+        journal.add({"plan_id": f"mine{number}", "executed": False})
+    for number in range(MAX_OPEN_AI_PREVIEWS + 15):
+        journal.add({"plan_id": f"ai{number}", "executed": False, "via": "mcp"})
+    ids = [plan["plan_id"] for plan in journal.plans]
+    assert sum(i.startswith("mine") for i in ids) == 5
+    assert sum(i.startswith("ai") for i in ids) == MAX_OPEN_AI_PREVIEWS
 
 
 def test_new_previews_never_push_out_a_plan_that_ran() -> None:
@@ -235,6 +249,21 @@ def test_not_restorable_removals_need_review() -> None:
     assert risky["verdict"] == "review" and "not_restorable" in risky["reasons"]
 
 
+def test_an_entity_no_longer_provided_needs_no_quarantine() -> None:
+    objects = [
+        entity("sensor.gone", reason="not_provided", not_provided_settled=True),
+        entity("sensor.new", reason="not_provided", not_provided_settled=False),
+        entity("sensor.down", "unavailable"),
+    ]
+    index = {o["object_id"]: o for o in objects}
+    gone = judge_action("remove_entity", "sensor.gone", index, [], {}, True, NOW)
+    new = judge_action("remove_entity", "sensor.new", index, [], {}, True, NOW)
+    down = judge_action("remove_entity", "sensor.down", index, [], {}, True, NOW)
+    assert gone["verdict"] == "ok" and gone["skips_quarantine"] is True
+    assert new["verdict"] == "review" and new["reasons"] == ["not_provided_recent"]
+    assert "not_quarantined" in down["reasons"]
+
+
 def test_the_journal_list_says_until_when_a_plan_is_watched() -> None:
     from custom_components.ha_housekeeper.cleanup import plan_summary
 
@@ -307,3 +336,70 @@ def test_plans_that_ran_go_after_a_year_or_beyond_the_count_unless_they_hold_a_q
         and ids[0] == "one more"
         and str(JOURNAL_MAX_PLANS - 1) not in ids
     )
+
+
+def test_a_blocked_automation_may_be_disabled_but_a_working_one_may_not() -> None:
+    stuck = entity("automation.stuck", "active", blocked_automation=True)
+    fine = entity("automation.fine", "active")
+    assert "entity_working" not in verdict([stuck], [], "automation.stuck")["reasons"]
+    assert "entity_working" in verdict([fine], [], "automation.fine")["reasons"]
+    assert (
+        "entity_working"
+        in verdict([stuck], [], "automation.stuck", kind="remove_entity")["reasons"]
+    )
+
+
+def test_an_automation_nothing_triggers_may_be_disabled_by_a_plan() -> None:
+    unused = entity("automation.unused", "active", unused_automation=True)
+    assert "entity_working" not in verdict([unused], [], "automation.unused")["reasons"]
+    assert (
+        "entity_working"
+        in verdict([unused], [], "automation.unused", kind="remove_entity")["reasons"]
+    )
+
+
+def test_the_journal_list_counts_what_was_done_and_names_the_kinds() -> None:
+    from custom_components.ha_housekeeper.cleanup import plan_summary
+
+    done = {"state": "done"}
+    plan = {
+        "plan_id": "p",
+        "actions": [
+            {"kind": "disable_entity", "object_id": "sensor.a", "result": done},
+            {"kind": "disable_entity", "object_id": "sensor.a", "result": done},
+            {"kind": "rename_entity", "object_id": "sensor.b", "result": {"state": "failed"}},
+        ],
+    }
+    listed = plan_summary(plan)
+    assert (listed["done_count"], listed["kinds"]) == (1, ["disable_entity"])
+
+
+def test_a_new_entity_named_twice_or_replaced_itself_blocks_both_sides() -> None:
+    objects = [entity(i, "active") for i in ("light.a", "light.b", "light.c", "light.n")]
+    requests = [
+        {"kind": "replace_references", "object_id": "light.a", "target": "light.n"},
+        {"kind": "replace_references", "object_id": "light.b", "target": "light.n"},
+        {"kind": "replace_references", "object_id": "light.c", "target": "light.a"},
+    ]
+    data = {(r["object_id"], r["target"]): (None, []) for r in requests}
+    plan = build_plan(snapshot(objects), requests, NOW, reference_data=data)
+    reasons = {a["object_id"]: a["reasons"] for a in plan["actions"]}
+    assert "target_duplicate" in reasons["light.a"] and "target_duplicate" in reasons["light.b"]
+    assert "target_replaced" in reasons["light.a"] and "target_replaced" in reasons["light.c"]
+    assert all(a["verdict"] == "blocked" and not a["executable"] for a in plan["actions"])
+
+
+def test_a_helper_that_reads_the_entity_is_named_in_the_verdict() -> None:
+    from custom_components.ha_housekeeper.cleanup import judge_entity_action
+
+    objects = {"sensor.src": {"object_id": "sensor.src", "status": "unavailable", "name": "S"}}
+    edges = [
+        {
+            "source": "config_entry:abc",
+            "target": "entity:sensor.src",
+            "relation": "REFERENCES",
+            "confidence": "probable",
+        }
+    ]
+    action = judge_entity_action("disable_entity", "sensor.src", objects, edges)
+    assert "feeds_helper" in action["reasons"]

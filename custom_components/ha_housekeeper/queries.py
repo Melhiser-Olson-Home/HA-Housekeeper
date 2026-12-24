@@ -27,12 +27,13 @@ CACHE_MAX = 200  # cached answers kept; per-entity queries would otherwise add o
 class QueryResult:
     """What ``cached_query`` found: the raw rows, whether they came from the cache, or ``busy``."""
 
-    __slots__ = ("busy", "cached", "raw")
+    __slots__ = ("age", "busy", "cached", "raw")
 
-    def __init__(self, raw: Any, *, cached: bool, busy: bool) -> None:
+    def __init__(self, raw: Any, *, cached: bool, busy: bool, age: float = 0.0) -> None:
         self.raw = raw
         self.cached = cached
         self.busy = busy
+        self.age = age  # seconds since the rows were read: 0 for a run just now
 
 
 def _consume(task: asyncio.Task[Any]) -> None:
@@ -62,7 +63,7 @@ async def cached_query(
     lock: asyncio.Lock = store.setdefault("reliability_lock", asyncio.Lock())
     kept = cache.get(name)
     if kept and not refresh and time.monotonic() - kept[0] < ttl:
-        return QueryResult(kept[1], cached=True, busy=False)
+        return QueryResult(kept[1], cached=True, busy=False, age=time.monotonic() - kept[0])
     task = inflight.get(name)
     if task is not None and task.done():
         # Finished, but its done callback has not cleared it yet.
@@ -71,7 +72,8 @@ async def cached_query(
     if task is None:
         if lock.locked():
             if kept:
-                return QueryResult(kept[1], cached=True, busy=False)
+                # Whatever age it has, also past the ttl: the caller must not call it fresh.
+                return QueryResult(kept[1], cached=True, busy=False, age=time.monotonic() - kept[0])
             return QueryResult(None, cached=False, busy=True)
 
         async def run() -> Any:
@@ -129,6 +131,90 @@ class ReplyStore:
         if self.replies:
             self.replies = {}
             self._store.async_delay_save(lambda: {"replies": self.replies}, REPLY_SAVE_DELAY)
+
+
+DAY = 86400
+DAY_KEEP = 24 * 3600  # a finished day is read again after this long (a purge from outside)
+
+
+def pieces(start: float, end: float, oldest: float) -> list[tuple[float, float, bool]]:
+    """Cut ``[start, end]`` into finished UTC days that may be kept and the live rest around them.
+
+    A day counts only when it lies wholly inside the window, has ended and is not older than
+    ``oldest`` (rows the recorder purges next); everything else stays one live piece per stretch.
+    """
+    today = end // DAY * DAY
+    day = -(-start // DAY) * DAY
+    found: list[tuple[float, float, bool]] = []
+    live_from = start
+    while day + DAY <= today:
+        if day >= oldest:
+            if live_from < day:
+                found.append((live_from, day, False))
+            found.append((day, day + DAY, True))
+            live_from = day + DAY
+        day += DAY
+    if live_from < end or not found:
+        found.append((live_from, end, False))
+    return found
+
+
+class DayCache:
+    """The results of finished days per query kind, beside the cached answers.
+
+    They sit in the same ``query_cache``, so whatever clears it after a purge clears these too. They
+    are read and written only by a job that holds the shared query lock.
+    """
+
+    def __init__(self, hass: HomeAssistant, kind: str) -> None:
+        from homeassistant.components.recorder import get_instance
+
+        self._cache: dict[str, tuple[float, Any]] = hass.data.setdefault(DOMAIN, {}).setdefault(
+            "query_cache", {}
+        )
+        self._kind = kind
+        keep = getattr(get_instance(hass), "keep_days", None)
+        # One day of margin: the nightly purge may already have thinned the oldest day.
+        self.oldest = (
+            time.time() - (keep - 1) * DAY
+            if isinstance(keep, int) and not isinstance(keep, bool)
+            else float("inf")
+        )
+
+    def get(self, day: float) -> Any:
+        kept = self._cache.get(f"day:{self._kind}:{int(day)}")
+        if kept is None or time.monotonic() - kept[0] >= DAY_KEEP:
+            return None
+        return kept[1]
+
+    def put(self, day: float, data: Any) -> None:
+        self._cache[f"day:{self._kind}:{int(day)}"] = (time.monotonic(), data)
+
+
+# How old a kept reply may get before the background renews it, per view kind.
+REFRESH_AGE = {
+    "reliability": 30 * 60,
+    "storms": 30 * 60,
+    "costs": 24 * 3600,  # a ranking over the whole database; it moves slowly
+    "db_health": 3 * 3600,
+}
+REFRESH_TICK = 5 * 60  # the background looks this often and renews one view at most
+
+
+def next_reply(replies: dict[str, dict[str, Any]], now: float) -> str | None:
+    """The kept reply the background renews next: the most overdue one, or None.
+
+    A reply counts as due one tick before its age is reached, so it never gets older than that age.
+    """
+    due, most = None, -1.0
+    for key, reply in replies.items():
+        limit = REFRESH_AGE.get(key.split(":")[0])
+        if limit is None:
+            continue
+        over = now - reply["computed_at"] - (limit - REFRESH_TICK)
+        if over >= 0 and over > most:
+            due, most = key, over
+    return due
 
 
 def kept_reply(

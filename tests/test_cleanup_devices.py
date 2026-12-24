@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -29,6 +30,7 @@ from custom_components.ha_housekeeper.cleanup import (  # noqa: E402
 )
 from custom_components.ha_housekeeper.cleanup_exec import (  # noqa: E402
     CleanupError,
+    CleanupRunner,
     entity_restorable,
 )
 
@@ -297,10 +299,26 @@ async def test_a_device_changed_after_the_preview_is_not_touched(hass: HomeAssis
     assert dr.async_get(hass).async_get(device.id).disabled_by is None
 
 
+async def test_a_device_created_again_is_not_written_over(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain="demo")
+    entry.add_to_hass(hass)
+    registry = dr.async_get(hass)
+    live = registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("demo", "x")}, name="Live"
+    )
+    data = {
+        "id": "gone",
+        "config_entry_id": entry.entry_id,
+        "identifiers": [["demo", "x"]],
+        "connections": [],
+    }
+    assert CleanupRunner(hass, SimpleNamespace())._restore_device(data) == "conflict_taken"
+    assert registry.async_get(live.id).name_by_user is None
+
+
 async def test_a_journal_from_before_single_config_entries_is_still_restored(
     hass: HomeAssistant,
 ) -> None:
-    from custom_components.ha_housekeeper.cleanup_exec import CleanupRunner
 
     scanner = await make_scanner(hass)
     config_entry, device, _, _ = await quarantined_device(

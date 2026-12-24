@@ -14,6 +14,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.core import HomeAssistant  # noqa: E402
 
 from custom_components.ha_housekeeper.backup_health import (  # noqa: E402
+    ATTEST_KINDS,
     AttestStore,
     collect,
     evaluate,
@@ -35,6 +36,7 @@ def backup(hours: float = 5, size: int = 1000, agents=("hassio.local", "cloud.cl
         "failed_agents": [],
         "protected": True,
         "automatic": True,
+        "database": True,
         **extra,
     }
 
@@ -58,6 +60,7 @@ def state(backups=None, **extra):
         "config": config(),
         "backups": [backup()] if backups is None else backups,
         "agent_errors": [],
+        "disk_free": 10_000,
         **extra,
     }
 
@@ -82,10 +85,19 @@ def test_a_sound_setup_is_all_ok() -> None:
         "size",
         "retention",
         "encryption",
+        "content",
+        "remote_age",
+        "space",
         "emergency_kit",
         "restore_test",
     }
     assert report["backup_count"] == 3 and len(report["backups"]) == 3
+
+
+def test_the_report_lists_at_most_twenty_backups_and_marks_the_own_ones() -> None:
+    many = [backup(hours) for hours in range(1, 26)] + [backup(0.5, own=True, partial=True)]
+    report, _ = judge(state(many))
+    assert len(report["backups"]) == 20 and report["backups"][0]["own"] is True
 
 
 def test_a_missing_backup_component_is_reported_not_guessed() -> None:
@@ -149,10 +161,18 @@ def test_a_failed_attempt_or_failed_target_is_a_problem() -> None:
     assert checks["last_run"]["level"] == "unknown"
 
 
+def test_a_running_backup_is_not_a_failed_attempt() -> None:
+    late = {"config": config(last_attempted=ago(minutes=5), last_completed=ago(hours=24))}
+    _, checks = judge({**state(), **late})
+    assert checks["last_run"]["values"]["failed_attempt"] is True  # unfinished and not running
+    _, checks = judge({**state(), **late, "running": True})
+    assert checks["last_run"]["level"] == "ok"
+
+
 def test_a_backup_only_on_the_local_target_is_a_note() -> None:
     _, checks = judge(state([backup(agents=("hassio.local",))]))
     assert checks["targets"]["level"] == "note"
-    assert checks["targets"]["values"] == {"local": ["hassio.local"], "remote": []}
+    assert checks["targets"]["values"] == {"local": ["hassio.local"], "remote": [], "at": None}
     _, checks = judge(state([backup(agents=("backup.local", "hassio.nas"))]))
     assert checks["targets"]["values"]["remote"] == ["hassio.nas"]
 
@@ -167,6 +187,34 @@ def test_an_unusual_size_is_a_note_against_the_median_of_the_backups_before() ->
     assert checks["size"]["values"]["baseline"] == 5  # only the five before the newest count
     assert judge(state([backup()]))[1]["size"]["level"] == "unknown"
     assert judge(state([backup(5, size=0), backup(29)]))[1]["size"]["level"] == "unknown"
+
+
+def test_only_automatic_and_manual_backups_affect_the_report() -> None:
+    app_update = backup(1, size=5, agents=("hassio.local",), automatic=False, ha_included=False)
+    automatic = backup(10, size=1000)
+    manual = backup(30, size=1100, automatic=False)
+    other_tool = backup(20, size=1050, automatic=None)  # e.g. Google Drive Backup
+    report, checks = judge(state([app_update, automatic, other_tool, manual]))
+    assert report["backup_count"] == 3
+    assert [item["automatic"] for item in report["backups"]] == [True, None, False]
+    assert checks["newest"]["values"]["age_hours"] == 10
+    assert checks["targets"]["level"] == "ok"
+    assert checks["size"]["level"] == "ok"
+    assert checks["retention"]["values"]["count"] == 3
+    _, empty_checks = judge(state([app_update], config=config(agent_ids=[])))
+    assert empty_checks["setup"]["level"] == "problem"
+    assert empty_checks["newest"]["level"] == "problem"
+
+
+def test_confirmed_external_storage_overrides_name_based_guess() -> None:
+    local_only = state([backup(agents=("hassio.local",))])
+    _, checks = judge(local_only, attest={**ATTEST, "targets": ago(days=2)})
+    assert checks["targets"]["level"] == "ok"
+    assert checks["targets"]["values"]["at"] == ago(days=2)
+    _, checks = judge(local_only, attest=ATTEST)
+    assert checks["targets"]["level"] == "note"
+    _, checks = judge(state([]), attest={**ATTEST, "targets": ago(days=2)})
+    assert checks["targets"]["level"] == "unknown"
 
 
 def test_retention_and_age_of_the_oldest_backup() -> None:
@@ -191,6 +239,10 @@ def test_encryption_needs_the_password_and_a_protected_newest_backup() -> None:
         checks["encryption"]["level"] == "note"
         and checks["encryption"]["values"]["newest_protected"] is False
     )
+    _, checks = judge(
+        {**state(), "config": config(encrypted=False)}, attest={**ATTEST, "encryption": ago(days=2)}
+    )
+    assert checks["encryption"]["level"] == "ok" and checks["encryption"]["values"]["at"]
 
 
 def test_what_only_the_person_knows_is_a_note_until_confirmed() -> None:
@@ -223,6 +275,15 @@ def test_backups_before_risky_plans_are_matched_by_time() -> None:
     assert "plan_backups" not in checks
     many = [{"id": str(i), "at": ago(days=60 + i)} for i in range(9)]
     assert judge(state([created]), plans=many)[1]["plan_backups"]["values"]["checked"] == 5
+
+
+def test_many_or_large_housekeeper_backups_are_a_hint_to_clean_up() -> None:
+    few = [backup(i + 1, own=True) for i in range(9)]
+    assert "own_backups" not in judge(state(few))[1]
+    assert judge(state(few + [backup(30, own=True)]))[1]["own_backups"]["values"]["count"] == 10
+    big = [backup(1, size=6 * 1024**3, own=True), backup(2)]
+    check = judge(state(big))[1]["own_backups"]
+    assert check["level"] == "note" and check["values"] == {"count": 1, "size": 6 * 1024**3}
 
 
 def test_only_executed_plans_with_a_recorded_backup_count() -> None:
@@ -298,7 +359,18 @@ async def test_the_collector_reads_the_manager_without_leaking_names_or_secrets(
         "failed_agents",
         "protected",
         "automatic",
+        "ha_included",
+        "own",
         "partial",
+        "id",
+        "name",
+        "version",
+        "database",
+        "apps",
+        "folders",
+        "failed_apps",
+        "failed_folders",
+        "agent_sizes",
     }
     report = evaluate(collected, NOW, ATTEST, [])
     assert report["available"] is True and report["checks"][0]["id"] == "setup"
@@ -327,9 +399,16 @@ async def test_the_attestations_survive_a_restart_and_reject_unknown_kinds(
 ) -> None:
     store = AttestStore(hass)
     await store.async_load()
-    assert store.record == {"emergency_kit": None, "restore_test": None}
+    assert store.record == {
+        "targets": None,
+        "emergency_kit": None,
+        "restore_test": None,
+        "encryption": None,
+        "external": None,
+    }
     store.set("emergency_kit")
     store.set("restore_test", date(2026, 9, 1))
+    store.set("targets", date(2026, 9, 2))
     assert store.record["restore_test"] == "2026-09-01T00:00:00+00:00"
     with pytest.raises(ValueError):
         store.set("backup_ok")
@@ -337,6 +416,10 @@ async def test_the_attestations_survive_a_restart_and_reject_unknown_kinds(
         store.clear("nonsense")
     await hass.async_block_till_done()
     await store._store.async_save(dict(store.record))
+    made = datetime(2026, 1, 1, tzinfo=UTC)
+    store.keep_report({"available": True}, made)
+    assert store.recent_report(made + timedelta(hours=1)) == {"available": True}
+    assert store.recent_report(made + timedelta(hours=4)) is None
     again = AttestStore(hass)
     await again.async_load()
     assert again.record == store.record
@@ -348,4 +431,52 @@ async def test_the_attestations_survive_a_restart_and_reject_unknown_kinds(
     }
     broken = AttestStore(hass)
     await broken.async_load()
-    assert broken.record == {"emergency_kit": None, "restore_test": None}
+    assert broken.record == dict.fromkeys(ATTEST_KINDS)
+
+
+def test_the_content_of_the_newest_backup_is_judged() -> None:
+    assert judge(state())[1]["content"]["level"] == "ok"
+    failed = judge(state([backup(failed_apps=["Cloudflared"])]))[1]["content"]
+    assert failed["level"] == "problem" and failed["values"]["failed"] == ["Cloudflared"]
+    assert judge(state([backup(database=False)]))[1]["content"]["level"] == "note"
+    assert judge(state([backup(database=None)]))[1]["content"]["level"] == "unknown"
+
+
+def test_the_newest_copy_on_each_external_target_must_not_be_old() -> None:
+    both = [backup(5, agents=("hassio.local",)), backup(29, agents=("hassio.local", "cloud.cloud"))]
+    check = judge(state(both))[1]["remote_age"]
+    assert check["level"] == "ok" and check["values"]["agents"][0]["agent"] == "cloud.cloud"
+    old = [
+        backup(5, agents=("hassio.local",)),
+        backup(24 * 9, agents=("hassio.local", "cloud.cloud")),
+    ]
+    stale = judge(state(old))[1]["remote_age"]
+    assert stale["level"] == "note" and stale["values"]["stale"] == ["cloud.cloud"]
+    assert "remote_age" not in judge(state([backup(agents=("hassio.local",))]))[1]
+
+
+def test_the_next_backup_must_fit_on_the_local_target() -> None:
+    newest = [backup(5, size=1000)]
+    assert judge(state(newest, disk_free=2000))[1]["space"]["level"] == "ok"
+    assert judge(state(newest, disk_free=1200))[1]["space"]["level"] == "note"
+    assert judge(state(newest, disk_free=900))[1]["space"]["level"] == "problem"
+    assert judge(state(newest, disk_free=None))[1]["space"]["level"] == "unknown"
+    assert "space" not in judge(state([backup(5, agents=("cloud.cloud",))]))[1]
+
+
+def test_housekeeper_backups_never_count_as_the_backup_strategy() -> None:
+    own = backup(1, own=True, database=True, agents=("backup.local",))
+    report, checks = judge({**state([own]), "config": config(agent_ids=[])})
+    assert checks["setup"]["level"] == "problem" and checks["newest"]["level"] == "problem"
+    assert report["backup_count"] == 0 and report["backups"][0]["own"] is True
+    _, checks = judge(state([own, backup(10)]))
+    assert checks["newest"]["values"]["age_hours"] == 10
+
+
+def test_backups_made_outside_home_assistant_leave_out_its_checks() -> None:
+    own = backup(1, own=True, size=1000, agents=("backup.local",))
+    docker = {**state([own], disk_free=900), "config": config(agent_ids=[], recurrence="never")}
+    report, checks = judge(docker, attest={"external": ago(days=2)})
+    assert set(checks) == {"external", "space", "restore_test"}
+    assert checks["external"]["level"] == "ok" and checks["space"]["level"] == "problem"
+    assert report["own_count"] == 1 and report["attest"]["external"] == ago(days=2)

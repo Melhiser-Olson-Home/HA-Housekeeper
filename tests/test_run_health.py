@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from custom_components.ha_housekeeper.run_health import evaluate, static_traits
+from custom_components.ha_housekeeper.run_health import LIMIT, evaluate, static_traits
 from custom_components.ha_housekeeper.runs import (
     ALREADY,
     CONDITION,
@@ -16,6 +16,7 @@ from custom_components.ha_housekeeper.runs import (
     MAXED,
     OK,
     RUNS,
+    STOPPED,
 )
 
 NOW = datetime(2026, 10, 8, 12, 0, tzinfo=UTC)
@@ -252,6 +253,7 @@ def test_ignored_and_unknown_automations_are_left_out_and_rows_are_ranked() -> N
     assert [r["entity_id"] for r in muted["items"]] == ["automation.other"]
     row = result["items"][0]
     assert row["per_day"] == [0, 0, 0, 0, 0, 0, 10] and row["errors"] == 8
+    assert len(row["per_day_30"]) == 30 and row["per_day_30"][-1] == 10
 
 
 def test_a_script_is_keyed_by_its_entity_id() -> None:
@@ -272,3 +274,27 @@ def test_the_result_counts_the_automations_it_left_out() -> None:
     result = evaluate({}, [OBJ, other], {}, {"automation.other"}, [], NOW, None)
     assert result["excluded"] == {"ignored": 1}
     assert evaluate({}, [OBJ], {}, set(), [], NOW, None)["excluded"] == {"ignored": 0}
+
+
+def test_the_rows_are_cut_for_the_panel_but_not_for_the_one_who_rates_all_of_them() -> None:
+    days: dict = {}
+    put(days, 0, runs=10, ok=2, err=8)  # failing: a row with a finding
+    count = LIMIT + 5
+    objects = [
+        {**OBJ, "object_id": f"automation.a{i}", "automation_id": str(i), "name": f"A{i}"}
+        for i in range(count)
+    ]
+    items = {f"automation.{i}": {"days": days} for i in range(count)}  # by the unique id
+    args = (items, objects, {}, set(), [], NOW, None)
+    assert len(evaluate(*args)["items"]) == LIMIT
+    assert len(evaluate(*args, None, None)["items"]) == count
+
+
+def test_a_run_that_stopped_at_a_condition_of_the_actions_is_not_a_failure() -> None:
+    c = counters(runs=7)
+    c[STOPPED] = 7
+    entry = {"c": c, "a": {"action/1": 7}}
+    days = {TODAY.isoformat(): entry}
+    actions = [{"action": "script.a"}, {"condition": "template", "value_template": "{{ x }}"}]
+    assert "never_ok" not in kinds(rate(days, actions=actions))
+    assert "never_ok" in kinds(rate(days, actions=[{"action": "script.a"}, {"delay": 5}]))

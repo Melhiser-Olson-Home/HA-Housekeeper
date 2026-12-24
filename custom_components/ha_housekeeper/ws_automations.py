@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -13,13 +13,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from . import refactor as refactor_module
-from .blueprints import async_blueprints
+from .blueprints import async_blueprint_detail, async_blueprints
 from .const import DOMAIN
 from .correlation import correlate
 from .criteria import THRESHOLDS as CRITERIA_LIMITS
 from .dry_run import Context as DryRunContext
 from .dry_run import dry_run as run_dry
 from .inventory import InventoryScanner
+from .maintenance import repair_details
 from .quality import build as build_quality
 from .run_health import report as runs_report
 from .runs import run_key
@@ -65,18 +66,19 @@ async def websocket_automation_quality(
     """Seven separate quality dimensions per automation; reads only."""
     try:
         async with asyncio.timeout(RUNS_TIMEOUT):
-            runs = await runs_report(scanner)
+            runs = await runs_report(scanner, full=True)
             snapshot = await scanner.async_get_snapshot()
     except Exception as err:
         connection.send_error(msg["id"], "quality_failed", f"{type(err).__name__}: {err}")
         return
     result = build_quality(
         snapshot,
-        runs,
+        cast(dict[str, Any], runs),
         runs["conflicts"]["items"],
         scanner.criteria,
         datetime.now(UTC).date(),
         lambda entity_id: (scanner.get_details("automation", entity_id) or {}).get("actions"),
+        lambda entity_id: (scanner.get_details("script", entity_id) or {}).get("actions"),
     )
     connection.send_result(msg["id"], _versioned(result))
 
@@ -368,6 +370,72 @@ async def websocket_blueprints(
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/blueprint_detail",
+        vol.Required("domain"): vol.In(("automation", "script")),
+        vol.Required("path"): str,
+    }
+)
+@websocket_api.async_response
+@with_scanner
+async def websocket_blueprint_detail(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """One blueprint with its inputs, its file and what each automation or script set. Read-only."""
+    try:
+        component = scanner._runtime_component(msg["domain"])
+        known = scanner._existing_objects()["entity"]
+        result = await async_blueprint_detail(
+            hass, msg["domain"], msg["path"], list(component.entities) if component else [], known
+        )
+    except Exception as err:
+        connection.send_error(msg["id"], "blueprint_detail_failed", f"{type(err).__name__}: {err}")
+        return
+    connection.send_result(msg["id"], _versioned(result))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/watches"})
+@websocket_api.async_response
+@with_scanner
+async def websocket_watches(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """The watches after updates, newest first. Reads stored samples only."""
+    connection.send_result(
+        msg["id"],
+        _versioned(
+            {
+                "hours": scanner.watch_hours,
+                "watches": scanner.watch.report(scanner.watch_marked()),
+                "repairs": await repair_details(hass),
+            }
+        ),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/watch_end"})
+@websocket_api.async_response
+@with_scanner
+async def websocket_watch_end(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """End the open watch now; what it has measured so far is judged as it stands."""
+    connection.send_result(msg["id"], _versioned({"ended": scanner.end_watch()}))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/correlations"})
 @websocket_api.async_response
 @with_scanner
@@ -379,14 +447,19 @@ async def websocket_correlations(
 ) -> None:
     """Findings that began at about the time of an update or restart. Reads the last scan only."""
     snapshot = await scanner.async_get_snapshot()
-    result = correlate(snapshot["findings"], [*scanner.events.recent(), *scanner.notes.as_events()])
+    # A change of a check is neither an update nor a restart: it must not become the reason of a finding.
+    events = scanner.events.recent(skip=("check_change",))
+    result = correlate(snapshot["findings"], [*events, *scanner.notes.as_events()])
     connection.send_result(msg["id"], _versioned(result))
 
 
 def async_register(hass: HomeAssistant) -> None:
     """Register the commands of this part."""
     websocket_api.async_register_command(hass, websocket_blueprints)
+    websocket_api.async_register_command(hass, websocket_blueprint_detail)
     websocket_api.async_register_command(hass, websocket_correlations)
+    websocket_api.async_register_command(hass, websocket_watches)
+    websocket_api.async_register_command(hass, websocket_watch_end)
     websocket_api.async_register_command(hass, websocket_automation_runs)
     websocket_api.async_register_command(hass, websocket_automation_quality)
     websocket_api.async_register_command(hass, websocket_criteria)

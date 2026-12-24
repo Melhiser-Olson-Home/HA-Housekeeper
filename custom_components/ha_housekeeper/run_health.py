@@ -13,6 +13,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from . import conflicts
+from .config_changes import before_after
 from .const import IGNORE_LABEL
 from .payloads import RunsResult
 from .runs import (
@@ -26,10 +27,12 @@ from .runs import (
     MAXED,
     OK,
     RUNS,
+    STOPPED,
     run_key,
 )
 
 WINDOW_DAYS = 7
+TREND_DAYS = 30  # the run history of the detail page
 BASELINE_DAYS = 28  # the days before the window that give an automation its own normal
 MIN_BASELINE_DAYS = 7
 FAIL_MIN_ERRORS = 3
@@ -163,14 +166,15 @@ def _failing(total: list[int], steps: dict[str, int]) -> dict[str, Any] | None:
         return None
     level = "red" if errors / runs >= FAIL_RED_RATE else "warn"
     top = max(steps.items(), key=lambda kv: kv[1]) if steps else None
-    repeated = top is not None and top[1] >= FAIL_MIN_ERRORS
+    top_step, top_count = top if top is not None else (None, 0)
+    repeated = top is not None and top_count >= FAIL_MIN_ERRORS
     return _finding(
         "failing",
         level,
         errors=errors,
         runs=runs,
-        step=top[0] if repeated else None,
-        step_count=top[1] if repeated else None,
+        step=top_step if repeated else None,
+        step_count=top_count if repeated else None,
     )
 
 
@@ -244,6 +248,24 @@ def _after_update(
     return None
 
 
+def _guard_stops(window: list[dict[str, Any]], actions: Any) -> int:
+    """Aborted runs that stopped at a ``condition`` or ``stop`` of the actions: they ended on purpose."""
+    count = 0
+    for entry in window:
+        for step, runs in (entry.get("a") or {}).items():
+            node, found = actions, False
+            for part in step.split("/")[1:]:
+                try:
+                    node = node[int(part)] if isinstance(node, list) else node[part]
+                except (KeyError, IndexError, ValueError, TypeError):
+                    node = None
+                    break
+                found = found or (isinstance(node, dict) and "condition" in node)
+            if found or (isinstance(node, dict) and "stop" in node):
+                count += runs
+    return count
+
+
 def _iso_days(first: date, last: date) -> list[str]:
     return [(first + timedelta(days=n)).isoformat() for n in range((last - first).days + 1)]
 
@@ -256,6 +278,8 @@ def evaluate(
     updates: list[dict[str, Any]],
     now: datetime,
     since: str | None,
+    changes: dict[str, dict[str, Any]] | None = None,
+    limit: int | None = LIMIT,
 ) -> RunsResult:
     """Rate every automation and script that has numbers or a structural reason to look.
 
@@ -276,6 +300,9 @@ def evaluate(
         window = _span(days, today, 0, WINDOW_DAYS - 1)
         baseline = _span(days, today, WINDOW_DAYS, WINDOW_DAYS + BASELINE_DAYS - 1)
         total = _sum(window)
+        guards = min(_guard_stops(window, actions.get(entity_id)), total[STOPPED])
+        total[STOPPED] -= guards
+        total[CONDITION] += guards
         steps: dict[str, int] = {}
         for entry in window:
             for step, count in (entry.get("s") or {}).items():
@@ -336,7 +363,18 @@ def evaluate(
                     ][RUNS]
                     for back in range(WINDOW_DAYS - 1, -1, -1)
                 ],
+                "per_day_30": [
+                    (days.get((today - timedelta(days=back)).isoformat()) or {"c": [0] * FIELDS})[
+                        "c"
+                    ][RUNS]
+                    for back in range(TREND_DAYS - 1, -1, -1)
+                ],
                 "lower_bound": any(entry.get("lo") for entry in window),
+                "change": before_after(
+                    days,
+                    ((changes or {}).get(f"{obj['object_type']}.{entity_id}") or {}).get("at"),
+                    today,
+                ),
                 "findings": findings,
             }
         )
@@ -355,18 +393,87 @@ def evaluate(
         "since": since,
         "total": len(rows),
         "excluded": {"ignored": left_out},
-        "items": rows[:LIMIT],
+        "items": rows[:limit],  # type: ignore[typeddict-item]
     }
 
 
-async def report(scanner: Any) -> RunsResult:
-    """Collect the newest runs, then rate everything; reads traces and the snapshot only."""
-    await scanner.runs.async_collect()
-    snapshot = await scanner.async_get_snapshot()
-    ignored = {f["object_id"] for f in snapshot.get("findings", []) if f.get("ignored")} | {
+RUN_RULES = {"failing": "run_failing", "never_ok": "never_ok"}
+RUN_CONFIDENCE = {"never_ok": 0.9, "failing": 0.75}  # reported by the run counts / drawn from them
+
+
+def run_findings(
+    items: dict[str, dict[str, Any]],
+    objects: list[dict[str, Any]],
+    now: datetime,
+    changed: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """The two judgements of the run counts that are a finding: failing again and again, never ending well.
+
+    Computed from the numbers the daily collection kept, without any query. The action trees of
+    ``objects`` let a run that ended on a condition count as such, as in the runs view. ``run_level`` is the colour of
+    the judgement: red becomes a high impact, yellow a medium one. ``changed`` names the day an
+    automation or script was last changed: only the runs after that day are judged, as the runs
+    before it, and those of the day itself, belong to the old version.
+    """
+    if changed:
+        items = dict(items)
+        for obj in objects:
+            day = changed.get(obj["object_id"])
+            if day and (stored := items.get(run_key(obj))):
+                later = {d: v for d, v in (stored.get("days") or {}).items() if d > day}
+                items[run_key(obj)] = {**stored, "days": later}
+    actions = {
+        obj["object_id"]: obj.get("actions")
+        for obj in objects
+        if obj["object_type"] in ("automation", "script")
+    }
+    result = evaluate(items, objects, actions, set(), [], now, None)
+    return [
+        {
+            "rule_id": f"{row['object_type']}.{RUN_RULES[found['kind']]}",
+            "object_id": row["entity_id"],
+            "classification": "problem",
+            "confidence": RUN_CONFIDENCE[found["kind"]],
+            "first_detected_at": None,
+            "run_level": found["level"],
+            "evidence": [
+                {
+                    "kind": RUN_RULES[found["kind"]],
+                    "source": "runs",
+                    "runs": row["runs"],
+                    "errors": row["errors"],
+                    "window_days": WINDOW_DAYS,
+                }
+            ],
+        }
+        for row in result["items"]
+        for found in row["findings"]
+        if found["kind"] in RUN_RULES
+    ]
+
+
+async def report(
+    scanner: Any, snapshot: dict[str, Any] | None = None, *, full: bool = False
+) -> RunsResult:
+    """Collect the newest runs, then rate everything; reads traces and the snapshot only.
+
+    With a ``snapshot`` (the scan that has just built it) nothing is collected or awaited: the
+    runs are those the daily collection kept. With ``full`` the rows and conflicts are not cut to
+    the length of the lists sent to the panel, for a caller that rates all of them.
+    """
+    limit = None if full else LIMIT
+    if snapshot is None:
+        await scanner.runs.async_collect()
+        snapshot = await scanner.async_get_snapshot()
+    # Only the label takes an automation out of the run statistics; ignoring or keeping a finding
+    # hides that finding, not the runs.
+    labelled = {
         item["object_id"]
         for item in snapshot["objects"]
         if item["object_type"] == "entity" and IGNORE_LABEL in (item.get("labels") or [])
+    }
+    hidden = {
+        (f["rule_id"], f["object_id"]) for f in snapshot.get("findings", []) if f.get("ignored")
     }
     actions = {}
     autos = []
@@ -374,7 +481,7 @@ async def report(scanner: Any) -> RunsResult:
         if obj["object_type"] in ("automation", "script"):
             details = scanner.get_details(obj["object_type"], obj["object_id"]) or {}
             actions[obj["object_id"]] = details.get("actions")
-            if obj["object_type"] == "automation" and obj["object_id"] not in ignored:
+            if obj["object_type"] == "automation" and obj["object_id"] not in labelled:
                 autos.append(
                     {
                         **{k: obj.get(k) for k in ("name", "status", "source")},
@@ -390,15 +497,32 @@ async def report(scanner: Any) -> RunsResult:
         scanner.runs.items,
         snapshot["objects"],
         actions,
-        ignored,
+        labelled,
         updates,
         datetime.now(UTC),
         scanner.runs.since,
+        scanner.config_changes.items,
+        limit,
     )
+    for row in result["items"]:
+        row["findings"] = [
+            f
+            for f in row["findings"]
+            if f["kind"] not in RUN_RULES
+            or (f"{row['object_type']}.{RUN_RULES[f['kind']]}", row["entity_id"]) not in hidden
+        ]
     found = conflicts.find(
         [a for a in autos if a["source"] != "state_fallback"],
         snapshot["edges"],
         scanner.runs.items,
         datetime.now(UTC).date(),
+        None if full else conflicts.LIMIT,
     )
+    now = datetime.now(UTC)
+    for item in found["items"]:
+        if info := scanner.ignored.info(item["key"], now):
+            item["ignored"] = True
+            item["decision"] = {k: info[k] for k in ("kind", "reason", "until")}
+    found["known"] = sum(1 for item in found["items"] if item.get("ignored"))
+    found["total"] -= found["known"]
     return {**result, "conflicts": found, "thresholds": THRESHOLDS}

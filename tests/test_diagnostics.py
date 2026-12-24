@@ -368,3 +368,94 @@ async def test_a_call_criterion_counts_only_calls_of_its_own_run(hass: HomeAssis
     assert store.stats(AUTO, dt_util.utcnow().date()) == {"ok": 2, "missed": 2}
     store.cancel_all()
     unsub()
+
+
+def test_scripts_get_four_dimensions_and_count_their_callers(hass: HomeAssistant) -> None:
+    snapshot = _snapshot()
+    for name in ("used", "lonely"):
+        snapshot["objects"].append(
+            {
+                "object_type": "script",
+                "object_id": f"script.{name}",
+                "name": name,
+                "status": "active",
+            }
+        )
+    snapshot["objects"].append(
+        {"object_type": "script", "object_id": "script.boss", "name": "boss", "status": "active"}
+    )
+    snapshot["edges"].append(
+        {"source": f"automation:{AUTO}", "target": "entity:script.used", "relation": "TARGETS"}
+    )
+    calls = {
+        "script.boss": [{"sequence": [{"action": "script.used"}, {"service": "script.turn_on"}]}]
+    }
+    result = build(
+        snapshot, {"items": []}, [], CriteriaStore(hass), TODAY, lambda entity_id: [], calls.get
+    )
+    scripts = {r["entity_id"]: r for r in result["scripts"]}
+    assert list(scripts["script.used"]["dimensions"]) == result["script_dimensions"]
+    assert scripts["script.used"]["callers"] == {"automation": 1, "script": 1}
+    assert scripts["script.lonely"]["callers"] == {"automation": 0, "script": 0}
+    assert len(result["items"]) == 2 and result["scripts_total"] == 3
+
+
+def test_the_diagnostic_meta_keeps_no_path_or_agent_account() -> None:
+    from custom_components.ha_housekeeper.diagnostics import _agent_kinds, diagnostic_meta
+
+    meta = {
+        "coverage": [
+            {"source": "dashboards", "state": "partial", "items": [{"id": "kinderzimmer-anna"}]},
+            {"source": "scenes", "state": "checked"},
+        ]
+    }
+    shown = diagnostic_meta(meta)["coverage"]
+    assert shown[0]["items"] == 1 and "kinderzimmer-anna" not in str(shown)
+    assert _agent_kinds(["onedrive.account-123", "backup.local"]) == ["onedrive", "backup"]
+
+
+async def test_a_planned_write_of_the_criteria_is_not_pushed_out_by_every_run(hass) -> None:
+    from unittest.mock import patch
+
+    from custom_components.ha_housekeeper.criteria import SAVE_DELAY, CriteriaStore
+
+    store = CriteriaStore(hass)
+    with patch.object(store._store, "async_delay_save") as save:
+        store._record("automation.a", "c1", ok=True)
+        store._record("automation.a", "c1", ok=False)
+        assert save.call_count == 1 and save.call_args.args[1] == SAVE_DELAY
+        store.set("automation.a", [])  # the person's own change is written soon
+        assert save.call_count == 2 and save.call_args.args[1] == 10
+
+
+async def test_coverage_does_not_always_count_the_automations_at_the_head_of_the_list(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from custom_components.ha_housekeeper.coverage import MAX_PER_COLLECTION, CoverageStore
+
+    start = dt_util.utcnow() - timedelta(days=10)
+    round_no = {"n": 0}
+
+    async def listed(hass_, domain, item):
+        # Every automation has a new run in every round, so the cap per round always bites.
+        return [
+            {
+                "item_id": f"a{n}",
+                "run_id": f"r{round_no['n']}-{n}",
+                "state": "stopped",
+                "timestamp": {"start": start, "finish": start + timedelta(seconds=1)},
+            }
+            for n in range(MAX_PER_COLLECTION * 2)
+        ]
+
+    async def traced(hass_, key, run_id):
+        return {"trace": {"trigger/0": []}}
+
+    monkeypatch.setattr("homeassistant.components.trace.util.async_list_traces", listed)
+    monkeypatch.setattr("homeassistant.components.trace.util.async_get_trace", traced)
+    store = CoverageStore(hass)
+    store.set_enabled(True)
+    for round_no["n"] in range(3):
+        await store.async_collect()
+    # With the first MAX_PER_COLLECTION always taken, a40 and later would never be counted.
+    assert all(f"automation.a{n}" in store.items for n in range(MAX_PER_COLLECTION * 2))

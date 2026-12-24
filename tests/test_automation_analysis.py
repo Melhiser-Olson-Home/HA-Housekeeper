@@ -95,6 +95,28 @@ def test_missing_references_ignore_dynamic_and_existing_targets() -> None:
     assert [item["object_id"] for item in missing] == ["light.missing", "missing-device"]
 
 
+def test_unknown_tag_is_missing_only_for_a_trigger_and_only_with_a_tag_store() -> None:
+    config = {
+        "triggers": [{"trigger": "tag", "tag_id": "gone"}],
+        "actions": [{"action": "tag.scan_tag", "data": {"tag_id": "new"}}],
+    }
+    references = analysis.extract_references(config)
+
+    missing = analysis.missing_references(references, {"tag": {"kept"}})
+    assert [item["object_id"] for item in missing] == ["gone"]
+    assert analysis.missing_references(references, {"entity": set()}) == []
+
+
+def test_none_entity_is_a_blueprint_placeholder_not_missing() -> None:
+    references = [
+        {"kind": "entity", "object_id": "scene.none"},
+        {"kind": "entity", "object_id": "scene.gone"},
+    ]
+    missing = analysis.missing_references(references, {"entity": set()})
+
+    assert [item["object_id"] for item in missing] == ["scene.gone"]
+
+
 def test_template_reference_is_left_to_home_assistant_runtime_extraction() -> None:
     references = analysis.extract_references(
         {"actions": [{"target": {"entity_id": "{{ states('input_text.target') }}"}}]}
@@ -121,3 +143,17 @@ def test_a_template_object_is_no_concrete_id() -> None:
 
     assert not analysis.is_concrete_id(Template())
     assert analysis.is_concrete_id("light.kitchen")
+
+
+def test_a_device_id_that_is_no_home_assistant_id_is_no_reference() -> None:
+    real = "0123456789abcdef0123456789abcdef"
+    references = analysis.extract_references(
+        {
+            "actions": [
+                {"data": {"device_id": "tamer's Echo Show"}},
+                {"target": {"device_id": real}},
+            ]
+        }
+    )
+
+    assert [(item["kind"], item["object_id"]) for item in references] == [("device", real)]

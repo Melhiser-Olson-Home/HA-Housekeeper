@@ -1,11 +1,11 @@
 // Renaming one entity and giving an entity or device an area, from its detail page. Both end in a plan
 // like the bulk forms of the policy list. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  deTitle: "Umbenennen und Bereich", deNewId: "Neue ID", deBadId: "Erlaubt sind a–z, 0–9 und _.", deRename: "Umbenennen vorbereiten", deAssign: "Bereich zuweisen", deRenameShort: "Vorbereiten", deAssignShort: "Zuweisen",
+  deTitle: "Umbenennen und Bereich", deNewId: "Neue ID", deBadId: "Erlaubt sind a–z, 0–9 und _.", deRename: "Umbenennen: Vorschau", deAssign: "Bereich zuweisen", deRenameShort: "Vorbereiten", deAssignShort: "Zuweisen",
   deArea: "Bereich", deNoArea: "Kein Bereich", deAreaNow: "Heute: {area}", deRenameNote: "Verweise in Automationen, Skripten und Szenen schreibt Housekeeper mit um.",
 });
 Object.assign(TEXT.en, {
-  deTitle: "Rename and area", deNewId: "New ID", deBadId: "Only a–z, 0–9 and _ are allowed.", deRename: "Prepare rename", deAssign: "Assign area", deRenameShort: "Prepare", deAssignShort: "Assign",
+  deTitle: "Rename and area", deNewId: "New ID", deBadId: "Only a–z, 0–9 and _ are allowed.", deRename: "Rename: preview", deAssign: "Assign area", deRenameShort: "Prepare", deAssignShort: "Assign",
   deArea: "Area", deNoArea: "No area", deAreaNow: "Now: {area}", deRenameNote: "Housekeeper rewrites references in automations, scripts and scenes as well.",
 });
 
@@ -20,7 +20,8 @@ class DetailEditMixin {
     const now = this.areaName(item), suggest = !item.area_id;
     const renameControls = item.object_type === "entity" ? `<span class="deid"><span class="mono">${this.esc(item.object_id.split(".")[0])}.</span><input id="de-id" data-de-id value="${this.esc(e.value)}" autocomplete="off" spellcheck="false" aria-label="${this.esc(this.t("deNewId"))}"></span>
         <button type="submit" class="btn primary" data-de-rename-btn ${this.detailIdOk(item, e.value) && !this.planBusy ? "" : "disabled"}>${this.t(short ? "deRenameShort" : "deRename")}</button>` : "";
-    const areaControls = areas.length ? `<select id="de-area" data-de-area-select aria-label="${this.esc(this.t("deArea"))}">${suggest ? `<option value="">${this.t("areaSuggest")}</option>` : ""}${areas.map(a => `<option value="${this.esc(a.object_id)}" ${e.area === a.object_id ? "selected" : ""}>${this.esc(a.name)}</option>`).join("")}</select>
+    // The backend only fills an empty area, so a set one is not offered for change here.
+    const areaControls = areas.length && item.area_id ? `<small class="factnote">${this.t("deAreaKept")}</small>` : areas.length ? `<select id="de-area" data-de-area-select aria-label="${this.esc(this.t("deArea"))}">${suggest ? `<option value="">${this.t("areaSuggest")}</option>` : ""}${areas.map(a => `<option value="${this.esc(a.object_id)}" ${e.area === a.object_id ? "selected" : ""}>${this.esc(a.name)}</option>`).join("")}</select>
         <button type="submit" class="btn primary" data-de-area-btn ${(suggest || e.area !== item.area_id) && !this.planBusy ? "" : "disabled"}>${this.t(short ? "deAssignShort" : "deAssign")}</button>` : "";
     return { e, now, suggest, renameControls, areaControls, hasAreas: areas.length > 0 };
   }
@@ -30,9 +31,11 @@ class DetailEditMixin {
     const { e, now, suggest, renameControls, areaControls, hasAreas } = this.detailEditParts(item);
     const rename = renameControls ? `<form class="deform" data-de-rename><label for="de-id"><strong>${this.t("deNewId")}</strong></label>${renameControls}
         <small class="factnote">${this.t("deRenameNote")}</small></form>` : "";
-    const assign = hasAreas ? `<form class="deform" data-de-area><label for="de-area"><strong>${this.t("deArea")}</strong><small class="denow${now ? "" : " none"}">${this.t("deAreaNow", { area: now || this.t("deNoArea") })}</small></label>${areaControls}
+    const assign = hasAreas ? `<form class="deform" data-de-area><label for="de-area"><strong>${this.t("deArea")}</strong><small class="denow${now ? "" : " none"}">${this.t("deAreaNow", { area: this.esc(now || this.t("deNoArea")) })}</small></label>${areaControls}
         ${suggest ? `<small class="factnote">${this.t("areaNote")}</small>` : ""}</form>` : `<small class="factnote">${this.t("areaNone")}</small>`;
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("deTitle")}</h2></div><div class="pad">${rename}${assign}${e.error ? `<small class="error" role="alert">${this.esc(this.t(e.error))}</small>` : ""}</div></section>`;
+    // Rarely needed, so it starts closed; an error from the last try keeps it open.
+    const body = `<div class="pad">${rename}${assign}${e.error ? `${this.notice("err", this.t(e.error))}` : ""}</div>`;
+    return `<section class="panel">${this.fold("detail_edit", { title: this.t("deTitle") }, body, false, e.error ? true : undefined)}</section>`;
   }
 
   // The same forms as rows of the tab "Actions": the name and the explanation on the left, the controls on the right.
@@ -41,9 +44,9 @@ class DetailEditMixin {
     const { e, now, suggest, renameControls, areaControls, hasAreas } = this.detailEditParts(item, true);
     const rows = [];
     if (renameControls) rows.push(this.actRow(this.t("deNewId"), this.t("deRenameNote"), `<form class="deform" data-de-rename>${renameControls}</form>`));
-    const areaHint = [this.t("deAreaNow", { area: now || this.t("deNoArea") }), suggest && hasAreas ? this.t("areaNote") : ""].filter(Boolean).join(" · ");
+    const areaHint = [this.t("deAreaNow", { area: this.esc(now || this.t("deNoArea")) }), suggest && hasAreas ? this.t("areaNote") : ""].filter(Boolean).join(" · ");
     rows.push(hasAreas ? this.actRow(this.t("deArea"), areaHint, `<form class="deform" data-de-area>${areaControls}</form>`) : this.actRow(this.t("deArea"), this.t("areaNone"), ""));
-    if (e.error) rows.push(`<div class="actblock"><small class="error" role="alert">${this.esc(this.t(e.error))}</small></div>`);
+    if (e.error) rows.push(`<div class="actblock">${this.notice("err", this.t(e.error))}</div>`);
     return rows;
   }
 

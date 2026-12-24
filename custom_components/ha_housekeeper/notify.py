@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, NOTIFY_STORAGE_KEY, PANEL_URL, STORAGE_VERSION
+from .texts import localize, pick
 
 SAVE_DELAY = 10
 SEEN_LIMIT = 500
@@ -21,18 +22,23 @@ NOTIFICATION_ID = f"{DOMAIN}_broken"
 TEXTS = {
     "de": (
         "HA Housekeeper: neue defekte Referenzen",
-        "{count} neue defekte Referenz(en): {names}. [Befunde öffnen](/{url}?view=findingsNav&filter=broken_reference)",
+        "{count} neue defekte Referenz(en): {names}. [Alle defekten Referenzen öffnen](/{url}?view=findingsNav&filter=broken_reference)",
     ),
     "en": (
         "HA Housekeeper: new broken references",
-        "{count} new broken reference(s): {names}. [Open findings](/{url}?view=findingsNav&filter=broken_reference)",
+        "{count} new broken reference(s): {names}. [Open all broken references](/{url}?view=findingsNav&filter=broken_reference)",
     ),
 }
+localize("notify.TEXTS", TEXTS)
 
 
 def broken(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
-        f for f in findings if f["classification"] == "broken_reference" and not f.get("ignored")
+        f
+        for f in findings
+        if f["classification"] == "broken_reference"
+        and not f.get("ignored")
+        and not f.get("runtime_created")  # gone after the next run, back after the next restart
     ]
 
 
@@ -88,7 +94,7 @@ def async_announce(hass: HomeAssistant, fresh: list[dict[str, Any]]) -> None:
         return
     from homeassistant.components import persistent_notification
 
-    title, template = TEXTS.get(hass.config.language.split("-")[0], TEXTS["en"])
+    title, template = pick(hass, TEXTS)
     names = sorted({str(f.get("affected_object") or f["object_id"]) for f in fresh})
     text = ", ".join(names[:LISTED]) + (", …" if len(names) > LISTED else "")
     persistent_notification.async_create(

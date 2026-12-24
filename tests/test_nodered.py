@@ -237,6 +237,7 @@ async def test_options_check_the_node_red_address(
         )
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert entry.options["nodered_url"] == "http://nodered:1880"
+    assert "nodered" not in entry.options  # no second, nested copy of the secrets
 
 
 SERVER_NODE = {"id": SERVER, "type": "server", "name": "Home Assistant"}
@@ -381,3 +382,49 @@ async def test_panel_saves_the_connection_and_never_returns_secrets(
     assert reply["result"]["url"] == ""
     assert not any(key.startswith("nodered_") for key in entry.options)
     assert entry.options["min_unavailable_days"] == 7
+
+
+async def test_a_second_copy_of_the_connection_is_removed_at_start(hass: HomeAssistant) -> None:
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper import _drop_second_connection
+    from custom_components.ha_housekeeper.const import DOMAIN
+
+    options = {"nodered": {"nodered_password": "x"}, "nodered_url": "http://nr:1880"}
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options=options)
+    entry.add_to_hass(hass)
+    _drop_second_connection(hass, entry)
+    assert dict(entry.options) == {"nodered_url": "http://nr:1880"}
+
+
+async def test_a_missing_target_in_a_flow_is_fixed_in_node_red(hass: HomeAssistant) -> None:
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+
+    scanner = await make_scanner(hass)
+    scanner.nodered = {"url": "http://nodered:1880"}
+    flows = [tab("t1", "Garage"), ha("n1", "api-current-state", entity_id="light.gone")]
+    with patch(FETCH, return_value=flows):
+        snapshot = await scanner.async_scan()
+    [finding] = [f for f in snapshot["findings"] if f["rule_id"] == "nodered_flow.missing_entity"]
+    assert finding["topic"] == "broken_references"
+    # Housekeeper never writes to Node-RED: no way offers a plan.
+    assert [w["way"] for w in ways_for(finding, snapshot)] == ["edit_nodered"]
+    assert "nodered_flow" not in snapshot["meta"]["unchecked"]
+
+    with patch(FETCH, side_effect=NodeRedError("cannot_connect")):
+        snapshot = await scanner.async_scan()
+    assert "nodered_flow" in snapshot["meta"]["unchecked"]
+
+
+def test_an_unread_node_red_does_not_end_a_finding() -> None:
+    from custom_components.ha_housekeeper.scan_coverage import not_looked
+
+    def open_(key: str, unchecked: set[str]) -> bool:
+        return not_looked(key, unchecked=unchecked, report=[], idle=set(), open_cards=set())
+
+    for key in (
+        "nodered_flow.missing_entity|t1|light.gone",
+        "entity.nodered_node_missing|sensor.x",
+    ):
+        assert open_(key, {"nodered_flow"})
+        assert not open_(key, set())

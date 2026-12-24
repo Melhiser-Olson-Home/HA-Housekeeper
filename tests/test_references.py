@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -16,6 +16,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.util.yaml import dump, load_yaml  # noqa: E402
+from scanner_entry import attach_scanner  # noqa: E402
 from test_cleanup_exec import fake_backup, make_scanner, run  # noqa: E402
 
 from custom_components.ha_housekeeper.cleanup import (  # noqa: E402
@@ -27,7 +28,6 @@ from custom_components.ha_housekeeper.cleanup_exec import (  # noqa: E402
     CleanupError,
     entity_restorable,
 )
-from custom_components.ha_housekeeper.const import DOMAIN  # noqa: E402
 from custom_components.ha_housekeeper.references import (  # noqa: E402
     mentions,
     preview_replacement,
@@ -172,7 +172,9 @@ def reload_services(hass: HomeAssistant) -> list[str]:
     return calls
 
 
-def automation_scanner_state(hass: HomeAssistant, scanner, automation_id: str = "auto-1"):
+def automation_scanner_state(
+    hass: HomeAssistant, scanner, automation_id: str = "auto-1", areas: set[str] | None = None
+):
     """Make the scanner see an automation by its entity and unique ID, like a real one."""
     hass.states.async_set(
         "automation.heating", "on", {"friendly_name": "Heating", "id": automation_id}
@@ -190,7 +192,7 @@ def automation_scanner_state(hass: HomeAssistant, scanner, automation_id: str = 
                 },
                 referenced_entities={OLD},
                 referenced_devices=set(),
-                referenced_areas=set(),
+                referenced_areas=set(areas or ()),
                 referenced_floors=set(),
                 referenced_labels=set(),
             )
@@ -203,6 +205,38 @@ def automation_scanner_state(hass: HomeAssistant, scanner, automation_id: str = 
     )
 
 
+async def test_a_script_home_assistant_cannot_read_does_not_stop_the_scan(
+    hass: HomeAssistant,
+) -> None:
+    scanner = await make_scanner(hass)
+    hass.states.async_set("script.broken", "off", {"friendly_name": "Broken"})
+
+    class Broken:  # HA raises on an entity_id list that holds a dict
+        entity_id = "script.broken"
+        unique_id = "broken"
+        name = "Broken"
+        raw_config = {"sequence": [{"service": "light.turn_on", "target": {"entity_id": OLD}}]}
+        referenced_devices = referenced_areas = referenced_floors = referenced_labels = set()
+
+        @property
+        def referenced_entities(self):
+            raise TypeError("cannot use 'dict' as a set element (unhashable type: 'dict')")
+
+    component = SimpleNamespace(entities=[Broken()])
+    with patch.object(
+        type(scanner),
+        "_runtime_component",
+        lambda self, domain: component if domain == "script" else None,
+    ):
+        snapshot = await scanner.async_scan()
+
+    script = next(o for o in snapshot["objects"] if o["object_id"] == "script.broken")
+    assert {"entity:" + OLD} <= {
+        e["target"] for e in snapshot["edges"] if e["source"] == "script:script.broken"
+    }
+    assert script["object_type"] == "script"
+
+
 def make_entities(hass: HomeAssistant, *, new_state: str = "21") -> None:
     registry = er.async_get(hass)
     old = registry.async_get_or_create("sensor", "test", "old", suggested_object_id="old_temp")
@@ -211,13 +245,15 @@ def make_entities(hass: HomeAssistant, *, new_state: str = "21") -> None:
     hass.states.async_set(new.entity_id, new_state)
 
 
-async def make_reference_plan(scanner, hass: HomeAssistant, old: str = OLD, new: str = NEW):
+async def make_reference_plan(
+    scanner, hass: HomeAssistant, old: str = OLD, new: str = NEW, **request
+):
     snapshot = await scanner.async_scan()
     registry = er.async_get(hass)
-    data = {(old, new): await preview_replacement(hass, snapshot, old, new)}
+    data = {(old, new, "entity"): await preview_replacement(hass, snapshot, old, new)}
     plan = build_plan(
         snapshot,
-        [{"kind": "replace_references", "object_id": old, "target": new}],
+        [{"kind": "replace_references", "object_id": old, "target": new, **request}],
         datetime.now(UTC),
         lambda object_id: registry_fingerprint(registry.async_get(object_id)),
         lambda object_id: entity_restorable(hass, registry.async_get(object_id)),
@@ -266,6 +302,251 @@ async def test_replacing_references_in_an_automation_is_verified_and_undone(
         assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
         assert load_yaml(path) == load_yaml_text(before)
         assert plan["status"] == "undone" and reloads == ["automation", "automation"]
+
+
+async def test_the_old_entity_can_be_disabled_after_the_references_moved_and_is_enabled_again(
+    hass: HomeAssistant,
+) -> None:
+    make_entities(hass)
+    write_config(hass, "automations.yaml", AUTOMATIONS)
+    reload_services(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    registry = er.async_get(hass)
+    with (
+        automation_scanner_state(hass, scanner),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        plan = await make_reference_plan(scanner, hass, disable_old=True)
+        assert plan["actions"][0]["disable_old"] is True
+        await run(scanner, plan, [OLD])
+        assert registry.async_get(OLD).disabled_by is er.RegistryEntryDisabler.USER
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
+        assert registry.async_get(OLD).disabled_by is None
+
+
+async def test_the_old_entity_is_deleted_only_where_it_does_not_come_back_and_undo_restores_it(
+    hass: HomeAssistant,
+) -> None:
+    make_entities(hass)
+    write_config(hass, "automations.yaml", AUTOMATIONS)
+    reload_services(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    registry = er.async_get(hass)
+    with (
+        automation_scanner_state(hass, scanner),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        plan = await make_reference_plan(scanner, hass, delete_old=True)
+        action = plan["actions"][0]
+        assert "delete_old_provided" in action["reasons"] and action["verdict"] == "blocked"
+        # An entity its integration no longer provides is deleted; the journal can bring it back.
+        action.update(delete_old="entity", reasons=["delete_old"], verdict="review")
+        action["executable"] = True
+        # What an integration no longer provides has only the placeholder state of the registry.
+        hass.states.async_set(OLD, "unavailable", {"restored": True})
+        await run(scanner, plan, [OLD])
+        assert registry.async_get(OLD) is None
+        hass.states.async_remove(OLD)  # the test's own state; a removed entity has none
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
+        assert registry.async_get(OLD) is not None
+
+
+async def test_an_old_entity_that_is_provided_again_by_the_run_is_switched_off_not_deleted(
+    hass: HomeAssistant,
+) -> None:
+    make_entities(hass)
+    write_config(hass, "automations.yaml", AUTOMATIONS)
+    reload_services(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    registry = er.async_get(hass)
+    with (
+        automation_scanner_state(hass, scanner),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        plan = await make_reference_plan(scanner, hass, delete_old=True)
+        action = plan["actions"][0]
+        action.update(delete_old="entity", reasons=["delete_old"], verdict="review")
+        action["executable"] = True
+        # Judged as gone, but by the time of the run it has a live state again.
+        hass.states.async_set(OLD, "21.5")
+        await run(scanner, plan, [OLD])
+    entry = registry.async_get(OLD)
+    assert entry is not None and entry.disabled_by is not None
+    assert plan["actions"][0]["result"]["delete_old_skipped"] == "provided"
+
+
+async def test_a_helper_entry_that_reads_the_old_entity_is_rewritten_and_undone(
+    hass: HomeAssistant,
+) -> None:
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    make_entities(hass)
+    reload_services(hass)
+    entry = MockConfigEntry(
+        domain="min_max", options={"entity_ids": [OLD, "sensor.other"], "type": "max"}
+    )
+    entry.add_to_hass(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    with (
+        automation_scanner_state(hass, scanner),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+        patch.object(hass.config_entries, "async_reload", AsyncMock()) as reload,
+    ):
+        plan = await make_reference_plan(scanner, hass)
+        source = next(
+            s for s in plan["actions"][0]["sources"] if s["source"].startswith("config_entry:")
+        )
+        assert source["source"] == f"config_entry:{entry.entry_id}" and source["writable"]
+        await run(scanner, plan, [OLD])
+        assert entry.options["entity_ids"] == [NEW, "sensor.other"]
+        reload.assert_awaited_with(entry.entry_id)
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert outcome["results"] == [{"object_id": OLD, "outcome": "undone"}]
+        assert entry.options["entity_ids"] == [OLD, "sensor.other"]
+
+
+async def test_a_helper_entry_can_be_deleted_by_a_plan_and_a_used_one_is_blocked(
+    hass: HomeAssistant,
+) -> None:
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.cleanup_exec import helper_info
+
+    make_entities(hass)
+    entry = MockConfigEntry(domain="min_max", options={"entity_ids": [OLD], "type": "max"})
+    entry.add_to_hass(hass)
+    scanner = await make_scanner(hass)
+    manager, create = fake_backup()
+    registry = er.async_get(hass)
+    with (
+        automation_scanner_state(hass, scanner),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        snapshot = await scanner.async_scan()
+        plan = build_plan(
+            snapshot,
+            [{"kind": "remove_helper", "object_id": entry.entry_id}],
+            datetime.now(UTC),
+            lambda object_id: registry_fingerprint(registry.async_get(object_id)),
+            lambda object_id: entity_restorable(hass, registry.async_get(object_id)),
+            helper_data={entry.entry_id: helper_info(hass, entry.entry_id)},
+        )
+        scanner.journal.add(plan)
+        assert plan["actions"][0]["executable"] is True
+        await run(scanner, plan, [entry.entry_id])
+        create.assert_awaited_once()
+        assert hass.config_entries.async_get_entry(entry.entry_id) is None
+        assert plan["actions"][0]["result"]["removed"]["domain"] == "min_max"
+        assert "irreversible" not in plan["actions"][0]["result"]
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert outcome["results"] == [{"object_id": entry.entry_id, "outcome": "undone"}]
+        assert hass.config_entries.async_entries("min_max")
+
+    other = MockConfigEntry(domain="automation")
+    other.add_to_hass(hass)
+    plan = build_plan(
+        snapshot,
+        [{"kind": "remove_helper", "object_id": other.entry_id}],
+        datetime.now(UTC),
+        lambda object_id: None,
+        lambda object_id: None,
+        helper_data={other.entry_id: helper_info(hass, other.entry_id)},
+    )
+    assert plan["actions"][0]["reasons"] == ["not_helper"]
+    assert plan["actions"][0]["executable"] is False
+
+
+AREA_AUTOMATIONS = """- id: auto-1
+  alias: Heating
+  trigger:
+    - platform: time
+      at: "06:00:00"
+  action:
+    - service: light.turn_on
+      target:
+        area_id: [gone, hall]
+    - service: notify.me
+      data:
+        message: gone
+"""
+
+
+def test_rewrite_replaces_an_area_only_under_its_own_key() -> None:
+    config = {"alias": "gone", "action": [{"target": {"area_id": ["gone", "hall"]}}]}
+    new, changes, manual = rewrite(config, "gone", "hall", "area")
+    assert new == {"alias": "gone", "action": [{"target": {"area_id": ["hall"]}}]}
+    assert [c["location"] for c in changes] == ["action/0/target/area_id"] and manual == []
+
+
+async def test_a_missing_area_is_replaced_in_the_places_that_name_it(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import area_registry as ar
+
+    ar.async_get(hass).async_create("Lounge")
+    path = write_config(hass, "automations.yaml", AREA_AUTOMATIONS)
+    reload_services(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    with (
+        automation_scanner_state(hass, scanner, areas={"gone", "lounge"}),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+    ):
+        snapshot = await scanner.async_scan()
+        assert any(f["rule_id"] == "automation.missing_area" for f in snapshot["findings"])
+        data = {
+            ("gone", "lounge", "area"): await preview_replacement(
+                hass, snapshot, "gone", "lounge", None, "area"
+            )
+        }
+        plan = build_plan(
+            snapshot,
+            [
+                {
+                    "kind": "replace_references",
+                    "object_id": "gone",
+                    "target": "lounge",
+                    "target_kind": "area",
+                }
+            ],
+            datetime.now(UTC),
+            reference_data=data,
+        )
+        scanner.journal.add(plan)
+        action = plan["actions"][0]
+        assert action["verdict"] == "review" and action["executable"] is True
+        assert action["sources"][0]["change_count"] == 1
+        await run(scanner, plan, ["gone"])
+        saved = load_yaml(path)[0]["action"]
+        assert saved[0]["target"]["area_id"] == ["lounge", "hall"]
+        assert saved[1]["data"]["message"] == "gone"  # the same word elsewhere stays
+        assert plan["actions"][0]["result"]["state"] == "done"
+        outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+        assert outcome["results"] == [{"object_id": "gone", "outcome": "undone"}]
+        assert load_yaml(path)[0]["action"][0]["target"]["area_id"] == ["gone", "hall"]
+        missing = build_plan(
+            snapshot,
+            [
+                {
+                    "kind": "replace_references",
+                    "object_id": "gone",
+                    "target": "nowhere",
+                    "target_kind": "area",
+                }
+            ],
+            datetime.now(UTC),
+            reference_data={
+                ("gone", "nowhere", "area"): await preview_replacement(
+                    hass, snapshot, "gone", "nowhere", None, "area"
+                )
+            },
+        )
+        assert missing["actions"][0]["verdict"] == "blocked"
+        assert "target_missing" in missing["actions"][0]["reasons"]
 
 
 def load_yaml_text(text: str):
@@ -549,6 +830,28 @@ async def test_a_failed_reload_puts_the_file_back(hass: HomeAssistant) -> None:
     assert calls == ["automation", "automation"]  # and Home Assistant read it again
 
 
+async def test_an_automation_home_assistant_would_not_accept_is_not_written(
+    hass: HomeAssistant,
+) -> None:
+    from custom_components.ha_housekeeper import refactor
+
+    make_entities(hass)
+    path = write_config(hass, "automations.yaml", AUTOMATIONS)
+    reloads = reload_services(hass)
+    scanner = await make_scanner(hass)
+    manager, _ = fake_backup()
+    with (
+        automation_scanner_state(hass, scanner),
+        patch("homeassistant.components.backup.async_get_manager", return_value=manager),
+        patch.object(refactor, "is_valid", return_value=False),
+    ):
+        plan = await make_reference_plan(scanner, hass)
+        await run(scanner, plan, [OLD])
+    assert plan["actions"][0]["result"]["reason"] == "invalid_config"
+    assert load_yaml(path)[0]["trigger"][0]["entity_id"] == OLD
+    assert reloads == []
+
+
 def _load_source_failing_after_the_first_call(*, times: int):
     """A ``load_source`` that reads once, then fails ``times`` times, then works again."""
     from custom_components.ha_housekeeper import cleanup_exec
@@ -720,7 +1023,7 @@ async def test_the_panel_never_receives_the_restore_data_of_a_plan(
 
     path, scanner, (state, backup) = await _replace_in_formatted_file(hass, FORMATTED)
     assert await async_setup(hass, {})
-    hass.data[DOMAIN]["scanner"] = scanner
+    attach_scanner(hass, scanner)
     assert await async_setup_component(hass, "websocket_api", {})
     client = await hass_ws_client(hass)
     internal = {"file_before", "file_after_hash", "restore"}
@@ -739,6 +1042,7 @@ async def test_the_panel_never_receives_the_restore_data_of_a_plan(
             "status",
             "executed",
             "run",
+            "via",
             "finished_at",
             "undoable",
             "summary",
@@ -747,6 +1051,8 @@ async def test_the_panel_never_receives_the_restore_data_of_a_plan(
             "followup_until",
             "objects",
             "done_objects",
+            "done_count",
+            "kinds",
         }
 
         for message in (
@@ -859,6 +1165,64 @@ def test_refactoring_makes_exactly_the_named_edit() -> None:
             refactor.apply(source, fix, values)
     with pytest.raises(ValueError, match="nothing_to_do"):
         refactor.apply({**item, "description": "has one"}, "add_description", {"description": "z"})
+
+
+def test_removing_a_reference_only_takes_it_out_of_target_lists_that_keep_another() -> None:
+    from custom_components.ha_housekeeper import refactor
+
+    item = {
+        "alias": "Lights",
+        "trigger": [{"platform": "state", "entity_id": ["light.gone", "light.b"]}],
+        "condition": [
+            {"condition": "state", "entity_id": ["light.gone", "light.b"], "state": "on"}
+        ],
+        "action": [
+            {"service": "light.turn_off", "target": {"entity_id": ["light.gone", "light.a"]}},
+            {"action": "light.turn_on", "entity_id": "light.gone, light.a"},
+            {"action": "light.toggle", "target": {"entity_id": ["light.gone"]}},
+            {"condition": "state", "entity_id": ["light.gone", "light.a"], "state": "on"},
+        ],
+    }
+    new, diff = refactor.apply(item, "remove_reference", {"reference": "light.gone"})
+    assert new["action"][0]["target"]["entity_id"] == ["light.a"]
+    assert new["action"][1]["entity_id"] == "light.a"
+    assert new["action"][2:] == item["action"][2:], "the only target and the condition step stay"
+    assert new["trigger"] == item["trigger"] and new["condition"] == item["condition"]
+    assert [d["path"] for d in diff] == ["action/0/target/entity_id", "action/1/entity_id"]
+    assert refactor.applied(new, "remove_reference", {"reference": "light.gone"})
+    with pytest.raises(ValueError, match="nothing_to_do"):
+        refactor.apply(new, "remove_reference", {"reference": "light.gone"})
+    with pytest.raises(ValueError, match="invalid_fix"):
+        refactor.apply(item, "remove_reference", {})
+
+
+def test_catching_an_error_changes_only_the_one_named_service_call() -> None:
+    from custom_components.ha_housekeeper import refactor
+
+    item = {
+        "alias": "Cover",
+        "actions": [
+            {"delay": "00:00:05"},
+            {"action": "cover.close_cover", "target": {"entity_id": "cover.bath"}},
+            {
+                "if": [{"condition": "state", "entity_id": "x.y", "state": "on"}],
+                "then": [{"action": "notify.me"}],
+            },
+        ],
+    }
+    new, diff = refactor.apply(item, "continue_on_error", {"path": "action/1"})
+    assert new["actions"][1]["continue_on_error"] is True
+    assert new["actions"][0] == item["actions"][0] and new["actions"][2] == item["actions"][2]
+    assert diff == [{"path": "action/1/continue_on_error", "before": None, "after": True}]
+    assert "continue_on_error" not in item["actions"][1], "the input is untouched"
+    assert refactor.applied(new, "continue_on_error", {"path": "action/1"})
+    nested, _ = refactor.apply(item, "continue_on_error", {"path": "action/2/then/0"})
+    assert nested["actions"][2]["then"][0]["continue_on_error"] is True
+    for path in ("action/0", "action/9", "", "action/2"):  # a delay, nothing, nothing, a block
+        with pytest.raises(ValueError, match="invalid_fix"):
+            refactor.apply(item, "continue_on_error", {"path": path})
+    with pytest.raises(ValueError, match="nothing_to_do"):
+        refactor.apply(new, "continue_on_error", {"path": "action/1"})
 
 
 DOUBLED = AUTOMATIONS.replace(
@@ -994,6 +1358,44 @@ def test_timeouts_and_modes_are_set_exactly_where_asked() -> None:
             refactor.apply({**item, "mode": mode}, "set_mode", values)
 
 
+def test_a_reference_listed_twice_is_not_taken_out_to_leave_an_empty_list() -> None:
+    from custom_components.ha_housekeeper import refactor
+
+    item = {
+        "alias": "Twice",
+        "action": [
+            {"action": "light.turn_off", "target": {"entity_id": ["light.gone", "light.gone"]}}
+        ],
+    }
+    with pytest.raises(ValueError, match="nothing_to_do"):
+        refactor.apply(item, "remove_reference", {"reference": "light.gone"})
+
+
+def test_a_single_step_in_parallel_has_the_path_of_its_trace() -> None:
+    from custom_components.ha_housekeeper import refactor
+
+    item = {
+        "alias": "P",
+        "action": [
+            {
+                "parallel": [
+                    {"action": "light.turn_on", "target": {"entity_id": "light.a"}},
+                    {
+                        "sequence": [
+                            {"action": "light.turn_off", "target": {"entity_id": "light.b"}}
+                        ]
+                    },
+                ]
+            }
+        ],
+    }
+    assert refactor.action_step(item, "action/0/parallel/0/sequence/0")["action"] == "light.turn_on"
+    assert (
+        refactor.action_step(item, "action/0/parallel/1/sequence/0")["action"] == "light.turn_off"
+    )
+    assert refactor.action_step(item, "action/0/parallel/0") is None
+
+
 def test_refactoring_hints_name_device_triggers_long_delays_and_dead_branches() -> None:
     from custom_components.ha_housekeeper import refactor
 
@@ -1092,6 +1494,21 @@ async def test_an_unused_automation_is_removed_from_its_file_and_the_undo_puts_t
             delete_data={"automation.heating": found},
         )
         assert "not_a_candidate" in not_listed["actions"][0]["reasons"]
+        # a kept automation, or one whose finding was decided to be kept, is never deleted
+        kept = {
+            **snapshot,
+            "objects": [
+                {**o, "marked_keep": True} if o["object_id"] == "automation.heating" else o
+                for o in snapshot["objects"]
+            ],
+        }
+        decided = {**snapshot, "findings": [{**f, "ignored": True} for f in snapshot["findings"]]}
+        for case, reason in ((kept, "marked_keep"), (decided, "not_a_candidate")):
+            blocked = build_plan(
+                case, request, datetime.now(UTC), delete_data={"automation.heating": found}
+            )
+            assert blocked["actions"][0]["verdict"] == "blocked"
+            assert reason in blocked["actions"][0]["reasons"]
         missing = build_plan(
             snapshot,
             request,
@@ -1195,3 +1612,315 @@ async def test_a_rename_with_a_template_mention_is_blocked(hass: HomeAssistant) 
         )
     action = plan["actions"][0]
     assert action["verdict"] == "blocked" and "rename_templates" in action["reasons"]
+
+
+async def test_an_integration_that_uses_the_entity_is_named_and_blocks_the_rename(
+    hass: HomeAssistant,
+) -> None:
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.rename import prepare
+
+    make_entities(hass)
+    MockConfigEntry(domain="proxon", title="Proxon FWT", options={"co2": OLD}).add_to_hass(hass)
+    snapshot = await (await make_scanner(hass)).async_scan()
+    target = "sensor.fresh_temp"
+    plan = build_plan(
+        snapshot,
+        [{"kind": "rename_entity", "object_id": OLD, "target": target}],
+        datetime.now(UTC),
+        rename_data={(OLD, target): await prepare(hass, snapshot, OLD, target)},
+    )
+    action = plan["actions"][0]
+    assert action["verdict"] == "blocked" and "rename_unwritable" in action["reasons"]
+    source = action["sources"][0]
+    assert (source["name"], source["reason"]) == ("Proxon FWT", "integration_settings")
+
+
+def test_scenes_created_by_an_action_are_recognised() -> None:
+    from custom_components.ha_housekeeper.inventory import runtime_scene_ids
+
+    config = {
+        "actions": [
+            {"if": [], "then": [{"action": "scene.create", "data": {"scene_id": "before"}}]},
+            {"action": "scene.create", "data": {"scene_id": "{{ x }}"}},
+        ]
+    }
+    assert runtime_scene_ids(config) == {"scene.before"}
+
+
+async def test_a_deleted_min_max_helper_is_created_again_with_its_entity_id_and_settings(
+    hass: HomeAssistant,
+) -> None:
+    from custom_components.ha_housekeeper.helper_backup import create_helper, export_helper
+
+    hass.states.async_set("sensor.a", "1")
+    hass.states.async_set("sensor.b", "3")
+    flow = await hass.config_entries.flow.async_init("min_max", context={"source": "user"})
+    done = await hass.config_entries.flow.async_configure(
+        flow["flow_id"],
+        {"name": "Highest", "entity_ids": ["sensor.a", "sensor.b"], "type": "max"},
+    )
+    entry = done["result"]
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    (entity,) = er.async_entries_for_config_entry(registry, entry.entry_id)
+    registry.async_update_entity(entity.entity_id, name="My maximum", icon="mdi:arrow-up")
+    note = export_helper(hass, entry.entry_id)
+    assert note["domain"] == "min_max" and note["entities"][0]["name"] == "My maximum"
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(entity.entity_id) is None
+    created = await create_helper(hass, note)
+    await hass.async_block_till_done()
+    assert created["ids_differ"] == []
+    again = registry.async_get(entity.entity_id)
+    assert again is not None and again.name == "My maximum" and again.icon == "mdi:arrow-up"
+    assert hass.config_entries.async_get_entry(created["entry_id"]).options["type"] == "max"
+    with pytest.raises(Exception, match="conflict_taken"):
+        await create_helper(hass, note)
+
+
+async def test_an_exported_helper_is_created_by_a_plan_and_undo_deletes_it(
+    hass: HomeAssistant,
+) -> None:
+    from custom_components.ha_housekeeper.helper_backup import export_helper, taken_ids
+
+    hass.states.async_set("sensor.a", "1")
+    hass.states.async_set("sensor.b", "3")
+    flow = await hass.config_entries.flow.async_init("min_max", context={"source": "user"})
+    done = await hass.config_entries.flow.async_configure(
+        flow["flow_id"],
+        {"name": "Lowest", "entity_ids": ["sensor.a", "sensor.b"], "type": "min"},
+    )
+    note = export_helper(hass, done["result"].entry_id)
+    await hass.config_entries.async_remove(done["result"].entry_id)
+    await hass.async_block_till_done()
+
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    object_id = "import:1:min_max"
+    plan = build_plan(
+        snapshot,
+        [{"kind": "import_helper", "object_id": object_id, "helper": note}],
+        datetime.now(UTC),
+        lambda _: None,
+        lambda _: None,
+        helper_import_data={object_id: taken_ids(hass, note)},
+    )
+    assert plan["actions"][0]["executable"] is True
+    scanner.journal.add(plan)
+    await run(scanner, plan, [object_id])
+    assert plan["actions"][0]["result"]["created"]["entry_id"]
+    assert len(hass.config_entries.async_entries("min_max")) == 1
+    outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert outcome["results"] == [{"object_id": object_id, "outcome": "undone"}]
+    assert not hass.config_entries.async_entries("min_max")
+    blocked = build_plan(
+        snapshot,
+        [{"kind": "import_helper", "object_id": object_id, "helper": {"domain": "automation"}}],
+        datetime.now(UTC),
+        lambda _: None,
+        lambda _: None,
+    )
+    assert blocked["actions"][0]["reasons"] == ["not_helper"]
+
+
+def test_deleting_the_old_entity_can_take_its_history_along_and_the_end_state_says_so() -> None:
+    from custom_components.ha_housekeeper.cleanup import _judge_delete_old
+    from custom_components.ha_housekeeper.simulation import simulate
+
+    def judged(recorder: bool, choice: str) -> dict:
+        action = {"object_id": OLD, "reasons": [], "used_by": [], "verdict": "ok"}
+        objects = {OLD: {"reason": "not_provided"}}
+        request = {"delete_old": True, "recorder": choice}
+        with patch("custom_components.ha_housekeeper.cleanup.NOT_PROVIDED", "not_provided"):
+            _judge_delete_old(action, request, objects, True, recorder)
+        return action
+
+    action = judged(True, "states")
+    assert action["delete_old"] == "entity" and action["recorder"] == "states"
+    assert {"irreversible", "with_states"} <= set(action["reasons"]) and action[
+        "verdict"
+    ] == "review"
+    assert "no_recorder" in judged(False, "statistics")["reasons"]
+    assert "recorder" not in judged(True, "keep")  # keeping the history asks nothing more
+
+    run = {
+        **action,
+        "kind": "replace_references",
+        "executable": True,
+        "history": {"states": 5, "statistics": 3},
+    }
+    state = simulate(
+        [
+            run,
+            {
+                **run,
+                "object_id": "sensor.two",
+                "delete_old": "helper",
+                "recorder": None,
+                "history": None,
+            },
+        ]
+    )
+    assert state["removed"] == 1 and state["helper_removed"] == 1 and state["purge_rows"] == 8
+    off = simulate(
+        [{"kind": "replace_references", "object_id": OLD, "executable": True, "disable_old": True}]
+    )
+    assert off["disabled"] == 1 and off["removed"] == 0
+
+
+def test_an_added_description_is_confirmed_even_with_blanks_at_the_edge() -> None:
+    from custom_components.ha_housekeeper import refactor
+
+    assert refactor.applied(
+        {"description": "Heats the house"}, "add_description", {"description": " Heats the house\n"}
+    )
+
+
+def test_deleting_a_helper_looks_at_its_other_entities_and_at_marks() -> None:
+    from custom_components.ha_housekeeper.cleanup import BLOCKING_REASONS, _judge_delete_old
+
+    def entity(object_id: str, **fields) -> dict:
+        return {
+            "object_type": "entity",
+            "object_id": object_id,
+            "config_entry_id": "meter",
+            "platform": "utility_meter",
+            **fields,
+        }
+
+    objects = {
+        "sensor.energy_peak": entity("sensor.energy_peak"),
+        "sensor.energy_offpeak": entity("sensor.energy_offpeak"),
+    }
+    edges = [
+        {
+            "source": "dashboard:energy",
+            "target": "entity:sensor.energy_offpeak",
+            "relation": "USES_AS_CONDITION",
+            "confidence": "certain",
+        }
+    ]
+    action = {"object_id": "sensor.energy_peak", "reasons": [], "verdict": "ok"}
+    _judge_delete_old(action, {"delete_old": True}, objects, True, edges=edges)
+    assert action["delete_old"] == "helper" and "used_certain" in action["reasons"]
+    assert action["verdict"] == "blocked" and BLOCKING_REASONS & set(action["reasons"])
+    assert action["siblings"] == ["sensor.energy_offpeak"]
+
+    marked = {"sensor.energy_peak": entity("sensor.energy_peak", marked_keep=True)}
+    action = {"object_id": "sensor.energy_peak", "reasons": [], "verdict": "ok"}
+    _judge_delete_old(action, {"delete_old": True}, marked, True, edges=[])
+    assert "marked_keep" in action["reasons"] and action["verdict"] == "blocked"
+
+
+def test_the_old_entity_stays_while_a_place_housekeeper_cannot_write_names_it() -> None:
+    from custom_components.ha_housekeeper.cleanup import _judge_delete_old
+
+    objects = {"sensor.a": {"object_id": "sensor.a", "reason": "not_provided"}}
+    person = {"source": "person:anna", "writable": False, "changes": [], "manual": []}
+    for request in ({"delete_old": True}, {"disable_old": True}):
+        action = {"object_id": "sensor.a", "reasons": [], "sources": [person], **request}
+        action.pop("delete_old", None)
+        _judge_delete_old(action, request, objects, True)
+        assert not action.get("delete_old") and not action["disable_old"]
+        assert action["reasons"] == ["old_kept_manual"] and action["verdict"] == "review"
+
+
+async def test_a_person_keeps_its_trackers_through_rename_replace_and_undo(
+    hass: HomeAssistant,
+) -> None:
+    """The real person component: what it lists is linked, carried along, and reported when it is gone."""
+    from homeassistant.components import person
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper.cleanup import judge_action
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+    from custom_components.ha_housekeeper.observations import PERSON_GONE_KEY
+    from custom_components.ha_housekeeper.rename import prepare
+
+    old, fresh, other = (f"device_tracker.{name}" for name in ("old", "fresh", "other"))
+    registry = er.async_get(hass)
+    for name in ("old", "other"):
+        registry.async_get_or_create("device_tracker", "test", name, suggested_object_id=name)
+        hass.states.async_set(f"device_tracker.{name}", "home")
+    yaml = [{"id": "ben", "name": "Ben", "device_trackers": [old]}]
+    assert await async_setup_component(hass, "person", {"person": yaml})
+    late = "device_tracker.late"  # no registry entry: it may only be late
+    await person.async_create_person(hass, "Anna", device_trackers=[old, other, late])
+    await hass.async_block_till_done()
+    scanner = await make_scanner(hass)
+
+    def trackers(name: str = "anna") -> list[str]:
+        return hass.states.get(f"person.{name}").attributes["device_trackers"]
+
+    async def found() -> dict[tuple[str, str], dict]:
+        snapshot = await scanner.async_scan()
+        return {
+            (f["object_id"], f["affected_object"]): f
+            for f in snapshot["findings"]
+            if f["rule_id"] == "entity.missing_tracker"
+        }
+
+    async def rename_plan():
+        snapshot = scanner.snapshot
+        return build_plan(
+            snapshot,
+            [{"kind": "rename_entity", "object_id": old, "target": fresh}],
+            datetime.now(UTC),
+            lambda object_id: registry_fingerprint(registry.async_get(object_id)),
+            rename_data={(old, fresh): await prepare(hass, snapshot, old, fresh)},
+        )
+
+    assert await found() == {}
+    objects = {o["object_id"]: o for o in scanner.snapshot["objects"]}
+    verdict = judge_action("remove_entity", old, objects, scanner.snapshot["edges"])
+    assert {"used_certain", "tracks_person"} <= set(verdict["reasons"])
+
+    # A person from YAML cannot be rewritten: the rename is blocked and says why.
+    action = (await rename_plan())["actions"][0]
+    assert action["verdict"] == "blocked"
+    assert {s["id"]: s["reason"] for s in action["sources"]} == {
+        "person.anna": None,
+        "person.ben": "person_yaml",
+    }
+    yaml[0]["device_trackers"] = []
+    with patch(
+        "homeassistant.helpers.entity_component.EntityComponent.async_prepare_reload",
+        AsyncMock(return_value={"person": yaml}),
+    ):
+        await hass.services.async_call("person", "reload", blocking=True)
+
+    manager, _ = fake_backup()
+    with patch("homeassistant.components.backup.async_get_manager", return_value=manager):
+        await found()
+        plan = await rename_plan()
+        scanner.journal.add(plan)
+        await run(scanner, plan, [old])
+        assert registry.async_get(fresh) and trackers() == [fresh, other, late]
+        hass.states.async_remove(old)  # a real entity takes its state along
+        await scanner.cleanup.undo(plan["plan_id"], None)
+        assert registry.async_get(old) and trackers() == [old, other, late]
+
+        hass.states.async_set(old, "home")
+        await found()
+        registry.async_update_entity(old, new_entity_id=fresh)  # by hand: the person is not told
+        hass.states.async_remove(old)
+        hass.states.async_set(fresh, "home")
+        gone = (await found())[("person.anna", old)]
+        assert gone["evidence"][0]["gone"] == "renamed" and gone["suggestions"] == [fresh]
+        assert [w["way"] for w in ways_for(gone, scanner.snapshot)] == [
+            "replace_target",
+            "open_person",
+        ]
+        # Replaced by one the person has already: it is not listed twice.
+        plan = await make_reference_plan(scanner, hass, old, other)
+        await run(scanner, plan, [old])
+        assert trackers() == [other, late]
+
+    assert await found() == {}
+    key = f"{PERSON_GONE_KEY}person.anna|{late}"
+    since = datetime.now(UTC) - timedelta(hours=25)
+    scanner.observations._items[key]["since"] = since.isoformat()
+    assert (await found())[("person.anna", late)]["evidence"][0]["gone"] == "missing"

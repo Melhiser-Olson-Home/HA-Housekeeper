@@ -11,6 +11,7 @@ from custom_components.ha_housekeeper.history import (  # noqa: E402
     diff_checkpoints,
     make_checkpoint,
 )
+from custom_components.ha_housekeeper.inventory import listed_objects  # noqa: E402
 
 
 def _snapshot(at: str, objects: list[tuple[str, str, str]], findings: list[dict] | None = None):
@@ -66,9 +67,93 @@ def test_diff_reports_new_removed_changed_and_findings() -> None:
         "SENSOR.A",
     )
     assert [f["rule_id"] for f in diff["new_findings"]["items"]] == ["entity.state_unavailable"]
-    assert diff["resolved_findings"]["items"] == [
-        {"rule_id": "entity.state_missing", "object_id": "sensor.b", "affected_object": None}
+    # sensor.b is gone with its finding: that is no repair
+    assert diff["resolved_findings"]["total"] == 0
+    assert diff["ended_findings"]["items"] == [
+        {
+            "rule_id": "entity.state_missing",
+            "object_id": "sensor.b",
+            "affected_object": None,
+            "reason": "object_removed",
+        }
     ]
+
+
+def test_a_finding_counts_as_resolved_only_while_its_object_is_still_there() -> None:
+    kept = {"rule_id": "entity.stale", "object_id": "sensor.a", "classification": "stale"}
+    other = {"rule_id": "mystery.rule", "object_id": "x", "classification": "problem"}
+    objects = [("entity", "sensor.a", "active")]
+    old = _snapshot("2026-10-06T10:00:00+00:00", objects, [kept, other])
+    diff = diff_checkpoints(make_checkpoint(old), _snapshot("2026-10-07T10:00:00+00:00", objects))
+    assert [f["object_id"] for f in diff["resolved_findings"]["items"]] == ["sensor.a"]
+    assert [(f["object_id"], f["reason"]) for f in diff["ended_findings"]["items"]] == [
+        ("x", "unknown")
+    ]
+
+
+def test_a_finding_that_vanished_unread_or_under_a_changed_setting_is_not_resolved() -> None:
+    dash = {
+        "rule_id": "dashboard.missing_entity",
+        "object_id": "home",
+        "classification": "broken_reference",
+    }
+    unavailable = {
+        "rule_id": "entity.state_unavailable",
+        "object_id": "sensor.a",
+        "classification": "unavailable",
+    }
+    objects = [("entity", "sensor.a", "active"), ("dashboard", "home", "active")]
+    old_snap = _snapshot("2026-10-06T10:00:00+00:00", objects, [dash, unavailable])
+    old_snap["meta"]["outage_high_hours"] = 24
+    old = make_checkpoint(old_snap)
+    new = _snapshot("2026-10-07T10:00:00+00:00", objects)
+    new["meta"] |= {"outage_high_hours": 72, "unchecked": ["dashboard:home"]}
+    diff = diff_checkpoints(old, new)
+    assert diff["resolved_findings"]["total"] == 0
+    assert {f["object_id"]: f["reason"] for f in diff["ended_findings"]["items"]} == {
+        "home": "unchecked",
+        "sensor.a": "rules_changed",
+    }
+    # without those causes the same disappearance is a repair, and an old checkpoint has no settings to compare
+    new["meta"] |= {"outage_high_hours": 24, "unchecked": []}
+    assert diff_checkpoints(old, new)["resolved_findings"]["total"] == 2
+    del old["rules"]
+    new["meta"]["outage_high_hours"] = 216
+    assert diff_checkpoints(old, new)["resolved_findings"]["total"] == 2
+
+
+def test_what_exists_only_with_its_finding_is_resolved_and_never_an_object() -> None:
+    gone = {"rule_id": "config_file.missing_file", "object_id": "a.yaml", "classification": "x"}
+    entity = ("entity", "sensor.a", "active")
+    broken = _snapshot(
+        "2026-10-06T10:00:00+00:00", [entity, ("config_file", "a.yaml", "active")], [gone]
+    )
+    whole = _snapshot("2026-10-07T10:00:00+00:00", [entity])
+    came = diff_checkpoints(make_checkpoint(whole), broken)
+    assert came["new_findings"]["total"] == 1 and came["new_objects"]["total"] == 0
+    went = diff_checkpoints(make_checkpoint(broken), whole)
+    assert went["resolved_findings"]["total"] == 1 and went["ended_findings"]["total"] == 0
+    assert went["removed_objects"]["total"] == 0
+    whole["meta"]["unchecked"] = ["config_file"]
+    assert diff_checkpoints(make_checkpoint(broken), whole)["resolved_findings"]["total"] == 0
+    assert [o["object_type"] for o in listed_objects(broken["objects"])] == ["entity"]
+
+
+def test_objects_of_an_unread_source_neither_appear_nor_vanish_between_two_scans() -> None:
+    objects = [("entity", "sensor.a", "active")]
+    dash = [("dashboard", "home", "active")]
+    full = make_checkpoint(_snapshot("2026-10-06T10:00:00+00:00", objects + dash))
+    blind = _snapshot("2026-10-07T10:00:00+00:00", objects)
+    blind["meta"]["unchecked"] = ["dashboard:home"]
+    gone = diff_checkpoints(full, blind)
+    assert gone["removed_objects"]["total"] == 0 and gone["unread_objects"]["total"] == 1
+    # the other way round: a baseline that could not read it does not make it "new" now
+    blind_base = make_checkpoint(blind)
+    back = diff_checkpoints(blind_base, _snapshot("2026-10-08T10:00:00+00:00", objects + dash))
+    assert back["new_objects"]["total"] == 0 and back["unread_objects"]["total"] == 1
+    # read in both scans, a removal is still a removal
+    real = diff_checkpoints(full, _snapshot("2026-10-09T10:00:00+00:00", objects))
+    assert real["removed_objects"]["total"] == 1 and real["unread_objects"]["total"] == 0
 
 
 def test_identical_scans_have_no_differences() -> None:
@@ -140,9 +225,11 @@ def test_series_lists_the_days_and_the_latest_scan_with_unavailable(hass) -> Non
     ]
 
 
-def test_series_carries_open_findings_classes_and_the_share_for_the_sparklines(hass) -> None:
+def test_series_carries_open_findings_classes_and_the_state_of_the_house_for_the_sparklines(
+    hass,
+) -> None:
     def snap(at: str, findings: list[dict]) -> dict:
-        base = _snapshot(at, [("entity", "x.a", "active"), ("entity", "x.b", "active")])
+        base = _snapshot(at, [("entity", f"x.{name}", "active") for name in "abcd"])
         base["findings"] = findings
         return base
 
@@ -152,6 +239,7 @@ def test_series_carries_open_findings_classes_and_the_share_for_the_sparklines(h
             "object_id": object_id,
             "classification": classification,
             "ignored": ignored,
+            "impact": "medium",
         }
 
     history = ScanHistory(hass)
@@ -167,11 +255,77 @@ def test_series_carries_open_findings_classes_and_the_share_for_the_sparklines(h
         )
     )
     points = history.series()["points"]
-    assert [(p["open"], p["share"]) for p in points] == [(0, 100), (2, 50)]
+    assert [(p["open"], p["health"]) for p in points] == [(0, 100.0), (2, 50.0)], (
+        "an object counts once, with its weight: medium takes off two"
+    )
     assert points[0]["classes"] == {} and points[1]["classes"] == {
         "unused": 1,
         "broken_reference": 1,
     }
+
+
+def test_the_lead_series_leaves_out_the_follow_ups_of_a_cause(hass) -> None:
+    history = ScanHistory(hass)
+    snapshot = _snapshot("2026-10-06T08:00:00+00:00", [("entity", "x.a", "active")])
+
+    def finding(rule: str, **extra) -> dict:
+        return {
+            "rule_id": rule,
+            "object_id": rule,
+            "classification": "unused",
+            "impact": "medium",
+            **extra,
+        }
+
+    snapshot["findings"] = [
+        finding("entity.unused"),
+        finding("entity.broken", cause_id="c1"),
+        finding("device.down", cause_id="c1"),
+    ]
+    history.record(snapshot)
+    point = history.series()["points"][0]
+    assert (point["open"], point["lead"], point["lead_classes"]) == (3, 2, {"unused": 2})
+    # The tiles count every open finding by its reason; what starts a chain is an outage whatever its class.
+    assert point["reasons"] == {"unused": 2, "outage": 1}
+
+
+def test_the_state_of_the_house_counts_the_followers_of_a_cause_as_objects(hass) -> None:
+    history = ScanHistory(hass)
+    snapshot = _snapshot(
+        "2026-10-06T08:00:00+00:00",
+        [("entity", f"x.{name}", "active") for name in "abcdef"],
+    )
+    finding = lambda object_id, **extra: {  # noqa: E731
+        "rule_id": "entity.unavailable",
+        "object_id": object_id,
+        "classification": "unavailable",
+        "impact": "low",
+        **extra,
+    }
+    snapshot["findings"] = [
+        finding("x.a"),
+        finding("x.b", cause_id="c1"),
+        finding("x.c", cause_id="c1"),
+    ]
+    history.record(snapshot)
+    point = history.series()["points"][0]
+    assert point["health"] == 50.0, (
+        "three of six objects, each taking off one: the followers count too"
+    )
+
+
+def test_an_automation_is_rated_once_not_also_as_its_registry_entity(hass) -> None:
+    history = ScanHistory(hass)
+    snapshot = _snapshot(
+        "2026-10-06T08:00:00+00:00",
+        [
+            ("automation", "automation.a", "active"),
+            ("entity", "automation.a", "active"),
+            ("entity", "x.b", "active"),
+        ],
+    )
+    history.record(snapshot)
+    assert history.series()["points"][0]["rated"] == 2
 
 
 def test_a_pinned_scan_point_is_named_compared_kept_beyond_the_retention_and_deleted(hass) -> None:
@@ -205,3 +359,77 @@ def test_a_pinned_scan_point_is_named_compared_kept_beyond_the_retention_and_del
         history.pin(_snapshot(f"2026-11-{day + 1:02d}T08:00:00+00:00", []), str(day))
     with pytest.raises(PinError):
         history.pin(_snapshot("2026-12-01T08:00:00+00:00", []), "one too many")
+
+
+def test_the_day_of_a_scan_is_counted_in_the_local_time_zone(hass) -> None:
+    from zoneinfo import ZoneInfo
+
+    from homeassistant.util import dt as dt_util
+
+    previous = dt_util.DEFAULT_TIME_ZONE
+    dt_util.set_default_time_zone(ZoneInfo("Europe/Berlin"))
+    try:
+        history = ScanHistory(hass)
+        # 00:15 and 21:54 local on 10 October are 22:15 UTC on the 9th and 19:54 UTC on the 10th
+        for at in (
+            "2026-10-09T22:15:00+00:00",
+            "2026-10-10T19:54:00+00:00",
+            "2026-10-11T08:00:00+00:00",
+        ):
+            history.record(_snapshot(at, [("entity", "x.a", "active")]))
+        history.record(_snapshot("2026-10-11T20:00:00+00:00", [("entity", "x.a", "active")]))
+        # both scans belong to the 10th, so only the later one is kept for that day
+        assert [cp["at"] for cp in history._daily] == ["2026-10-10T19:54:00+00:00"]
+    finally:
+        dt_util.set_default_time_zone(previous)
+
+
+def test_a_checkpoint_from_before_the_levels_by_duration_ends_findings_as_a_new_rating() -> None:
+    dash = {
+        "rule_id": "entity.state_unavailable",
+        "object_id": "sensor.a",
+        "classification": "unavailable",
+    }
+    objects = [("entity", "sensor.a", "active")]
+    old_snap = _snapshot("2026-10-06T10:00:00+00:00", objects, [dash])
+    old = make_checkpoint(old_snap)
+    old["rules"] = {"min_unavailable_days": 7}  # what a checkpoint of the old version holds
+    new = _snapshot("2026-10-07T10:00:00+00:00", objects)
+    new["meta"] |= {"outage_info_minutes": 15, "outage_high_hours": 168}
+    diff = diff_checkpoints(old, new)
+    assert diff["new_rating"] is True and diff["resolved_findings"]["total"] == 0
+    assert [f["reason"] for f in diff["ended_findings"]["items"]] == ["rules_changed"]
+    again = make_checkpoint(new)
+    assert diff_checkpoints(again, new)["new_rating"] is False
+
+
+def test_a_clean_house_does_not_get_its_hidden_findings_counted_back_into_the_topics(hass) -> None:
+    history = ScanHistory(hass)
+    snapshot = _snapshot("2026-10-06T08:00:00+00:00", [("entity", "x.a", "active")])
+    snapshot["findings"] = [
+        {
+            "rule_id": "entity.unused",
+            "object_id": "x.a",
+            "classification": "unused",
+            "impact": "medium",
+            "ignored": True,
+        }
+    ]
+    history.record(snapshot)
+    point = history.series()["points"][0]
+    assert point["open"] == 0 and not point["topics"]
+
+
+def test_a_finding_that_still_waits_is_listed_but_not_counted() -> None:
+    waiting = {
+        **FINDING,
+        "rule_id": "config_entry.missing_attribute",
+        "object_id": "e1",
+        "waiting": True,
+    }
+    point = make_checkpoint(
+        _snapshot(
+            "2026-11-24T10:00:00+00:00", [("entity", "sensor.b", "active")], [FINDING, waiting]
+        )
+    )
+    assert point["classes"] == {"orphaned": 1}

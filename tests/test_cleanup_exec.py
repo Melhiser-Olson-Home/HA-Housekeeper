@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,10 +13,12 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
+from scanner_entry import attach_scanner  # noqa: E402
 
 from custom_components.ha_housekeeper.cleanup import build_plan, registry_fingerprint  # noqa: E402
 from custom_components.ha_housekeeper.cleanup_exec import (  # noqa: E402
     CleanupError,
+    CleanupRunner,
     entity_restorable,
 )
 from custom_components.ha_housekeeper.const import DOMAIN  # noqa: E402
@@ -25,7 +29,8 @@ async def make_scanner(hass: HomeAssistant) -> InventoryScanner:
     hass.data.setdefault(DOMAIN, {})
     scanner = InventoryScanner(hass)
     await scanner.async_initialize()
-    hass.data[DOMAIN]["scanner"] = scanner
+    scanner.protection.mode = "full"  # a new install starts read-only; these tests run plans
+    attach_scanner(hass, scanner)
     return scanner
 
 
@@ -140,6 +145,16 @@ async def test_changes_after_the_preview_abort_the_run(hass: HomeAssistant) -> N
     }
 
 
+async def test_an_outdated_entry_is_left_out_and_the_round_goes_on(hass: HomeAssistant) -> None:
+    first, second = orphan(hass, "stale_first"), orphan(hass, "still_fine")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, first.entity_id, second.entity_id)
+    er.async_get(hass).async_update_entity(first.entity_id, name="Renamed by the user")
+    await run(scanner, plan)
+    assert er.async_get(hass).async_get(second.entity_id).disabled_by is not None
+    assert plan["status"] == "partial" and plan["actions"][0]["result"]["state"] == "not_run"
+
+
 async def test_nothing_runs_when_the_first_check_fails(hass: HomeAssistant) -> None:
     entry = orphan(hass, "moved")
     scanner = await make_scanner(hass)
@@ -165,6 +180,89 @@ async def test_review_actions_need_an_individual_acknowledgement(hass: HomeAssis
     assert (
         er.async_get(hass).async_get(entry.entity_id).disabled_by is er.RegistryEntryDisabler.USER
     )
+
+
+async def test_an_action_that_turns_to_review_after_confirming_does_not_run(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    entry = orphan(hass, "turns_review")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, entry.entity_id)
+    assert plan["actions"][0]["verdict"] == "ok"
+    confirmation = scanner.cleanup.confirm(plan["plan_id"], [], "user-1")
+    statistics = [{"statistic_id": entry.entity_id, "source": "recorder"}]
+    with patch.object(InventoryScanner, "_statistics", AsyncMock(return_value=statistics)):
+        scanner.cleanup.start(plan["plan_id"], confirmation["token"], "user-1")
+        await scanner.cleanup._task
+    assert er.async_get(hass).async_get(entry.entity_id).disabled_by is None
+    assert plan["actions"][0]["result"]["state"] == "not_run"
+
+
+async def test_sources_are_put_back_newest_first(hass: HomeAssistant) -> None:
+    scanner = await make_scanner(hass)
+    seen: list[str] = []
+
+    async def revert(source):
+        seen.append(source["source"])
+        return "undone"
+
+    scanner.cleanup._revert_source = revert
+    outcome = await scanner.cleanup._undo_references(
+        {"sources": [{"source": "a"}, {"source": "b"}]}
+    )
+    assert outcome == "undone" and seen == ["b", "a"]
+
+
+async def test_a_step_that_raises_during_undo_does_not_stop_the_others(
+    hass: HomeAssistant,
+) -> None:
+    first, second = orphan(hass, "undo_a"), orphan(hass, "undo_b")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, first.entity_id, second.entity_id)
+    await run(scanner, plan)
+    real = scanner.cleanup._undo_step
+
+    async def flaky(registry, action, result):
+        if action["object_id"] == second.entity_id:
+            raise RuntimeError("boom")
+        return await real(registry, action, result)
+
+    scanner.cleanup._undo_step = flaky
+    outcome = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert [r["outcome"] for r in outcome["results"]] == ["undone", "unknown_error"]
+    assert er.async_get(hass).async_get(first.entity_id).disabled_by is None
+
+
+async def test_a_token_only_works_for_the_administrator_who_confirmed(
+    hass: HomeAssistant,
+) -> None:
+    entry = orphan(hass, "owner")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, entry.entity_id)
+    confirmation = scanner.cleanup.confirm(plan["plan_id"], [], "admin-a")
+    with pytest.raises(CleanupError, match="wrong_user"):
+        scanner.cleanup.start(plan["plan_id"], confirmation["token"], "admin-b")
+    scanner.cleanup.start(plan["plan_id"], confirmation["token"], "admin-a")
+    await scanner.cleanup._task
+    assert scanner.journal.get(plan["plan_id"])["run"]["user_id"] == "admin-a"
+
+
+async def test_unredeemed_tokens_are_dropped_once_they_expire(hass: HomeAssistant) -> None:
+    from datetime import timedelta
+
+    first, second = orphan(hass, "stale"), orphan(hass, "fresh")
+    scanner = await make_scanner(hass)
+    old = await make_plan(scanner, hass, first.entity_id)
+    token = scanner.cleanup.confirm(old["plan_id"], [], None)["token"]
+    saved = scanner.cleanup._tokens[old["plan_id"]]
+    scanner.cleanup._tokens[old["plan_id"]] = (saved[0], saved[1] - timedelta(hours=1), *saved[2:])
+    other = await make_plan(scanner, hass, second.entity_id)
+    scanner.cleanup.confirm(other["plan_id"], [], None)
+    assert list(scanner.cleanup._tokens) == [other["plan_id"]]
+    with pytest.raises(CleanupError, match="bad_token"):
+        scanner.cleanup.start(old["plan_id"], token, None)
 
 
 async def test_tokens_are_single_use_and_plans_run_once(hass: HomeAssistant) -> None:
@@ -338,6 +436,34 @@ async def test_a_refused_small_backup_stops_and_a_full_one_runs_only_when_asked_
     assert kwargs["include_database"] is True and kwargs["include_homeassistant"] is True
 
 
+async def test_a_plan_runs_without_backup_only_when_chosen_and_never_for_database_writes(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import patch
+
+    scanner = await make_scanner(hass)
+    entry, _ = await quarantined_entity(hass, scanner, "kept")
+    manager, create = fake_backup()
+    with patch("homeassistant.components.backup.async_get_manager", return_value=manager):
+        plan = await make_plan(scanner, hass, entry.entity_id, kind="remove_entity")
+        confirmation = scanner.cleanup.confirm(plan["plan_id"], [], "user-1", skip_backup=True)
+        scanner.cleanup.start(plan["plan_id"], confirmation["token"], "user-1")
+        await scanner.cleanup._task
+    create.assert_not_awaited()
+    assert plan["status"] == "verified" and "backup" not in plan
+    assert plan["backup_skipped"]["user_id"] == "user-1"
+    assert "backup_skipped" in [e["type"] for e in plan["events"]]
+
+    other, _ = await quarantined_entity(hass, scanner, "history")
+    database = await make_plan(
+        scanner, hass, other.entity_id, kind="remove_entity", recorder="states"
+    )
+    confirmation = scanner.cleanup.confirm(
+        database["plan_id"], [other.entity_id], "user-1", skip_backup=True
+    )
+    assert confirmation["token"]
+
+
 async def test_removal_waits_for_a_backup_removes_and_can_be_restored(hass: HomeAssistant) -> None:
     scanner = await make_scanner(hass)
     entry, _ = await quarantined_entity(hass, scanner, "retired")
@@ -353,6 +479,7 @@ async def test_removal_waits_for_a_backup_removes_and_can_be_restored(hass: Home
     assert plan["backup"]["scope"] == "config"
     assert registry.async_get(entry.entity_id) is None
     assert plan["status"] == "verified" and plan["backup"]["job_id"] == "job-1"
+    assert plan["backup"]["name"] == f"Housekeeper {plan['plan_id'][:8]}"
     types = [e["type"] for e in plan["events"]]
     assert types.index("backup_started") < types.index("backup_done") < types.index("removed")
     assert {"check": "removed", "object_id": entry.entity_id, "ok": True} in plan["verification"][
@@ -431,7 +558,6 @@ async def test_removal_needs_a_finished_quarantine(hass: HomeAssistant) -> None:
     ("manager_kwargs", "reason"),
     [
         ({"error": RuntimeError("disk full")}, "backup_small_failed"),
-        ({"agent_ids": ()}, "no_backup_agent"),
     ],
 )
 async def test_no_backup_means_no_removal(hass: HomeAssistant, manager_kwargs, reason) -> None:
@@ -444,6 +570,18 @@ async def test_no_backup_means_no_removal(hass: HomeAssistant, manager_kwargs, r
     assert er.async_get(hass).async_get(entry.entity_id) is not None
     assert plan["status"] == "aborted" and plan["executed"] is False
     assert plan["actions"][0]["result"]["reason"] == reason
+
+
+async def test_without_a_backup_agent_the_backup_goes_to_local_storage(hass: HomeAssistant) -> None:
+    scanner = await make_scanner(hass)
+    entry, _ = await quarantined_entity(hass, scanner, "protected")
+    manager, create = fake_backup(agent_ids=())
+
+    plan = await run_removal(scanner, hass, entry.entity_id, manager)
+
+    assert create.await_args.kwargs["agent_ids"] == ["backup.local"]
+    assert create.await_args.kwargs["password"] is None
+    assert plan["status"] != "aborted"
 
 
 async def test_a_missing_backup_component_blocks_removal(hass: HomeAssistant) -> None:
@@ -497,6 +635,26 @@ async def test_restore_reports_conflicts_instead_of_overwriting(hass: HomeAssist
     result = await scanner.cleanup.undo(plan["plan_id"], None)
     assert result["results"][0]["outcome"] == "conflict_unrestorable"
     assert registry.async_get(entry.entity_id) is None
+
+    # provided again and renamed since: the live entry must not be taken for a stray one
+    data = plan["actions"][0]["result"]["restore"]
+    data["config_entry_id"] = None
+    live = registry.async_get_or_create(
+        "sensor", data["platform"], data["unique_id"], suggested_object_id="renamed"
+    )
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert result["results"][0]["outcome"] == "conflict_taken"
+    assert registry.async_get(live.entity_id) is not None
+
+
+async def test_a_deleted_automation_comes_back_into_a_file_saved_since(hass: HomeAssistant) -> None:
+    path = Path(hass.config.path("automations.yaml"))
+    path.write_text("- id: other\n  alias: Saved since\n", encoding="utf-8")
+    runner = CleanupRunner(hass, SimpleNamespace())
+    source = {"deleted": True, "type": "automation", "before": "id: gone\nalias: Gone\n"}
+    assert await runner._revert_source(source) == "undone"
+    assert "id: gone" in path.read_text(encoding="utf-8") and source["restored_as"] == "item"
+    assert await runner._revert_source(source) == "conflict_changed"  # its ID is taken now
 
 
 async def test_removal_over_the_websocket_reports_backup_progress(
@@ -554,20 +712,20 @@ async def test_the_protection_mode_limits_confirming_starting_and_undoing(
     with pytest.raises(CleanupError, match="protection_mode"):
         scanner.cleanup.confirm(plan["plan_id"], [], "user-1")
 
-    scanner.protection.mode = "quarantine"  # disabling is the one thing allowed
+    scanner.protection.mode = "confirmed"  # a confirmed change with a backup is allowed
     confirmation = scanner.cleanup.confirm(plan["plan_id"], [], "user-1")
     scanner.protection.mode = "read_only"  # lowered after confirming: the start refuses
     with pytest.raises(CleanupError, match="protection_mode"):
         scanner.cleanup.start(plan["plan_id"], confirmation["token"], "user-1")
 
-    scanner.protection.mode = "quarantine"
+    scanner.protection.mode = "confirmed"
     plan = await make_plan(scanner, hass, entry.entity_id)
     await run(scanner, plan)
     assert plan["actions"][0]["result"]["state"] == "done"
     scanner.protection.mode = "read_only"
     with pytest.raises(CleanupError, match="protection_mode"):
         await scanner.cleanup.undo(plan["plan_id"], None)
-    scanner.protection.mode = "quarantine"
+    scanner.protection.mode = "confirmed"
     assert (await scanner.cleanup.undo(plan["plan_id"], None))["results"][0]["outcome"] == "undone"
 
 
@@ -625,6 +783,68 @@ async def test_adding_a_label_runs_is_verified_and_the_undo_keeps_other_labels(
     assert registry.async_get(entry.entity_id).labels == {old}
 
 
+async def test_switching_entities_disables_and_hides_them_and_the_undo_restores_both(
+    hass: HomeAssistant,
+) -> None:
+    registry = er.async_get(hass)
+    off, hidden, plain = (orphan(hass, n) for n in ("off", "hidden", "plain"))
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    info = {
+        e.entity_id: {
+            "exists": True,
+            "disabled_by": "",
+            "hidden_by": "",
+            "fingerprint": registry_fingerprint(registry.async_get(e.entity_id)),
+        }
+        for e in (off, hidden, plain)
+    }
+    requests = [
+        {"kind": "set_entity_state", "object_id": off.entity_id, "target": "disable"},
+        {"kind": "set_entity_state", "object_id": hidden.entity_id, "target": "hide"},
+        {"kind": "set_entity_state", "object_id": plain.entity_id, "target": "enable"},
+    ]
+    plan = build_plan(snapshot, requests, datetime.now(UTC), state_data=info)
+    scanner.journal.add(plan)
+    assert [a["verdict"] for a in plan["actions"]] == ["ok", "ok", "blocked"]  # enable: nothing off
+
+    await run(scanner, plan)
+    assert registry.async_get(off.entity_id).disabled_by is er.RegistryEntryDisabler.USER
+    assert registry.async_get(hidden.entity_id).hidden_by is er.RegistryEntryHider.USER
+    assert plan["status"] == "verified" and plan["verification"]["ok"] is True
+
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert {r["outcome"] for r in result["results"]} == {"undone"}
+    assert registry.async_get(off.entity_id).disabled_by is None
+    assert registry.async_get(hidden.entity_id).hidden_by is None
+
+
+async def test_a_use_found_after_the_preview_stops_the_disabling(hass: HomeAssistant) -> None:
+    from unittest.mock import patch
+
+    registry = er.async_get(hass)
+    entry = orphan(hass, "used_later")
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    info = {
+        entry.entity_id: {
+            "exists": True,
+            "disabled_by": "",
+            "hidden_by": "",
+            "fingerprint": registry_fingerprint(registry.async_get(entry.entity_id)),
+        }
+    }
+    request = [{"kind": "set_entity_state", "object_id": entry.entity_id, "target": "disable"}]
+    plan = build_plan(snapshot, request, datetime.now(UTC), state_data=info)
+    scanner.journal.add(plan)
+    assert plan["actions"][0]["verdict"] == "ok"
+    certain = [{"confidence": "certain", "source": "automation.x"}]
+    with patch("custom_components.ha_housekeeper.cleanup_exec._used_by", return_value=certain):
+        await run(scanner, plan)
+    assert registry.async_get(entry.entity_id).disabled_by is None
+    assert plan["actions"][0]["result"]["reason"] == "now_blocked"
+
+
 async def test_trimming_the_history_of_one_entity_is_judged_run_verified_and_not_undone(
     hass: HomeAssistant, hass_ws_client
 ) -> None:
@@ -643,10 +863,10 @@ async def test_trimming_the_history_of_one_entity_is_judged_run_verified_and_not
     manager, _ = fake_backup()
     trimmed: list[tuple[str, int]] = []
 
-    async def counted(hass_, ids, days):
+    async def counted(hass_, ids, days, **kwargs):
         return {i: {"rows": 0 if trimmed else 5000, "oldest": 1.0} for i in ids}
 
-    async def trim(hass_, entity_id, days):
+    async def trim(hass_, entity_id, days, at=None):
         trimmed.append((entity_id, days))
         return 0, None
 
@@ -733,6 +953,7 @@ def test_judging_a_trim_of_statistics_or_a_stretch() -> None:
         (["long_term"], {"from": 1.0, "to": 5.0}, "range_states_only"),
         (None, {"from": 5.0, "to": 1.0}, "bad_range"),
         (["other"], None, "bad_tables"),
+        (None, {"from": 1.0, "to": 4e12}, "bad_range"),  # a window reaching into the future
     ):
         judged = judge_trim_action("sensor.a", 30, {}, found, True, tables=tables, rng=rng)
         assert judged["verdict"] == "blocked" and reason in judged["reasons"]
@@ -820,3 +1041,720 @@ async def test_assigning_an_area_suggests_from_the_device_runs_and_undoes(
         area_data={device.id: again},
     )["actions"][0]
     assert blocked["reasons"] == ["has_area"]
+
+
+async def test_a_new_install_starts_read_only_and_one_with_scan_data_keeps_full(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.helpers.storage import Store
+
+    from custom_components.ha_housekeeper.const import STORAGE_KEY, STORAGE_VERSION
+
+    fresh = InventoryScanner(hass)
+    await fresh.protection.async_load()
+    assert fresh.protection.mode == "read_only"
+
+    await fresh.protection._store.async_remove()  # forget the saved mode, then an old scan exists
+    await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_save({"items": {}})
+    old = InventoryScanner(hass)
+    await old.protection.async_load()
+    assert old.protection.mode == "full"
+
+
+async def test_a_saved_quarantine_mode_becomes_read_only_and_never_full(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.helpers.storage import Store
+
+    from custom_components.ha_housekeeper.const import STORAGE_KEY, STORAGE_VERSION
+
+    await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_save(
+        {"items": {}}
+    )  # an install with scan data
+    scanner = InventoryScanner(hass)
+    await scanner.protection._store.async_save({"mode": "quarantine"})
+    await scanner.protection.async_load()
+    assert (
+        scanner.protection.mode == "read_only" and scanner.protection.migrated_from == "quarantine"
+    )
+    scanner.protection.set_mode("confirmed")
+    assert scanner.protection.migrated_from is None
+
+
+async def test_a_damaged_database_stops_a_plan_before_anything_is_deleted(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    scanner = await make_scanner(hass)
+    plan = {"status": "running", "events": [], "actions": [{"object_id": "sensor.a"}]}
+    instance = MagicMock(async_add_executor_job=AsyncMock(return_value="row 7 missing from index"))
+    with (
+        patch("custom_components.ha_housekeeper.cleanup_exec.recorder_ready", return_value=True),
+        patch("homeassistant.components.recorder.get_instance", return_value=instance),
+    ):
+        assert await scanner.cleanup._database_intact(plan) is False
+    assert plan["status"] == "aborted"
+    assert plan["actions"][0]["result"]["reason"] == "database_corrupt"
+
+
+async def test_a_nearly_full_disk_stops_a_plan_that_writes_into_the_recorder(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import patch
+
+    scanner = await make_scanner(hass)
+    plan = {"status": "running", "events": [], "actions": [{"object_id": "sensor.a"}]}
+    with (
+        patch("custom_components.ha_housekeeper.cleanup_exec.recorder_ready", return_value=True),
+        patch(
+            "custom_components.ha_housekeeper.cleanup_exec.database_files",
+            return_value={"disk_free": 100 * 1024**2},
+        ),
+    ):
+        assert await scanner.cleanup._disk_has_room(plan) is False
+    assert plan["status"] == "aborted"
+    assert plan["actions"][0]["result"]["reason"] == "disk_low"
+
+
+async def test_the_backup_needs_room_for_about_half_of_the_database(hass: HomeAssistant) -> None:
+    from unittest.mock import patch
+
+    scanner = await make_scanner(hass)
+
+    def files(free: int):
+        return {"disk_free": free * 1024**2, "db_bytes": 6 * 1024**3}
+
+    for free, fits in ((2000, False), (3500, True)):
+        plan = {"status": "running", "events": [], "actions": [{"object_id": "sensor.a"}]}
+        with (
+            patch(
+                "custom_components.ha_housekeeper.cleanup_exec.recorder_ready", return_value=True
+            ),
+            patch(
+                "custom_components.ha_housekeeper.cleanup_exec.database_files",
+                return_value=files(free),
+            ),
+        ):
+            assert await scanner.cleanup._disk_has_room(plan) is fits
+        assert (plan["status"] == "running") is fits
+
+
+async def test_a_plan_does_not_start_while_home_assistant_makes_a_backup_or_the_recorder_struggles(
+    hass: HomeAssistant,
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    scanner = await make_scanner(hass)
+
+    def fresh():
+        return {"status": "running", "events": [], "actions": [{"object_id": "sensor.a"}]}
+
+    busy = SimpleNamespace(state=SimpleNamespace(value="create_backup"))
+    plan = fresh()
+    with patch("homeassistant.components.backup.async_get_manager", return_value=busy):
+        assert await scanner.cleanup._others_idle(plan, False) is False
+    assert plan["actions"][0]["result"]["reason"] == "backup_running"
+
+    idle = SimpleNamespace(state=SimpleNamespace(value="idle"))
+    for instance, reason in (
+        (SimpleNamespace(migration_in_progress=True, backlog=0), "recorder_migrating"),
+        (SimpleNamespace(migration_in_progress=False, backlog=20_000), "recorder_backlog"),
+    ):
+        plan = fresh()
+        with (
+            patch("homeassistant.components.backup.async_get_manager", return_value=idle),
+            patch("homeassistant.components.recorder.get_instance", return_value=instance),
+            patch(
+                "custom_components.ha_housekeeper.cleanup_exec.recorder_ready", return_value=True
+            ),
+        ):
+            assert await scanner.cleanup._others_idle(plan, True) is False
+        assert plan["actions"][0]["result"]["reason"] == reason
+        with (
+            patch("homeassistant.components.backup.async_get_manager", return_value=idle),
+            patch("homeassistant.components.recorder.get_instance", return_value=instance),
+            patch(
+                "custom_components.ha_housekeeper.cleanup_exec.recorder_ready", return_value=True
+            ),
+        ):
+            assert await scanner.cleanup._others_idle(fresh(), False) is True  # reads nothing
+
+
+def test_only_a_plan_that_really_wrote_into_the_recorder_asks_for_a_check_afterwards() -> None:
+    from custom_components.ha_housekeeper.cleanup_exec import CleanupRunner
+
+    done = {"state": "done"}
+    wrote = lambda *actions: CleanupRunner._deleted_from_recorder({"actions": list(actions)})  # noqa: E731
+    assert wrote({"kind": "trim_history", "result": done})
+    assert wrote({"kind": "remove_entity", "recorder": "statistics", "result": done})
+    assert not wrote({"kind": "remove_entity", "result": done})
+    assert not wrote({"kind": "trim_history", "result": {"state": "not_run"}})
+    assert not wrote({"kind": "trim_history"})
+
+
+async def test_a_backup_that_is_missing_empty_or_without_the_database_is_not_relied_on(
+    hass: HomeAssistant,
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.ha_housekeeper import backup_cleanup
+
+    def manager(*backups):
+        return SimpleNamespace(
+            async_get_backups=AsyncMock(return_value=({b.backup_id: b for b in backups}, {}))
+        )
+
+    def backup(size=10, database=True, name="Housekeeper abcd1234"):
+        return SimpleNamespace(
+            backup_id="b1",
+            name=name,
+            extra_metadata={"housekeeper": True},
+            database_included=database,
+            agents={"backup.local": SimpleNamespace(size=size)},
+        )
+
+    async def verify(m, database=True):
+        with (
+            patch("homeassistant.components.backup.async_get_manager", return_value=m),
+            patch.object(backup_cleanup, "VERIFY_PAUSE", 0),
+        ):
+            return await backup_cleanup.verify_backup(hass, "Housekeeper abcd1234", database)
+
+    assert await verify(manager(backup())) is None
+    assert await verify(manager()) == "missing"
+    assert await verify(manager(backup(size=0))) == "empty"
+    assert await verify(manager(backup(database=False))) == "without_database"
+    assert await verify(manager(backup(database=False)), database=False) is None
+    assert await verify(SimpleNamespace()) is None  # a manager that cannot be read does not count
+
+
+async def test_an_error_in_a_step_never_leaves_the_plan_running(hass: HomeAssistant) -> None:
+    """An unexpected error ends the run as partial; a damaged database marks the rest as not run."""
+    import sqlite3
+
+    first, second = orphan(hass, "first"), orphan(hass, "second")
+    scanner = await make_scanner(hass)
+    perform = scanner.cleanup._perform
+    calls = {"n": 0}
+
+    async def failing(plan, action):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("boom")
+        return await perform(plan, action)
+
+    scanner.cleanup._perform = failing
+    plan = await make_plan(scanner, hass, first.entity_id, second.entity_id)
+    await run(scanner, plan)
+    assert plan["status"] == "partial" and not scanner.cleanup.running
+    assert any(e["type"] == "failed" and "boom" in e["error"] for e in plan["events"])
+    failed = plan["actions"][1]["result"]
+    assert (failed["state"], failed["reason"]) == ("not_run", "unexpected_error")
+    assert "boom" in failed["error"]
+
+    async def corrupt(plan, action):
+        raise sqlite3.DatabaseError("database disk image is malformed")
+
+    scanner.cleanup._perform = corrupt
+    plan = await make_plan(scanner, hass, second.entity_id)
+    await run(scanner, plan)
+    assert plan["status"] == "aborted"
+    assert plan["actions"][0]["result"]["reason"] == "database_corrupt"
+    assert scanner.events.integrity["state"] == "damaged"
+
+
+async def test_a_stop_of_home_assistant_ends_the_run_as_interrupted(hass: HomeAssistant) -> None:
+    import asyncio
+
+    entry = orphan(hass, "stopped")
+    scanner = await make_scanner(hass)
+
+    async def stopping(plan, action):
+        raise asyncio.CancelledError
+
+    scanner.cleanup._perform = stopping
+    plan = await make_plan(scanner, hass, entry.entity_id)
+    with pytest.raises(asyncio.CancelledError):
+        await run(scanner, plan)
+    assert plan["status"] == "aborted" and plan["run"]["finished_at"]
+    # The step the run was in may have changed something: it must not read "did not run".
+    assert plan["actions"][0]["result"]["reason"] == "interrupted_mid"
+    assert "in_step" not in plan["run"]
+    assert not scanner.cleanup.running
+
+
+def test_only_the_step_the_run_was_in_is_marked_as_cut_off() -> None:
+    from custom_components.ha_housekeeper.cleanup import end_interrupted
+
+    plan = {
+        "executed": True,
+        "run": {"finished_at": None, "in_step": "b"},
+        "actions": [
+            {"object_id": "a", "result": {"state": "done"}},
+            {"object_id": "b"},
+            {"object_id": "c"},
+        ],
+    }
+    end_interrupted(plan, "2026-11-13T10:00:00+00:00")
+    assert plan["status"] == "partial"
+    assert plan["actions"][0]["result"] == {"state": "done"}
+    assert plan["actions"][1]["result"]["reason"] == "interrupted_mid"
+    assert plan["actions"][2]["result"]["reason"] == "interrupted"
+
+
+async def test_a_check_after_the_run_that_cannot_scan_says_so(hass: HomeAssistant) -> None:
+    entry = orphan(hass, "checked")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, entry.entity_id)
+    scan = scanner.async_scan
+    calls = {"n": 0}
+
+    async def failing_later():
+        calls["n"] += 1
+        if calls["n"] > 1:  # the run scans before its steps; the check scans afterwards
+            raise RuntimeError("scan broke")
+        return await scan()
+
+    scanner.async_scan = failing_later
+    await run(scanner, plan)
+    assert plan["status"] == "executed"
+    assert plan["verification"] == {
+        "ok": False,
+        "checks": [{"check": "scan", "ok": False, "error": "scan broke"}],
+    }
+
+
+async def test_trimming_beyond_old_states_reports_what_it_could_not_confirm(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from custom_components.ha_housekeeper import cleanup_exec
+    from custom_components.ha_housekeeper.cleanup_exec import StepAbort
+
+    scanner = await make_scanner(hass)
+    action = {"object_id": "sensor.meter", "keep_days": 7, "tables": ["long_term"]}
+
+    async def deleted(*args, **kwargs):
+        return {"long_term": 3}, None
+
+    monkeypatch.setattr(cleanup_exec, "trim_extra", deleted)
+    for counted, reason in ((None, "trim_unverified"), ({"rows": 2}, "trim_left")):
+
+        async def count(*args, counted=counted, **kwargs):
+            return counted
+
+        monkeypatch.setattr(cleanup_exec, "count_trim", count)
+        with pytest.raises(StepAbort) as stop:
+            await scanner.cleanup._trim_extra(action)
+        assert stop.value.reason == reason and stop.value.result["deleted"] == {"long_term": 3}
+
+    async def nothing_left(*args, **kwargs):
+        return {"rows": 0}
+
+    monkeypatch.setattr(cleanup_exec, "count_trim", nothing_left)
+    result = await scanner.cleanup._trim_extra(action)
+    assert result["rows"] == 3 and result["irreversible"] is True
+
+
+async def test_the_check_before_a_step_refuses_a_gone_or_changed_target(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from homeassistant.helpers import area_registry as ar
+
+    from custom_components.ha_housekeeper import cleanup_exec
+
+    entry = orphan(hass, "target")
+    area = ar.async_get(hass).async_create("Flur")
+    scanner = await make_scanner(hass)
+    context = {"snapshot": {}, "acknowledged": set()}
+    check = scanner.cleanup._precheck
+    fingerprint = registry_fingerprint(entry)
+
+    def area_step(object_id, target=area.id, print_=fingerprint):
+        return {"kind": "set_area", "object_id": object_id, "target": target, "fingerprint": print_}
+
+    assert await check(area_step("sensor.missing"), context) == "entity_gone"
+    assert await check(area_step(entry.entity_id, print_="old"), context) == "entity_changed"
+    assert await check(area_step(entry.entity_id, target="gone"), context) == "now_blocked"
+    assert await check(area_step(entry.entity_id), context) is None
+    label = {
+        "kind": "add_label",
+        "object_id": entry.entity_id,
+        "target": "gone",
+        "fingerprint": fingerprint,
+    }
+    assert await check(label, context) == "now_blocked"
+
+    trim = {"kind": "trim_history", "object_id": entry.entity_id, "keep_days": 14}
+    monkeypatch.setattr(cleanup_exec, "recorder_ready", lambda hass: True)
+    for counted, reason in ((None, "no_recorder"), ({entry.entity_id: {"rows": 0}}, "now_blocked")):
+
+        async def count(*args, counted=counted, **kwargs):
+            return counted
+
+        monkeypatch.setattr(cleanup_exec, "count_older", count)
+        assert await check(trim, context) == reason
+
+
+async def test_reloading_an_integration_is_judged_run_verified_and_not_undone(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.config_entries import ConfigEntryState
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.cleanup_exec import reload_info
+
+    config = MockConfigEntry(domain="test", title="Test box")
+    config.add_to_hass(hass)
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    requests = [
+        {"kind": "reload_integration", "object_id": config.entry_id},
+        {"kind": "reload_integration", "object_id": "nope"},
+    ]
+    data = {r["object_id"]: reload_info(hass, r["object_id"]) for r in requests}
+    plan = build_plan(snapshot, requests, datetime.now(UTC), reload_data=data)
+    scanner.journal.add(plan)
+    assert [(a["verdict"], a["name"]) for a in plan["actions"]] == [
+        ("ok", "Test box"),
+        ("blocked", "nope"),
+    ]
+
+    async def load(_entry_id: str) -> None:
+        config.mock_state(hass, ConfigEntryState.LOADED)
+
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(side_effect=load)) as reload:
+        await run(scanner, plan)
+    reload.assert_awaited_once_with(config.entry_id)
+    assert plan["status"] == "verified" and plan["verification"]["ok"] is True
+    assert plan["verification"]["checks"][0]["check"] == "entry_loaded"
+
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert {r["outcome"] for r in result["results"]} == {"irreversible"}
+
+
+async def test_a_reload_that_raises_stops_the_plan(hass: HomeAssistant) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.cleanup_exec import reload_info
+
+    config = MockConfigEntry(domain="test")
+    config.add_to_hass(hass)
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    requests = [{"kind": "reload_integration", "object_id": config.entry_id}]
+    data = {config.entry_id: reload_info(hass, config.entry_id)}
+    plan = build_plan(snapshot, requests, datetime.now(UTC), reload_data=data)
+    scanner.journal.add(plan)
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(side_effect=ValueError)):
+        await run(scanner, plan)
+    assert plan["status"] != "verified"
+    result = plan["actions"][0]["result"]
+    assert result["state"] == "done" and result["stopped"] == "integration_reload_failed"
+
+
+async def test_a_reload_that_takes_too_long_is_not_cancelled_and_is_checked_afterwards(
+    hass: HomeAssistant,
+) -> None:
+    import asyncio
+    from unittest.mock import patch
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper import cleanup_exec
+    from custom_components.ha_housekeeper.cleanup_exec import reload_info
+
+    config = MockConfigEntry(domain="test")
+    config.add_to_hass(hass)
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    requests = [{"kind": "reload_integration", "object_id": config.entry_id}]
+    data = {config.entry_id: reload_info(hass, config.entry_id)}
+    plan = build_plan(snapshot, requests, datetime.now(UTC), reload_data=data)
+    scanner.journal.add(plan)
+    finished = []
+    release, done = asyncio.Event(), asyncio.Event()
+
+    async def slow(_entry_id: str) -> None:
+        await release.wait()
+        finished.append(True)  # reached only when nobody cancels it
+        done.set()
+
+    with (
+        patch.object(cleanup_exec, "RELOAD_TIMEOUT", 0.01),
+        patch.object(hass.config_entries, "async_reload", slow),
+    ):
+        await run(scanner, plan)
+    result = plan["actions"][0]["result"]
+    assert result["state"] == "done" and result["stopped"] == "integration_reload_timeout"
+    assert plan["verification"]["checks"][0]["check"] == "entry_loaded"
+    release.set()  # the reload goes on after the run gave up waiting for it
+    await asyncio.wait_for(done.wait(), 5)
+    assert finished == [True]
+
+
+async def test_a_reload_that_ends_in_a_sign_in_request_says_so(hass: HomeAssistant) -> None:
+    from unittest.mock import MagicMock, patch
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    config = MockConfigEntry(domain="test")
+    config.add_to_hass(hass)
+    scanner = await make_scanner(hass)
+    flows = [{"context": {"source": "reauth", "entry_id": config.entry_id}}]
+    with patch.object(
+        hass.config_entries.flow, "async_progress_by_handler", MagicMock(return_value=flows)
+    ):
+        checks = scanner.cleanup._verify_reload(config.entry_id)
+    assert [(c["check"], c["ok"]) for c in checks] == [
+        ("entry_loaded", False),
+        ("entry_reauth", False),
+    ]
+
+
+async def test_entities_without_registry_entry_are_listed_as_state_only(
+    hass: HomeAssistant,
+) -> None:
+    scanner = await make_scanner(hass)
+    hass.states.async_set("zone.home", "0")
+    registered = orphan(hass, "registered")
+    snapshot = await scanner.async_scan()
+    assert "zone.home" in snapshot["meta"]["state_only_entities"]
+    assert registered.entity_id not in snapshot["meta"]["state_only_entities"]
+
+
+async def test_taking_an_entity_out_of_the_assistants_runs_is_verified_and_can_be_undone(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.components.homeassistant.exposed_entities import (
+        async_expose_entity,
+        async_get_entity_settings,
+        async_set_assistant_option,
+    )
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper import exposure_edit
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = orphan(hass, "exposed")
+    other = orphan(hass, "quiet")
+    async_expose_entity(hass, "conversation", entry.entity_id, True)
+    async_expose_entity(hass, "cloud.alexa", entry.entity_id, True)
+    async_expose_entity(hass, "conversation", other.entity_id, False)
+    async_expose_entity(hass, "cloud.alexa", other.entity_id, False)
+    async_expose_entity(hass, "cloud.google_assistant", other.entity_id, False)
+    ids = (entry.entity_id, other.entity_id)
+
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    data = {(i, "remove"): exposure_edit.prepare(hass, i, "remove") for i in ids}
+    plan = build_plan(
+        snapshot,
+        [{"kind": "set_exposure", "object_id": i, "target": "remove"} for i in ids],
+        datetime.now(UTC),
+        exposure_data=data,
+    )
+    first, second = plan["actions"]
+    assert (first["verdict"], first["assistants"]) == ("ok", ["conversation", "cloud.alexa"])
+    assert (second["verdict"], second["reasons"]) == ("blocked", ["nothing_to_do"])
+    scanner.journal.add(plan)
+
+    await run(scanner, plan)
+    assert not exposure_edit.prepare(hass, entry.entity_id, "remove")["assistants"]
+    assert plan["status"] == "verified" and plan["verification"]["ok"] is True
+
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert result["results"] == [{"object_id": entry.entity_id, "outcome": "undone"}]
+    assert exposure_edit.prepare(hass, entry.entity_id, "remove")["assistants"] == [
+        "conversation",
+        "cloud.alexa",
+    ]
+
+    # Google asks for the PIN again; a change made since the run is left alone by the undo.
+    google = "cloud.google_assistant"
+    async_set_assistant_option(hass, google, entry.entity_id, "disable_2fa", True)
+    assert exposure_edit.prepare(hass, entry.entity_id, "pin")["assistants"] == [google]
+    pin = exposure_edit.apply(hass, entry.entity_id, "pin", [google])
+    assert async_get_entity_settings(hass, entry.entity_id)[google]["disable_2fa"] is False
+    async_expose_entity(hass, "conversation", entry.entity_id, False)
+    assert exposure_edit.undo(hass, entry.entity_id, pin) == "conflict_changed"
+
+    # A YAML filter of the cloud decides for itself: the step is blocked, never half done.
+    info = {**exposure_edit.prepare(hass, entry.entity_id, "remove"), "filtered": ["cloud.alexa"]}
+    blocked = build_plan(
+        snapshot,
+        [{"kind": "set_exposure", "object_id": entry.entity_id, "target": "remove"}],
+        datetime.now(UTC),
+        exposure_data={(entry.entity_id, "remove"): info},
+    )["actions"][0]
+    assert blocked["reasons"] == ["filtered_by_yaml"]
+
+
+async def test_switching_off_the_automatic_exposure_of_new_entities_is_verified_and_undone(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.components.homeassistant.const import DATA_EXPOSED_ENTITIES
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper import exposure_edit
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    store = hass.data[DATA_EXPOSED_ENTITIES]
+    store.async_set_expose_new_entities("cloud.alexa", True)
+    store.async_set_expose_new_entities("cloud.google_assistant", False)
+    ids = ("cloud.alexa", "cloud.google_assistant")
+
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    plan = build_plan(
+        snapshot,
+        [{"kind": "set_expose_new", "object_id": i} for i in ids],
+        datetime.now(UTC),
+        expose_new_data={i: exposure_edit.expose_new(hass, i) for i in ids},
+    )
+    first, second = plan["actions"]
+    assert (first["verdict"], first["name"]) == ("ok", "Alexa")
+    assert (second["verdict"], second["reasons"]) == ("blocked", ["already_in_state"])
+    scanner.journal.add(plan)
+
+    await run(scanner, plan)
+    assert store.async_get_expose_new_entities("cloud.alexa") is False
+    assert plan["status"] == "verified" and plan["verification"]["ok"] is True
+
+    store.async_set_expose_new_entities("cloud.alexa", True)
+    conflict = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert conflict["results"] == [{"object_id": "cloud.alexa", "outcome": "conflict_changed"}]
+    store.async_set_expose_new_entities("cloud.alexa", False)
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert result["results"] == [{"object_id": "cloud.alexa", "outcome": "undone"}]
+    assert store.async_get_expose_new_entities("cloud.alexa") is True
+
+
+async def test_a_plan_limited_to_one_assistant_leaves_the_others_and_survives_a_renewal(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import patch
+
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper import exposure_edit
+    from custom_components.ha_housekeeper.cleanup import merge_requests
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = orphan(hass, "two")
+    async_expose_entity(hass, "conversation", entry.entity_id, True)
+    async_expose_entity(hass, "cloud.alexa", entry.entity_id, True)
+
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    only = ["conversation"]
+    plan = build_plan(
+        snapshot,
+        [{"kind": "set_exposure", "object_id": entry.entity_id, "target": "remove"}],
+        datetime.now(UTC),
+        exposure_data={
+            (entry.entity_id, "remove"): exposure_edit.prepare(
+                hass, entry.entity_id, "remove", only
+            )
+        },
+    )
+    action = plan["actions"][0]
+    assert (action["assistants"], action["only"]) == (only, only)
+    assert merge_requests([plan])[0][0]["assistants"] == only, (
+        "a renewed plan keeps to the assistant"
+    )
+    scanner.journal.add(plan)
+
+    # A YAML filter of another assistant is no reason to stop a plan that leaves that assistant alone.
+    with patch.object(exposure_edit, "yaml_filter", lambda _hass, name: name == "cloud.alexa"):
+        context = {"snapshot": {}, "acknowledged": set()}
+        assert await scanner.cleanup._precheck(action, context) is None
+
+    await run(scanner, plan)
+    assert exposure_edit.prepare(hass, entry.entity_id, "remove")["assistants"] == ["cloud.alexa"]
+    assert plan["status"] == "verified" and plan["verification"]["ok"] is True
+
+
+async def test_the_yaml_filter_of_the_cloud_is_read_from_its_configuration_and_unreadable_is_not_guessed(
+    hass: HomeAssistant,
+) -> None:
+    from types import SimpleNamespace
+
+    from custom_components.ha_housekeeper import exposure_edit
+    from custom_components.ha_housekeeper.cleanup import judge_exposure_action
+
+    assert exposure_edit.yaml_filter(hass, "cloud.alexa") is False, "no cloud: no filter"
+    client = SimpleNamespace(
+        alexa_user_config={"filter": SimpleNamespace(empty_filter=False)},
+        google_user_config={"filter": SimpleNamespace(empty_filter=True)},
+    )
+    hass.data["cloud"] = SimpleNamespace(client=client)
+    assert exposure_edit.yaml_filter(hass, "cloud.alexa") is True
+    assert exposure_edit.yaml_filter(hass, "cloud.google_assistant") is False
+    assert exposure_edit.yaml_filter(hass, "conversation") is False
+    client.alexa_user_config = {}
+    assert exposure_edit.yaml_filter(hass, "cloud.alexa") is None
+    info = {
+        "exists": True,
+        "assistants": ["cloud.alexa"],
+        "filtered": [],
+        "filter_unknown": ["cloud.alexa"],
+    }
+    action = judge_exposure_action("light.a", "remove", "A", info)
+    assert (action["verdict"], action["reasons"]) == ("review", ["filter_unknown"])
+
+
+async def test_the_journal_leaves_out_lines_that_are_not_plans_when_it_loads(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    from custom_components.ha_housekeeper.cleanup import JournalStore
+    from custom_components.ha_housekeeper.const import JOURNAL_STORAGE_KEY
+
+    hass_storage[JOURNAL_STORAGE_KEY] = {
+        "version": 1,
+        "data": {
+            "plans": [
+                {"plan_id": "ok", "actions": []},
+                {"actions": []},
+                "text",
+                {"plan_id": "bad", "actions": "no list"},
+            ]
+        },
+    }
+    journal = JournalStore(hass)
+    await journal.async_load()
+    assert [plan["plan_id"] for plan in journal.plans] == ["ok"]
+
+
+async def test_a_restored_helper_pairs_its_entities_by_the_tariff_not_by_the_alphabet(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.helpers import entity_registry as er
+
+    from custom_components.ha_housekeeper.cleanup_exec import _put_helper_entities_back
+
+    registry = er.async_get(hass)
+    peak = registry.async_get_or_create(
+        "sensor", "utility_meter", "NEW_peak", suggested_object_id="energy_peak"
+    )
+    offpeak = registry.async_get_or_create(
+        "sensor", "utility_meter", "NEW_offpeak", suggested_object_id="energy_offpeak"
+    )
+    # The old entities were renamed by hand; sorted by ID they would pair the wrong way round.
+    note = {
+        "entities": [
+            {"entity_id": "sensor.strom_ht", "unique_id": "OLD_peak", "aliases": []},
+            {"entity_id": "sensor.strom_nt", "unique_id": "OLD_offpeak", "aliases": []},
+        ]
+    }
+    differ = _put_helper_entities_back(hass, [peak, offpeak], note)
+    assert differ == []
+    assert registry.async_get("sensor.strom_ht").unique_id == "NEW_peak"
+    assert registry.async_get("sensor.strom_nt").unique_id == "NEW_offpeak"

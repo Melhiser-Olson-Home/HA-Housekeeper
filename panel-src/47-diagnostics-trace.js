@@ -23,8 +23,10 @@ Object.assign(TEXT.en, {
 class TraceDiagMixin {
   async loadDiagExtras(entityId) {
     const d = this.diagState();
-    try { d.coverage = { ...(d.coverage || {}), [entityId]: await this._hass.callWS({ type: "ha_housekeeper/coverage", entity_id: entityId }) }; } catch (_) { /* section stays empty */ }
-    try { d.compare = { runs: (await this._hass.callWS({ type: "ha_housekeeper/trace_compare", entity_id: entityId })).runs, a: "", b: "", result: null, error: "" }; } catch (_) { d.compare = { runs: [], a: "", b: "", result: null, error: "" }; }
+    d.covError = "";
+    try { d.coverage = { ...(d.coverage || {}), [entityId]: await this._hass.callWS({ type: "ha_housekeeper/coverage", entity_id: entityId }) }; } catch (err) { d.covError = this.t("actionFailed", { detail: this.errText(err) }); }
+    // A failed load says so: "no finished runs" would be a statement about Home Assistant that is not known.
+    try { d.compare = { runs: (await this._hass.callWS({ type: "ha_housekeeper/trace_compare", entity_id: entityId })).runs, a: "", b: "", result: null, error: "" }; } catch (err) { d.compare = { runs: [], a: "", b: "", result: null, error: this.t("actionFailed", { detail: this.errText(err) }) }; }
     this.render();
   }
 
@@ -33,13 +35,13 @@ class TraceDiagMixin {
   }
 
   async setCoverage(enabled, clear = false) {
-    await this._hass.callWS({ type: "ha_housekeeper/coverage_set", enabled, clear });
+    try { await this._hass.callWS({ type: "ha_housekeeper/coverage_set", enabled, clear }); } catch (err) { this.failed(err); return; }
     await this.loadDiagExtras(this.diagState().sel);
   }
 
   coverageCard(entityId) {
     const view = this.diagState().coverage?.[entityId];
-    if (!view) return "";
+    if (!view) return this.diagState().covError ? this.notice("err", this.diagState().covError) : "";
     const toggle = view.enabled ? `<button class="btn" data-cov-set="off">${this.t("covOff")}</button><button class="btn quiet" data-cov-clear>${this.t("covClear")}</button>` : `<button class="btn" data-cov-set="on">${this.t("covOn")}</button>`;
     let body = `<div class="pad"><small>${this.t("covOffNote")}</small></div>`;
     if (view.enabled) {
@@ -58,7 +60,7 @@ class TraceDiagMixin {
     const c = this.diagState().compare;
     c.error = ""; c.result = null;
     try { c.result = await this._hass.callWS({ type: "ha_housekeeper/trace_compare", entity_id: this.diagState().sel, run_a: c.a, run_b: c.b }); }
-    catch (err) { c.error = this.t("cmpFailed", { reason: err?.message || String(err) }); }
+    catch (err) { c.error = this.t("cmpFailed", { reason: this.errText(err) }); }
     this.render();
   }
 
@@ -76,14 +78,14 @@ class TraceDiagMixin {
     const c = this.diagState().compare;
     if (!c) return "";
     const option = (run, selected) => `<option value="${this.esc(run.run_id)}" ${run.run_id === selected ? "selected" : ""}>${this.esc(this.formatDate(run.start))} · ${this.esc(run.execution || "")}${run.trigger ? ` · ${this.esc(run.trigger)}` : ""}</option>`;
-    const picker = (attr, label, selected) => `<div class="setrow"><div><label>${label}</label></div><select ${attr} style="max-width:460px"><option value=""></option>${c.runs.map(r => option(r, selected)).join("")}</select></div>`;
+    const picker = (attr, label, selected) => `<div class="setrow"><div><label>${label}</label></div><select ${attr} class="w460"><option value=""></option>${c.runs.map(r => option(r, selected)).join("")}</select></div>`;
     const body = c.runs.length ? `${picker("data-cmp-a", this.t("cmpOlder"), c.a)}${picker("data-cmp-b", this.t("cmpNewer"), c.b)}<div class="setrow planfoot"><small class="u-m0"></small><button class="btn" data-cmp-run ${c.a && c.b && c.a !== c.b ? "" : "disabled"}>${this.t("cmpRun")}</button></div>` : `<div class="emptymsg">${this.t("cmpNoRuns")}</div>`;
-    return `<div class="panelhead"><div><h2>${this.t("cmpTitle")}</h2><p>${this.t("cmpHint")}</p></div></div>${body}${c.error ? `<div class="error">${this.esc(c.error)}</div>` : ""}${c.result ? this.compareLines(c.result) : ""}`;
+    return `<div class="panelhead"><div><h2>${this.t("cmpTitle")}</h2><p>${this.t("cmpHint")}</p></div></div>${body}${c.error ? `${this.notice("err", c.error)}` : ""}${c.result ? this.compareLines(c.result) : ""}`;
   }
 
   bindTraceDiag(root) {
     root.querySelectorAll("[data-cov-set]").forEach(el => el.onclick = () => this.setCoverage(el.dataset.covSet === "on"));
-    root.querySelector("[data-cov-clear]")?.addEventListener("click", () => this.setCoverage(true, true));
+    root.querySelector("[data-cov-clear]")?.addEventListener("click", () => this.confirmAsk(this.t("confirmCovClear"), () => this.setCoverage(true, true), { danger: false }));
     root.querySelector("[data-cmp-a]")?.addEventListener("change", e => { this.diagState().compare.a = e.target.value; this.render(); });
     root.querySelector("[data-cmp-b]")?.addEventListener("change", e => { this.diagState().compare.b = e.target.value; this.render(); });
     root.querySelector("[data-cmp-run]")?.addEventListener("click", () => this.runCompare());

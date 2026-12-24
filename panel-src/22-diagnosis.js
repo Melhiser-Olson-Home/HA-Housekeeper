@@ -14,10 +14,10 @@ class DiagnosisMixin {
   integrationCheck(entryId) {
     const entry = this.findObject(`config_entry:${entryId}`), label = this.t("integration");
     if (!entry) return { row: this.check(label, "red", entryId, this.t("missing")), entry };
-    if (entry.disabled_by) return { row: this.check(label, "mute", entry.name, this.t("disabled")), entry };
+    if (entry.disabled_by) return { row: this.check(label, "mute", entry.name, this.t("disabled"), this.objectKey(entry)), entry };
     const state = entry.state || "not_loaded";
     const tone = state === "loaded" ? "ok" : ["setup_error", "migration_error", "failed_unload"].includes(state) ? "red" : "warn";
-    return { row: this.check(label, tone, entry.name, this.t(`cs_${state}`)), entry, broken: state !== "loaded", state };
+    return { row: this.check(label, tone, entry.name, this.t(`cs_${state}`), this.objectKey(entry)), entry, broken: state !== "loaded", state };
   }
 
   // Builds the check list and the plain-language cause for one object. Returns null when nothing is worth explaining.
@@ -33,8 +33,8 @@ class DiagnosisMixin {
       const device = item.device_id ? this.findObject(`device:${item.device_id}`) : null;
       if (item.device_id) {
         rows.push(!device ? this.check(t("device"), "red", item.device_id, t("missing"))
-          : device.status === "disabled" ? this.check(t("device"), "mute", device.name, t("disabled"))
-          : this.check(t("device"), "ok", device.name, t("active")));
+          : device.status === "disabled" ? this.check(t("device"), "mute", device.name, t("disabled"), this.objectKey(device))
+          : this.check(t("device"), "ok", device.name, t("active"), this.objectKey(device)));
       }
       if (item.disabled_by) rows.push(this.check(t("entity"), "mute", t("entity_disabled"), t("disabled")));
       const state = item.state;
@@ -50,63 +50,100 @@ class DiagnosisMixin {
         rows.push(this.check(t("stability"), flap ? "red" : "warn", this.unstableLines(stable.info, stable.r.window_days)[0], t(flap ? "relFlapping" : "relUnstable")));
       }
       const broken = integ?.broken ? { state: t(`cs_${integ.state}`) } : null;
+      const logged = ["unavailable", null, undefined].includes(item.state) && !item.disabled_by ? this.data.objects.find(o => o.object_type === "config_entry" && o.object_id === item.config_entry_id)?.log : null;
+      if (logged) rows.push(this.check(t("logTitle"), logged.level === "warning" ? "warn" : "red", this.logLine(logged), ""));
       switch (item.reason) {
         case "state_available": cause = t("cause_ok"); break;
-        case "entity_disabled": case "device_disabled": case "integration_disabled": case "device_missing": case "config_entry_missing":
-          cause = t(`cause_${item.reason}`); break;
+        case "entity_disabled": case "device_disabled": case "integration_disabled": case "device_missing": case "config_entry_missing": case "not_provided":
+          cause = t(item.reason === "device_missing" ? "diagDeviceMissing" : `cause_${item.reason}`); break;
         case "state_missing": cause = broken ? t("cause_state_missing_integration", broken) : t("cause_state_missing"); break;
         case "state_unavailable": cause = broken ? t("cause_state_unavailable_integration", broken) : t("cause_state_unavailable"); break;
         case "state_unknown": cause = t("cause_state_unknown"); break;
         default: cause = item.reason ? t(item.reason) : "";
       }
+      // An entity a helper builds reports nothing useful when the entity it reads is down: name those sources.
+      if (item.config_entry_id && this.helperDomain(item.platform) && !item.disabled_by && ["unavailable", "unknown", null, undefined].includes(item.state)) {
+        for (const e of this.edgesFrom(`config_entry:${item.config_entry_id}`).filter(x => x.relation === "REFERENCES" && String(x.target).startsWith("entity:"))) {
+          const src = this.findObject(e.target), down = !src ? "missing" : src.disabled_by ? "disabled" : ["unavailable", "unknown"].includes(src.state) ? src.state : "";
+          if (down) rows.push(this.check(t("helperSource"), down === "unknown" ? "violet" : "red", src?.name || e.target.split(":")[1], t(down), src ? this.objectKey(src) : null));
+        }
+      }
       const brokenMembers = this.data.findings.filter(f => f.rule_id === "entity.missing_member" && f.object_id === item.object_id);
-      brokenMembers.forEach(f => rows.push(this.check(t("missing_member"), "red", f.affected_object, t("missing"))));
+      brokenMembers.forEach(f => rows.push(this.check(t("missing_member"), "red", [f.affected_object, this.suggestText(f)].filter(Boolean).join(" · "), t("missing"))));
+      const trackers = this.data.findings.filter(f => this.trackerGone(f) && f.object_id === item.object_id);
+      trackers.forEach(f => rows.push(this.check(t("missing_tracker"), "red", [f.affected_object, this.suggestText(f)].join(" · "), t("missing"))));
+      if (trackers.length) { cause = this.tCount("causeTrackerGone", trackers.length); hint = t("hintTrackerGone"); tone = "red"; }
       if (item.duplicate_of) {
-        rows.push(this.check(t("duplicateTwin"), "violet", item.duplicate_of, t("possible_duplicate")));
+        rows.push(this.check(t("duplicateTwin"), "violet", item.duplicate_of, t("possible_duplicate"), `entity:${item.duplicate_of}`));
         cause = `${t("cause_duplicate", { twin: item.duplicate_of })} ${cause}`;
+      }
+      const noderedGone = this.data.findings.find(f => f.rule_id === "entity.nodered_node_missing" && f.object_id === item.object_id);
+      if (noderedGone) {
+        rows.push(this.check(t("nodered_node_missing"), "red", noderedGone.evidence?.[0]?.location || "", t("missing")));
+        cause = t("cause_nodered_node_missing"); tone = "red";
       }
       if (item.reason === "state_unavailable") hint = broken ? t("hint_integration") : t("hint_state_unavailable");
       else if (item.reason === "state_unknown") hint = t("hint_state_unknown");
       else if (item.reason === "state_missing" && broken) hint = t("hint_integration");
-      else if (["state_missing", "device_missing", "config_entry_missing"].includes(item.reason)) hint = t("hint_orphan");
+      else if (["state_missing", "not_provided", "device_missing", "config_entry_missing"].includes(item.reason)) hint = t("hint_orphan");
       if (item.duplicate_of) hint = t("hint_duplicate");
-      const noderedGone = this.data.findings.find(f => f.rule_id === "entity.nodered_node_missing" && f.object_id === item.object_id);
-      if (noderedGone) {
-        rows.push(this.check(t("nodered_node_missing"), "red", noderedGone.evidence?.[0]?.location || "", t("missing")));
-        cause = t("cause_nodered_node_missing"); hint = t("hint_nodered_node_missing"); tone = "red";
-      }
       if (stable?.info) {
         cause = `${t("cause_unstable", { level: t(stable.info.level === "flapping" ? "relFlapping" : "relUnstable") })} ${cause}`;
         if (tone === "ok") tone = stable.info.level === "flapping" ? "red" : "warn";
         if (!hint) hint = t("hint_unstable");
       }
       if (brokenMembers.length) {
-        cause = `${t("cause_group_broken", { count: brokenMembers.length })} ${cause}`;
+        cause = `${this.tCount("cause_group_broken", brokenMembers.length)} ${cause}`;
         hint = t("hint_group_broken");
         tone = "red";
       }
     } else if (item.object_type === "device") {
       const ids = item.config_entry_ids || [];
       ids.forEach(id => rows.push(this.integrationCheck(id).row));
-      rows.push(this.check(t("entities"), item.entity_count ? "ok" : "warn", this.formatNumber(item.entity_count), item.entity_count ? t("present") : t("empty")));
-      cause = item.status === "disabled" ? t("cause_device_off") : item.status === "empty" ? t("cause_device_empty") : t("cause_device_active");
+      const downFinding = this.data.findings.find(f => f.rule_id === "device.down" && f.object_id === item.object_id && !f.ignored), down = !!downFinding;
+      // A device in standby: its entities lost their values (unknown) rather than being unavailable.
+      const standby = downFinding?.evidence?.[0]?.kind === "all_entities_without_value";
+      const counts = this.deviceEntityCounts(item.object_id), partial = !down && item.status === "active" && counts.silent > 0;
+      rows.push(down ? this.check(t("entities"), "red", t(standby ? "devAllNoValue" : "devAllDown", { n: this.formatNumber(item.entity_count) }), t(standby ? "noValue" : "unavailable"))
+        : partial ? this.check(t("entities"), "warn", t(counts.silent === 1 ? "ogNoValue1" : "ogNoValue", { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }), t("noValue"))
+        : this.check(t("entities"), item.entity_count ? "ok" : "warn", this.formatNumber(item.entity_count), item.entity_count ? t("present") : t("empty")));
+      const downSince = down ? this.data.findings.find(f => f.rule_id === "device.down" && f.object_id === item.object_id)?.first_detected_at : null;
+      if (down) {
+        cause = t(standby ? "cause_device_novalue" : "cause_device_unavailable", { n: this.formatNumber(item.entity_count), span: downSince ? this.spanText(Math.max(0, (Date.now() - Date.parse(downSince)) / 3600000)) : "?" });
+        hint = t(standby ? "hint_device_novalue" : "hint_device_unavailable");
+        tone = "red";
+      } else if (partial) {
+        cause = t("cause_device_partial", { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) });
+        tone = "warn";
+      } else cause = item.status === "disabled" ? t("cause_device_off") : item.status === "empty" ? t("cause_device_empty") : t("cause_device_active");
     } else if (item.object_type === "config_entry") {
       const state = item.state || "not_loaded";
       if (item.disabled_by) { rows.push(this.check(t("status"), "mute", item.name, t("disabled"))); cause = t("cause_entry_off"); }
       else if (item.source === "ignore") { rows.push(this.check(t("status"), "mute", item.name, t("ignored"))); cause = t("cause_entry_ignored"); hint = t("hint_entry_ignored"); tone = "ok"; }
+      else if (item.reauth) { rows.push(this.check(t("status"), "red", item.name, t("entryReauth"))); cause = t("cause_entry_reauth"); hint = t("hint_entry_reauth"); }
       else if (state === "loaded") { rows.push(this.check(t("status"), "ok", item.name, t("cs_loaded"))); cause = t("cause_entry_ok"); }
       else {
         rows.push(this.check(t("status"), tone, item.name, t(`cs_${state}`)));
         if (item.error) rows.push(this.check(t("entryError"), tone, item.error, ""));
         cause = t(item.error ? "cause_entry_problem_error" : "cause_entry_problem", { state: t(`cs_${state}`), error: item.error || "" }); hint = t("hint_integration");
+        const why = this.problemWhy(item);
+        if (why?.app) { rows.push(this.check(t("app"), "red", why.app.name || why.app.object_id, t("stopped"), this.objectKey(why.app))); cause = `${why.text}.`; hint = t("whyAppNote"); }
       }
       const helperBroken = this.data.findings.filter(f => f.rule_id === "config_entry.missing_entity" && f.object_id === item.object_id);
-      helperBroken.forEach(f => rows.push(this.check(t("missing_entity"), "red", `${f.affected_object}${f.evidence?.[0]?.location ? ` · ${f.evidence[0].location}` : ""}`, t("missing"))));
-      if (helperBroken.length) { cause = t("cause_helper_broken", { count: helperBroken.length }); hint = t("hint_helper_broken"); tone = "red"; }
+      helperBroken.forEach(f => rows.push(this.check(t("missing_entity"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
+      if (helperBroken.some(f => this.settingsGone(f))) { cause = this.tCount("causeSettingsGone", helperBroken.length); hint = t("hintSettingsGone"); tone = "red"; }
+      else if (helperBroken.length) { cause = t("cause_helper_broken", { count: helperBroken.length }); hint = t("hint_helper_broken"); tone = "red"; }
+      const helperCalls = this.data.findings.filter(f => f.rule_id === "config_entry.missing_service" && f.object_id === item.object_id);
+      helperCalls.forEach(f => rows.push(this.check(t("missing_service"), "red", [f.affected_object, this.placeText(f)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(f))));
+      if (helperCalls.length) {
+        const calls = this.tCount("cause_helper_calls", helperCalls.length);
+        cause = helperBroken.length ? `${cause} ${calls}` : calls; hint = helperBroken.length ? hint : t("hint_helper_calls"); tone = "red";
+      }
     } else if (["automation", "script", "scene", "dashboard", "nodered_flow"].includes(item.object_type)) {
       const key = this.objectKey(item);
       const broken = this.data.findings.filter(f => this.findingKey(f) === key && f.rule_id.includes(".missing_"));
-      broken.forEach(f => rows.push(this.check(t(f.rule_id.split(".")[1]), "red", `${f.affected_object}${f.evidence?.[0]?.location ? ` · ${f.evidence[0].location}` : ""}`, t("missing"))));
+      const grouped = this.groupBroken(broken);
+      grouped.forEach(g => rows.push(g.members ? this.brokenGroupRow(g) : this.check(t(g.rule_id.split(".")[1]), "red", [g.affected_object, this.placeText(g)].filter(Boolean).join(" · "), t("missing"), null, this.suggestHtml(g))));
       if (item.object_type === "automation" && item.status === "disabled") rows.push(this.check(t("status"), "mute", t("automationOff"), t("disabled")));
       if (!broken.length) rows.push(this.check(t("dependencies"), "ok", t("refsResolved"), t("present")));
       const unused = item.object_type === "automation" ? this.data.findings.find(f => this.findingKey(f) === key && f.classification === "unused") : null;
@@ -115,10 +152,13 @@ class DiagnosisMixin {
       }
       const runRow = this.runsRow(item), runWarn = (runRow?.findings || []).filter(f => f.level !== "info");
       runWarn.forEach(f => rows.push(this.check(t("knownRuns"), f.level, this.runFindingText(f).replace(/<[^>]+>/g, ""), t((RUN_FINDINGS[f.kind] || ["rfLabelFailing"])[0]))));
-      cause = broken.length ? t("cause_automation_broken", { count: broken.length }) : unused ? t(`cause_${unused.rule_id.split(".")[1]}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
+      const gone = [...new Set(broken.map(f => f.affected_object).filter(Boolean))];
+      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : this.tCount("cause_automation_broken", broken.length)) : unused ? t(`cause_${unused.rule_id.split(".")[1]}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
       if (runWarn.length && !broken.length && !unused) { hint = t(`rfHint_${runWarn[0].kind}`); tone = "warn"; }
       if (unused && !broken.length) { hint = t("hint_unused"); tone = "warn"; }
       if (broken.length) { hint = t("hint_automation_broken"); tone = "red"; }
+      const orphan = grouped.find(g => g.members && this.isOrphan(g.members[0].evidence[0].place));
+      if (orphan) { const p = orphan.members[0].evidence[0].place; hint = t("brokenOrphanHint", { card: p.card, view: p.view ?? "", missing: p.card_missing, total: p.card_refs }); }
     } else return null;
     return { rows, cause, hint, tone };
   }
@@ -127,9 +167,9 @@ class DiagnosisMixin {
     const d = this.diagnose(item);
     if (!d) return "";
     const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:close-circle", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
-    const rows = d.rows.map(r => `<div class="check ${r.tone}"><ha-icon icon="${icon[r.tone] || icon.ok}"></ha-icon><b>${this.esc(r.label)}</b><span class="val">${this.esc(r.value)}</span><i class="pill ${r.tone}">${this.esc(r.badge)}</i></div>`).join("");
+    const rows = d.rows.map(r => `<div class="check ${r.tone}"><ha-icon icon="${icon[r.tone] || icon.ok}"></ha-icon><b>${this.esc(r.label)}</b>${r.link && this.findObject(r.link) ? `<button type="button" class="linkbtn val" data-object="${this.esc(r.link)}">${this.esc(r.value)}</button>` : `<span class="val">${this.esc(r.value)}${r.extra ? ` · ${r.extra}` : ""}</span>`}<i class="pill ${r.tone}">${this.esc(r.badge)}</i></div>`).join("");
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("diagnosis")}</h2></div></div>
-      <div class="diagcard"><div class="checks">${rows}</div>
+      <div class="diagcard">${this.ratingBlock(item, this.objectKey(item))}<div class="checks">${rows}</div>
       ${d.cause ? `<div class="cause ${d.tone}"><ha-icon icon="mdi:text-search"></ha-icon><div><strong>${this.t("causeLabel")}</strong><p>${this.esc(d.cause)}</p></div></div>` : ""}
       ${d.hint ? `<div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><strong>${this.t("hintLabel")}</strong><p>${this.esc(d.hint)}</p></div></div>` : ""}</div></section>`;
   }
@@ -164,7 +204,7 @@ class DiagnosisMixin {
     const m = this.impact(item, key);
     if (!m) return "";
     const title = m.certain ? "impactCertain" : m.hits.length ? "impactProbable" : "impactNone";
-    const text = m.certain ? this.t("impactCertainText", { count: m.certain }) : m.hits.length ? this.t("impactProbableText", { count: m.probable }) : this.t("impactNoneText");
+    const text = m.certain ? this.tCount("impactCertainText", m.certain) : m.hits.length ? this.tCount("impactProbableText", m.probable) : this.t("impactNoneText");
     const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:alert-octagon" }[m.tone];
     const hitRows = m.hits.map(h => {
       const obj = this.findObject(h.key);
@@ -195,7 +235,7 @@ class DiagnosisMixin {
 
   factsCard(item, key) {
     const finding = this.data.findings.find(f => this.findingKey(f) === key);
-    const min = this.data.meta.min_unavailable_days || 0;
+    const info = this.data.meta.outage_info_minutes || 0;
     const facts = [];
     if (item.status_since) facts.push([this.t("since"), `${this.formatDate(item.status_since)}<small>${this.esc(this.relTime(item.status_since))} · ${this.t("firstSeenNote")}</small>`]);
     if (["entity", "automation", "script", "scene", "dashboard", "nodered_flow"].includes(item.object_type)) {
@@ -203,34 +243,65 @@ class DiagnosisMixin {
     }
     const quarantined = ["entity", "device"].includes(item.object_type) ? this.quarantineOf(item.object_id) : null;
     if (quarantined) facts.push([this.t("quarantine"), `${this.t("quarantineFact", { date: this.formatDate(quarantined.since), days: this.daysSince(quarantined.since) })}<span class="factaction">${this.releaseControl(quarantined)}</span>`]);
-    const note = item.status === "unavailable" && !finding && min > 0 ? `<p class="factnote">${this.t("belowThreshold", { days: min })}</p>` : "";
+    const outage = finding && OUTAGE_RULES.includes(finding.rule_id) ? this.outageLineOf(finding) : "";
+    if (outage) facts.push([this.t("chip_outage"), this.esc(outage)]);
+    const note = item.status === "unavailable" && !finding && info > 0 ? `<p class="factnote">${this.t("belowThreshold", { span: `${info} ${this.t("unitMin")}` })}</p>` : "";
     return `<section class="panel"><div class="panelhead"><h2>${this.t("facts")}</h2></div><div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join("")}</div>${note}</section>`;
+  }
+
+  // One row per object and kind of relation: a blueprint automation names the same entity at many
+  // places, and a list with a row for each of them reads like that many different dependencies.
+  mergePlaces(list) {
+    const rows = new Map();
+    for (const x of list) {
+      const place = x.edge.location && x.edge.location !== "runtime_extraction" ? x.edge.location : "";
+      const known = rows.get(`${x.other}|${x.label}`);
+      if (known) known.places.push(place); else rows.set(`${x.other}|${x.label}`, { ...x, places: [place] });
+    }
+    return [...rows.values()];
   }
 
   relationsCard(key) {
     const USAGE = USAGE_RELATIONS;
     const incoming = this.edgesTo(key), outgoing = this.edgesFrom(key);
+    // The text of a row says who does what to this object, so the direction is readable without arrows.
+    const into = e => this.t(`relIn_${e.relation}`), from = e => this.t(`relOut_${e.relation}`);
+    const place = this.locationPath(key);
     const groups = [
-      [this.t("origin"), incoming.filter(e => !USAGE.includes(e.relation)).map(e => ({ other: e.source, label: this.t(e.relation), edge: e }))],
-      [this.t("usage"), [
-        ...incoming.filter(e => USAGE.includes(e.relation)).map(e => ({ other: e.source, label: `${this.t("usedBy")} · ${this.t(e.relation)}`, edge: e })),
-        ...outgoing.map(e => ({ other: e.target, label: this.t(e.relation), edge: e })),
+      ["origin", this.t("relGroupOrigin"), this.originChain(key).map(c => ({ other: c.key, edge: c.edge, indent: c.indent, places: c.edge.location && c.edge.location !== "runtime_extraction" ? [c.edge.location] : [], label: c.up === 1 ? into(c.edge) : `${this.t(c.edge.relation)} ${this.findObject(c.below)?.name || c.below.split(":").slice(1).join(":")}` }))],
+      ["usage", this.t("relGroupUsage"), [
+        ...incoming.filter(e => USAGE.includes(e.relation)).map(e => ({ other: e.source, label: into(e), edge: e })),
+        ...outgoing.map(e => ({ other: e.target, label: from(e), edge: e })),
       ]],
-    ].filter(([, list]) => list.length);
-    const LIMIT = 25;
-    const row = ({ other, label, edge }) => {
-      const obj = this.findObject(other), [type, ...rest] = other.split(":");
-      const note = `${label}${edge.location && edge.location !== "runtime_extraction" ? ` · ${edge.location}` : ""}`;
-      const text = `${this.tile(obj?.object_type || type, obj ? (this.tone(obj.status) === "ok" ? "" : this.tone(obj.status)) : "red")}<span class="row-text"><strong>${this.esc(obj?.name || rest.join(":"))}</strong><small>${this.esc(note)}</small></span>${obj ? this.pill(obj.status) : `<span class="pill red">${this.t("missing")}</span>`}`;
-      return obj ? `<button class="row rel" data-object="${this.esc(other)}">${text}</button>` : `<div class="row rel">${text}</div>`;
+    ].map(([id, title, list]) => [id, title, id === "origin" ? list : this.mergePlaces(list)]).filter(([id, , list]) => list.length || (id === "origin" && place.path.length));
+    // A target without an inventory object is missing only where a finding says so; helpers and
+    // built-in entities such as sun.sun exist without a registry entry.
+    const gone = new Set((this.data.findings || []).filter(f => f.classification === "broken_reference").map(f => f.affected_object));
+    const nameOf = x => this.findObject(x.other)?.name || x.other.split(":").slice(1).join(":");
+    const typeOf = x => this.findObject(x.other)?.object_type || x.other.split(":")[0];
+    const note = x => (x.places.length > 1 ? `${x.label} · ${this.t("relPlaces", { n: x.places.length })}` : `${x.label}${x.places[0] ? ` · ${x.places[0]}` : ""}`);
+    const goneLabel = x => (gone.has(x.other.split(":").slice(1).join(":")) ? this.t("missing") : this.t("notInInventory"));
+    // Two columns, origin and usage, of quiet rows: the object, its type and what it does to this one, and a dot for how sure the link is.
+    const row = x => {
+      const obj = this.findObject(x.other), isGone = !obj && gone.has(x.other.split(":").slice(1).join(":"));
+      const shown = obj && this.tone(obj.status) !== "ok" ? this.pill(obj.status) : !obj ? `<span class="pill ${isGone ? "red" : ""}">${this.esc(goneLabel(x))}</span>` : "";
+      const where = x.places.length > 1 ? `<span class="depchip">${this.esc(this.t("relPlaces", { n: x.places.length }))}</span>` : "";
+      const place = x.places.length === 1 && x.places[0] ? `<small class="deppath">${this.esc(x.places[0])}</small>` : "";
+      const attrs = obj ? `data-object="${this.esc(x.other)}" tabindex="0" role="button" aria-label="${this.esc(nameOf(x))}"` : 'class="static"';
+      const tip = x.places.length > 1 ? ` title="${this.esc(x.places.filter(Boolean).join("\n"))}"` : "";
+      return `<div class="deprow${x.indent ? ` ind${x.indent}` : ""}" ${attrs}${tip}>${this.tile(typeOf(x), obj ? (this.tone(obj.status) === "ok" ? "" : this.tone(obj.status)) : isGone ? "red" : "")}<div class="deptext"><strong>${this.esc(nameOf(x))}${where}</strong><span>${this.esc(this.t(typeOf(x)))} · ${this.esc(x.label)}</span>${place}</div>${shown}<span class="depdot ${x.edge.confidence === "certain" ? "" : "prob"}" title="${this.esc(this.t(x.edge.confidence))}" aria-label="${this.esc(this.t(x.edge.confidence))}"></span></div>`;
     };
-    // From 26 entries on a group gets a search box; the entries come in pages.
-    const body = groups.map(([title, list], i) => {
-      const found = this.searchList(`rel-${i}`, list, x => `${this.findObject(x.other)?.name || ""} ${x.other} ${x.label}`, LIMIT + 1);
-      const page = this.paginate(`relp-${key}-${i}`, found.rows);
-      return `<div class="sectionlabel">${title} (${list.length})</div>${found.bar}${found.none}${page.rows.map(row).join("")}${page.footer}`
-    }).join("");
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("relations")} (${incoming.length + outgoing.length})</h2></div>${body || `<p class="factnote">${this.t("noRelations")}</p>`}</section>`;
+    const placeBlock = () => {
+      if (!place.path.length) return "";
+      const names = place.path.map(k => this.findObject(k)?.name || k.split(":").slice(1).join(":")), last = place.path[place.path.length - 1];
+      const via = place.via ? `${this.t("CONTAINS")} ${this.findObject(place.via)?.name || place.via.split(":").slice(1).join(":")}` : this.t(`relIn_CONTAINS`);
+      const obj = this.findObject(last);
+      return `<div class="dephead sub"><ha-icon icon="mdi:map-marker-outline" class="u-ic14"></ha-icon>${this.t("relGroupPlace")}</div><div class="deprow" ${obj ? `data-object="${this.esc(last)}" tabindex="0" role="button" aria-label="${this.esc(names.join(" › "))}"` : 'class="static"'}>${this.tile(last.split(":")[0], "")}<div class="deptext"><strong>${this.esc(names.join(" › "))}</strong><span>${this.esc(place.path.map(k => this.t(k.split(":")[0])).join(" › "))} · ${this.esc(via)}</span></div><span class="depdot"></span></div>`;
+    };
+    const column = ([id, title, list]) => `<div class="depcol"><div class="dephead"><ha-icon icon="mdi:arrow-right-bold-outline" class="u-ic14"></ha-icon>${title}<span>${list.length}</span></div>${(list.some(x => x.indent !== undefined) ? list : [...list].sort((p, q) => nameOf(p).localeCompare(nameOf(q)))).map(row).join("")}${id === "origin" ? placeBlock() : ""}</div>`;
+    const legend = `<div class="deplegend"><span><i class="depdot"></i>${this.t("certain")}</span><span><i class="depdot prob"></i>${this.t("probable")}</span></div>`;
+    const blocks = groups.length ? `<div class="depcols">${groups.map(column).join("")}</div>${legend}` : "";
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("relations")} (${incoming.length + outgoing.length})</h2><button class="btn" data-graph-open="${this.esc(key)}"><ha-icon icon="mdi:source-fork"></ha-icon>${this.t("showInGraph")}</button></div>${blocks || `<p class="factnote">${this.t("noRelations")}</p>`}</section>`;
   }
 
   entrySourceLabel(source) {
@@ -258,30 +329,40 @@ class DiagnosisMixin {
       item.created_at ? [this.t("entryCreated"), this.esc(this.formatDate(item.created_at))] : null,
       item.modified_at ? [this.t("entryModified"), this.esc(this.formatDate(item.modified_at))] : null,
       path ? [this.t("entryHaPath"), `<code>${this.esc(path)}</code>`] : null,
-      item.documentation ? [this.t("entryDocs"), link(item.documentation, item.documentation)] : null,
+      this.safeUrl(item.documentation) ? [this.t("entryDocs"), link(item.documentation, item.documentation)] : item.documentation ? [this.t("entryDocs"), this.esc(item.documentation)] : null,
     ].filter(Boolean);
     return `<section class="panel"><div class="panelhead"><h2>${this.t("integrationCard")}</h2></div><div class="pad"><dl class="kv">${rows.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></div></section>`;
   }
 
   // The always-visible summary under the title: status, cause, since when, integration, device, area, risk.
   detailSummary(item, key) {
+    if (item.object_type === "integration") return this.intSummary(item);
     const device = item.device_id ? this.findObject(`device:${item.device_id}`) : null;
     const areaId = item.area_id || device?.area_id, area = areaId ? this.findObject(`area:${areaId}`) : null;
     const integration = item.object_type === "entity" ? item.platform : item.object_type === "config_entry" ? (item.integration_name || item.domain) : null;
     const impact = this.impact(item, key);
-    const risk = impact ? { tone: impact.tone, text: impact.hits.length ? this.t("riskHits", { n: impact.hits.length, c: impact.certain }) : this.t("riskNone") } : null;
+    // An entity names its config entry (the integration page needs one), else the integration itself.
+    const entryKey = item.object_type !== "entity" ? null : item.config_entry_id && this.findObject(`config_entry:${item.config_entry_id}`) ? `config_entry:${item.config_entry_id}` : `integration:${item.platform}`;
+    const linkTo = (k, text) => k && this.findObject(k) ? `<button class="link" data-object="${this.esc(k)}">${this.esc(text)}</button>` : this.esc(text);
+    const risk = impact ? { tone: impact.tone, text: impact.hits.length ? this.tCount("riskHits", impact.hits.length, { c: impact.certain }) : this.t("riskNone") } : null;
     return [
-      item.reason ? [this.t("sumCause"), this.esc(this.t(item.reason))] : null,
+      item.reason && item.reason !== "enabled" ? [this.t("sumCause"), this.esc(this.t(item.reason))] : null,
       item.status_since ? [this.t("since"), this.esc(this.formatDate(item.status_since))] : null,
-      integration ? [this.t("sumIntegration"), this.esc(integration)] : null,
-      device ? [this.t("sumDevice"), this.esc(device.name)] : null,
-      area ? [this.t("sumArea"), this.esc(area.name)] : null,
-      risk ? [this.t("sumRisk"), `<span class="pill ${risk.tone}">${this.esc(risk.text)}</span>`] : null,
+      integration ? [this.t("sumIntegration"), item.object_type === "config_entry" && this.findObject(`integration:${item.domain}`) ? `<button class="link" data-object="${this.esc(`integration:${item.domain}`)}" title="${this.esc(this.t("intToIntegration"))}">${this.esc(integration)}</button>` : linkTo(entryKey, integration)] : null,
+      device ? [this.t("sumDevice"), linkTo(this.objectKey(device), device.name)] : null,
+      area ? [this.t("sumArea"), linkTo(this.objectKey(area), area.name)] : null,
+      // An automation, script or scene and its entity are one row in the inventory; each page links the other.
+      TWIN_TYPES.includes(item.object_type) && this.findObject(`entity:${item.object_id}`) ? [this.t("sumEntity"), linkTo(`entity:${item.object_id}`, item.object_id)] : null,
+      item.object_type === "entity" ? TWIN_TYPES.map(type => this.findObject(`${type}:${item.object_id}`)).filter(Boolean).map(twin => [this.t("sumBelongsTo"), linkTo(this.objectKey(twin), this.t(twin.object_type))])[0] || null : null,
+      risk ? [this.t(this.data.findings.some(f => this.findingKey(f) === key && !f.ignored && OUTAGE_RULES.includes(f.rule_id)) ? "sumRiskOutage" : "sumRisk"), `<span class="pill ${risk.tone}">${this.esc(risk.text)}</span>`] : null,
     ].filter(Boolean);
   }
 
   // Tabs offered for one object; "attributes" only when it has some, so an empty tab never shows.
   detailTabs(item, key) {
+    if (item.object_type === "integration") return this.intTabs(item);
+    // An app has only the mark as an action; its rights and its load come from the two system reports, its relations are the integrations that seem to use it.
+    if (item.object_type === "app") return [["overview", "tabOverview"], ...(this.hasActionsTab(item, key) ? [["actions", "tabActions", 0]] : []), ...(this.edgesTo(key).length ? [["relations", "tabRelations", this.edgesTo(key).length]] : []), ["access", "accAppTab", null, this.appAccessTone(item)], ["storage", "accAppLoad"], ["technical", "tabTechnical"]];
     const tabs = [["overview", "tabOverview"], ["relations", "tabRelations", this.edgesTo(key).length + this.edgesFrom(key).length], ["technical", "tabTechnical"]];
     if (this.hasActionsTab(item, key)) tabs.splice(1, 0, ["actions", "tabActions", this.fixItems(item, key).items.length]);
     if (item.attributes && Object.keys(item.attributes).length) tabs.push(["attributes", "tabAttributes"]);
@@ -289,41 +370,64 @@ class DiagnosisMixin {
     if (NOTE_TYPES.includes(item.object_type)) tabs.push(["history", "tabHistory", this.historyCount(item)]);
     if (this.runsRow(item)) tabs.push(["runs", "runsTab"]);
     if (this.reliabilityRow(item)) tabs.push(["reliability", "relTab"]);
-    return tabs;
+    if (this.diagRow(item)) tabs.splice(tabs.findIndex(([id]) => id === "technical"), 0, ["diagnosis", "diagTab"]);
+    if (item.object_type === "config_entry") tabs.push(["access", "accTab", null, this.accessTone(item)]);
+    // Without the technical details the relations, the diagnosis and the raw data are left out; an open one falls back to the overview.
+    return this.showTech() ? tabs : tabs.filter(([id]) => !["relations", "diagnosis", "technical"].includes(id));
   }
 
   detail() {
     const base = this.selected;
+    if (base.object_type === "repository") return this.repositoryDetail(base);
     const item = { ...base, ...(this.details.get(this.objectKey(base)) || {}) };
     const key = this.objectKey(item);
-    if (["automation", "script"].includes(item.object_type)) this.ensureRuns();
-    if (item.object_type === "config_entry") this.ensureReliability();
+    if (["automation", "script"].includes(item.object_type)) { this.ensureRuns(); this.ensureQuality(); }
+    if (item.object_type === "config_entry" || item.object_type === "integration") { this.ensureReliability(); this.ensureAutoPause(); }
+    if (item.object_type === "integration" && item.custom && this.detailTab === "overview") this.sysEnsure("storage"); // the folder size
+    if (item.object_type === "integration" && this.detailTab === "access") { this.sysEnsure("dataflow"); this.sysEnsure("secrets"); }
+    // The reports of Access & data flow and Credentials are read when their tab is opened, not with the page.
+    if (item.object_type === "config_entry" && this.detailTab === "access") { this.sysEnsure("dataflow"); this.sysEnsure("secrets"); }
+    if (item.object_type === "app" && this.detailTab === "access") this.sysEnsure("dataflow");
+    if (item.object_type === "app" && this.detailTab === "storage") this.sysEnsure("storage");
     if (item.object_type === "entity") this.ensureStability();
     if (item.object_type === "device") this.ensureLifecycle(item.object_id);
     if (NOTE_TYPES.includes(item.object_type)) this.ensureJournal();
     this.ensureCorrelations();
+    if (this.detailTab === "removal") { const page = this.removalPage(item); if (page) return page; }
     const tabs = this.detailTabs(item, key);
     const tab = tabs.some(([id]) => id === this.detailTab) ? this.detailTab : "overview";
     const path = this.haPath(item), tone = this.tone(item.status) === "ok" ? "" : this.tone(item.status);
     const back = this.trail.length ? this.trail[this.trail.length - 1].name : this.t(this.view);
+    const ap = this.apPageParts(item.object_type === "config_entry" ? item.object_id : item.object_type === "integration" && item.entries?.length === 1 ? item.entries[0].object_id : "", item.state);
+    const moreInfo = (item.object_type === "entity" || item.object_type === "scene") && this.canMoreInfo(item.object_id) ? `<button class="btn primary" data-more-info="${this.esc(item.object_id)}"><ha-icon icon="mdi:information-outline"></ha-icon>${this.t("openEntity")}</button>` : "";
+    const primary = moreInfo || ap.primary;
+    const exportable = ["entity", "device", "area", "automation", "script", "scene", "dashboard"].includes(item.object_type);
+    const reloadIds = item.object_type === "integration" && item.status === "problem" ? item.entries.filter(e => e.status === "problem").map(e => e.object_id) : [];
+    const menu = [reloadIds.length ? ["mdi:reload", "actReload", `data-act-reload="${this.esc(reloadIds.join(","))}"`] : null, item.object_type === "integration" && !item.entries.length ? null : ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(item.object_type === "integration" ? this.objectKey(item.entries[0]) : key)}"`], exportable ? ["mdi:export-variant", "xpButton", `data-xp-from="${this.esc(key)}"`] : null, null, ...ap.menu];
     const summary = this.detailSummary(item, key).map(([label, value]) => `<span><small>${label}</small><b>${value}</b></span>`).join("");
-    const tablist = tabs.map(([id, label, count]) => `<button class="tab" role="tab" id="hk-tab-${id}" aria-selected="${id === tab}" aria-controls="hk-tabpanel" tabindex="${id === tab ? 0 : -1}" data-detail-tab="${id}">${this.t(label)}${count ? ` <em>${this.formatNumber(count)}</em>` : ""}</button>`).join("");
-    return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backTo")} ${this.esc(back)}</button><span class="trail">${this.t(this.view)} › ${this.t(item.object_type)}</span></div>
-      <div class="panel detailhead">${this.tile(item.object_type, tone)}<div><div class="headpills">${this.pill(item.status)}<span class="pill mute">${this.t(item.object_type)}</span></div><h1>${this.esc(item.name)}</h1><span class="id">${this.esc(item.object_id)}</span></div>
-      <div class="actions">${path ? `<button class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("openInHA")}</button>` : ""}${/^https?:\/\//.test(item.editor_url || "") ? `<a class="btn" href="${this.esc(item.editor_url)}" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("openInNodeRed")}</a>` : ""}<button class="btn" data-graph-open="${this.esc(key)}"><ha-icon icon="mdi:source-fork"></ha-icon>${this.t("showInGraph")}</button>${["entity", "device", "area", "automation", "script", "scene", "dashboard"].includes(item.object_type) ? `<button class="btn" data-xp-from="${this.esc(key)}"><ha-icon icon="mdi:export-variant"></ha-icon>${this.t("xpButton")}</button>` : ""}</div></div>
+    const tablist = tabs.map(([id, label, count, tone]) => `<button class="tab" role="tab" id="hk-tab-${id}" aria-selected="${id === tab}" aria-controls="hk-tabpanel" tabindex="${id === tab ? 0 : -1}" data-detail-tab="${id}">${this.t(label)}${count ? ` <em>${this.formatNumber(count)}</em>` : ""}${tone ? `<i class="tabdot ${tone}" aria-hidden="true"></i>` : ""}</button>`).join("");
+    return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t(item.object_type)}</span></div>
+      <div class="panel detailhead">${this.tile(item.object_type, tone)}<div><div class="headpills">${this.pill(item.status)}<span class="pill mute">${this.t(item.object_type)}</span></div><h1>${this.esc(item.name)}</h1><span class="id idcopy"><span>${this.esc(item.object_id)}</span><button type="button" class="iconbtn" data-copy-id="${this.esc(item.object_id)}" title="${this.esc(this.t("copyId"))}" aria-label="${this.esc(this.t("copyId"))}"><ha-icon icon="mdi:content-copy"></ha-icon></button></span></div>
+      <div class="actions">${ap.pill}${primary}${path ? `<button class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("openInHA")}</button>` : ""}${this.noderedLink(item)}${this.rowMenuHtml(menu)}</div></div>
       <div class="panel sumline">${summary}</div>
+      ${this.statusBand(item, key)}
       <div class="tabs" role="tablist" aria-label="${this.esc(this.t("tabsLabel"))}">${tablist}</div>
-      <div role="tabpanel" id="hk-tabpanel" aria-labelledby="hk-tab-${tab}" tabindex="0">${this.detailPanel(tab, item, key)}</div>`;
+      <div role="tabpanel" id="hk-tabpanel" aria-labelledby="hk-tab-${tab}" tabindex="0">${tab === "overview" ? this.accessAlert(item) : ""}${this.detailPanel(tab, item, key)}</div>`;
   }
 
   // Only the open tab is built, so large attributes and relations cost nothing until they are asked for.
   detailPanel(tab, item, key) {
+    if (item.object_type === "integration") return this.intPanel(tab, item);
     if (tab === "actions") return this.actionsTab(item, key);
     if (tab === "relations") return `<div class="stack">${this.relationsCard(key)}</div>`;
     if (tab === "flow") return this.flowCard(item, key);
     if (tab === "history") return this.historyTab(item);
+    if (tab === "diagnosis") return this.diagTab(item);
     if (tab === "runs") return this.runsDetailCard(this.runsRow(item));
     if (tab === "reliability") return this.reliabilityDetailCard(this.reliabilityRow(item));
+    if (tab === "access") return item.object_type === "app" ? this.appAccessCard(item) : this.accessDetailCard(item);
+    if (tab === "storage") return this.appLoadCard(item);
+    if (tab === "overview" && item.object_type === "app") return this.appOverview(item);
     if (tab === "attributes") {
       return `<section class="panel"><div class="panelhead"><h2>${this.t("state")}</h2></div><div class="pad"><div class="code">${this.esc(JSON.stringify(item.attributes, null, 2))}</div></div></section>`;
     }
@@ -334,9 +438,14 @@ class DiagnosisMixin {
       const automation = ["automation", "script"].includes(item.object_type) && !this.detailLoading
         ? `<section class="panel"><div class="panelhead"><h2>${this.t("automationStructure")}</h2></div><div class="pad">${(item.object_type === "script" ? ["actions"] : ["triggers", "conditions", "actions"]).map(part => `<h4>${this.t(part)} (${item[part]?.length || 0})</h4><div class="code">${this.esc(JSON.stringify(item[part] || [], null, 2))}</div>`).join("")}</div></section>` : "";
       const cards = this.propertyCards(item);
-      return `<div class="stack">${cards ? `<div class="propgrid">${cards}</div>` : `<section class="panel"><div class="panelhead"><h2>${this.t("registry")}</h2></div><div class="pad"><dl class="kv"><dt>${this.t("type")}</dt><dd>${this.t(item.object_type)}</dd>${fields.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${this.esc(Array.isArray(v) ? v.join(", ") : v)}</dd>`).join("")}</dl></div></section>`}${automation}${this.detailLoading ? `<p class="sub">${this.t("loading")}</p>` : ""}</div>`;
+      const labelOnly = ["automation", "script", "scene", "area"].includes(item.object_type);
+      return `<div class="stack">${cards ? `<div class="propgrid">${cards}</div>` : ""}${cards && !labelOnly ? "" : `<section class="panel"><div class="panelhead"><h2>${this.t("registry")}</h2></div><div class="pad"><dl class="kv"><dt>${this.t("type")}</dt><dd>${this.t(item.object_type)}</dd>${fields.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${this.esc(Array.isArray(v) ? v.join(", ") : v)}</dd>`).join("")}</dl></div></section>`}${automation}${this.detailLoading ? `<p class="sub">${this.t("loading")}</p>` : ""}</div>`;
     }
-    if (ACTION_TYPES.includes(item.object_type)) return `<div class="detailgrid"><div class="stack">${this.diagnosisCard(item)}${this.polObjectCard(item)}${this.nextStepBand(item, key)}${this.impactCard(item, key)}</div><div class="stack">${KNOWN_TYPES.includes(item.object_type) ? this.knownCard(item, key) : this.factsCard(item, key)}${this.entityRecorderCard(item)}</div></div>`;
-    return `<div class="detailgrid"><div class="stack">${this.diagnosisCard(item)}${this.polObjectCard(item)}${this.actionsCard(item, key)}${this.detailEditCard(item)}${this.impactCard(item, key)}</div><div class="stack">${this.factsCard(item, key)}${this.entityRecorderCard(item)}${this.entityTrimCard(item)}${this.staleCard(item)}</div></div>`;
+    if (ACTION_TYPES.includes(item.object_type)) return `<div class="detailgrid"><div class="stack">${this.nextStepBand(item, key)}${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.impactCard(item, key)}</div><div class="stack">${KNOWN_TYPES.includes(item.object_type) ? this.knownCard(item, key) : this.factsCard(item, key)}${this.entityRecorderCard(item)}</div></div>`;
+    return `<div class="detailgrid"><div class="stack">${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.actionsCard(item, key)}${this.detailEditCard(item)}${this.impactCard(item, key)}</div><div class="stack">${this.factsCard(item, key)}${this.entityRecorderCard(item)}${this.entityTrimCard(item)}${this.staleCard(item)}</div></div>`;
   }
 }
+
+// The entity a helper reads is down: the row in the diagnosis of the helper's own entity.
+Object.assign(TEXT.de, { helperSource: "Quelle des Helfers" });
+Object.assign(TEXT.en, { helperSource: "Source of the helper" });

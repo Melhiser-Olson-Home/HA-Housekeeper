@@ -1,24 +1,39 @@
 """Recorder database health: size, growth, duplicate and missing statistics, gaps in the states.
 
-Only reads. Nothing is repaired and nothing is deleted. Only SQLite is measured (the size of the
-files); the statistics and gap checks work on every database the recorder supports. The queries
+Only reads. Nothing is repaired and nothing is deleted. SQLite is measured by the size of its
+files, MariaDB/MySQL and PostgreSQL by asking the server; the statistics and gap checks work on
+every database the recorder supports. The queries
 share the lock of the reliability query and the result is kept for a few minutes.
 """
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
+import shutil
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
 
+from .const import DOMAIN
+from .issues import async_sync_database_issue
 from .meter import recorder_ready
 from .payloads import DbHealthResult
 from .queries import ReplyStore, cached_query, kept_reply
 
+_LOGGER = logging.getLogger(__name__)
 DAY = 86400
+UNCLEAN_DAYS = 30  # restarts after a crash that are named next to a damaged database
+DISK_LOW_BYTES = 1024**3  # free space under this is a finding
+DISK_LOW_SHARE = 0.05
+DISK_STOP_BYTES = 512 * 1024**2  # free space under this stops a plan that writes into the recorder
+BACKUP_SPACE_SHARE = 0.5  # and so does less than this share of the database: the backup copies it
+INTEGRITY_LINES = 5  # complaints of the full check that are kept
+INTEGRITY_FRESH_DAYS = 3  # a clean check this recent lets a plan skip its own
+INTEGRITY_TIMEOUT = 60 * 60  # seconds the check on demand may run
 CACHE_SECONDS = 600
 WAL_SHARE = 0.25
 WAL_BYTES = 1024**3
@@ -50,10 +65,63 @@ THRESHOLDS = {
     "state_gap_window_days": STATE_GAP_WINDOW_DAYS,
 }
 IGNORED_ISSUES = {"no_state", "entity_no_longer_recorded", "entity_not_recorded"}
+# The size a database server reports for the current database; MariaDB/MySQL estimate it (InnoDB).
+SERVER_SIZE = {
+    "mysql": "SELECT SUM(data_length + index_length) FROM information_schema.tables"
+    " WHERE table_schema = DATABASE()",
+    "postgresql": "SELECT pg_database_size(current_database())",
+}
+# Data and indexes per table. SQLite reads every page for it (and needs dbstat compiled in), so
+# its answer is kept for a day; a server answers from its catalog.
+TABLE_SIZES = {
+    "sqlite": "SELECT COALESCE(m.tbl_name, d.name), SUM(d.pgsize) FROM dbstat AS d"
+    " LEFT JOIN sqlite_master AS m ON m.name = d.name WHERE d.aggregate = TRUE GROUP BY 1",
+    "mysql": "SELECT table_name, data_length + index_length FROM information_schema.tables"
+    " WHERE table_schema = DATABASE()",
+    "postgresql": "SELECT relname, pg_total_relation_size(relid) FROM pg_catalog.pg_statio_user_tables",
+}
+TABLES_SECONDS = {"sqlite": DAY}
+TABLES_SECONDS_SERVER = 3600
+TABLES_LIMIT = 8
 
 
-def database_files(hass: HomeAssistant) -> dict[str, Any]:
-    """Blocking: the size of the database and WAL file, for SQLite only."""
+def server_size(hass: HomeAssistant, dialect: str) -> int | None:
+    """Blocking (recorder executor): the size the server reports, ``None`` when it does not answer."""
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import text
+
+    try:
+        with session_scope(hass=hass, read_only=True) as session:
+            size = session.execute(text(SERVER_SIZE[dialect])).scalar()
+    except Exception:  # noqa: BLE001 - missing rights or an old server: the size stays unknown
+        _LOGGER.debug("The database server did not report its size", exc_info=True)
+        return None
+    return int(size) if size else None
+
+
+def table_sizes(hass: HomeAssistant, dialect: str) -> list[dict[str, Any]]:
+    """Blocking (recorder executor): bytes per table, largest first; empty when it cannot be asked."""
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import text
+
+    if dialect not in TABLE_SIZES:
+        return []
+    try:
+        with session_scope(hass=hass, read_only=True) as session:
+            rows = session.execute(text(TABLE_SIZES[dialect])).all()
+    except Exception:  # noqa: BLE001 - no dbstat, missing rights: the list stays empty
+        _LOGGER.debug("The database did not report its table sizes", exc_info=True)
+        return []
+    found = [{"name": str(name), "bytes": int(size)} for name, size in rows if name and size]
+    return sorted(found, key=lambda t: t["bytes"], reverse=True)
+
+
+def database_files(hass: HomeAssistant, server: bool = True) -> dict[str, Any]:
+    """Blocking: the size of the database and WAL file (SQLite) or the size the server reports.
+
+    ``server`` False skips the query to a database server; a caller outside the recorder
+    executor that only needs the free disk space passes it.
+    """
     from homeassistant.components.recorder import get_instance
 
     instance = get_instance(hass)
@@ -62,7 +130,16 @@ def database_files(hass: HomeAssistant) -> dict[str, Any]:
         or getattr(instance, "dialect_name", "")
         or ""
     )
-    result: dict[str, Any] = {"dialect": dialect, "db_bytes": None, "wal_bytes": None}
+    result: dict[str, Any] = {
+        "dialect": dialect,
+        "db_bytes": None,
+        "wal_bytes": None,
+        "corrupt": [],
+    }
+    if dialect in SERVER_SIZE:
+        result["db_bytes"] = server_size(hass, dialect) if server else None
+        result["estimated"] = dialect == "mysql"
+        return result
     if dialect != "sqlite":
         return result
     try:
@@ -79,7 +156,165 @@ def database_files(hass: HomeAssistant) -> dict[str, Any]:
             result[key] = os.stat(path + suffix).st_size
         except OSError:
             result[key] = 0 if suffix else None
+    result["corrupt"] = corrupt_copies(path)
+    try:
+        usage = shutil.disk_usage(os.path.dirname(path) or ".")
+        result["disk_free"], result["disk_total"] = usage.free, usage.total
+    except OSError:
+        pass
     return result
+
+
+def corrupt_copies(path: str) -> list[dict[str, Any]]:
+    """Blocking: the damaged files the recorder set aside (``<database>.corrupt.<date>``), largest first."""
+    folder, name = os.path.split(path)
+    found = []
+    try:
+        with os.scandir(folder or ".") as entries:
+            for entry in entries:
+                if entry.name.startswith(name + ".corrupt") and entry.is_file():
+                    found.append({"name": entry.name, "bytes": entry.stat().st_size})
+    except OSError:
+        return []
+    return sorted(found, key=lambda f: f["bytes"], reverse=True)
+
+
+def integrity_lines(hass: HomeAssistant, limit: int = INTEGRITY_LINES) -> list[str]:
+    """Blocking: the first complaints of SQLite's full check, empty when it is fine or not SQLite.
+
+    Reads only. The full ``integrity_check`` is used on purpose: the quick one does not compare
+    the indexes with the tables, which is where a damaged recorder usually shows first. It takes
+    minutes on a large database.
+    """
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import text
+
+    if database_files(hass)["dialect"] != "sqlite":
+        return []
+    with session_scope(hass=hass, read_only=True) as session:
+        lines = [
+            str(line)
+            for line in session.execute(text(f"PRAGMA integrity_check({int(limit)})")).scalars()
+        ]
+    return [] if not lines or lines == ["ok"] else lines
+
+
+def integrity_problem(hass: HomeAssistant) -> str | None:
+    """Blocking: the first complaint of the full check, ``None`` when it is fine or not SQLite.
+
+    Run before rows are deleted: a damaged index shows up as "database disk image is malformed"
+    in the middle of a purge, long after the cause.
+    """
+    lines = integrity_lines(hass, 1)
+    return lines[0] if lines else None
+
+
+def is_corruption_error(err: BaseException) -> bool:
+    """Whether an error means a damaged SQLite file (also when SQLAlchemy wraps it)."""
+    return "malformed" in str(err).lower()
+
+
+def integrity_fresh(events: Any, now: datetime) -> bool:
+    """Whether the last full check found nothing and is recent enough to count for a plan."""
+    found = getattr(events, "integrity", None)
+    if not found or found.get("state") != "ok":
+        return False
+    try:
+        return now - datetime.fromisoformat(found["at"]) <= timedelta(days=INTEGRITY_FRESH_DAYS)
+    except (KeyError, ValueError):
+        return False
+
+
+def check_running(hass: HomeAssistant) -> bool:
+    data = hass.data.get(DOMAIN, {})
+    task = data.get("integrity_task")
+    # After the timeout the task is over but the thread keeps reading: no second check beside it.
+    return (task is not None and not task.done()) or bool(data.get("integrity_thread"))
+
+
+def _run_check(hass: HomeAssistant) -> list[str]:
+    """The check in the recorder's thread; the flag tells while it still reads."""
+    data = hass.data.setdefault(DOMAIN, {})
+    data["integrity_thread"] = True
+    try:
+        return integrity_lines(hass)
+    finally:
+        data["integrity_thread"] = False
+
+
+async def _check(hass: HomeAssistant, events: Any) -> None:
+    """Run the full check and keep its result; a damaged file may also raise while it is read."""
+    from homeassistant.components.recorder import get_instance
+
+    state, lines = "ok", []
+    try:
+        async with asyncio.timeout(INTEGRITY_TIMEOUT):
+            lines = await get_instance(hass).async_add_executor_job(_run_check, hass)
+        state = "damaged" if lines else "ok"
+    except Exception as err:
+        if is_corruption_error(err):
+            state, lines = "damaged", [str(err)]
+        else:
+            state = "failed"
+            _LOGGER.warning("The database check did not finish", exc_info=True)
+    events.record_integrity(datetime.now(UTC), state, lines)
+    async_sync_database_issue(hass, events.integrity)
+    hass.data.get(DOMAIN, {}).pop("integrity_task", None)
+
+
+def start_check(hass: HomeAssistant, events: Any) -> bool:
+    """Start the full check in the background; False when none can run or one already does."""
+    if not recorder_ready(hass) or check_running(hass):
+        return False
+    hass.data.setdefault(DOMAIN, {})["integrity_task"] = hass.async_create_background_task(
+        _check(hass, events), "ha_housekeeper_integrity_check"
+    )
+    return True
+
+
+def with_integrity(hass: HomeAssistant, reply: Any, events: Any) -> Any:
+    """The state of the full check on every reply, also a kept one; a damaged result is a finding."""
+    if not reply.get("available") or reply.get("busy"):
+        return reply
+    found = getattr(events, "integrity", None)
+    running = check_running(hass)
+    out = {
+        **reply,
+        "integrity": {**(found or {}), "running": running, "state": (found or {}).get("state")},
+    }
+    if found and found["state"] == "damaged":
+        since = (datetime.now(UTC) - timedelta(days=UNCLEAN_DAYS)).isoformat()
+        unclean = sum(
+            1
+            for e in getattr(events, "events", [])
+            if e.get("kind") == "start" and e.get("unclean") and e.get("at", "") >= since
+        )
+        out["findings"] = [
+            {
+                "kind": "integrity",
+                "level": "problem",
+                "at": found["at"],
+                "lines": found["lines"],
+                "unclean_starts": unclean,
+            },
+            *reply["findings"],
+        ]
+    return out
+
+
+def duplicates_possible(session: Any) -> bool:
+    """Blocking: whether the statistics table lacks its unique index on series and hour."""
+    from homeassistant.components.recorder.db_schema import Statistics
+    from sqlalchemy import inspect
+
+    try:
+        indexes = inspect(session.connection()).get_indexes(Statistics.__tablename__)
+    except Exception:  # noqa: BLE001 - when in doubt, look for duplicates
+        return True
+    return not any(
+        index.get("unique") and list(index.get("column_names") or []) == ["metadata_id", "start_ts"]
+        for index in indexes
+    )
 
 
 def query_db(hass: HomeAssistant, now: float) -> dict[str, Any]:
@@ -102,12 +337,17 @@ def query_db(hass: HomeAssistant, now: float) -> dict[str, Any]:
                 select(StatisticsMeta.id, StatisticsMeta.statistic_id, StatisticsMeta.source)
             ).all()
         }
-        duplicates = session.execute(
-            select(Statistics.metadata_id, Statistics.start_ts, func.count().label("n"))
-            .group_by(Statistics.metadata_id, Statistics.start_ts)
-            .having(func.count() > 1)
-            .limit(DUPLICATE_LIMIT)
-        ).all()
+        # A unique index rules duplicates out; only a database without it is read in full.
+        duplicates = (
+            session.execute(
+                select(Statistics.metadata_id, Statistics.start_ts, func.count().label("n"))
+                .group_by(Statistics.metadata_id, Statistics.start_ts)
+                .having(func.count() > 1)
+                .limit(DUPLICATE_LIMIT)
+            ).all()
+            if duplicates_possible(session)
+            else []
+        )
         result["duplicates"] = [
             {"statistic_id": names.get(mid, ("?", ""))[0], "start": float(ts), "count": int(n)}
             for mid, ts, n in duplicates
@@ -140,7 +380,9 @@ def query_db(hass: HomeAssistant, now: float) -> dict[str, Any]:
             ).all()
             if h is not None
         )
-        bucket = cast(States.last_updated_ts / 60, Integer)
+        # SQLite cuts the quotient off, MySQL and PostgreSQL round it: half a minute back evens that.
+        rounds = session.get_bind().dialect.name != "sqlite"
+        bucket = cast((States.last_updated_ts - (30 if rounds else 0)) / 60, Integer)
         window = now - STATE_GAP_WINDOW_DAYS * DAY
         result["state_minutes"] = sorted(
             int(minute)
@@ -162,39 +404,49 @@ def query_db(hass: HomeAssistant, now: float) -> dict[str, Any]:
 def growth(sizes: dict[str, int], today: date) -> dict[str, Any]:
     """Growth of the last week against the weeks before, from the daily sizes."""
 
-    def at(offset: int) -> int | None:
-        """The latest sample on or before ``today - offset`` days within three days of it."""
+    def at(offset: int) -> tuple[int, int] | None:
+        """The latest sample on or before ``today - offset`` days within three days of it: (days back, size)."""
         for step in range(offset, offset + 4):
             value = sizes.get((today.fromordinal(today.toordinal() - step)).isoformat())
             if value is not None:
-                return value
+                return step, value
         return None
 
     latest, week_ago = at(0), at(GROWTH_RECENT_DAYS)
     base_start = at(GROWTH_RECENT_DAYS + GROWTH_BASE_DAYS)
-    if latest is None or week_ago is None:
+    if latest is None or week_ago is None or week_ago[0] <= latest[0]:
         return {"known": False, "samples": len(sizes)}
-    recent = latest - week_ago
+    recent = latest[1] - week_ago[1]
+    span = week_ago[0] - latest[0]  # the days really between the two samples
     result: dict[str, Any] = {
         "known": True,
         "samples": len(sizes),
         "recent_bytes": recent,
-        "per_day": round(recent / GROWTH_RECENT_DAYS),
+        "per_day": round(recent / span),
     }
-    if base_start is not None:
-        base = (week_ago - base_start) / (GROWTH_BASE_DAYS / GROWTH_RECENT_DAYS)
+    if base_start is not None and base_start[0] > week_ago[0]:
+        # The size over the weeks before, per recent period, by the days that really lie between.
+        base = (week_ago[1] - base_start[1]) / ((base_start[0] - week_ago[0]) / span)
         result["base_bytes"] = round(base)
     return result
 
 
 def state_gaps(
-    minutes: list[int], now: float, down: list[tuple[float, float]]
+    minutes: list[int],
+    now: float,
+    down: list[tuple[float, float]],
+    window_start: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Stretches of STATE_GAP_MINUTES or more without any row, told apart from restarts."""
+    """Stretches of STATE_GAP_MINUTES or more without any row, told apart from restarts.
+
+    With ``window_start`` an empty list means no row in the whole window: one gap from its start.
+    """
     gaps = []
     pairs = list(zip(minutes, minutes[1:], strict=False))
     if minutes:
         pairs.append((minutes[-1], int(now // 60)))
+    elif window_start is not None:
+        pairs.append((int(window_start // 60) - 1, int(now // 60)))
     for a, b in pairs:
         if b - a < STATE_GAP_MINUTES:
             continue
@@ -272,6 +524,8 @@ def evaluate(
         grown.get("known")
         and grown["recent_bytes"] >= GROWTH_MIN_BYTES
         and grown.get("base_bytes") is not None
+        # A database that shrank before (a repack, a purge) has no pace to compare with.
+        and grown["base_bytes"] >= 0
         and grown["recent_bytes"] >= GROWTH_FACTOR * max(grown["base_bytes"], 1)
     ):
         findings.append(
@@ -280,6 +534,22 @@ def evaluate(
                 "level": "hint",
                 "recent_bytes": grown["recent_bytes"],
                 "base_bytes": grown["base_bytes"],
+            }
+        )
+    free, total = raw.get("disk_free"), raw.get("disk_total")
+    if free is not None and total and (free < DISK_LOW_BYTES or free < DISK_LOW_SHARE * total):
+        findings.append(
+            {"kind": "disk_low", "level": "problem", "free_bytes": free, "total_bytes": total}
+        )
+    corrupt = raw.get("corrupt", [])
+    if corrupt:
+        findings.append(
+            {
+                "kind": "corrupt_files",
+                "level": "hint",
+                "files": len(corrupt),
+                "bytes": sum(f["bytes"] for f in corrupt),
+                "names": [f["name"] for f in corrupt[:LIST_LIMIT]],
             }
         )
     duplicates = raw.get("duplicates", [])
@@ -357,7 +627,13 @@ def evaluate(
                 ],
             }
         )
-    gaps = state_gaps(raw.get("state_minutes", []), raw["now"], down_periods(events))
+    gaps = state_gaps(
+        raw.get("state_minutes", []),
+        raw["now"],
+        down_periods(events),
+        # A recorder that wrote nothing for the whole window is a gap, not a clean bill.
+        raw["now"] - STATE_GAP_WINDOW_DAYS * DAY if "state_minutes" in raw else None,
+    )
     recorder_gaps = [g for g in gaps if g["cause"] == "recorder"]
     if recorder_gaps:
         findings.append(
@@ -374,8 +650,9 @@ def evaluate(
     order = {"problem": 0, "hint": 1}
     findings.sort(key=lambda f: order[f["level"]])
     return {
-        "supported": raw.get("dialect") == "sqlite",
+        "supported": raw.get("dialect") == "sqlite" or raw.get("dialect") in SERVER_SIZE,
         "dialect": raw.get("dialect"),
+        "estimated": bool(raw.get("estimated")),
         "db_bytes": db,
         "wal_bytes": wal,
         "growth": grown,
@@ -451,6 +728,7 @@ async def database_summary(hass: HomeAssistant, events: Any) -> dict[str, Any] |
     grown = growth(events.sizes, datetime.now(UTC).date())
     return {
         "dialect": files.get("dialect") or None,
+        "estimated": bool(files.get("estimated")),
         "db_bytes": files.get("db_bytes"),
         "wal_bytes": files.get("wal_bytes"),
         "per_day": grown.get("per_day") if grown.get("known") else None,
@@ -459,7 +737,7 @@ async def database_summary(hass: HomeAssistant, events: Any) -> dict[str, Any] |
     }
 
 
-async def db_health(
+async def _db_health(
     hass: HomeAssistant,
     snapshot: dict[str, Any],
     events: Any,
@@ -494,6 +772,17 @@ async def db_health(
             int(raw["db_bytes"]) + int(raw.get("wal_bytes") or 0),
         )
     result = evaluate(raw, names, events.sizes, events.events, datetime.now(UTC).date())
+    events.observe_findings(
+        "database", result.get("findings") or [], datetime.now(UTC), keep=("integrity",)
+    )
+    dialect = str(raw.get("dialect") or "")
+    tables = await cached_query(
+        hass,
+        "db_tables",
+        TABLES_SECONDS.get(dialect, TABLES_SECONDS_SERVER),
+        lambda: {"at": time.time(), "tables": table_sizes(hass, dialect)},
+    )
+    found_tables = (tables.raw or {}).get("tables") or []
     reply = {
         "available": True,
         "busy": False,
@@ -504,7 +793,23 @@ async def db_health(
         "thresholds": THRESHOLDS,
         **recorder_retention(hass),
         **result,
+        "tables": found_tables[:TABLES_LIMIT],
+        "tables_total": len(found_tables),
+        "tables_at": (tables.raw or {}).get("at"),
     }
     if store is not None:
         store.keep("db_health", reply)
     return reply  # type: ignore[return-value]
+
+
+async def db_health(
+    hass: HomeAssistant,
+    snapshot: dict[str, Any],
+    events: Any,
+    *,
+    refresh: bool = False,
+    store: ReplyStore | None = None,
+) -> DbHealthResult:
+    """Database health and the state of the full integrity check (never cached)."""
+    reply = await _db_health(hass, snapshot, events, refresh=refresh, store=store)
+    return with_integrity(hass, reply, events)  # type: ignore[no-any-return]

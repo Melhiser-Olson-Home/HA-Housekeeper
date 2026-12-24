@@ -7,6 +7,7 @@ import pytest
 pytest.importorskip("homeassistant")
 pytest.importorskip("pytest_homeassistant_custom_component")
 
+from custom_components.ha_housekeeper.automation_analysis import extract_references
 from custom_components.ha_housekeeper.policies import evaluate  # noqa: E402
 
 
@@ -54,6 +55,7 @@ def test_an_address_in_the_id_is_its_own_rule_and_no_counter() -> None:
         obj("entity", "sensor.x_172_40_1_5", name="X"),
         obj("entity", "sensor.sensor_2024_01_15_08", name="Datum"),
         obj("entity", "sensor.temp_123456789012", name="Ziffern"),
+        obj("entity", "sensor.forecast_12_00_18_00", name="Uhrzeit"),
     ]
     assert sorted(ids(run(objects, "entity_id_address"))) == [
         "device_tracker.pc_192_168_79_138",
@@ -90,21 +92,6 @@ def test_device_model_area_and_label_rules() -> None:
 def test_automation_habits() -> None:
     many = obj("automation", "automation.m", source="config", trigger_count=11)
     assert ids(run([many], "automation_triggers")) == ["automation.m"]
-    plain = obj(
-        "automation",
-        "automation.p",
-        source="config",
-        conditions=[],
-        actions=[{"action": "a.b"}, {"action": "c.d"}],
-    )
-    safe = obj(
-        "automation",
-        "automation.s",
-        source="config",
-        conditions=[],
-        actions=[{"action": "a.b", "continue_on_error": True}, {"action": "c.d"}],
-    )
-    assert ids(run([plain, safe], "automation_error_handling")) == ["automation.p"]
     tpl = obj(
         "automation",
         "automation.t",
@@ -112,14 +99,6 @@ def test_automation_habits() -> None:
         actions=[{"data": {"m": "{{ states('sensor.x') }}"}}],
     )
     assert ids(run([tpl], "automation_literal_ids")) == ["automation.t"]
-    loop = obj(
-        "automation",
-        "automation.l",
-        source="config",
-        triggers=[{"platform": "state", "entity_id": "light.a"}],
-        actions=[{"action": "light.turn_on", "target": {"entity_id": "light.a"}}],
-    )
-    assert ids(run([loop], "automation_self_trigger")) == ["automation.l"]
 
 
 def test_turn_on_only_needs_an_entity_nothing_turns_off() -> None:
@@ -139,16 +118,53 @@ def test_turn_on_only_needs_an_entity_nothing_turns_off() -> None:
     assert ids(run([light, on, off], "turn_on_only")) == []
 
 
+def test_turning_off_by_area_or_group_counts() -> None:
+    def script(domain: str, **target) -> dict:
+        return obj("script", "script.off", actions=[{"action": f"{domain}.turn_off", **target}])
+
+    light = obj("entity", "light.a", device_id="d")
+    on = obj(
+        "automation",
+        "automation.on",
+        source="config",
+        actions=[{"action": "light.turn_on", "target": {"entity_id": "light.a"}}],
+    )
+    base = [light, on, obj("device", "d", area_id="kitchen")]
+    area = {"target": {"area_id": "kitchen"}}
+    assert ids(run([*base, script("light", **area)], "turn_on_only")) == []
+    assert ids(run([*base, script("switch", **area)], "turn_on_only")) == ["light.a"]
+    group = script("light", target={"entity_id": "light.all"})
+    edge = {"source": "entity:light.all", "target": "entity:light.a", "relation": "INCLUDES"}
+    assert ids(run([*base, group], "turn_on_only", edges=[edge])) == []
+    scene = obj(
+        "script", "script.s", actions=[{"action": "scene.turn_on", "entity_id": "scene.night"}]
+    )
+    edge = {"source": "scene:scene.night", "target": "entity:light.a", "relation": "REFERENCES"}
+    assert ids(run([*base, scene], "turn_on_only", edges=[edge])) == []
+
+
 def test_exposure_and_battery_rules() -> None:
     lock = obj("entity", "lock.door")
     lamp = obj("entity", "light.a")
     exposed = {"lock.door": ["conversation"], "light.a": ["conversation"]}
-    edges = [{"source": "automation:automation.x", "target": "entity:light.a"}]
     assert ids(run([lock, lamp], "exposure_sensitive", exposed=exposed)) == ["lock.door"]
-    assert ids(run([lock, lamp], "exposure_unused", edges=edges, exposed=exposed)) == ["lock.door"]
     battery = obj("entity", "sensor.b", device_class="battery", state="5")
     assert ids(run([battery], "battery_no_automation", battery_percent=20)) == ["sensor.b"]
-    assert ids(run([battery], "battery_no_automation", edges=[{"target": "entity:sensor.b"}])) == []
+    # Belonging to a device is no reaction, an automation that reads it is.
+    owned = {"source": "device:d", "target": "entity:sensor.b", "relation": "PROVIDES"}
+    read = {"source": "automation:automation.x", "target": "entity:sensor.b"}
+    assert ids(run([battery], "battery_no_automation", edges=[owned])) == ["sensor.b"]
+    assert ids(run([battery], "battery_no_automation", edges=[owned, read])) == []
+    # One that goes through all batteries covers them; one that names another battery does not.
+    loop = "{{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | list }}"
+    for text, found in ((loop, []), ("{{ states.sensor.phone_battery.state }}", ["sensor.b"])):
+        auto = obj("automation", "automation.x", conditions=[{"value_template": text}])
+        assert ids(run([battery, auto], "battery_no_automation")) == found
+    volts = obj("entity", "sensor.v", device_class="battery", unit="V", state="2.1")
+    assert ids(run([volts], "battery_no_automation")) == []
+    assert ids(run([volts], "battery_no_automation", battery_low_volts=["sensor.v"])) == [
+        "sensor.v"
+    ]
 
 
 def test_recorder_rules_wait_for_numbers_and_judge_them() -> None:
@@ -195,22 +211,21 @@ def test_statistics_and_dashboard_rules() -> None:
             {
                 "path": "home",
                 "cards": [
-                    {"type": "custom:fancy-card", "navigation_path": "/lovelace/missing"},
-                    {"type": "custom:fancy-card", "navigation_path": "/lovelace/home"},
-                    {"type": "custom:fancy-card", "navigation_path": "/lovelace/missing"},
+                    {"type": "custom:fancy-card", "name": "missing"},
+                    {"type": "custom:fancy-card", "name": "home"},
+                    {"type": "custom:fancy-card", "name": "missing"},
                 ],
             }
         ]
     }
-    health = dashboard_health(config, {"lovelace": {"0", "home"}}, 0)
-    assert health["cards"] == 3 and health["doubles"] == 1 and health["custom"] == ["fancy-card"]
-    assert health["broken_navigation"] == ["/lovelace/missing"]
+    health = dashboard_health(config)
+    assert (
+        health["cards"] == 3 and health["doubles"] == 1 and health["custom_types"] == ["fancy-card"]
+    )
     dash = obj("dashboard", "lovelace", health=health, references=[{"object_id": "light.off"}])
     off = obj("entity", "light.off", status="disabled")
     for rule in (
-        "dashboard_navigation",
         "dashboard_duplicate_cards",
-        "dashboard_custom_cards",
         "dashboard_disabled_entities",
     ):
         assert ids(run([dash, off], rule)) == ["lovelace"], rule
@@ -222,3 +237,262 @@ def test_statistics_and_dashboard_rules() -> None:
         if r["id"] == "statistics_unit"
     )
     assert ids(unit) == ["sensor.e"] and unit["items"][0]["also"] == ["m³ → kWh"]
+
+
+async def test_account_rules_name_age_and_logins_but_never_a_token_value() -> None:
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from custom_components.ha_housekeeper.policies import auth_facts
+
+    now = datetime(2026, 10, 12, tzinfo=UTC)
+
+    def token(kind: str, days: int, name: str | None = None, used: int | None = None):
+        return SimpleNamespace(
+            token_type=kind,
+            client_name=name,
+            created_at=now - timedelta(days=days),
+            last_used_at=None if used is None else now - timedelta(days=used),
+            token="SECRET",
+            last_used_ip="10.0.0.9",
+        )
+
+    def user(uid: str, tokens: list, active: bool = True, system: bool = False):
+        return SimpleNamespace(
+            id=uid,
+            name=uid.title(),
+            is_active=active,
+            is_owner=False,
+            is_admin=False,
+            local_only=False,
+            system_generated=system,
+            refresh_tokens={str(i): t for i, t in enumerate(tokens)},
+        )
+
+    users = [
+        user("anna", [token("normal", 400, used=3)]),
+        user("ben", [token("normal", 400, used=120)]),
+        user("cleo", []),  # never logged in
+        user("dienst", [token("long_lived_access_token", 500, "MCP")]),  # service account
+        user("emil", [token("long_lived_access_token", 200, "Skript")]),
+        user("fred", [token("long_lived_access_token", 5, "Neu")]),
+        user("gina", [token("long_lived_access_token", 50, "Alt")], active=False),
+        user("supervisor", [], system=True),
+    ]
+
+    async def async_get_users():
+        return users
+
+    async def async_get_enabled_mfa(_user):
+        return {}
+
+    hass = SimpleNamespace(
+        auth=SimpleNamespace(
+            async_get_users=async_get_users, async_get_enabled_mfa=async_get_enabled_mfa
+        )
+    )
+    assert await auth_facts(hass, {"entity_area"}) is None
+    auth = await auth_facts(hass, {"user_inactive"})
+    assert "SECRET" not in str(auth) and "10.0.0.9" not in str(auth)
+    assert "supervisor" not in [u["id"] for u in auth["users"]]
+
+    def hits(rule: str) -> dict:
+        found = run([], rule, auth=auth, now=now)
+        return {i["object_id"]: i for i in found["items"]}
+
+    inactive = hits("user_inactive")
+    assert set(inactive) == {"ben", "cleo"} and inactive["ben"]["days"] == 120
+    assert "days" not in inactive["cleo"]
+    assert hits("user_old_tokens")["emil"]["also"] == ["Skript: 200"]
+    assert set(hits("user_old_tokens")) == {"dienst", "emil"}  # service accounts count here
+    assert hits("user_dead_tokens")["gina"]["also"] == ["Alt"]
+
+
+def test_companion_silent_names_only_phones_whose_watched_sensors_all_went_quiet() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+
+    def ago(days: int) -> str:
+        return (now - timedelta(days=days)).isoformat()
+
+    def phone(object_id: str) -> dict:
+        return obj("device", object_id, identifiers=[f"mobile_app:{object_id}"], model="Pixel")
+
+    objects = [
+        phone("old"),
+        phone("fresh"),
+        phone("unwatched"),
+        obj("device", "lamp", identifiers=["hue:1"]),
+        obj("entity", "sensor.old_a", device_id="old", stale_last_activity=ago(90)),
+        obj("entity", "sensor.old_b", device_id="old", stale_last_activity=ago(40)),
+        obj("entity", "sensor.fresh_a", device_id="fresh", stale_last_activity=ago(90)),
+        obj("entity", "sensor.fresh_b", device_id="fresh", stale_last_activity=ago(1)),
+        obj("entity", "sensor.unwatched", device_id="unwatched", stale_last_activity=None),
+        obj("entity", "sensor.lamp", device_id="lamp", stale_last_activity=ago(400)),
+    ]
+    rule = run(objects, "companion_silent", now=now)
+    assert ids(rule) == ["old"]
+    assert rule["items"][0]["idle_days"] == 40
+
+
+def test_hacs_blocked_names_each_integration_once_not_each_entry() -> None:
+    blocked = {"archived": False, "blocked": True}
+    objects = [
+        obj("config_entry", "e1", domain="demo", integration_name="Demo", hacs=blocked),
+        obj("config_entry", "e2", domain="demo", integration_name="Demo", hacs=blocked),
+        obj("config_entry", "e4", domain="builtin"),
+    ]
+    assert ids(run(objects, "hacs_blocked")) == ["e1"]
+
+
+def test_template_rules() -> None:
+    helpers = [
+        obj("config_entry", "e1", domain="template"),
+        obj("config_entry", "e2", domain="template"),
+        obj("entity", "sensor.a", config_entry_id="e1"),
+        obj("entity", "sensor.b", config_entry_id="e2"),
+    ]
+    edges = [{"source": "automation:x", "target": "entity:sensor.b", "relation": "TRIGGERS_ON"}]
+    assert ids(run(helpers, "template_unused", edges=edges)) == ["e1"]
+
+    def tpl(text: str) -> dict:
+        return {"object_type": "config_entry", "object_id": text, "name": text, "state": text}
+
+    bare = "{{ states('sensor.x') | float * 2 }}"
+    safe = [
+        "{{ states('sensor.x') | float(0) }}",
+        "{% if is_number(states('sensor.x')) %}1{% endif %}",
+    ]
+    assert ids(run([], "template_guard", templates=[tpl(bare), *map(tpl, safe)])) == [bare]
+    checked = {**tpl(bare), "text": bare + "{{ has_value('sensor.x') }}"}
+    plain = "{# no default #}{{ float(states('sensor.x')) }}"
+    assert ids(run([], "template_guard", templates=[checked, tpl(plain)])) == [plain]
+    own = {"object_type": "entity", "object_id": "sensor.t", "name": "T"}
+    assert ids(run([], "template_no_unique_id", template_no_unique_id=[own])) == ["sensor.t"]
+
+
+def test_helper_write_only() -> None:
+    items = [
+        obj("entity", "input_boolean.a", platform="input_boolean"),
+        obj("entity", "input_boolean.b", platform="input_boolean"),
+        obj("entity", "light.c", platform="hue"),
+    ]
+    edges = [
+        {"source": "automation:x", "target": "entity:input_boolean.a", "relation": "TARGETS"},
+        {"source": "automation:x", "target": "entity:input_boolean.b", "relation": "TARGETS"},
+        {"source": "automation:y", "target": "entity:input_boolean.b", "relation": "TRIGGERS_ON"},
+        {"source": "automation:x", "target": "entity:light.c", "relation": "TARGETS"},
+    ]
+    assert ids(run(items, "helper_write_only", edges=edges)) == ["input_boolean.a"]
+
+
+def test_helper_area() -> None:
+    bare = obj("entity", "input_boolean.a", platform="input_boolean")
+    placed = obj("entity", "input_boolean.b", platform="input_boolean", area_id="hall")
+    other = obj("entity", "light.c", platform="hue")
+    assert ids(run([bare, placed, other], "helper_area")) == ["input_boolean.a"]
+
+
+def test_helper_cycle() -> None:
+    helpers = [obj("config_entry", k, domain="template") for k in ("a", "b", "c")]
+    items = [obj("entity", f"sensor.{k}", config_entry_id=k) for k in ("a", "b", "c")]
+    edge = lambda src, dst: {  # noqa: E731
+        "source": f"config_entry:{src}",
+        "target": f"entity:sensor.{dst}",
+        "relation": "REFERENCES",
+    }
+    # As in a real scan: every entry also provides its own entity, which is no reading.
+    own = [{**edge(k, k), "relation": "PROVIDES"} for k in ("a", "b", "c")]
+    edges = [*own, edge("a", "b"), edge("b", "a"), edge("c", "a")]
+    assert ids(run([*helpers, *items], "helper_cycle", edges=edges)) == ["a", "b"]
+
+
+def test_statistic_helper_source() -> None:
+    sources = [
+        obj("entity", "sensor.power", state="5", state_class="measurement", unit=None),
+        obj("entity", "sensor.energy", state="5", state_class="total_increasing", unit="kWh"),
+    ]
+
+    def helper(name: str, domain: str, source: str) -> dict:
+        return {
+            "object_type": "config_entry",
+            "object_id": name,
+            "name": name,
+            "domain": domain,
+            "source": source,
+        }
+
+    helpers = [
+        helper("m1", "utility_meter", "sensor.power"),
+        helper("m2", "utility_meter", "sensor.energy"),
+        helper("i1", "integration", "sensor.power"),
+    ]
+    assert ids(run(sources, "statistic_helper_source", statistic_helpers=helpers)) == ["i1", "m1"]
+
+
+def test_helper_duplicate_and_group_members() -> None:
+    def helper(name: str, domain: str, options: dict) -> dict:
+        return {
+            "object_type": "config_entry",
+            "object_id": name,
+            "name": name,
+            "domain": domain,
+            "options": options,
+        }
+
+    entries = [
+        helper("a", "min_max", {"name": "A", "entity_ids": ["sensor.x"], "type": "max"}),
+        helper("b", "min_max", {"name": "B", "entity_ids": ["sensor.x"], "type": "max"}),
+        helper("c", "min_max", {"name": "C", "entity_ids": ["sensor.x"], "type": "min"}),
+    ]
+    rule = run([], "helper_duplicate", helper_entries=entries)
+    assert ids(rule) == ["a", "b"] and rule["items"][0]["also"] == ["b"]
+
+    groups = [
+        helper("g1", "group", {"entities": ["light.a"]}),
+        helper("g2", "group", {"entities": ["light.a", "light.gone"]}),
+        helper("g3", "group", {"entities": ["light.a", "light.b"]}),
+    ]
+    assert ids(run([], "group_members", helper_entries=groups)) == ["g1"], (
+        "a member that is gone is a finding"
+    )
+
+
+def test_custom_types_are_found_wherever_a_dashboard_names_them() -> None:
+    from custom_components.ha_housekeeper.dashboard_analysis import dashboard_health
+
+    config = {
+        "views": [
+            {
+                "type": "custom:grid-layout",
+                "badges": [{"type": "custom:mushroom-badge"}],
+                "cards": [
+                    {"type": "entities", "entities": [{"type": "custom:fold-entity-row"}]},
+                    {"type": "custom:button-card"},
+                ],
+            }
+        ]
+    }
+    health = dashboard_health(config)
+    assert health["custom_types"] == [
+        "button-card",
+        "fold-entity-row",
+        "grid-layout",
+        "mushroom-badge",
+    ]
+
+
+def test_blueprint_automations_are_not_judged_by_how_they_are_built_and_limits_apply() -> None:
+    triggers = [{"trigger": "state", "entity_id": "light.a"}] * 12
+    own = obj("automation", "automation.own", source="config", triggers=triggers, trigger_count=12)
+    made = {**own, "object_id": "automation.made", "blueprint": "x/sensor_light.yaml"}
+    assert ids(run([own, made], "automation_triggers")) == ["automation.own"]
+    assert ids(run([own], "automation_triggers", limits={"automation_triggers": 12})) == []
+
+
+def test_a_condition_only_reads() -> None:
+    check = {"condition": "state", "entity_id": "input_boolean.x", "state": "on"}
+    config = {"actions": [{"choose": [{"conditions": [check], "sequence": []}]}, check]}
+    relations = {ref["relation"] for ref in extract_references(config)}
+    assert relations == {"USES_AS_CONDITION"}

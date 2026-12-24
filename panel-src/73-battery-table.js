@@ -7,28 +7,26 @@ const BATTERY_FAR_DAYS = 90;
 const BATTERY_GROUP_DAYS = 14;
 
 Object.assign(TEXT.de, {
-  btColName: "Gerät", btColArea: "Bereich", btColType: "Typ", btColLevel: "Stand", btColSlope: "Verbrauch", btColLeft: "Leer in", btColAct: "Aktion", btTypeChange: "Typ ändern", btLevelOk: "in Ordnung",
-  btSlopeDay: "{n} %/Tag", btVoltDay: "{n} V/Tag", btSlopeStable: "stabil", btLeftLow: "unter Grenze", btLeftDays: "{n} Tage", btLeftFar: "> {n} Tage", btLeftStable: "nicht absehbar",
-  btFilterSoon: "Bald leer", btFilterUntyped: "Ohne Typ", btAllTypes: "Alle Typen",
-  needTitle: "Benötigte Batterien in den nächsten 30 Tagen", needSub: "{n} Geräte fallen laut Prognose in 30 Tagen unter die Grenze von {limit} %.", needSub1: "1 Gerät fällt laut Prognose in 30 Tagen unter die Grenze von {limit} %.",
-  needNone: "Keine Batterie wird in den nächsten 30 Tagen leer.", needUntyped: "ohne Typ", needUntypedHint: "Typ in der Tabelle setzen", needSoon: "In den nächsten 14 Tagen", needLater: "In 15 bis 30 Tagen", needMore: "… {n} weitere in der Tabelle",
-  needNote: "Gezählt werden Geräte, die laut Prognose innerhalb von 30 Tagen unter die Grenze fallen. Der Typ kommt von dir.",
+  btNoArea: "kein Bereich",
+  btColName: "Gerät", btColArea: "Bereich", btColType: "Typ", btColLevel: "Stand", btColSlope: "Verbrauch", btColLeft: "Leer in", btColAct: "Aktion", btColDate: "Datum", btTypeChange: "Typ ändern", btLevelOk: "in Ordnung",
+  btSlopeDay: "{n} %/Tag", btVoltDay: "{n} V/Tag", btSlopeStable: "stabil", btLeftLow: "jetzt", btLeftLowHint: "Schon unter der Grenze", btLeftDays: "{n} Tage", btLeftFar: "> {n} Tage", btLeftStable: "nicht absehbar",
+  btFilterSoon: "Bald leer", btFilterUntyped: "Ohne Typ", btAllLeft: "Jede Restzeit", btAllTypes: "Alle Typen",
+  needNone: "Keine Batterie ist unter ihrer Grenze oder erreicht sie laut Prognose in den nächsten 30 Tagen.", needUntyped: "ohne Typ", needUntypedHint: "Typ in der Tabelle setzen", needNow: "Jetzt niedrig",
   btTableNote: "Prognose nur bis 90 Tage, aus den letzten fünf Wochen: eine Schätzung, keine Zusage. Ohne Prognose: {unknown} (zu wenige Tage oder stabil). Nach einem Wechsel zählt nur der Verlauf danach.",
   btFarMore: "{n} halten laut Prognose länger als 90 Tage.",
-  fcTitle: "Prognose", fcHint: "Wann eine Batterie voraussichtlich die Grenze erreicht, bis 90 Tage, aus dem Verlauf der letzten fünf Wochen. Eine Schätzung, keine Zusage.",
-  fcWindow: "In {from} bis {to} Tagen", fcTogether: "Gemeinsam wechseln", fcNow: "Jetzt {n} %", fcOn: "Grenze am {date}", fcIn: "in etwa {n} Tagen", fcOpen: "Alle aufklappen", fcClose: "Alle zuklappen",
+  fcTitle: "Wann welche Batterie leer ist", fcHint: "Was du in den nächsten 30 Tagen brauchst und wann die Batterien voraussichtlich die Grenze erreichen (bis 90 Tage, aus den letzten fünf Wochen). Eine Schätzung, keine Zusage.",
+  fcWindow: "In {from} bis {to} Tagen", fcTogether: "Gemeinsam wechseln", 
 });
 Object.assign(TEXT.en, {
-  btColName: "Device", btColArea: "Area", btColType: "Type", btColLevel: "Level", btColSlope: "Drain", btColLeft: "Empty in", btColAct: "Action", btTypeChange: "Change type", btLevelOk: "ok",
-  btSlopeDay: "{n} %/day", btVoltDay: "{n} V/day", btSlopeStable: "stable", btLeftLow: "below limit", btLeftDays: "{n} days", btLeftFar: "> {n} days", btLeftStable: "no forecast",
-  btFilterSoon: "Empty soon", btFilterUntyped: "No type", btAllTypes: "All types",
-  needTitle: "Batteries needed in the next 30 days", needSub: "{n} devices will fall below the limit of {limit} % within 30 days, by the forecast.", needSub1: "1 device will fall below the limit of {limit} % within 30 days, by the forecast.",
-  needNone: "No battery runs out in the next 30 days.", needUntyped: "no type", needUntypedHint: "set the type in the table", needSoon: "In the next 14 days", needLater: "In 15 to 30 days", needMore: "… {n} more in the table",
-  needNote: "Counted are devices that fall below the limit within 30 days by the forecast. The type comes from you.",
+  btNoArea: "no area",
+  btColName: "Device", btColArea: "Area", btColType: "Type", btColLevel: "Level", btColSlope: "Drain", btColLeft: "Empty in", btColAct: "Action", btColDate: "Date", btTypeChange: "Change type", btLevelOk: "ok",
+  btSlopeDay: "{n} %/day", btVoltDay: "{n} V/day", btSlopeStable: "stable", btLeftLow: "now", btLeftLowHint: "Already below the limit", btLeftDays: "{n} days", btLeftFar: "> {n} days", btLeftStable: "no forecast",
+  btFilterSoon: "Empty soon", btFilterUntyped: "No type", btAllLeft: "Any time left", btAllTypes: "All types",
+  needNone: "No battery is below its limit or forecast to reach it within 30 days.", needUntyped: "no type", needUntypedHint: "set the type in the table", needNow: "Low now",
   btTableNote: "Forecast only up to 90 days, from the last five weeks: an estimate, not a promise. No forecast for {unknown} (too few days or stable). After a change only the time since counts.",
   btFarMore: "{n} last longer than 90 days by the forecast.",
-  fcTitle: "Forecast", fcHint: "When a battery will probably reach the limit, up to 90 days, from the last five weeks. An estimate, not a promise.",
-  fcWindow: "In {from} to {to} days", fcTogether: "Change them together", fcNow: "Now {n} %", fcOn: "limit around {date}", fcIn: "in about {n} days", fcOpen: "Expand all", fcClose: "Collapse all",
+  fcTitle: "When which battery runs out", fcHint: "What you need in the next 30 days and when the batteries will probably reach the limit (up to 90 days, from the last five weeks). An estimate, not a promise.",
+  fcWindow: "In {from} to {to} days", fcTogether: "Change them together", 
 });
 
 class BatteryTableMixin {
@@ -44,9 +42,32 @@ class BatteryTableMixin {
 
   // Rows with the forecast joined on, for the table, the filters and the sorting.
   batteryTableRows() {
-    return [...this.batteryRows(), ...this.batteryVoltRows()].map(row => {
+    const rows = [...this.batteryRows(), ...this.batteryVoltRows()].map(row => {
       const fc = this.batteryForecast(row);
       return { ...row, fc, type: this.batteryTypeOf(row), days: row.low ? 0 : fc?.state === "falling" ? fc.days : null };
+    });
+    return this.batteryOnePerDevice(rows);
+  }
+
+  // A device with a level, a volt and a "battery low" sensor is one battery, not three: the row with a percent stands for it
+  // (then volts, then the flag), it is low when one is, the soonest forecast counts and the first type that is set is the type.
+  batteryOnePerDevice(rows) {
+    const rank = r => (r.volt ? 1 : r.level !== null && r.level !== undefined ? 0 : 2);
+    const groups = new Map(), out = [];
+    for (const row of rows) {
+      const key = row.item.device_id;
+      if (!key) { out.push(row); continue; }
+      if (!groups.has(key)) { groups.set(key, []); out.push(key); }
+      groups.get(key).push(row);
+    }
+    return out.map(x => {
+      if (typeof x !== "string") return x;
+      const [base, ...rest] = groups.get(x).sort((a, b) => rank(a) - rank(b));
+      if (!rest.length) return base;
+      const all = [base, ...rest], low = all.some(r => r.low);
+      const soon = all.filter(r => !r.low && r.fc?.state === "falling").sort((a, b) => a.fc.days - b.fc.days)[0];
+      const fc = base.fc?.state === "falling" ? (soon && soon.fc.days < base.fc.days ? soon.fc : base.fc) : base.fc || soon?.fc || rest.find(r => r.fc)?.fc || null;
+      return { ...base, low, fc, type: all.find(r => r.type)?.type || "", days: low ? 0 : fc?.state === "falling" ? fc.days : null };
     });
   }
 
@@ -64,6 +85,7 @@ class BatteryTableMixin {
 
   batteryLevelCell(row, limit) {
     const { item, level, low, volt } = row;
+    if (row.unavailable) return `<span class="pill warn" title="${this.esc(this.t("batteryUnavailableSub"))}">${this.t("batteryUnavailableShort")}</span>`;
     if (volt && volt.percent !== undefined) {
       const tone = low ? (volt.percent <= limit / 2 ? "red" : "amber") : volt.percent <= limit * 2 ? "amber" : "green";
       return `<div class="lvl"><div class="bar"><i style="width:${Math.max(2, Math.min(100, volt.percent))}%;background:var(--hk-${tone})"></i></div><span class="lvlnum ${low ? "red" : ""}">${volt.percent} %<small>${this.esc(this.voltNum(level))}</small></span></div>`;
@@ -85,9 +107,11 @@ class BatteryTableMixin {
 
   batteryLeftCell(row) {
     const fc = row.fc;
-    if (row.low) return `<b class="red">${this.t("btLeftLow")}</b>`;
+    // Already below the limit: it is empty for the purpose of the list now; the tooltip says why.
+    const charge = isRecharge(row.type); // a battery you charge: the same forecast, worded as charging
+    if (row.low) return `<b class="red" title="${this.esc(this.t("btLeftLowHint"))}">${this.t(charge ? "btLeftChargeNow" : "btLeftLow")}</b>`;
     if (!fc) return `<span class="muted">—</span>`;
-    if (fc.state === "falling") return `<b class="${fc.days <= BATTERY_SOON_DAYS ? "red" : fc.days <= BATTERY_NEED_DAYS ? "amber" : ""}">${this.t("btLeftDays", { n: fc.days })}</b>`;
+    if (fc.state === "falling") return `<b class="${fc.days <= BATTERY_SOON_DAYS ? "red" : fc.days <= BATTERY_NEED_DAYS ? "amber" : ""}">${this.t(charge ? "btLeftCharge" : "btLeftDays", { n: fc.days })}</b>`;
     if (fc.state === "far") return `<span class="muted">${this.t("btLeftFar", { n: BATTERY_FAR_DAYS })}</span>`;
     return `<span class="muted">${this.t("btLeftStable")}</span>`;
   }
@@ -95,8 +119,9 @@ class BatteryTableMixin {
   batteryTypeCell(row) {
     const id = row.item.object_id;
     if (this.btEdit === id) return this.batteryTypeControls(id);
-    if (row.type) return `<span class="btctl"><span class="pill">${this.esc(row.type)}</span><button class="btn quiet iconbtn" data-bt-type="${this.esc(id)}" title="${this.esc(this.t("btTypeChange"))}" aria-label="${this.esc(this.t("btTypeLabel", { name: this.batteryName(row.item).title }))}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button></span>`;
-    if (row.volt) return `<span class="muted" title="${this.esc(this.t("bvLine", { now: this.voltNum(row.level), kind: this.t(`bvType_${row.volt.type}`), limit: this.voltNum(row.volt.limit) }))}">${this.esc(this.t(`bvType_${row.volt.type}`).split(" (")[0])}</span><button class="btn quiet iconbtn" data-bt-type="${this.esc(id)}" title="${this.t("btTypeChange")}" aria-label="${this.t("btTypeChange")}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>`;
+    if (row.volt && this.bvEdit === id) return this.batteryClassControls(row);
+    if (row.type) return `<span class="btctl"><span class="pill">${this.esc(this.batteryTypeLabel(row.type))}</span><button class="btn quiet iconbtn" data-bt-type="${this.esc(id)}" title="${this.esc(this.t("btTypeChange"))}" aria-label="${this.esc(this.t("btTypeLabel", { name: this.batteryName(row.item).title }))}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button></span>`;
+    if (row.volt) return `<span class="muted" title="${this.esc(this.t("bvLine", { now: this.voltNum(row.level), kind: this.t(`bvType_${row.volt.type}`), limit: this.voltNum(row.volt.limit) }))}">${this.esc(this.t(`bvType_${row.volt.type}`).split(" (")[0])}</span>${row.volt.manual ? `<small class="pill mute">${this.t("bvManual")}</small>` : ""}<button class="btn quiet iconbtn" data-bt-type="${this.esc(id)}" title="${this.t("btTypeChange")}" aria-label="${this.t("btTypeChange")}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>`;
     return `<button class="btn quiet miss" data-bt-type="${this.esc(id)}" title="${this.esc(this.t("btTypeChange"))}">${this.t("btTypeNone")}<ha-icon icon="mdi:pencil-outline"></ha-icon></button>`;
   }
 
@@ -104,83 +129,113 @@ class BatteryTableMixin {
   batteryTable(rows) {
     const limit = this.data.meta.low_battery_percent ?? 20;
     this.lvState("batteries", "left", "asc");
-    const pg = this.paginate(`batteries-${this.batteryFilter}`, rows);
+    const sel = (this.batSel ||= new Set());
+    for (const id of [...sel]) if (!rows.some(r => r.item.object_id === id)) sel.delete(id);
+    const pg = this.paginate(`batteries-${this.batteryFilter}`, this.selOnlyOn("batteries", sel.size) ? rows.filter(r => sel.has(r.item.object_id)) : rows);
+    const ids = pg.rows.map(r => r.item.object_id);
     const columns = [
-      { key: "name", label: "btColName", dir: "asc", cell: r => { const n = this.batteryName(r.item); return this.nameCell(n.title, n.entity || r.item.object_id); } },
-      { key: "area", label: "btColArea", dir: "asc", cell: r => this.esc(this.areaName(r.item) || "—") },
+      { key: "sel", label: "selectPage", narrow: true, sortable: false,
+        allBox: () => { const n = ids.filter(k => sel.has(k)).length; return `<input type="checkbox" class="selbox" data-bat-page ${n && n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selectPage"))}">`; },
+        cell: r => `<input type="checkbox" class="selbox" data-bat-sel="${this.esc(r.item.object_id)}" ${sel.has(r.item.object_id) ? "checked" : ""} aria-label="${this.esc(this.batteryName(r.item).title)}">` },
+      { key: "name", label: "btColName", dir: "asc", cell: r => this.batteryNameCell(r.item) },
+      { key: "area", label: "btColArea", dir: "asc", cell: r => this.esc(this.areaName(r.item)) || `<span class="muted">${this.t("btNoArea")}</span>` },
       { key: "type", label: "btColType", dir: "asc", cell: r => this.batteryTypeCell(r) },
       { key: "level", label: "btColLevel", dir: "asc", cell: r => this.batteryLevelCell(r, limit) },
       { key: "slope", label: "btColSlope", dir: "asc", cell: r => this.batterySlopeCell(r) },
       { key: "left", label: "btColLeft", dir: "asc", cell: r => this.batteryLeftCell(r) },
-      { key: "act", label: "btColAct", sortable: false, cell: r => `${this.batteryKindControl(r.item)}${this.batteryKindForm(r.item)}` },
+      { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: r => this.rowMenuHtml([r.volt ? ["mdi:flash-outline", "bvChange", `data-bv-open="${this.esc(r.item.object_id)}"`] : null, ["mdi:battery-off-outline", "bkSet", `data-bk-open="${this.esc(r.item.object_id)}"`]]) },
     ];
-    const table = this.listTable("batteries", columns, pg.rows, { cls: "batt", rowAttrs: r => `data-object="${this.esc(this.objectKey(r.item))}" tabindex="0" role="button" aria-label="${this.esc(this.batteryName(r.item).title)}"` });
-    return `${table}${pg.footer}`;
+    // The form for the kind opens in a row of its own below, over the whole width: the menu column is too narrow for it.
+    const table = this.listTable("batteries", columns, pg.rows, { cls: "batt", after: r => (this.bkEdit === r.item.object_id ? `<tr class="static bkrow"><td colspan="${columns.length}">${this.batteryKindForm(r.item)}</td></tr>` : ""), rowAttrs: r => `${r.low ? 'data-rowtone="red" ' : ""}data-object="${this.esc(this.objectKey(r.item))}" tabindex="0" role="button" aria-label="${this.esc(this.batteryName(r.item).title)}"` });
+    const n = sel.size, form = this.batBulk;
+    const tools = this.batteryTrend?.available ? `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("batteries", n, "data-bat-clear")}<span class="toolgap"></span><button type="button" class="btn" data-bat-bulk ${n ? "" : "disabled"}><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${this.t("btTypeSetN", { n: this.formatNumber(n) })}</button></div>${n && form ? this.batteryBulkForm(form, n) : ""}` : "";
+    return `${tools}${table}${pg.footer}`;
   }
 
-  // The forecast up to 90 days in folds of a fortnight, the nearest open: batteries that run low together are changed together.
-  batteryForecastCard(rows) {
-    if (!this.batteryTrend?.available || this.batteryTrend.busy) return "";
-    const slots = new Map();
-    for (const r of rows) {
-      if (r.days === null || r.days === undefined || r.days > BATTERY_FAR_DAYS) continue;
-      const slot = Math.floor(r.days / BATTERY_GROUP_DAYS);
-      slots.set(slot, [...(slots.get(slot) || []), r]);
-    }
-    if (!slots.size) return "";
-    const row = r => {
-      const tone = r.low || r.days <= BATTERY_SOON_DAYS ? "red" : r.days <= BATTERY_NEED_DAYS ? "warn" : "ok";
-      const text = r.low ? this.t("btLeftLow") : this.t("fcIn", { n: r.days });
-      const n = this.batteryName(r.item);
-      const when = r.low ? "" : this.formatDate(new Date(Date.now() + r.days * 86400000).toISOString()).split(",")[0];
-      const bits = [this.areaName(r.item), r.type || this.t("btTypeNone"), r.level !== null && r.level !== undefined ? this.t("fcNow", { n: this.formatNumber(Math.round(r.level)) }) : "", when ? this.t("fcOn", { date: when }) : ""].filter(Boolean).join(" · ");
-      return `<div class="rowwrap"><button class="row rel" data-object="${this.esc(this.objectKey(r.item))}"><span class="tile ${tone}"><ha-icon icon="mdi:battery-clock-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(n.title)}</strong><small>${this.esc(bits)}</small></span><span class="pill ${tone}">${this.esc(text)}</span></button></div>`;
-    };
-    const body = [...slots].sort((x, y) => x[0] - y[0]).map(([slot, list], index) => {
-      const from = slot * BATTERY_GROUP_DAYS, to = Math.min(from + BATTERY_GROUP_DAYS - 1, BATTERY_FAR_DAYS);
-      const tone = from <= BATTERY_SOON_DAYS - 1 ? "red" : from <= 41 ? "warn" : "ok";
-      list.sort((x, y) => x.days - y.days || this.batteryName(x.item).title.localeCompare(this.batteryName(y.item).title));
-      return this.fold(`bt_${from}`, { tone, title: this.t("fcWindow", { from, to }), sub: list.length > 1 ? this.t("fcTogether") : "", pill: this.formatNumber(list.length) }, list.map(row).join(""), index === 0);
-    }).join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("fcTitle")}</h2><p>${this.t("fcHint")}</p></div></div>${body}</div>`;
+  // The form under the toolbar of the batteries: one type for all picked ones.
+  batteryBulkForm(b, n) {
+    const options = this.batteryTypeOptions(b.type);
+    const cancel = "data-bat-cancel";
+    return `<form class="actionarea" data-bat-form>${this.actionHead(this.t("btTypeSetTitle", { n: this.formatNumber(n) }), cancel)}
+      <div class="statusrow"><select data-bat-type aria-label="${this.esc(this.t("btTypeSet"))}"><option value="">–</option>${options}</select></div>
+      ${this.actionFoot(cancel, `<button type="submit" class="btn primary" ${b.type ? "" : "disabled"}>${this.t("saveOptions")}</button>`)}</form>`;
   }
 
-  // The need of the next 30 days: how many of which cell to buy, tiles of one size, and who runs out first.
-  batteryNeed() {
+  async commitBatteryBulk() {
+    const b = this.batBulk, sel = this.batSel;
+    if (!b?.type || !sel?.size) return;
+    const failed = await this.runBulk([...sel], async id => {
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/battery_type_set", entity_id: id, battery_type: b.type });
+      this.batteryTrend = { ...this.batteryTrend, types: reply.types, custom_types: reply.custom_types };
+      sel.delete(id);
+    });
+    if (!failed) this.batBulk = null;
+    this.render();
+  }
+
+  // Include the current low state even when there is not enough recorder history for a forecast.
+  batteryNeedRows() {
     const b = this.batteryTrend;
-    if (this.batteryTrendError) return `<div class="panel"><div class="error">${this.esc(this.batteryTrendError)}</div></div>`;
-    if (!b) return `<div class="panel"><div class="panelhead"><div><h2>${this.t("needTitle")}</h2></div></div>${this.skeleton("btLoading")}</div>`;
-    if (!b.available) return `<div class="panel"><div class="emptymsg">${this.t("btNoRecorder")}</div></div>`;
-    if (b.busy) return `<div class="panel"><p class="factnote">${this.t("relBusy")}</p></div>`;
-    const soon = b.rows.filter(r => r.state === "low" || (r.days_left !== null && r.days_left <= BATTERY_NEED_DAYS))
+    const byId = new Map([...(b?.rows || []), ...(b?.voltage?.rows || [])].map(r => [r.entity_id, r]));
+    for (const row of this.batteryRows()) {
+      if (!row.low) continue;
+      const id = row.item.object_id, forecast = byId.get(id) || {};
+      byId.set(id, { ...forecast, entity_id: id, name: row.item.name, level: row.level, state: "low", days_left: 0 });
+    }
+    return [...byId.values()].filter(r => r.state === "low" || (Number.isFinite(r.days_left) && r.days_left <= BATTERY_NEED_DAYS))
       .sort((x, y) => (x.state === "low" ? -1 : x.days_left) - (y.state === "low" ? -1 : y.days_left) || String(x.name || "").localeCompare(String(y.name || "")));
-    const limit = b.limit ?? this.data.meta.low_battery_percent ?? 20;
+  }
+
+  // When which battery runs out: how many of which cell to buy in the next 30 days (tiles of one size), then the batteries
+  // in folds, the low ones first and then a fortnight each up to 90 days, the nearest open.
+  batteryNeed(rows = this.batteryTableRows()) {
+    const b = this.batteryTrend;
+    const head = `<div class="panelhead"><div><h2>${this.t("fcTitle")}</h2><p>${this.t("fcHint")}</p></div></div>`;
+    if (this.batteryTrendError) return `<div class="panel">${this.notice("err", this.batteryTrendError)}</div>`;
+    if (!b) return `<div class="panel">${head}${this.skeleton("btLoading")}</div>`;
+    if (b.busy) return `<div class="panel"><p class="factnote">${this.t("relBusy")}</p></div>`;
+    const soon = this.batteryNeedRows();
     const counts = new Map();
-    let untyped = 0;
+    let untyped = 0, toCharge = 0;
     for (const r of soon) {
       const type = b.types?.[r.entity_id];
       if (!type) { untyped++; continue; }
+      if (isRecharge(type)) { toCharge++; continue; } // charged, not bought
       const match = /^(\d+)\s*[×x]\s*(.+)$/i.exec(type);
       const [n, name] = match ? [Number(match[1]), match[2].trim()] : [1, type];
       counts.set(name, (counts.get(name) || 0) + n);
     }
     const tile = (count, name, cls = "") => `<div class="needtile ${cls}"><b>${this.esc(count)}</b><span>${this.esc(name)}</span></div>`;
     const tiles = [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([name, n]) => tile(`${this.formatNumber(n)}×`, name));
+    if (toCharge) tiles.push(tile(this.formatNumber(toCharge), this.t("btNeedCharge"), "mute"));
     if (untyped) tiles.push(tile(this.formatNumber(untyped), `${this.t("needUntyped")} · ${this.t("needUntypedHint")}`, "miss"));
-    const name = r => { const item = this.findObject(`entity:${r.entity_id}`); return item ? this.batteryName(item).title : (r.name || r.entity_id); };
-    const line = r => {
-      const item = this.findObject(`entity:${r.entity_id}`);
-      const bits = [item ? this.areaName(item) : "", b.types?.[r.entity_id] || this.t("btTypeNone"), r.level !== null && r.level !== undefined ? `${Math.round(r.level)} %` : "", r.state === "low" ? this.t("btLeftLow") : this.t("btLeftDays", { n: r.days_left })];
-      return `<li><button class="linkbtn" data-object="entity:${this.esc(r.entity_id)}">${this.esc(name(r))}</button> <span>${this.esc(bits.filter(Boolean).join(" · "))}</span></li>`;
-    };
-    const list = (title, rows) => {
-      if (!rows.length) return "";
-      const shown = rows.slice(0, 5);
-      return `<div><h3>${this.t(title)} · ${this.formatNumber(rows.length)}</h3><ul>${shown.map(line).join("")}${rows.length > shown.length ? `<li class="muted">${this.t("needMore", { n: rows.length - shown.length })}</li>` : ""}</ul></div>`;
-    };
-    const near = soon.filter(r => r.state === "low" || r.days_left <= BATTERY_SOON_DAYS), later = soon.filter(r => !near.includes(r));
-    const sub = this.t(soon.length === 1 ? "needSub1" : "needSub", { n: this.formatNumber(soon.length), limit: this.formatNumber(limit) });
-    const body = soon.length ? `<div class="needgrid">${tiles.join("")}</div><div class="needsplit">${list("needSoon", near)}${list("needLater", later)}</div>` : `<div class="emptymsg"><ha-icon icon="mdi:battery-check-outline"></ha-icon>${this.t("needNone")}</div>`;
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("needTitle")}</h2>${soon.length ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${this.batterySuggestions()}${body}<p class="factnote">${this.t("needNote")}</p></div>`;
+    const slots = new Map();
+    for (const r of rows) {
+      if (r.low || r.days === null || r.days === undefined || r.days > BATTERY_FAR_DAYS) continue;
+      const slot = Math.floor(r.days / BATTERY_GROUP_DAYS);
+      slots.set(slot, [...(slots.get(slot) || []), r]);
+    }
+    const byDays = (x, y) => x.days - y.days || this.batteryName(x.item).title.localeCompare(this.batteryName(y.item).title);
+    const windows = [];
+    // The batteries that are low now come first, in a fold of their own like the windows after them.
+    const now = rows.filter(r => r.low).sort((x, y) => this.batteryName(x.item).title.localeCompare(this.batteryName(y.item).title));
+    if (now.length) windows.push({ id: "bt_now", tone: "red", title: this.t("needNow"), sub: "", list: now });
+    for (const [slot, list] of [...slots].sort((x, y) => x[0] - y[0])) {
+      const from = slot * BATTERY_GROUP_DAYS, to = Math.min(from + BATTERY_GROUP_DAYS - 1, BATTERY_FAR_DAYS);
+      windows.push({ id: `bt_${from}`, tone: from <= BATTERY_SOON_DAYS - 1 ? "red" : from <= 41 ? "warn" : "ok", title: this.t("fcWindow", { from, to }), sub: list.length > 1 ? this.t("fcTogether") : "", list: list.sort(byDays) });
+    }
+    this.lvState("batwin", "left", "asc");
+    const columns = [
+      { key: "name", label: "btColName", sortable: false, cell: r => this.batteryNameCell(r.item) },
+      { key: "area", label: "btColArea", sortable: false, cell: r => this.esc(this.areaName(r.item)) || `<span class="muted">${this.t("btNoArea")}</span>` },
+      { key: "type", label: "btColType", sortable: false, cell: r => this.batteryTypeCell(r) }, // the same cell as in the list: a missing type is a button
+      { key: "level", label: "btColLevel", sortable: false, cell: r => this.batteryLevelCell(r, this.data.meta.low_battery_percent ?? 20) },
+      { key: "date", label: "btColDate", sortable: false, cell: r => (r.low ? "—" : this.esc(this.formatDay(new Date(Date.now() + r.days * 86400000).toISOString()))) },
+      { key: "left", label: "btColLeft", sortable: false, cell: r => this.batteryLeftCell(r) },
+    ];
+    const rowAttrs = r => `data-object="${this.esc(this.objectKey(r.item))}" tabindex="0" role="button" aria-label="${this.esc(this.batteryName(r.item).title)}"`;
+    const folds = windows.map((w, index) => this.fold(w.id, { tone: w.tone, title: w.title, sub: w.sub || "", pill: this.formatNumber(w.list.length) }, this.listTable("batwin", columns, w.list, { cls: "batt", rowAttrs }), index === 0)).join("");
+    const body = tiles.length || folds ? `${tiles.length ? `<div class="needgrid">${tiles.join("")}</div>` : ""}${folds}` : `<div class="emptymsg"><ha-icon icon="mdi:battery-check-outline"></ha-icon>${this.t("needNone")}</div>`;
+    return `<div class="panel">${head}${this.batterySuggestions()}${body}${b.available ? "" : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`;
   }
 }

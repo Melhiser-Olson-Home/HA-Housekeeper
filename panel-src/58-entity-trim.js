@@ -1,7 +1,7 @@
 // "Trim history" on the page of one entity: states, short-term and long-term statistics, older than X days or a stretch of
 // states; mixed into the panel in 99-register.js. It makes the same plan action as the recorder's trim block (trim_history).
 Object.assign(TEXT.de, {
-  etTitle: "Verlauf kürzen", etHint: "Löscht gespeicherte Daten dieser Entität. Vorher siehst du, wie viele Zeilen wegfallen. Zurücknehmen geht nur mit dem Backup, das Housekeeper davor anlegt.",
+  etTitle: "Verlauf kürzen", etHint: "Löscht gespeicherte Daten dieser Entität. Vorher siehst du, wie viele Zeilen wegfallen. Rückgängig machen geht nur mit dem Backup, das Housekeeper davor anlegt.",
   etCount: "Erst zählen, dann siehst du, wie viele Zeilen gespeichert sind und was du kürzen kannst.", etNone: "Nichts gespeichert",
   etStates: "Zustände", etStatesHint: "Jede Änderung der Entität, wie sie im Verlauf und im Logbuch steht. Das ist der größte Teil der Datenbank.",
   etShort: "Kurzzeitstatistik", etShortHint: "Werte im 5-Minuten-Takt. Home Assistant hebt sie nur etwa 10 Tage auf und räumt sie selbst auf.",
@@ -12,7 +12,7 @@ Object.assign(TEXT.de, {
   etGone: "Wird gelöscht", etGoneSub: "Gewählte Daten älter als {days} Tage", etStaySub: "die letzten {days} Tage", etStay: "Bleibt", etBefore: "davor", etAfter: "danach",
   etWarnEnergy: "Das verändert Auswertungen. Diese Entität steht im Energie-Dashboard. Fehlen die ältesten Stunden, beginnen Diagramme und Summen später. Die Summen danach bleiben richtig. Es gibt keinen Weg zurück außer dem Backup.",
   etWarnLong: "Das verändert Auswertungen. Fehlen die ältesten Stunden der Langzeitstatistik, beginnen Diagramme und Summen später. Die Summen danach bleiben richtig. Es gibt keinen Weg zurück außer dem Backup.",
-  etFoot: "Vor dem Löschen legt Housekeeper ein Home-Assistant-Backup mit Datenbank an. Die Zahl der Zeilen steht erst in der Vorschau fest.", etPreview: "Vorschau erstellen", etBusy: "Plan wird erstellt …",
+  etFoot: "Vor dem Löschen legt Housekeeper ein Home-Assistant-Backup mit Datenbank an. Die Zahl der Zeilen steht erst in der Vorschau fest.", etPreview: "Kürzen: Vorschau", etBusy: "Plan wird erstellt …",
   etSubTables: "{tables}", etSubOlder: "älter als {days} Tage: {rows} Zeilen", etSubRange: "{from} bis {to}: {rows} Zeilen",
   reason_trim_statistics: "Die Langzeitstatistik wird gekürzt: Diagramme und Summen beginnen später.", reason_bad_tables: "Die Auswahl der Daten ist ungültig.", reason_range_states_only: "Ein Zeitraum gilt nur für Zustände, nicht für Statistiken.",
 });
@@ -28,7 +28,7 @@ Object.assign(TEXT.en, {
   etGone: "Will be deleted", etGoneSub: "Chosen data older than {days} days", etStaySub: "the last {days} days", etStay: "Stays", etBefore: "before", etAfter: "after",
   etWarnEnergy: "This changes what is shown. This entity is in the Energy dashboard. Without the oldest hours, charts and sums begin later. The sums after that stay right. The only way back is the backup.",
   etWarnLong: "This changes what is shown. Without the oldest hours of the long-term statistics, charts and sums begin later. The sums after that stay right. The only way back is the backup.",
-  etFoot: "Before deleting, Housekeeper makes a Home Assistant backup with the database. The number of rows is only known in the preview.", etPreview: "Create preview", etBusy: "Creating the plan …",
+  etFoot: "Before deleting, Housekeeper makes a Home Assistant backup with the database. The number of rows is only known in the preview.", etPreview: "Trim: preview", etBusy: "Creating the plan …",
   etSubTables: "{tables}", etSubOlder: "older than {days} days: {rows} rows", etSubRange: "{from} to {to}: {rows} rows",
   reason_trim_statistics: "The long-term statistics are trimmed: charts and sums begin later.", reason_bad_tables: "The choice of data is not valid.", reason_range_states_only: "A period applies to states only, not to statistics.",
 });
@@ -44,7 +44,9 @@ class EntityTrimMixin {
   // The window of a stretch in epoch seconds: the first day from 00:00, the last day to its end (exclusive end = next midnight).
   entityTrimRange(e) {
     if (!e.from || !e.to) return null;
-    const from = new Date(`${e.from}T00:00:00`).getTime() / 1000, to = new Date(`${e.to}T00:00:00`).getTime() / 1000 + 86400;
+    const day = new Date(`${e.to}T00:00:00`), from = new Date(`${e.from}T00:00:00`).getTime() / 1000;
+    // The end is the next local midnight (not 24 hours: a day with a clock change has 23 or 25), and never later than now.
+    const to = Math.min(new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime() / 1000, Math.floor(Date.now() / 1000));
     return from < to ? { from, to } : null;
   }
 
@@ -61,7 +63,7 @@ class EntityTrimMixin {
   entityTrimBody(item) {
     const id = item.object_id, data = this.entityRec?.[id]?.data;
     if (!data) return null;
-    const e = this.entityTrimState(id), date = ts => this.esc(this.formatDate(new Date(ts * 1000).toISOString()).split(",")[0]);
+    const e = this.entityTrimState(id), date = ts => this.esc(this.formatDay(new Date(ts * 1000).toISOString()));
     const kinds = ET_TABLES.map(([table, label, hint, key]) => {
       const part = data[key] || { rows: 0 }, none = !part.rows, on = e.tables.has(table) && !none;
       return `<label class="etkind${none ? " none" : ""}"><input type="checkbox" data-et-table="${table}" ${on ? "checked" : ""} ${none ? "disabled" : ""}><span><strong>${this.t(label)}</strong><small>${this.t(hint)}</small></span><span class="etnum">${none ? this.t("etNone") : `<b>${this.t("etRows", { count: this.formatNumber(part.rows) })}</b><small>${this.t("etOldest", { date: date(part.first) })}</small>`}</span></label>`;
@@ -78,7 +80,7 @@ class EntityTrimMixin {
     const energy = this.usageTags(id).includes(this.t("energyDashboard"));
     const warn = e.tables.has("long_term") ? `<p class="etwarn">${this.t(energy ? "etWarnEnergy" : "etWarnLong")}</p>` : "";
     const ready = e.tables.size && (e.mode !== "range" || !only || this.entityTrimRange(e)) && !e.busy;
-    return `<div class="etkinds">${kinds}</div><div class="etbody">${mode}${timeline}</div>${warn}${e.error ? `<div class="error">${this.esc(e.error)}</div>` : ""}
+    return `<div class="etkinds">${kinds}</div><div class="etbody">${mode}${timeline}</div>${warn}${e.error ? `${this.notice("err", e.error)}` : ""}
       <div class="trimfoot"><p class="factnote">${this.t("etFoot")}</p><button class="btn primary" data-et-plan="${this.esc(id)}" ${ready ? "" : "disabled"}>${e.busy ? this.t("etBusy") : this.t("etPreview")}</button></div>`;
   }
 
@@ -104,8 +106,8 @@ class EntityTrimMixin {
     const names = { states: "etStates", short_term: "etShort", long_term: "etLong" };
     const what = a.tables?.length ? `${a.tables.map(t => this.t(names[t])).join(", ")} · ` : "";
     if (a.range) {
-      const day = ts => this.formatDate(new Date(ts * 1000).toISOString()).split(",")[0];
-      return what + this.t("etSubRange", { from: day(a.range.from), to: day(a.range.to - 86400), rows });
+      const day = ts => this.formatDay(new Date(ts * 1000).toISOString());
+      return what + this.t("etSubRange", { from: day(a.range.from), to: day(a.range.to - 1), rows });
     }
     return what + this.t("etSubOlder", { days: a.keep_days, rows });
   }
@@ -117,7 +119,7 @@ class EntityTrimMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions: [this.entityTrimAction(item)] });
       this.openNewPlan(plan);
-    } catch (err) { e.error = err?.message || String(err); }
+    } catch (err) { e.error = this.errText(err); }
     e.busy = false;
     this.render();
   }
