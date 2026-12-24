@@ -43,7 +43,7 @@ def test_critical_things_rank_above_unused_ones() -> None:
         _auto("automation.a"),
     ]
     edges = [_edge("automation:automation.a", "entity:sensor.read")]
-    assert _impact(objects, edges, _unavailable("sensor.unused")) == ("none", [])
+    assert _impact(objects, edges, _unavailable("sensor.unused")) == ("info", [])
     assert _impact(objects, edges, _unavailable("sensor.read")) == ("medium", ["used_by_active"])
     assert _impact(objects, edges, _unavailable("lock.front")) == ("high", ["critical"])
     assert _impact(objects, edges, _unavailable("binary_sensor.leak"))[0] == "high"
@@ -79,6 +79,19 @@ def test_a_broken_reference_counts_by_what_the_automation_controls_and_whether_i
     )
 
 
+def test_an_automation_that_does_not_fire_is_not_high_for_guarding_something_critical() -> None:
+    objects = [_auto("automation.alarm"), _entity("siren.hall")]
+    edges = [_edge("automation:automation.alarm", "entity:siren.hall", "TARGETS")]
+    idle = lambda rule: {  # noqa: E731
+        "rule_id": rule,
+        "object_id": "automation.alarm",
+        "classification": "unused",
+    }
+    assert _impact(objects, edges, idle("automation.never_triggered"))[0] == "medium"
+    assert _impact(objects, edges, idle("automation.stale"))[0] == "medium"
+    assert _impact(objects, edges, idle("automation.disabled_long"))[0] == "high"
+
+
 def test_many_dependents_are_high_on_their_own() -> None:
     objects = [_entity("sensor.hub")] + [
         {"object_type": "dashboard", "object_id": f"d{i}", "status": "active"} for i in range(5)
@@ -102,3 +115,66 @@ def test_cleanup_asks_for_a_separate_confirmation_for_critical_objects() -> None
     critical = judge_action("disable_entity", "lock.front", entities, [])
     assert critical["verdict"] == "review" and "critical_object" in critical["reasons"]
     assert judge_action("disable_entity", "sensor.plain", entities, [])["verdict"] == "ok"
+
+
+def test_an_outage_is_at_least_as_important_as_it_is_old() -> None:
+    from custom_components.ha_housekeeper.impact import apply_impact
+
+    findings = [
+        {"rule_id": "config_entry.not_loaded", "object_id": "e1", "outage_level": "info"},
+        {"rule_id": "config_entry.not_loaded", "object_id": "e2", "outage_level": "medium"},
+    ]
+    apply_impact([], [], findings)
+    assert [f["impact"] for f in findings] == ["info", "medium"]
+    assert all("outage_level" not in f for f in findings)
+
+
+def test_the_age_of_an_outage_is_not_a_change_of_the_finding_for_a_later() -> None:
+    from custom_components.ha_housekeeper.impact import apply_impact
+
+    findings = [{"rule_id": "config_entry.not_loaded", "object_id": "e1", "outage_level": "high"}]
+    apply_impact([], [], findings)
+    assert findings[0]["impact"] == "high" and findings[0]["impact_steady"] == "info"
+
+
+def test_a_gone_blueprint_ranks_higher_when_others_share_it() -> None:
+    def user(i, status="active"):
+        return {**_auto(i, status), "blueprint": "a/b.yaml"}
+
+    def finding(i):
+        return {"rule_id": "automation.missing_blueprint", "object_id": i}
+
+    alone = [user("a1", "off")]
+    assert _impact(alone, [], finding("a1"))[1] == ["runs_inactive"]
+    objects = [user("a1", "off")] + [user(f"a{n}") for n in range(2, 5)]
+    assert _impact(objects, [], finding("a1"))[0] == "medium"
+    objects = [user(f"a{n}") for n in range(1, 8)]
+    level, facts = _impact(objects, [], finding("a1"))
+    assert level == "high" and "blueprint_shared" in facts
+
+
+def test_a_device_that_is_down_is_as_important_as_its_entities() -> None:
+    objects = [_entity("switch.a", device_id="d1"), _auto("automation.x")]
+    device = {"rule_id": "device.down", "object_id": "d1", "outage_level": "low"}
+    entity = dict(_unavailable("switch.a"), outage_level="low")
+    apply_impact(objects, [_edge("automation:automation.x", "entity:switch.a")], [device, entity])
+    assert entity["impact"] == device["impact"] == "medium"
+    assert device["impact_facts"][0]["fact"] == "followers"
+
+
+def test_an_integration_that_is_not_loaded_is_as_important_as_its_entities() -> None:
+    objects = [_entity("switch.a", config_entry_id="e1"), _auto("automation.x")]
+    entry = {"rule_id": "config_entry.not_loaded", "object_id": "e1", "outage_level": "low"}
+    entity = dict(_unavailable("switch.a"), outage_level="low")
+    apply_impact(objects, [_edge("automation:automation.x", "entity:switch.a")], [entry, entity])
+    assert entry["impact"] == "medium" and entry["impact_facts"][0]["fact"] == "followers"
+
+
+def test_a_stopped_app_is_as_important_as_the_integration_that_hangs_on_it() -> None:
+    objects = [_entity("switch.a", config_entry_id="e1"), _auto("automation.x")]
+    app = {"rule_id": "app.stopped_in_use", "object_id": "core_mosquitto", "affected_object": "e1"}
+    entry = {"rule_id": "config_entry.not_loaded", "object_id": "e1", "outage_level": "low"}
+    entity = dict(_unavailable("switch.a"), outage_level="low")
+    edges = [_edge("automation:automation.x", "entity:switch.a")]
+    apply_impact(objects, edges, [app, entry, entity])
+    assert app["impact"] == "medium" and app["impact_facts"][0]["fact"] == "followers"

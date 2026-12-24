@@ -14,13 +14,13 @@ Object.assign(TEXT.de, {
   knownStructure: "Struktur", knownStructureText: "{t} Auslöser, {c} Bedingungen, {a} Aktionen", knownStructureScript: "{a} Aktionen", knownBlueprint: "Herkunft", knownBlueprintText: "Blueprint „{name}“",
   knownRefs: "Verweist auf", knownRefsText: "{n} Objekte", knownRefsMissing: "davon {n} nicht vorhanden", knownCalledBy: "Aufgerufen von", knownLastTriggered: "Zuletzt ausgelöst",
   knownTitle: "Bekannt über diese Entität", knownHint: "Was Housekeeper aus Scan, Recorder, Freigaben und Logbuch weiß. Zeilen ohne Wissen fehlen.",
-  knownLoad: "Recorder-Werte laden", knownLoading: "Lädt …",
+  knownLoad: "Recorder-Werte laden", knownLoading: "Wird geladen …",
   knownTimes: "Zeiten", knownState: "Zustand", knownRecorder: "Recorder", knownUse: "Nutzung", knownCare: "Regeln und Pflege", knownHistory: "Verlauf",
   knownSrcScan: "Scan", knownSrcRecorder: "Recorder", knownSrcRelations: "Beziehungen", knownSrcRules: "Regeln", knownSrcReliability: "Zuverlässigkeit", knownSrcLog: "Logbuch", knownSrcCorr: "Korrelation", knownSrcExposure: "Freigaben", knownSrcDecisions: "Entscheidungen", knownSrcJournal: "Journal", knownSrcRuns: "Läufe",
   knownRunning: "Zustand", knownDevice: "Gerät", knownAttrs: "Eigenschaften", knownUnit: "Einheit", knownClass: "Geräteklasse", knownStateClass: "Zustandsklasse",
   knownWriteRate: "Schreibrate", knownRate: "{n} Einträge pro Tag", knownRank: "Platz {n} der lautesten", knownShare: "etwa {share} % aller Einträge", knownExcluded: "Wird nicht aufgezeichnet (Recorder-Filter)", knownQuiet: "Nicht unter den {n} lautesten Entitäten",
   knownUsedIn: "Verwendet in", knownUsedNone: "Nirgends verwendet", knownAssist: "Für Assistenten", knownAssistYes: "Freigegeben für {list}", knownAssistNo: "Nicht freigegeben",
-  knownArea: "Bereich", knownIgnored: "Ignoriert", knownIgnoredYes: "Der Befund ist ausgeblendet", knownLog: "Logbuch", knownLogLine: "{n} Einträge, zuletzt „{title}“ am {date}", knownLogOne: "„{title}“ am {date}", knownCorr: "Zeitlicher Zusammenhang",
+  knownArea: "Bereich", knownIgnored: "Entscheidung", knownIgnoredYes: "Der Befund ist ausgeblendet", knownLog: "Logbuch", knownLogLine: "{n} Einträge, zuletzt „{title}“ am {date}", knownLogOne: "„{title}“ am {date}", knownCorr: "Zeitlicher Zusammenhang",
 });
 Object.assign(TEXT.en, {
   knownTitleDevice: "Known about this device", knownTitleEntry: "Known about this integration", knownTitleAutomation: "Known about this automation", knownTitleScript: "Known about this script",
@@ -42,7 +42,7 @@ Object.assign(TEXT.en, {
   knownRunning: "State", knownDevice: "Device", knownAttrs: "Properties", knownUnit: "Unit", knownClass: "Device class", knownStateClass: "State class",
   knownWriteRate: "Write rate", knownRate: "{n} records a day", knownRank: "Rank {n} of the loudest", knownShare: "about {share} % of all records", knownExcluded: "Not recorded (recorder filter)", knownQuiet: "Not among the {n} loudest entities",
   knownUsedIn: "Used in", knownUsedNone: "Used nowhere", knownAssist: "For assistants", knownAssistYes: "Exposed to {list}", knownAssistNo: "Not exposed",
-  knownArea: "Area", knownIgnored: "Ignored", knownIgnoredYes: "The finding is hidden", knownLog: "Logbook", knownLogLine: "{n} entries, latest “{title}” on {date}", knownLogOne: "“{title}” on {date}", knownCorr: "Connection in time",
+  knownArea: "Area", knownIgnored: "Decision", knownIgnoredYes: "The finding is hidden", knownLog: "Logbook", knownLogLine: "{n} entries, latest “{title}” on {date}", knownLogOne: "“{title}” on {date}", knownCorr: "Connection in time",
 });
 
 class KnownMixin {
@@ -61,7 +61,7 @@ class KnownMixin {
   knownUsage(key) {
     const counts = {};
     for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) { const type = e.source.split(":")[0]; counts[type] = (counts[type] || 0) + 1; }
-    return Object.entries(counts).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
   }
 
   knownLoadRecorder(id, type = "entity") {
@@ -94,7 +94,7 @@ class KnownMixin {
     // Rules and care
     const care = [this.knownLine(finding ? "warn" : "ok", t("finding"), finding ? `${this.pill(finding.classification)}<small>${t("certainty")}: ${Math.round(finding.confidence * 100)} %</small>` : t("noFinding"), "knownSrcRules")];
     if (item.mark) care.push(this.knownMarkLine(item));
-    if (finding?.ignored) care.push(this.knownLine("mute", t("knownIgnored"), t("knownIgnoredYes"), "knownSrcDecisions"));
+    if (finding?.ignored) care.push(this.knownLine("mute", t("knownIgnored"), this.esc(finding.mark ? this.markLine(finding.mark) : this.decisionLabel(finding)), "knownSrcDecisions"));
     const quarantined = this.quarantineOf(id);
     if (quarantined) care.push(this.knownLine("warn", t("quarantine"), `${t("quarantineFact", { date: this.formatDate(quarantined.since), days: this.daysSince(quarantined.since) })}<span class="factaction">${this.releaseControl(quarantined)}</span>`, "knownSrcDecisions"));
     // History
@@ -110,11 +110,11 @@ class KnownMixin {
     for (const key of keys) for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) sources.set(e.source, e.source.split(":")[0]);
     const counts = {};
     for (const type of sources.values()) counts[type] = (counts[type] || 0) + 1;
-    return Object.entries(counts).map(([type, n]) => `${this.formatNumber(n)} ${this.t(type)}`).join(", ");
+    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
   }
 
   knownMarkLine(item) {
-    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.t(`mark_${item.mark.kind}`))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
+    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.markName(item.mark))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
   }
 
   // `runRow` adds the findings of the counted runs (overlap, failing, ...), which are not scan findings.
@@ -126,10 +126,11 @@ class KnownMixin {
 
   knownDevice(item, key) {
     const id = item.object_id, t = (k, v) => this.t(k, v);
-    const ents = (this.data.objects || []).filter(o => o.object_type === "entity" && o.device_id === id);
-    const bad = ents.filter(o => ["unavailable", "orphaned"].includes(o.status)).length, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
+    const counts = this.deviceEntityCounts(id), ents = counts.all;
+    const bad = counts.orphaned, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
     const life = this.life?.get(id);
-    const state = [this.knownLine(!ents.length ? "mute" : bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: ents.length }), "knownSrcScan")];
+    const silentText = counts.silent === 1 ? "ogNoValue1" : "ogNoValue";
+    const state = [this.knownLine(!ents.length ? "mute" : counts.silent || bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : counts.silent ? t(silentText, { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }) : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: counts.live || ents.length }), "knownSrcScan")];
     if (life?.unstable) state.push(this.knownLine(life.unstable === "flapping" ? "red" : "warn", t("stability"), `<span class="pill ${life.unstable === "flapping" ? "red" : "warn"}">${t(life.unstable === "flapping" ? "relFlapping" : "relUnstable")}</span>`, "knownSrcReliability"));
     const entries = (item.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)).filter(Boolean);
     if (entries.length) state.push(this.knownLine("mute", t("integration"), entries.map(e => `${this.esc(e.name)}${e.state ? ` (${t(`cs_${e.state}`)})` : ""}`).join(", "), "knownSrcScan"));
@@ -162,8 +163,9 @@ class KnownMixin {
     const ents = (this.data.objects || []).filter(o => o.object_type === "entity" && o.config_entry_id === id);
     const bad = ents.filter(o => ["unavailable", "orphaned"].includes(o.status)).length;
     const st = item.disabled_by ? "disabled" : item.state || "not_loaded";
-    const tone = st === "loaded" ? "ok" : st === "disabled" ? "mute" : ["setup_error", "migration_error", "failed_unload"].includes(st) ? "red" : "warn";
-    const state = [this.knownLine(tone, t("knownLoaded"), `${st === "disabled" ? t("disabled") : t(`cs_${st}`)}${item.error ? `<small>${this.esc(item.error)}</small>` : ""}`, "knownSrcScan")];
+    const reauth = item.reauth && st === "loaded";
+    const tone = reauth ? "red" : st === "loaded" ? "ok" : st === "disabled" ? "mute" : ["setup_error", "migration_error", "failed_unload"].includes(st) ? "red" : "warn";
+    const state = [this.knownLine(tone, t("knownLoaded"), `${st === "disabled" ? t("disabled") : reauth ? t("entryReauth") : t(`cs_${st}`)}${item.error ? `<small>${this.esc(item.error)}</small>` : ""}`, "knownSrcScan")];
     const row = this.reliability?.available ? this.reliabilityRow(item) : null;
     if (row && row.availability !== null && row.availability !== undefined) {
       const rtone = row.availability >= 99.5 ? "ok" : row.availability >= 95 ? "warn" : "red";
@@ -225,9 +227,9 @@ class KnownMixin {
     const hint = { entity: "knownHint", device: "knownHintDevice", config_entry: "knownHintEntry", automation: "knownHintAuto", script: "knownHintAuto" }[type];
     const recorder = this.data.meta.recorder_available;
     const needLoad = recorder && type === "config_entry" && !this.storms?.available && !this.stormsError;
-    const head = needLoad ? `<button class="btn" data-known-load="${this.esc(item.object_id)}" data-known-type="${type}" ${this.stormsLoading ? "disabled" : ""}>${t(this.stormsLoading ? "knownLoading" : "knownLoad")}</button>` : "";
+    const head = needLoad ? `<button class="btn" data-known-load="${this.esc(item.object_id)}" data-known-type="${type}" ${this.stormsLoading ? 'disabled aria-busy="true"' : ""}>${t(this.stormsLoading ? "knownLoading" : "knownLoad")}</button>` : "";
     const finding = type === "entity" ? this.data.findings.find(f => this.findingKey(f) === key) : null;
-    const note = type === "entity" && item.status === "unavailable" && !finding && (this.data.meta.min_unavailable_days || 0) > 0 ? `<p class="factnote">${t("belowThreshold", { days: this.data.meta.min_unavailable_days })}</p>` : "";
+    const note = type === "entity" && item.status === "unavailable" && !finding && (this.data.meta.outage_info_minutes || 0) > 0 ? `<p class="factnote">${t("belowThreshold", { span: `${this.data.meta.outage_info_minutes} ${t("unitMin")}` })}</p>` : "";
     return `<section class="panel"><div class="panelhead"><div><h2>${t(title)}</h2><p>${t(hint)}</p></div>${head}</div><div class="known">${groups.map(([name, lines]) => this.knownGroup(name, lines)).join("")}</div>${note}</section>`;
   }
 

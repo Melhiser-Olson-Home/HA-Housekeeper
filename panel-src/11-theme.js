@@ -2,7 +2,11 @@
 class ThemeMixin {
   // Display preferences live in this browser only; storage may be unavailable.
   loadPrefs() {
-    try { return this.sanitizePrefs(JSON.parse(globalThis.localStorage?.getItem(PREFS_KEY) || "{}")); } catch (_) { return { ...DEFAULT_PREFS }; }
+    try {
+      const raw = globalThis.localStorage?.getItem(PREFS_KEY);
+      this._freshPrefs = Boolean(globalThis.localStorage) && raw == null; // nothing saved in this browser yet; the user profile may still have something
+      return this.sanitizePrefs(JSON.parse(raw || "{}"));
+    } catch (_) { return { ...DEFAULT_PREFS }; }
   }
 
   // Keep only known, valid values; anything else falls back to the default.
@@ -15,10 +19,15 @@ class ThemeMixin {
     if (SCHEMES[scheme]) prefs.scheme = scheme;
     if (["normal", "compact"].includes(saved.density)) prefs.density = saved.density;
     if (["auto", "reduced"].includes(saved.motion)) prefs.motion = saved.motion;
-    if ([20, 50, 100].includes(saved.pageSize)) prefs.pageSize = saved.pageSize;
+    if (PAGE_SIZES.includes(saved.pageSize)) prefs.pageSize = saved.pageSize;
     if (START_VIEWS.includes(saved.startView)) prefs.startView = saved.startView;
     if (["list", "graph"].includes(saved.graphMode)) prefs.graphMode = saved.graphMode;
-    if (["auto", "de", "en"].includes(saved.language)) prefs.language = saved.language;
+    if (saved.language === "auto" || LANGUAGES.some(l => l.code === saved.language)) prefs.language = saved.language;
+    if (VIEWS.includes(saved.view)) prefs.view = saved.view;
+    prefs.viewAsked = typeof saved.viewAsked === "boolean" ? saved.viewAsked : true; // saved preferences without the answer belong to someone who was never asked
+    if (Number.isInteger(saved.moreUses) && saved.moreUses >= -1 && saved.moreUses <= 99) prefs.moreUses = saved.moreUses;
+    prefs.details = typeof saved.details === "boolean" ? saved.details : prefs.view === "full"; // the technical details follow the view until they are set by hand
+    if ([true, "true"].includes(saved.findings_tech)) prefs.findings_tech = true; // the findings list in its technical depth
     return prefs;
   }
 
@@ -26,13 +35,14 @@ class ThemeMixin {
   async loadUserPrefs() {
     try {
       const result = await this._hass?.callWS?.({ type: "frontend/get_user_data", key: USER_DATA_KEY });
-      if (!result?.value) return;
+      if (!result?.value) { this._userPrefsEmpty = true; this.firstContact(); return; }
+      this._freshPrefs = false;
       const prefs = this.sanitizePrefs(result.value);
       if (JSON.stringify(prefs) === JSON.stringify(this.prefs)) return;
-      this.prefs = prefs; this.pageSize = prefs.pageSize; this.pages = {};
+      this.prefs = prefs; this.pageSize = prefs.pageSize; this.pages = {}; this.ensureLanguage();
       this.savePrefs(false);
       this.render();
-    } catch (_) { /* no user data available; local preferences stay */ }
+    } catch (_) { /* no answer is not an empty profile: the local preferences stay, and nothing is written over the stored ones */ }
   }
 
   savePrefs(sync = true) {
@@ -50,7 +60,7 @@ class ThemeMixin {
   themeCss() {
     const { scheme, mode, size } = this.prefs;
     const darkNow = this.isDark();
-    let vars = `--hk-fs:${SIZES[size] || 1};font-size:calc(14px*${SIZES[size] || 1});--hk-sh-rgb:${darkNow ? "0,0,0" : "19,28,23"};--hk-hi:inset 0 1px 0 rgba(255,255,255,${darkNow ? ".05" : ".7"})`;
+    let vars = `--hk-fs:${SIZES[size] || 1};font-size:calc(14px*${SIZES[size] || 1});--hk-sh-rgb:${darkNow ? "0,0,0" : "19,28,23"};--hk-hi:inset 0 1px 0 rgba(255,255,255,${darkNow ? ".05" : ".7"});--hk-pop-base:${darkNow ? "#1c1c1e" : "#ffffff"}`;
     if (!(scheme === "standard" && mode === "auto")) {
       const dark = this.isDark(), p = (SCHEMES[scheme] || SCHEMES.standard)[dark ? "dark" : "light"];
       vars += `;--hk-blue:${p.accent};--hk-bg:${p.bg};--hk-surface:${p.surface};--hk-soft:${p.soft};--hk-text:${p.text};--hk-muted:${p.muted};--hk-border:${p.border};--hk-on:${p.on || "#ffffff"};--hk-green:${p.positive};--hk-amber:${p.warning};--hk-red:${p.danger};color-scheme:${dark ? "dark" : "light"}`;
@@ -63,8 +73,11 @@ class ThemeMixin {
 
   setPref(key, raw) {
     const value = key === "pageSize" ? Number(raw) : raw;
-    this.prefs = { ...this.prefs, [key]: value };
+    this.prefs = { ...this.prefs, [key]: ["details", "findings_tech"].includes(key) ? raw === true || raw === "true" : value };
+    if (key === "view") this.prefs.details = value === "full"; // a change of the view sets the technical details; they stay changeable
+    if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
+    if (key === "language") this.ensureLanguage();
     this.savePrefs();
     this.render();
   }

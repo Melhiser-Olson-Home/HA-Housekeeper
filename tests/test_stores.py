@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 
 import pytest
 
@@ -13,18 +14,27 @@ from homeassistant.core import HomeAssistant  # noqa: E402
 from pytest_homeassistant_custom_component.common import async_fire_time_changed  # noqa: E402
 
 from custom_components.ha_housekeeper import const  # noqa: E402
+from custom_components.ha_housekeeper.access_state import AccessState  # noqa: E402
+from custom_components.ha_housekeeper.activity import ActivityStore  # noqa: E402
 from custom_components.ha_housekeeper.backup_health import AttestStore  # noqa: E402
 from custom_components.ha_housekeeper.cleanup import JournalStore  # noqa: E402
 from custom_components.ha_housekeeper.events import EventLog  # noqa: E402
+from custom_components.ha_housekeeper.first_cleanup import FirstCleanupStore  # noqa: E402
 from custom_components.ha_housekeeper.goals import GoalStore  # noqa: E402
 from custom_components.ha_housekeeper.history import ScanHistory  # noqa: E402
 from custom_components.ha_housekeeper.ignored import IgnoreStore, _clean  # noqa: E402
-from custom_components.ha_housekeeper.maintenance import PreflightStore  # noqa: E402
 from custom_components.ha_housekeeper.marks import MarkStore  # noqa: E402
+from custom_components.ha_housekeeper.nodered import NodeRedStore  # noqa: E402
 from custom_components.ha_housekeeper.observations import ObservationStore  # noqa: E402
+from custom_components.ha_housekeeper.often import OftenStore  # noqa: E402
 from custom_components.ha_housekeeper.policies import PolicyStore  # noqa: E402
+from custom_components.ha_housekeeper.policy_watch import PolicyWatch  # noqa: E402
 from custom_components.ha_housekeeper.queries import ReplyStore  # noqa: E402
 from custom_components.ha_housekeeper.runs import RunStore  # noqa: E402
+from custom_components.ha_housekeeper.scan_coverage import not_looked  # noqa: E402
+from custom_components.ha_housekeeper.seen import FirstSeenStore  # noqa: E402
+from custom_components.ha_housekeeper.visits import VisitStore  # noqa: E402
+from custom_components.ha_housekeeper.work import WorkStore  # noqa: E402
 
 STORES = [
     (ObservationStore, const.STORAGE_KEY),
@@ -33,12 +43,20 @@ STORES = [
     (GoalStore, const.GOALS_STORAGE_KEY),
     (ScanHistory, const.HISTORY_STORAGE_KEY),
     (JournalStore, const.JOURNAL_STORAGE_KEY),
-    (PreflightStore, const.PREFLIGHT_STORAGE_KEY),
     (AttestStore, const.ATTEST_STORAGE_KEY),
     (EventLog, const.EVENTS_STORAGE_KEY),
     (RunStore, const.RUNS_STORAGE_KEY),
     (PolicyStore, const.POLICIES_STORAGE_KEY),
+    (NodeRedStore, const.NODERED_STORAGE_KEY),
+    (PolicyWatch, const.POLICY_WATCH_STORAGE_KEY),
     (ReplyStore, const.REPLIES_STORAGE_KEY),
+    (FirstSeenStore, const.FIRST_SEEN_STORAGE_KEY),
+    (AccessState, const.ACCESS_STATE_STORAGE_KEY),
+    (VisitStore, const.VISITS_STORAGE_KEY),
+    (WorkStore, const.WORK_STORAGE_KEY),
+    (FirstCleanupStore, const.FIRST_CLEANUP_STORAGE_KEY),
+    (ActivityStore, const.ACTIVITY_STORAGE_KEY),
+    (OftenStore, const.OFTEN_STORAGE_KEY),
 ]
 GARBAGE = [
     "text",
@@ -57,6 +75,21 @@ GARBAGE = [
     {"enabled": {"entity_area": "yes", "unknown_rule": True, "device_area": 1}},
     {"since": 3, "items": {"automation.a": {"days": "no", "seen": 5}}},
     {"sizes": {"2026-10-08": "big", "x": -4}, "heartbeat": 5, "versions": "v"},
+    {
+        "seen": "no",
+        "known": {"a": 5, "b": {"level": "huge"}},
+        "secret_known": {"a": 5, "b": {"empty": "x"}},
+    },
+    {
+        "items": [
+            1,
+            "a",
+            {"kind": "decision"},
+            {"id": "a", "at": "x", "action": "y", "kind": "nope"},
+        ]
+    },
+    {"items": {"entity:a": "not a time", "BAD": "2026-10-01T00:00:00", "group:x": 5}},
+    {"items": {"k": {"started_at": "2026-10-01T00:00:00", "progress_at": "x"}}},
 ]
 
 
@@ -99,6 +132,82 @@ async def test_ignored_findings_survive_a_reload(hass: HomeAssistant, hass_stora
     assert not third.is_ignored("rule|a")
 
 
+async def test_a_decision_rests_while_its_finding_is_away_and_knows_when_it_was_last_seen(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = IgnoreStore(hass)
+    await store.async_load()
+    then = datetime(2026, 9, 1, tzinfo=UTC)
+    store.decide("rule|a|", "keep", then, reason="off on purpose")
+    store.decide("policy.x|b|", "ignore", then)
+    store.decide("conflict.loop|a|b", "ignore", then)
+    store.note_seen({"rule|a|", "other|c|"}, then + timedelta(minutes=10))
+    assert store.entry("rule|a|")["seen"] == then.isoformat(), "within the hour nothing is written"
+    store.note_seen({"rule|a|"}, then + timedelta(days=2))
+    assert store.entry("rule|a|")["seen"] == (then + timedelta(days=2)).isoformat()
+    assert store.resting({"rule|a|"}) == []
+    assert [e["key"] for e in store.resting(set())] == ["rule|a|"], (
+        "a policy violation is no finding"
+    )
+
+
+async def test_a_decision_that_runs_out_while_its_finding_is_away_is_forgotten(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = IgnoreStore(hass)
+    await store.async_load()
+    then = datetime(2026, 9, 1, tzinfo=UTC)
+    for key in ("rule|away|", "rule|here|", "rule|holds|", "policy.x|b|"):
+        store.decide(key, "snooze", then, until=then + timedelta(days=7))
+    store.decide("rule|holds|", "snooze", then, until=then + timedelta(days=30))
+    store.drop_spent({"rule|here|"}, then + timedelta(days=8))
+    assert store.entry("rule|away|") is None, "a new outage starts fresh, not as due"
+    assert store.is_due("rule|here|"), "a finding that is there stays due"
+    assert store.entry("rule|holds|") and store.entry("policy.x|b|")
+
+    now = then + timedelta(days=8)
+    store.decide(
+        "rule|back|", "snooze", now, until=now + timedelta(days=30), followers=1, impact="low"
+    )
+    store.drop_spent(set(), now)
+    assert store.review({"rule|back|": ("low", 3)}, now) == [], (
+        "a new outage is not worse than the old one"
+    )
+    assert store.review({"rule|back|": ("low", 4)}, now) == ["rule|back|"], "it can still get worse"
+
+
+async def test_a_later_keeps_its_start_while_the_scan_could_not_look(hass: HomeAssistant) -> None:
+    store = IgnoreStore(hass)
+    await store.async_load()
+    now = datetime(2026, 9, 1, tzinfo=UTC)
+    keys = {
+        "dashboard.missing_card|home|x": True,  # this dashboard could not be read
+        "dashboard.missing_card|other|x": False,
+        "automation.stale|automation.a|": True,  # left out because an outage explains it
+        "automation.stale|automation.b|": False,
+        "dashboard.missing_card|other|custom:open-card": True,  # its file could not be looked for
+        "automation.missing_blueprint|automation.b|": True,  # the list of blueprints was not read
+    }
+    for key in keys:
+        store.decide(key, "snooze", now, until=now + timedelta(days=7), followers=1, impact="low")
+    report = [{"source": "blueprints", "state": "skipped", "reason": "unreadable"}]
+    unseen = partial(
+        not_looked,
+        unchecked={"dashboard:home"},
+        report=report,
+        idle={"automation.a"},
+        open_cards={"open-card"},
+    )
+    store.drop_spent(set(), now, unseen)
+    worse = {key: ("low", 3) for key in keys}
+    assert set(store.review(worse, now)) == {key for key, kept in keys.items() if kept}
+
+    for key in keys:
+        store.decide(key, "snooze", now, until=now + timedelta(days=7))
+    store.drop_spent(set(), now + timedelta(days=8), unseen)
+    assert {key for key in keys if store.entry(key)} == {key for key, kept in keys.items() if kept}
+
+
 async def test_decisions_keep_their_reason_run_out_and_read_old_entries(
     hass: HomeAssistant, hass_storage
 ) -> None:
@@ -137,6 +246,23 @@ async def test_observations_survive_a_reload_and_forget_what_is_gone(
     third = ObservationStore(hass)
     await third.async_load()
     assert third.since("sensor.b", "unused") is None
+
+
+async def test_observations_keep_how_long_the_return_after_a_restart_took(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = ObservationStore(hass)
+    now = datetime.now(UTC)
+    hour = timedelta(hours=1)
+    key = frozenset({"entity:event.person"})
+    await store.async_update({"entity:event.person": "active"}, now)
+    await store.async_update({"entity:event.person": "unavailable"}, now + hour, key)
+    await store.async_update({"entity:event.person": "unknown"}, now + 2 * hour)
+    assert store.began_at_start("entity:event.person")
+    await store.async_update({"entity:event.person": "active"}, now + 4 * hour)
+    await store.async_update({"entity:event.person": "unavailable"}, now + 5 * hour)
+    assert not store.began_at_start("entity:event.person"), "an outage in between counts not"
+    assert store.start_back("entity:event.person") == [3 * 3600]
 
 
 async def test_the_attestation_survives_a_reload(hass: HomeAssistant, hass_storage) -> None:
@@ -263,3 +389,256 @@ async def test_purges_are_noted_in_the_journal_and_survive_a_reload(
     third = JournalStore(hass)
     await third.async_load()
     assert third.purges == [{"at": "t"}]
+
+
+async def test_previews_older_than_a_day_are_dropped_but_plans_that_ran_stay(
+    hass: HomeAssistant,
+) -> None:
+    journal = JournalStore(hass)
+    await journal.async_load()
+    old = (datetime.now(UTC) - timedelta(hours=25)).isoformat()
+    fresh = datetime.now(UTC).isoformat()
+    journal._plans[:] = [
+        {"plan_id": "old", "created_at": old},
+        {"plan_id": "fresh", "created_at": fresh},
+        {"plan_id": "ran", "created_at": old, "executed": True},
+    ]
+    assert journal.drop_stale_previews() == 1
+    assert [p["plan_id"] for p in journal.plans] == ["fresh", "ran"]
+
+
+async def test_a_keep_without_a_time_stays_so_a_stored_note_is_said_once_and_a_later_that_gets_worse_is_lifted(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    then = datetime(2026, 9, 1, tzinfo=UTC)
+    entry = {"at": then.isoformat(), "reason": "r", "until": None, "by": None}
+    put(
+        hass_storage,
+        const.IGNORED_STORAGE_KEY,
+        {
+            "items": {"k": {"kind": "keep", **entry}, "s": {"kind": "snooze", **entry}},
+            "migrated": True,
+            "notice": {"count": 1},  # written by a beta that added review dates
+        },
+    )
+    store = IgnoreStore(hass)
+    await store.async_load()
+    assert store.entry("k")["until"] is None and store.entry("s")["until"] is None
+    assert store.notice == {"count": 1, "days": 90}
+    await flush(hass)
+    store.dismiss_notice()
+    await flush(hass)
+    again = IgnoreStore(hass)
+    await again.async_load()
+    assert again.notice is None, "said once"
+
+    now = datetime.now(UTC)
+    again.decide("s", "snooze", now, until=now + timedelta(days=30), impact="low", followers=2)
+    assert again.review({"s": ("low", 2)}, now) == [], "as bad as before"
+    assert again.review({"s": ("medium", 2)}, now) == ["s"], "the impact rose"
+    assert again.is_due("s") and again.entry("s")["worse"]
+    again.decide("s", "snooze", now, until=now + timedelta(days=30), impact="low", followers=2)
+    assert again.review({"s": ("low", 3)}, now) == ["s"], "more follow-ups"
+    again.decide("s", "snooze", now, until=now + timedelta(days=30))
+    assert (
+        again.review({"s": ("high", 9)}, now) == [] and again.entry("s")["impact_at"] == "high"
+    ), "a later from before takes the present state as its start"
+
+
+async def test_first_seen_marks_the_first_scan_as_before_tracking_and_forgets_what_is_gone(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = FirstSeenStore(hass)
+    await store.async_load()
+    t1, t2 = datetime(2026, 10, 1, tzinfo=UTC), datetime(2026, 10, 2, tzinfo=UTC)
+    store.update({"a", "b"}, t1, complete=True)
+    assert store.get("a") is None, "found by the first scan: before tracking, never new"
+    store.update({"a", "c"}, t2, complete=True)
+    assert store.get("c") == t2.isoformat() and store.get("b") is None
+    store.update({"c"}, t2, complete=False)
+    assert store.get("c"), "a scan that could not read a source forgets nothing"
+    store.update(set(), t2, complete=False)
+    store.update({"c"}, t2, complete=True)
+    store.update(set(), t2, complete=True)
+    store.update({"c"}, datetime(2026, 10, 3, tzinfo=UTC), complete=True)
+    assert store.get("c") == datetime(2026, 10, 3, tzinfo=UTC).isoformat(), "back again: new again"
+
+
+async def test_a_visit_records_the_findings_of_that_moment_per_user(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = VisitStore(hass)
+    await store.async_load()
+    assert store.get("u1") is None
+    snapshot = {
+        "causes": [{"finding_key": "a", "total_followers": 3}],
+        "findings": [
+            {"key": "a", "urgency": "now"},
+            {"key": "b", "urgency": "whenever", "watching": True},
+            {"key": "c", "urgency": "soon", "ignored": True},
+            {"key": "d", "urgency": "whenever"},
+        ],
+    }
+    visit = store.leave("u1", snapshot, datetime(2026, 10, 22, tzinfo=UTC))
+    assert visit["state"] == {"a": ["now", 3], "d": ["whenever", 0]}, (
+        "watched and hidden ones are no news"
+    )
+    assert store.get("u1") == visit and store.get("u2") is None
+
+
+async def test_work_starts_goes_on_expires_after_a_week_and_goes_with_its_finding(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = WorkStore(hass)
+    await store.async_load()
+    t1 = datetime(2026, 10, 1, tzinfo=UTC)
+    store.start("a", t1)
+    store.start("a", t1 + timedelta(days=3))
+    assert store.get("a")["started_at"] == t1.isoformat() and not store.get("a")["expired"]
+    store.update({"a"}, t1 + timedelta(days=11), complete=True)
+    assert store.get("a")["expired"], "progress on day three, then eight days of nothing"
+    store.start("a", t1 + timedelta(days=12))
+    assert (
+        not store.get("a")["expired"]
+        and store.get("a")["started_at"] == (t1 + timedelta(days=12)).isoformat()
+    )
+    store.update(set(), t1 + timedelta(days=12), complete=False)
+    assert store.get("a"), "a scan that could not read a source forgets nothing"
+    store.update(set(), t1 + timedelta(days=12), complete=True)
+    assert store.get("a") is None, "fixed: the finding is gone"
+    store.start("b", t1)
+    store.clear("b")
+    assert store.get("b") is None
+
+
+async def test_data_written_by_1x_loads_again(hass: HomeAssistant, hass_storage) -> None:
+    """The way back 2.0 -> 1.x -> 2.0: 1.x drops the new fields, 2.0 reads what is left and adds no date."""
+    now = datetime.now(UTC)
+    old = {
+        "kind": "keep",
+        "at": now.isoformat(),
+        "reason": "",
+        "until": None,
+        "by": None,
+        "via": None,
+    }
+    put(
+        hass_storage,
+        const.IGNORED_STORAGE_KEY,
+        {"items": {"a": old, "b": {**old, "kind": "snooze"}}},
+    )
+    store = IgnoreStore(hass)
+    await store.async_load()
+    assert store.entry("a")["until"] is None and store.entry("b")["impact_at"] is None
+    assert store.notice is None
+
+
+async def test_the_access_page_marks_what_is_new_and_lifts_a_decision_when_the_level_rises(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = AccessState(hass)
+    await store.async_load()
+    then = datetime(2026, 10, 1, tzinfo=UTC)
+
+    def look(levels: dict[str, str], now: datetime) -> dict[str, dict]:
+        entries = [{"entry_id": key, "risk": level} for key, level in levels.items()]
+        store.annotate(entries, now)
+        return {e["entry_id"]: e for e in entries}
+
+    first = look({"a": "high", "b": "low"}, then)
+    assert first["a"]["change"] is None, "the first look is before tracking, nothing is new"
+    later = look({"a": "high", "b": "low", "c": "high", "d": "low"}, then + timedelta(days=1))
+    assert (later["c"]["change"], later["d"]["change"]) == ("new", None), "a low entry is not news"
+    assert store.set_known("a", True, "my radio", then) and not store.set_known("x", True, "", then)
+    whole = {"a": "high", "b": "low", "c": "high"}
+    assert look(whole, then + timedelta(days=2))["a"]["known"]["reason"] == "my radio"
+    assert look(whole, then + timedelta(days=30))["c"]["change"] is None, "news ages"
+    store.set_known("b", True, "", then)
+    whole["b"] = "medium"
+    assert look(whole, then + timedelta(days=31))["b"]["known"] is None, "a rise lifts the decision"
+    assert look(whole, then + timedelta(days=31))["b"]["change"] == "raised"
+    store.set_known("b", True, "", then)
+    assert look(whole, then + timedelta(days=33))["b"]["known"] is not None
+
+
+async def test_empty_credential_fields_meant_so_are_lifted_when_more_fields_are_empty(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = AccessState(hass)
+    await store.async_load()
+    now = datetime(2026, 10, 1, tzinfo=UTC)
+
+    def look(empty: int) -> dict:
+        entry = {"entry_id": "a", "fields": [{"set": False}] * empty + [{"set": True}]}
+        store.annotate_secrets([entry], now)
+        return entry
+
+    assert not store.set_secret_known("a", True, now), (
+        "an entry that was never looked at is unknown"
+    )
+    look(2)
+    assert store.set_secret_known("a", True, now)
+    assert look(2)["gap_known"] == {"at": now.isoformat()} and look(1)["gap_known"] is not None
+    assert look(3)["gap_known"] is None, "one more empty field lifts the decision"
+    store.set_secret_known("a", True, now)
+    store.annotate_secrets([{"entry_id": "b", "fields": []}], now)
+    assert look(2)["gap_known"] is None, "a decision of an entry that went away is forgotten"
+
+
+async def test_credentials_stored_since_the_last_look_are_new_for_a_while(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = AccessState(hass)
+    await store.async_load()
+    then = datetime(2026, 10, 1, tzinfo=UTC)
+
+    def look(keys: list[str], now: datetime) -> dict[str, dict]:
+        entries = [{"entry_id": key, "fields": [{"set": True}]} for key in keys]
+        store.annotate_secrets(entries, now)
+        return {e["entry_id"]: e for e in entries}
+
+    assert look(["a"], then)["a"]["secret_new"] is None, "the first look is before tracking"
+    later = look(["a", "b"], then + timedelta(days=1))
+    assert (later["a"]["secret_new"], later["b"]["secret_new"]) == (
+        None,
+        (then + timedelta(days=1)).isoformat(),
+    )
+    assert look(["a", "b"], then + timedelta(days=20))["b"]["secret_new"] is None, "news ages"
+
+
+async def test_work_with_a_time_that_has_no_zone_is_dropped_instead_of_failing_a_scan(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    put(
+        hass_storage,
+        const.WORK_STORAGE_KEY,
+        {
+            "items": {
+                "naive": {
+                    "started_at": "2026-10-01T00:00:00",
+                    "progress_at": "2026-10-01T00:00:00",
+                },
+                "ok": {
+                    "started_at": "2026-10-01T00:00:00+00:00",
+                    "progress_at": "2026-10-01T00:00:00+00:00",
+                },
+            }
+        },
+    )
+    store = WorkStore(hass)
+    await store.async_load()
+    assert store.get("naive") is None and store.get("ok")
+    store.update({"ok"}, datetime(2026, 10, 20, tzinfo=UTC), complete=True)  # must not raise
+
+
+async def test_answers_that_no_longer_hold_do_not_use_up_the_room_for_new_ones(
+    hass: HomeAssistant,
+) -> None:
+    from custom_components.ha_housekeeper import often
+
+    store = OftenStore(hass)
+    now = datetime(2026, 11, 3, tzinfo=UTC)
+    old = (now - timedelta(days=often.QUIET_DAYS + 5)).isoformat()
+    store._items = {f"entity:o{n}": old for n in range(often.ITEM_LIMIT)}
+    store.skip({"entity:new": now.isoformat()}, now)
+    assert set(store._items) == {"entity:new"}

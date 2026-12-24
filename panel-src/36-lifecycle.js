@@ -1,4 +1,4 @@
-// LifecycleMixin: the "Verlauf" tab of a device and the list of removed devices in Maintenance; mixed in by 99-register.js.
+// LifecycleMixin: the "Verlauf" tab of a device and the list of what plans removed in the Journal; mixed in by 99-register.js.
 // The steps come from the device registry, the journal and the last reliability numbers; the logbook entry of a removed device is shown in the list of removed devices.
 class LifecycleMixin {
   async loadLifecycle(deviceId) {
@@ -28,28 +28,36 @@ class LifecycleMixin {
     return `<section class="panel">${head}${rows || `<p class="factnote">${this.t("lifeNone")}</p>`}${now}</section>`;
   }
 
-  // Devices that a plan removed or forgot; they no longer exist, so the journal is the only source.
-  ensureRemoved() {
-    if (this._removedRequested) return;
-    this._removedRequested = true;
-    setTimeout(async () => {
-      try { this.removed = (await this._hass.callWS({ type: "ha_housekeeper/lifecycle" })).removed || []; } catch (_) { this.removed = []; }
-      this.render();
-    }, 0);
-  }
-
   removedCard() {
-    this.ensureRemoved();
-    const head = `<div class="panelhead"><div><h2>${this.t("lifeRemovedTitle")}</h2><p>${this.t("lifeRemovedHint")}</p></div></div>`;
+    // The list comes with the journal (they are the same source); the title is on the tile of the tab.
+    const head = `<p class="factnote pad">${this.t("lifeRemovedHint")}</p>`;
     if (!this.removed) return `<div class="panel">${head}${this.skeleton("loading")}</div>`;
     // The logbook entry that was written when the device was removed (or one the person added to it).
-    const removedRows = this.removed.map(d => {
-      const n = this.notesList().find(x => x.target === `device:${d.object_id}`);
-      const text = n ? [n.title, this.formatDate(d.at), n.note].filter(Boolean).join(" · ") : `${this.t(d.kind === "forget_device" ? "lifeForgotten" : "life_removed")} · ${this.formatDate(d.at)}`;
-      const body = `<span class="tile red"><ha-icon icon="mdi:delete-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(d.name || d.object_id)}</strong><small>${this.esc(text)}</small></span>`;
-      return n ? `<button class="row rel" data-note-edit="${this.esc(n.id)}" title="${this.esc(this.t("noteEdit"))}">${body}</button>` : `<div class="row rel">${body}</div>`;
-    });
-    const pg = this.paginate("removed", removedRows), rows = pg.rows.join("") + pg.footer;
-    return `<div class="panel">${head}${rows || `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("lifeRemovedNone")}</div>`}</div>`;
+    const noteOf = d => d.group === "device" ? this.notesList().find(x => x.target === `device:${d.object_id}`) : null;
+    const kindText = d => this.t(`goneKind_${d.kind}`);
+    const groups = ["device", "entity", "automation", "statistics", "backup", "resource"].filter(g => this.removed.some(d => d.group === g));
+    const table = this.removed.length ? this.sysList("removed", this.removed, {
+      sort: "when", dir: "desc", empty: "lifeRemovedNone", cls: "removed",
+      sorts: [
+        { key: "when", label: "lifeColWhen", dir: "desc", get: d => d.at },
+        { key: "name", label: "goneColObject", dir: "asc", get: d => d.name || d.object_id },
+      ],
+      filters: [
+        { name: "kind", label: "lifeColKind", all: this.t("lifeAllKinds"), options: groups.map(g => [g, this.t(`goneGroup_${g}`)]) },
+        { name: "undo", label: "goneColUndo", all: this.t("lifeAllUndo"), options: [["no", this.t("goneIrreversible")], ["yes", this.t("goneUndoInPlan")]] },
+      ],
+      filterFns: { kind: (d, v) => d.group === v, undo: (d, v) => (v === "no") === Boolean(d.irreversible) },
+      text: d => [d.name, d.object_id].join(" "), tie: d => d.object_id,
+      rowAttrs: d => { const n = noteOf(d); return n ? `data-note-edit="${this.esc(n.id)}" tabindex="0" role="button" title="${this.esc(this.t("noteEdit"))}"` : 'class="static"'; },
+      columns: [
+        { key: "name", label: "goneColObject", dir: "asc", cell: d => `<div class="statcell"><span class="tile red"><ha-icon icon="mdi:delete-outline"></ha-icon></span><div>${this.nameCell(d.name || d.object_id, d.object_id)}</div></div>` },
+        { key: "kind", label: "lifeColKind", sortable: false, cell: kindText },
+        { key: "when", label: "lifeColWhen", dir: "desc", cell: d => this.esc(this.formatDate(d.at)) },
+        { key: "undo", label: "goneColUndo", sortable: false, cell: d => `<span class="pill ${d.irreversible ? "warn" : "mute"}">${this.t(d.irreversible ? "goneIrreversible" : "goneUndoInPlan")}</span>` },
+        { key: "note", label: "lifeColNote", sortable: false, cell: d => { const n = noteOf(d); return n ? `${this.esc(n.title)}${n.note ? `<small class="u-block">${this.esc(n.note)}</small>` : ""}` : "–"; } },
+        { key: "plan", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: d => this.rowMenuHtml((this.journal || []).some(p => p.plan_id === d.plan_id) ? [["mdi:open-in-new", "lifeOpenPlan", `data-plan-open="${this.esc(d.plan_id)}"`]] : []) },
+      ],
+    }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("lifeRemovedNone")}</div>`;
+    return `<div class="panel">${head}${table}</div>`;
   }
 }

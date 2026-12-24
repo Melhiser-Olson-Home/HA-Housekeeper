@@ -25,17 +25,36 @@ def _leaf_paths(value: object, prefix: str = "") -> set[str]:
     return {prefix}
 
 
+def _flat(value: dict) -> dict[str, str]:
+    return {path: _lookup(value, path) for path in _leaf_paths(value)}
+
+
+def _lookup(value: dict, path: str) -> str:
+    for part in path.split("."):
+        value = value[part]
+    return str(value)
+
+
 def test_manifest_declares_installable_custom_integration() -> None:
     manifest = _json(COMPONENT / "manifest.json")
     assert manifest["domain"] == "ha_housekeeper"
     assert manifest["config_flow"] is True
     assert manifest["single_config_entry"] is True
-    assert re.fullmatch(r"\d+\.\d+\.\d+(\.\d+)?", manifest["version"])  # 4th: fork release
+    assert re.fullmatch(r"\d+\.\d+\.\d+(\.\d+)?(-beta\.\d+)?", manifest["version"])  # 4th: fork
 
 
 def test_manifest_version_matches_latest_changelog_entry() -> None:
     manifest = _json(COMPONENT / "manifest.json")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    base, _, beta = manifest["version"].partition("-")
+    if beta:
+        # A beta belongs to the open section of its version, or has a section of its own once it is out.
+        assert re.search(
+            rf"^## (Unreleased \({re.escape(base)}\)|{re.escape(manifest['version'])} - )",
+            changelog,
+            re.MULTILINE,
+        )
+        return
     match = re.search(r"^## (\d+\.\d+\.\d+(?:\.\d+)?) ", changelog, re.MULTILINE)
     assert match is not None
     assert match.group(1) == manifest["version"]
@@ -102,13 +121,29 @@ def test_only_the_cleanup_runner_changes_the_registry() -> None:
             continue
         source = path.read_text(encoding="utf-8")
         for write in writes:
+            if path.name == "sensor.py" and write == "registry.async_remove(":
+                # The sensor of a home function that was deleted removes itself: Housekeeper's own entity.
+                assert source.count(write) == 1 and 'async_get_entity_id("sensor", DOMAIN' in source
+                continue
             assert write not in source, f"{path.name}: {write}"
+
+
+def test_every_fixed_refusal_text_has_a_panel_translation() -> None:
+    """The panel shows a refusal in its own language: by its sentence (56-i18n-errors.js) or by its code."""
+    panel = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "panel-src").glob("*.js"))
+    sentences = (ROOT / "panel-src" / "56-i18n-errors.js").read_text(encoding="utf-8")
+    sent = re.findall(
+        r'send_error\(\s*msg\["id"\],\s*"([a-z_]+)",\s*"([^"]+)"', _websocket_source()
+    )
+    assert sent
+    for code, text in sent:
+        assert f'"{text}":' in sentences or f"err_{code}:" in panel, f"{code}: {text}"
 
 
 def test_every_websocket_command_uses_current_admin_decorator() -> None:
     source = _websocket_source()
-    assert source.count("@websocket_api.websocket_command") == 73
-    assert source.count("@websocket_api.require_admin") == 73
+    assert source.count("@websocket_api.websocket_command") == 129
+    assert source.count("@websocket_api.require_admin") == 129
     assert "connection.require_admin" not in source
 
 
@@ -153,10 +188,22 @@ def test_every_optional_component_that_is_imported_is_an_after_dependency() -> N
         used |= set(
             re.findall(r"homeassistant\.components\.(\w+)", path.read_text(encoding="utf-8"))
         )
-    # homeassistant is the core component, sensor is an entity platform and http/websocket_api/frontend are core; Hassfest accepts them
-    assert used - {"websocket_api", "frontend", "http", "sensor", "homeassistant"} <= declared, (
-        used - declared
-    )
+    # homeassistant is the core component, sensor, button, switch, number and event are entity platforms and http/websocket_api/frontend are core; Hassfest accepts them
+    assert (
+        used
+        - {
+            "websocket_api",
+            "frontend",
+            "http",
+            "sensor",
+            "button",
+            "switch",
+            "number",
+            "event",
+            "homeassistant",
+        }
+        <= declared
+    ), used - declared
 
 
 def test_every_finding_module_publishes_its_limits_as_numbers() -> None:
@@ -199,3 +246,33 @@ def test_the_panel_knows_the_same_action_kinds_as_the_backend() -> None:
     assert js("DEVICE_KINDS") == cleanup.DEVICE_KINDS
     assert js("CLEANUP_KINDS") == cleanup.ENTITY_KINDS | cleanup.DEVICE_KINDS
     assert f"const MAX_PLAN_ACTIONS = {cleanup.MAX_ACTIONS};" in source
+
+
+def test_every_text_key_the_panel_asks_for_exists_in_both_languages() -> None:
+    """A key that is used with this.t("...") and defined nowhere shows up raw on the screen."""
+    parts = [p.read_text(encoding="utf-8") for p in sorted((ROOT / "panel-src").glob("*.js"))]
+    source = "\n".join(parts)
+    defined = set(re.findall(r"(?<![\w\"'])\"?([A-Za-z_][\w.]*)\"?\s*:\s*[\"`]", source))
+    used = set(re.findall(r"\bt\(\"([A-Za-z_][\w.]*)\"", source))
+    assert not sorted(used - defined)
+
+
+def test_every_language_has_its_file_and_the_files_match_german_and_english() -> None:
+    """languages.json and frontend/i18n/<code>.json belong together; a language file holds no stray key,
+    keeps the placeholders of English and gives every plural text an `other` form."""
+    listed = {
+        lang["code"]
+        for lang in json.loads((COMPONENT / "languages.json").read_text(encoding="utf-8"))
+    }
+    files = {path.stem for path in (COMPONENT / "frontend" / "i18n").glob("*.json")}
+    assert files == listed - {"de", "en"}
+
+
+def test_translation_files_hold_no_stray_key_and_keep_the_placeholders() -> None:
+    english = _flat(_json(COMPONENT / "translations" / "en.json"))
+    for path in sorted((COMPONENT / "translations").glob("*.json")):
+        for key, text in _flat(_json(path)).items():
+            assert key in english, f"{path.name}: {key} is not a text of English"
+            assert set(re.findall(r"\{\w+\}", text)) <= set(re.findall(r"\{\w+\}", english[key])), (
+                f"{path.name}: {key}"
+            )

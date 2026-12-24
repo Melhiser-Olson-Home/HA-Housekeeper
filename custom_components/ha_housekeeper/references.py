@@ -8,6 +8,7 @@ them by hand. Nothing here writes; the write functions live in ``cleanup_exec``.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -21,10 +22,14 @@ from homeassistant.util.yaml import dump, load_yaml
 
 from .cleanup import USAGE_RELATIONS, registry_fingerprint
 from .const import MAX_FILE_BACKUP, MAX_PLAN_SNAPSHOTS
+from .dashboard_analysis import HELPER_DOMAINS
+from .service_check import SERVICE_KEYS, SERVICE_SHAPE, SKIPPED_KEYS
 
 MAX_LISTED = 50  # changes and mentions kept per source in a plan; totals stay exact
 YAML_FILES = {"automation": "automations.yaml", "script": "scripts.yaml", "scene": "scenes.yaml"}
 ENERGY_PARTS = ("energy_sources", "device_consumption", "device_consumption_water")
+# Targets that are plain identifiers and are replaced only under the key that names them.
+ID_KEYS = {"area": "area_id", "floor": "floor_id", "label": "label_id"}
 _ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 _TAGS = re.compile(r"!\s*(secret|include\w*|env_var)\b")
 
@@ -38,12 +43,105 @@ def mentions(text: str, entity_id: str) -> bool:
     return re.search(rf"(?<![\w.]){re.escape(entity_id)}(?![\w])", text) is not None
 
 
-def rewrite(value: Any, old: str, new: str) -> tuple[Any, list[dict[str, str]], list[str]]:
+def rewrite_id(
+    value: Any, old: str, new: str, key: str
+) -> tuple[Any, list[dict[str, str]], list[str]]:
+    """Return ``value`` with the identifier ``old`` replaced by ``new`` where it stands under ``key``.
+
+    An area, a floor or a label is a plain identifier that any text could equal, so only the value of the key
+    that names it (alone, in a list or in a comma-separated text) is replaced; templates are never touched.
+    """
+    changes: list[dict[str, str]] = []
+
+    def walk(node: Any, path: str) -> Any:
+        if isinstance(node, Mapping):
+            result: dict[Any, Any] = {}
+            for name, child in node.items():
+                child_path = f"{path}/{name}" if path else str(name)
+                if name == key and isinstance(child, str) and "{{" not in child:
+                    tokens = [token.strip() for token in child.split(",")]
+                    if old in tokens:
+                        rest = [new if token == old else token for token in tokens]
+                        joined = ", ".join(dict.fromkeys(rest)) if "," in child else new
+                        changes.append({"location": child_path, "from": child, "to": joined})
+                        result[name] = joined
+                        continue
+                if name == key and isinstance(child, list) and old in child:
+                    rest = list(dict.fromkeys(new if token == old else token for token in child))
+                    changes.append(
+                        {"location": child_path, "from": json.dumps(child), "to": json.dumps(rest)}
+                    )
+                    result[name] = rest
+                    continue
+                result[name] = walk(child, child_path)
+            return result
+        if isinstance(node, list):
+            return [
+                walk(child, f"{path}/{index}" if path else str(index))
+                for index, child in enumerate(node)
+            ]
+        return node
+
+    return walk(value, ""), changes, []
+
+
+def rewrite_action(value: Any, old: str, new: str) -> tuple[Any, list[dict[str, str]], list[str]]:
+    """Return ``value`` with the called action ``old`` replaced by ``new``.
+
+    Only the key that calls an action is rewritten; content (``data``, ``target``, ``variables``) never is.
+    A call inside content (a popup keeps whole cards there), a template that names the old action and a
+    blueprint input that is it are reported for the person.
+    """
+    changes: list[dict[str, str]] = []
+    manual: list[str] = []
+
+    def walk(node: Any, path: str, content: bool, blueprint: bool) -> Any:
+        if isinstance(node, str):
+            template = any(mark in node for mark in ("{{", "{%", "[[[")) and mentions(node, old)
+            if template or (blueprint and node == old):
+                manual.append(path)
+            return node
+        if isinstance(node, Mapping):
+            result: dict[Any, Any] = {}
+            for key, child in node.items():
+                child_path = f"{path}/{key}" if path else str(key)
+                if key in SERVICE_KEYS and child == old:
+                    if content:
+                        manual.append(child_path)
+                        result[key] = child
+                    else:
+                        changes.append({"location": child_path, "from": old, "to": new})
+                        result[key] = new
+                    continue
+                result[key] = walk(
+                    child,
+                    child_path,
+                    content or key in SKIPPED_KEYS,
+                    blueprint or key == "use_blueprint",
+                )
+            return result
+        if isinstance(node, list):
+            return [
+                walk(child, f"{path}/{index}" if path else str(index), content, blueprint)
+                for index, child in enumerate(node)
+            ]
+        return node
+
+    return walk(value, "", False, False), changes, manual
+
+
+def rewrite(
+    value: Any, old: str, new: str, target_kind: str = "entity"
+) -> tuple[Any, list[dict[str, str]], list[str]]:
     """Return ``value`` with ``old`` replaced by ``new``, the changes made and the manual mentions.
 
     The input is never modified. Changes are ``{"location", "from", "to"}``; manual mentions are
     the locations of templates that contain the old ID.
     """
+    if target_kind in ID_KEYS:
+        return rewrite_id(value, old, new, ID_KEYS[target_kind])
+    if target_kind == "action":
+        return rewrite_action(value, old, new)
     changes: list[dict[str, str]] = []
     manual: list[str] = []
 
@@ -126,6 +224,31 @@ def _energy_item(preferences: Mapping[str, Any] | None) -> dict[str, Any]:
     return {key: preferences[key] for key in ENERGY_PARTS if preferences and key in preferences}
 
 
+def _person_store(hass: HomeAssistant) -> Any:
+    """The persons made in the user interface. Home Assistant offers no other way to change them."""
+    return hass.data["person"][1]
+
+
+def _load_person(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
+    """The device trackers of a person; nothing else of it is read. One from YAML is not editable."""
+    state = hass.states.get(entity_id)
+    if state is not None and state.attributes.get("editable") is False:
+        raise SourceError("person_yaml")
+    try:
+        ref = state.attributes["id"] if state else None
+        person = next(p for p in _person_store(hass).async_items() if p["id"] == ref)
+        item = {"device_trackers": list(person["device_trackers"])}
+    except Exception as err:
+        raise SourceError("not_editable") from err
+    return {"format": "person", "ref": ref, "item": item, "hash": json_hash(item)}
+
+
+async def write_person(hass: HomeAssistant, ref: str, item: dict[str, Any]) -> None:
+    """Set the device trackers of a person; one that was there already is not listed twice."""
+    trackers = list(dict.fromkeys(item["device_trackers"]))
+    await _person_store(hass).async_update_item(ref, {"device_trackers": trackers})
+
+
 async def load_source(
     hass: HomeAssistant, snapshot: dict[str, Any], source_key: str
 ) -> dict[str, Any]:
@@ -170,6 +293,19 @@ async def load_source(
             "hash": yaml_hash(item),
             "file_bytes": len(text.encode("utf-8")),
         }
+    if kind == "config_entry":
+        # A helper entry keeps the entities it reads in its options; they are rewritten like any source.
+        entry = hass.config_entries.async_get_entry(ident)
+        if entry is None:
+            raise SourceError("not_editable")
+        if entry.domain not in HELPER_DOMAINS:  # only the integration itself may change these
+            raise SourceError("integration_settings")
+        item = copy.deepcopy(dict(entry.options))
+        return {**base, "format": "config_entry", "item": item, "hash": json_hash(item)}
+    if kind == "entity" and ident.startswith("person."):
+        return {**base, **_load_person(hass, ident)}
+    if kind == "device":  # a sub-entry of an integration that stands for one device
+        raise SourceError("integration_settings")
     if kind == "dashboard" and ident == "energy":
         try:
             from homeassistant.components.energy.data import async_get_manager
@@ -206,8 +342,43 @@ async def load_source(
     raise SourceError("not_editable")
 
 
-def source_keys(snapshot: dict[str, Any], entity_id: str) -> list[str]:
-    """Objects that use ``entity_id``, in a stable order."""
+def target_exists(snapshot: dict[str, Any], target_kind: str, ident: str) -> bool:
+    """Whether an area, a floor or a label with this identifier exists in the last scan."""
+    return any(
+        o["object_type"] == target_kind and o["object_id"] == ident for o in snapshot["objects"]
+    )
+
+
+def action_exists(hass: HomeAssistant, ident: str) -> bool:
+    """Whether Home Assistant has this action registered now."""
+    return bool(SERVICE_SHAPE.match(ident)) and hass.services.has_service(*ident.split(".", 1))
+
+
+def source_keys(snapshot: dict[str, Any], entity_id: str, target_kind: str = "entity") -> list[str]:
+    """Objects that use ``entity_id``, in a stable order.
+
+    A missing area, floor or label has no object to hang edges on: its users are the findings about it.
+    A called action is not an object either: its users are those the scan saw calling it, and the findings.
+    """
+    if target_kind == "action":
+        return sorted(
+            set(snapshot.get("action_calls", {}).get(entity_id, ()))
+            | {
+                f"{finding['rule_id'].partition('.')[0]}:{finding['object_id']}"
+                for finding in snapshot.get("findings", [])
+                if finding["rule_id"].endswith(".missing_service")
+                and finding.get("affected_object") == entity_id
+            }
+        )
+    if target_kind in ID_KEYS:
+        return sorted(
+            {
+                f"{finding['rule_id'].partition('.')[0]}:{finding['object_id']}"
+                for finding in snapshot.get("findings", [])
+                if finding["rule_id"].endswith(f".missing_{target_kind}")
+                and finding.get("affected_object") == entity_id
+            }
+        )
     return sorted(
         {
             edge["source"]
@@ -236,8 +407,24 @@ def _mark_item_level_undo(sources: list[dict[str, Any]]) -> None:
         source["undo_per_item"] = not whole
 
 
+def original_hash(lineage: dict[str, dict[str, str]] | None, key: str, value: str | None) -> Any:
+    """The hash a source had before the steps of this run rewrote it (``lineage``: key -> after
+    hash -> hash before that write), so an earlier step's own edit does not look like a foreign one."""
+    steps = (lineage or {}).get(key, {})
+    seen = set()
+    while value in steps and value not in seen:
+        seen.add(value)
+        value = steps[value]
+    return value
+
+
 async def collect_sources(
-    hass: HomeAssistant, snapshot: dict[str, Any], old: str, new: str
+    hass: HomeAssistant,
+    snapshot: dict[str, Any],
+    old: str,
+    new: str,
+    lineage: dict[str, dict[str, str]] | None = None,
+    target_kind: str = "entity",
 ) -> tuple[str, list[dict[str, Any]]]:
     """Preview a replacement: every source with the changes it would get.
 
@@ -245,8 +432,10 @@ async def collect_sources(
     list of sources. Sources that cannot be rewritten are listed with the reason.
     """
     sources: list[dict[str, Any]] = []
-    names = {f"{o['object_type']}:{o['object_id']}": o.get("name") for o in snapshot["objects"]}
-    for key in source_keys(snapshot, old):
+    names = {
+        f"{o['object_type']}:{o['object_id']}": o.get("name") for o in snapshot.get("objects", ())
+    }
+    for key in source_keys(snapshot, old, target_kind):
         kind, _, ident = key.partition(":")
         entry: dict[str, Any] = {
             "source": key,
@@ -269,13 +458,19 @@ async def collect_sources(
                 }
             )
             continue
-        _, changes, manual = rewrite(loaded["item"], old, new)
+        _, changes, manual = rewrite(loaded["item"], old, new, target_kind)
+        # The scan saw this source call the action, but it holds no call to rewrite: it comes from a blueprint,
+        # or the source changed since the scan. Named for adjusting by hand, so nothing looks complete.
+        elsewhere = None
+        if target_kind == "action" and not changes and not manual:
+            blueprint = isinstance(loaded["item"], dict) and "use_blueprint" in loaded["item"]
+            elsewhere = "call_elsewhere" if blueprint else "call_not_found"
         sources.append(
             {
                 **entry,
                 "name": loaded["name"],
-                "writable": True,
-                "reason": None,
+                "writable": not elsewhere,
+                "reason": elsewhere,
                 "hash": loaded["hash"],
                 "changes": changes[:MAX_LISTED],
                 "change_count": len(changes),
@@ -285,7 +480,12 @@ async def collect_sources(
         )
     _mark_item_level_undo(sources)
     fingerprint = text_hash(
-        json.dumps([[s["source"], s["hash"], s["change_count"]] for s in sources])
+        json.dumps(
+            [
+                [s["source"], original_hash(lineage, s["source"], s["hash"]), s["change_count"]]
+                for s in sources
+            ]
+        )
     )
     return fingerprint, sources
 
@@ -297,10 +497,19 @@ def entity_print(hass: HomeAssistant, entity_id: str) -> str:
 
 
 async def preview_replacement(
-    hass: HomeAssistant, snapshot: dict[str, Any], old: str, new: str
+    hass: HomeAssistant,
+    snapshot: dict[str, Any],
+    old: str,
+    new: str,
+    lineage: dict[str, dict[str, str]] | None = None,
+    target_kind: str = "entity",
 ) -> tuple[str, list[dict[str, Any]]]:
-    """Fingerprint and sources of a replacement; the fingerprint also covers both entities."""
-    sources_print, sources = await collect_sources(hass, snapshot, old, new)
-    return text_hash(
-        f"{sources_print}|{entity_print(hass, old)}|{entity_print(hass, new)}"
-    ), sources
+    """Fingerprint and sources of a replacement; the fingerprint also covers both targets."""
+    sources_print, sources = await collect_sources(hass, snapshot, old, new, lineage, target_kind)
+    if target_kind in ID_KEYS:
+        both = f"{target_exists(snapshot, target_kind, old)}|{target_exists(snapshot, target_kind, new)}"
+    elif target_kind == "action":
+        both = f"{action_exists(hass, old)}|{action_exists(hass, new)}"
+    else:
+        both = f"{entity_print(hass, old)}|{entity_print(hass, new)}"
+    return text_hash(f"{sources_print}|{both}"), sources

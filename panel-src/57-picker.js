@@ -2,6 +2,8 @@
 // described by its name: where its text lives, which objects it may offer and what picking one does.
 class PickerMixin {
   pickerDef(name) {
+    if (name.startsWith("rwt:")) return this.rwPickerDef(name.slice(4));
+    if (name.startsWith("xfer:") && this.xfer) return this.xferPickerDef(name.slice(5));
     return {
       counter: {
         get: () => this.counterId || "", set: v => { this.counterId = v; }, min: 1, types: ["entity"],
@@ -9,22 +11,11 @@ class PickerMixin {
       },
       replOld: {
         get: () => this.replOld || "", set: v => this.setPair("repl", "Old", v), min: 1, types: ["entity"], limit: 30,
-        filter: o => this.edgeIndex().used.has(`entity:${o.object_id}`), pick: o => this.setPair("repl", "Old", o.object_id),
+        filter: o => o.has_statistics || this.edgeIndex().used.has(`entity:${o.object_id}`), pick: o => this.setPair("repl", "Old", o.object_id),
       },
       replNew: {
         get: () => this.replNew || "", set: v => { this.replNew = v; }, min: 1, types: ["entity"], limit: 30,
         filter: o => o.status === "active" && o.object_id !== this.replOld && this.sameDomain(o, this.replOld), pick: o => { this.replNew = o.object_id; },
-      },
-      meterOld: {
-        get: () => this.meterOld || "", set: v => this.setPair("meter", "Old", v), min: 1, types: ["entity"], limit: 30,
-        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => this.setPair("meter", "Old", o.object_id),
-      },
-      meterNew: {
-        get: () => this.meterNew || "", set: v => { this.meterNew = v; }, min: 1, types: ["entity"], limit: 30,
-        filter: o => {
-          const unit = this.findObject(`entity:${this.meterOld}`)?.unit;
-          return o.status === "active" && o.object_id !== this.meterOld && this.sameDomain(o, this.meterOld) && (!unit || o.unit === unit);
-        }, pick: o => { this.meterNew = o.object_id; },
       },
       exOld: {
         get: () => this.deviceText("old"), set: v => this.setDevice("old", "", v), min: 0, browse: true, types: ["device"], limit: 30, sub: o => this.deviceSub(o),
@@ -41,9 +32,34 @@ class PickerMixin {
           return (o.config_entry_ids || []).some(id => (old.config_entry_ids || []).includes(id)) ? 2 : 3;
         },
       },
+      autopause: {
+        get: () => this.apPickText || "", set: v => { this.apPickText = v; }, min: 0, browse: true, types: ["config_entry"], limit: 40, sub: o => o.domain,
+        filter: o => (this.autoPause?.pausable || []).some(p => p.entry_id === o.object_id) && !this.apPausedItem(o.object_id),
+        pick: o => { this.apPickText = ""; this.apStart(o.object_id); },
+      },
+      markadd: {
+        get: () => this.markAddText || "", set: v => { this.markAddText = v; }, min: 1, types: MARK_TYPES, limit: 30, sub: o => `${this.t(o.object_type)} · ${o.object_type === "config_entry" ? o.domain : o.object_id}`,
+        filter: o => !o.mark, pick: o => { this.markAddText = ""; this.openMarkHere(this.objectKey(o)); },
+      },
       note: {
         get: () => this.noteDraft?.targetText ?? "", set: v => { if (this.noteDraft) { this.noteDraft.targetText = v; this.noteDraft.target = ""; } }, min: 2, types: null, limit: 15,
         pick: o => { this.noteDraft.target = this.objectKey(o); this.noteDraft.targetText = o.name; },
+      },
+      exc: {
+        get: () => this.excForm?.search || "", set: v => { if (this.excForm) this.excForm.search = v; }, min: 1, limit: 30,
+        types: this.excForm?.kind === "any" ? null : [this.excForm?.kind || "entity"],
+        sub: o => (this.excForm?.kind === "any" ? `${this.t(o.object_type)} · ${o.object_type === "config_entry" ? o.domain : o.object_id}` : o.object_type === "device" ? this.deviceSub(o) : o.object_id),
+        filter: o => {
+          const f = this.excForm;
+          if (f?.kind !== "any") return o.object_type === f?.kind && !f.targets.includes(o.object_id);
+          const t = this.excTargetOf(o);
+          return Boolean(t) && !f.picks.some(p => p.kind === t.kind && p.id === t.id);
+        },
+        pick: o => {
+          const f = this.excForm;
+          if (f.kind === "any") { const t = this.excTargetOf(o); if (t) f.picks = [...f.picks, { ...t, name: o.name || t.id }]; } else f.targets = [...f.targets, o.object_id];
+          f.search = ""; this.excPreview();
+        },
       },
       graph: {
         get: () => this.graphQuery, set: v => { this.graphQuery = v; }, min: 2, types: null, limit: 15,
@@ -51,6 +67,9 @@ class PickerMixin {
       },
     }[name];
   }
+
+  // Units that differ only in spaces are one unit ("kWh/100km", "kWh/100 km").
+  sameUnit(a, b) { return String(a ?? "").replace(/\s+/g, "") === String(b ?? "").replace(/\s+/g, ""); }
 
   // The new entity must come from the same domain as the old one.
   sameDomain(o, oldId) {
@@ -85,7 +104,12 @@ class PickerMixin {
     const list = open ? `<ul class="quicklist" id="picker-${name}" role="listbox" aria-label="${this.esc(this.t("quickLabel"))}">${results.length
       ? results.map((o, i) => `<li role="option" id="picker-${name}-${i}" aria-selected="${i === active}" data-picker-item="${this.esc(this.objectKey(o))}" data-picker-name="${name}" class="${i === active ? "on" : ""}">${this.tile(o.object_type)}<span class="row-text"><strong>${this.esc(o.name)}</strong><small>${this.esc(sub(o))}</small></span></li>`).join("")
       : `<li class="none">${this.t("quickNone")}</li>`}</ul>` : "";
-    return `<div class="picker"><input type="text" data-picker="${name}" ${attrs} value="${this.esc(value)}" placeholder="${this.esc(placeholder)}" autocomplete="off" role="combobox" aria-expanded="${Boolean(open)}" aria-controls="picker-${name}" aria-autocomplete="list" ${open && results.length ? `aria-activedescendant="picker-${name}-${active}"` : ""}>${list}</div>`;
+    return `<div class="picker"><input type="text" data-picker="${name}" ${attrs} value="${this.esc(value)}" placeholder="${this.esc(placeholder)}" autocomplete="off" role="combobox" aria-expanded="${Boolean(open)}" aria-controls="picker-${name}" aria-autocomplete="list" ${open && results.length ? `aria-activedescendant="picker-${name}-${active}"` : ""}>${this.searchClearButton(String(value).length ? `data-picker-clear="${name}"` : "")}${list}</div>`;
+  }
+
+  // The small cross in a search field that empties it; nothing while the field is empty.
+  searchClearButton(attr) {
+    return attr ? `<button type="button" class="searchclear" ${attr} aria-label="${this.esc(this.t("searchClear"))}" title="${this.esc(this.t("searchClear"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
   }
 
   pickerPick(name, key) {
@@ -113,6 +137,13 @@ class PickerMixin {
           ev.stopPropagation();
           this._picker.open = false; this.render();
         }
+      };
+    });
+    root.querySelectorAll("[data-picker-clear]").forEach(el => {
+      el.onclick = () => {
+        const name = el.dataset.pickerClear;
+        this.pickerDef(name).set(""); this._picker = { name, open: false, index: 0 }; this.render();
+        this.shadowRoot?.querySelector?.(`[data-picker="${name}"]`)?.focus();
       };
     });
     root.querySelectorAll("[data-picker-item]").forEach(el => { el.onclick = () => this.pickerPick(el.dataset.pickerName, el.dataset.pickerItem); });

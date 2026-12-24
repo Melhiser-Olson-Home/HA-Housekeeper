@@ -20,6 +20,7 @@ from .const import (
     DOMAIN,
 )
 from .nodered import NodeRedError, async_fetch_flows
+from .runtime import loaded_scanner
 from .writelock import write_holder
 
 FIELDS = (CONF_NODERED_URL, CONF_NODERED_USERNAME, CONF_NODERED_PASSWORD, CONF_NODERED_TOKEN)
@@ -64,7 +65,7 @@ async def websocket_nodered_set(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Test and save the Node-RED connection; the entry reloads and scans with it."""
-    scanner = hass.data.get(DOMAIN, {}).get("scanner")
+    scanner = loaded_scanner(hass)
     if write_holder(hass) or (scanner is not None and scanner.cleanup.running):
         # The reload would drop the running plan's runner and journal while it still writes.
         connection.send_error(msg["id"], "busy", "A plan, undo or purge is running")

@@ -23,6 +23,15 @@ def test_a_purge_action_needs_an_orphan_without_entity_and_is_always_a_review() 
         assert action["verdict"] == "blocked" and reason in action["reasons"]
 
 
+def test_a_purge_of_a_recent_orphan_carries_a_note_but_is_not_blocked() -> None:
+    from custom_components.ha_housekeeper.cleanup import judge_purge_action
+
+    action = judge_purge_action(
+        "sensor.new", {"sensor.new": {"settled": False}}, False, False, True
+    )
+    assert action["verdict"] == "review" and "recent_orphan" in action["reasons"]
+
+
 def test_the_recorder_choice_of_a_removal_is_a_review_and_blocked_for_energy_or_no_recorder() -> (
     None
 ):
@@ -70,13 +79,13 @@ def _recorder(monkeypatch: pytest.MonkeyPatch):
     instance = MagicMock()
     instance.async_clear_statistics = cleared.append
 
-    async def done():
+    async def done(_instance):
         return None
 
     async def run_job(job):
         return job()
 
-    instance.async_block_till_done = done
+    monkeypatch.setattr("custom_components.ha_housekeeper.recorder_purge.wait_for_recorder", done)
     instance.async_add_executor_job = run_job
     monkeypatch.setattr("homeassistant.components.recorder.get_instance", lambda hass: instance)
     monkeypatch.setattr(
@@ -108,31 +117,176 @@ async def test_the_purge_waits_for_a_running_query_and_gives_up_without_deleting
     assert not lock.locked()
 
 
+async def test_a_failing_state_purge_keeps_the_finished_statistics_removal_and_says_so(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from custom_components.ha_housekeeper import recorder_purge
+
+    hass, cleared = _recorder(monkeypatch)
+
+    async def broken(*args, **kwargs):
+        raise RuntimeError("service gone")
+
+    hass.services = type("S", (), {"async_call": staticmethod(broken)})()
+    removed, left, error = await recorder_purge.delete_statistics(
+        hass, ["sensor.gone"], states=True
+    )
+    assert error is None and removed == ["sensor.gone"] and cleared == [["sensor.gone"]]
+    assert left == [{"id": "sensor.gone", "reason": "states_left"}]
+
+
 async def test_trimming_waits_for_every_batch_and_stops_when_nothing_moves(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from homeassistant.components import recorder
-
     from custom_components.ha_housekeeper import recorder_purge
 
     hass, _ = _recorder(monkeypatch)
     rows = {"n": 9000, "batch": 4000}
 
-    async def done():  # each wait lets the recorder run one more batch
+    async def done(_instance):  # each wait lets the recorder run one more batch
         rows["n"] = max(0, rows["n"] - rows["batch"])
 
-    recorder.get_instance(hass).async_block_till_done = done
+    monkeypatch.setattr(recorder_purge, "wait_for_recorder", done)
 
-    async def call(*args, **kwargs):
+    async def call(*args, **kwargs):  # the service would delete the members of a group
+        raise AssertionError("recorder.purge_entities must not be used for a trim")
+
+    async def delete(*args, **kwargs):
         return None
 
-    async def counted(hass_, ids, keep_days, locked=False):
+    async def counted(hass_, ids, keep_days, at=None, locked=False):
         assert locked  # trim_states holds the shared lock while it counts
         return {i: {"rows": rows["n"], "oldest": None} for i in ids}
 
     hass.services = type("S", (), {"async_call": staticmethod(call)})()
+    monkeypatch.setattr(recorder_purge, "_delete_old_states", delete)
     monkeypatch.setattr(recorder_purge, "count_older", counted)
     assert await recorder_purge.trim_states(hass, "sensor.power", 14) == (0, None)
 
     rows.update(n=5000, batch=0)  # a recorder that stops deleting
     assert await recorder_purge.trim_states(hass, "sensor.power", 14) == (5000, None)
+
+
+def test_simulation_splits_the_purged_rows_into_statistics_and_states():
+    from custom_components.ha_housekeeper.simulation import simulate
+
+    action = {
+        "kind": "purge_statistics",
+        "object_id": "sensor.old",
+        "executable": True,
+        "history": {"states": 5, "statistics": 3},
+    }
+    both = simulate([{**action, "states": True}])
+    assert (both["purge_stat_rows"], both["purge_states_rows"], both["purge_rows"]) == (3, 5, 8)
+    only = simulate([{**action, "states": False}])
+    assert (only["purge_stat_rows"], only["purge_states_rows"]) == (3, 0)
+
+
+def _import_hourly(hass, statistic_id: str, starts) -> None:
+    from homeassistant.components.recorder.models import StatisticMeanType
+    from homeassistant.components.recorder.statistics import async_import_statistics
+
+    async_import_statistics(
+        hass,
+        {
+            "mean_type": StatisticMeanType.NONE,
+            "has_sum": True,
+            "name": None,
+            "source": "recorder",
+            "statistic_id": statistic_id,
+            "unit_class": "energy",
+            "unit_of_measurement": "kWh",
+        },
+        [{"start": start, "state": float(i), "sum": float(i)} for i, start in enumerate(starts)],
+    )
+
+
+async def test_deleting_an_orphan_takes_its_statistics_and_states_from_the_database(
+    recorder_mock, hass
+) -> None:
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.components.recorder.common import (
+        async_wait_recording_done,
+    )
+
+    from custom_components.ha_housekeeper import recorder_purge
+
+    hour = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    _import_hourly(hass, "sensor.gone", [hour - timedelta(hours=h) for h in (3, 2)])
+    for value in ("1", "2"):
+        hass.states.async_set("sensor.gone", value)
+    hass.states.async_set("sensor.kept", "1")
+    await async_wait_recording_done(hass)
+    before = await recorder_purge.count_history(hass, ["sensor.gone", "sensor.kept"])
+    assert before["sensor.gone"]["states"] == 2 and before["sensor.gone"]["statistics"] == 2
+
+    removed, left, error = await recorder_purge.delete_statistics(
+        hass, ["sensor.gone"], states=True
+    )
+    assert (removed, left, error) == (["sensor.gone"], [], None)
+    after = await recorder_purge.count_history(hass, ["sensor.gone", "sensor.kept"])
+    assert after["sensor.gone"] == {"states": 0, "statistics": 0}
+    assert after["sensor.kept"]["states"] == 1
+
+
+async def test_trimming_deletes_old_states_a_stretch_and_old_statistics_only(
+    recorder_mock, hass, freezer
+) -> None:
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.components.recorder.common import (
+        async_wait_recording_done,
+    )
+
+    from custom_components.ha_housekeeper import recorder_purge
+
+    now = dt_util.utcnow()
+    for days in (20, 10, 5):
+        freezer.move_to(now - timedelta(days=days))
+        hass.states.async_set("sensor.power", str(days))
+        hass.states.async_set("sensor.meter", str(days))
+    freezer.move_to(now)
+    hass.states.async_set("sensor.power", "0")
+    hass.states.async_set("sensor.meter", "0")
+    hour = now.replace(minute=0, second=0, microsecond=0)
+    _import_hourly(hass, "sensor.meter", [hour - timedelta(days=d) for d in (10, 3)])
+    await async_wait_recording_done(hass)
+
+    # States older than 14 days go, younger ones stay.
+    assert await recorder_purge.trim_states(hass, "sensor.power", 14) == (0, None)
+    assert (await recorder_purge.count_history(hass, ["sensor.power"]))["sensor.power"][
+        "states"
+    ] == 3
+
+    # A stretch of states: only the row inside [from, to) goes.
+    rng = {
+        "from": (now - timedelta(days=11)).timestamp(),
+        "to": (now - timedelta(days=9)).timestamp(),
+    }
+    before = await recorder_purge.count_trim(hass, "sensor.meter", None, rng, ["states"])
+    assert before["rows"] == 1
+    from unittest.mock import patch
+
+    from homeassistant.components.recorder import get_instance
+
+    manager = get_instance(hass).states_manager
+    with patch.object(
+        manager, "evict_purged_state_ids", wraps=manager.evict_purged_state_ids
+    ) as ev:
+        deleted, error = await recorder_purge.trim_extra(
+            hass, "sensor.meter", None, rng, ["states"]
+        )
+    assert ev.call_count == 1  # the recorder must forget the deleted ids, or its next insert fails
+    assert (deleted, error) == ({"states": 1}, None)
+    assert (await recorder_purge.count_trim(hass, "sensor.meter", None, rng, ["states"]))[
+        "rows"
+    ] == 0
+
+    # Long-term statistics older than 7 days go, the one of 3 days ago stays.
+    deleted, error = await recorder_purge.trim_extra(hass, "sensor.meter", 7, None, ["long_term"])
+    assert (deleted, error) == ({"long_term": 1}, None)
+    left = await recorder_purge.count_trim(hass, "sensor.meter", 1, None, ["long_term"])
+    assert left["rows"] == 1

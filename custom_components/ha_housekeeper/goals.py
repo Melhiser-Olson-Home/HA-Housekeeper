@@ -7,15 +7,20 @@ A goal whose source is missing is ``unknown``, never ``met``; "never confirmed" 
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import GOALS_STORAGE_KEY, STORAGE_VERSION
+from .db_health import growth
+from .hygiene import counted_findings
+from .policies import RULES, devices_without_area, evaluated
 
 SAVE_DELAY = 5
 NEVER = "never"  # measured: the thing was never done
+EXTERNAL = "external"  # measured: the backups are made outside Home Assistant, out of sight
 # id -> (unit, default limit, smallest, largest)
 CATALOG: dict[str, tuple[str, int, int, int]] = {
     "broken_references": ("count", 0, 0, 100000),
@@ -28,8 +33,27 @@ CATALOG: dict[str, tuple[str, int, int, int]] = {
     "stale_sensors": ("count", 0, 0, 100000),
     "recurring_devices": ("count", 0, 0, 100000),
     "automation_errors": ("count", 0, 0, 100000),
+    "blocked_automations": ("count", 0, 0, 100000),
     "orphaned_statistics": ("count", 0, 0, 1000000),
 }
+
+# A goal made from a rule: how many objects may break it. Made by the person, none is there by itself.
+RULE_PREFIX = "rule:"
+RULE_RANGE = (0, 100000)
+# "Devices without area" is a goal of its own already.
+GOAL_RULES = tuple(rule for rule in RULES if rule != "device_area")
+
+
+def rule_of(goal_id: str) -> str | None:
+    """The rule of a goal made from one, else ``None``."""
+    rule = goal_id.removeprefix(RULE_PREFIX)
+    return rule if rule != goal_id and rule in GOAL_RULES else None
+
+
+def _range(goal_id: str) -> tuple[int, int] | None:
+    if goal_id in CATALOG:
+        return CATALOG[goal_id][2:]
+    return RULE_RANGE if rule_of(goal_id) else None
 
 
 def _number(value: Any) -> int | None:
@@ -48,26 +72,33 @@ class GoalStore:
         if not isinstance(data, dict) or not isinstance(data.get("items"), dict):
             return
         for goal_id, value in data["items"].items():
-            if goal_id in CATALOG and isinstance(value, dict):
+            if (allowed := _range(goal_id)) and isinstance(value, dict):
                 limit = _number(value.get("limit"))
-                _, _, low, high = CATALOG[goal_id]
-                self.items[goal_id] = {
-                    "enabled": value.get("enabled") is not False,
-                    "limit": limit if limit is not None and low <= limit <= high else None,
-                }
+                if limit is not None and not allowed[0] <= limit <= allowed[1]:
+                    limit = None
+                if limit is None and goal_id not in CATALOG:
+                    continue  # a goal made from a rule has no default to fall back to
+                self.items[goal_id] = {"enabled": value.get("enabled") is not False, "limit": limit}
 
     def set(self, goal_id: str, *, enabled: bool | None = None, limit: int | None = None) -> bool:
         """Change one goal; False for an unknown goal or a limit outside its range."""
-        if goal_id not in CATALOG:
+        allowed = _range(goal_id)
+        if allowed is None or (limit is not None and not allowed[0] <= limit <= allowed[1]):
             return False
-        _, _, low, high = CATALOG[goal_id]
-        if limit is not None and not low <= limit <= high:
+        if limit is None and goal_id not in CATALOG and goal_id not in self.items:
             return False
         item = self.items.setdefault(goal_id, {"enabled": True, "limit": None})
         if enabled is not None:
             item["enabled"] = enabled
         if limit is not None:
             item["limit"] = limit
+        self._store.async_delay_save(lambda: {"items": self.items}, SAVE_DELAY)
+        return True
+
+    def remove(self, goal_id: str) -> bool:
+        """Take away a goal made from a rule; the fixed ones can only be switched off."""
+        if goal_id in CATALOG or self.items.pop(goal_id, None) is None:
+            return False
         self._store.async_delay_save(lambda: {"items": self.items}, SAVE_DELAY)
         return True
 
@@ -86,7 +117,7 @@ def measure(
     automation_errors: int | None = None,
 ) -> dict[str, Any]:
     """The current value of each goal: a number, ``NEVER``, or ``None`` when it cannot be told."""
-    findings = [f for f in snapshot["findings"] if not f.get("ignored")]
+    findings = counted_findings(snapshot)
     measured: dict[str, Any] = {
         "broken_references": sum(f["classification"] == "broken_reference" for f in findings),
         "unavailable": sum(f["classification"] == "unavailable" for f in findings),
@@ -95,9 +126,12 @@ def measure(
         "recurring_devices": snapshot["meta"].get("recurring_devices"),
         "orphaned_statistics": snapshot["meta"].get("orphaned_statistics"),
         "automation_errors": automation_errors,
+        "blocked_automations": sum(f.get("rule_id") == "automation.blocked" for f in findings),
     }
     newest = _check(backup, "newest")
-    if newest and newest["level"] != "unknown":
+    if _check(backup, "external"):
+        measured["backup_age"] = EXTERNAL
+    elif newest and newest["level"] != "unknown":
         age = newest["values"].get("age_hours")
         measured["backup_age"] = NEVER if age is None else age
     restore = _check(backup, "restore_test")
@@ -112,9 +146,77 @@ def measure(
     return measured
 
 
-def evaluate(measured: dict[str, Any], settings: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Each goal with its limit, value and state: ``met``, ``missed``, ``unknown`` or ``off``."""
+async def stand(
+    hass: HomeAssistant,
+    scanner: Any,
+    snapshot: dict[str, Any],
+    backup: dict[str, Any] | None,
+    now: datetime,
+) -> dict[str, Any]:
+    """Every goal measured and compared with its limit, for the panel and for the central log."""
+    month = (now - timedelta(days=30)).date().isoformat()
+    errors = (
+        sum(
+            key.startswith("automation.") and scanner.runs.errors_since(key, month) > 0
+            for key in scanner.runs.items
+        )
+        if scanner.runs.since
+        else None
+    )
+    measured = measure(
+        snapshot,
+        backup,
+        growth(scanner.events.sizes, now.date()),
+        devices_without_area(hass, snapshot, scanner.policies, scanner.ignored),
+        errors,
+    )
+    enabled = scanner.policies.enabled
+    wanted = frozenset(r for r in map(rule_of, scanner.goals.items) if r and r in enabled)
+    if wanted:
+        for rule in (await evaluated(hass, snapshot, scanner, wanted))["rules"]:
+            if rule["enabled"] and not rule.get("pending") and not rule.get("unread"):
+                measured[RULE_PREFIX + rule["id"]] = rule["count"]
+    return evaluate(measured, scanner.goals.items, enabled)
+
+
+def evaluate(
+    measured: dict[str, Any],
+    settings: dict[str, dict[str, Any]],
+    rules_on: set[str] | frozenset[str] = frozenset(),
+) -> dict[str, Any]:
+    """Each goal with its limit, value and state: ``met``, ``missed``, ``unknown`` or ``off``.
+
+    A goal made from a rule that is switched off is ``off`` as well.
+    """
     goals = []
+    for goal_id, chosen in settings.items():
+        if (rule := rule_of(goal_id)) is None:
+            continue
+        value, limit = measured.get(goal_id), chosen["limit"]
+        on = chosen["enabled"] and rule in rules_on
+        goals.append(
+            {
+                "id": goal_id,
+                "rule": rule,
+                "rule_off": rule not in rules_on,
+                "unit": "count",
+                "enabled": chosen["enabled"],
+                "limit": limit,
+                "default": None,
+                "min": RULE_RANGE[0],
+                "max": RULE_RANGE[1],
+                "value": value if on else None,
+                "never": False,
+                "external": False,
+                "state": "off"
+                if not on
+                else "unknown"
+                if value is None
+                else "met"
+                if value <= limit
+                else "missed",
+            }
+        )
     for goal_id, (unit, default, _, _) in CATALOG.items():
         chosen = settings.get(goal_id) or {}
         enabled = chosen.get("enabled", True)
@@ -123,7 +225,7 @@ def evaluate(measured: dict[str, Any], settings: dict[str, dict[str, Any]]) -> d
         value = measured.get(goal_id)
         if not enabled:
             state = "off"
-        elif value is None:
+        elif value is None or value == EXTERNAL:
             state = "unknown"
         else:
             state = "met" if value != NEVER and value <= limit else "missed"
@@ -134,8 +236,11 @@ def evaluate(measured: dict[str, Any], settings: dict[str, dict[str, Any]]) -> d
                 "enabled": enabled,
                 "limit": limit,
                 "default": default,
-                "value": None if value in (None, NEVER) else value,
+                "min": CATALOG[goal_id][2],
+                "max": CATALOG[goal_id][3],
+                "value": None if value in (None, NEVER, EXTERNAL) else value,
                 "never": value == NEVER,
+                "external": value == EXTERNAL,
                 "state": state,
             }
         )

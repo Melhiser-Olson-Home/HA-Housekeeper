@@ -1,12 +1,14 @@
 // ListsMixin: methods of the panel element, mixed into the class in 99-register.js.
 const VIEWS_KEY = "ha_housekeeper.views";
 const VIEWS_LIMIT = 10;
+const DENSE_LISTS_KEY = "ha_housekeeper.dense_lists";
+const DENSE_LIST_ID = /^[\w:.-]{1,80}$/, DENSE_LISTS_MAX = 80; // any list that offers compact rows
+const DENSE_LEGACY_IDS = ["unreferenced", "batteries", "runs"];
+
+// Lists whose export has a guided dialog next to the CSV download.
+const GUIDED_EXPORT_LISTS = ["inventory"];
 
 class ListsMixin {
-  th(key, label) {
-    const on = this.sort === key;
-    return `<th data-sort="${key}" aria-sort="${on ? (this.sortDir === "desc" ? "descending" : "ascending") : "none"}"><button type="button" class="thbtn" data-sortbtn="${key}">${this.t(label)}${on ? ` <span aria-hidden="true">${this.sortDir === "desc" ? "▼" : "▲"}</span>` : ""}</button></th>`;
-  }
 
   // Shared list controls: per-list search, filters and sort kept in this.lv[id].
   // The sort and the filters of a list come back at the next visit (this browser only); the search text does not.
@@ -14,7 +16,9 @@ class ListsMixin {
     if (this.lv[id]) return this.lv[id];
     const kept = this.lvStored()[id];
     const ok = kept && typeof kept.sort === "string" && (kept.dir === "asc" || kept.dir === "desc");
-    return (this.lv[id] = { q: "", sort: ok ? kept.sort : sort, dir: ok ? kept.dir : dir, f: ok && kept.f && typeof kept.f === "object" ? Object.fromEntries(Object.entries(kept.f).filter(([, v]) => typeof v === "string")) : {}, view: "" });
+    const pending = this._lfPending?.[id];
+    if (pending) delete this._lfPending[id];
+    return (this.lv[id] = { q: "", sort: ok ? kept.sort : sort, dir: ok ? kept.dir : dir, f: pending ? pending : ok && kept.f && typeof kept.f === "object" ? Object.fromEntries(Object.entries(kept.f).filter(([, v]) => typeof v === "string" || (Array.isArray(v) && v.length && v.every(x => typeof x === "string")))) : {}, view: "", base: { sort, dir } });
   }
 
   lvStored() {
@@ -24,10 +28,32 @@ class ListsMixin {
     return (this._lvStored = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {});
   }
 
+  // A jump to a list with one filter set: the search and the other filters of that list are cleared.
+  // A list not shown yet takes it when it is first built (lvState).
+  setListFilter(id, name, value) {
+    const st = this.lv[id];
+    if (!st) { (this._lfPending ||= {})[id] = { [name]: value }; return; }
+    st.q = ""; st.f = { [name]: value };
+    this.persistLv(id);
+  }
+
+  // The chosen values of one filter: a filter that takes several holds a list, the others one text; empty means off.
+  lfList(value) { return Array.isArray(value) ? value.filter(x => typeof x === "string" && x) : value ? [String(value)] : []; }
+
+  // A chip of the filter pop-up: a filter that takes several adds or removes the value, the others take it or drop it.
+  lfToggle(id, name, value, multi) {
+    const st = this.lv[id];
+    if (!st) return;
+    const now = this.lfList(st.f[name]);
+    const next = multi ? (now.includes(value) ? now.filter(x => x !== value) : [...now, value]) : now.length === 1 && now[0] === value ? [] : [value];
+    if (next.length) st.f[name] = multi ? next : next[0]; else delete st.f[name];
+    this.pages = {}; this.persistLv(id); this.render();
+  }
+
   persistLv(id) {
     const st = this.lv[id];
     if (!st) return;
-    this.lvStored()[id] = { sort: st.sort, dir: st.dir, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => v)) };
+    this.lvStored()[id] = { sort: st.sort, dir: st.dir, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => this.lfList(v).length)) };
     try { globalThis.localStorage?.setItem("ha_housekeeper.lv", JSON.stringify(this._lvStored)); } catch (_) { /* kept until the page closes */ }
   }
 
@@ -43,32 +69,57 @@ class ListsMixin {
     const sign = st.dir === "desc" ? -1 : 1;
     const empty = v => v === null || v === undefined || v === "";
     const { natural, ids } = this.collators();
+    (this._lfRef ||= {})[id] = { items, text, filters }; // the pop-up of the filters counts from these
     const rows = items.filter(it => (!q || text(it).toLowerCase().includes(q))
-      && Object.entries(st.f).every(([name, value]) => !value || !filters[name] || filters[name](it, value)))
+      && Object.entries(st.f).every(([name, value]) => { const vs = this.lfList(value); return !vs.length || !filters[name] || vs.some(v => filters[name](it, v)); }))
       .map(it => ({ it, key: get(it) })); // the sort key is read once per item, not per comparison
     rows.sort((a, b) => {
       const x = a.key, y = b.key;
       if (empty(x) !== empty(y)) return empty(x) ? 1 : -1;
       const order = typeof x === "number" && typeof y === "number" ? x - y : natural.compare(String(x ?? ""), String(y ?? ""));
-      return order * sign || ids.compare(String(tie(a.it)), String(tie(b.it)));
+      return order * sign || ids.compare(String(tie(a.it)), String(tie(b.it))) * sign; // equal keys turn around with the direction too
     });
     return rows.map(row => row.it);
   }
 
   // A short message at the bottom of the page for small actions; it goes away by itself.
-  toast(text, error = false) {
+  toast(text, error = false, ms = 0, action = null) {
     const root = this.shadowRoot;
     if (!root?.querySelector || typeof document === "undefined") return;
     try {
       root.querySelector(".toast")?.remove();
       const el = document.createElement("div");
       el.className = error ? "toast bad" : "toast"; el.setAttribute("role", error ? "alert" : "status"); el.textContent = text;
+      if (action) {
+        const button = document.createElement("button");
+        button.type = "button"; button.textContent = action.label;
+        button.onclick = () => { el.remove(); action.run(); };
+        el.appendChild(button);
+      }
       root.appendChild(el);
-      setTimeout(() => el.remove(), error ? 8000 : 2600);
+      setTimeout(() => el.remove(), ms || (error || action ? 8000 : 2600));
     } catch (_) { /* a missing message is no loss */ }
   }
 
   // A click that failed says so and leaves the page as it is; only a failed load replaces the page.
+  // A message in a box: "err" (something failed), "warn" (check this before you go on) or "info". `text` is escaped here.
+  notice(tone, text, { attrs = "", cls = "", extra = "" } = {}) {
+    const icon = { err: "mdi:alert-circle-outline", warn: "mdi:alert-outline", info: "mdi:information-outline" }[tone] || "mdi:information-outline";
+    return `<div class="notice ${tone}${cls ? ` ${cls}` : ""}" role="${tone === "err" ? "alert" : "status"}" ${attrs}><ha-icon icon="${icon}"></ha-icon><span>${this.esc(text)}</span>${extra}</div>`;
+  }
+
+  // A plan takes at most MAX_PLAN_ACTIONS steps: the first ones go in, and the person is told that the rest is still there.
+  capIds(ids, max = MAX_PLAN_ACTIONS, text = "purgeChunk") {
+    if (ids.length > max) this.toast(this.t(text, { n: this.formatNumber(ids.length), max, rest: this.formatNumber(ids.length - max) }), true);
+    return ids.slice(0, max);
+  }
+
+  // The findings of the objects that went into a plan leave the pick; the rest stays for the next round.
+  deselectObjects(ids) {
+    const gone = new Set(ids);
+    for (const key of [...this.findSel]) if (gone.has(this.data?.findings?.find(f => f.key === key)?.object_id)) this.findSel.delete(key);
+  }
+
   failed(err) {
     this.noteError("action", err);
     this.toast(this.t("actionFailed", { detail: this.errText(err) }), true);
@@ -76,7 +127,9 @@ class ListsMixin {
 
   // The last ten errors of this session, for the diagnostics: where, when and the message only.
   noteError(where, err) {
-    (this._recentErrors ||= []).push({ at: new Date().toISOString(), where, message: String(err?.message || err).slice(0, 300) });
+    // The diagnostics promise no names or IDs: entity IDs and registry IDs in an error text are cut down to their kind.
+    const message = String(err?.message || err).replace(/\b([a-z_]+)\.[a-z0-9_]+\b/gi, (m, domain) => (ENTITY_DOMAINS.has(domain.toLowerCase()) ? `${domain}.…` : m)).replace(/\b[0-9a-f]{32}\b/gi, "…").slice(0, 300);
+    (this._recentErrors ||= []).push({ at: new Date().toISOString(), where, message });
     if (this._recentErrors.length > 10) this._recentErrors.shift();
   }
 
@@ -86,9 +139,33 @@ class ListsMixin {
   }
 
   // Shows only what is ticked in a list (the box is the proof before something is deleted).
-  selOnlyButton(id, count) {
+  // What a selection offers (clear it, show only it, how many) appears with the first tick, as on the findings page;
+  // "only the selected" stays while it is on, so the way back is there.
+  // The menu behind the three dots of a row: [icon, label key, attributes] per entry; a null entry draws a line; attributes that start with href= make an external link; a fifth item is a sentence below the label (why an entry is off). Nothing without entries.
+  rowMenuHtml(entries) {
+    const list = entries.filter((e, i, all) => e === null ? i > 0 && i < all.length - 1 && all[i - 1] !== null : true);
+    if (!list.some(Boolean)) return "";
+    return `<details class="rowmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${list.map(e => (!e ? '<hr class="menusep">' : e[2].startsWith("href=") ? `<a class="menuitem${e[3] ? " tech" : ""}" ${e[2]} target="_blank" rel="noopener noreferrer"><ha-icon icon="${e[0]}"></ha-icon>${this.t(e[1])}</a>` : `<button type="button" class="menuitem${e[3] ? " tech" : ""}" ${e[2]}><ha-icon icon="${e[0]}"></ha-icon>${e[4] ? `<span>${this.t(e[1])}<small class="u-block menuwhy">${this.esc(e[4])}</small></span>` : this.t(e[1])}</button>`)).join("")}</div></details>`;
+  }
+
+  // Whether "show only the picked" narrows the list: only while something is picked, so clearing the pick shows everything again.
+  selOnlyOn(id, count) {
+    return Boolean(this.selOnly?.[id]) && count > 0;
+  }
+
+  // The left part of the bar over a list with picks: chips to pick everything and to clear, and the pill that counts the picks and shows only them.
+  // `all` is { attr, label } for a list that can pick everything it shows.
+  // `pill` may bring its own text and mark the picks as too many ({ label, over }).
+  selTools(id, count, clearAttr, all = null, pill = {}) {
+    if (!count && this.selOnly?.[id]) this.selOnly[id] = false;
+    const allChip = all ? `<button type="button" class="chip" ${all.attr} ${all.disabled ? "disabled" : ""}>${all.label}</button>` : "";
+    if (!count) return allChip;
+    return `${allChip}<button type="button" class="chip" ${clearAttr}>${this.t("clearSelection")}</button>${this.selPill(id, count, pill)}`;
+  }
+
+  selPill(id, count, { label = "", over = false } = {}) {
     const on = Boolean(this.selOnly?.[id]);
-    return `<button class="btn quiet" data-sel-only="${this.esc(id)}" aria-pressed="${on}" ${count || on ? "" : "disabled"}>${this.t(on ? "showAll" : "showSelectedOnly")}</button>`;
+    return `<button type="button" class="selcount selpill${over ? " over" : ""}" data-sel-only="${this.esc(id)}" aria-pressed="${on}" title="${this.esc(this.t(on ? "showAll" : "showSelectedOnly"))}"><ha-icon icon="${on ? "mdi:eye-off-outline" : "mdi:eye-outline"}"></ha-icon>${label || this.t("selectedCount", { count: this.formatNumber(count) })}</button>`;
   }
 
   // A range of ticks with Shift-click: from the last ticked row to this one, within the shown page.
@@ -101,28 +178,116 @@ class ListsMixin {
   }
 
   // A search box over a list that keeps its own order. The box shows from `min` items on, or while a text is set.
-  searchList(id, items, text, min = 6) {
+  searchList(id, items, text, min = 6, barOptions = {}) {
     const st = this.lvState(id, "", "asc"), q = st.q.trim().toLowerCase();
     const rows = q ? items.filter(item => text(item).toLowerCase().includes(q)) : items;
-    return { rows, bar: items.length >= min || st.q ? this.listBar(id, { sorts: [] }) : "", none: q && !rows.length ? `<div class="emptymsg">${this.t("noMatches")}</div>` : "" };
+    return { rows, bar: items.length >= min || st.q ? this.listBar(id, { sorts: [], ...barOptions }) : "", none: q && !rows.length ? `<div class="emptymsg">${this.t("noMatches")}</div>` : "" };
   }
 
-  listBar(id, { sorts, filters = [], columns = [] }) {
+  // The line above a list that tells which filters are on and clears them: labels = texts of the filters, resetAttr = attribute of the button.
+  filterNote(labels, resetAttr) {
+    if (!labels.length) return "";
+    return `<div class="filteron" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon><span>${this.t("filterOn")}: ${labels.map(l => `<b>${this.esc(l)}</b>`).join(" · ")}</span><button class="btn quiet" ${resetAttr}>${this.t("filterReset")}</button></div>`;
+  }
+
+  // The name of a filter in the notes above a list: its column ("Type: Device"); the text of its empty choice only
+  // for a filter without a name of its own.
+  lfName(f) { return f.label ? this.t(f.label) : f.all; }
+
+  // The note of a list with chips: one chip for each chosen value, its ✕ takes off just that value.
+  filterChipNote(id, filters, st) {
+    const chips = filters.flatMap(f => this.lfList(st.f[f.name]).map(x => {
+      const label = `${this.lfName(f)}: ${(f.options.find(([v]) => v === x) || [])[1] ?? x}`;
+      return `<button type="button" class="chip fchip" data-lf-drop="${this.esc(`${id}|${f.name}|${x}`)}" aria-label="${this.esc(this.t("filterRemove", { name: label }))}">${this.esc(label)} <ha-icon icon="mdi:close"></ha-icon></button>`;
+    })).join("");
+    return `<div class="filteron fnotes" role="status"><ha-icon icon="mdi:filter-variant"></ha-icon>${chips}<span class="spacer"></span><button class="btn quiet" data-lf-set="${id}||">${this.t("filterResetAll")}</button></div>`;
+  }
+
+  // After a value was taken off in the note its chip is gone: the focus goes to the button of the filters.
+  focusFilterButton(id) {
+    this.shadowRoot?.querySelector(`[data-col-open="${id}:filter"]`)?.focus({ preventScroll: true });
+  }
+
+  // After a tile set a filter: bring the list below into view when it is off screen (it never moves a list that already shows).
+  // `top` brings the whole list to the top of the view, for a button that asks to see it (not only its head at the edge).
+  showList(top = false) {
+    requestAnimationFrame(() => this.shadowRoot?.querySelector(".filteron, .listbar")?.scrollIntoView?.({ block: top ? "start" : "nearest" }));
+  }
+
+  listBar(id, { sorts, filters = [], columns = [], dense = false, table = false, note = true, lead = "", tools = true, menu = {}, hits = null }) {
     const st = this.lv[id];
-    for (const f of filters) if (st.f[f.name] && !f.options.some(([v]) => v === st.f[f.name])) delete st.f[f.name]; // a kept value this list no longer offers
+    // Two filters and more are chips that can be combined, behind one button; a filter alone stays a field.
+    if (filters.length >= 2 && !filters.some(f => f.multi)) filters = filters.map(f => ({ ...f, multi: true }));
+    let pruned = false;
+    for (const f of filters) { // a kept value this list no longer offers
+      const kept = this.lfList(st.f[f.name]).filter(x => f.options.some(([v]) => v === x));
+      if (kept.length < this.lfList(st.f[f.name]).length) pruned = true;
+      if (!kept.length) delete st.f[f.name]; else if (Array.isArray(st.f[f.name]) || kept.length !== 1 || kept[0] !== st.f[f.name]) st.f[f.name] = f.multi ? kept : kept[0];
+    }
+    // The rows were filtered before the value went: show them once more with the filter as it is now.
+    if (pruned) this.scheduleRender();
     (this.lvDirs ||= {})[id] = Object.fromEntries(sorts.map(x => [x.key, x.dir]));
-    const selects = filters.map(f => `<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}</option>`).join("")}</select>`).join("");
-    const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}</option>`).join("");
+    const selects = () => filters.map(f => `<select data-lf="${id}|${f.name}" aria-label="${this.esc(f.all)}"><option value="">${this.esc(f.all)}</option>${f.options.map(([v, label, count]) => `<option value="${this.esc(v)}" ${st.f[f.name] === v ? "selected" : ""}>${this.esc(label)}${count === undefined ? "" : ` (${this.formatNumber(count)})`}</option>`).join("")}</select>`).join("");
+    // Filters that can be combined go behind one button that counts the ones that are on, and the notes above say which.
+    const folded = filters.some(f => f.multi), active = filters.reduce((n, f) => n + this.lfList(st.f[f.name]).length, 0), fkey = `${id}:filter`, fopen = this._colOpen === fkey;
+    const fields = folded
+      ? `<span class="colwrap filterwrap"><button type="button" class="btn quiet filterbtn${active ? " on" : ""}" data-col-open="${fkey}" aria-expanded="${fopen}"><ha-icon icon="mdi:filter-variant"></ha-icon>${this.t("filterMenu")}${active ? `<span class="filterbadge">${this.formatNumber(active)}</span>` : ""}</button></span>${fopen ? this.filterChips(id, filters, st, active, hits) : ""}`
+      : selects();
     const desc = st.dir === "desc";
-    return `<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}">${selects}${sorts.length ? `<span class="sortgroup"><select data-ls="${id}" aria-label="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}${this.viewsControl(id)}${this.denseButton()}${this.listTools(id, columns)}</div>`;
+    const sortOptions = sorts.map(x => `<option value="${x.key}" ${st.sort === x.key ? "selected" : ""}>${this.t(x.label)}${st.sort === x.key ? (desc ? " ↓" : " ↑") : ""}</option>`).join("");
+    const on = filters.filter(f => this.lfList(st.f[f.name]).length).map(f => `${this.lfName(f)}: ${this.lfList(st.f[f.name]).map(x => (f.options.find(([v]) => v === x) || [])[1] ?? x).join(", ")}`);
+    const chipNote = filters.some(f => f.multi) && on.length;
+    const noteHtml = !note ? "" : chipNote ? this.filterChipNote(id, filters, st) : this.filterNote(on, `data-lf-set="${id}||"`); // a list with notes of its own leaves this out
+    return `${noteHtml}<div class="listbar"><input type="search" data-lq="${id}" value="${this.esc(st.q)}" placeholder="${this.t("searchList")}" aria-label="${this.t("searchList")}">${fields}${sorts.length ? `<span class="sortgroup${table ? " table-sort" : ""}"><select data-ls="${id}" aria-label="${this.t("sortBy")}" title="${this.t("sortBy")}">${sortOptions}</select><button class="dirbtn" data-ld="${id}" title="${this.t(desc ? "sortDescending" : "sortAscending")}" aria-label="${this.t(desc ? "sortDescending" : "sortAscending")}"><ha-icon icon="${desc ? "mdi:sort-descending" : "mdi:sort-ascending"}"></ha-icon></button></span>` : ""}<span class="listbar-actions">${lead}${this.viewsControl(id)}${this.viewMenu(id, { dense, columns: tools ? columns : [], files: tools, ...menu })}</span></div>`;
   }
 
-  // Column picker and CSV export of a list; both are optional. `columns` are the switchable columns: { key, label }.
-  listTools(id, columns = []) {
-    const open = this._colOpen === id;
-    const picker = columns.length ? `<span class="colwrap"><button type="button" class="dirbtn ${open ? "on" : ""}" data-col-open="${id}" aria-expanded="${open}" title="${this.esc(this.t("colsLabel"))}" aria-label="${this.esc(this.t("colsLabel"))}"><ha-icon icon="mdi:table-column"></ha-icon></button>${open ? `<span class="colpop" role="group" aria-label="${this.esc(this.t("colsLabel"))}">${columns.map(c => `<label><input type="checkbox" data-col="${id}|${c.key}" ${this.colHidden(id, c.key) ? "" : "checked"}> ${this.t(c.label)}</label>`).join("")}</span>` : ""}</span>` : "";
-    const download = this._exporters?.[id] ? `<button type="button" class="dirbtn" data-export-list="${id}" title="${this.esc(this.t("exportListTitle"))}" aria-label="${this.esc(this.t("exportListTitle"))}"><ha-icon icon="mdi:download"></ha-icon></button>` : "";
-    return picker + download;
+  // How many rows a value of a filter would show: the search and the other groups apply, the group itself does not (a count to pick by).
+  lfCount(id, name, v) {
+    const ref = this._lfRef?.[id], st = this.lv[id];
+    if (!ref?.filters[name]) return undefined;
+    const q = st.q.trim().toLowerCase();
+    return ref.items.filter(it => (!q || ref.text(it).toLowerCase().includes(q)) && ref.filters[name](it, v)
+      && Object.entries(st.f).every(([n, value]) => { if (n === name) return true; const vs = this.lfList(value); return !vs.length || !ref.filters[n] || vs.some(x => ref.filters[n](it, x)); })).length;
+  }
+
+  // The pop-up of the filters: one group of chips for each filter, the chosen ones marked; a long group shows its first values and the chosen ones.
+  filterChips(id, filters, st, active, hits) {
+    const t = k => this.t(k), SHOWN = 12;
+    // `group` on a filter opens a section of its own above it (the properties of the object below the columns of a list);
+    // a filter without values is left out, its section title goes to the next one.
+    let section = "";
+    const groups = filters.map(f => { if (f.group) section = f.group; if (!f.options.length) return ""; const head = section ? `<div class="lfsection">${this.esc(t(section))}</div>` : ""; section = "";
+      const gkey = `${id}|${f.name}`, chosen = new Set(this.lfList(st.f[f.name])), more = this.lfMore?.has(gkey);
+      const find = (this.lfFind?.[gkey] || "").trim().toLowerCase(), searchable = f.options.length > SHOWN;
+      // A search shows every value that matches (and the chosen ones); else the first values, or all after "more".
+      const shown = find && searchable ? f.options.filter(([v, label]) => chosen.has(v) || String(label).toLowerCase().includes(find)) : more ? f.options : f.options.filter(([v], i) => i < SHOWN || chosen.has(v)), hidden = f.options.length - shown.length;
+      const chips = shown.map(([v, label, given]) => { const count = this.lfCount(id, f.name, v) ?? given; return `<button type="button" class="chip lfchip${chosen.has(v) ? " on" : count === 0 ? " none" : ""}" data-lf-chip="${this.esc(id)}|${this.esc(f.name)}" data-v="${this.esc(v)}"${f.multi ? " data-multi" : ""} aria-pressed="${chosen.has(v)}">${this.esc(label)}${count === undefined ? "" : `<i>${this.formatNumber(count)}</i>`}</button>`; }).join("");
+      const rest = hidden > 0 && !find ? `<button type="button" class="linkbtn lfmore" data-lf-more="${this.esc(id)}|${this.esc(f.name)}">${this.t("filterMore", { n: this.formatNumber(hidden) })}</button>` : "";
+      return `${head}<div class="lfgroup"><span class="lfname">${this.esc(f.label ? t(f.label) : f.all)}</span><div class="lfchips">${searchable ? `<input type="search" class="lffind" data-lf-find="${this.esc(gkey)}" value="${this.esc(this.lfFind?.[gkey] || "")}" placeholder="${this.esc(t("filterFind"))}" aria-label="${this.esc(`${f.label ? t(f.label) : f.all}: ${t("filterFind")}`)}">` : ""}${chips}${rest}</div></div>`;
+    }).join("");
+    const foot = hits === null && !active ? "" : `<div class="lffoot">${hits === null ? "" : `<strong>${this.t("filterHits", { n: this.formatNumber(hits) })}</strong>`}${active ? `<button type="button" class="linkbtn" data-lf-set="${this.esc(id)}||">${t("filterReset")}</button>` : ""}</div>`;
+    return `<div class="filterchips" role="group" aria-label="${this.esc(t("filterMenu"))}">${groups}${foot}</div>`;
+  }
+
+  // One entry of a menu: a check mark when `on` is set (true or false), a blank place when it is false or unset.
+  menuItem(attr, label, on, cls = "") {
+    return `<button type="button" class="menuitem${cls}" ${attr}${on === undefined ? "" : ` aria-pressed="${on}"`}><ha-icon icon="${on ? "mdi:check" : "mdi:blank"}"></ha-icon><span>${label}</span></button>`;
+  }
+
+  // "View" of a list, one button behind the search and filters: the list's own groups (`groups`, lists of entries), then compact rows
+  // (with `rows` in front of it), the switchable columns (`columns`: { key, label }) and the export. Each part is optional; with
+  // none the button is left out. Picking a column keeps the menu open.
+  viewMenu(id, { dense = false, columns = [], files = true, groups: own = [], rows = [] } = {}) {
+    const item = (...args) => this.menuItem(...args);
+    const ex = files ? this._exporters?.[id] : null;
+    const groups = [
+      ...own,
+      [...rows, ...(dense ? [item(`data-dense="${this.esc(id)}"`, this.t("denseOn"), this.isDenseList(id))] : [])],
+      columns.length ? [`<div class="menuhead">${this.t("viewColsHead")}</div>`, ...columns.map(c => item(`data-col="${id}|${c.key}"`, this.t(c.label), !this.colHidden(id, c.key)))] : [],
+      ex ? [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="${id}|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : "")).concat(GUIDED_EXPORT_LISTS.includes(id) ? [item("data-exp-guided", this.t("xpGuided"))] : []) : [],
+    ].filter(g => g.length);
+    if (!groups.length) return "";
+    return `<details class="rowmenu listmenu" data-lmenu="${this.esc(id)}"${this._listMenu === id ? " open" : ""}><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.join("")).join('<hr class="menusep">')}</div></details>`;
   }
 
   // Hidden columns per list, kept in this browser only.
@@ -138,6 +303,7 @@ class ListsMixin {
   colHidden(id, key) { return (this.colState()[id] || []).includes(key); }
 
   toggleCol(id, key) {
+    this._listMenu = id;
     const state = this.colState(), list = state[id] || [];
     state[id] = list.includes(key) ? list.filter(k => k !== key) : [...list, key];
     try { globalThis.localStorage?.setItem("ha_housekeeper.cols", JSON.stringify(state)); } catch (_) { /* kept until the page closes */ }
@@ -154,54 +320,208 @@ class ListsMixin {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // The view registers what its export holds before it draws the list bar: { name, header, rows() }.
-  exportList(id) {
+  // The view registers what its export holds before it draws the list bar: { name, header, rows() }, or, for a whole page,
+  // { name, title, sections: [{ name, title, header, rows }] } (see setPageExporter). A list exports the rows of its search and filters.
+  exportParts(ex) { return ex.sections || [{ name: "", title: "", header: ex.header, rows: ex.rows }]; }
+
+  exportList(id, fmt = "csv") {
     const ex = this._exporters?.[id];
-    const st = this.lv?.[id], filtered = Boolean(st && (st.q?.trim() || Object.values(st.f || {}).some(Boolean)));
-    if (ex) this.downloadRows(filtered ? `${ex.name}-filtered` : ex.name, ex.header, ex.rows());
+    if (!ex) return;
+    const st = this.lv?.[id], filtered = Boolean(!ex.sections && st && (st.q?.trim() || Object.values(st.f || {}).some(Boolean)));
+    const name = filtered ? `${ex.name}-filtered` : ex.name;
+    const parts = this.exportParts(ex).map(p => ({ ...p, rows: typeof p.rows === "function" ? p.rows() : p.rows }));
+    if (fmt === "md") {
+      const cell = v => String(v ?? "").replace(/\|/g, "\\|").replace(/\s*\r?\n\s*/g, " ");
+      const table = p => [`| ${p.header.map(cell).join(" | ")} |`, `| ${p.header.map(() => "---").join(" | ")} |`, ...p.rows.map(r => `| ${r.map(cell).join(" | ")} |`)].join("\n");
+      const body = parts.map(p => `${p.title ? `## ${p.title}\n\n` : ""}${table(p)}`).join("\n\n");
+      this.downloadText(`${name}.md`, `${ex.title ? `# ${ex.title}\n\n` : ""}${body}\n`, "text/markdown");
+    } else if (fmt === "json") {
+      const objects = p => p.rows.map(r => Object.fromEntries(p.header.map((h, i) => [h, r[i] ?? null])));
+      const data = ex.sections ? Object.fromEntries(parts.map(p => [p.name, objects(p)])) : objects(parts[0]);
+      this.downloadText(`${name}.json`, JSON.stringify(data, null, 2), "application/json");
+    } else {
+      parts.forEach((p, i) => { const save = () => this.downloadRows(p.name ? `${name}-${p.name}` : name, p.header, p.rows); if (i) setTimeout(save, i * 300); else save(); });
+    }
   }
 
   setExporter(id, name, header, rows) { (this._exporters ||= {})[id] = { name, header, rows }; }
 
-  // Compact lists show the first line of every row; one switch for all lists, kept in this browser.
-  denseButton() {
-    if (this.dense === undefined) { try { this.dense = globalThis.localStorage?.getItem("ha_housekeeper.dense") === "1"; } catch (_) { this.dense = false; } }
-    const label = this.t(this.dense ? "denseOff" : "denseOn");
-    return `<button type="button" class="dirbtn" data-dense aria-pressed="${this.dense}" title="${label}" aria-label="${label}"><ha-icon icon="${this.dense ? "mdi:format-line-spacing" : "mdi:view-agenda-outline"}"></ha-icon></button>`;
+  // A page that exports everything it shows: one section per list or table, rows as arrays or as a function.
+  setPageExporter(id, name, title, sections) { (this._exporters ||= {})[id] = { name, title, sections }; }
+
+  // Texts built for the screen carry HTML entities; a file wants the plain characters.
+  plainText(text) { return String(text ?? "").replace(/&(amp|lt|gt|quot|#39);/g, (m, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" }[e])); }
+
+  // The one export button of lists and pages: CSV, Markdown and JSON, and for the inventory the guided export as well.
+  exportMenu(id) {
+    const ex = this._exporters?.[id];
+    if (!ex) return "";
+    const open = this._expOpen === id, parts = this.exportParts(ex).length;
+    const item = (attr, label, hint, cls = "") => `<button type="button" class="expitem${cls}" role="menuitem" ${attr}><strong>${label}</strong><small>${hint}</small></button>`;
+    const menu = open ? `<span class="colpop exppop" role="menu">${item(`data-exp-fmt="${id}|csv"`, this.t("xpFmtCsv"), parts > 1 ? this.t("expCsvMulti", { n: parts }) : this.t("exportCsvHint"))}${item(`data-exp-fmt="${id}|md"`, this.t("xpFmtMd"), this.t("expMdD"))}${item(`data-exp-fmt="${id}|json"`, this.t("xpFmtJson"), this.t("xpFmtJsonD"), " tech")}${GUIDED_EXPORT_LISTS.includes(id) ? item("data-exp-guided", this.t("xpGuided"), this.t("xpGuidedHint")) : ""}</span>` : "";
+    return `<span class="colwrap"><button type="button" class="btn expbtn ${open ? "on" : ""}" data-exp-menu="${id}" aria-haspopup="menu" aria-expanded="${open}"><ha-icon icon="mdi:export-variant"></ha-icon>${this.t("xpButton")}<ha-icon icon="mdi:chevron-down"></ha-icon></button>${menu}</span>`;
+  }
+
+  // Tables offer compact rows (one line, no ID line), saved separately per list.
+  denseLists() {
+    if (this._denseLists) return this._denseLists;
+    let saved = {};
+    try {
+      const raw = globalThis.localStorage?.getItem(DENSE_LISTS_KEY);
+      saved = raw ? JSON.parse(raw) : globalThis.localStorage?.getItem("ha_housekeeper.dense") === "1" ? Object.fromEntries(DENSE_LEGACY_IDS.map(id => [id, true])) : {};
+    } catch (_) { saved = {}; }
+    return (this._denseLists = saved && typeof saved === "object" && !Array.isArray(saved) ? Object.fromEntries(Object.entries(saved).filter(([id, on]) => on === true && DENSE_LIST_ID.test(id)).slice(0, DENSE_LISTS_MAX)) : {});
+  }
+
+  isDenseList(id) { return this.denseLists()[id] === true; }
+
+  toggleDenseList(id) {
+    if (!DENSE_LIST_ID.test(id)) return;
+    const lists = this.denseLists();
+    if (lists[id]) delete lists[id]; else if (Object.keys(lists).length < DENSE_LISTS_MAX) lists[id] = true;
+    try { globalThis.localStorage?.setItem(DENSE_LISTS_KEY, JSON.stringify(lists)); } catch (_) { /* kept until the page closes */ }
+    this.render();
   }
 
   // A sortable table for a list built with lvState/refine: header buttons set sort and direction, the phone shows cards.
-  // columns: [{ key, label, cell(item) -> html, sortable, dir }]; rowAttrs(item) adds attributes to the row.
-  listTable(id, columns, rows, { rowAttrs = () => "", cls = "" } = {}) {
+  // columns: [{ key, label, cell(item) -> html, sortable, dir, narrow, allBox(rows) }]; narrow is a checkbox column with a fixed small width; allBox puts a box that ticks the page in its head; rowAttrs(item) adds attributes to the row; before(item, columnCount) puts a row (a group heading) in front of it, after(item) one behind it.
+  listTable(id, columns, rows, { rowAttrs = () => "", cls = "", after = () => "", before = () => "" } = {}) {
     const st = this.lv[id];
     columns = columns.filter((c, i) => !i || !this.colHidden(id, c.key));
     const head = columns.map(c => {
-      const on = st.sort === c.key;
-      const inner = c.sortable === false ? this.t(c.label) : `<button type="button" class="thbtn" data-lsort="${id}|${c.key}|${c.dir || "asc"}">${this.t(c.label)}${on ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`;
-      return `<th scope="col" aria-sort="${on ? (st.dir === "desc" ? "descending" : "ascending") : "none"}">${c.headPrefix ? `<span class="headsel">${c.headPrefix()}${inner}</span>` : inner}</th>`;
+      const on = st.sort === c.key, sortedHere = on || c.sortKeys?.includes(st.sort);
+      const inner = c.allBox ? c.allBox(rows) : c.menu ? `<span class="sr-only">${this.t(c.label)}</span>` : c.narrow ? `<ha-icon icon="mdi:checkbox-marked-outline" title="${this.esc(this.t(c.label))}"></ha-icon><span class="sr-only">${this.t(c.label)}</span>` : c.sortable === false ? this.t(c.label) : `<button type="button" class="thbtn" data-lsort="${id}|${c.key}|${c.dir || "asc"}">${this.t(c.label)}${on ? ` <span aria-hidden="true">${st.dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`;
+      return `<th scope="col"${c.narrow ? ' class="selcol"' : c.num ? ' class="numcol"' : ""} aria-sort="${sortedHere ? (st.dir === "desc" ? "descending" : "ascending") : "none"}">${c.headPrefix ? `<span class="headsel">${c.headPrefix()}${inner}</span>` : inner}${c.headSuffix ? c.headSuffix() : ""}</th>`;
     }).join("");
     const body = rows.map(item => {
-      const attrs = rowAttrs(item);
-      return `<tr ${attrs}>${columns.map((c, i) => `<td${i ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${c.cell(item)}</td>`).join("")}</tr>`;
+      const cells = columns.map((c, i) => { const html = c.cell(item); return `<td${c.narrow ? ' class="selcol"' : c.num ? ' class="numcol"' : ""}${i && !c.narrow && String(html ?? "").trim() ? ` data-label="${this.esc(this.t(c.label))}"` : ""}>${html}</td>`; }).join("");
+      // A row that opens its object is a button for the keyboard (tabindex) but not for a screen reader when it holds controls of its own
+      // (checkbox, menu, link): a button must not contain other interactive elements. aria-expanded goes with the role (a plain row cannot carry it).
+      const attrs = /<(input|button|summary|select|a)[\s>]/.test(cells) ? rowAttrs(item).replace(/ role="(button|link)"/, "").replace(/ aria-expanded="[^"]*"/, "") : rowAttrs(item);
+      return `${before(item, columns.length)}<tr ${attrs}>${cells}</tr>${after(item)}`;
     }).join("");
-    return `<div class="tablewrap lt ${cls}"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    return `<div class="${["tablewrap", "lt", cls, this.isDenseList(id) ? "dense-list" : ""].filter(Boolean).join(" ")}"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  // A table of objects (entities, entries, automations): name with id, type when mixed, state, plus extra columns.
+  // rows: [{ key: "entity:light.a", type, name, sub, tone, state, stateLabel, pill, rank, open }]; open: false makes a row that opens nothing; bar: false leaves the bar to the caller (the header still sorts); extras: [{ key, label, dir, get, cell(row) }].
+  // The bar shows from `min` rows on; a row opens its object.
+  // Options: menu(row) -> entries of rowMenuHtml (or true for the usual one of objectRowMenu) puts the three dots in a column of their own; stripe marks the red rows at their edge;
+  // sort: the first sort ("status" puts the problems on top, the names after them); statusFirst puts the state next to the name.
+  objectTable(id, rows, { extras = [], min = 6, bar: withBar = true, empty = "", menu = null, stripe = false, sort = "name", statusFirst = false, tile = row => this.tile(row.type, row.tone === "ok" ? "" : row.tone) } = {}) {
+    if (!rows.length) return empty ? `<div class="emptymsg">${empty}</div>` : "";
+    this.lvState(id, sort, "asc");
+    if (menu === true) menu = r => this.objectRowMenu(r);
+    const types = [...new Set(rows.map(r => r.type))].sort();
+    const tones = ["red", "warn", "violet", "blue", "mute", "ok"], rank = r => (r.rank ?? tones.indexOf(r.tone));
+    const sorts = [
+      { key: "name", label: "sortName", dir: "asc", get: r => r.name },
+      ...(types.length > 1 ? [{ key: "type", label: "sortType", dir: "asc", get: r => this.t(r.type) }] : []),
+      { key: "status", label: "sortStatus", dir: "asc", get: rank },
+      ...extras.map(x => ({ key: x.key, label: x.label, dir: x.dir || "asc", get: x.get })),
+    ];
+    const filters = [
+      ...(types.length > 1 ? [{ name: "type", label: "sortType", all: this.t("allTypes"), options: types.map(x => [x, this.t(x)]) }] : []),
+      { name: "state", label: "sortStatus", all: this.t("objAllStatus"), options: [...new Map(rows.map(r => [r.state, r.stateLabel])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), this.lang)) },
+    ];
+    const st = this.lv[id];
+    const shown = this.refine(id, rows, { text: r => [r.name, r.sub, ...extras.map(x => String(x.get(r) ?? ""))].join(" "), filters: { type: (r, v) => r.type === v, state: (r, v) => r.state === v }, sorts, tie: r => (sort === "status" ? `${r.name}\u0000${r.key}` : r.key) });
+    const bar = withBar && (rows.length >= min || st.q) ? this.listBar(id, { table: true, dense: true, sorts, filters, hits: shown.length }) : "";
+    const pg = this.paginate(id, shown);
+    const stateCol = { key: "status", label: "sortStatus", dir: "asc", cell: r => r.pill };
+    const columns = [
+      { key: "name", label: "sortName", dir: "asc", cell: r => `<div class="statcell">${tile(r)}<div>${this.nameCell(r.name, r.sub)}</div></div>` },
+      ...(statusFirst ? [stateCol] : []),
+      ...(types.length > 1 ? [{ key: "type", label: "sortType", dir: "asc", cell: r => this.esc(this.t(r.type)) }] : []),
+      ...extras.map(x => ({ key: x.key, label: x.label, dir: x.dir || "asc", cell: x.cell })),
+      ...(statusFirst ? [] : [stateCol]),
+      ...(menu && shown.some(r => this.rowMenuHtml(menu(r))) ? [{ key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: r => this.rowMenuHtml(menu(r)) }] : []),
+    ];
+    const tone = r => (stripe && r.tone === "red" ? ' data-rowtone="red"' : "");
+    const table = shown.length ? this.listTable(id, columns, pg.rows, { cls: "objs", rowAttrs: r => (r.open === false ? 'class="static"' : `data-object="${this.esc(r.key)}" tabindex="0" role="button" aria-label="${this.esc(r.name)}"`) + tone(r) }) : `<div class="emptymsg">${this.noMatches(id)}</div>`;
+    return `${bar}${table}${pg.footer}`;
+  }
+
+  // The usual menu of an object row: open it, open it in Home Assistant, show it in the dependency diagram.
+  objectRowMenu(r) {
+    const obj = r.open === false ? null : this.findObject(r.key), path = obj ? this.haPath(obj) : null;
+    if (!obj) return [];
+    return [["mdi:open-in-new", "polOpenObject", `data-object="${this.esc(r.key)}"`], path ? ["mdi:home-outline", "openInHA", `data-ha-path="${this.esc(path)}"`] : null, ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(r.key)}"`, true]];
+  }
+
+  // The arrow of a row that unfolds in place (a history, a detail): the look of a fold's arrow, as a button of its own; attr is the data attribute the click handler listens to.
+  expandBtn(attr, key, open, label) {
+    const text = this.esc(label);
+    return `<span class="tile mute"><button type="button" class="chevbtn" ${attr}="${this.esc(key)}" aria-expanded="${open}" aria-label="${text}" title="${text}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button></span>`;
   }
 
   // Name over id for a table cell: both are cut at the column width and shown in full in the tooltip (see showTip).
-  nameCell(name, id, tag = "div") {
-    const sub = id || "";
-    return `<${tag} class="namecell" data-tip="${this.esc(name)}" data-tip-sub="${this.esc(sub)}"><strong class="cut">${this.esc(name)}</strong>${sub ? `<span class="id cut">${this.esc(sub)}</span>` : ""}<button type="button" class="copybtn" data-copy="${this.esc(sub || name)}" title="${this.esc(this.t("copyId"))}" aria-label="${this.esc(this.t("copyId"))}"><ha-icon icon="mdi:content-copy"></ha-icon></button></${tag}>`;
+  // The one delete button of a list row: the bin only, with the name as tooltip and for screen readers. `why` disables it and says why.
+  deleteButton(attr, label, { small = false, why = "" } = {}) {
+    const text = this.esc(why || label);
+    return `<button type="button" class="btn dangersoft delbtn${small ? " small" : ""}" ${why ? "disabled" : attr} title="${text}" aria-label="${this.esc(label)}"><ha-icon icon="mdi:delete-outline"></ha-icon></button>`;
+  }
+
+  // The inventory object a name or id stands for, as the key of its detail page: the given key, else the id itself when it is an entity-like id the inventory knows (or, failing that, HA's own dialog for an entity with a state, as ``info:<id>``). Empty when there is no page to open.
+  objLinkKey(id, key = "") {
+    if (key) return this.findObject(key) ? key : "";
+    if (!/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id || "")) return "";
+    const page = ["entity", "automation", "script", "scene"].map(type => `${type}:${id}`).find(k => this.findObject(k));
+    return page || (this.canMoreInfo(id) ? `info:${id}` : ""); // no page of its own: HA's dialog of the entity
+  }
+
+  // The class and, when there is a page to open, the attributes that make a name or an id a link to the detail page of its object (one handler serves all of them).
+  objLinkAttrs(link, cls = "") {
+    return link ? `class="${cls ? `${cls} ` : ""}objlink" data-obj-link="${this.esc(link)}" tabindex="0" role="link"` : (cls ? `class="${cls}"` : "");
+  }
+
+  // An id inside a sentence or a line: a link to its object when there is a page to open, else the plain escaped text.
+  idLink(id, key = "") {
+    const link = this.objLinkKey(id, key);
+    return link ? `<span ${this.objLinkAttrs(link)}>${this.esc(id)}</span>` : this.esc(id);
+  }
+
+  // A text with an id in it (a reference that leads nowhere, "duplicate of ..."): escaped, with that id as a link.
+  textWithIdLink(text, id) {
+    if (!id || !text.includes(id)) return this.esc(text);
+    const [head, ...rest] = text.split(id);
+    return `${this.esc(head)}${this.idLink(id)}${this.esc(rest.join(id))}`;
+  }
+
+  // The small button next to an id that copies it; only for ids of objects (entity-like), never for other lines of text.
+  idCopyButton(id) {
+    if (!/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id || "")) return "";
+    const label = this.esc(this.t("copyId"));
+    return `<button type="button" class="idcp" data-copy-id="${this.esc(id)}" title="${label}" aria-label="${label}"><ha-icon icon="mdi:content-copy"></ha-icon></button>`;
+  }
+
+  // An id with its copy button beside it (the button stays out of the part that is cut short).
+  idLine(idHtml, copyId) {
+    const copy = this.idCopyButton(copyId);
+    return copy ? `<span class="idline">${idHtml}${copy}</span>` : idHtml;
+  }
+
+  // The id a name cell copies: the id line itself, else the id of the object it links to.
+  copyIdOf(sub, key) {
+    return /^[a-z0-9_]+\.[a-z0-9_]+$/.test(sub || "") ? sub : /^(entity|automation|script|scene):/.test(key || "") ? key.slice(key.indexOf(":") + 1) : "";
+  }
+
+  // Name and id of a row. Both open the detail page of the object when there is one; ``key`` names the object when the id alone does not.
+  nameCell(name, id, tag = "div", tipSub = null, key = "") {
+    const sub = id || "", link = this.objLinkKey(sub, key) || this.objLinkKey(name, key);
+    const idHtml = sub ? this.idLine(`<span ${this.objLinkAttrs(link, "id cut")}>${this.esc(sub)}</span>`, this.copyIdOf(sub, key)) : "";
+    return `<${tag} class="namecell" data-tip="${this.esc(name)}" data-tip-sub="${this.esc(tipSub ?? sub)}"><strong ${this.objLinkAttrs(link, "cut")}>${this.esc(name)}</strong>${idHtml}</${tag}>`;
   }
 
   // The id line of a list row: the id in mono under the name, extra facts in a line of their own below it.
-  rowId(id, extra = "") {
-    return `<span class="id">${this.esc(id)}</span>${extra ? `<small>${this.esc(extra)}</small>` : ""}`;
+  rowId(id, extra = "", key = "") {
+    return `${this.idLine(`<span ${this.objLinkAttrs(this.objLinkKey(id, key), "id")}>${this.esc(id)}</span>`, this.copyIdOf(id, key))}${extra ? `<small>${this.esc(extra)}</small>` : ""}`;
   }
 
-  // The date of a table cell: how long ago, with the exact time as a tooltip; empty when unknown.
+  // The date of a table cell: how long ago with the exact time in small type below (hidden in compact rows) and as a tooltip; empty when unknown.
   ageCell(iso) {
     if (!iso) return `<span class="muted">–</span>`;
-    return `<span title="${this.esc(this.formatDate(iso))}">${this.esc(this.relTime(iso))}</span>`;
+    return `<span title="${this.esc(this.formatDate(iso))}">${this.esc(this.relTime(iso))}</span><small class="agestamp">${this.esc(this.formatDate(iso))}</small>`;
   }
 
   // Saved list views: search text, filters and sort under a name, kept in this browser only.
@@ -214,7 +534,7 @@ class ListsMixin {
       for (const [id, list] of Object.entries(stored)) {
         if (!Array.isArray(list)) continue;
         clean[id] = list.filter(v => v && typeof v.name === "string" && v.name && typeof v.q === "string" && v.f && typeof v.f === "object" && typeof v.sort === "string" && (v.dir === "asc" || v.dir === "desc"))
-          .slice(0, VIEWS_LIMIT).map(v => ({ name: v.name.slice(0, 40), q: v.q, f: Object.fromEntries(Object.entries(v.f).filter(([, x]) => typeof x === "string")), sort: v.sort, dir: v.dir }));
+          .slice(0, VIEWS_LIMIT).map(v => ({ name: v.name.slice(0, 40), q: v.q, f: Object.fromEntries(Object.entries(v.f).filter(([, x]) => typeof x === "string" || (Array.isArray(x) && x.every(y => typeof y === "string")))), sort: v.sort, dir: v.dir }));
       }
     }
     return (this._views = clean);
@@ -226,27 +546,33 @@ class ListsMixin {
 
   viewsControl(id) {
     const st = this.lv[id], saved = this.viewsStore()[id] || [];
-    const dirty = Boolean(st.q.trim()) || Object.values(st.f).some(Boolean);
+    // Worth saving when the search, a filter, the sort or its direction differs from the chosen view, or from the list's own default.
+    const shape = (q, f, sort, dir) => JSON.stringify([q.trim(), Object.entries(f).filter(([, v]) => this.lfList(v).length).sort(([a], [b]) => (a < b ? -1 : 1)), sort, dir]);
+    const view = saved.find(v => v.name === st.view);
+    const dirty = shape(st.q, st.f, st.sort, st.dir) !== (view ? shape(view.q, view.f, view.sort, view.dir) : shape("", {}, st.base?.sort ?? st.sort, st.base?.dir ?? st.dir));
     if (!saved.length && !dirty) return "";
-    const select = saved.length ? `<select data-lview="${id}" aria-label="${this.esc(this.t("viewsLabel"))}"><option value="">${this.t("viewsNone")}</option>${saved.map(v => `<option value="${this.esc(v.name)}" ${st.view === v.name ? "selected" : ""}>${this.esc(v.name)}</option>`).join("")}</select>` : "";
     if (this.viewNaming === id) {
-      return `<form class="viewgroup" data-lview-form="${id}"><input data-lview-name="${id}" maxlength="40" autocomplete="off" value="${this.esc(this.viewDraft)}" aria-label="${this.esc(this.t("viewName"))}" placeholder="${this.esc(this.t("viewName"))}"><button type="submit" class="btn">${this.t("viewSave")}</button><button type="button" class="btn quiet" data-lview-cancel="${id}">${this.t("cancelRun")}</button></form>`;
+      return `<span class="colwrap viewwrap"><button type="button" class="dirbtn on" data-lview-cancel="${id}" aria-expanded="true" title="${this.esc(this.t("cancelRun"))}" aria-label="${this.esc(this.t("cancelRun"))}"><ha-icon icon="mdi:star-outline"></ha-icon></button><form class="viewform" data-lview-form="${id}"><strong>${this.t("viewSave")}</strong><label for="view-name-${id}">${this.t("viewName")}</label><input id="view-name-${id}" data-lview-name="${id}" maxlength="40" autocomplete="off" value="${this.esc(this.viewDraft)}" placeholder="${this.esc(this.t("viewName"))}"><small>${this.t("viewLocalHint")}</small><span class="viewform-actions"><button type="button" class="btn quiet" data-lview-cancel="${id}">${this.t("cancelRun")}</button><button type="submit" class="btn small primary">${this.t("viewSave")}</button></span></form></span>`;
     }
-    const save = dirty ? `<button type="button" class="btn quiet" data-lview-save="${id}"><ha-icon icon="mdi:star-outline"></ha-icon>${this.t("viewSave")}</button>` : "";
-    const remove = st.view && saved.some(v => v.name === st.view) ? `<button type="button" class="btn quiet" data-lview-delete="${id}">${this.t("viewDelete")}</button>` : "";
-    return `<span class="viewgroup">${select}${save}${remove}</span>`;
+    const save = `<button type="button" class="viewitem" data-lview-save="${id}"><ha-icon icon="mdi:star-plus-outline"></ha-icon>${this.t("viewSave")}</button>`;
+    // Nothing saved yet: the star is the save button itself.
+    if (!saved.length) return `<button type="button" class="dirbtn" data-lview-save="${id}" title="${this.esc(this.t("viewSave"))}" aria-label="${this.esc(this.t("viewSave"))}"><ha-icon icon="mdi:star-outline"></ha-icon></button>`;
+    const open = this._viewOpen === id, name = view ? view.name : "";
+    const item = v => `<span class="viewrow"><button type="button" class="viewitem ${v.name === name ? "on" : ""}" data-lview-pick="${id}" data-name="${this.esc(v.name)}" ${v.name === name ? 'aria-current="true"' : ""}>${this.esc(v.name)}</button><button type="button" class="viewdel" data-lview-delete="${id}" data-name="${this.esc(v.name)}" title="${this.esc(this.t("viewDelete"))}" aria-label="${this.esc(this.t("viewDelete"))}: ${this.esc(v.name)}"><ha-icon icon="mdi:delete-outline"></ha-icon></button></span>`;
+    const pop = open ? `<span class="colpop viewpop" role="group" aria-label="${this.esc(this.t("viewsLabel"))}">${saved.map(item).join("")}${name ? `<button type="button" class="viewitem" data-lview-pick="${id}" data-name="">${this.t("viewsClear")}</button>` : ""}${dirty ? save : ""}</span>` : "";
+    return `<span class="colwrap"><button type="button" class="dirbtn ${name ? "withname" : ""} ${open || name ? "on" : ""}" data-lview-open="${id}" aria-expanded="${open}" title="${this.esc(this.t("viewsLabel"))}" aria-label="${this.esc(this.t("viewsLabel"))}${name ? `: ${this.esc(name)}` : ""}"><ha-icon icon="${name ? "mdi:star" : "mdi:star-outline"}"></ha-icon>${name ? `<span class="viewname">${this.esc(name)}</span>` : ""}</button>${pop}</span>`;
   }
 
   applyView(id, name) {
     const st = this.lv[id], view = (this.viewsStore()[id] || []).find(v => v.name === name);
-    st.view = view ? view.name : "";
-    if (view) { st.q = view.q; st.f = { ...view.f }; st.sort = view.sort; st.dir = view.dir; }
+    st.view = view ? view.name : ""; this._viewOpen = "";
+    if (view) { st.q = view.q; st.f = Object.fromEntries(Object.entries(view.f).map(([k, x]) => [k, Array.isArray(x) ? [...x] : x])); st.sort = view.sort; st.dir = view.dir; }
     this.pages = {}; this.render();
   }
 
   // Naming a view happens in a small inline form (name, save, cancel), not in a browser prompt.
   saveView(id) {
-    this.viewNaming = id; this.viewDraft = this.lv[id].view || "";
+    this.viewNaming = id; this._viewOpen = ""; this.viewDraft = this.lv[id].view || "";
     this.render();
     this.shadowRoot?.querySelector?.(`[data-lview-name="${id}"]`)?.focus?.();
   }
@@ -254,24 +580,27 @@ class ListsMixin {
   cancelView(id) {
     this.viewNaming = null;
     this.render();
-    this.shadowRoot?.querySelector?.(`[data-lview-save="${id}"]`)?.focus?.();
+    this.shadowRoot?.querySelector?.(`[data-lview-save="${id}"], [data-lview-open="${id}"]`)?.focus?.();
   }
 
   commitView(id, text) {
     const st = this.lv[id], name = String(text || "").trim().slice(0, 40);
     if (!name) return;
     const store = this.viewsStore(), list = (store[id] ||= []);
-    const view = { name, q: st.q, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => v)), sort: st.sort, dir: st.dir };
+    const view = { name, q: st.q, f: Object.fromEntries(Object.entries(st.f).filter(([, v]) => this.lfList(v).length)), sort: st.sort, dir: st.dir };
     const at = list.findIndex(v => v.name === name);
-    if (at >= 0) list[at] = view; else if (list.length < VIEWS_LIMIT) list.push(view); else list[list.length - 1] = view;
+    // A full list never loses a saved view silently: the form stays open until one is deleted or a name is reused.
+    if (at < 0 && list.length >= VIEWS_LIMIT) { this.toast(this.t("viewsFull", { n: VIEWS_LIMIT }), true); return; }
+    if (at >= 0) list[at] = view; else list.push(view);
     st.view = name; this.viewNaming = null; this.persistViews(); this.render();
-    this.shadowRoot?.querySelector?.(`[data-lview-save="${id}"]`)?.focus?.();
+    this.shadowRoot?.querySelector?.(`[data-lview-save="${id}"], [data-lview-open="${id}"]`)?.focus?.();
   }
 
-  deleteView(id) {
+  deleteView(id, name = this.lv[id]?.view) {
     const st = this.lv[id], store = this.viewsStore();
-    store[id] = (store[id] || []).filter(v => v.name !== st.view);
-    st.view = ""; this.persistViews(); this.render();
+    store[id] = (store[id] || []).filter(v => v.name !== name);
+    if (st.view === name) st.view = "";
+    this.persistViews(); this.render();
   }
 
   // Long explanations of how a number is counted fold away, so the lists end earlier.
@@ -279,27 +608,45 @@ class ListsMixin {
     return `<details class="howto"><summary>${this.t("howCounted")}</summary><p class="factnote">${this.t(key, vars)}</p></details>`;
   }
 
+  // Hands a text to the browser as a download.
+  downloadText(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `ha-housekeeper-${name}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   // Shared paging for long lists: returns the visible slice and the footer markup.
-  paginate(id, items) {
-    const count = Math.max(1, Math.ceil(items.length / this.pageSize));
+  // `own` gives a short list its own page sizes (the first is the default, kept per list) instead of the global setting.
+  paginate(id, items, own) {
+    const size = own ? (this.listSizes?.[id] || own[0]) : this.pageSize;
+    const count = Math.max(1, Math.ceil(items.length / size));
     const page = Math.min(Math.max(1, this.pages[id] || 1), count);
     this.pages[id] = page;
-    const from = (page - 1) * this.pageSize;
-    const rows = items.slice(from, from + this.pageSize);
-    if (items.length <= 20) return { rows, footer: "" };
-    const sizes = [20, 50, 100].map(n => `<option value="${n}" ${n === this.pageSize ? "selected" : ""}>${n}</option>`).join("");
-    const footer = `<div class="tablefoot"><span>${this.formatNumber(from + 1)}–${this.formatNumber(from + rows.length)} ${this.t("of")} ${this.formatNumber(items.length)} · ${this.t("perPage")} <select data-pagesize aria-label="${this.t("perPage")}">${sizes}</select></span>${count > 1 ? `<span class="pager"><button data-lpage="${id}|${page - 1}" ${page === 1 ? "disabled" : ""}>${this.t("previous")}</button> ${this.t("page")} ${page} ${this.t("of")} ${count} <button data-lpage="${id}|${page + 1}" ${page === count ? "disabled" : ""}>${this.t("next")}</button></span>` : ""}</div>`;
-    return { rows, footer };
+    const from = (page - 1) * size;
+    const rows = items.slice(from, from + size);
+    if (items.length <= (own ? own[0] : 20)) return { rows, footer: "" };
+    return { rows, footer: this.pageFooter(id, { page, count, from, shown: rows.length, total: items.length, size, own }) };
+  }
+
+  // The bar below a paged list: which rows of how many, the page size, and the way to the other pages.
+  pageFooter(id, { page, count, from, shown, total, size, own }) {
+    const sizes = (own || PAGE_SIZES).map(n => `<option value="${n}" ${n === size ? "selected" : ""}>${n}</option>`).join("");
+    return `<div class="tablefoot" data-lpage-footer="${this.esc(id)}" data-page-count="${count}"><span>${this.t("pagerRange", { from: this.formatNumber(from + 1), to: this.formatNumber(from + shown), total: this.formatNumber(total) })} · ${this.t("perPage")} <select ${own ? `data-lpagesize="${this.esc(id)}"` : "data-pagesize"} aria-label="${this.t("perPage")}">${sizes}</select></span>${count > 1 ? `<span class="pager"><button data-lpage="${id}|${page - 1}" ${page === 1 ? "disabled" : ""}>${this.t("previous")}</button> ${this.t("pagerPage", { page: this.formatNumber(page), pages: this.formatNumber(count) })} <button data-lpage="${id}|${page + 1}" ${page === count ? "disabled" : ""}>${this.t("next")}</button></span>` : ""}</div>`;
   }
 
   // A fold: the head always shows, the body only while open. `def` is the state until the person toggles it.
-  // head: { tone, title, sub, pill }; the state lives in this.folds and survives a render.
+  // head: { tone, title, sub, pill, count }; the state lives in this.folds and survives a render.
   foldOpen(id, def) { return this.folds?.[id] ?? def; }
+
+  // The size of the current view at the right end of a selection row: what the filters and search leave over.
+  viewCount(n) { return `<span class="viewcount" role="status">${this.t("viewCount", { n: this.formatNumber(n) })}</span>`; }
 
   fold(id, head, body, def, force) {
     const open = force ?? this.foldOpen(id, def);
-    const pill = head.pill ? `<span class="pill ${head.tone || "mute"}">${this.esc(head.pill)}</span>` : "";
-    const top = `<button class="row foldhead" data-fold="${this.esc(id)}" aria-expanded="${open}"><span class="tile ${head.tone || "mute"}"><ha-icon icon="mdi:${open ? "chevron-down" : "chevron-right"}"></ha-icon></span><span class="row-text"><strong>${head.title}</strong>${head.sub ? `<small>${this.esc(head.sub)}</small>` : ""}</span>${pill}</button>`;
+    const pill = `${head.count ? `<span class="pill mute">${this.esc(head.count)}</span>` : ""}${head.pill ? `<span class="pill ${head.tone || "mute"}">${this.esc(head.pill)}</span>` : ""}`;
+    const top = `<button class="row foldhead" data-fold="${this.esc(id)}" aria-expanded="${open}"><span class="tile ${head.tone || "mute"}"><ha-icon icon="mdi:${open ? "chevron-down" : "chevron-right"}"></ha-icon></span><span class="row-text"><strong>${head.title}</strong>${head.sub ? `<small>${this.esc(head.sub)}</small>` : ""}</span>${head.meter || ""}${pill}</button>`;
     return `<div class="fold${open ? " open" : ""}">${top}${open ? `<div class="foldbody">${body}</div>` : ""}</div>`;
   }
 }

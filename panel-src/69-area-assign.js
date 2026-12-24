@@ -1,14 +1,14 @@
 // Giving findings "without an area" one: the bulk form under the selection bar and the plan. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   fselArea: "Bereich zuweisen", state_area: "Bereich zuweisen", areaChoose: "Bereich", areaSuggest: "Je Eintrag nach Vorschlag", areaNone: "Es gibt noch keinen Bereich. Lege einen in Home Assistant an.",
-  areaNoItems: "Wähle Entitäten oder Geräte aus.", areaSuggested: "vorgeschlagen", areaNote: "Der Vorschlag kommt vom Gerät oder von der Integration, nie vom Namen.",
+  areaNoItems: "Wähle Entitäten oder Geräte aus.", areaSuggested: "vorgeschlagen", areaNote: "Der Vorschlag kommt vom Gerät oder von der Integration, nie vom Namen.", deAreaKept: "Der Bereich ist schon gesetzt. Ändere ihn in Home Assistant.",
   reason_no_suggestion: "Kein sicherer Vorschlag. Wähle einen Bereich aus.", reason_area_missing: "Den Bereich gibt es nicht.", reason_has_area: "Hat inzwischen einen Bereich.",
   check_area_set: "Bereich ist gesetzt", confirmedSummaryArea: "{count} Einträge bekommen einen Bereich. Das lässt sich vollständig rückgängig machen.", result_area: "Bereich gesetzt",
   abort_area_not_allowed: "Home Assistant erlaubt diesen Bereich nicht. Setze ihn am Gerät.",
 });
 Object.assign(TEXT.en, {
   fselArea: "Assign area", state_area: "Assign area", areaChoose: "Area", areaSuggest: "Per entry, as suggested", areaNone: "There is no area yet. Create one in Home Assistant.",
-  areaNoItems: "Select entities or devices.", areaSuggested: "suggested", areaNote: "The suggestion comes from the device or the integration, never from the name.",
+  areaNoItems: "Select entities or devices.", areaSuggested: "suggested", areaNote: "The suggestion comes from the device or the integration, never from the name.", deAreaKept: "The area is already set. Change it in Home Assistant.",
   reason_no_suggestion: "No safe suggestion. Choose an area.", reason_area_missing: "That area does not exist.", reason_has_area: "Has an area now.",
   check_area_set: "Area is set", confirmedSummaryArea: "{count} entries get an area. This can be fully undone.", result_area: "Area set",
   abort_area_not_allowed: "Home Assistant does not allow this area here. Set it on the device.",
@@ -21,33 +21,53 @@ class AreaAssignMixin {
     return [...(this.polSel || [])].map(key => items.find(i => i.key === key)).filter(Boolean).map(i => ({ id: i.object_id, type: i.object_type }));
   }
 
-  // The bar over the policy list: how many are ticked and what can be done with them.
-  polSelBar() {
-    const n = this.polSel?.size || 0;
-    return `<div class="toolbar${n ? "" : " nosel"}"><span class="date">${this.t("selectedCount", { count: n })}</span><button class="btn quiet" data-pol-sel-page>${this.t("selectPage")}</button><button class="btn quiet" data-pol-sel-clear ${n ? "" : "disabled"}>${this.t("clearSelection")}</button><span class="toolgap"></span>${n ? `<div class="fbtns"><button class="btn" data-pol-bulk="area">${this.t("fselArea")}</button></div>` : ""}</div>${this.bulk && this.bulk.kind === "area" ? this.bulkForm() : ""}`;
+  // The ticked violations that are left out already (`out`), or the ones that are not.
+  polPicked(out) {
+    const gone = new Set((this.policies?.rules || []).flatMap(rule => rule.items.filter(i => i.ignored).map(i => i.key)));
+    return [...(this.polSel || [])].filter(key => gone.has(key) === out);
   }
 
+  // The bar over the policy list: how many are ticked and what can be done with them, both from the first tick on.
+  // An area goes to entities and devices only; leaving out works for every violation.
+  polSelBar(total = 0) {
+    const n = this.polSel?.size || 0;
+    const left = n ? this.polPicked(true).length : 0;
+    const areas = n ? this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).length : 0;
+    const buttons = n ? `<div class="fbtns">${areas ? `<button class="btn" data-pol-bulk="area">${this.t("polAreaN", { n: this.formatNumber(areas) })}</button>` : ""}${left ? `<button class="btn" data-pol-back>${this.t("polBackN", { n: this.formatNumber(left) })}</button>` : ""}${n > left ? `<button class="btn" data-pol-exempt>${this.t("polExemptN", { n: this.formatNumber(n - left) })}</button>` : ""}</div>` : "";
+    const form = this.polEx?.bulk ? this.polExemptForm() : this.bulk && this.bulk.kind === "area" ? this.bulkForm() : "";
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("areaassign", n, "data-pol-sel-clear", { attr: "data-pol-sel-all", label: this.t("selAllOfList", { count: this.formatNumber((this._polAll || []).length) }), disabled: !(this._polAll || []).length })}<span class="toolgap"></span>${buttons}${this.viewCount(total)}</div>${form}`;
+  }
+
+  // What a label or an exception rule leaves out is changed there, so it cannot be ticked. A greyed box says why.
   polSelBox(item) {
-    if (item.ignored || !["entity", "device"].includes(item.object_type)) return "";
+    if (item.ignored && item.by !== "user") {
+      const why = this.t("polSelHidden");
+      return `<input type="checkbox" class="selbox" disabled title="${this.esc(why)}" aria-label="${this.esc(`${item.name}: ${why}`)}">`;
+    }
     return `<input type="checkbox" class="selbox" data-pol-sel="${this.esc(item.key)}" ${this.polSel?.has(item.key) ? "checked" : ""} aria-label="${this.esc(item.name)}">`;
   }
 
   bindPolSel(root) {
     root.querySelectorAll("[data-pol-sel]").forEach(el => el.onchange = () => { (this.polSel ||= new Set())[el.checked ? "add" : "delete"](el.dataset.polSel); this.render(); });
-    root.querySelector("[data-pol-sel-page]")?.addEventListener("click", () => { this.polSel = new Set([...(this.polSel || []), ...(this._polPage || [])]); this.render(); });
-    root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.render(); });
-    root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
+    root.querySelector("[data-pol-page]")?.addEventListener("change", ev => { this.polSel = new Set(this.polSel || []); (this._polPage || []).forEach(id => (ev.target.checked ? this.polSel.add(id) : this.polSel.delete(id))); this.render(); });
+    const pageBox = root.querySelector("[data-pol-page]"); if (pageBox) pageBox.indeterminate = pageBox.hasAttribute("data-partial");
+    root.querySelector("[data-pol-sel-all]")?.addEventListener("click", () => { this.polSel = new Set([...(this.polSel || []), ...(this._polAll || [])]); this.render(); });
+    root.querySelector("[data-pol-sel-clear]")?.addEventListener("click", () => { this.polSel = new Set(); this.bulk = null; this.polEx = null; this.render(); });
+    root.querySelector("[data-pol-exempt]")?.addEventListener("click", () => this.openExempt(this.polPicked(false), true));
+    root.querySelector("[data-pol-back]")?.addEventListener("click", () => this.polTakeBack(this.polPicked(true)));
+    root.querySelectorAll("[data-pol-bulk]").forEach(el => el.addEventListener("click", () => { this.polEx = null; this.bulk = { kind: el.dataset.polBulk, mode: "strip", find: "", with: "", area: "", error: "" }; this.render(); }));
   }
 
   areaForm() {
     const b = this.bulk;
     const areas = (this.data.objects || []).filter(o => o.object_type === "area").sort((x, y) => String(x.name).localeCompare(String(y.name)));
-    if (!areas.length) return `<div class="polform bulkform"><small>${this.t("areaNone")}</small><button type="button" class="btn quiet" data-bulk-cancel>${this.t("cancelRun")}</button></div>`;
-    return `<form class="polform bulkform" data-bulk-form><strong>${this.t("state_area")}</strong>
-      <select data-bulk-area aria-label="${this.esc(this.t("areaChoose"))}"><option value="">${this.t("areaSuggest")}</option>${areas.map(a => `<option value="${this.esc(a.object_id)}" ${b.area === a.object_id ? "selected" : ""}>${this.esc(a.name)}</option>`).join("")}</select>
-      <button type="submit" class="btn primary" ${this.planBusy ? "disabled" : ""}>${this.t("refactorPlan")}</button><button type="button" class="btn quiet" data-bulk-cancel>${this.t("cancelRun")}</button>
+    const cancel = "data-bulk-cancel";
+    if (!areas.length) return `<div class="actionarea">${this.actionHead(this.t("state_area"), cancel)}<small>${this.t("areaNone")}</small></div>`;
+    return `<form class="actionarea" data-bulk-form>${this.actionHead(this.t("state_area"), cancel)}
+      ${this.pickedBlock(this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).map(t => ({ key: `${t.type}:${t.id}`, name: this.findObject(`${t.type}:${t.id}`)?.name || t.id, sub: this.t(`kind_${t.type}`) })), "pickedDevEnt", false)}
+      <div class="statusrow"><select data-bulk-area aria-label="${this.esc(this.t("areaChoose"))}"><option value="">${this.t("areaSuggest")}</option>${areas.map(a => `<option value="${this.esc(a.object_id)}" ${b.area === a.object_id ? "selected" : ""}>${this.esc(a.name)}</option>`).join("")}</select></div>
       <small class="factnote">${this.t("areaNote")}</small>
-      ${b.error ? `<small class="error" role="alert">${this.esc(this.t(b.error))}</small>` : ""}</form>`;
+      ${b.error ? `${this.notice("err", this.t(b.error))}` : ""}${this.actionFoot(cancel, `<button type="submit" class="btn primary" ${this.planBusy ? 'disabled aria-busy="true"' : ""}>${this.t("refactorPlan")}</button>`)}</form>`;
   }
 
   async makeAreaPlan() {
@@ -55,7 +75,7 @@ class AreaAssignMixin {
     const ids = [...new Set(this.bulkTargets().filter(t => ["entity", "device"].includes(t.type)).map(t => t.id))];
     if (!ids.length) { b.error = "areaNoItems"; this.render(); return; }
     try {
-      if (!await this.newPlan(ids.map(object_id => ({ kind: "set_area", object_id, ...(b.area ? { target: b.area } : {}) })))) return;
+      if (!await this.newPlan(this.capIds(ids, MAX_PLAN_ACTIONS, "planCut").map(object_id => ({ kind: "set_area", object_id, ...(b.area ? { target: b.area } : {}) })))) return;
       this.bulk = null; this.polSel = new Set();
     } catch (err) { b.error = ""; this.failed(err); }
     this.render();

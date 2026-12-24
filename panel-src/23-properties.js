@@ -6,7 +6,7 @@ class PropertiesMixin {
     return `<button class="link" data-object="${this.esc(key)}">${this.esc(text)}</button>${sub ? ` <small>${this.esc(sub)}</small>` : ""}`;
   }
 
-  propChips(names) { return names.length ? `<span class="chips" style="padding:0;border:0">${names.map(n => `<span class="chip">${this.esc(n)}</span>`).join("")}</span>` : ""; }
+  propChips(names) { return names.length ? `<span class="chips bare">${names.map(n => `<span class="chip">${this.esc(n)}</span>`).join("")}</span>` : ""; }
 
   // The registry gives 1970 for objects created before it recorded the time; that is "unknown", not a date.
   realTime(value) { return value && Date.parse(value) >= Date.UTC(2000, 0, 1) ? value : ""; }
@@ -29,6 +29,14 @@ class PropertiesMixin {
 
   propLabels(ids) { return this.propChips((ids || []).map(id => this.findObject(`label:${id}`)?.name || id)); }
 
+  // The labels of an object, always as a row: its own, or a note that there are none.
+  labelRows(item) {
+    return [[this.t("propLabels"), this.propLabels(item.labels) || `<span class="muted">${this.esc(this.t("propLabelsNone"))}</span>`]];
+  }
+
+  // Automations, scripts, scenes and areas have no property cards; their labels still get their place.
+  labelCard(item) { return this.propCard(this.t("propAssignment"), "mdi:link-variant", this.labelRows(item)); }
+
   propBy(value) { return value ? this.t(`by_${value}`) : ""; }
 
   entityCards(item) {
@@ -40,7 +48,7 @@ class PropertiesMixin {
       [t("propIntegration"), integration],
       [t("propDeviceOf"), device ? this.propLink(`device:${device.object_id}`, device.name, deviceSub) : ""],
       [t("propArea"), this.propArea(item.area_id, device?.area_id)],
-      [t("propLabels"), this.propLabels(item.labels)],
+      ...this.labelRows(item),
     ]);
     const properties = this.propCard(t("propProperties"), "mdi:tune-variant", [
       [t("propDomain"), this.esc(item.object_id.split(".")[0])],
@@ -90,28 +98,30 @@ class PropertiesMixin {
       [t("propKind"), isChild ? t("propKindChild") : ""],
       [t("propParent"), parent ? this.propLink(`device:${parent.object_id}`, parent.name) : ""],
       [t("propVia"), via ? this.propLink(`device:${via.object_id}`, via.name) : ""],
-      [t("propChildren"), children.length ? this.t("propChildrenCount", { count: children.length }) : ""],
+      [t("propChildren"), children.length ? this.tCount("propChildrenCount", children.length) : ""],
       [t("propCleanupBlock"), blocks],
-      [t("propLabels"), this.propLabels(item.labels)],
+      ...this.labelRows(item),
       [t("propConfigUrl"), /^https?:\/\//i.test(item.configuration_url || "") ? `<a href="${this.esc(item.configuration_url)}" target="_blank" rel="noopener noreferrer">${this.esc(item.configuration_url)}</a>` : this.esc(item.configuration_url || "")],
     ]);
     const members = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === item.object_id).sort((a, b) => a.name.localeCompare(b.name));
-    const memberList = members.map(m => `<button class="row rel" data-object="entity:${this.esc(m.object_id)}">${this.tile("entity", this.tone(m.status) === "ok" ? "" : this.tone(m.status))}<span class="row-text"><strong>${this.esc(m.name)}</strong>${this.rowId(m.object_id, m.state !== null && m.state !== undefined ? `${m.state}${m.unit ? ` ${m.unit}` : ""}` : "")}</span>${this.pill(m.status)}</button>`);
-    const memberPage = this.paginate(`members-${item.object_id}`, memberList), memberRows = memberPage.rows.join("") + memberPage.footer;
-    const entities = `<section class="panel wide"><div class="panelhead"><h2><ha-icon icon="mdi:shape-outline" style="--mdc-icon-size:18px;vertical-align:-3px;margin-right:6px;color:var(--hk-muted)"></ha-icon>${t("propEntities")} (${members.length})</h2></div>${memberRows || `<div class="emptymsg">${t("propNoEntities")}</div>`}</section>`;
+    const memberRows = this.objectTable(`members-${item.object_id}`, members.map(m => ({ key: `entity:${m.object_id}`, type: "entity", name: m.name, sub: m.object_id, tone: this.tone(m.status), state: m.status, stateLabel: this.statusLabel(m.status), pill: this.pill(m.status), value: m.state === null || m.state === undefined ? "" : `${m.state}${m.unit ? ` ${m.unit}` : ""}` })), {
+      extras: [{ key: "value", label: "objColState", get: r => r.value, cell: r => r.value ? this.esc(r.value) : `<span class="muted">—</span>` }], empty: t("propNoEntities"), menu: true, stripe: true, sort: "status",
+    });
+    const entities = `<section class="panel wide"><div class="panelhead"><h2><ha-icon icon="mdi:shape-outline" class="propicon"></ha-icon>${t("propEntities")} (${members.length})</h2></div>${memberRows}</section>`;
     const technical = this.propCard(t("propTechnical"), "mdi:identifier", [
       [t("propDeviceId"), this.propCode(item.object_id)],
       [t("propIdentifiers"), (item.identifiers || []).map(v => this.propCode(v)).join("<br>")],
       [t("propConnections"), (item.connections || []).map(v => this.propCode(v)).join("<br>")],
     ]);
     const times = this.propCard(t("propTimes"), "mdi:clock-outline", [[t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)]]);
-    return info + assignment + entities + technical + times;
+    return info + assignment + this.mqttCard(item) + entities + technical + times;
   }
 
   propertyCards(item) {
     if (item.object_type === "entity") return this.entityCards(item);
     if (item.object_type === "device") return this.deviceCards(item);
     if (item.object_type === "config_entry") return this.integrationCard(item);
+    if (["automation", "script", "scene", "area"].includes(item.object_type)) return `<div class="propcol">${this.labelCard(item)}</div>`;
     return "";
   }
 }

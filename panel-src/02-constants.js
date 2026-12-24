@@ -1,33 +1,49 @@
+const WARMUP_NAMES_SHOWN = 4; // names of loading integrations the start notice shows before it unfolds the rest
 const ICONS = {
-  entity: "mdi:shape-outline", device: "mdi:devices", config_entry: "mdi:puzzle-outline",
+  service: "mdi:cog-off-outline", entity: "mdi:shape-outline", device: "mdi:devices", config_entry: "mdi:puzzle-outline", integration: "mdi:puzzle",
   area: "mdi:floor-plan", automation: "mdi:robot-outline", floor: "mdi:layers-outline",
-  label: "mdi:label-outline", script: "mdi:script-text-outline", scene: "mdi:palette-outline", dashboard: "mdi:view-dashboard-outline",
+  label: "mdi:label-outline", script: "mdi:script-text-outline", scene: "mdi:palette-outline", dashboard: "mdi:view-dashboard-outline", app: "mdi:package-variant-closed", repository: "mdi:store-outline",
   nodered_flow: "mdi:sitemap-outline",
+  config_file: "mdi:file-cog-outline", assistant: "mdi:account-voice", intent: "mdi:microphone-message",
 };
 
 const REMOVAL_KINDS = ["remove_entity", "remove_device", "forget_device"];
 // Kinds that get a Home Assistant backup first (as in the backend).
-const BACKUP_KINDS = ["remove_entity", "remove_device", "forget_device", "replace_references", "rename_entity", "migrate_meter", "purge_statistics", "trim_history", "delete_automation", "refactor_automation", "repair_counter", "repair_range"];
+// A backup older than this (hours) is called old on the confirmation: the plan then makes a new one, and without it the person would fall back on the old one.
+const BACKUP_OLD_HOURS = 72;
+const BACKUP_KINDS = ["remove_entity", "remove_device", "forget_device", "replace_references", "rename_entity", "migrate_meter", "purge_statistics", "trim_history", "delete_automation", "refactor_automation", "repair_counter", "repair_range", "remove_helper"];
 // Deleting recorder rows: cannot be undone, only the backup brings them back.
+// Kinds that write into the recorder database: their backup cannot be skipped.
+const DATABASE_KINDS = ["repair_counter", "repair_range", "purge_statistics", "trim_history", "migrate_meter"];
 const PURGE_KINDS = ["purge_statistics", "trim_history", "delete_backup"];
+// What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
+const DELETE_KINDS = ["delete_automation", "remove_helper"];
 // Reasons that mean "all is well, there is nothing to do" and not "Housekeeper may not".
 const NOTHING_REASONS = ["nothing_found", "nothing_to_do"];
+// A plan removing this share of all entities or devices (or more) gets a warning before it is confirmed.
+const LARGE_REMOVAL_SHARE = 0.5;
 const REPAIR_KINDS = ["repair_counter", "repair_range"];
-const IMPACT_RANK = { none: 0, low: 1, medium: 2, high: 3 };
-const BACKUP_FAILURES = ["backup_failed", "backup_small_failed", "backup_unavailable", "no_backup_agent"];
+const IMPACT_RANK = { none: 0, info: 1, low: 2, medium: 3, high: 4 };
+// How urgent a finding is (urgency.py), with "watch" for what Housekeeper still waits for.
+const URGENCY_RANK = { none: 0, watch: 0.5, whenever: 1, soon: 2, now: 3 };
+const BACKUP_FAILURES = ["backup_failed", "backup_small_failed", "backup_unavailable", "no_backup_agent", "backup_unverified"];
 const DEVICE_KINDS = ["disable_device", "remove_device", "forget_device"];
 // What a finished action says it did; kinds not listed just say "done".
 const DONE_RESULTS = Object.fromEntries([
   ...REMOVAL_KINDS.map(kind => [kind, "removed"]), ...REPAIR_KINDS.map(kind => [kind, "repaired"]), ...PURGE_KINDS.map(kind => [kind, "purged"]),
   ["delete_automation", "purged"], ["replace_references", "replaced"], ["refactor_automation", "refactored"], ["migrate_meter", "migrated"],
-  ["add_label", "labeled"], ["set_area", "area"], ["rename_entity", "renamed"],
+  ["add_label", "labeled"], ["set_entity_state", "entity_state"], ["set_area", "area"], ["set_exposure", "exposure"], ["set_expose_new", "exposure"], ["remove_resource", "removed"], ["rename_entity", "renamed"], ["reload_integration", "reloaded"], ["remove_helper", "removed"], ["import_helper", "created"],
 ]);
 
-const MAX_PLAN_ACTIONS = 200; // as MAX_ACTIONS in cleanup.py: more entries do not fit into one plan
+const MAX_PLAN_ACTIONS = 250; // as MAX_ACTIONS in cleanup.py: more entries do not fit into one plan
 const PREFS_KEY = "ha_housekeeper.prefs";
-const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto" };
+// A mark on an object that has run this many days without a gap asks whether it is still needed.
+const MARK_QUIET_DAYS = 30;
+// The page sizes every paged list offers, unless it has its own.
+const PAGE_SIZES = [20, 50, 100, 250];
+const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0 };
 const USER_DATA_KEY = "ha_housekeeper";
-const OPTION_LIMITS = { min_unavailable_days: [0, 365], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], history_days: [1, 365] };
+const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
 const SIZES = { small: 1, normal: 1.1, large: 1.25 };
 // The dependency graph shows this many nodes per side at first; "more" adds another step.
@@ -35,14 +51,22 @@ const GRAPH_NODE_STEP = 40;
 const GRAPH_GROUP_MIN = 5; // leaf nodes of one type on one node from which the graph folds them into one
 // Scan thresholds as cards: option key, title, explanation, unit and default (the defaults of const.py).
 const OPTION_FIELDS = [
-  ["min_unavailable_days", "optMinUnavailableTitle", "optMinUnavailableHint", "unitDays", 7],
+  ["outage_info_minutes", "optOutageInfoTitle", "optOutageInfoHint", "unitMinutes", 15],
+  ["outage_low_hours", "optOutageLowTitle", "optOutageLowHint", "unitHours", 1],
+  ["outage_medium_hours", "optOutageMediumTitle", "optOutageMediumHint", "unitHours", 24],
+  ["outage_high_hours", "optOutageHighTitle", "optOutageHighHint", "unitHours", 168],
   ["unused_automation_days", "optUnusedAutomationTitle", "optUnusedAutomationHint", "unitDays", 90],
-  ["scan_interval_hours", "optScanIntervalTitle", "optScanIntervalHint", "unitHours", 24],
+  ["scan_interval_hours", "optScanIntervalTitle", "optScanIntervalHint", "unitHours", 6],
   ["low_battery_percent", "optLowBatteryTitle", "optLowBatteryHint", "unitPercent", 20],
   ["stale_hours", "optStaleTitle", "optStaleHint", "unitHours", 48],
+  ["mqtt_silent_days", "optMqttTitle", "optMqttHint", "unitDays", 30],
   ["history_days", "optHistoryDaysTitle", "optHistoryDaysHint", "unitDays", 30],
+  ["orphan_stat_days", "optOrphanStatTitle", "optOrphanStatHint", "unitDays", 2],
+  ["watch_hours", "optWatchTitle", "optWatchHint", "unitHours", 24],
 ];
+const OUTAGE_OPTION_KEYS = ["outage_info_minutes", "outage_low_hours", "outage_medium_hours", "outage_high_hours"];
 const START_VIEWS = ["overview", "findingsNav", "inventory", "changes", "batteries"];
+const SCAN_WATCH_MS = 60000;
 const REPO_URL = "https://github.com/Melhiser-Olson-Home/HA-Housekeeper";
 // Palettes for explicit light/dark; taken from the Zeitarchiv app's design system (app.css).
 // "standard" keeps the Home Assistant accent and, in automatic mode, the Home Assistant theme itself.
@@ -59,10 +83,41 @@ const SCHEMES = {
     light: { accent: "#3157c8", bg: "#f6f7fb", surface: "#ffffff", soft: "#eef1f6", text: "#172033", muted: "#566176", border: "#d9dee8", positive: "#1f8a54", warning: "#a96700", danger: "#c83737" },
     dark: { accent: "#7ea1ff", on: "#0f1218", bg: "#0f1218", surface: "#171c25", soft: "#222936", text: "#f3f6fb", muted: "#b3bdcc", border: "#303949", positive: "#5fcb89", warning: "#e6a15a", danger: "#f07a7a" },
   },
+  aurora: {
+    light: { accent: "#7a3ff2", bg: "#f7f5fb", surface: "#ffffff", soft: "#f0ecf8", text: "#1c1730", muted: "#5d5675", border: "#e1dbef", positive: "#1f8a5b", warning: "#a45d00", danger: "#c42a4f" },
+    dark: { accent: "#b79cff", on: "#130f1d", bg: "#130f1d", surface: "#1c1728", soft: "#272037", text: "#f4f1fb", muted: "#b9b1cc", border: "#362d4a", positive: "#62d19a", warning: "#f0b35c", danger: "#ff8aa3" },
+  },
+  honey: {
+    light: { accent: "#a16207", bg: "#fbf8ef", surface: "#ffffff", soft: "#f4eedb", text: "#261f0f", muted: "#6b5f3f", border: "#e9e0c4", positive: "#2f7d46", warning: "#b8470f", danger: "#b3261e" },
+    dark: { accent: "#f5c542", on: "#16130a", bg: "#16130a", surface: "#201c10", soft: "#2d2717", text: "#faf5e4", muted: "#c9bd98", border: "#403819", positive: "#7fd68f", warning: "#ff9f5a", danger: "#ff8f87" },
+  },
+  lagoon: {
+    light: { accent: "#0b7a8f", bg: "#f2f8fa", surface: "#ffffff", soft: "#e5f1f4", text: "#0f2229", muted: "#4a6770", border: "#d3e5ea", positive: "#1f8a54", warning: "#9a6200", danger: "#c23b3b" },
+    dark: { accent: "#4fd8ee", on: "#0b1619", bg: "#0b1619", surface: "#122126", soft: "#1a2f36", text: "#e8f6f9", muted: "#9fc0c8", border: "#25404a", positive: "#62d19a", warning: "#f0b35c", danger: "#ff8a8a" },
+  },
+  emerald: {
+    light: { accent: "#047857", bg: "#f1f8f5", surface: "#ffffff", soft: "#e2f1ea", text: "#0b1f18", muted: "#46665a", border: "#cfe6dc", positive: "#3a8f2f", warning: "#9a6200", danger: "#c0392b" },
+    dark: { accent: "#34d399", on: "#07140f", bg: "#07140f", surface: "#0e1f18", soft: "#162d23", text: "#e6f7ef", muted: "#98c2b0", border: "#1f3b2f", positive: "#86d96a", warning: "#f0b35c", danger: "#ff8a80" },
+  },
+  frost: {
+    light: { accent: "#3b6a8f", bg: "#f3f6f8", surface: "#ffffff", soft: "#e6ecf0", text: "#14202a", muted: "#51636f", border: "#d6dfe5", positive: "#2a8a5a", warning: "#9a6200", danger: "#c23b3b" },
+    dark: { accent: "#8cc1e8", on: "#0d1318", bg: "#0d1318", surface: "#151d24", soft: "#1e2a33", text: "#eaf1f6", muted: "#a3b5c2", border: "#2a3a46", positive: "#62d19a", warning: "#f0b35c", danger: "#ff8a8a" },
+  },
+  midnight: {
+    light: { accent: "#0b4f9c", bg: "#f2f6fb", surface: "#ffffff", soft: "#e4ecf6", text: "#0c1a2e", muted: "#485a74", border: "#d2deec", positive: "#1f8a54", warning: "#9a6200", danger: "#c23b3b" },
+    dark: { accent: "#5aa9ff", on: "#060c18", bg: "#060c18", surface: "#0d1626", soft: "#15233a", text: "#e9f1fc", muted: "#9db2cf", border: "#1f3250", positive: "#62d19a", warning: "#f0b35c", danger: "#ff8a8a" },
+  },
+  olive: {
+    light: { accent: "#5f6b1f", bg: "#f7f7ee", surface: "#ffffff", soft: "#ecedd9", text: "#1c1f0c", muted: "#5a5e3a", border: "#dee0c4", positive: "#2f7d46", warning: "#9a6200", danger: "#b3261e" },
+    dark: { accent: "#c4cf5a", on: "#12140a", bg: "#12140a", surface: "#1b1e10", soft: "#272b17", text: "#f3f5e2", muted: "#b8bd90", border: "#353a1f", positive: "#7fd68f", warning: "#f0b35c", danger: "#ff8f87" },
+  },
 };
 // Earlier builds saved other scheme names.
 const SCHEME_ALIASES = { teal: "housekeeper", amber: "housekeeper", sage: "housekeeper", zeitarchiv: "housekeeper", indigo: "modern" };
 
+// Helpers: config-entry domains (inventory type config_entry) and entity platforms (inventory type entity).
+// The helper domains (config-entry helpers) come from the backend with the inventory (meta.helper_domains), see helperDomain().
+const HELPER_PLATFORMS = new Set(["input_boolean", "input_button", "input_datetime", "input_number", "input_select", "input_text", "counter", "timer", "schedule", "group"]);
 const USAGE_RELATIONS = ["TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES"];
 
 // Pause after the last key stroke in a search field before the list is rebuilt.
@@ -70,27 +125,67 @@ const SEARCH_DEBOUNCE_MS = 150;
 
 // What can carry a label: everything with an entry in the entity registry.
 // Objects whose page keeps reading on the overview and puts everything that changes something under the tab "Actions".
+const PICKED_MAX = 200;
+const MARK_TYPES = ["entity", "device", "config_entry", "app"];
+// The kinds of a note that say something is off, seasonal or a spare: said of a device, an integration or an app, not of an entity.
+const MARK_DEVICE_KINDS = ["expected_offline", "seasonal", "spare"];
+// How long a decision or a note holds before it is looked at again, unless the person chooses otherwise: a year, and for a
+// critical object that was kept "as intended" without a date, three months.
+const KEEP_DAYS = 365, CRITICAL_KEEP_DAYS = 90, MARK_DAYS = 365, NOT_SEEN_DAYS = 90;
 const ACTION_TYPES = ["entity", "device", "config_entry", "automation", "script", "scene"];
 // Objects whose overview sums up what is known in groups ("Known about …"); scenes keep the facts card.
 const KNOWN_TYPES = ["entity", "device", "config_entry", "automation", "script"];
-// The ring of the status: points off for each urgent topic, and the most that can come off.
-const HEALTH_PENALTY_URGENT = 10;
-const HEALTH_PENALTY_MAX = 30;
+// The reasons on the findings page: what needs a look first, and what is tidying up. Anything else counts as urgent.
+// The fixed order of the reason tiles, from the cause to what it does: faults first, then tidying up. Which group a
+// tile is in comes from its colour (see FAULT_REASONS), not from this list; a reason it does not name comes last.
+// Reasons shown red, as faults, besides the classes that are red anyway: a sensor that stopped reporting is mostly broken.
+const FAULT_REASONS = ["outage", "stale"];
+// The four topics of the findings page, in the order of the tiles: what is wrong, from the cause to the leftovers.
+const TOPIC_ORDER = ["down", "broken_references", "failing_automations", "unneeded"];
+// How well a finding is backed, from the strongest to the weakest (certainty.py); the filter of the column offers them in this order.
+const CERT_LEVELS = ["proven", "reported", "derived", "guessed"];
+// The kind of a group of the storms, in one word: below its name and in its filter.
+const STORM_TYPE_LABEL = { entities: "entity", integrations: "config_entry", events: "stormTypeEvent" };
+// A filter that leaves at most this many findings opens the heads of the grouped list by itself.
+// The state of the house: what each object with a finding takes off, by its worst level (as in history.py).
+const HEALTH_WEIGHTS = { now: 5, soon: 2, whenever: 1, watch: 0.5 };
 const LABEL_TYPES = ["entity", "automation", "script", "scene"];
+const HK_LABELS = ["housekeeper_keep", "housekeeper_ignore", "housekeeper_critical"];
+// One icon per action, the same in the selection bar and in the menu of a row.
+const FSEL_ICONS = { status: "mdi:checkbox-marked-circle-outline", mark: "mdi:bookmark-plus-outline", exc: "mdi:filter-remove-outline", label: "mdi:label-outline" };
+// Icon and tone of the three statuses, the same in the first clean-up and in the status form.
+// One look per action wherever it stands (menu, cleanup round, fix page): its icon and the text key of its one name.
+// The test "an action has one name" holds every text key of an action to the same words.
+const ACTION_LOOK = {
+  mark: { icon: FSEL_ICONS.mark, name: "fcNoteTitle" }, exc: { icon: FSEL_ICONS.exc, name: "actRule" }, label: { icon: FSEL_ICONS.label, name: "fselLabel" },
+  reload: { icon: "mdi:reload", name: "actReload" }, replace: { icon: "mdi:swap-horizontal", name: "actReplaceThis" }, replaceMany: { icon: "mdi:swap-horizontal-variant", name: "actReplaceMany" },
+  exchange: { icon: "mdi:devices", name: "actExchange" }, disable: { icon: "mdi:cancel", name: "actDisable" }, remove: { icon: "mdi:delete-outline", name: "actRemove" },
+  disableAuto: { icon: "mdi:cancel", name: "actDisableAuto" }, deleteAuto: { icon: "mdi:delete-outline", name: "autoDelete" },
+};
+const STATUS_TONES = { keep: { tone: "green", icon: "mdi:check-circle-outline" }, snooze: { tone: "amber", icon: "mdi:clock-outline" }, ignore: { tone: "", icon: "mdi:eye-off-outline" } };
 
 const NAV = [
   ["overview", "mdi:view-dashboard-outline"],
   ["findingsNav", "mdi:alert-outline"],
   ["changes", "mdi:compare-horizontal"],
   ["inventory", "mdi:database-outline"],
+  ["components", "mdi:puzzle-outline"],
   ["graph", "mdi:source-fork"],
   ["cleanup", "mdi:broom"],
   ["repair", "mdi:tools"],
   ["journal", "mdi:clipboard-text-clock-outline"],
+  ["storage", "mdi:harddisk"],
+  ["dataflow", "mdi:transit-connection-variant"],
+  ["secrets", "mdi:key-variant"],
+  ["persons", "mdi:account-group-outline"],
   ["maintenance", "mdi:wrench-clock"],
   ["exposure", "mdi:shield-search"],
   ["policies", "mdi:clipboard-check-outline"],
   ["reliability", "mdi:chart-timeline-variant"],
+  ["monitor", "mdi:home-heart"],
+  ["autopause", "mdi:pause-circle-outline"],
+  ["checklog", "mdi:timeline-clock-outline"],
+  ["exceptions", "mdi:eye-off-outline"],
   ["runs", "mdi:robot-outline"],
   ["recorder", "mdi:database-clock-outline"],
   ["batteries", "mdi:battery-alert-variant-outline"],
@@ -98,12 +193,22 @@ const NAV = [
   ["settings", "mdi:cog-outline"],
 ];
 
-// The sidebar groups every view but "settings", which stands alone at the foot.
+// The sidebar groups every view but "settings", which stands alone at the foot. The groups follow what the person
+// wants: see what is wrong, set up what runs by itself, do the work, understand how the house runs, then the rest.
 const NAV_GROUPS = [
-  ["navGroupActions", ["overview", "findingsNav", "cleanup", "repair"]],
-  ["navGroupMaintain", ["maintenance", "batteries", "reminders", "policies", "exposure"]],
-  ["navGroupOperation", ["reliability", "runs", "recorder"]],
-  ["navGroupExplore", ["inventory", "graph", "changes", "journal"]],
+  ["navGroupActions", ["overview", "findingsNav"]],
+  ["navGroupWatch", ["monitor", "autopause", "reminders", "policies", "exceptions", "checklog"]],
+  ["navGroupMaintain", ["maintenance", "batteries", "cleanup", "repair", "journal"]],
+  ["navGroupOperation", ["reliability", "runs", "recorder", "storage"]],
+  ["navGroupSecurity", ["exposure", "dataflow", "secrets", "persons"]],
+  ["navGroupExplore", ["inventory", "components", "graph", "changes"]],
+];
+// What the simple view shows in the bar; the full view shows NAV_GROUPS. A page that is open stays in the bar in either view,
+// so a jump (a goal, a notification, the search) never ends on a page the bar hides. Pages outside the bar are never hidden.
+const VIEWS = ["simple", "full"];
+const SIMPLE_NAV_GROUPS = [
+  ["navGroupActions", ["overview", "findingsNav"]],
+  ["navGroupMaintain", ["maintenance", "batteries", "reminders", "exceptions"]],
 ];
 const BUSY_RETRIES = 12, BUSY_WAIT_MS = 8000; // another recorder query holds the lock: ask again by itself
 const NAV_ICONS = { ...Object.fromEntries(NAV), unreferenced: "mdi:link-variant-off" };
@@ -112,12 +217,11 @@ const NAV_ICONS = { ...Object.fromEntries(NAV), unreferenced: "mdi:link-variant-
 const CLEANUP_KINDS = ["disable_entity", "remove_entity", "disable_device", "remove_device", "forget_device"];
 const REPAIR_TASKS = [
   ["repair_counter", "mdi:chart-line", "repairTaskCounter", "repairTaskCounterHint"],
-  ["migrate_meter", "mdi:gauge", "repairTaskMeter", "repairTaskMeterHint"],
-  ["replace_references", "mdi:swap-horizontal", "repairTaskReplace", "repairTaskReplaceHint"],
+  ["replace_wizard", "mdi:swap-horizontal-variant", "repairTaskWizard", "repairTaskWizardHint"],
   ["exchange_device", "mdi:devices", "repairTaskExchange", "repairTaskExchangeHint"],
 ];
 // The view in which the person finishes a plan of this kind.
-const viewForKind = kind => (["repair_counter", "repair_range", "migrate_meter", "replace_references", "exchange_device", "refactor_automation"].includes(kind) ? "repair" : "cleanup");
+const viewForKind = kind => (["repair_counter", "repair_range", "migrate_meter", "replace_references", "exchange_device", "replace_wizard", "refactor_automation"].includes(kind) ? "repair" : "cleanup");
 
 // IBM Plex, shipped with the integration. A shadow root cannot declare fonts, so the rules go into the document once.
 const FONT_BASE = "/ha_housekeeper/fonts/";
@@ -125,14 +229,22 @@ const FONT_CSS = `@font-face{font-family:"IBM Plex Sans";font-weight:400 700;fon
 
 const STATUS_TONE = {
   active: "ok", orphaned: "warn", unavailable: "red", problem: "red", broken_reference: "red",
-  disabled: "mute", empty: "mute", unknown: "violet", ignored: "mute", possible_duplicate: "violet", unused: "mute", stale: "warn",
+  disabled: "mute", stopped: "mute", not_loaded: "mute", empty: "mute", unknown: "violet", ignored: "mute", possible_duplicate: "violet", unused: "mute", stale: "warn",
 };
 
 // Finding classes that call for action when they are new.
+// The findings that belong to a cause itself (an integration, a device, an app); the others are its follow-up findings.
+// What is dead because of dead entities with one common cause: it goes with the outage (fix_ways.py: DEAD_FOLLOW_RULES).
+const FIX_DEAD_RULES = ["automation.blocked", "automation.dead_condition", "automation.dead_actions", "script.dead_condition", "script.dead_actions"];
+const CAUSE_OWN_RULES = ["config_entry.not_loaded", "config_entry.reauth", "device.down", "app.stopped_in_use"];
+// The findings of an outage are quiet (info, low) at first and loud from medium on; quiet ones stay on the findings page only.
+const OUTAGE_RULES = ["entity.state_unavailable", "entity.state_unknown", "device.down", "config_entry.not_loaded", "app.stopped_in_use"];
 const CRITICAL_CLASSES = ["broken_reference", "unavailable", "problem"];
 
 // Object types the housekeeping status is calculated from.
-const HEALTH_TYPES = ["entity", "automation", "script", "scene"];
+const HEALTH_TYPES = ["entity", "automation", "script", "scene", "config_entry", "device"];
+// The type filter of the inventory that shows the objects the state of the house rates (the KPI of the overview).
+const RATED_TYPE = "_rated";
 
 // One CSV cell, quoted. Text a spreadsheet would run as a formula (leading =, +, -, @) gets a leading
 // apostrophe; numbers, also negative ones as text such as "-3.5", stay numbers.
@@ -141,3 +253,28 @@ const csvCell = v => {
   if (/^[=+\-@\t\r]/.test(t) && !/^[+-]?\d+([.,]\d+)?([eE][+-]?\d+)?$/.test(t)) t = "'" + t;
   return `"${t.replace(/"/g, '""')}"`;
 };
+// Pages whose subtitle only explains what the page does or does not do; it sits behind an (i) after the title.
+// Pages whose subtitle stays visible under the title; the long text sits behind the (i).
+const VIEW_HINT = { storage: "sysHint", dataflow: "accHint", secrets: "secHint", persons: "persHint", reliability: "relHint", exposure: "expoHint", policies: "polHint", maintenance: "maintHint", recorder: "recorderHint" };
+const INFO_SUB_VIEWS = ["exposure", "maintenance", "repair", "policies", "recorder", "reliability", "storage", "dataflow", "secrets", "persons", "components"];
+
+// From Home Assistant 2026.11 HACS is built in as "Marketplace"; the texts say HACS and are reworded for it.
+// German and English need an article; every other language takes the name as it stands.
+const MARKETPLACE_RULES = {
+  de: [
+    [/→ HACS/g, "→ Marketplace"], [/HACS (nicht verfügbar|zuletzt)/g, "Marketplace $1"],
+    [/\b([Vv])on HACS/g, "$1om Marketplace"], [/\bBei HACS/g, "Im Marketplace"], [/\bbei HACS/g, "im Marketplace"],
+    [/\b([Ii])n HACS/g, "$1m Marketplace"], [/\b([Aa])us HACS/g, "$1us dem Marketplace"], [/\b([Mm])it HACS/g, "$1it dem Marketplace"],
+    [/([Üü])ber HACS/g, "$1ber den Marketplace"], [/\b([Dd])urch HACS/g, "$1urch den Marketplace"],
+    [/HACS-/g, "Marketplace-"], [/^HACS$/, "Marketplace"],
+    [/(^|[.!?:] |“|„)HACS/g, "$1Der Marketplace"], [/HACS/g, "der Marketplace"],
+  ],
+  en: [
+    [/^HACS$/, "Marketplace"], [/→ HACS/g, "→ Marketplace"], [/^HACS (not available)/, "Marketplace $1"], [/HACS (repositor|items?|entries|entry)/g, "Marketplace $1"],
+    [/(^|[.!?:] |“)HACS/g, "$1The Marketplace"], [/HACS/g, "the Marketplace"],
+  ],
+};
+const forMarketplace = (text, lang) => (MARKETPLACE_RULES[lang] || [[/HACS/g, "Marketplace"]]).reduce((out, [from, to]) => out.replace(from, to), text);
+
+// The domains an entity ID starts with: what the diagnostics keep of one in an error text.
+const ENTITY_DOMAINS = new Set(["sensor", "binary_sensor", "light", "switch", "automation", "script", "scene", "climate", "cover", "fan", "lock", "media_player", "number", "select", "button", "input_boolean", "input_number", "input_select", "input_text", "input_datetime", "input_button", "device_tracker", "person", "zone", "update", "camera", "vacuum", "water_heater", "weather", "sun", "group", "todo", "event", "text", "image", "calendar", "remote", "siren", "valve", "lawn_mower", "alarm_control_panel", "humidifier", "notify", "tag", "counter", "timer", "schedule", "date", "time", "datetime", "conversation", "stt", "tts", "wake_word", "assist_satellite", "air_quality", "notify"]);

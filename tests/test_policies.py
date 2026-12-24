@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 
 pytest.importorskip("homeassistant")
@@ -10,10 +12,14 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.core import HomeAssistant  # noqa: E402
 
 from custom_components.ha_housekeeper import const  # noqa: E402
+from custom_components.ha_housekeeper.goals import measure  # noqa: E402
 from custom_components.ha_housekeeper.hygiene import finding_key  # noqa: E402
+from custom_components.ha_housekeeper.ignored import IgnoreStore  # noqa: E402
 from custom_components.ha_housekeeper.policies import (  # noqa: E402
+    DEFAULT_ON,
     RULES,
     PolicyStore,
+    devices_without_area,
     evaluate,
     policy_key,
 )
@@ -113,6 +119,13 @@ def test_device_area_the_edges() -> None:
 # --- automation without a description -------------------------------------------------------
 
 
+def test_a_device_without_area_is_not_listed_again_with_each_entity() -> None:
+    objects = [device("d1"), entity("sensor.a"), entity("sensor.b")]
+    both = evaluate({"objects": objects}, {"entity_area", "device_area"}, set(), set())
+    assert both["violations"] == 1
+    assert run(objects, "entity_area")["count"] == 2
+
+
 def test_automation_description_the_edges() -> None:
     objects = [
         automation("automation.empty"),
@@ -162,9 +175,9 @@ def test_the_key_has_the_shape_of_a_finding_key() -> None:
 
 
 def test_the_list_is_capped_but_the_count_is_exact() -> None:
-    objects = [device(f"d{i:04}") for i in range(250)]
+    objects = [device(f"d{i:04}") for i in range(1100)]
     rule = run(objects, "device_area")
-    assert rule["count"] == 250 and len(rule["items"]) == 200
+    assert rule["count"] == 1100 and len(rule["items"]) == 1000
 
 
 # --- the store ------------------------------------------------------------------------------
@@ -176,12 +189,24 @@ async def test_switches_survive_a_reload(hass: HomeAssistant, hass_storage) -> N
     store.set_enabled("entity_area", True)
     store.set_enabled("device_area", True)
     store.set_enabled("device_area", False)
+    store.set_enabled("hacs_blocked", False)  # on from the start
     with pytest.raises(ValueError):
         store.set_enabled("unknown", True)
     await store._store.async_save(store._data())
     again = PolicyStore(hass)
     await again.async_load()
-    assert again.enabled == {"entity_area"}
+    assert again.enabled == {"entity_area"} | DEFAULT_ON - {"hacs_blocked"}
+
+
+async def test_the_goal_counts_devices_without_area_while_the_rule_is_off(
+    hass: HomeAssistant,
+) -> None:
+    hidden = IgnoreStore(hass)
+    key = policy_key("device_area", "d2")
+    hidden.decide(key, "ignore", datetime.now(UTC))
+    snapshot = {"objects": [device("d1"), device("d2")], "edges": [], "meta": {}}
+    rules = devices_without_area(hass, snapshot, PolicyStore(hass), hidden)
+    assert measure({"findings": [], "meta": {}}, None, None, rules)["devices_without_area"] == 1
 
 
 async def test_only_known_rules_set_to_true_load(hass: HomeAssistant, hass_storage) -> None:
@@ -193,7 +218,7 @@ async def test_only_known_rules_set_to_true_load(hass: HomeAssistant, hass_stora
     }
     store = PolicyStore(hass)
     await store.async_load()
-    assert store.enabled == {"entity_area"}
+    assert store.enabled == {"entity_area"} | DEFAULT_ON
 
 
 # --- second stage ---------------------------------------------------------------------------
@@ -295,8 +320,8 @@ async def test_the_state_rate_rule_waits_for_numbers_and_counts_from_the_limit(
 
     class Kept:
         replies = {
-            "storms:1": {"computed_at": 1, "entities": [{"entity_id": "a.old", "per_day": 1}]},
-            "storms:7": {"computed_at": 2, "entities": [{"entity_id": "a.new", "per_day": 7}]},
+            "storms:1": {"computed_at": 1, "rates": {"a.old": 1}},
+            "storms:7": {"computed_at": 2, "rates": {"a.new": 7}},
         }
 
     assert stored_rates(Kept()) == {"a.new": 7} and stored_rates(None) is None

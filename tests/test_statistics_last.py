@@ -45,7 +45,14 @@ def snapshot(*ids: str) -> dict:
 
 async def test_without_a_recorder_nothing_is_available(hass: HomeAssistant) -> None:
     result = await statistics_last(hass, snapshot("sensor.a"))
-    assert result == {"available": False, "busy": False, "last": {}, "first": {}, "rows": {}}
+    assert result == {
+        "available": False,
+        "busy": False,
+        "last": {},
+        "first": {},
+        "rows": {},
+        "units": {},
+    }
 
 
 async def test_the_newest_hourly_row_per_orphan(recorder_mock, hass: HomeAssistant) -> None:
@@ -68,6 +75,7 @@ async def test_the_newest_hourly_row_per_orphan(recorder_mock, hass: HomeAssista
     }
     assert result["first"]["sensor.gone"] == (old - timedelta(hours=2)).timestamp()
     assert result["rows"] == {"sensor.gone": 3, "sensor.renamed": 2, "sensor.empty": 0}
+    assert result["units"]["sensor.gone"] == {"unit": "%", "family": "unitless"}
 
 
 async def test_a_busy_recorder_reports_busy(recorder_mock, hass: HomeAssistant) -> None:
@@ -94,3 +102,33 @@ async def test_given_ids_are_answered_instead_of_the_orphans(
         hass, snapshot("sensor.gone"), ["sensor.live", "sensor.none"], refresh=True
     )
     assert result["last"] == {"sensor.live": top.timestamp(), "sensor.none": None}
+
+
+async def test_detail_counts_the_rows_per_table(recorder_mock, hass: HomeAssistant) -> None:
+    from custom_components.ha_housekeeper.statistics_detail import statistic_detail
+
+    top = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    seed(hass, "sensor.gone", [top - timedelta(hours=2), top - timedelta(hours=1), top])
+    await async_wait_recording_done(hass)
+
+    result = await statistic_detail(hass, "sensor.gone", refresh=True)
+
+    assert result["meta"]["unit"] == "%" and result["meta"]["source"] == "recorder"
+    assert result["tables"]["statistics"]["rows"] == 3
+    assert result["tables"]["states"]["rows"] == 0
+    assert result["origin"]["kind"] == "unknown"
+
+
+async def test_rows_come_in_pages_newest_first(recorder_mock, hass: HomeAssistant) -> None:
+    from custom_components.ha_housekeeper.statistics_detail import statistic_rows
+
+    top = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    seed(hass, "sensor.gone", [top - timedelta(hours=h) for h in range(30)])
+    await async_wait_recording_done(hass)
+
+    first = await statistic_rows(hass, "sensor.gone", 1, 25, refresh=True)
+    second = await statistic_rows(hass, "sensor.gone", 2, 25, refresh=True)
+
+    assert first["total"] == 30 and len(first["rows"]) == 25 and len(second["rows"]) == 5
+    assert first["rows"][0]["start"] == top.timestamp()
+    assert second["rows"][0]["start"] < first["rows"][-1]["start"]

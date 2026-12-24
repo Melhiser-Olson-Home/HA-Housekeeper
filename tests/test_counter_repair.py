@@ -185,6 +185,22 @@ def test_a_table_without_a_good_row_before_is_skipped_not_guessed() -> None:
     assert changes["short_term"]["skipped"][0]["reason"] == "no_before"
 
 
+def test_a_glitch_older_than_the_five_minute_rows_still_moves_their_sums() -> None:
+    _, glitchy = water()
+    rows = hourly(glitchy)
+    findings = analyse([], rows)
+    last = findings[0]["bad_last"]
+    short = [
+        {"id": i + 1, "ts": last + 600 + i * 300, "state": 91.5, "sum": 500.0 + i} for i in range(6)
+    ]
+    changes = build_changes(findings, short, rows, [], "hold")
+    (tail,) = changes["short_term"]["tails"]
+    assert tail["offset"] == pytest.approx(changes["long_term"]["tails"][0]["offset"])
+    assert tail["from"] == short[0]["ts"] and tail["probe"] == 1
+    assert changes["short_term"]["skipped"] == []
+    assert changes["counts"]["tail_short_term"] == 6
+
+
 # ---- with a real recorder --------------------------------------------------------------------
 
 SENSOR = "sensor.water_meter"
@@ -332,6 +348,33 @@ async def test_the_repair_writes_all_three_tables_verifies_and_can_be_undone(
     undo = await scanner.cleanup.undo(plan["plan_id"], None)
     assert undo["results"] == [{"object_id": SENSOR, "outcome": "undone"}]
     assert await instance.async_add_executor_job(_dump, hass) == before
+
+    # The five-minute rows are purged after ten days: undoing a repair then still puts the hourly
+    # rows back, and the rows that are gone are no conflict.
+    purge_plan = build_plan(
+        snapshot,
+        [{"kind": "repair_counter", "object_id": SENSOR, "mode": "hold"}],
+        datetime.now(UTC),
+        counter_data={
+            (SENSOR, "hold", None, None, None): await counter_repair.prepare(hass, SENSOR, "hold")
+        },
+    )
+    scanner.journal.add(purge_plan)
+    with patch("homeassistant.components.backup.async_get_manager", return_value=manager):
+        await run(scanner, purge_plan, [SENSOR])
+
+    def purge_short_term(hass) -> None:
+        from homeassistant.components.recorder.db_schema import StatisticsShortTerm
+        from homeassistant.components.recorder.util import session_scope
+        from sqlalchemy import delete
+
+        with session_scope(hass=hass) as session:
+            session.execute(delete(StatisticsShortTerm))
+
+    await instance.async_add_executor_job(purge_short_term, hass)
+    undo = await scanner.cleanup.undo(purge_plan["plan_id"], None)
+    assert undo["results"] == [{"object_id": SENSOR, "outcome": "undone"}]
+    assert (await instance.async_add_executor_job(_dump, hass))["long"] == before["long"]
 
     # Once someone else changed a row, undoing it would overwrite their change: it is refused.
     again = build_plan(
@@ -585,3 +628,50 @@ def test_spikes_are_found_only_far_outside_what_the_sensor_normally_reports() ->
     stays = temp[:100] + [(t, 85.0) for t, _ in temp[100:]]
     assert find_spikes(stays) == []
     assert find_spikes([(i * 300.0, 5.0) for i in range(200)]) == []
+
+
+async def test_the_scan_finds_a_spike_in_a_measurement(recorder_mock, hass) -> None:
+    """A temperature with one wrong reading of 500 °C is a measurement with one finding."""
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.models import StatisticMeanType
+    from homeassistant.components.recorder.statistics import async_import_statistics
+    from pytest_homeassistant_custom_component.components.recorder.common import (
+        async_wait_recording_done,
+    )
+
+    from custom_components.ha_housekeeper import counter_repair
+
+    means = [20 + (i % 3) * 0.5 for i in range(40)]
+    means[20] = 500.0
+    async_import_statistics(
+        hass,
+        {
+            "mean_type": StatisticMeanType.ARITHMETIC,
+            "has_sum": False,
+            "name": None,
+            "source": "recorder",
+            "statistic_id": "sensor.temperature",
+            "unit_class": "temperature",
+            "unit_of_measurement": "°C",
+        },
+        [
+            {"start": BASE + timedelta(hours=i), "mean": m, "min": m, "max": m}
+            for i, m in enumerate(means)
+        ],
+    )
+    await async_wait_recording_done(hass)
+    found = await get_instance(hass).async_add_executor_job(
+        counter_repair.scan_blocking, hass, None, None, counter_repair.MAX_SPAN
+    )
+    assert found["checked"] == 1
+    (item,) = found["items"]
+    assert item["statistic_id"] == "sensor.temperature" and item["kind"] == "measurement"
+    assert len(item["findings"]) == 1 and item["unit"] == "°C"
+
+
+def test_a_counter_that_resets_every_day_has_no_glitches() -> None:
+    daily = [h * 0.01 + (0.005 if h == 0 else 0) for _ in range(10) for h in range(24)]
+    assert analyse([], hourly(daily)) == []
+    on_a_high_level = [1000 + v for v in daily]
+    on_a_high_level[30] = 5.0  # one real dip on a high level is still found
+    assert len(analyse([], hourly(on_a_high_level, increasing=False))) == 1

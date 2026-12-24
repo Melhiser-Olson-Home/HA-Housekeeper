@@ -1,4 +1,6 @@
 // CleanupMixin: methods of the panel element, mixed into the class in 99-register.js.
+const HELPER_ACTION = /^(press|turn_on|turn_off|set_level|set_hs|set_temperature|set_percentage|open_cover|close_cover|stop_cover|set_cover_position|lock|unlock|open|set_value|select_option|install|disarm|arm_[a-z_]+|trigger|start|set_fan_speed|stop|pause|return_to_base|clean_spot|locate)\/(\d+)\/(.*)$/;
+const STATS_BLOCKS = ["stats_type_differs", "stats_unit_differs", "stats_missing_old", "stats_nothing_to_import"]; // the reasons that leave "no joined statistics" as the way on
 const OPEN_DETAIL_KINDS = ["replace_references", "rename_entity", "migrate_meter"]; // their preview is the point of the row, so it stays open
 
 class CleanupMixin {
@@ -11,12 +13,22 @@ class CleanupMixin {
   quarantineOf(objectId) { return (this.data?.quarantine || []).find(q => q.object_id === objectId) || null; }
 
   // Takes one disabled object out of quarantine again: the journal's undo for just that object, after a question.
+  // The box in the table head: all rows of the page that can be picked.
+  cleanupHeadBox() {
+    const ids = this._cleanupVisible || [];
+    if (!ids.length) return "";
+    const n = ids.filter(id => this.cleanupSel.has(id)).length;
+    return `<input type="checkbox" class="selbox" data-sel-page ${n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selectPage"))}">`;
+  }
+
   releaseControl(q) {
     const key = `${q.object_type || "entity"}:${q.object_id}`;
+    if (!q.plan_id) return `<small>${this.t("releaseByHand")}</small>`;
     if (this.releaseConfirm === key) {
       return `<span class="qconfirm" role="group" aria-label="${this.esc(this.t("releaseQuestion"))}"><span>${this.t("releaseQuestion")}</span><button class="btn" data-release-yes="${this.esc(key)}">${this.t("yes")}</button><button class="btn" data-release-no>${this.t("cancelRun")}</button></span>`;
     }
-    return `<button class="btn" data-release="${this.esc(key)}" ${this.cleanupRunning() ? "disabled" : ""}>${this.t("releaseAction")}</button>`;
+    if (this.cleanupRunning()) return "";
+    return this.rowMenuHtml([["mdi:lock-open-variant-outline", "releaseAction", `data-release="${this.esc(key)}"`], (q.object_type || "entity") === "entity" && this.canMoreInfo(q.object_id) ? ["mdi:information-outline", "openEntity", `data-more-info="${this.esc(q.object_id)}"`] : null]);
   }
 
   async releaseQuarantine(key) {
@@ -36,14 +48,15 @@ class CleanupMixin {
 
   // The tiles of the Cleanup view: one job each, with the number of things to do; the chosen one is marked.
   cleanupTiles(tabs, open) {
-    return this.navTiles("cleanup", tabs.map(t => ({ ...t, tone: t.count ? t.tone : "mute" })), open, this.t("cleanup"));
+    return this.navTiles("cleanup", tabs, open, this.t("cleanup"), true);
   }
 
-  // Devices without a working entity: nothing there to lose by quarantining them.
+  // Devices without a working entity: nothing there to lose by quarantining them. Marked, labelled or excepted ones stay out.
   deviceCandidates() {
     const members = new Map();
     for (const o of this.data.objects) if (o.object_type === "entity" && o.device_id) (members.get(o.device_id) || members.set(o.device_id, []).get(o.device_id)).push(o);
-    return this.data.objects.filter(o => o.object_type === "device" && o.status !== "disabled" && (members.get(o.object_id) || []).every(e => ["orphaned", "unavailable", "unknown", "disabled"].includes(e.status)))
+    const kept = o => o.marked_keep || o.excepted || (o.labels || []).includes("housekeeper_ignore");
+    return this.data.objects.filter(o => o.object_type === "device" && o.status !== "disabled" && !kept(o) && !(members.get(o.object_id) || []).some(kept) && (members.get(o.object_id) || []).every(e => ["orphaned", "unavailable", "unknown", "disabled"].includes(e.status)))
       .map(item => ({ item, finding: null, quarantine: null, count: (members.get(item.object_id) || []).length }));
   }
 
@@ -51,19 +64,69 @@ class CleanupMixin {
     return (this.data.quarantine || []).filter(q => (q.object_type || "entity") === type).map(q => ({ item: this.findObject(`${type}:${q.object_id}`), finding: null, quarantine: q })).filter(r => r.item);
   }
 
+  // Entities a loaded integration no longer provides: removed without quarantine, so they stand
+  // with the quarantined ones and not among those to disable.
+  notProvidedRows() {
+    const held = new Set((this.data.quarantine || []).map(q => q.object_id));
+    return this.data.findings.filter(f => !f.ignored && !f.watching && f.rule_id === "entity.not_provided" && !held.has(f.object_id))
+      .map(f => ({ item: this.findObject(`entity:${f.object_id}`), finding: f })).filter(r => r.item?.reason === "not_provided");
+  }
+
   cleanupCandidates(kind = this.cleanupKind) {
-    if (kind === "remove_entity") return this.quarantineRows("entity");
+    // Entries no longer provided have a tab of their own; they need no quarantine.
+    if (kind === "remove_entity") {
+      const tab = this.viewTab?.cleanup;
+      return [...(tab === "provided" ? [] : this.quarantineRows("entity")), ...(tab === "quarantine" ? [] : this.notProvidedRows())];
+    }
     if (kind === "remove_device" || kind === "forget_device") return this.quarantineRows("device");
     if (kind === "disable_device") return this.deviceCandidates();
     const seen = new Set(), rows = [];
     for (const f of this.data.findings) {
       if (f.ignored || !f.rule_id.startsWith("entity.") || !["orphaned", "unavailable"].includes(f.classification) || seen.has(f.object_id)) continue;
       const item = this.findObject(`entity:${f.object_id}`);
-      if (!item) continue;
+      if (!item || item.reason === "not_provided") continue;
       seen.add(f.object_id);
       rows.push({ item, finding: f });
     }
     return rows;
+  }
+
+  // The rows of the entries no longer provided, with the entities of a device under a row of their own inside
+  // their integration. `rows` is the list as shown (sorted by integration), `list` everything search and filters
+  // leave over: the box of a device picks from that, folded or not. Folded is the start; while the list is
+  // narrowed the devices start open, so what was looked for is seen.
+  deviceRows(rows, list, narrowed) {
+    const { natural } = this.collators();
+    const device = r => (r.item.device_id ? this.findObject(`device:${r.item.device_id}`) : null);
+    const keyOf = r => (device(r) ? `${r.item.platform || "–"}:${r.item.device_id}` : "");
+    const picks = {};
+    for (const r of list) if (keyOf(r)) (picks[keyOf(r)] ||= []).push(r.item.object_id);
+    const platforms = new Map();
+    for (const r of rows) {
+      const platform = r.item.platform || "–", key = keyOf(r);
+      const units = platforms.get(platform) || platforms.set(platform, new Map()).get(platform);
+      if (!key) units.set(r.item.object_id, { name: r.item.name, row: r });
+      else if (units.has(key)) units.get(key).members.push(r);
+      else units.set(key, { name: device(r).name || r.item.device_id, key, members: [r] });
+    }
+    this._devPicks = picks;
+    return [...platforms.values()].flatMap(units => [...units.values()].sort((a, b) => natural.compare(String(a.name ?? ""), String(b.name ?? ""))).flatMap(unit => {
+      if (unit.row) return [unit.row];
+      const fold = `${narrowed ? "provq" : "prov"}:${unit.key}`;
+      const deciding = unit.members.some(r => this.rowDecide(r.finding));
+      const head = { device: unit.key, fold, name: unit.name, open: deciding || this.foldOpen(fold, narrowed), item: { platform: unit.members[0].item.platform } };
+      return head.open ? [head, ...unit.members.map(r => ({ ...r, under: head }))] : [head];
+    }));
+  }
+
+  deviceRowBox(key) {
+    const ids = this._devPicks?.[key] || [], n = ids.filter(id => this.cleanupSel.has(id)).length;
+    const name = this.findObject(`device:${key.slice(key.indexOf(":") + 1)}`)?.name || "";
+    return `<input type="checkbox" class="selbox" data-sel-dev="${this.esc(key)}" ${n && n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selDevice", { name }))}">`;
+  }
+
+  deviceRowName(head) {
+    return `<button type="button" class="devfold" data-fold="${this.esc(head.fold)}" aria-expanded="${head.open}"><ha-icon icon="mdi:chevron-${head.open ? "down" : "right"}"></ha-icon>${this.tile("device", "")}<strong class="cut">${this.esc(head.name)}</strong><span class="devcount">(${this.formatNumber(this._devPicks[head.device].length)})</span></button>`;
   }
 
   // The word that has to be typed before a plan runs: the strongest action in it decides.
@@ -78,6 +141,45 @@ class CleanupMixin {
     return this.t("confirmWord");
   }
 
+  // The removals that would run, against everything of that kind: null while it stays below the limit.
+  largeRemoval(plan, run) {
+    const totals = plan.summary?.totals || {};
+    const found = [["entity", ["remove_entity"], "largeShareEntity"], ["device", ["remove_device", "forget_device"], "largeShareDevice"]].map(([key, kinds, text]) => {
+      const count = run.filter(a => kinds.includes(a.kind)).length, total = totals[key] || 0;
+      return { count, total, text, share: total ? count / total : 0 };
+    }).filter(item => item.count && item.share >= LARGE_REMOVAL_SHARE);
+    return found.sort((a, b) => b.share - a.share)[0] || null;
+  }
+
+  // What the plan would run now: executable, and "to review" only when explicitly confirmed.
+  runActions(plan) {
+    return plan.actions.filter(a => a.executable && !this.resWaits(a));
+  }
+
+  // The steps the protection mode would refuse; the server checks again, this only warns before the click.
+  modeBlocked(plan) {
+    const rules = this.data?.meta?.protection_rules, rank = rules?.modes?.indexOf(this.data?.meta?.protection);
+    if (!rules || rank === undefined || rank < 0) return [];
+    const need = a => (rules.full_only.includes(a.kind) || a.recorder ? 2 : 1);
+    return this.runActions(plan).filter(a => rank < need(a));
+  }
+
+  modeName() { return this.t(`mode_${this.data.meta.protection}`); }
+
+  modeHint(blocked) {
+    return `<div class="factnote"><strong>${this.t("modeBlockTitle", { mode: this.modeName() })}</strong><small>${this.tCount("modeBlockText", blocked.length)}</small><button class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button></div>`;
+  }
+
+  largeRemovalWarning(plan) {
+    const large = this.largeRemoval(plan, this.runActions(plan));
+    return large ? { title: this.t(large.text, { count: large.count, total: large.total, percent: Math.round(large.share * 100) }), hint: this.t("largeShareHint") } : null;
+  }
+
+  largeRemovalNote(plan) {
+    const warn = this.largeRemovalWarning(plan);
+    return warn ? `<div class="outcome warn" role="status"><ha-icon icon="mdi:alert-outline"></ha-icon><span><strong>${this.esc(warn.title)}</strong><small>${this.esc(warn.hint)}</small></span></div>` : "";
+  }
+
   confirmSummary(plan, count) {
     const executable = plan.actions.filter(a => a.executable);
     const devices = executable.some(a => DEVICE_KINDS.includes(a.kind));
@@ -86,16 +188,29 @@ class CleanupMixin {
       : executable.some(a => REPAIR_KINDS.includes(a.kind)) ? "confirmedSummaryRepair"
       : executable.some(a => a.kind === "add_label") ? "confirmedSummaryLabel"
       : executable.some(a => a.kind === "set_area") ? "confirmedSummaryArea"
+      : executable.some(a => a.kind === "set_entity_state") ? "confirmedSummaryState"
+      : executable.some(a => a.kind === "set_exposure") ? "confirmedSummaryExposure"
+      : executable.some(a => a.kind === "set_expose_new") ? "confirmedSummaryExposeNew"
+      : executable.some(a => a.kind === "remove_resource") ? "confirmedSummaryResource"
+      : executable.some(a => a.kind === "reload_integration") ? "confirmedSummaryReload"
+      : executable.some(a => a.kind === "remove_helper") ? "confirmedSummaryHelper" : executable.some(a => a.kind === "import_helper") ? "confirmedSummaryHelperImport"
       : executable.some(a => a.kind === "rename_entity") ? "confirmedSummaryRename"
       : executable.some(a => a.kind === "replace_references") ? "confirmedSummaryReplace" : executable.some(a => a.kind === "refactor_automation") ? "confirmedSummaryRefactor" : devices ? "confirmedSummaryDeviceDisable" : "confirmedSummary";
     const changes = executable.filter(a => a.kind === "replace_references").flatMap(a => a.sources || []).reduce((n, src) => n + (src.change_count || 0), 0);
-    return this.t(key, { count: key === "confirmedSummaryReplace" ? changes : count });
+    if (key !== "confirmedSummaryReplace") return this.tCount(key, count);
+    // An action, an area or a label is no new entity.
+    const other = executable.some(a => a.kind === "replace_references" && a.target_kind && a.target_kind !== "entity") ? "confirmedSummaryTarget" : key;
+    return this.t(changes === 1 ? `${other}One` : other, { count: changes });
   }
 
   // "trigger/0/entity_id" reads as "Trigger 1 · entity_id"; a path in another shape stays as it is.
   sourceSpot(location) {
     const m = /^(triggers?|conditions?|actions?|sequence)(?:\[(\d+)\]|\/(\d+))(?:[./](.*))?$/.exec(location || "");
-    if (!m) return location || "";
+    if (!m) {
+      // A template helper keeps its actions under their own names: "press/0/action".
+      const h = HELPER_ACTION.exec(location || "");
+      return h ? `${h[1]} · ${this.t("srcAction")} ${Number(h[2]) + 1} · ${h[3]}` : location || "";
+    }
     const word = { trigger: "srcTrigger", condition: "srcCondition", action: "srcAction", sequence: "srcAction" }[m[1].replace(/s$/, "")];
     return `${this.t(word)} ${Number(m[2] ?? m[3]) + 1}${m[4] ? ` · ${m[4]}` : ""}`;
   }
@@ -110,7 +225,7 @@ class CleanupMixin {
     const block = src => {
       const lines = (src.changes || []).slice(0, 5).map(c => `<span class="srcspot">${this.esc(this.sourceSpot(c.location))}</span><span class="srcln del"><i>−</i><span>${this.esc(c.from)}</span></span><span class="srcln add"><i>+</i><span>${this.esc(c.to)}</span></span>`).join("");
       const more = src.change_count > Math.min(5, (src.changes || []).length) ? `<small class="u-dim u-block">${this.t("replaceMoreChanges", { count: src.change_count - Math.min(5, (src.changes || []).length) })}</small>` : "";
-      return `<div class="srcblock"><div class="srchead"><ha-icon icon="${src.type === "energy" ? "mdi:lightning-bolt-outline" : "mdi:file-edit-outline"}"></ha-icon><span><strong>${this.esc(src.name)}</strong><small>${this.esc(this.t(src.type === "energy" ? "energyDashboard" : src.type))} · ${this.esc(this.t("replaceChanges", { count: src.change_count }))}</small></span></div>${src.undo_per_item ? `<small class="u-amber u-block"><ha-icon icon="mdi:alert-outline" class="u-ic14"></ha-icon> ${this.esc(this.t("sourceUndoPerItem"))}</small>` : ""}${lines ? `<div class="srcdiff">${lines}</div>` : ""}${more}</div>`;
+      return `<div class="srcblock"><div class="srchead"><ha-icon icon="${src.type === "energy" ? "mdi:lightning-bolt-outline" : "mdi:file-edit-outline"}"></ha-icon><span><strong>${this.esc(src.name)}</strong><small>${this.esc(this.t(src.type === "energy" ? "energyDashboard" : src.type))} · ${this.esc(this.tCount("replaceChanges", src.change_count))}</small></span></div>${src.undo_per_item ? `<small class="u-amber u-block"><ha-icon icon="mdi:alert-outline" class="u-ic14"></ha-icon> ${this.esc(this.t("sourceUndoPerItem"))}</small>` : ""}${lines ? `<div class="srcdiff">${lines}</div>` : ""}${more}</div>`;
     };
     const shown = open.slice(0, 3), folded = open.slice(3);
     const foldedHtml = folded.length ? `<details class="rowdetails"><summary>${this.t("replaceMoreSources", { count: folded.length })}</summary>${folded.map(block).join("")}</details>` : "";
@@ -121,7 +236,7 @@ class CleanupMixin {
   // What a meter change will do: the timeline of the two series, the facts behind it, the ID move and the transition.
   meterDetail(action) {
     const s = action.statistics || {}, lines = [];
-    const day = ts => this.formatDate(ts * 1000).split(",")[0];
+    const day = ts => this.formatDay(ts * 1000);
     const join = action.mode !== "id" && s.import_count;
     let timeline = "", facts = "";
     if (join) {
@@ -129,14 +244,15 @@ class CleanupMixin {
       timeline = `<div class="mtl"><div class="mtlbar"><div class="a">${this.t("meterTlOld")}</div>${gap ? `<div class="gap">${this.t("meterTlGap", { hours: s.gap_hours })}</div>` : ""}<div class="b">${this.t("meterTlNew")}</div></div><div class="mtlaxis"><span>${this.esc(day(s.old_first))}</span><span>${s.switch ? this.esc(day(s.switch)) : ""}</span><span>${this.t("meterTlNow")}</span></div></div>`;
       const fact = (head, text) => `<div class="mfact"><b>${head}</b><small>${this.esc(text)}</small></div>`;
       const list = [fact(this.t("meterFactCopy", { count: this.formatNumber(s.import_count) }), this.t("meterFactCopyText", { from: day(s.old_first), to: day(s.old_last) }))];
+      if (s.converted_from) list.push(fact(this.esc(`${s.converted_from} → ${s.unit}`), this.t("reason_stats_unit_converted")));
       if (s.offset !== null && s.offset !== undefined) list.push(fact(`+${this.formatNumber(Math.round(s.offset * 1000) / 1000)} ${this.esc(s.unit || "")}`, this.t("meterFactOffset")));
       if (s.dropped_overlap) list.push(fact(this.t("meterFactOverlap", { count: s.dropped_overlap }), this.t("meterFactOverlapText")));
       if (s.gap_hours > 0) list.push(fact(this.t("meterFactGap", { hours: s.gap_hours }), this.t("meterFactGapText")));
       facts = `<div class="mfacts">${list.join("")}</div>`;
     }
-    if (action.mode !== "statistics" && action.alt_id) lines.push(this.t("meterIdMove", { old: action.object_id, alt: action.alt_id, new: action.target }));
+    if (["both", "id"].includes(action.mode) && action.alt_id) lines.push(this.t("meterIdMove", { old: action.object_id, alt: action.alt_id, new: action.target }));
     const before = (s.preview?.before || []), after = (s.preview?.after || []);
-    const cell = row => `${this.esc(day(row.start))}: ${this.esc(this.formatNumber(Math.round((row.sum_after ?? row.sum ?? 0) * 1000) / 1000))}`;
+    const cell = row => `${this.esc(day(row.start))}: ${this.esc(this.formatNumber(Math.round((row.sum_after ?? row.sum ?? row.mean ?? 0) * 1000) / 1000))}${s.unit ? ` ${this.esc(s.unit)}` : ""}`;
     const rows = before.length || after.length ? `<details class="rowdetails"><summary>${this.t("meterPreviewRows")}</summary><small class="u-dim u-block">${[...before, ...after].map(cell).join(" · ")}</small></details>` : "";
     const kept = action.result?.statistics_kept ? `<small class="u-block">${this.t("meterStatsKept")}</small>` : "";
     return `<span class="u-pt6 u-block">${timeline}${facts}${lines.map(l => `<small class="u-block">${this.esc(l)}</small>`).join("")}${rows}${kept}</span>`;
@@ -147,27 +263,38 @@ class CleanupMixin {
     const purges = this.purges || [];
     if (!purges.length) return "";
     const me = this._hass?.user?.id;
-    const purgeRows = purges.map(p => {
+    const cells = p => {
       const what = this.t("purgeEntry", { removed: this.formatNumber(p.removed.length), skipped: this.formatNumber(p.skipped.length) });
       const who = p.by && p.by === me ? this.t("purgeByYou") : p.by ? this.t("purgeByOther") : "";
-      const parts = [this.formatDate(p.at), what, p.states ? this.t("purgeWithStates") : "", p.backup ? this.t("purgeBackup", { job: p.backup.job_id || "—" }) : this.t("purgeNoBackup"), who, p.error ? this.t("purgeError", { error: p.error }) : ""];
-      return `<div class="row"><span class="tile ${p.error ? "warn" : "mute"}"><ha-icon icon="mdi:database-remove-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(p.removed.slice(0, 3).join(", ") + (p.removed.length > 3 ? ` +${p.removed.length - 3}` : "") || this.t("purgeNothing"))}</strong><small>${parts.filter(Boolean).map(x => this.esc(x)).join(" · ")}</small></span></div>`;
+      const details = [what, p.states ? this.t("purgeWithStates") : "", p.backup ? this.t("purgeBackup", { job: p.backup.job_id || "—" }) : this.t("purgeNoBackup"), who, p.error ? this.t("purgeError", { error: p.error }) : ""].filter(Boolean).join(" · ");
+      return { names: p.removed.slice(0, 3).join(", ") + (p.removed.length > 3 ? ` +${p.removed.length - 3}` : "") || this.t("purgeNothing"), details };
+    };
+    const table = this.sysList("purgejournal", purges, {
+      sort: "when", dir: "desc",
+      sorts: [{ key: "when", label: "purgeColWhen", dir: "desc", get: p => p.at }, { key: "what", label: "purgeColWhat", dir: "asc", get: p => p.removed.length }],
+      text: p => `${cells(p).names} ${cells(p).details} ${this.formatDate(p.at)}`, tie: p => p.at, empty: "purgeNothing",
+      columns: [
+        { key: "when", label: "purgeColWhen", dir: "desc", cell: p => this.esc(this.formatDate(p.at)) },
+        { key: "what", label: "purgeColWhat", dir: "asc", cell: p => `${p.error ? '<span class="pill warn">!</span> ' : ""}${this.esc(cells(p).names)}` },
+        { key: "details", label: "purgeColDetails", sortable: false, cell: p => this.esc(cells(p).details) },
+      ],
     });
-    const pg = this.paginate("purgejournal", purgeRows), rows = pg.rows.join("") + pg.footer;
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("purgeJournal")} (${purges.length})</h2><p>${this.t("purgeJournalHint")}</p></div></div>${rows}</div>`;
+    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("purgeJournal")} (${purges.length})</h2><p>${this.t("purgeJournalHint")}</p></div></div>${table}</div>`;
   }
 
   async loadJournal() {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/plan_list" });
-      this.journal = reply.plans || []; this.purges = reply.purges || [];
-    } catch (_) { this.journal = []; }
+      this.journal = reply.plans || []; this.purges = reply.purges || []; this.removed = reply.removed || []; this.journalError = "";
+      this.markLoaded("journal");
+    } catch (err) { this.journal = []; this.journalError = this.errText(err); }
     this.render();
   }
 
   // The journal list holds short entries only; the plan itself is fetched when it is opened.
   async openPlan(planId) {
-    try { this.plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: planId }); this.cleanupError = ""; } catch (err) { this.cleanupError = this.errText(err); }
+    this.reopenedPlanId = planId; this.planChanges = null;
+    try { this.plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: planId }); this.cleanupError = ""; this.showPlanView(); } catch (err) { this.cleanupError = this.errText(err); }
     this.render();
   }
 
@@ -194,9 +321,23 @@ class CleanupMixin {
   recorderOwn(item) {
     if (this.cleanupKind !== "remove_entity" || item.object_type !== "entity" || !this.data?.meta?.recorder_available) return "";
     if (this.energyLocked(item.object_id)) return `<span class="recown lock">${this.t("recOwnLock")}</span>`;
-    const value = this.recorderFor(item.object_id), id = this.esc(item.object_id);
+    const value = this.recorderFor(item.object_id), id = this.esc(item.object_id), rows = this.histRows?.[item.object_id];
     const options = item.has_statistics ? [["keep", "recOwnKeep"], ["statistics", "recOwnStats"], ["states", "recOwnStates"]] : [["keep", "recOwnKeep"], ["states", "recOwnStatesOnly"]];
-    return `<span class="recown"><span class="trimseg" role="radiogroup" aria-label="${this.esc(this.t("recChoiceLabel"))}">${options.map(([v, k]) => `<button type="button" class="${value === v ? "on" : ""}" role="radio" aria-checked="${value === v}" data-rec-own="${id}|${v}">${this.t(k)}</button>`).join("")}</span><small>${item.has_statistics ? this.t("recOwnHasStats") : this.t("recOwnNoStats")}</small></span>`;
+    return `<span class="recown"><span class="trimseg" role="radiogroup" aria-label="${this.esc(this.t("recChoiceLabel"))}">${options.map(([v, k]) => `<button type="button" class="${value === v ? "on" : ""}" role="radio" aria-checked="${value === v}" data-rec-own="${id}|${v}">${this.t(k)}</button>`).join("")}</span><small>${rows ? (rows.states || rows.statistics ? this.t("recRows", { states: this.formatNumber(rows.states), stats: this.formatNumber(rows.statistics) }) : this.t("recRowsNone")) : item.has_statistics ? this.t("recOwnHasStats") : this.t("recOwnNoStats")}</small></span>`;
+  }
+
+  // The recorder rows of the entities in view (states and statistics), asked once in a while and kept for the line under the choice.
+  ensureHistRows(ids) {
+    const asked = (this._histAsked ||= new Map()), now = Date.now();
+    const fresh = ids.filter(id => !(now - (asked.get(id) || 0) < 120000)).slice(0, 100);
+    if (!fresh.length || !this.data?.meta?.recorder_available) return;
+    fresh.forEach(id => asked.set(id, now));
+    setTimeout(async () => {
+      try {
+        const reply = await this._hass.callWS({ type: "ha_housekeeper/history_counts", ids: fresh });
+        if (reply?.rows) { Object.assign(this.histRows ||= {}, reply.rows); this.render(); }
+      } catch (_) { /* the line stays as it was */ }
+    }, 0);
   }
 
   // The plan: how many removals delete what (statistics, statistics and history), keep their data, or are locked by the Energy dashboard.
@@ -212,28 +353,31 @@ class CleanupMixin {
 
   async createPlan() {
     if (this.cleanupKind === "exchange_device") return this.createExchangePlan();
-    const pair = this.cleanupKind === "replace_references" ? [this.replOld, this.replNew] : this.cleanupKind === "migrate_meter" ? [this.meterOld, this.meterNew] : this.cleanupKind === "repair_counter" ? [this.counterSel, "-"] : null;
+    const pair = this.cleanupKind === "replace_wizard" ? [this.replOld, this.replNew] : this.cleanupKind === "repair_counter" ? [this.counterSel, "-"] : null;
     if (pair ? !(pair[0] && pair[1]) : !this.cleanupSel.size) return;
     this.cleanupBusy = true; this.cleanupError = ""; this.render();
     try {
-      const actions = this.cleanupKind === "replace_references" ? [{ kind: "replace_references", object_id: this.replOld, target: this.replNew }]
-        : this.cleanupKind === "migrate_meter" ? [{ kind: "migrate_meter", object_id: this.meterOld, target: this.meterNew, mode: this.meterMode }]
+      const actions = this.cleanupKind === "replace_wizard" ? this.rwOneActions()
         : this.cleanupKind === "repair_counter" ? [this.counterRangeReq ? { kind: "repair_range", object_id: this.counterSel, mode: this.counterRangeReq.mode, range: this.counterRangeReq.range } : { kind: "repair_counter", object_id: this.counterSel, mode: this.counterMode || "hold" }]
-        : [...this.cleanupSel].map(object_id => ({ kind: this.cleanupKind, object_id, ...(REMOVAL_KINDS.includes(this.cleanupKind) && this.recorderFor(object_id) !== "keep" ? { recorder: this.recorderFor(object_id) } : {}) }));
+        : this.capIds([...this.cleanupSel]).map(object_id => ({ kind: this.cleanupKind, object_id, ...(REMOVAL_KINDS.includes(this.cleanupKind) && this.recorderFor(object_id) !== "keep" ? { recorder: this.recorderFor(object_id) } : {}) }));
+      const taken = new Set(actions.map(a => a.object_id)), capped = !pair && this.cleanupSel.size > actions.length;
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
+      if (capped) this.cleanupSel = new Set([...this.cleanupSel].filter(id => !taken.has(id)));
       this.openNewPlan(plan, null); this.toast(this.t("previewReady"));
-    } catch (err) { this.cleanupError = err?.message || String(err); }
+    } catch (err) { this.cleanupError = this.errText(err); }
     this.cleanupBusy = false; this.render();
   }
 
   // Creates a fresh preview with the same objects as an earlier plan, for example one that was aborted.
+  // `swap`: one blocked row is planned the other way ({ object_id, way: "replace" | "id" }).
   // `full`: the small backup failed and the person chose the full one (as the backup settings say).
-  async repeatPlan(plan, full = false) {
+  async repeatPlan(plan, full = false, swap = null) {
     this.cleanupBusy = true; this.cleanupError = ""; this.render();
     try {
       const actions = plan.actions.map(a => {
+        if (swap && a.object_id === swap.object_id) return swap.way === "replace" ? { kind: "replace_references", object_id: a.object_id, target: a.target } : { kind: "migrate_meter", object_id: a.object_id, target: a.target, mode: "id" };
         const r = { kind: a.kind, object_id: a.object_id };
-        for (const key of ["target", "mode", "range", "recorder", "fix", "values", "tables"]) if (a[key]) r[key] = a[key];
+        for (const key of ["target", "target_kind", "mode", "range", "recorder", "fix", "values", "tables"]) if (a[key]) r[key] = a[key];
         if (a.kind === "purge_statistics") r.states = Boolean(a.states);
         if (a.kind === "trim_history") r.keep_days = a.keep_days;
         return r;
@@ -244,17 +388,65 @@ class CleanupMixin {
     this.cleanupBusy = false; this.render();
   }
 
+  // What the backend refused, in the language of the panel: its sentence, then its code, else the sentence as sent.
   errText(err) {
-    const key = `err_${err?.code}`;
-    return TEXT[this.lang][key] ? this.t(key) : (err?.message || String(err));
+    const raw = err?.message || String(err), has = key => TEXT[this.lang]?.[key] || TEXT.en[key];
+    const key = [ERR_MESSAGE_KEYS[raw], `err_${err?.code}`].find(has);
+    if (key) return this.t(key);
+    if (/_failed$/.test(err?.code || "")) return this.t("err_failed", { detail: raw.replace(/^\w+: /, "") });
+    const refused = /^Not accepted: (.+)$/.exec(raw);
+    return refused ? this.t("err_not_accepted", { detail: refused[1] }) : raw;
   }
 
-  async confirmPlan() {
+  // An open preview is a plan that was neither confirmed nor run; it can only be confirmed for 24 hours.
+  isOpenPreview(plan) { return (plan.status || "dry_run") === "dry_run" && !plan.executed && !plan.run; }
+  planStale(plan) { return this.isOpenPreview(plan) && Date.now() - new Date(plan.created_at).getTime() > 24 * 3600 * 1000; }
+
+  // A preview that was opened again from a list, or is older than 5 minutes, is checked against the current
+  // state before it is confirmed. Only one just made in this view and confirmed at once is taken as it is.
+  planNeedsCheck(plan) { return this.reopenedPlanId === plan.plan_id || Date.now() - new Date(plan.created_at).getTime() > 5 * 60 * 1000; }
+
+  // The same requests judged again as a new preview; the old preview is dropped.
+  async renewPlan(planId) {
+    if (this.cleanupBusy) return;
+    this.cleanupBusy = true; this.cleanupError = ""; this.planChanges = null; this.render();
     try {
-      this.confirmation = await this._hass.callWS({ type: "ha_housekeeper/plan_confirm", plan_id: this.plan.plan_id, acknowledged: [...this.ack] });
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_renew", plan_id: planId });
+      this.plan = plan; this.reopenedPlanId = null; this.confirmation = null; this.ack = new Set(); this.confirmWord = "";
+      this.journal = [plan, ...(this.journal || []).filter(p => p.plan_id !== planId)];
+      this.showPlanView();
+      this.toast(this.t("toastRenewed"));
+    } catch (err) { this.failPlan(err, "renew"); }
+    this.cleanupBusy = false; this.render();
+  }
+
+  // Which step failed is said in the error line; the mark only counts while that error is still the one shown.
+  failPlan(err, from) { this.cleanupError = this.errText(err); this.cleanupErrorFrom = from; this.cleanupErrorStamp = this.cleanupError; this.cleanupErrorCode = err?.code; }
+
+  async confirmPlan(plan = this.plan) {
+    try {
+      this.confirmation = await this._hass.callWS({ type: "ha_housekeeper/plan_confirm", plan_id: plan.plan_id, acknowledged: this.runActions(plan).filter(a => a.verdict === "review").map(a => a.object_id), ...(this.skipBackupOn(plan) ? { skip_backup: true } : {}) });
       this.confirmWord = ""; this.cleanupError = "";
-    } catch (err) { this.cleanupError = this.errText(err); }
+    } catch (err) { this.failPlan(err, "confirm"); }
     this.render();
+  }
+
+  // The plan the person confirmed in the dialog is the one that runs: the page may show another by the time the checks are back.
+  async confirmAndRun() {
+    const plan = this.plan;
+    if (!plan) return;
+    if (this.planNeedsCheck(plan)) {
+      this.cleanupBusy = true; this.render();
+      let check = null;
+      try { check = await this._hass.callWS({ type: "ha_housekeeper/plan_check", plan_id: plan.plan_id }); } catch (err) { if (this.plan?.plan_id === plan.plan_id) this.failPlan(err, "check"); }
+      this.cleanupBusy = false;
+      if (this.plan?.plan_id !== plan.plan_id) { this.render(); return; }
+      if (!check || !check.current) { this.planChanges = check ? check.changed : null; this.render(); return; }
+      this.planChanges = null;
+    }
+    await this.confirmPlan(plan);
+    if (this.plan?.plan_id !== plan.plan_id) { this.confirmation = null; this.render(); return; }
+    if (this.confirmation) await this.executePlan();
   }
 
   async executePlan() {
@@ -267,24 +459,54 @@ class CleanupMixin {
     this.render();
   }
 
-  async cancelPlan() { try { await this._hass.callWS({ type: "ha_housekeeper/plan_cancel" }); } catch (_) { /* nothing running */ } }
+  async cancelPlan() {
+    try { await this._hass.callWS({ type: "ha_housekeeper/plan_cancel" }); }
+    catch (_) { this.toast(this.t("planCancelFailed"), true); }
+  }
+
+  // Home Assistant may rebuild the panel while a plan runs (a lost connection, a tab left in the background):
+  // the open plan is kept per browser tab, so the rebuilt panel returns to its page instead of the overview.
+  rememberPlan(planId) {
+    try { if (planId) globalThis.sessionStorage?.setItem("ha_housekeeper.open_plan", planId); else globalThis.sessionStorage?.removeItem("ha_housekeeper.open_plan"); } catch (_) { /* the page just starts at the overview */ }
+  }
+
+  async restoreOpenPlan() {
+    let id = null;
+    try { id = globalThis.sessionStorage?.getItem("ha_housekeeper.open_plan"); } catch (_) { /* none */ }
+    if (!id || this.plan) return;
+    await this.openPlan(id);
+    if (!this.plan) { this.rememberPlan(null); return; }
+    if (["running", "backup"].includes(this.plan.status) || (this.plan.status === "executed" && !this.plan.verification)) this.pollPlan(id);
+  }
 
   // Follow a running plan until it stops; the plan object is replaced everywhere it is shown.
   async pollPlan(planId) {
     this._polling = planId;
-    let tries = 0;
-    while (this._polling === planId) {
+    this.rememberPlan(planId);
+    let tries = 0, failed = 0;
+    while (this._polling === planId && !this._gone) {
       try {
         const res = await this._hass.callWS({ type: "ha_housekeeper/plan_status", plan_id: planId });
+        failed = 0;
         this.adoptPlan(res.plan); this.planProgress = res.progress; this.render();
         const verifying = res.plan.status === "executed" && !res.plan.verification && (tries += 1) < 60;
         if (!res.progress.running && res.plan.status !== "running" && !verifying) break;
-      } catch (_) { break; }
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      } catch (_) {
+        // A single failed poll must not end the follow-up: the plan keeps running on the server.
+        failed += 1;
+        if (failed === 1) this.toast(this.t("planStatusLost"), true);
+        if (failed >= 15) break;
+      }
+      await new Promise(resolve => setTimeout(resolve, Math.min(1000 * (failed + 1), 5000)));
     }
     this._polling = null; this.planProgress = null;
     if (this.plan?.plan_id === planId && ["verified", "executed", "partial", "aborted"].includes(this.plan.status)) this.toast(this.t(`toast_${this.plan.status}`));
     if (this.data) this.load(false);
+    if (this.plan?.plan_id === planId) this.resRefresh(this.plan);
+    if (this.plan?.plan_id === planId) this.fcRoundPlanRan?.(this.plan);
+    // Chosen in the move view: the plan that deletes the old statistics opens by itself once the move is verified; it still asks.
+    const after = this.purgeOldAfter === planId; if (after) this.purgeOldAfter = null;
+    if (after && this.plan?.plan_id === planId && this.purgeOldIds(this.plan).length) { this.purgeOld(); return; }
     this.render();
   }
 
@@ -301,9 +523,11 @@ class CleanupMixin {
     try {
       const res = await this._hass.callWS({ type: "ha_housekeeper/plan_undo", plan_id: this.plan.plan_id, ...(objectIds ? { object_ids: objectIds } : {}) });
       const kindOf = id => this.plan?.actions.find(a => a.object_id === id)?.kind;
-      this.undoMessage = res.results.map(r => `${r.object_id}: ${this.t(r.outcome === "undone" && REMOVAL_KINDS.includes(kindOf(r.object_id)) ? "undo_restored" : r.outcome === "undone" && kindOf(r.object_id) === "add_label" ? "undo_unlabelled" : `undo_${r.outcome}`)}`).join(" · ");
+      const nameOf = id => this.plan?.actions.find(a => a.object_id === id)?.name || id;
+      this.undoMessage = res.results.map(r => `${nameOf(r.object_id)}: ${this.t(r.outcome === "undone" && REMOVAL_KINDS.includes(kindOf(r.object_id)) ? "undo_restored" : r.outcome === "undone" && kindOf(r.object_id) === "add_label" ? "undo_unlabelled" : r.outcome === "undone" && kindOf(r.object_id) === "remove_resource" ? "undo_relisted" : `undo_${r.outcome}`)}`).join(" · ");
       const status = await this._hass.callWS({ type: "ha_housekeeper/plan_status", plan_id: this.plan.plan_id });
       this.adoptPlan(status.plan);
+      this.resRefresh(status.plan);
       if (this.data) this.load(false);
     } catch (err) { this.cleanupError = this.errText(err); }
     this.render();
@@ -312,23 +536,43 @@ class CleanupMixin {
   // Open previews can be merged into one plan: the backend rebuilds it from the requests and reports conflicts.
   mergeable(plan) { return !plan.executed && !plan.run; }
 
+  // The box in the table head: every plan of the page that can be merged.
+  journalHeadBox(rows) {
+    const ids = (rows || []).filter(p => this.mergeable(p)).map(p => p.plan_id);
+    if (!ids.length) return "";
+    const n = ids.filter(id => this.mergeSel?.has(id)).length;
+    return `<input type="checkbox" class="selbox" data-merge-page="${this.esc(ids.join(","))}" ${n === ids.length ? "checked" : ""} ${n && n < ids.length ? "data-partial" : ""} aria-label="${this.esc(this.t("selectPage"))}">`;
+  }
+
   async mergePlans() {
     const ids = [...(this.mergeSel || [])].filter(id => (this.journal || []).some(p => p.plan_id === id && this.mergeable(p)));
-    if (ids.length < 2 || this.cleanupBusy) return;
+    if (ids.length < 2 || ids.length > 10 || this.cleanupBusy) return;
     this.cleanupBusy = true; this.cleanupError = ""; this.mergeNote = ""; this.render();
     try {
       const result = await this._hass.callWS({ type: "ha_housekeeper/plan_merge", plan_ids: ids });
       this.plan = result.plan; this.confirmation = null; this.ack = new Set(); this.confirmWord = ""; this.mergeSel = new Set();
+      this.showPlanView();
       this.journal = [result.plan, ...(this.journal || []).filter(p => !result.merged.includes(p.plan_id))];
       this.mergeNote = result.conflicts.length ? this.t("mergeConflicts", { count: result.conflicts.length, list: result.conflicts.slice(0, 5).map(c => `${c.object_id} (${c.kinds.join(" / ")})`).join(", ") }) : this.t("mergeDone", { count: result.merged.length });
     } catch (err) { this.cleanupError = this.errText(err); }
     this.cleanupBusy = false; this.render();
   }
 
+  // Deletes the picked previews; a plan that ran is never in the picks (it is not mergeable) and the server refuses it anyway.
+  async deletePlans() {
+    const ids = [...(this.mergeSel || [])].filter(id => (this.journal || []).some(p => p.plan_id === id && this.mergeable(p)));
+    if (!ids.length) return;
+    for (const id of ids) { try { await this._hass.callWS({ type: "ha_housekeeper/plan_delete", plan_id: id }); } catch (_) { /* already gone */ } }
+    this.journal = (this.journal || []).filter(p => !ids.includes(p.plan_id));
+    this.mergeSel = new Set();
+    if (this.plan && ids.includes(this.plan.plan_id)) { this.leavePlan(); return; }
+    this.render();
+  }
+
   async deletePlan(id) {
     try { await this._hass.callWS({ type: "ha_housekeeper/plan_delete", plan_id: id }); } catch (_) { /* already gone */ }
     this.journal = (this.journal || []).filter(p => p.plan_id !== id);
-    if (this.plan?.plan_id === id) this.plan = null;
+    if (this.plan?.plan_id === id) { this.leavePlan(); return; }
     this.render();
   }
 
@@ -345,10 +589,13 @@ class CleanupMixin {
     if (!needsBackup) steps.push({ id: "stepBackup", state: "skipped", note: this.t("stepBackupSkipped") });
     else if (backupFailure) steps.push({ id: "stepBackup", state: "failed", note: [this.t(`abort_${backupFailure}`), ...(plan.events || []).filter(e => e.error).slice(-2).map(e => e.error), this.t("backupFailHint")].join(" · ") });
     else if (status === "backup") steps.push({ id: "stepBackup", state: "current", note: this.t("backupRunning") });
-    else if (open) steps.push({ id: "stepBackup", state: "todo", note: plan.full_backup ? this.t("backupFullPlanned") : null });
+    else if (open && this.skipBackupOn(plan)) steps.push({ id: "stepBackup", state: "skipped", note: this.t("skipBackupStep") });
+    else if (open) steps.push({ id: "stepBackup", state: "todo", note: [plan.full_backup ? this.t("backupFullPlanned") : "", plan.backup_local ? this.t("backupLocalPlanned") : ""].filter(Boolean).join(" · ") || null });
+    else if (plan.backup_skipped) steps.push({ id: "stepBackup", state: "skipped", note: this.t("skipBackupDone", { date: this.formatDate(plan.backup_skipped.at) }) });
     else {
       const job = plan.backup?.job_id ? this.t("stepBackupJob", { id: plan.backup.job_id }) : "";
-      steps.push({ id: "stepBackup", state: "done", note: plan.backup?.at ? this.t("stepBackupDone", { date: this.formatDate(plan.backup.at), job }) : null });
+      const name = plan.backup?.name ? this.t("stepBackupName", { name: plan.backup.name }) : "";
+      steps.push({ id: "stepBackup", state: "done", note: plan.backup?.at ? [this.t("stepBackupDone", { date: this.formatDate(plan.backup.at), name, job }), plan.backup.local_only ? this.t("backupLocalDone") : ""].filter(Boolean).join(" · ") : null });
     }
     const ranStates = ["executed", "verified", "undone", "partially_undone"];
     steps.push(status === "running" ? { id: "stepRun", state: "current" }
@@ -361,15 +608,22 @@ class CleanupMixin {
     return steps;
   }
 
-  planStepper(plan, confirming) {
-    const mark = { done: "✓", failed: "!", skipped: "–" };
-    const items = this.planSteps(plan, confirming).map((step, i) => `<li class="step ${step.state}"${step.state === "current" ? ' aria-current="step"' : ""}><span class="mark" aria-hidden="true">${mark[step.state] || i + 1}</span><span class="steptext"><b>${this.t(step.id)}</b><span class="sr-only">: ${this.t(`step${{ done: "Done", current: "Current", todo: "Todo", skipped: "Skipped", failed: "Failed" }[step.state]}`)}</span>${step.note ? `<small>${this.esc(step.note)}</small>` : ""}</span></li>`).join("");
-    const backup = plan.backup ? `<p class="factnote">${this.t("backupRestoreHint")}</p>` : "";
-    return `<ol class="steps" aria-label="${this.esc(this.t("stepsLabel"))}">${items}</ol>${backup}`;
+  // Whether "undo" can change anything for this step; a statistics-only meter change has nothing to put back.
+  undoWorks(action) {
+    const r = action.result;
+    if (r?.state !== "done" || PURGE_KINDS.includes(action.kind) || action.kind === "delete_backup") return false;
+    if (action.kind !== "migrate_meter") return true;
+    return r.mode === "replace_statistics" ? Boolean(r.sources?.length) : Boolean(r.take_id);
+  }
+
+  // A plan that merged statistics and ran without a backup: the undo cannot take the statistics back.
+  statsStayOnUndo(plan) {
+    return !plan.backup && plan.actions.some(a => a.kind === "migrate_meter" && a.result?.state === "done" && a.result.statistics);
   }
 
   // Housekeeper can take every action back except merged statistics, which only a backup restores.
   undoBadge(action) {
+    if (action.kind === "reload_integration") return `<span class="pill mute"><ha-icon icon="mdi:reload" class="u-ic14"></ha-icon>${this.t("undoReload")}</span>`;
     if (action.kind === "delete_backup") return `<span class="pill mute"><ha-icon icon="mdi:delete-forever-outline" class="u-ic14"></ha-icon>${this.t("undoFinal")}</span>`;
     const backupOnly = action.kind === "migrate_meter" || PURGE_KINDS.includes(action.kind);
     return `<span class="pill ${backupOnly ? "warn" : "mute"}"><ha-icon icon="${backupOnly ? "mdi:backup-restore" : "mdi:undo-variant"}" class="u-ic14"></ha-icon>${this.t(backupOnly ? "undoBackupOnly" : "undoHousekeeper")}</span>`;
@@ -378,19 +632,24 @@ class CleanupMixin {
   // One clear line with the end of a run: green when it all worked, amber when something is left, red when nothing was done.
   planOutcome(plan) {
     const status = plan.status, total = plan.actions.length;
-    const done = plan.actions.filter(a => a.result?.state === "done").length;
+    const done = plan.actions.filter(a => a.result?.state === "done" && !a.result.stopped).length;
     const failedCheck = plan.verification && !plan.verification.ok;
-    let tone, icon, text;
+    let tone, icon, text, reason = "";
     if (status === "verified") { tone = "ok"; icon = "mdi:check-circle"; text = this.t("outcomeDone", { done, total }); }
     else if (status === "executed" && !plan.verification) { tone = "mute"; icon = "mdi:progress-clock"; text = this.t("outcomeVerifying", { done, total }); }
     else if (status === "executed" && failedCheck) { tone = "warn"; icon = "mdi:alert-circle"; text = this.t("outcomeCheckFailed", { done, total }); }
     else if (status === "partial") { tone = "warn"; icon = "mdi:alert-circle"; text = this.t("outcomePartial", { done, total }); }
-    else if (status === "aborted") { tone = "red"; icon = "mdi:close-circle"; text = this.t("outcomeAborted"); }
+    else if (status === "aborted") {
+      tone = "red"; icon = "mdi:close-circle"; text = this.t("outcomeAborted");
+      // The reason belongs in the band itself: the person should not have to look for it further down.
+      const why = plan.actions.map(a => a.result?.reason).find(Boolean);
+      if (why) reason = this.t(`abort_${why}`);
+    }
     else return "";
     const doneActions = plan.actions.filter(a => a.result?.state === "done" && a.kind !== "delete_backup");
     const backupOnly = a => ["migrate_meter", ...PURGE_KINDS].includes(a.kind);
     const undo = !doneActions.length ? "" : doneActions.every(backupOnly) ? this.t("outcomeUndoBackup") : doneActions.some(backupOnly) ? this.t("outcomeUndoMixed") : this.t("outcomeUndoYes");
-    return `<div class="outcome ${tone}" role="status"><ha-icon icon="${icon}"></ha-icon><span><strong>${this.esc(text)}</strong>${undo ? `<small>${this.esc(undo)}</small>` : ""}</span></div>`;
+    return `<div class="outcome ${tone}" role="status"><ha-icon icon="${icon}"></ha-icon><span><strong>${this.esc(text)}</strong>${reason ? `<small>${this.esc(reason)}</small>` : ""}${undo ? `<small>${this.esc(undo)}</small>` : ""}</span></div>`;
   }
 
   planCard(plan) {
@@ -403,66 +662,95 @@ class CleanupMixin {
       const tone = settled ? "ok" : idle ? "mute" : { ok: "ok", review: "warn", blocked: "red" }[a.verdict] || "mute";
       const uses = (a.used_by || []).slice(0, 4).map(u => {
         const obj = this.findObject(u.source);
-        return `<button class="chip" data-object="${this.esc(u.source)}">${this.esc(obj?.name || u.source.split(":").slice(1).join(":"))}</button>`;
+        return `<button class="chip" data-object="${this.esc(u.source)}">${this.esc(obj?.name || u.source.split(":").slice(1).join(":"))}${this.isHelper(obj || {}) ? ` <small>(${this.t("helperKind")})</small>` : ""}</button>`;
       }).join("");
       const more = (a.used_by || []).length > 4 ? `<small>+${a.used_by.length - 4}</small>` : "";
-      const reasons = (a.reasons || []).map(r => (r === "quarantine_too_short" && a.quarantine_days_left ? `${this.t("reason_quarantine_too_short")} (${this.t("daysLeftShort", { days: a.quarantine_days_left })})` : this.t(`reason_${r}`))).join(" ");
+      // What blocks the row goes first and in red, with a hint where there is one; the other reasons stay a grey note.
+      const blocking = a.verdict === "blocked" && !(a.reasons || []).every(r => NOTHING_REASONS.includes(r)) ? (a.blocking || []).filter(r => !NOTHING_REASONS.includes(r)) : [];
+      // A meter that cannot join its statistics has two ways on; they are shown once, as cards under the reasons.
+      const fromExchange = this.cleanupKind === "exchange_device", wayBtn = (way, rec) => `<button class="blockopt${rec ? " rec" : ""}" data-block-way="${way}" data-block-obj="${this.esc(a.object_id)}" ${this.cleanupBusy ? "disabled" : ""}><strong>${this.t(way === "replace" ? "exHow_replace" : fromExchange ? "exHow_id" : "meterModeId")}${rec ? `<em>${this.t("blkRecommended")}</em>` : ""}</strong><small>${this.t(way === "replace" ? "blkOptReplaceText" : "blkOptIdText")}</small></button>`;
+      const waysOn = blocking.some(r => STATS_BLOCKS.includes(r)) && !a.result ? `<span class="blockopts">${wayBtn("replace", true)}${wayBtn("id", false)}</span>` : "";
+      // "Nothing uses it" is only true when no place is left to the person.
+      const byHand = (a.sources || []).some(s => !s.writable || s.manual?.length), hintOf = r => `hint_${r === "nothing_to_replace" && byHand ? "replace_by_hand" : r}`;
+      const blockWhy = blocking.length ? `<span class="blockwhy">${blocking.map(r => `<span><strong>${this.esc(this.t(`reason_${r}`))}</strong>${TEXT.de[hintOf(r)] ? `<small>${this.esc(this.t(hintOf(r)))}</small>` : ""}</span>`).join("")}${waysOn ? `<span>${waysOn}</span>` : ""}</span>` : "";
+      const reasons = (a.reasons || []).filter(r => !blocking.includes(r) && !(a.kind === "purge_statistics" && ["irreversible", "with_states"].includes(r))).map(r => (r === "quarantine_too_short" && a.quarantine_days_left ? `${this.t("reason_quarantine_too_short")} (${this.t("daysLeftShort", { days: a.quarantine_days_left })})` : this.t(`reason_${r}`))).join(" ");
       const type = a.object_type || "entity", obj = this.findObject(`${type}:${a.object_id}`);
       const result = a.result;
       const resultPill = result ? `<span class="pill ${{ done: "ok", undone: "mute" }[result.state] || "warn"}">${this.t(`result_${result.state === "done" ? DONE_RESULTS[a.kind] || "done" : result.state}`)}</span>` : "";
-      const sub0 = a.kind === "set_area" ? `${a.object_id} → ${a.area_name || "?"}${a.suggested && a.area_name ? ` (${this.t("areaSuggested")})` : ""}` : a.kind === "add_label" ? `${a.object_id} + ${a.label_name || a.target || "?"}` : a.kind === "replace_references" || a.kind === "migrate_meter" || a.kind === "rename_entity" ? `${a.object_id} → ${a.target || "?"}` : type === "device" ? `${this.t("deviceEntities", { count: (a.entities || []).length })}` : a.object_id;
-      const sub = [sub0 === a.name ? "" : sub0, a.recorder ? this.t(`recChoice_${a.recorder}`) : "", a.kind === "delete_backup" ? [a.backup?.date ? this.formatDate(a.backup.date).split(",")[0] : "", this.formatBytes(a.backup?.size)].filter(Boolean).join(" · ") : "", a.kind === "trim_history" ? this.trimPlanSub(a) : ""].filter(Boolean).join(" · ");
-      const sources = a.kind === "delete_automation" ? this.deleteDiff(a) : a.kind === "replace_references" || a.kind === "rename_entity" ? this.sourceList(a) : a.kind === "refactor_automation" ? this.refactorDiff(a) : a.kind === "migrate_meter" ? this.meterDetail(a) : REPAIR_KINDS.includes(a.kind) ? this.counterDetail(a) : "";
+      const sub0 = a.kind === "remove_resource" ? this.resPlanSub(a) : a.kind === "set_entity_state" ? `${a.object_id} · ${this.t(`stateTarget_${a.target}`)}` : a.kind === "set_area" ? `${a.object_id} → ${a.area_name || "?"}${a.suggested && a.area_name ? ` (${this.t("areaSuggested")})` : ""}` : a.kind === "set_exposure" || a.kind === "set_expose_new" ? this.expoPlanSub(a) : a.kind === "add_label" ? `${a.object_id} + ${a.label_name || a.target || "?"}` : a.kind === "replace_references" || a.kind === "migrate_meter" || a.kind === "rename_entity" ? `${a.object_id} → ${a.target || "?"}` : type === "device" ? `${this.tCount("deviceEntities", (a.entities || []).length)}` : a.object_id;
+      const sub = [sub0 === a.name ? "" : sub0, a.delete_old ? this.t(a.delete_old === "helper" ? "planOldHelper" : "planOldDeleted") : a.disable_old ? this.t("planOldDisabled") : "", a.recorder ? this.t(`recChoice_${a.recorder}`) : "", a.kind === "delete_backup" ? [a.backup?.date ? this.formatDay(a.backup.date) : "", this.formatBytes(a.backup?.size)].filter(Boolean).join(" · ") : "", a.kind === "trim_history" ? this.trimPlanSub(a) : ""].filter(Boolean).join(" · ");
+      const sources = this.planSources(a);
       const abort = result?.state === "not_run" ? ` · ${this.t(`abort_${result.reason}`)}` : result?.stopped ? ` · ${this.t(`abort_${result.stopped}`)}` : "" + (result?.purge?.state === "failed" ? ` · ${this.t("result_purge_failed")}` : "");
-      const ack = "";
-      const undo = result?.state !== "done" || PURGE_KINDS.includes(a.kind) ? "" : this.undoAsk === a.object_id
-        ? `<span class="askrow"><span>${this.t("undoAskOne")}</span><button class="btn danger" data-undo-one-yes="${this.esc(a.object_id)}">${this.t("undoYes")}</button><button class="btn accent" data-undo-no>${this.t("cancelRun")}</button></span>`
-        : `<button class="btn accent" data-undo-one="${this.esc(a.object_id)}"><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoOne")}</button>`;
-      return `<div class="row planrow ${a.verdict === "blocked" ? "dim" : ""}"><span class="tile ${tone}"><ha-icon icon="${settled || idle || a.verdict === "ok" ? "mdi:check" : a.verdict === "review" ? "mdi:alert-outline" : "mdi:close-octagon-outline"}"></ha-icon></span>
-        <span class="row-text"><strong>${obj ? `<button class="link" data-object="${this.esc(`${type}:${a.object_id}`)}">${this.esc(a.name)}</button>` : this.esc(a.name)}</strong><small>${this.esc([sub, reasons, abort.replace(/^ · /, "")].filter(Boolean).join(" · "))}</small>${ack}${keepOpen ? sources : ""}${(keepOpen ? "" : sources) || uses ? `<details class="rowdetails"><summary>${this.t("planDetails")}</summary>${keepOpen ? "" : sources}${uses ? `<span class="chips" style="padding:6px 0 0;border:0">${uses}${more}</span>` : ""}</details>` : ""}</span>
-        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${resultPill}${undo}${a.executable && (result || !(a.reasons || []).includes("irreversible")) ? this.undoBadge(a) : ""}${result ? "" : `<span class="pill ${tone}">${this.t(idle ? "verdictNothing" : a.verdict === "review" && (a.reasons || []).includes("irreversible") ? "verdictIrreversible" : `verdict_${a.verdict}`)}</span>`}</span></div>`;
+      const error = result?.error ? ` (${result.error})` : "";
+      const ack = this.resPlanExtra(plan, a);
+      const undo = !this.undoWorks(a) || a.kind === "reload_integration" ? "" : this.undoAsk === a.object_id
+        ? `<span class="askrow"><span>${this.t("undoAskOne")}</span><button class="btn danger" data-undo-one-yes="${this.esc(a.object_id)}">${this.t("undoYes")}</button><button class="btn" data-undo-no>${this.t("cancelRun")}</button></span>`
+        : `<button class="btn" data-undo-one="${this.esc(a.object_id)}"><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoOne")}</button>`;
+      return `<div class="row planrow ${a.verdict === "blocked" ? "dim" : ""}"${!settled && !idle && a.verdict !== "ok" ? ` data-rowtone="${a.verdict === "blocked" ? "red" : "warn"}"` : ""}><span class="tile ${tone}"><ha-icon icon="${settled || idle || a.verdict === "ok" ? "mdi:check" : a.verdict === "review" ? "mdi:alert-outline" : "mdi:close-octagon-outline"}"></ha-icon></span>
+        <span class="row-text"><strong>${obj ? `<button class="link" data-object="${this.esc(`${type}:${a.object_id}`)}">${this.esc(a.name)}</button>` : this.esc(a.name)}</strong><small>${this.esc([sub, reasons, abort.replace(/^ · /, "") + error].filter(Boolean).join(" · "))}</small>${blockWhy}${ack}${keepOpen ? sources : ""}${(keepOpen ? "" : sources) || uses ? `<details class="rowdetails"><summary>${this.t("planDetails")}</summary>${keepOpen ? "" : sources}${uses ? `<span class="chips planchips">${uses}${more}</span>` : ""}</details>` : ""}</span>
+        <span class="planresult">${resultPill}${undo}${a.executable && (result || !(a.reasons || []).includes("irreversible")) ? this.undoBadge(a) : ""}${result || (a.verdict === "ok" && !idle) ? "" : `<span class="pill ${tone}">${this.t(idle ? "verdictNothing" : a.verdict === "review" && (a.reasons || []).includes("irreversible") ? "verdictIrreversible" : `verdict_${a.verdict}`)}</span>`}</span></div>`;
     });
-    const extra = [sm.uses ? this.t("planUses", { count: sm.uses }) : "", sm.statistics ? this.t("planStats", { count: sm.statistics }) : ""].filter(Boolean).join(" · ");
+    const extra = [sm.uses ? this.tCount("planUses", sm.uses) : "", sm.statistics ? this.t("planStats", { count: sm.statistics }) : ""].filter(Boolean).join(" · ");
     const executable = plan.actions.some(a => a.executable);
     const word = this.planWord(plan), conf = this.confirmation?.plan_id === plan.plan_id ? this.confirmation : null;
     let control = "";
-    if (open && !executable) control = `<p class="factnote">${this.t("nothingExecutable")}</p>`;
+    if (open && this.planStale(plan)) control = `<div class="setrow planfoot"><small class="u-m0">${this.t("planStaleHint")}</small><span class="planfootbtns"><button class="btn" data-plan-close>${this.t("confirmCancel")}</button><button class="btn primary" data-plan-renew="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh"></ha-icon>${this.t("renewPlan")}</button></span></div>`;
+    else if (open && !executable) control = `<p class="factnote">${this.t("nothingExecutable")}</p>`;
     else if (open && !conf) {
-      const review = plan.actions.filter(a => a.verdict === "review" && a.executable);
-      const all = review.length && review.every(a => this.ack.has(a.object_id));
-      const reviewBox = review.length ? `<label class="factnote reportopt"><input type="checkbox" data-ack-all ${all ? "checked" : ""}><span><strong>${this.t("acknowledgeAll", { count: review.length })}</strong><small>${this.t("acknowledgeAllHint")}</small></span></label>` : "";
-      control = `<div class="setrow planfoot">${reviewBox || `<small class="u-m0">${this.t("cleanupDryRun")}</small>`}<button class="btn primary" data-plan-confirm>${this.t("confirmPlan")}</button></div>`;
+      const run = this.runActions(plan);
+      const blocked = this.modeBlocked(plan);
+      const risky = run.some(a => REMOVAL_KINDS.includes(a.kind) || PURGE_KINDS.includes(a.kind) || DELETE_KINDS.includes(a.kind));
+      control = `<div class="setrow planfoot planfootcol"><div><div class="planready"><ha-icon icon="mdi:play-circle-outline" aria-hidden="true"></ha-icon><div><strong class="plansum">${this.t("planReadyTitle")}</strong>${run.length ? `<p class="plantext">${this.confirmSummary(plan, run.length)}</p>` : ""}${plan.actions.some(a => a.kind === "remove_resource") ? "" : `<small>${this.t("cleanupDryRun")}</small>`}</div></div>${this.largeRemovalNote(plan)}${this.purgeStatesSwitch(plan)}${this.planBackupCard(plan)}${blocked.length ? this.modeHint(blocked) : ""}${run.length ? "" : `<small class="dim7">${this.t("nothingToRun")}</small>`}</div><span class="planfootbtns"><button class="btn planback" data-plan-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("wzBack")}</button><button class="btn" data-plan-discard>${this.t("planDiscard")}</button><button class="btn ${risky || this.skipBackupOn(plan) ? "danger" : "primary"}" data-plan-confirm data-risky="${risky}" data-count="${run.length}" ${blocked.length || !run.length ? `disabled title="${this.esc(blocked.length ? this.t("modeBlockTitle", { mode: this.modeName() }) : this.t("nothingToRun"))}"` : ""}>${this.t(this.skipBackupOn(plan) ? "skipBackup" : "runNow")}</button></span></div>`;
     }
-    else if (open && conf) control = `<div class="setrow planfoot"><button class="btn" data-plan-back><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("wzBack")}</button><div><strong>${this.t("confirmPlanTitle")}</strong><small>${this.confirmSummary(plan, conf.execute.length)}</small>${conf.needs_acknowledgement.length ? `<small>${this.t("skippedUnacknowledged", { count: conf.needs_acknowledgement.length })}</small>` : ""}</div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="factnote u-m0">${this.t("confirmTypeWord", { word })}</label><input type="text" data-confirm-word value="${this.esc(this.confirmWord)}" style="max-width:180px" autocomplete="off"><button class="btn ${plan.actions.some(a => a.executable && (REMOVAL_KINDS.includes(a.kind) || PURGE_KINDS.includes(a.kind))) ? "danger" : "primary"}" data-plan-execute ${this.confirmWord.trim().toUpperCase() === word ? "" : "disabled"}>${this.t("runNow")} (${conf.execute.length})</button></div></div>`;
     else if (plan.status === "aborted") {
       const small = plan.actions.some(a => a.result?.reason === "backup_small_failed");
-      const full = small ? `<button class="btn" data-plan-repeat-full="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? "disabled" : ""}><ha-icon icon="mdi:backup-restore"></ha-icon>${this.t("repeatFull")}</button>` : "";
-      control = `<div class="setrow planfoot"><small class="u-m0">${this.t(small ? "repeatFullHint" : "repeatHint")}</small>${full}<button class="btn primary" data-plan-repeat="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? "disabled" : ""}><ha-icon icon="mdi:reload"></ha-icon>${this.t("repeatPlan")}</button></div>`;
+      const full = small ? `<button class="btn" data-plan-repeat-full="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:backup-restore"></ha-icon>${this.t("repeatFull")}</button>` : "";
+      control = `<div class="setrow planfoot"><small class="u-m0">${this.t(small ? "repeatFullHint" : "repeatHint")}</small>${full}<button class="btn primary" data-plan-repeat="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:reload"></ha-icon>${this.t("repeatPlan")}</button></div>`;
     }
     else if (plan.status === "running" || plan.status === "backup") control = `<div class="setrow planfoot"><small class="u-m0">${plan.status === "backup" || this.planProgress?.phase === "backup" ? this.t("backupRunning") : `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`}</small><button class="btn" data-plan-cancel>${this.t("cancelRun")}</button></div>`;
-    else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind))) control = this.undoAsk === "all"
-      ? `<div class="setrow planfoot askbox"><div><strong>${this.t("undoAskAll")}</strong><small>${this.t("undoAskAllHint")}</small></div><span class="askrow"><button class="btn danger" data-undo-all-yes><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoYes")}</button><button class="btn accent" data-undo-no>${this.t("cancelRun")}</button></span></div>`
-      : `<div class="setrow planfoot"><small class="u-m0">${this.esc(this.undoMessage || this.t("undoAllHint"))}</small><button class="btn accent" data-undo-all><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoAll")}</button></div>`;
-    const checks = plan.verification ? `<div class="checkrow"><b>${this.t("verification")}</b>${plan.verification.checks.map(c => `<span class="pill ${c.ok ? "ok" : "red"}">${c.ok ? "✓" : "✗"} ${this.t(`check_${c.check}`)}${c.object_id ? ` (${this.esc(c.object_id)})` : ""}</span>`).join("")}</div>` : "";
+    else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind))) {
+      // Merged statistics only come back from the backup: without one, the undo leaves them and says so.
+      const keeps = this.statsStayOnUndo(plan);
+      const canUndo = plan.actions.some(a => this.undoWorks(a));
+      control = !canUndo
+        ? `<div class="setrow planfoot"><small class="u-m0">${this.t("undoNoneHint")}</small></div>`
+        : this.undoAsk === "all"
+          ? `<div class="setrow planfoot askbox"><div><strong>${this.t("undoAskAll")}</strong><small>${this.t(keeps ? "undoAskAllKeepsStats" : "undoAskAllHint")}</small></div><span class="askrow"><button class="btn danger" data-undo-all-yes><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoYes")}</button><button class="btn" data-undo-no>${this.t("cancelRun")}</button></span></div>`
+          : `<div class="setrow planfoot"><small class="u-m0">${this.esc(this.undoMessage || this.t(keeps ? "undoAllKeepsStats" : "undoAllHint"))}</small><button class="btn" data-undo-all><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoAll")}</button></div>`;
+    }
+    const checks = plan.verification ? `<details class="checkdet"><summary><b>${this.t("verification")}</b></summary><div class="checkrow">${plan.verification.checks.map(c => `<span class="pill ${c.ok ? "ok" : "red"}">${c.ok ? "✓" : "✗"} ${this.t(`check_${c.check}`)}${c.object_id ? ` (${this.esc(c.object_id)})` : ""}</span>`).join("")}</div></details>` : "";
     const stage = this.planStage(plan, Boolean(conf));
+    const footClose = open && !conf && executable && !this.planStale(plan); // the preview has its buttons in the foot
     // Nothing can run: no steps and no confirmation, one clear band and the reasons.
     if (open && !executable) {
       const blocked = plan.actions.filter(a => a.verdict === "blocked").length;
       const nothing = plan.actions.length > 0 && plan.actions.every(a => a.verdict === "blocked" && (a.reasons || []).length > 0 && a.reasons.every(r => NOTHING_REASONS.includes(r)));
-      const why = nothing ? this.t("wzIdleNothing") : blocked && blocked === plan.actions.length ? this.t(blocked === 1 ? "wzIdleBlockedOne" : "wzIdleBlocked", { n: blocked }) : this.t("wzIdleNone");
-      return `<section class="panel" data-plan-card data-plan-idle><div class="panelhead"><div><h2>${this.t("plan_status_dry_run")}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div></div>
-        <div class="outcome ${nothing ? "ok" : "warn"}" role="status"><ha-icon icon="${nothing ? "mdi:check-circle-outline" : "mdi:information-outline"}"></ha-icon><span><strong>${this.t(nothing ? "wzIdleNothingTitle" : "wzIdleTitle")}</strong><small>${this.esc(why)}</small></span></div>${rowList.join("")}${this.reportBlock(plan, `<button class="btn primary" data-plan-close>${this.t("planClose")}</button>`)}</section>`;
+      // Removing what is still enabled waits for its quarantine: the way that works now is disabling it.
+      const first = plan.actions.filter(a => a.kind === "remove_entity" && (a.reasons || []).includes("not_quarantined")).map(a => a.object_id);
+      const why = first.length && first.length === plan.actions.length ? this.t("wzIdleFirstDisable", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : nothing ? this.t("wzIdleNothing") : blocked && blocked === plan.actions.length ? this.t(blocked === 1 ? "wzIdleBlockedOne" : "wzIdleBlocked", { n: blocked }) : this.t("wzIdleNone");
+      const instead = first.length && !this.fcReadOnly() ? `<button class="btn primary" data-plan-disable-instead="${this.esc(first.join(" "))}"><ha-icon icon="mdi:cancel"></ha-icon>${this.t("wzDisableInstead")}</button>` : "";
+      return `<section class="panel" data-plan-card data-plan-idle><div class="panelhead"><div><h2>${this.t("plan_status_dry_run")}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div></div>
+        <div class="outcome ${nothing ? "ok" : "warn"}" role="status"><ha-icon icon="${nothing ? "mdi:check-circle-outline" : "mdi:information-outline"}"></ha-icon><span><strong>${this.t(nothing ? "wzIdleNothingTitle" : "wzIdleTitle")}</strong><small>${this.esc(why)}</small></span></div>${rowList.join("")}${this.reportBlock(plan, `${instead}<button class="btn${instead ? "" : " primary"}" data-plan-close>${this.t("planClose")}</button>`)}</section>`;
     }
-    const rows = this.planRowsShown(plan, rowList);
-    const summary = this.exchangeSummary(plan) + `<p class="factnote">${this.t("planSummary", { total: sm.total ?? 0, ok: sm.ok ?? 0, review: sm.review ?? 0, blocked: sm.blocked ?? 0 })}${extra ? ` ${this.esc(extra)}` : ""}</p>${this.recorderSummary(plan)}`;
-    const flow = `<details class="rowdetails wzflow"><summary>${this.t("wzFlow")}</summary>${this.planStepper(plan, Boolean(conf))}</details>`;
-    const body = stage === 0 ? `${summary}${this.simulationBlock(plan)}${rows}${control}`
-      : stage === 1 ? `${summary}${this.simulationBlock(plan)}${rows}${control}`
-      : stage === 2 ? `${this.planOutcome(plan)}${this.planProgressBar()}${control}`
-      : `${this.planOutcome(plan)}${this.logSuggestCard(plan)}${summary}${this.simulationBlock(plan)}${rows}${checks}${this.followupLine(plan)}${control}`;
-    return `<section class="panel" data-plan-card><div class="panelhead"><div><h2>${this.t(plan.status === "dry_run" ? "planResult" : "planResultDone")} · <span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${plan.status}`)}</span></h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div><button class="btn" data-plan-close>${this.t("planClose")}</button></div>
-      ${this.wizardBar(stage)}${flow}${body}${this.reportBlock(plan)}</section>`;
+    // The preview lists what needs a look first; the chips cut the list by verdict and say how many there are of each.
+    const rank = a => (a.verdict === "blocked" && !(a.reasons || []).every(r => NOTHING_REASONS.includes(r)) ? 0 : a.verdict === "review" ? 1 : a.verdict === "blocked" ? 3 : 2);
+    const counts = { all: plan.actions.length, review: 0, blocked: 0, ok: 0 };
+    plan.actions.forEach(a => { if (counts[a.verdict] !== undefined) counts[a.verdict] += 1; });
+    const pick = open && counts[this.planFilter] ? this.planFilter : "all";
+    let order = plan.actions.map((a, i) => i);
+    if (open) order.sort((x, y) => rank(plan.actions[x]) - rank(plan.actions[y]));
+    if (pick !== "all") order = order.filter(i => plan.actions[i].verdict === pick);
+    const chipLabel = { all: "all", review: "verdict_review", blocked: "verdict_blocked", ok: "verdict_ok" };
+    const chips = open && plan.actions.length > 1 ? `<div class="chips planfilter">${Object.keys(chipLabel).map(key => `<button type="button" class="chip${key === pick ? " active" : ""}" data-plan-filter="${key}" aria-pressed="${key === pick}" ${counts[key] ? "" : "disabled"}>${this.t(chipLabel[key])}<em>${this.formatNumber(counts[key])}</em></button>`).join("")}</div>` : "";
+    const rowTexts = plan.actions.map(a => [a.name, a.object_id, a.target, a.label_name, a.area_name, ...(a.reasons || []).map(r => this.t(`reason_${r}`))].filter(Boolean).join(" "));
+    const rows = this.fold("planrows", { title: this.t("planObjects", { n: this.formatNumber(plan.actions.length) }) }, this.planRowsShown(plan, order.map(i => rowList[i]), order.map(i => rowTexts[i])), true);
+    const summary = this.exchangeSummary(plan) + (extra ? `<p class="factnote">${this.esc(extra)}</p>` : "") + `${chips}${this.recorderSummary(plan)}`;
+    const body = stage === 0 ? `${summary}${rows}${this.simulationBlock(plan)}${control}`
+      : stage === 1 ? `${summary}${rows}${this.simulationBlock(plan)}${control}`
+      : stage === 2 ? `${this.planOutcome(plan)}${control}`
+      : `${this.planOutcome(plan)}${this.purgeOldCard(plan)}${this.logSuggestCard(plan)}${summary}${rows}${this.simulationBlock(plan)}${checks}${this.followupLine(plan)}${control}`;
+    return `<section class="panel" data-plan-card><div class="panelhead"><div><h2>${this.t(plan.status === "dry_run" ? "planResult" : "planResultDone")} · <span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${plan.status}`)}</span>${this.planStale(plan) ? ` <span class="pill warn">${this.t("planStale")}</span>` : ""}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div>${footClose ? "" : `<button class="btn" data-plan-close>${this.t("planClose")}</button>`}</div>
+      ${plan.via === "mcp" && plan.status === "dry_run" ? `<div class="outcome warn" role="note"><ha-icon icon="mdi:robot-outline"></ha-icon><span><strong>${this.t("viaMcpHint")}</strong></span></div>` : ""}${plan.via === "mcp" ? this.aiReasonBlock(plan) : ""}${this.planTrack(plan, stage, Boolean(conf))}${body}${this.reportBlock(plan)}</section>`;
   }
 
   kindSelect() {
@@ -478,7 +766,7 @@ class CleanupMixin {
   // Candidates for the new entity, shown as buttons below the field. They only fill the field; the person decides.
   successorHints(id, unit, attr) {
     if (!id) return "";
-    const found = this.successorsOf(id, unit);
+    const found = this.successorsOf(id, unit, 3);
     if (!found.length) return "";
     return `<div class="setrow planfoot"><small class="u-m0">${this.t("successorHint")}</small><span class="chips">${found.map(o => `<button class="chip" ${attr}="${this.esc(o.object_id)}" title="${this.esc(o.name)}">${this.esc(o.object_id)}</button>`).join("")}</span></div>`;
   }
@@ -514,56 +802,20 @@ class CleanupMixin {
         else rows.push(mark("ok", this.t("replWorking")));
         rows.push(same(old.unit, nu.unit) && same(old.device_class, nu.device_class) ? mark("ok", this.t(old.unit ? "replFits" : "replFitsNoUnit", { unit: this.esc(old.unit || "") })) : mark("warn", this.t("replDiffers")));
       }
-      if (!bad && old.has_statistics) rows.push(`<div class="mcheck"><span class="warn-t">!</span><span>${this.t("replStats")} <button class="link" data-repl-meter>${this.t("replStatsGo")}</button></span></div>`);
     }
     return { used, fit: rows.join(""), bad };
-  }
-
-  replaceCard() {
-    const checks = this.replaceChecks(this.replOld, this.replNew);
-    const ready = this.replOld && this.replNew && !this.cleanupBusy && !checks.bad;
-    const hints = this.successorHints(this.replOld, this.entityUnit(this.replOld), "data-repl-pick");
-    return `<div class="panel" style="overflow:visible"><div class="panelhead"><div><h2>${this.t("replaceTitle")}</h2><p>${this.t("replaceHint")}</p></div><div class="actions">${this.kindSelect()}</div></div>
-      <div class="setrow"><div><label>${this.t("replaceOld")}</label></div><div>${this.pickerBox("replOld", "sensor.old_entity")}${checks.used}</div></div>
-      <div class="setrow"><div><label>${this.t("replaceNew")}</label></div><div>${this.pickerBox("replNew", "sensor.new_entity")}${checks.fit}</div></div>
-      ${hints}<div class="setrow planfoot"><small class="u-m0">${this.t("repairDryRun")}</small><button class="btn primary" data-plan-create ${ready ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("replacePreview")}</button></div></div>`;
-  }
-
-  // The checks that the panel can make before any preview: unit, classes and statistics of the two meters.
-  meterChecks(old, nu) {
-    if (!old || !nu) return "";
-    const line = (tone, text) => `<div class="mcheck"><span class="${tone}-t">${tone === "ok" ? "✓" : "!"}</span><span>${text}</span></div>`;
-    const lines = [];
-    const same = (a, b) => (a ?? "") === (b ?? "");
-    lines.push(same(old.unit, nu.unit) && same(old.device_class, nu.device_class) && same(old.state_class, nu.state_class)
-      ? line("ok", this.t("meterCheckSame", { unit: this.esc(old.unit || "–"), cls: this.esc(old.state_class || "–") }))
-      : line("warn", this.t("meterCheckDiffer")));
-    lines.push(old.has_statistics ? line("ok", this.t("meterCheckStats")) : line("warn", this.t("meterCheckNoStats")));
-    lines.push(`<div class="mcheck"><span class="warn-t">!</span><span>${this.t("meterCheckRefs")} <button class="link" data-meter-refs>${this.t("meterCheckRefsGo")}</button></span></div>`);
-    return lines.join("");
-  }
-
-  // Join a replaced meter's history to its successor and/or let the successor take over the ID.
-  meterCard() {
-    const entities = this.data.objects.filter(o => o.object_type === "entity");
-    const byId = new Map(entities.map(o => [o.object_id, o]));
-    const modes = ["both", "statistics", "id"];
-    const ready = this.meterOld && this.meterNew && !this.cleanupBusy;
-    const cards = `<div class="modecards" role="radiogroup" aria-label="${this.esc(this.t("meterMode"))}">${modes.map(m => `<button class="modecard${this.meterMode === m ? " on" : ""}" role="radio" aria-checked="${this.meterMode === m}" data-meter-mode="${m}"><strong>${this.t(`meterCard_${m}`)}${m === "both" ? ` <span class="pill ok">${this.t("meterUsual")}</span>` : ""}</strong><small>${this.t(`meterCardHint_${m}`)}</small><small class="modefollow">${this.t(`meterCardFollow_${m}`)}</small></button>`).join("")}</div>`;
-    return `<div class="panel" style="overflow:visible"><div class="panelhead"><div><h2>${this.t("meterTitle")}</h2><p>${this.t("meterHint")}</p></div><div class="actions">${this.kindSelect()}</div></div>
-      <div class="setrow"><div><label>${this.t("meterOld")}</label></div>${this.pickerBox("meterOld", "sensor.old_meter")}</div>
-      <div class="setrow"><div><label>${this.t("meterNew")}</label></div>${this.pickerBox("meterNew", "sensor.new_meter")}</div>
-      ${this.meterChecks(byId.get(this.meterOld), byId.get(this.meterNew))}
-      <div class="setrow"><div><label>${this.t("meterMode")}</label></div></div>${cards}
-      ${this.successorHints(this.meterOld, byId.get(this.meterOld)?.unit, "data-meter-pick")}<div class="setrow planfoot"><small class="u-m0">${this.t("repairDryRun")}</small><button class="btn primary" data-plan-create ${ready ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("replacePreview")}</button></div></div>`;
   }
 
   // Devices that an integration created again after they were forgotten.
   recurringCard() {
     const entries = this.data.recurring_devices || [];
     if (!entries.length) return "";
-    const rows = entries.map(r => `<button class="row rel" data-object="${this.esc(`device:${r.device_id}`)}"><span class="tile warn"><ha-icon icon="mdi:backup-restore"></ha-icon></span><span class="row-text"><strong>${this.esc(r.name)}</strong><small>${this.t("recurringSince", { date: this.formatDate(r.forgotten_at), domains: this.esc((r.domains || []).join(", ")) })}</small></span></button>`).join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("recurringTitle")} (${entries.length})</h2><p>${this.t("recurringHint")}</p></div></div>${rows}</div>`;
+    const rows = entries.map(r => ({ key: `device:${r.device_id}`, type: "device", name: r.name, sub: r.device_id, tone: "warn", state: "recurring", stateLabel: this.t("recurringPill"), pill: `<span class="pill warn">${this.t("recurringPill")}</span>`, since: r.forgotten_at, domains: (r.domains || []).join(", ") }));
+    const extras = [
+      { key: "since", label: "recurringColSince", dir: "desc", get: r => r.since, cell: r => this.esc(this.formatDate(r.since)) },
+      { key: "domains", label: "recurringColDomains", dir: "asc", get: r => r.domains, cell: r => this.esc(r.domains || "–") },
+    ];
+    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("recurringTitle")} (${entries.length})</h2><p>${this.t("recurringHint")}</p></div></div>${this.objectTable("recurring", rows, { extras, menu: true, stripe: true })}</div>`;
   }
 
   cleanupView() {
@@ -572,61 +824,115 @@ class CleanupMixin {
     const limit = this.data.meta.quarantine_days ?? 14;
     const held = this.data.quarantine || [], heldReady = held.filter(q => this.daysSince(q.since) >= limit).length;
     const unusedCount = this.unreferencedRows().length, statsCount = (this.data.orphaned_statistics || []).length;
-    const count = kind => this.cleanupCandidates(kind).length;
+    const count = kind => this.cleanupCandidates(kind).length, gone = this.notProvidedRows().length;
+    const unusedRows = this.unreferencedRows();
+    const unusedExtra = this.data.meta.recorder_available && unusedRows.length ? [{ text: this.t("unrefFactStats", { n: this.formatNumber(unusedRows.filter(o => o.has_statistics).length) }), tone: "mute" }] : [];
+    // One status pill per tile, as on Maintenance: how many with their noun, or "Nothing to do" in green.
+    const status = (n, unit, tone) => (n ? { pill: this.tCount(unit, n), tone } : { pill: this.t("cleanupNothing"), tone: "ok" });
     // The tiles are the navigation: each one is one job, with how much there is to do.
     const tabs = [
-      { id: "entities", icon: "mdi:shape-outline", label: this.t("cleanupTabEntities"), hint: this.t("cleanupTileEntitiesHint"), count: count("disable_entity"), tone: "warn" },
-      { id: "devices", icon: "mdi:devices", label: this.t("cleanupTabDevices"), hint: this.t("cleanupTileDevicesHint"), count: count("disable_device"), tone: "warn" },
-      { id: "quarantine", icon: "mdi:archive-clock-outline", label: this.t("cleanupTabQuarantine"), hint: this.t("cleanupTileQuarantineHint", { days: limit }), count: held.length, pill: heldReady ? this.t("cleanupReadyCount", { count: heldReady }) : "", tone: heldReady ? "ok" : "mute" },
-      { id: "unused", icon: "mdi:link-variant-off", label: this.t("unreferenced"), hint: this.t("cleanupTileUnusedHint"), count: unusedCount, tone: "mute" },
-      { id: "stats", icon: "mdi:database-remove-outline", label: this.t("orphanStats"), hint: this.t("cleanupTileStatsHint"), count: statsCount, tone: "mute" },
-      ...(purges.length ? [{ id: "purges", icon: "mdi:history", label: this.t("cleanupTabPurges"), hint: this.t("cleanupTilePurgesHint"), count: purges.length, tone: "mute" }] : []),
+      { id: "entities", icon: "mdi:shape-outline", label: this.t("cleanupTabEntities"), hint: this.t("cleanupTileEntitiesHint"), ...status(count("disable_entity"), "cuEntities", "warn") },
+      { id: "devices", icon: "mdi:devices", label: this.t("cleanupTabDevices"), hint: this.t("cleanupTileDevicesHint"), ...status(count("disable_device"), "cuDevices", "warn") },
+      { id: "quarantine", icon: "mdi:archive-clock-outline", label: this.t("cleanupTabQuarantine"), hint: this.t("cleanupTileQuarantineHint", { days: limit }), ...(held.length ? { pill: heldReady ? this.t("cuHeldReady", { n: this.formatNumber(held.length), ready: this.formatNumber(heldReady) }) : this.tCount("cuHeld", held.length), tone: heldReady ? "ok" : "mute" } : status(0)) },
+      { id: "provided", icon: "mdi:package-variant-closed-remove", label: this.t("cleanupTabProvided"), hint: this.t("cleanupTileProvidedHint"), ...status(gone, "cuProvided", "warn") },
+      { id: "stats", icon: "mdi:database-remove-outline", label: this.t("orphanStats"), hint: this.t("cleanupTileStatsHint"), ...status(statsCount, "cuStats", "mute") },
+      { id: "unused", icon: "mdi:link-variant-off", label: this.t("unreferenced"), hint: this.t("cleanupTileUnusedHint"), ...status(unusedCount, "cuUnused", "mute"), extra: unusedExtra },
     ];
     const open = this.viewTabOf("cleanup", tabs, "entities");
     const tiles = this.cleanupTiles(tabs, open);
-    if (["unused", "stats", "purges"].includes(open)) {
+    if (["unused", "stats"].includes(open)) {
       this.unrefTab = open === "stats" ? "statistics" : "entities";
       this._embedUnref = true;
-      const body = open === "purges" ? this.purgeJournalCard() : this.unreferencedView();
+      const body = this.unreferencedView();
       this._embedUnref = false;
-      return `<div class="stack">${this.planHeader()}${tiles}${body}</div>`;
+      // What was deleted from the recorder is noted in the Journal.
+      const pointer = open === "stats" && purges.length ? `<p class="factnote pad">${this.t("purgesInJournal", { n: purges.length })} <button class="link" data-jump="journal" data-jump-tab="purges">${this.t("purgesInJournalLink")}</button></p>` : "";
+      return `<div class="stack">${this.planHeader()}${tiles}${pointer}${body}</div>`;
     }
     const quarantineType = this.quarantineType === "device" ? "device" : "entity";
-    this._cleanupKinds = open === "devices" ? ["disable_device"] : open === "quarantine" ? (quarantineType === "device" ? ["remove_device", "forget_device"] : ["remove_entity"]) : ["disable_entity"];
+    const provided = open === "provided";
+    this._cleanupKinds = provided ? ["remove_entity"] : open === "devices" ? ["disable_device"] : open === "quarantine" ? (quarantineType === "device" ? ["remove_device", "forget_device"] : ["remove_entity"]) : ["disable_entity"];
     if (!this._cleanupKinds.includes(this.cleanupKind)) this.cleanupKind = this._cleanupKinds[0];
     this.lvState("cleanup", "name", "asc");
+    // The tab of the entries no longer provided is a list of its own, grouped by integration.
+    const listId = provided ? "provided" : "cleanup";
+    if (provided) this.lvState("provided", "integration", "asc");
     const all = this.cleanupCandidates();
+    const integration = r => r.item.platform || "–";
     const sorts = [
+      ...(provided ? [{ key: "integration", label: "sortIntegration", dir: "asc", get: integration }] : []),
       { key: "name", label: "sortName", dir: "asc", get: r => r.item.name },
       { key: "id", label: "sortId", dir: "asc", get: r => r.item.object_id },
       { key: "since", label: "sortSince", dir: "desc", get: r => (r.quarantine ? r.quarantine.since : r.finding?.first_detected_at) },
       { key: "certainty", label: "sortCertainty", dir: "desc", get: r => (r.finding ? r.finding.confidence : null) },
+      { key: "status", label: "sortStatus", dir: "asc", get: r => (r.finding ? r.finding.classification : r.quarantine ? limit - this.daysSince(r.quarantine.since) : r.count) },
     ];
     const ready = r => !r.quarantine || this.daysSince(r.quarantine.since) >= limit;
     const classes = [...new Set(all.filter(r => r.finding).map(r => r.finding.classification))];
     const removal = ["remove_entity", "remove_device", "forget_device"].includes(this.cleanupKind);
     const device = DEVICE_KINDS.includes(this.cleanupKind);
     const filterOptions = removal ? [["ready", this.t("removalReady")], ["waiting", this.t("waitingShort")]] : classes.map(c => [c, this.t(c)]);
-    const bar = this.listBar("cleanup", { sorts, filters: [{ name: removal ? "readiness" : "classification", all: this.t("all"), options: filterOptions }] });
-    const list = this.refine("cleanup", all, {
-      text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model].join(" "),
-      filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r) }, sorts, tie: r => r.item.object_id,
+    // The reason first, as its column; under "no longer provided" the integration beside it.
+    const reasonFilter = { name: "classification", label: "cleanupColReason", all: this.t("cleanupAllClasses"), options: classes.map(c => [c, this.t(c)]) };
+    const filters = provided ? [...(classes.length > 1 ? [reasonFilter] : []), { name: "integration", label: "sortIntegration", all: this.t("allIntegrations"), options: [...new Set(all.map(integration))].sort().map(x => [x, x]) }] : [{ name: removal ? "readiness" : "classification", label: removal ? "sortStatus" : "cleanupColReason", all: this.t(removal ? "cleanupAllReadiness" : "cleanupAllClasses"), options: filterOptions }];
+    const list = this.refine(listId, all, {
+      text: r => [r.item.name, r.item.object_id, r.item.platform, r.item.manufacturer, r.item.model, provided && r.item.device_id ? this.findObject(`device:${r.item.device_id}`)?.name : ""].join(" "),
+      filters: { classification: (r, v) => r.finding && r.finding.classification === v, readiness: (r, v) => (v === "ready") === ready(r), integration: (r, v) => integration(r) === v }, sorts, tie: r => r.item.object_id,
     });
-    const shownList = this.selOnly?.cleanup ? list.filter(r => this.cleanupSel.has(r.item.object_id)) : list;
-    const pg = this.paginate("cleanup", shownList);
-    this._cleanupVisible = pg.rows.filter(ready).map(r => r.item.object_id);
-    const row = r => {
-      const { item, finding, quarantine } = r, left = quarantine ? limit - this.daysSince(quarantine.since) : 0;
-      const badge = finding ? this.pill(finding.classification) : quarantine ? `<span class="pill ${left > 0 ? "mute" : "ok"}">${left > 0 ? this.t("daysLeftShort", { days: left }) : this.t("removalReady")}</span>` : `<span class="pill mute">${this.t("deviceEntities", { count: r.count })}</span>`;
-      const sub = item.object_type === "device" ? [item.manufacturer, item.model].filter(Boolean).join(" ") || item.object_id : item.object_id;
-      return `<div class="row"><input type="checkbox" data-sel="${this.esc(item.object_id)}" ${this.cleanupSel.has(item.object_id) ? "checked" : ""} ${left > 0 ? "disabled" : ""} aria-label="${this.esc(item.name)}">
-      <button class="row-text link" style="text-align:left" data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"><strong>${this.esc(item.name)}</strong><small>${this.esc(sub)}</small></button>${badge}${quarantine ? this.releaseControl(quarantine) : ""}${this.recorderOwn(item)}</div>`;
+    const shownList = this.selOnlyOn("cleanup", this.cleanupSel.size) ? list.filter(r => this.cleanupSel.has(r.item.object_id)) : list;
+    // The kind decides what the list holds, so it stays in view; the count only speaks when something is left out.
+    const shownCount = shownList.length < all.length ? `<span class="viewcount" role="status">${this.t("viewCountOf", { n: this.formatNumber(shownList.length), total: this.formatNumber(all.length) })}</span>` : "";
+    const bar = this.listBar(listId, { table: true, dense: true, sorts, filters, hits: list.length, lead: `${shownCount}${this.kindSelect()}` });
+    // Sorted by integration, the entries no longer provided stand under their devices.
+    const byDevice = provided && this.lv.provided.sort === "integration";
+    const narrowed = byDevice && (Boolean(this.lv.provided.q.trim()) || Object.values(this.lv.provided.f).some(Boolean) || shownList !== list);
+    const pg = this.paginate(listId, byDevice ? this.deviceRows(shownList, list, narrowed) : shownList);
+    // A page that starts inside a device repeats its row.
+    if (pg.rows[0]?.under) pg.rows = [pg.rows[0].under, ...pg.rows];
+    // What the box in the head picks: the entities of the page, those of a folded device included.
+    this._cleanupVisible = [...new Set(pg.rows.flatMap(r => (r.device ? (r.open ? [] : this._devPicks[r.device]) : ready(r) ? [r.item.object_id] : [])))];
+    this._cleanupAll = list.filter(ready).map(r => r.item.object_id);
+    const badge = r => {
+      const left = r.quarantine ? limit - this.daysSince(r.quarantine.since) : 0;
+      return r.finding ? this.pill(r.finding.classification) : r.quarantine ? `<span class="pill ${left > 0 ? "mute" : "ok"}">${left > 0 ? this.t("daysLeftShort", { days: left }) : this.t("removalReady")}</span>` : `<span class="pill mute">${(r.count ? this.tCount("deviceEntities", r.count) : this.t("deviceNoEntities"))}</span>`;
     };
+    const recorderCol = this.cleanupKind === "remove_entity" && this.data?.meta?.recorder_available;
+    if (recorderCol) this.ensureHistRows(pg.rows.filter(r => r.item.object_type === "entity").map(r => r.item.object_id));
+    const columns = [
+      { key: "sel", label: "selectPage", narrow: true, sortable: false, allBox: () => this.cleanupHeadBox(),
+        cell: r => `<input type="checkbox" class="selbox" data-sel="${this.esc(r.item.object_id)}" ${this.cleanupSel.has(r.item.object_id) ? "checked" : ""} ${r.quarantine && limit - this.daysSince(r.quarantine.since) > 0 ? "disabled" : ""} aria-label="${this.esc(r.item.name)}">` },
+      { key: "name", label: "sortName", dir: "asc", sortKeys: ["id"],
+        headSuffix: () => `<button type="button" class="thbtn th-alt" data-lsort="${listId}|id|asc">${this.t("sortId")}${this.lv[listId].sort === "id" ? ` <span aria-hidden="true">${this.lv[listId].dir === "desc" ? "↓" : "↑"}</span>` : ""}</button>`,
+        cell: r => `<div class="statcell">${this.tile(r.item.object_type, "")}<div>${this.nameCell(r.item.name, r.item.object_type === "device" ? [r.item.manufacturer, r.item.model].filter(Boolean).join(" ") || r.item.object_id : r.item.object_id, "div", null, this.objectKey(r.item))}</div></div>` },
+      // Entities and devices show the reason of their finding, as the findings page names it; the quarantine its state.
+      { key: "status", label: open === "quarantine" ? "sortStatus" : "cleanupColReason", dir: "asc", cell: badge },
+      // Sorted by integration the head rows name it; sorted otherwise, a column does.
+      ...(provided && this.lv.provided.sort !== "integration" ? [{ key: "integration", label: "sortIntegration", dir: "asc", cell: r => this.esc(integration(r)) }] : []),
+      // Since when, as on the findings page: how long ago, the date below. In the quarantine it is the day it went in.
+      { key: "since", label: open === "quarantine" ? "cleanupColHeld" : "sortSince", dir: "desc", cell: r => { const v = r.quarantine ? r.quarantine.since : r.finding?.first_detected_at; return v ? this.ageCell(v) : "–"; } },
+      ...(all.some(r => r.finding) ? [{ key: "certainty", label: "sortCertainty", dir: "desc", cell: r => (r.finding?.confidence == null ? "–" : `${Math.round(r.finding.confidence * 100)} %`) }] : []),
+      ...(recorderCol ? [{ key: "recorder", label: "cleanupColRecorder", sortable: false, cell: r => this.recorderOwn(r.item) || "–" }] : []),
+      ...(open === "quarantine" ? [{ key: "release", label: "cleanupColAction", sortable: false, cell: r => (r.quarantine ? `<div class="relcell">${this.releaseControl(r.quarantine)}</div>` : "") }] : []),
+      ...(all.some(r => r.finding) ? [{ key: "menu", label: "rowMenu", menu: true, sortable: false, cell: r => this.rowMenu(r.finding) }] : []),
+    ];
+    // The row of a device has its box and its name; the other columns stay empty.
+    const cells = byDevice ? columns.map(c => ({ ...c, cell: r => (!r.device ? c.cell(r) : c.key === "sel" ? this.deviceRowBox(r.device) : c.key === "name" ? this.deviceRowName(r) : "") })) : columns;
+    // Sorted by integration, a head row starts each of them; a decision on a finding opens below its row.
+    const groupRow = (r, cols) => {
+      const i = pg.rows.indexOf(r);
+      if (!provided || this.lv.provided.sort !== "integration" || (i > 0 && integration(pg.rows[i - 1]) === integration(r))) return "";
+      return `<tr class="static daygroup"><td colspan="${cols}">${this.esc(integration(r))} (${this.formatNumber(list.filter(o => integration(o) === integration(r)).length)})</td></tr>`;
+    };
+    const labelRow = r => (this.bulk?.from === "cleanup" && this.findSel.has(r.finding.key) ? this.bulkForm() : "");
+    const decideRow = r => { const form = provided && !r.device ? this.rowDecide(r.finding) || labelRow(r) : ""; return form ? `<tr class="static"><td colspan="${columns.length}">${form}</td></tr>` : ""; };
+    const table = shownList.length ? this.listTable(listId, cells, pg.rows, { cls: "objs", before: groupRow, after: decideRow, rowAttrs: r => (r.device ? 'class="static devrow"' : `${r.under ? 'class="devmember" ' : ""}data-object="${this.esc(`${r.item.object_type}:${r.item.object_id}`)}" tabindex="0" role="button" aria-label="${this.esc(r.item.name)}"`) }) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches(listId) : this.t("cleanupNone")}</div>`;
     const n = this.cleanupSel.size;
-    const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
-      <div class="toolbar${n ? "" : " nosel"}">${this.kindSelect()}${this.recorderChoice(removal)}<span class="toolgap"></span><span class="date" aria-live="polite">${this.t("selectedCount", { count: n })}</span><button class="btn quiet" data-sel-page>${this.t("selectPage")}</button><button class="btn quiet" data-sel-clear ${n ? "" : "disabled"}>${this.t("clearSelection")}</button>${this.selOnlyButton("cleanup", n)}
-      <button class="btn primary" data-plan-create ${n && !this.cleanupBusy ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("createPlan")}</button></div>
-      ${bar}${shownList.length ? pg.rows.map(row).join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${all.length ? this.noMatches("cleanup") : this.t("cleanupNone")}</div>`}${pg.footer}</div>`;
+    if (!n && this.selOnly?.cleanup) this.selOnly.cleanup = false;
+    // The bar of the picks comes with the first one; until then nothing is there to decide.
+    const every = this._cleanupAll, allPicked = every.every(id => this.cleanupSel.has(id));
+    const picks = n ? `<div class="toolbar pickbar">${this.selPill("cleanup", n, n > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: this.formatNumber(n), max: MAX_PLAN_ACTIONS }), over: true } : {})}${every.length && !allPicked ? `<button type="button" class="chip" data-sel-all>${this.t("selAllOfList", { count: this.formatNumber(every.length) })}</button>` : ""}<button type="button" class="chip" data-sel-clear>${this.t("clearSelection")}</button><span class="toolgap"></span>${this.recorderChoice(removal)}<button class="btn ${REMOVAL_KINDS.includes(this.cleanupKind) ? "dangersoft" : "primary"}" data-plan-create ${this.cleanupBusy ? "disabled" : ""}>${this.cleanupBusy ? this.t("planCreating") : this.t(REMOVAL_KINDS.includes(this.cleanupKind) ? "prepareDelete" : "createPlan", { count: n })}</button></div>` : "";
+    const candidates = `<div class="panel"><div class="panelhead"><div><h2>${this.t("cleanupCandidates")} (${all.length})</h2><p>${provided ? this.t("providedHint") : device ? this.t(removal ? "removalDeviceHint" : "deviceCandidatesHint", { days: limit }) : removal ? this.t("removalCandidatesHint", { days: limit }) : this.t("cleanupCandidatesHint")}</p></div></div>
+      ${bar}${picks}${table}${pg.footer}</div>`;
     const typeSwitch = open === "quarantine" ? `<div class="seg qtype" role="group" aria-label="${this.esc(this.t("cleanupTabQuarantine"))}"><button class="chip ${quarantineType === "entity" ? "active" : ""}" data-qtype="entity">${this.t("qTypeEntities", { count: this.quarantineRows("entity").length })}</button><button class="chip ${quarantineType === "device" ? "active" : ""}" data-qtype="device">${this.t("qTypeDevices", { count: this.quarantineRows("device").length })}</button></div>` : "";
     const message = open === "quarantine" && this.releaseMessage ? `<p class="factnote" role="status">${this.esc(this.releaseMessage)}</p>` : "";
     return `<div class="stack">${this.planHeader()}${tiles}${typeSwitch}${open === "devices" ? this.recurringCard() : ""}${candidates}${message}</div>`;
@@ -636,13 +942,137 @@ class CleanupMixin {
     if (this.journal === null && !this._journalRequested) { this._journalRequested = true; this.loadJournal(); }
   }
 
+  // "Refresh" on the Journal: asks again; the lists show their loading state meanwhile.
+  refreshJournal() {
+    this.journal = null; this._journalRequested = false; this.journalError = "";
+    this.ensureJournal(); this.render();
+  }
+
   // Every new plan opens the same way: it becomes the open plan, goes on top of the journal and the
-  // page scrolls to its card. `view` switches to the page that shows it; null stays on the current one.
-  openNewPlan(plan, view = "cleanup") {
+  // plan page shows it. The page it came from stays one step back. A card of the cleanup shows its plan itself
+  // (`view` "card"); otherwise `view` is kept for the callers' sake.
+  openNewPlan(plan, view) {
     this.plan = plan; this.confirmation = null; this.ack = new Set(); this.confirmWord = "";
     this.journal = [plan, ...(this.journal || [])];
+    if (view !== "card") this.showPlanView();
+  }
+
+  // The plan page is a page of its own without a menu entry; "back" returns to where the plan was started.
+  showPlanView() {
     this._scrollPlan = true;
-    if (view) { this.noteJump?.(view); this.view = view; this.pages = {}; }
+    if (this.view !== "plan") { this.noteJump?.("plan"); this.view = "plan"; this.pages = {}; this.selected = null; }
+  }
+
+  // "Cancel" on a preview: the plan is dropped for good, nothing stays in the journal.
+  async discardPlan() {
+    const id = this.plan?.plan_id;
+    if (id) {
+      try { await this._hass.callWS({ type: "ha_housekeeper/plan_delete", plan_id: id }); } catch (_) { /* already gone */ }
+      this.journal = (this.journal || []).filter(p => p.plan_id !== id);
+    }
+    this.leavePlan();
+  }
+
+  // Whether a deletion of statistics also deletes the stored states: the preview is made again with that choice.
+  async setPurgeStates(on) {
+    const old = this.plan;
+    if (!old || this.cleanupBusy) return;
+    this.cleanupBusy = true; this.cleanupError = ""; this.render();
+    try {
+      const actions = old.actions.map(a => ({ kind: a.kind, object_id: a.object_id, ...(a.kind === "purge_statistics" ? { states: on } : {}) }));
+      const fresh = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
+      this.openNewPlan(fresh, null);
+      try { await this._hass.callWS({ type: "ha_housekeeper/plan_delete", plan_id: old.plan_id }); } catch (_) { /* already gone */ }
+      this.journal = (this.journal || []).filter(p => p.plan_id !== old.plan_id);
+    } catch (err) { this.failPlan(err, "renew"); }
+    this.cleanupBusy = false; this.render();
+  }
+
+  // Running without the safety backup is a choice made on one preview; it is sent with the confirmation and
+  // never stored on the plan. Not offered when a selected action writes into the recorder database.
+  skipBackupAllowed(plan) {
+    const run = this.runActions(plan);
+    return run.some(a => BACKUP_KINDS.includes(a.kind));
+  }
+
+  skipBackupOn(plan) { return this.skipBackupPlan === plan?.plan_id && this.skipBackupAllowed(plan); }
+
+  // The newest Home Assistant backup, from the backup health check (asked for on demand): what the person falls back on.
+  lastBackupInfo() {
+    this.ensureBackup?.();
+    if (!this.backup?.available) return { known: false };
+    const checks = this.backup.checks || [], newest = checks.find(c => c.id === "newest"), targets = checks.find(c => c.id === "targets");
+    const age = newest?.values?.age_hours;
+    if (age === null || age === undefined) return { known: true, none: true };
+    const local = (targets?.values?.local || []).length > 0, remote = (targets?.values?.remote || []).length > 0;
+    return { known: true, age, old: age > BACKUP_OLD_HOURS, where: local && remote ? "both" : remote ? "remote" : local ? "local" : "" };
+  }
+
+  // What a step is about to change, as the plan page and the card of the cleanup show it: the diff of an automation, the places of a replacement, the meter and the counter.
+  planSources(a) {
+    return a.kind === "delete_automation" ? this.deleteDiff(a) : a.kind === "replace_references" || a.kind === "rename_entity" ? this.sourceList(a) : a.kind === "migrate_meter" && a.mode === "replace_statistics" ? this.meterDetail(a) + this.sourceList(a) : a.kind === "refactor_automation" ? this.refactorDiff(a) : a.kind === "migrate_meter" ? this.meterDetail(a) : REPAIR_KINDS.includes(a.kind) ? this.counterDetail(a) : "";
+  }
+
+  // One card for everything about the backup of a plan: what is done before it, what the person falls back on, and the choice to run without a new one.
+  planBackupCard(plan, { withControl = true } = {}) {
+    const run = this.runActions(plan);
+    if (!run.some(a => BACKUP_KINDS.includes(a.kind))) return "";
+    const info = this.lastBackupInfo(), allowed = this.skipBackupAllowed(plan), on = this.skipBackupOn(plan);
+    const tone = on ? "red" : info.none || info.old ? "warn" : "ok", icon = { ok: "shield-check-outline", warn: "shield-alert-outline", red: "shield-off-outline" }[tone];
+    const age = info.age === undefined ? "" : this.bhAge(info.age, true), key = on ? "Skip" : info.none ? "None" : info.old ? "Old" : "Ok";
+    const title = this.t(`bkTitle${key}`, { age: info.age === undefined ? "" : this.bhAge(info.age) });
+    const sub = on && info.none ? this.t("skipBackupWarn") : this.t(`bkSub${key}${on && run.some(a => a.recorder || PURGE_KINDS.includes(a.kind)) ? "Data" : ""}`, { age });
+    const meta = !info.known ? "" : info.none ? `<span>${this.t("bkNoneFound")}</span>` : `<span>${this.t("bkLast", { age })}</span>${info.where ? `<span>${this.t(`bkWhere_${info.where}`)}</span>` : ""}`;
+    const control = allowed && withControl
+      ? `<label class="bkswitch"><input class="policyswitch" type="checkbox" role="switch" data-skip-backup-switch ${on ? "checked" : ""} ${this.cleanupBusy ? "disabled" : ""}><span>${this.t("bkSwitch")}</span></label>`
+      : "";
+    return `<div class="bkcard ${tone}"><ha-icon icon="mdi:${icon}" aria-hidden="true"></ha-icon><div><strong>${title}</strong><small>${sub}</small>${meta ? `<p class="bkmeta">${meta}</p>` : ""}${control}</div></div>`;
+  }
+
+  // The choice sits at the foot of the preview, only for plans that delete statistics.
+  purgeStatesSwitch(plan) {
+    const purges = plan.actions.filter(a => a.kind === "purge_statistics" && a.executable);
+    if (!purges.length) return "";
+    const on = purges.every(a => a.states), n = plan.simulation?.purge_states_rows;
+    return `<label class="optswitch"><input class="policyswitch" type="checkbox" role="switch" data-purge-states-switch ${on ? "checked" : ""} ${this.cleanupBusy ? "disabled" : ""}><span><strong>${this.t("purgeStates")}</strong><small>${this.t(on ? "purgeStatesOn" : "purgeStatesOff", { n: this.formatNumber(n || 0) })}</small></span></label>`;
+  }
+
+  // After a move of orphaned statistics: the old ones are still there and can be deleted at once, as one more plan that asks again.
+  purgeOldIds(plan) {
+    if (plan.status !== "verified" || !this.data?.meta?.recorder_available) return [];
+    const orphans = new Map((this.data.orphaned_statistics || []).map(o => [o.statistic_id, o]));
+    return plan.actions.filter(a => a.kind === "migrate_meter" && a.result?.state === "done" && a.result.statistics?.verified && orphans.has(a.object_id) && (a.mode === "replace_statistics" || !orphans.get(a.object_id).in_energy)).map(a => a.object_id).slice(0, MAX_PLAN_ACTIONS);
+  }
+
+  purgeOldCard(plan) {
+    const ids = this.purgeOldIds(plan);
+    if (!ids.length) return "";
+    return `<div class="hintbox"><ha-icon icon="mdi:database-remove-outline"></ha-icon><div><p>${this.t("purgeOldHint", { n: ids.length })}</p><button class="btn dangersoft" data-purge-old ${this.cleanupBusy || this.planBusy ? "disabled" : ""}><ha-icon icon="mdi:delete-outline"></ha-icon>${this.t("purgeOldGo", { n: ids.length })}</button></div></div>`;
+  }
+
+  async purgeOld() {
+    const ids = this.purgeOldIds(this.plan || {});
+    if (!ids.length) return;
+    try { await this.newPlan(ids.map(object_id => ({ kind: "purge_statistics", object_id, states: true }))); }
+    catch (err) { this.cleanupError = this.errText(err); this.render(); }
+  }
+
+  // Closing the plan page: back to the page it came from, else the journal.
+  leavePlan() {
+    // A replacement that ran is finished: the assistant is emptied, so it does not offer the same pair again.
+    if (this.plan && ["executed", "verified", "partial"].includes(this.plan.status) && this.plan.actions.some(a => ["replace_references", "migrate_meter"].includes(a.kind))) this.rwClear();
+    this.rememberPlan(null);
+    this.plan = null; this.planChanges = null; this.cleanupError = "";
+    if (this.view === "plan") {
+      if (this.viewTrail.length) { this.viewBack(); return; }
+      this.view = "journal"; this.pages = {};
+    }
+    this.render();
+  }
+
+  planView() {
+    if (this.plan) return `<div class="stack">${this.planHeader(true)}</div>`;
+    return `<div class="stack">${this.planHeader()}<p class="factnote pad">${this.t("planNone")}</p><div class="pad"><button class="btn" data-plan-close>${this.t("planClose")}</button></div></div>`;
   }
 
   // For the paths without a busy flag of their own: one request at a time, and their buttons are off
@@ -657,49 +1087,116 @@ class CleanupMixin {
     } finally { this.planBusy = false; }
   }
 
-  // The dry-run note, an error from the last request and the plan that is open, on top of every view that can finish one.
-  // `note` is the dry-run sentence; Repair says it in its subtitle and in each form, so it passes false.
-  planHeader(note = true) {
-    const error = this.cleanupError ? `<div class="error">${this.t("planError")}: ${this.esc(this.cleanupError)}</div>` : "";
-    return `${note || error ? `<div class="panel">${note ? `<p class="factnote">${this.t("cleanupDryRun")}</p>` : ""}${error}</div>` : ""}${this.plan ? this.planCard(this.plan) : ""}`;
+  // An error from the last request and the plan that is open, on top of every view that can finish one.
+  // The dry-run sentence sits behind the coloured (i) in the page title (Cleanup, Journal); Repair says it in its subtitle.
+  planHeader(withCard = false) {
+    const from = this.cleanupErrorStamp === this.cleanupError ? this.cleanupErrorFrom : "";
+    const lead = this.t({ confirm: "confirmError", check: "checkError", renew: "renewError" }[from] || "planError");
+    const open = this.plan && this.isOpenPreview(this.plan);
+    const renew = open && (this.planStale(this.plan) || this.planChanges || (from === "confirm" && this.cleanupErrorCode === "plan_too_old")) ? `<button class="btn primary" data-plan-renew="${this.esc(this.plan.plan_id)}" ${this.cleanupBusy ? "disabled" : ""}><ha-icon icon="mdi:refresh"></ha-icon>${this.t("renewPlan")}</button>` : "";
+    const modeLink = this.cleanupError && this.cleanupError === this.t("err_protection_mode") ? ` <button class="linkbtn" data-goto-protection>${this.t("modeBlockLink")}</button>` : "";
+    const error = this.cleanupError ? `<div class="error"><button type="button" class="errclose" data-err-close aria-label="${this.esc(this.t("planClose"))}" title="${this.esc(this.t("planClose"))}"><ha-icon icon="mdi:close" aria-hidden="true"></ha-icon></button>${lead}: ${this.esc(this.cleanupError)}${modeLink}${renew && !this.planChanges ? ` ${renew}` : ""}</div>` : "";
+    const changes = this.planChanges?.length ? `<div class="panel"><div class="error"><strong>${this.t("planChangedTitle")}</strong><small class="dim7">${this.t("planChangedHint")}</small><ul class="evlist">${this.planChanges.slice(0, 10).map(c => `<li>${this.esc(c.object_id)}</li>`).join("")}</ul>${this.planChanges.length > 10 ? `<small>${this.t("planChangedMore", { count: this.planChanges.length - 10 })}</small>` : ""}${renew}</div></div>` : "";
+    return `${error ? `<div class="panel">${error}</div>` : ""}${changes}${withCard && this.plan ? this.planCard(this.plan) : ""}`;
   }
 
   // Every plan from Cleanup and Repair: what changed, what was checked, and what can be undone.
   journalView() {
     this.ensureJournal();
-    const journalFound = this.searchList("journal", this.journal || [], plan => `${this.formatDate(plan.created_at)} ${this.t(`plan_status_${plan.status || "dry_run"}`)}`);
-    const journalPage = this.paginate("journal", journalFound.rows);
-    const journal = journalPage.rows.map(plan => `<div class="row jrow">${this.mergeable(plan) ? `<input type="checkbox" data-merge-sel="${this.esc(plan.plan_id)}" ${this.mergeSel?.has(plan.plan_id) ? "checked" : ""} aria-label="${this.esc(this.t("mergeSelect"))}">` : ""}<span class="tile mute"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(this.formatDate(plan.created_at))}</strong><small>${this.t("planSummary", { total: plan.summary?.total ?? 0, ok: plan.summary?.ok ?? 0, review: plan.summary?.review ?? 0, blocked: plan.summary?.blocked ?? 0 })}${plan.file_snapshot_dropped ? ` · ${this.esc(this.t("snapshotDropped"))}` : ""}${plan.followup === "watching" && plan.followup_until ? ` · ${this.esc(this.t("fuWatching", { date: this.formatDate(plan.followup_until) }))}` : ""}</small></span>
-      <span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${plan.status || "dry_run"}`)}</span>${plan.followup ? `<span class="pill ${this.followupTone(plan.followup?.state ?? plan.followup)}">${this.t(`fu_${plan.followup?.state ?? plan.followup}`)}</span>` : ""}
-      <span class="jbtns"><button class="btn" data-plan-open="${this.esc(plan.plan_id)}">${this.t("openPlan")}</button>${plan.executed || plan.run ? "" : `<button class="btn dangersoft" data-plan-delete="${this.esc(plan.plan_id)}"><ha-icon icon="mdi:delete-outline"></ha-icon>${this.t("deletePlan")}</button>`}</span></div>`).join("");
-    const journalCard = `<div class="panel"><div class="panelhead"><div><h2>${this.t("journal")} (${(this.journal || []).length})</h2><p>${this.t("journalHint")}</p></div><div class="actions"><button class="btn" data-merge ${(this.mergeSel?.size || 0) >= 2 && !this.cleanupBusy ? "" : "disabled"}>${this.t("mergeButton", { count: this.mergeSel?.size || 0 })}</button></div></div>${this.mergeNote ? `<div class="pad"><small role="status">${this.esc(this.mergeNote)}</small></div>` : ""}${journalFound.bar}${journal || journalFound.none || `<div class="emptymsg mute"><ha-icon icon="mdi:clipboard-text-outline"></ha-icon><strong>${this.t("journalEmpty")}</strong>${this.t("journalEmptyNext")}<button class="btn" data-jump="repair">${this.t("repair")}</button></div>`}${journalPage.footer}</div>`;
-    return `<div class="stack">${this.planHeader()}${journalCard}</div>`;
+    const plans = this.journal || [];
+    const fuState = plan => plan.followup?.state ?? plan.followup ?? "";
+    const statusOf = plan => plan.status || "dry_run";
+    const statuses = [...new Set(plans.map(statusOf))], follows = [...new Set(plans.map(fuState).filter(Boolean))];
+    const summary = plan => `${this.t("planSummary", { total: plan.summary?.total ?? 0, ok: plan.summary?.ok ?? 0, review: plan.summary?.review ?? 0, blocked: plan.summary?.blocked ?? 0 })}${plan.file_snapshot_dropped ? ` · ${this.t("snapshotDropped")}` : ""}${plan.followup === "watching" && plan.followup_until ? ` · ${this.t("fuWatching", { date: this.formatDate(plan.followup_until) })}` : ""}`;
+    const columns = [
+      { key: "sel", label: "mergeSelect", narrow: true, sortable: false, allBox: rows => this.journalHeadBox(rows), cell: plan => (this.mergeable(plan) ? `<input type="checkbox" class="selbox" data-merge-sel="${this.esc(plan.plan_id)}" ${this.mergeSel?.has(plan.plan_id) ? "checked" : ""} aria-label="${this.esc(this.t("mergeSelect"))}">` : "") },
+      { key: "date", label: "journalColDate", dir: "desc", cell: plan => `<span class="statcell"><span class="tile mute"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></span><strong>${this.esc(this.formatDate(plan.created_at))}</strong></span>` },
+      { key: "status", label: "sortStatus", dir: "asc", cell: plan => `<span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${statusOf(plan)}`)}</span>${this.planStale(plan) ? ` <span class="pill warn">${this.t("planStale")}</span>` : ""}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}` },
+      ...(this.isDenseList("journal") ? [] : [{ key: "total", label: "journalColActions", dir: "desc", cell: plan => `<span class="jsum">${this.esc(summary(plan))}</span>` }]),
+      { key: "follow", label: "journalColFollow", sortable: false, cell: plan => (fuState(plan) ? `<span class="pill ${this.followupTone(fuState(plan))}">${this.t(`fu_${fuState(plan)}`)}</span>` : "–") },
+      { key: "act", label: "journalColAct", sortable: false, cell: plan => `<span class="jbtns">${this.planStale(plan) ? `<button type="button" class="btn small" data-plan-renew="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? "disabled" : ""}><ha-icon icon="mdi:refresh"></ha-icon>${this.t("renewPlan")}</button>` : ""}${plan.executed || plan.run ? "" : this.rowMenuHtml([["mdi:delete-outline", "deletePlan", `data-plan-delete="${this.esc(plan.plan_id)}"`]])}</span>` },
+    ];
+    const table = plans.length ? this.sysList("journal", this.selOnlyOn("journal", this.mergeSel?.size || 0) ? plans.filter(p => this.mergeSel.has(p.plan_id)) : plans, {
+      sort: "date", dir: "desc", columns, cls: "journal", empty: "journalEmpty",
+      rowAttrs: plan => `data-plan-open="${this.esc(plan.plan_id)}" tabindex="0" role="button" aria-label="${this.esc(`${this.t("openPlan")}: ${this.formatDate(plan.created_at)}`)}"`,
+      sorts: [
+        { key: "date", label: "journalColDate", dir: "desc", get: p => p.created_at },
+        { key: "status", label: "sortStatus", dir: "asc", get: p => this.t(`plan_status_${statusOf(p)}`) },
+        { key: "total", label: "journalColActions", dir: "desc", get: p => p.summary?.total ?? 0 },
+      ],
+      filters: [
+        { name: "status", label: "sortStatus", all: this.t("journalAllStatus"), multi: true, options: statuses.map(x => [x, this.t(`plan_status_${x}`)]) },
+        ...(follows.length ? [{ name: "follow", label: "journalColFollow", all: this.t("journalAllFollow"), multi: true, options: follows.map(x => [x, this.t(`fu_${x}`)]) }] : []),
+        ...(plans.some(p => p.via === "mcp") ? [{ name: "origin", label: "sortKind", all: this.t("journalAllOrigin"), multi: true, options: [["ai_open", this.t("journalOriginAiOpen")], ["ai", this.t("journalOriginAi")], ["panel", this.t("journalOriginPanel")]] }] : []),
+      ],
+      filterFns: { status: (p, v) => statusOf(p) === v, follow: (p, v) => fuState(p) === v, origin: (p, v) => (v === "panel" ? p.via !== "mcp" : v === "ai" ? p.via === "mcp" : this.aiProposal(p)) },
+      text: p => `${this.formatDate(p.created_at)} ${this.t(`plan_status_${statusOf(p)}`)}`, tie: p => p.created_at,
+    }) : `<div class="emptymsg mute"><ha-icon icon="mdi:clipboard-text-outline"></ha-icon><strong>${this.t("journalEmpty")}</strong>${this.t("journalEmptyNext")}<button class="btn" data-jump="repair">${this.t("repair")}</button></div>`;
+    const picked = this.mergeSel?.size || 0;
+    const tools = plans.some(p => this.mergeable(p)) ? `<div class="toolbar${picked ? "" : " nosel"}">${this.selTools("journal", picked, "data-merge-clear")}<span class="toolgap"></span>${picked ? `<button class="btn" data-merge ${picked >= 2 && picked <= 10 && !this.cleanupBusy ? "" : "disabled"}${picked > 10 ? ` title="${this.esc(this.t("mergeTooMany"))}"` : ""}>${this.t("mergeButton", { count: picked })}</button><button class="btn dangersoft" data-merge-delete ${this.cleanupBusy ? "disabled" : ""}>${this.t("deleteSelectedPlans", { count: picked })}</button>` : ""}${this.viewCount(this.lv.journal?.shown ?? plans.length)}</div>` : "";
+    const journalCard = `<div class="panel"><div class="panelhead"><div><h2>${this.t("journalPlans")}</h2><p>${this.t("journalHint")}</p></div></div>${this.mergeNote ? `<div class="pad"><small role="status">${this.esc(this.mergeNote)}</small></div>` : ""}${tools}${table}</div>`;
+    const removed = this.removed || [], purges = this.purges || [];
+    const tabs = [
+      { id: "plans", icon: "mdi:clipboard-text-clock-outline", label: this.t("journalPlans"), hint: this.t("journalTabPlansHint"), count: plans.length, tone: "mute" },
+      { id: "devices", icon: "mdi:delete-outline", label: this.t("lifeRemovedTab"), hint: this.t("journalTabDevicesHint"), count: removed.length, tone: "mute" },
+      // Only older installations have these: deletions of recorder leftovers from before there were plans.
+      { id: "activity", icon: "mdi:history", label: this.t("actTab"), hint: this.t("actTabHint"), count: this.activityState?.total, tone: "mute" },
+      ...(purges.length ? [{ id: "purges", icon: "mdi:database-remove-outline", label: this.t("cleanupTabPurges"), hint: this.t("journalTabPurgesHint"), count: purges.length, tone: "mute" }] : []),
+    ];
+    const open = this.viewTabOf("journal", tabs, "plans");
+    const head = this.pageBar({ at: this.loadedAt("journal"), loading: this.journal === null, attr: "data-journal-refresh" });
+    const failed = this.journalError ? `<div class="panel">${this.notice("err", this.journalError)}</div>` : "";
+    const body = this.journalError ? "" : open === "devices" ? this.removedCard() : open === "activity" ? this.activityCard() : open === "purges" ? this.purgeJournalCard() : journalCard;
+    return `<div class="stack">${this.planHeader()}${head}${this.navTiles("journal", tabs, open, this.t("journal"), true)}${failed}${body}</div>`;
   }
 
-  // Where the person is in an assistant: choose, set up, look at the preview.
-  stepsBar(current) {
-    const names = ["stepChoose", "stepSetup", "stepPreview"];
-    return `<div class="stepsbar" role="list">${names.map((name, i) => `${i ? `<span class="line${i < current ? " done" : ""}"></span>` : ""}<span class="step${i + 1 === current ? " on" : i + 1 < current ? " done" : ""}" role="listitem"${i + 1 === current ? ' aria-current="step"' : ""}><i>${i + 1 < current ? "✓" : i + 1}</i><b class="stepname">${this.t(name)}</b></span>`).join("")}</div>`;
+  // One stepper for every flow with stages (assistant, plan, fix, first cleanup), so they look and behave the same.
+  // items: [{ label, state: "done" | "cur" | "todo" | "fail", attrs, disabled, note }]; attrs (a data attribute) makes a stage a button the person may go back to, without it the stage is only shown.
+  stepper(items, label) {
+    const mark = { done: "✓", fail: "!" }, total = items.length;
+    const parts = items.map((it, i) => {
+      const text = `${this.t("stepNOfM", { n: i + 1, total })} · ${it.label}${it.note ? ` · ${it.note}` : ""}`;
+      const common = `class="stbtn" aria-label="${this.esc(text)}" title="${this.esc(it.label)}"${it.state === "cur" ? ' aria-current="step"' : ""}`;
+      const inner = `<i class="stmark" aria-hidden="true">${mark[it.state] || i + 1}</i><b class="stname">${this.esc(it.label)}</b>`;
+      const stage = it.attrs ? `<button type="button" ${common} ${it.attrs}${it.disabled ? " disabled" : ""}>${inner}</button>` : `<span ${common}>${inner}</span>`;
+      const line = i ? `<li class="stline${items[i - 1].state === "done" ? " done" : ""}" aria-hidden="true"></li>` : "";
+      return `${line}<li class="st ${it.state}">${stage}</li>`;
+    });
+    return `<ol class="stepper" aria-label="${this.esc(label)}">${parts.join("")}</ol>`;
+  }
+
+  // The five stages of every assistant and its plan: set up (choose and set up may be two screens), review, confirm, run, result.
+  // `at` is the stage that is on; the stages before it are done and only shown (going back is the buttons' job).
+  stageNames() { return ["stepSetup", "wzReview", "wzRun", "wzResult"].map(k => this.t(k)); }
+
+  stepsBar(at) {
+    const items = this.stageNames().map((label, i) => ({ label, state: i < at ? "done" : i === at ? "cur" : "todo" }));
+    return this.stepper(items, this.t("wzLabel"));
   }
 
   // Tasks that fix something that stays. A tile opens the assistant for one task; the plan is finished in the same view.
   repairView() {
     this.ensureJournal();
     const task = REPAIR_TASKS.some(([kind]) => kind === this.repairTask) ? this.repairTask : null;
+    const scan = this.counterScan, found = scan?.items?.length || 0;
+    // Without a scan there is nothing to count: the tile says so instead of showing nothing (no scan runs by itself).
+    const state = kind => kind !== "repair_counter" ? "" : !scan?.available ? `<span class="pill mute">${this.t("repairNotChecked")}</span>` : found ? `<span class="pill warn">${this.t("repairFound", { count: found })}</span>` : `<span class="pill ok">${this.t("repairNoneFound")}</span>`;
+    const tone = kind => (kind !== "repair_counter" ? "ac" : !scan?.available ? "mute" : found ? "warn" : "ok");
+    const tiles = REPAIR_TASKS.map(([kind, icon, label, hint]) => `<button class="taskcard t-${tone(kind)}${kind === task ? " on" : ""}" aria-pressed="${kind === task}" data-repair-task="${kind}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}</strong><span class="setpill">${state(kind)}</span><small>${this.t(hint)}</small></button>`).join("");
+    const nav = `<div class="taskgrid compactgrid setgrid navtiles compact equal" style="--cols:${this.navColumns(REPAIR_TASKS.length)}" role="group" aria-label="${this.esc(this.t("repairTitle"))}">${tiles}</div>`;
     let body;
     if (task) {
-      const card = { exchange_device: () => this.exchangeCard(), replace_references: () => this.replaceCard(), migrate_meter: () => this.meterCard(), repair_counter: () => this.counterCard() }[task]();
-      const label = REPAIR_TASKS.find(([kind]) => kind === task)[2];
-      const chosen = { repair_counter: (this.counterId || "").trim(), migrate_meter: this.meterOld, replace_references: this.replOld, exchange_device: this.exchangeState().oldDev }[task];
-      body = `<button class="btn quiet" data-repair-back><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("repairBack")}</button><h2 class="repairhead">${this.t(label)}</h2>${this.stepsBar(this.plan ? 3 : chosen ? 2 : 1)}${card}`;
+      const card = { exchange_device: () => this.exchangeCard(), replace_wizard: () => this.rwCard(), repair_counter: () => this.counterCard() }[task]();
+      body = `${this.stepsBar(0)}${card}`;
     } else {
-      const scan = this.counterScan, found = scan?.items?.length || 0;
-      // Without a scan there is nothing to count: the tile says so instead of showing nothing (no scan runs by itself).
-      const state = kind => kind !== "repair_counter" ? "" : !scan?.available ? ` <span class="pill mute">${this.t("repairNotChecked")}</span>` : found ? ` <span class="pill warn">${this.t("repairFound", { count: found })}</span>` : ` <span class="pill ok">${this.t("repairNoneFound")}</span>`;
-      const tone = kind => (kind !== "repair_counter" ? "ac" : !scan?.available ? "mute" : found ? "warn" : "ok");
-      const tiles = REPAIR_TASKS.map(([kind, icon, label, hint]) => `<button class="taskcard t-${tone(kind)}" data-repair-task="${kind}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}${state(kind)}</strong><small>${this.t(hint)}</small></button>`).join("");
-      body = `<div class="panel"><div class="panelhead"><div><h2>${this.t("repairTitle")}</h2><p>${this.t("repairHint")}</p></div></div><div class="taskgrid">${tiles}</div></div>`;
+      body = `<p class="factnote pad">${this.t("repairHint")}</p>`;
     }
-    return `<div class="stack">${this.planHeader(false)}${body}</div>`;
+    return `<div class="stack">${this.planHeader()}${nav}${body}</div>`;
   }
 }
+Object.assign(TEXT.de, {
+  viewCountOf: "{n} von {total}",
+});
+Object.assign(TEXT.en, {
+  viewCountOf: "{n} of {total}",
+});

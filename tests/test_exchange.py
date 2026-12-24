@@ -10,7 +10,7 @@ pytest.importorskip("homeassistant")
 
 from custom_components.ha_housekeeper import followup  # noqa: E402
 from custom_components.ha_housekeeper.audit_report import build_report  # noqa: E402
-from custom_components.ha_housekeeper.device_pairs import pair_devices  # noqa: E402
+from custom_components.ha_housekeeper.device_pairs import pair_devices, suggest_entities  # noqa: E402
 from custom_components.ha_housekeeper.simulation import simulate  # noqa: E402
 
 NOW = datetime(2026, 10, 9, 12, tzinfo=UTC)
@@ -55,6 +55,34 @@ def test_pairs_rank_by_class_unit_and_name_and_choose_nothing() -> None:
     assert pair_devices(snapshot, "old", "old") is None
 
 
+def test_entities_are_paired_across_devices_and_can_be_narrowed() -> None:
+    snapshot = {
+        "objects": [
+            {"object_type": "device", "object_id": "d1", "name": "Lamp"},
+            {"object_type": "device", "object_id": "d2", "name": "Lamp new"},
+            _entity("light.lamp_int1", "d1", name="Lamp", has_statistics=True),
+            _entity("light.lamp_int2", "d2", name="Lamp", platform="new"),
+            _entity("light.other", "d3", name="Other", platform="old"),
+        ],
+        "edges": [],
+    }
+    result = suggest_entities(snapshot, ["light.lamp_int1", "light.lamp_int1", "light.gone"])
+    assert result["unknown"] == ["light.gone"] and len(result["pairs"]) == 1
+    row = result["pairs"][0]
+    assert (
+        row["has_statistics"]
+        and [c["object_id"] for c in row["candidates"]][0] == "light.lamp_int2"
+    )
+    narrowed = suggest_entities(snapshot, ["light.lamp_int1"], scope_domain="old")
+    assert [c["object_id"] for c in narrowed["pairs"][0]["candidates"]] == ["light.other"]
+    chosen = suggest_entities(snapshot, ["light.lamp_int1", "light.lamp_int2"])
+    assert all(
+        c["object_id"] not in ("light.lamp_int1", "light.lamp_int2")
+        for p in chosen["pairs"]
+        for c in p["candidates"]
+    ), "an entity that is replaced is never offered as a replacement"
+
+
 def _finding(key, kind="unavailable"):
     return {"key": key, "object_id": key, "classification": kind, "ignored": False}
 
@@ -82,6 +110,15 @@ def test_followup_ends_clean_or_with_a_regression() -> None:
     followup.start(undone, before, NOW)
     followup.stop(undone)
     assert undone["followup"]["state"] == "stopped"
+    steps = [{"object_id": i, "result": {"state": "done"}} for i in ("a", "b")]
+    partly = {"executed": True, "actions": steps}
+    followup.start(partly, before, NOW)
+    steps[0]["result"]["state"] = "undone"
+    followup.after_undo(partly)
+    assert partly["followup"]["baseline"]["scope"] == ["b"], "the step that stands is watched on"
+    steps[1]["result"]["state"] = "undone"
+    followup.after_undo(partly)
+    assert partly["followup"]["state"] == "stopped"
     assert followup.public(plan["followup"]) == plan["followup"]
 
 
@@ -203,6 +240,7 @@ def test_recorder_rows_are_named_in_the_end_state_and_the_report() -> None:
     attach_history(plan, rows)
     sim = plan["simulation"]
     assert sim["rows_counted"] and sim["purge_rows"] == 120 and sim["history_rows_kept"] == 16
+    assert (sim["history_states_kept"], sim["history_stats_kept"]) == (11, 5)
     assert "120" in build_report(plan, lang="en") and "16" in build_report(plan, lang="en")
     attach_history(plan, {"sensor.a": rows["sensor.a"]})  # ids without a count stay uncounted
     assert plan["simulation"]["history_rows_kept"] == 16
@@ -237,3 +275,38 @@ def test_followup_counts_error_runs_of_an_automation_the_plan_changed() -> None:
     assert followup.check([plan], snapshot, NOW + timedelta(hours=2), errors_since)
     assert plan["followup"]["state"] == "regression"
     assert plan["followup"]["new"][0]["classification"] == "run_error"
+
+
+def test_simulation_counts_actions_without_other_effects():
+    sim = simulate(
+        [
+            {"kind": "reload_integration", "object_id": "e1", "executable": True},
+            {"kind": "set_entity_state", "object_id": "a.b", "target": "hide", "executable": True},
+        ]
+    )
+    assert (sim["reloaded"], sim["hidden"], sim["removed"]) == (1, 1, 0)
+
+
+def test_simulation_names_automations_scripts_and_scenes_apart_from_entities():
+    def state(object_id, target):
+        return {
+            "kind": "set_entity_state",
+            "object_id": object_id,
+            "target": target,
+            "executable": True,
+        }
+
+    sim = simulate(
+        [
+            state("automation.a", "disable"),
+            state("light.x", "disable"),
+            state("script.b", "enable"),
+            state("scene.c", "hide"),
+        ]
+    )
+    assert (sim["disabled"], sim["enabled"], sim["hidden"]) == (1, 0, 0)
+    assert sim["kinds"] == {
+        "disabled": {"automation": 1},
+        "enabled": {"script": 1},
+        "hidden": {"scene": 1},
+    }

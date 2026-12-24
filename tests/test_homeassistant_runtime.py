@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -14,13 +14,20 @@ from homeassistant import config_entries  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.data_entry_flow import FlowResultType  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
+from homeassistant.helpers.dispatcher import async_dispatcher_send  # noqa: E402
+from scanner_entry import attach_scanner  # noqa: E402
 
-from custom_components.ha_housekeeper.const import API_SCHEMA, DOMAIN  # noqa: E402
+from custom_components.ha_housekeeper.const import (  # noqa: E402
+    API_SCHEMA,
+    DOMAIN,
+    SIGNAL_SCAN_STARTED,
+)
 from custom_components.ha_housekeeper.inventory import (  # noqa: E402
     InventoryScanner,
     _device_config_entry_ids,
     _registry_entries,
 )
+from custom_components.ha_housekeeper.runtime import loaded_scanner  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -41,9 +48,9 @@ async def test_config_flow_creates_single_entry(hass: HomeAssistant) -> None:
     assert result["title"] == "HA Housekeeper"
     assert result["data"] == {}
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert "scanner" in hass.data[DOMAIN]
+    assert loaded_scanner(hass) is not None
     # The initial scan ran on the event loop and finished (a plain function would run in a thread).
-    assert hass.data[DOMAIN]["scanner"].snapshot is not None
+    assert loaded_scanner(hass).snapshot is not None
 
 
 async def test_scanner_reads_entity_registry_and_state(hass: HomeAssistant) -> None:
@@ -153,7 +160,7 @@ async def test_scan_payload_omits_attributes_but_details_are_available(hass: Hom
 
 async def test_diagnostics_exports_only_aggregates(hass: HomeAssistant) -> None:
     """The diagnostics download contains counts but no names or entity IDs."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from homeassistant.config_entries import ConfigEntryState
 
     from custom_components.ha_housekeeper.diagnostics import (
         async_get_config_entry_diagnostics,
@@ -162,20 +169,24 @@ async def test_diagnostics_exports_only_aggregates(hass: HomeAssistant) -> None:
     entry = er.async_get(hass).async_get_or_create(
         domain="sensor", platform="test", unique_id="diag-1", suggested_object_id="secret_name"
     )
+    hass.states.async_set("person.private_example", "home")
     scanner = InventoryScanner(hass)
-    hass.data.setdefault(DOMAIN, {})["scanner"] = scanner
+    config_entry = attach_scanner(hass, scanner)
     await scanner.async_scan()
+    scanner.snapshot["meta"]["warmup_names"] = ["Private Integration"]
 
-    config_entry = MockConfigEntry(domain=DOMAIN)
     result = await async_get_config_entry_diagnostics(hass, config_entry)
-
     assert result["loaded"] is True
     assert result["meta"]["object_count"] >= 1
+    assert result["meta"]["state_only_entities"] == 1
+    assert result["meta"]["warmup_names"] == 1
+    assert "person.private_example" not in repr(result)
+    assert "Private Integration" not in repr(result)
     assert sum(result["findings_by_rule"].values()) == 1
     assert entry.entity_id not in repr(result)
     assert "secret_name" not in repr(result)
 
-    hass.data[DOMAIN].pop("scanner")
+    config_entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
     assert (await async_get_config_entry_diagnostics(hass, config_entry))["loaded"] is False
 
 
@@ -188,14 +199,40 @@ async def test_options_flow_stores_threshold(hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"min_unavailable_days": 7}
+        result["flow_id"], {"outage_high_hours": 168}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    assert entry.options["min_unavailable_days"] == 7
-    assert entry.options["scan_interval_hours"] == 24
+    assert entry.options["outage_high_hours"] == 168
+    assert entry.options["outage_info_minutes"] == 15
+    assert entry.options["scan_interval_hours"] == 6
     assert entry.options["unused_automation_days"] == 90
     assert entry.options["low_battery_percent"] == 20
     assert entry.options["history_days"] == 30
+    assert entry.options["orphan_stat_days"] == 2
+
+
+async def test_options_flow_refuses_falling_thresholds_and_a_running_write(
+    hass: HomeAssistant,
+) -> None:
+    """Thresholds out of order keep the form open; while a plan writes, the flow does not open."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.writelock import acquire_write, release_write
+
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"outage_low_hours": 48, "outage_medium_hours": 24}
+    )
+    assert result["type"] == FlowResultType.FORM
+    assert result["errors"] == {"base": "thresholds_order"}
+
+    acquire_write(hass, "plan")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    release_write(hass, "plan")
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "busy"
 
 
 async def test_low_battery_threshold_is_configurable(hass: HomeAssistant) -> None:
@@ -212,12 +249,95 @@ async def test_low_battery_threshold_is_configurable(hass: HomeAssistant) -> Non
     assert snapshot["meta"]["low_battery_percent"] == 20
     assert snapshot["meta"]["low_batteries"] == 0
     assert snapshot["meta"]["ha_version"]
-    assert snapshot["meta"]["scan_interval_hours"] == 24
+    assert snapshot["meta"]["scan_interval_hours"] == 6
 
     scanner.low_battery_percent = 50
     snapshot = await scanner.async_scan()
     assert snapshot["meta"]["low_battery_percent"] == 50
     assert snapshot["meta"]["low_batteries"] == 1
+
+
+async def test_a_weak_battery_in_volts_counts_once_the_forecast_calls_it_low(
+    hass: HomeAssistant,
+) -> None:
+    registry = er.async_get(hass)
+    entry = registry.async_get_or_create(
+        domain="sensor", platform="test", unique_id="volt-1", suggested_object_id="coin_battery"
+    )
+    hass.states.async_set(
+        entry.entity_id, "2.1", {"device_class": "battery", "unit_of_measurement": "V"}
+    )
+    scanner = InventoryScanner(hass)
+    snapshot = await scanner.async_scan()
+    assert snapshot["meta"]["low_batteries"] == 0
+    scanner.adopt_battery_forecast(
+        {
+            "available": True,
+            "busy": False,
+            "voltage": {"rows": [{"entity_id": entry.entity_id, "state": "low"}]},
+        }
+    )
+    assert scanner.snapshot["meta"]["low_batteries"] == 1
+    assert scanner.snapshot["meta"]["low_voltage_ids"] == [entry.entity_id]
+    snapshot = await scanner.async_scan()  # a later scan keeps the count
+    assert snapshot["meta"]["low_batteries"] == 1
+
+
+async def test_repairs_hints_only_cover_entity_and_reference_findings(hass: HomeAssistant) -> None:
+    """A failed config entry stays a panel finding; it must not raise "unavailable entities"."""
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.ha_housekeeper.issues import async_sync_issues
+
+    async_sync_issues(hass, [{"classification": "problem"}, {"classification": "something_new"}])
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "unavailable_entities") is None
+    async_sync_issues(hass, [{"classification": "unavailable"}])
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "unavailable_entities") is not None
+
+
+async def test_scan_health_tells_a_failed_and_an_old_scan_from_a_good_one(
+    hass: HomeAssistant,
+) -> None:
+    """The last good counts stay on screen after a failed scan; the health says so, and only a lasting failure is a repair."""
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.ha_housekeeper.issues import SCAN_ISSUE_ID, async_sync_scan_issue
+
+    health = InventoryScanner(hass).health
+    now = datetime.now(UTC)
+    health.started(now)
+    health.succeeded(now, 2.0, False)
+    assert health.report(now, 24)["state"] == "ok"
+    assert health.report(now + timedelta(hours=73), 24)["state"] == "stale"
+    assert (
+        health.report(now + timedelta(days=30), 0)["state"] == "ok"
+    )  # only on request: never overdue
+
+    for n in range(3):
+        health.failed(now + timedelta(minutes=n + 1), "automations", RuntimeError("boom"))
+        report = health.report(now + timedelta(minutes=10), 24)
+        assert report["state"] == "failed" and report["needs_repair"] is (n == 2)
+        async_sync_scan_issue(hass, report)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, SCAN_ISSUE_ID) is not None
+
+    health.succeeded(now + timedelta(minutes=20), 2.0, False)
+    report = health.report(now + timedelta(minutes=21), 24)
+    assert report["state"] == "ok" and report["failed_phase"] is None
+    async_sync_scan_issue(hass, report)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, SCAN_ISSUE_ID) is None
+
+
+async def test_a_scan_says_which_sources_it_read_and_which_it_could_not(
+    hass: HomeAssistant,
+) -> None:
+    """An empty list must not look the same as a source that was never read."""
+    scanner = InventoryScanner(hass)
+    snapshot = await scanner.async_scan()
+    by_source = {item["source"]: item for item in snapshot["meta"]["coverage"]}
+    assert by_source["registry"]["state"] == "checked"
+    assert by_source["apps"] == {"source": "apps", "state": "absent", "reason": "no_supervisor"}
+    assert by_source["dashboards"]["state"] == "skipped"  # no Lovelace in this test instance
+    assert "dashboard" in snapshot["meta"]["unchecked"]
 
 
 async def test_scan_creates_and_clears_repairs_hints(hass: HomeAssistant) -> None:
@@ -229,6 +349,7 @@ async def test_scan_creates_and_clears_repairs_hints(hass: HomeAssistant) -> Non
         domain="sensor", platform="test", unique_id="issue-1", suggested_object_id="issue_test"
     )
     scanner = InventoryScanner(hass)
+    scanner.hints.set("orphaned_entities", True)  # off on a new installation
     await scanner.async_scan()
 
     issue = ir.async_get(hass).async_get_issue(DOMAIN, "orphaned_entities")
@@ -280,7 +401,7 @@ async def test_scripts_and_scenes_are_inventoried_with_missing_references(
     assert types["script.tidy"] == "script"
     assert types["scene.evening"] == "scene"
 
-    rules = {(f["rule_id"], f["object_id"], f["affected_object"]) for f in snapshot["findings"]}
+    rules = {(f["rule_id"], f["object_id"], f.get("affected_object")) for f in snapshot["findings"]}
     assert ("script.missing_entity", "script.tidy", "light.gone") in rules
     assert ("scene.missing_entity", "scene.evening", "light.vanished") in rules
     assert not any(affected == "light.present" for _, _, affected in rules)
@@ -370,7 +491,7 @@ async def test_scan_flags_duplicates_and_keeps_hints_out_of_repairs(hass: HomeAs
     hass.states.async_set(twin.entity_id, "unavailable")
 
     scanner = InventoryScanner(hass)
-    scanner.min_unavailable_days = 0
+    scanner.outage_info_minutes = 0  # an outage counts at once
     snapshot = await scanner.async_scan()
 
     duplicate = next(f for f in snapshot["findings"] if f["rule_id"] == "entity.possible_duplicate")
@@ -396,13 +517,103 @@ async def test_groups_and_helpers_link_their_members(hass: HomeAssistant) -> Non
 
     edges = {(e["source"], e["target"], e["relation"]) for e in snapshot["edges"]}
     assert ("entity:light.group", "entity:light.present", "INCLUDES") in edges
-    rules = {(f["rule_id"], f["object_id"], f["affected_object"]) for f in snapshot["findings"]}
+    rules = {(f["rule_id"], f["object_id"], f.get("affected_object")) for f in snapshot["findings"]}
     assert ("entity.missing_member", "light.group", "light.vanished") in rules
     helper = next(f for f in snapshot["findings"] if f["rule_id"] == "config_entry.missing_entity")
     assert helper["affected_object"] == "sensor.gone_source"
     assert any(
         s.startswith("config_entry:") and t == "entity:sensor.gone_source" for s, t, _ in edges
     )
+
+
+async def test_entities_gone_from_the_settings_of_an_integration_are_found(
+    hass: HomeAssistant,
+) -> None:
+    """Only with a proof: deleted on record, or named there while it was registered."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.fix_ways import ways_for
+
+    registry = er.async_get(hass)
+
+    def make(name: str) -> str:
+        return registry.async_get_or_create(
+            domain="sensor", platform="eltako", unique_id=name, suggested_object_id=name
+        ).entity_id
+
+    for name in ("long_gone", "renamed", "removed"):
+        make(name)
+    registry.async_remove("sensor.long_gone")  # before Housekeeper ever looked
+    registry.async_get_or_create(
+        domain="notify", platform="eltako", unique_id="n", suggested_object_id="phone"
+    )
+    registry.async_remove("notify.phone")
+    hass.services.async_register("notify", "phone", lambda call: None)
+    entry = MockConfigEntry(
+        domain="proxon",
+        title="Proxon FWT",
+        data={"a": "sensor.renamed"},
+        options={
+            "b": ["sensor.removed", "sensor.long_gone"],
+            "again": "sensor.long_gone",
+            "c": "notify.phone",
+            "d": "sensor.never_there",
+        },
+    )
+    entry.add_to_hass(hass)
+    scanner = InventoryScanner(hass)
+
+    async def found() -> dict[str, dict]:
+        snapshot = await scanner.async_scan()
+        hits = [f for f in snapshot["findings"] if f["rule_id"] == "config_entry.missing_entity"]
+        assert all(f["object_id"] == entry.entry_id for f in hits)
+        assert all([w["way"] for w in ways_for(f, snapshot)] == ["open_integration"] for f in hits)
+        assert len({f["key"] for f in hits}) == len(hits)
+        return {f["affected_object"]: f for f in hits}
+
+    first = await found()
+    assert set(first) == {"sensor.long_gone"}
+    evidence = first["sensor.long_gone"]["evidence"][0]
+    assert (evidence["gone"], evidence["platform"]) == ("deleted", "eltako")
+    assert evidence["locations"] == ["options/b/1", "options/again"]
+
+    registry.async_update_entity("sensor.renamed", new_entity_id="sensor.fresh")
+    registry.async_remove("sensor.removed")
+    for _ in range(2):  # it stays known for as long as the settings name it
+        second = await found()
+        assert set(second) == {"sensor.long_gone", "sensor.renamed", "sensor.removed"}
+        assert second["sensor.renamed"]["evidence"][0]["gone"] == "renamed"
+        assert second["sensor.renamed"]["suggestions"] == ["sensor.fresh"]
+
+    hass.config_entries.async_update_entry(entry, data={"a": "sensor.fresh"}, options={})
+    assert await found() == {}
+    assert set(scanner.observations.entry_references(entry.entry_id)) == {"sensor.fresh"}
+
+
+async def test_the_ignore_label_on_a_device_hides_the_findings_of_its_entities(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.helpers import label_registry as lr
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(domain="test")
+    entry.add_to_hass(hass)
+    label = lr.async_get(hass).async_create("housekeeper_ignore")
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("test", "d")}
+    )
+    dr.async_get(hass).async_update_device(device.id, labels={label.label_id})
+    registry = er.async_get(hass)
+    inside = registry.async_get_or_create(
+        domain="sensor", platform="test", unique_id="in", device_id=device.id
+    )
+    outside = registry.async_get_or_create(domain="sensor", platform="test", unique_id="out")
+
+    snapshot = await InventoryScanner(hass).async_scan()
+    by_object = {f["object_id"]: f for f in snapshot["findings"]}
+    assert by_object[inside.entity_id]["ignored_by"] == "label"
+    assert by_object[outside.entity_id]["ignored"] is False
 
 
 async def test_findings_can_be_hidden_by_the_user_or_by_label(hass: HomeAssistant) -> None:
@@ -421,6 +632,7 @@ async def test_findings_can_be_hidden_by_the_user_or_by_label(hass: HomeAssistan
     registry.async_update_entity(labelled.entity_id, labels={label.label_id})
 
     scanner = InventoryScanner(hass)
+    scanner.hints.set("orphaned_entities", True)  # off on a new installation
     snapshot = await scanner.async_scan()
     by_object = {f["object_id"]: f for f in snapshot["findings"]}
 
@@ -455,6 +667,11 @@ async def test_findings_can_be_hidden_by_the_user_or_by_label(hass: HomeAssistan
     assert item["marked_keep"] and item["mark"]["reason"] == "Reserve"
     assert scanner.clear_mark("entity", plain.entity_id) and "marked_keep" not in item
 
+    # A mark that ends by itself leaves a line in the activity, like one you took away.
+    scanner.marks.settle = lambda covered, now: [f"entity:{plain.entity_id}"]  # type: ignore[method-assign]
+    await scanner.async_scan()
+    assert any(e["action"] == "auto_cleared" for e in scanner.activity.view(("mark",))["items"])
+
 
 async def test_sensors_expose_counts_and_follow_scans(hass: HomeAssistant) -> None:
     """The set-up entry provides count sensors that ignore hidden findings."""
@@ -468,21 +685,144 @@ async def test_sensors_expose_counts_and_follow_scans(hass: HomeAssistant) -> No
     registry.async_get_or_create(
         domain="sensor", platform="test", unique_id="s1", suggested_object_id="ghost"
     )
-    scanner = hass.data[DOMAIN]["scanner"]
+    scanner = loaded_scanner(hass)
     await scanner.async_scan()
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert hass.states.get("sensor.ha_housekeeper_orphaned_entities").state == "1"
-    assert hass.states.get("sensor.ha_housekeeper_findings").state == "1"
+    # A leftover can wait: it is counted by its kind, not among the findings that ask for attention.
+    assert hass.states.get("sensor.ha_housekeeper_findings").state == "0"
+    assert hass.states.get("sensor.ha_housekeeper_look_now").state == "0"
     assert hass.states.get("sensor.ha_housekeeper_last_scan").state not in {
         "unknown",
         "unavailable",
     }
+    health = hass.states.get("sensor.ha_housekeeper_house_health")
+    assert health.state in {"ok", "attention", "urgent"}
+    assert health.attributes["topics"]["unneeded"]["objects"] == 1
+    assert hass.states.get("sensor.ha_housekeeper_weakest_battery") is not None
+    assert hass.states.get("sensor.ha_housekeeper_next_battery_change") is not None
+    assert hass.states.get("sensor.ha_housekeeper_paused_integrations").state == "0"
+    assert hass.states.get("sensor.ha_housekeeper_after_the_update").state == "none"
 
     finding = scanner.snapshot["findings"][0]
     scanner.set_finding_ignored(finding["key"], True)
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert hass.states.get("sensor.ha_housekeeper_findings").state == "0"
+    assert hass.states.get("sensor.ha_housekeeper_orphaned_entities").state == "0"
+    health = hass.states.get("sensor.ha_housekeeper_house_health")
+    assert health.attributes["topics"]["unneeded"]["objects"] == 0
+
+
+async def test_scan_button_is_available_after_a_scan(hass: HomeAssistant) -> None:
+    """The button reads the status when the scan ends, so it must not still say running."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    scanner = loaded_scanner(hass)
+    await scanner.async_scan()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    button = next(state for state in hass.states.async_all("button"))
+    assert button.state != "unavailable"
+
+
+async def test_scan_button_stays_available_while_a_scan_runs(hass: HomeAssistant) -> None:
+    """Issue 35: Housekeeper saw its own button fail with every scan; the activity says it."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    scanner = loaded_scanner(hass)
+    scanner.status["running"] = True
+    async_dispatcher_send(hass, SIGNAL_SCAN_STARTED)
+    await hass.async_block_till_done()
+    button = next(state for state in hass.states.async_all("button"))
+    assert button.state != "unavailable"
+    assert hass.states.get("sensor.ha_housekeeper_activity").state == "scanning"
+
+
+async def test_the_button_and_the_service_refuse_a_scan_with_a_translated_reason(
+    hass: HomeAssistant,
+) -> None:
+    """While Home Assistant starts, a press and a call say why; without a loaded entry the call says so."""
+    from homeassistant.exceptions import ServiceValidationError
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    loaded_scanner(hass).begin_warmup(300)
+    button = next(state.entity_id for state in hass.states.async_all("button"))
+    with pytest.raises(ServiceValidationError) as refused:
+        await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    assert refused.value.translation_key == "starting"
+    with pytest.raises(ServiceValidationError) as refused:
+        await hass.services.async_call(DOMAIN, "scan", {}, blocking=True, return_response=True)
+    assert refused.value.translation_key == "starting"
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    with pytest.raises(ServiceValidationError) as refused:
+        await hass.services.async_call(DOMAIN, "scan", {}, blocking=True, return_response=True)
+    assert refused.value.translation_key == "not_loaded"
+
+
+async def test_a_home_function_gets_a_sensor_events_and_loses_the_sensor_when_deleted(
+    hass: HomeAssistant,
+) -> None:
+    """The sensor follows the definition; the event entity carries the transitions."""
+    from custom_components.ha_housekeeper.const import SIGNAL_MONITOR_EVENT
+
+    registry = er.async_get(hass)
+    registry.async_get_or_create("light", "test", "flur", suggested_object_id="flur")
+    hass.states.async_set("light.flur", "on")
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    scanner = loaded_scanner(hass)
+    await scanner.async_scan()
+    item_id = scanner.monitor.upsert(
+        None,
+        "Flur",
+        "",
+        False,
+        [{"object_key": "entity:light.flur", "required": True}],
+        scanner.snapshot,
+        scanner.health_report(),
+    )
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    sensor = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_monitor_{item_id}")
+    assert hass.states.get(sensor).name == "HA Housekeeper Home function Flur"
+    attributes = hass.states.get(sensor).attributes
+    assert attributes["function_name"] == "Flur" and attributes["members_total"] == 1
+    assert isinstance(attributes["history_30d"], list), "the card draws its strip from this"
+
+    event = registry.async_get_entity_id("event", DOMAIN, f"{entry.entry_id}_monitor_event")
+    assert hass.states.get(event).name == "HA Housekeeper Home functions"
+    async_dispatcher_send(
+        hass, SIGNAL_MONITOR_EVENT, "beeintraechtigt", {"function_id": item_id, "name": "Flur"}
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(event).attributes["event_type"] == "beeintraechtigt"
+
+    scanner.monitor.delete(item_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(sensor) is None
+    assert hass.states.get(sensor) is None
+
+
+async def test_scan_survives_a_scene_that_lists_non_names(hass: HomeAssistant) -> None:
+    hass.states.async_set("scene.odd", "unknown", {"entity_id": [1, 2, "light.real"]})
+    scanner = InventoryScanner(hass)
+    await scanner.async_initialize()
+    await scanner.async_scan()
+    assert scanner.status["phase"] == "complete"
 
 
 async def _ws_setup(hass: HomeAssistant, hass_ws_client):
@@ -492,8 +832,9 @@ async def _ws_setup(hass: HomeAssistant, hass_ws_client):
 
     assert await async_setup(hass, {})
     scanner = InventoryScanner(hass)
-    hass.data[DOMAIN]["scanner"] = scanner
+    attach_scanner(hass, scanner)
     await scanner.async_initialize()
+    scanner.protection.mode = "full"  # a new install starts read-only
     assert await async_setup_component(hass, "websocket_api", {})
     return scanner, await hass_ws_client(hass)
 
@@ -521,7 +862,8 @@ async def test_cleanup_plan_is_a_dry_run_recorded_in_the_journal(
     assert registry.async_get(orphan.entity_id).disabled_by is None  # nothing was changed
 
     await client.send_json_auto_id({"type": "ha_housekeeper/plan_list"})
-    assert (await client.receive_json())["result"]["plans"][0]["plan_id"] == plan["plan_id"]
+    listed = (await client.receive_json())["result"]
+    assert listed["plans"][0]["plan_id"] == plan["plan_id"] and listed["removed"] == []
     await client.send_json_auto_id(
         {"type": "ha_housekeeper/plan_delete", "plan_id": plan["plan_id"]}
     )
@@ -612,12 +954,78 @@ async def test_orphaned_statistics_are_listed_without_becoming_findings(
         {"statistic_id": "sensor.gone", "source": "recorder", "has_sum": True},
     ]
     scanner = InventoryScanner(hass)
+    scanner.orphan_grace = timedelta(0)  # the waiting time has its own test
     with patch.object(InventoryScanner, "_statistics", AsyncMock(return_value=statistics)):
         snapshot = await scanner.async_scan()
 
     assert [o["statistic_id"] for o in snapshot["orphaned_statistics"]] == ["sensor.gone"]
     assert snapshot["meta"]["orphaned_statistics"] == 1
     assert snapshot["findings"] == []
+
+
+async def test_a_statistic_without_an_entity_is_listed_at_once_but_counts_only_after_days(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    statistics = [{"statistic_id": "sensor.gone", "source": "recorder", "has_sum": True}]
+    scanner = InventoryScanner(hass)
+    with patch.object(InventoryScanner, "_statistics", AsyncMock(return_value=statistics)):
+        first = await scanner.async_scan()
+        assert [(o["statistic_id"], o["settled"]) for o in first["orphaned_statistics"]] == [
+            ("sensor.gone", False)
+        ], "a platform that did not load yet looks like this: listed, not counted"
+        assert first["meta"]["orphaned_statistics"] == 0
+        key = "orphan_stat:sensor.gone"
+        scanner.observations._items[key]["since"] = (
+            datetime.now(UTC) - timedelta(days=3)
+        ).isoformat()
+        later = await scanner.async_scan()
+        assert [o["settled"] for o in later["orphaned_statistics"]] == [True]
+        assert later["meta"]["orphaned_statistics"] == 1 and later["meta"]["orphan_stat_days"] == 2
+        scanner.orphan_grace = timedelta(
+            days=7
+        )  # the option: a longer wait takes it out of the count again
+        assert (await scanner.async_scan())["meta"]["orphaned_statistics"] == 0
+        hass.states.async_set("sensor.gone", "1")  # the entity is back: the wait starts again
+        await scanner.async_scan()
+        assert key not in scanner.observations._items
+
+
+async def test_a_statistics_list_that_could_not_be_read_keeps_the_waiting_times(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    statistics = [{"statistic_id": "sensor.gone", "source": "recorder", "has_sum": True}]
+    scanner = InventoryScanner(hass)
+    with patch.object(InventoryScanner, "_statistics", AsyncMock(return_value=statistics)):
+        await scanner.async_scan()
+    key = "orphan_stat:sensor.gone"
+    assert key in scanner.observations._items
+    await scanner.async_scan()  # no recorder here: the list is not read
+    assert key in scanner.observations._items
+
+
+async def test_the_cards_bundle_loads_on_every_dashboard_while_the_entry_is_loaded(
+    hass: HomeAssistant,
+) -> None:
+    """The Lovelace cards are not part of the admin panel: their bundle is an extra module of the frontend."""
+    from homeassistant.components import frontend
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+
+    urls = hass.data[frontend.DATA_EXTRA_MODULE_URL].urls
+    assert any(url.startswith("/ha_housekeeper/ha-housekeeper-cards.js?v=") for url in urls)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    urls = hass.data[frontend.DATA_EXTRA_MODULE_URL].urls
+    assert not any("ha-housekeeper-cards.js" in url for url in urls)
 
 
 async def test_a_refused_unload_keeps_the_runtime_objects(hass: HomeAssistant) -> None:
@@ -636,7 +1044,7 @@ async def test_a_refused_unload_keeps_the_runtime_objects(hass: HomeAssistant) -
 
         assert await async_unload_entry(hass, entry) is False
 
-    assert "scanner" in hass.data[DOMAIN]
+    assert loaded_scanner(hass) is not None
     assert "ha-housekeeper" in hass.data["frontend_panels"]
 
 
@@ -653,7 +1061,7 @@ async def test_an_unload_stops_a_running_plan_and_writes_the_journal_after_it(
     await hass.config_entries.flow.async_configure(result["flow_id"], {})
     await hass.async_block_till_done(wait_background_tasks=True)
     entry = hass.config_entries.async_entries(DOMAIN)[0]
-    runner = hass.data[DOMAIN]["scanner"].cleanup
+    runner = loaded_scanner(hass).cleanup
     order: list[str] = []
 
     async def step() -> None:
@@ -682,6 +1090,7 @@ async def test_preliminary_scan_during_warmup_changes_no_stored_state(
         domain="sensor", platform="test", unique_id="w-1", suggested_object_id="late_sensor"
     )
     scanner = InventoryScanner(hass)
+    scanner.hints.set("orphaned_entities", True)  # off on a new installation
     scanner.begin_warmup(300)
     assert scanner.warming_up
 
@@ -739,6 +1148,162 @@ async def test_sensors_stay_unknown_for_preliminary_snapshots(hass: HomeAssistan
     assert compute_values(await scanner.async_scan())["findings"] == 0
 
 
+async def test_failure_info_reads_the_last_failed_run(hass: HomeAssistant, hass_ws_client) -> None:
+    """The newest run that ended in an error: its step and text; the hint names an entity that is down."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["objects"].append(
+        {"object_type": "automation", "object_id": "automation.f", "automation_id": "f1"}
+    )
+    snapshot["findings"].append(
+        {
+            "key": "automation:automation.f|automation.run_failing",
+            "rule_id": "automation.run_failing",
+            "object_id": "automation.f",
+            "topic": "failing_automations",
+        }
+    )
+    heads = [
+        {
+            "run_id": "r1",
+            "state": "stopped",
+            "script_execution": "finished",
+            "timestamp": {"start": "2026-10-22T08:00:00+00:00"},
+        },
+        {
+            "run_id": "r2",
+            "state": "stopped",
+            "script_execution": "error",
+            "last_step": "action/2",
+            "error": "Entity cover.bath is unavailable",
+            "timestamp": {"start": "2026-10-22T09:00:00+00:00"},
+        },
+        {
+            "run_id": "r3",
+            "state": "stopped",
+            "script_execution": "error",
+            "last_step": "action/0",
+            "error": "older",
+            "timestamp": {"start": "2026-10-21T09:00:00+00:00"},
+        },
+    ]
+    listed = AsyncMock(return_value=heads)
+    with patch("homeassistant.components.trace.util.async_list_traces", listed):
+        await client.send_json_auto_id(
+            {
+                "type": "ha_housekeeper/failure_info",
+                "finding_key": "automation:automation.f|automation.run_failing",
+            }
+        )
+        reply = await client.receive_json()
+    assert reply["success"], reply
+    failure = reply["result"]["failure"]
+    assert failure["step"] == "action/2" and failure["error"] == "Entity cover.bath is unavailable"
+    assert reply["result"]["hint"] is None  # nothing in the scan says cover.bath is down
+    # Home Assistant keeps its traces under "<domain>.<id>"; a bare id finds nothing.
+    listed.assert_awaited_once_with(hass, "automation", "automation.f1")
+
+
+async def test_failure_and_run_list_ask_for_the_whole_trace_key_and_cut_addresses(
+    hass: HomeAssistant,
+) -> None:
+    """The error text keeps the host of an address only; the run list asks for the key Home Assistant uses."""
+    from custom_components.ha_housekeeper.failure_info import last_failure
+    from custom_components.ha_housekeeper.trace_compare import list_runs
+
+    heads = [
+        {
+            "run_id": "r1",
+            "state": "stopped",
+            "script_execution": "error",
+            "error": "Call to https://hooks.example.com/abc/def?token=secret failed",
+            "timestamp": {"start": "2026-10-22T09:00:00+00:00"},
+        }
+    ]
+    listed = AsyncMock(return_value=heads)
+    with patch("homeassistant.components.trace.util.async_list_traces", listed):
+        failure = await last_failure(hass, "script", "s1")
+        await list_runs(hass, "automation.a1")
+    assert failure and failure["error"] == "Call to https://hooks.example.com failed"
+    assert [c.args[1:] for c in listed.await_args_list] == [
+        ("script", "script.s1"),
+        ("automation", "automation.a1"),
+    ]
+
+
+async def test_fix_check_looks_at_the_live_state_and_closes_nothing(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """An entity that has a value again looks fixed; one that still has none is open; a rule it cannot tell stays unknown."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    hass.states.async_set("sensor.back", "21")
+    hass.states.async_set("sensor.still", "unavailable")
+    for name, rule in (
+        ("back", "entity.state_unavailable"),
+        ("still", "entity.state_unavailable"),
+        ("auto", "automation.stale"),
+    ):
+        snapshot["findings"].append(
+            {"key": f"k_{name}", "rule_id": rule, "object_id": f"sensor.{name}"}
+        )
+
+    async def check(key):
+        await client.send_json_auto_id({"type": "ha_housekeeper/fix_check", "finding_key": key})
+        reply = await client.receive_json()
+        assert reply["success"], reply
+        return reply["result"]["result"]
+
+    assert await check("k_back") == "fixed"
+    assert await check("k_still") == "open"
+    assert await check("k_auto") == "unknown"
+    assert any(f["key"] == "k_back" for f in snapshot["findings"]), "nothing was closed"
+
+
+async def test_the_cleanup_round_judges_and_changes_nothing(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """An unneeded entity that was never disabled is a first step, not a removal; the registry stays."""
+    registry = er.async_get(hass)
+    orphan = registry.async_get_or_create(
+        domain="sensor", platform="test", unique_id="r-1", suggested_object_id="round_sensor"
+    )
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    unneeded = [f for f in snapshot["findings"] if f.get("topic") == "unneeded"]
+    assert any(f["object_id"] == orphan.entity_id for f in unneeded)
+
+    await client.send_json_auto_id({"type": "ha_housekeeper/cleanup_round"})
+    reply = await client.receive_json()
+    assert reply["success"], reply
+    row = next(r for r in reply["result"]["rows"] if r["object_id"] == orphan.entity_id)
+    assert row["kind"] == "disable_entity" and row["group"] == "look" and row["first_step"]
+    assert registry.async_get(orphan.entity_id).disabled_by is None
+
+
+async def test_the_cleanup_round_judges_a_limited_number_and_says_how_many_there_are(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    from unittest.mock import patch
+
+    registry = er.async_get(hass)
+    for number in range(3):
+        registry.async_get_or_create(
+            domain="sensor",
+            platform="test",
+            unique_id=f"lim-{number}",
+            suggested_object_id=f"lim{number}",
+        )
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    await scanner.async_scan()
+    with patch("custom_components.ha_housekeeper.websocket_api.ROUND_LIMIT", 2):
+        await client.send_json_auto_id({"type": "ha_housekeeper/cleanup_round"})
+        reply = await client.receive_json()
+    result = reply["result"]
+    assert result["limited"] is True and result["total"] >= 3
+    assert len([r for r in result["rows"] if r["object_id"].startswith("sensor.lim")]) <= 2
+
+
 async def test_cleanup_is_locked_while_warming_up(hass: HomeAssistant, hass_ws_client) -> None:
     """Plans are neither created nor confirmed from preliminary data."""
     registry = er.async_get(hass)
@@ -791,7 +1356,7 @@ async def test_a_boot_scan_is_followed_by_a_final_scan(hass: HomeAssistant) -> N
     )
     await hass.config_entries.flow.async_configure(result["flow_id"], {})
     await hass.async_block_till_done(wait_background_tasks=True)
-    scanner = hass.data[DOMAIN]["scanner"]
+    scanner = loaded_scanner(hass)
     assert scanner.snapshot is None  # nothing scans before Home Assistant has started
     assert scanner.warming_up and scanner.warmup_seconds_left == WARMUP_SECONDS
 
@@ -811,6 +1376,68 @@ async def test_a_boot_scan_is_followed_by_a_final_scan(hass: HomeAssistant) -> N
     assert scanner.snapshot["meta"]["preliminary"] is False
 
 
+async def test_warmup_ends_a_minute_after_the_integrations_have_loaded(hass: HomeAssistant) -> None:
+    """With nothing loading any more only the safety buffer is left, never more than the cap."""
+    import time
+
+    from custom_components.ha_housekeeper.const import WARMUP_SECONDS, WARMUP_SETTLE_SECONDS
+    from custom_components.ha_housekeeper.inventory import InventoryScanner
+
+    scanner = InventoryScanner(hass)
+    scanner.begin_warmup(WARMUP_SECONDS)
+    assert scanner.warmup_settling and scanner.warmup_seconds_left <= WARMUP_SETTLE_SECONDS
+    scanner._settled_at = time.monotonic() - WARMUP_SETTLE_SECONDS - 1
+    assert not scanner.warming_up
+
+
+async def test_a_short_loading_blip_does_not_restart_the_warmup_buffer(hass: HomeAssistant) -> None:
+    """Only an integration that keeps loading for a while takes the settled mark away."""
+    import time
+
+    from homeassistant.config_entries import ConfigEntryState
+
+    from custom_components.ha_housekeeper.const import WARMUP_BLIP_SECONDS, WARMUP_SECONDS
+    from custom_components.ha_housekeeper.inventory import InventoryScanner
+
+    scanner = InventoryScanner(hass)
+    scanner.begin_warmup(WARMUP_SECONDS)
+    settled = scanner._settled_at
+    assert settled is not None
+    scanner.hass = type(
+        "H",
+        (),
+        {
+            "config_entries": type(
+                "C",
+                (),
+                {
+                    "async_entries": lambda self: [
+                        type(
+                            "E",
+                            (),
+                            {
+                                "state": ConfigEntryState.SETUP_IN_PROGRESS,
+                                "domain": "shelly",
+                                "title": "Shelly",
+                                "disabled_by": None,
+                            },
+                        )()
+                    ]
+                },
+            )()
+        },
+    )()
+    scanner.check_warmup()
+    assert scanner._settled_at == settled
+    assert scanner.integrations_loading == ["Shelly"] and (
+        scanner.integrations_done,
+        scanner.integrations_total,
+    ) == (0, 1)
+    scanner._pending_since = time.monotonic() - WARMUP_BLIP_SECONDS - 1
+    scanner.check_warmup()
+    assert scanner._settled_at is None
+
+
 async def test_a_set_up_after_the_start_has_no_warmup(hass: HomeAssistant) -> None:
     """Reloading the integration on a running Home Assistant scans normally."""
     result = await hass.config_entries.flow.async_init(
@@ -818,7 +1445,7 @@ async def test_a_set_up_after_the_start_has_no_warmup(hass: HomeAssistant) -> No
     )
     await hass.config_entries.flow.async_configure(result["flow_id"], {})
     await hass.async_block_till_done(wait_background_tasks=True)
-    scanner = hass.data[DOMAIN]["scanner"]
+    scanner = loaded_scanner(hass)
     assert not scanner.warming_up
     assert scanner.snapshot["meta"]["preliminary"] is False
 
@@ -831,13 +1458,9 @@ async def test_manual_scans_are_refused_while_a_plan_runs(
     await scanner.async_scan()
 
     scanner.cleanup.status["running"] = True
-    for message in (
-        {"type": "ha_housekeeper/scan"},
-        {"type": "ha_housekeeper/preflight_save", "clear": False},
-    ):
-        await client.send_json_auto_id(message)
-        reply = await client.receive_json()
-        assert reply["success"] is False and reply["error"]["code"] == "cleanup_busy", message
+    await client.send_json_auto_id({"type": "ha_housekeeper/scan"})
+    reply = await client.receive_json()
+    assert reply["success"] is False and reply["error"]["code"] == "cleanup_busy"
 
     # Reading the last result stays possible, and the runner's own scan is not affected.
     await client.send_json_auto_id({"type": "ha_housekeeper/inventory"})
@@ -926,6 +1549,10 @@ async def test_backup_health_and_attestations_over_the_websocket(
             and attested["result"]["attest"]["restore_test"] == "2026-09-01T00:00:00+00:00"
         )
         assert scanner.attest.record["restore_test"] == "2026-09-01T00:00:00+00:00"
+        locations = await ask(
+            {"type": "ha_housekeeper/backup_attest", "kind": "targets", "date": "2026-09-02"}
+        )
+        assert locations["result"]["attest"]["targets"] == "2026-09-02T00:00:00+00:00"
         today = await ask({"type": "ha_housekeeper/backup_attest", "kind": "emergency_kit"})
         assert today["result"]["attest"]["emergency_kit"] is not None
         cleared = await ask(
@@ -994,7 +1621,8 @@ async def test_the_scan_reports_the_size_of_housekeepers_own_files(
     (storage / "ha_housekeeper.runs").write_text("y" * 45)
     with patch.object(hass.config, "path", lambda *parts: str(tmp_path.joinpath(*parts))):
         sizes = storage_sizes(hass)
-    assert sizes == {"events": 123, "runs": 45}  # missing files are simply absent
+    assert {name: item["bytes"] for name, item in sizes.items()} == {"events": 123, "runs": 45}
+    assert all(item["changed"] > 0 for item in sizes.values())
 
 
 # What the panel reads from each reply: renaming or removing one of these fields needs a new API schema.
@@ -1067,7 +1695,16 @@ async def test_policies_over_the_websocket(hass: HomeAssistant, hass_ws_client) 
         return await client.receive_json()
 
     result = (await send({"type": "ha_housekeeper/policies"}))["result"]
-    assert result["enabled"] == 0 and result["violations"] == 0
+    assert result["enabled"] == 7 and result["violations"] == 0  # the seven on from the start
+    preview = (await send({"type": "ha_housekeeper/policy_preview"}))["result"]["rules"]
+    assert preview["device_area"]["count"] == 1
+    assert preview["device_area"]["items"][0]["object_id"] == device.id
+    assert preview["state_rate"] == {"pending": True} and len(scanner.policies.enabled) == 7
+
+    both = {"type": "ha_housekeeper/set_policies", "rules": ["area_empty", "device_model"]}
+    assert (await send({**both, "enabled": True}))["result"]["changed"] == both["rules"]
+    assert (await send({**both, "enabled": True}))["result"]["changed"] == []
+    await send({**both, "enabled": False})
 
     assert (
         await send({"type": "ha_housekeeper/set_policy", "rule": "device_area", "enabled": True})
@@ -1123,6 +1760,7 @@ async def test_goals_are_measured_changed_and_refused_outside_their_range(
     await client.send_json_auto_id({"type": "ha_housekeeper/goals"})
     goals = {g["id"]: g for g in (await client.receive_json())["result"]["goals"]}
     assert goals["broken_references"]["state"] == "met" and goals["unavailable"]["limit"] == 10
+    assert scanner.events.levels["goals/devices_without_area"] == "ok", "a scan writes it down"
     await client.send_json_auto_id(
         {"type": "ha_housekeeper/goal_set", "goal": "unavailable", "limit": 3, "enabled": False}
     )
@@ -1145,7 +1783,7 @@ async def test_report_and_device_pairs_are_served_to_admins(
     scanner.journal.add(
         {
             "plan_id": "p1",
-            "created_at": "2026-10-09T10:00:00+00:00",
+            "created_at": datetime.now(UTC).isoformat(),
             "status": "dry_run",
             "actions": [],
             "events": [],
@@ -1160,12 +1798,17 @@ async def test_report_and_device_pairs_are_served_to_admins(
         {"type": "ha_housekeeper/device_pairs", "old_device_id": "a", "new_device_id": "b"}
     )
     assert (await client.receive_json())["error"]["code"] == "not_found"
+    await client.send_json_auto_id(
+        {"type": "ha_housekeeper/entity_pairs", "old_entity_ids": ["light.nope"]}
+    )
+    result = (await client.receive_json())["result"]
+    assert result["pairs"] == [] and result["unknown"] == ["light.nope"]
 
 
 async def test_only_one_write_runs_at_a_time_across_purge_and_plans(
     hass: HomeAssistant, hass_ws_client
 ) -> None:
-    """A purge sits in its backup: a second purge and a plan execution both see busy."""
+    """A purge plan sits in its backup: a second purge plan and another plan both see busy."""
     import asyncio
     from unittest.mock import patch
 
@@ -1178,9 +1821,11 @@ async def test_only_one_write_runs_at_a_time_across_purge_and_plans(
     scanner.snapshot["meta"]["recorder_available"] = True
     scanner.snapshot["orphaned_statistics"] = [{"statistic_id": "sensor.gone", "in_energy": False}]
     gate = asyncio.Event()
+    in_backup = asyncio.Event()
 
     async def slow_backup(plan, with_database=True):
         plan["status"] = "backup"
+        in_backup.set()
         await gate.wait()
         plan["backup"] = {"job_id": "j1", "at": "2026-10-09T10:00:00+00:00"}
         plan["status"] = "running"
@@ -1191,13 +1836,25 @@ async def test_only_one_write_runs_at_a_time_across_purge_and_plans(
     async def nothing_left(hass_, ids):
         return set()
 
-    purge = {
-        "type": "ha_housekeeper/purge_statistics",
-        "statistic_ids": ["sensor.gone"],
-        "states": False,
-        "confirmed": True,
-    }
     module = "custom_components.ha_housekeeper.cleanup_exec"
+
+    async def make(kind: str, object_id: str) -> tuple[str, str]:
+        action = {"kind": kind, "object_id": object_id}
+        if kind == "purge_statistics":
+            action["states"] = False
+        await client.send_json_auto_id({"type": "ha_housekeeper/plan_create", "actions": [action]})
+        plan_id = (await client.receive_json())["result"]["plan_id"]
+        await client.send_json_auto_id(
+            {"type": "ha_housekeeper/plan_confirm", "plan_id": plan_id, "acknowledged": [object_id]}
+        )
+        return plan_id, (await client.receive_json())["result"]["token"]
+
+    async def execute(plan_id: str, token: str) -> dict:
+        await client.send_json_auto_id(
+            {"type": "ha_housekeeper/plan_execute", "plan_id": plan_id, "token": token}
+        )
+        return await client.receive_json()
+
     with (
         patch.object(scanner.cleanup, "_backup", slow_backup),
         patch(f"{module}.delete_statistics", deleted),
@@ -1208,35 +1865,21 @@ async def test_only_one_write_runs_at_a_time_across_purge_and_plans(
             lambda *args: {"verdict": "review", "reasons": []},
         ),
     ):
-        await client.send_json_auto_id(purge)
-        await asyncio.sleep(0.1)
-        await client.send_json_auto_id(purge)
-        refused = await client.receive_json()
-        assert refused["error"]["code"] == "busy"
+        first = await make("purge_statistics", "sensor.gone")
+        second = await make("purge_statistics", "sensor.gone")
+        disable = await make("disable_entity", orphan.entity_id)
+        assert (await execute(*first))["success"]
+        await asyncio.wait_for(in_backup.wait(), 5)  # the run is in its backup, held by the gate
+        assert (await execute(*second))["error"]["code"] == "busy"
         await client.send_json_auto_id({"type": "ha_housekeeper/status"})
         assert (await client.receive_json())["result"]["writing"] == "plan"
-        await client.send_json_auto_id(
-            {
-                "type": "ha_housekeeper/plan_create",
-                "actions": [{"kind": "disable_entity", "object_id": orphan.entity_id}],
-            }
-        )
-        plan = (await client.receive_json())["result"]
-        await client.send_json_auto_id(
-            {"type": "ha_housekeeper/plan_confirm", "plan_id": plan["plan_id"]}
-        )
-        token = (await client.receive_json())["result"]["token"]
-        await client.send_json_auto_id(
-            {"type": "ha_housekeeper/plan_execute", "plan_id": plan["plan_id"], "token": token}
-        )
-        assert (await client.receive_json())["error"]["code"] == "busy"
+        assert (await execute(*disable))["error"]["code"] == "busy"
         gate.set()
-        done = await client.receive_json()
-        assert done["id"] == 1 and done["success"]
-        assert done["result"]["removed"] == ["sensor.gone"] and done["result"]["backup"]
+        await scanner.cleanup.wait()
     assert registry.async_get(orphan.entity_id).disabled_by is None
-    stored = scanner.journal.get(done["result"]["plan_id"])
+    stored = scanner.journal.get(first[0])
     assert stored["actions"][0]["kind"] == "purge_statistics" and stored["followup"]
+    assert stored["actions"][0]["result"]["state"] == "done" and stored["backup"]
 
 
 async def test_diagnostics_commands_answer_for_known_and_unknown_automations(
@@ -1321,43 +1964,78 @@ async def test_open_previews_merge_into_one_plan_and_conflicts_are_reported(
     assert (await client.receive_json())["error"]["code"] == "plan_not_open"
 
 
-async def test_the_window_reload_follows_the_rules_of_a_plan(
+async def test_a_merge_ends_when_a_preview_goes_away_while_it_is_built(
     hass: HomeAssistant, hass_ws_client
 ) -> None:
-    """A reload waits for the write slot, respects the protection mode and is noted in the plan."""
-    from unittest.mock import AsyncMock, patch
+    from unittest.mock import patch
 
-    from custom_components.ha_housekeeper.writelock import acquire_write, release_write
+    from custom_components.ha_housekeeper import websocket_api
 
+    registry = er.async_get(hass)
+    one = registry.async_get_or_create(
+        domain="sensor", platform="test", unique_id="g-1", suggested_object_id="gone_one"
+    )
+    two = registry.async_get_or_create(
+        domain="sensor", platform="test", unique_id="g-2", suggested_object_id="gone_two"
+    )
     scanner, client = await _ws_setup(hass, hass_ws_client)
     await scanner.async_scan()
-    plan = {"plan_id": "w1", "executed": True, "events": [], "actions": []}
-    scanner.journal.plans.append(plan)
-    scanner.window.state = {"plan_id": "w1"}
-    target = {"entry_id": "e1", "title": "T", "domain": "x"}
+    ids = []
+    for entry in (one, two):
+        await client.send_json_auto_id(
+            {
+                "type": "ha_housekeeper/plan_create",
+                "actions": [{"kind": "disable_entity", "object_id": entry.entity_id}],
+            }
+        )
+        ids.append((await client.receive_json())["result"]["plan_id"])
+    build = websocket_api._plan_from_requests
 
-    async def reload() -> dict:
-        await client.send_json_auto_id({"type": "ha_housekeeper/window_reload", "execute": True})
-        return await client.receive_json()
+    async def build_and_lose(*args, **kwargs):
+        scanner.journal.remove(ids[0])
+        return await build(*args, **kwargs)
 
-    with (
-        patch.object(scanner.window, "current", return_value="reload"),
-        patch(
-            "custom_components.ha_housekeeper.websocket_api.reload_targets",
-            return_value=[dict(target)],
-        ),
-        patch.object(hass.config_entries, "async_reload", AsyncMock()) as reloaded,
-    ):
-        scanner.protection.mode = "quarantine"
-        assert (await reload())["error"]["code"] == "protection_mode"
-        scanner.protection.mode = "confirmed"
-        acquire_write(hass, "plan")
-        assert (await reload())["error"]["code"] == "busy"
-        release_write(hass, "plan")
-        reply = await reload()
-    assert reply["success"] and reply["result"]["targets"][0]["ok"] is True
-    reloaded.assert_awaited_once_with("e1")
-    assert [e["type"] for e in plan["events"]] == ["integration_reloaded"]
+    with patch.object(websocket_api, "_plan_from_requests", build_and_lose):
+        await client.send_json_auto_id({"type": "ha_housekeeper/plan_merge", "plan_ids": ids})
+        assert (await client.receive_json())["error"]["code"] == "plan_not_open"
+    assert [p["plan_id"] for p in scanner.journal.plans] == [ids[1]]
+
+
+async def test_an_open_preview_is_checked_against_the_current_state_and_renewed(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """A check reports what changed since the preview; renewing replaces the preview."""
+    registry = er.async_get(hass)
+    entry = registry.async_get_or_create(
+        domain="sensor", platform="test", unique_id="r-1", suggested_object_id="renew"
+    )
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    await scanner.async_scan()
+    await client.send_json_auto_id(
+        {
+            "type": "ha_housekeeper/plan_create",
+            "actions": [{"kind": "disable_entity", "object_id": entry.entity_id}],
+        }
+    )
+    plan = (await client.receive_json())["result"]
+    await client.send_json_auto_id(
+        {"type": "ha_housekeeper/plan_check", "plan_id": plan["plan_id"]}
+    )
+    assert (await client.receive_json())["result"] == {"current": True, "changed": []}
+
+    registry.async_update_entity(entry.entity_id, name="Changed")
+    await client.send_json_auto_id(
+        {"type": "ha_housekeeper/plan_check", "plan_id": plan["plan_id"]}
+    )
+    result = (await client.receive_json())["result"]
+    assert result["current"] is False and result["changed"][0]["object_id"] == entry.entity_id
+
+    await client.send_json_auto_id(
+        {"type": "ha_housekeeper/plan_renew", "plan_id": plan["plan_id"]}
+    )
+    renewed = (await client.receive_json())["result"]
+    assert renewed["plan_id"] != plan["plan_id"]
+    assert [p["plan_id"] for p in scanner.journal.plans] == [renewed["plan_id"]]
 
 
 async def test_reminders_are_saved_finished_and_deleted_over_the_websocket(
@@ -1422,3 +2100,654 @@ async def test_a_detected_battery_replacement_is_entered_once_and_updates_a_matc
         }
     )
     assert (await client.receive_json())["result"]["types"] == {"sensor.flur_battery": "2× AAA"}
+    await client.send_json_auto_id(
+        {"type": "ha_housekeeper/battery_custom_type", "action": "add", "name": "LR44"}
+    )
+    assert (await client.receive_json())["result"]["custom_types"] == ["LR44"]
+
+
+async def test_a_damaged_database_is_a_repair_hint_until_a_check_comes_back_clean(
+    hass: HomeAssistant,
+) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.ha_housekeeper.issues import (
+        DATABASE_ISSUE_ID,
+        async_sync_database_issue,
+    )
+
+    registry = ir.async_get(hass)
+    damaged = {"state": "damaged", "at": "2026-10-15T06:00:00+00:00", "lines": ["row 1 missing"]}
+    async_sync_database_issue(hass, damaged)
+    issue = registry.async_get_issue(DOMAIN, DATABASE_ISSUE_ID)
+    assert issue is not None and issue.severity == ir.IssueSeverity.ERROR and not issue.is_fixable
+    async_sync_database_issue(hass, {**damaged, "state": "ok", "lines": []})
+    assert registry.async_get_issue(DOMAIN, DATABASE_ISSUE_ID) is None
+
+
+async def test_one_unreadable_saved_file_starts_only_that_part_empty(hass: HomeAssistant) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.exceptions import UnsupportedStorageVersionError
+
+    scanner = InventoryScanner(hass)
+    with patch.object(scanner.notes, "async_load", AsyncMock(side_effect=ValueError("bad shape"))):
+        await scanner.async_initialize()
+    assert scanner.load_failures == ["notes"]
+
+    scanner = InventoryScanner(hass)
+    newer = AsyncMock(side_effect=UnsupportedStorageVersionError("housekeeper", 9, 1))
+    with (
+        patch.object(scanner.marks, "async_load", newer),
+        pytest.raises(UnsupportedStorageVersionError),
+    ):
+        await scanner.async_initialize()
+
+
+async def _set_up(hass: HomeAssistant) -> InventoryScanner:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    return loaded_scanner(hass)
+
+
+async def _later(hass: HomeAssistant, when: datetime) -> None:
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    async_fire_time_changed(hass, when)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_a_gap_is_scanned_again_later_but_not_while_a_plan_runs(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import custom_components.ha_housekeeper as integration
+    from custom_components.ha_housekeeper.scan_coverage import RETRY_MINUTES
+
+    monkeypatch.setattr(integration, "retryable_gaps", lambda report: True)
+    scanner = await _set_up(hass)
+    assert scanner.retry_runs == 0
+    now, step = datetime.now(UTC), timedelta(minutes=RETRY_MINUTES, seconds=1)
+    await _later(hass, now + step)
+    assert scanner.retry_runs == 1
+    scanner.paused = True  # a plan scans itself; the retry waits
+    await _later(hass, now + 2 * step)
+    assert scanner.retry_runs == 1
+    scanner.paused = False
+    await _later(hass, now + 3 * step)
+    assert scanner.retry_runs == 2
+
+
+async def test_the_vacation_switch_and_the_end_of_its_grace_period_look_at_the_findings_again(
+    hass: HomeAssistant,
+) -> None:
+    hass.states.async_set("input_boolean.vacation", "off")
+    scanner = await _set_up(hass)
+    looked = []
+    original = scanner.vacation_changed
+
+    def counted() -> None:
+        looked.append(datetime.now(UTC))
+        original()
+
+    scanner.vacation_changed = counted
+    assert scanner.set_vacation("input_boolean.vacation", 2) is None
+    looked.clear()
+    hass.states.async_set("input_boolean.vacation", "on")
+    await hass.async_block_till_done()
+    assert len(looked) == 1 and scanner.exceptions.active()
+    hass.states.async_set("input_boolean.vacation", "off")
+    await hass.async_block_till_done()
+    assert len(looked) == 2 and scanner.exceptions.ended_at is not None
+    await _later(hass, datetime.now(UTC) + timedelta(hours=2, seconds=5))
+    assert len(looked) == 3  # the grace period is over
+
+
+async def test_kept_recorder_views_are_renewed_in_the_background_and_a_failing_one_waits(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import time
+
+    import custom_components.ha_housekeeper as integration
+    from custom_components.ha_housekeeper.queries import REFRESH_TICK
+
+    scanner = await _set_up(hass)
+    asked = []
+
+    async def costs(*args, **kwargs):
+        asked.append("costs")
+        raise RuntimeError("recorder gone")
+
+    async def health(*args, **kwargs):
+        asked.append("db_health")
+
+    monkeypatch.setattr(integration, "recorder_costs", costs)
+    monkeypatch.setattr(integration.db_health_module, "db_health", health)
+    scanner.replies.replies = {
+        "costs": {"computed_at": time.time() - 30 * 3600},
+        "db_health": {"computed_at": time.time() - 4 * 3600},
+    }
+    now = datetime.now(UTC)
+    await _later(hass, now + timedelta(seconds=REFRESH_TICK + 60))
+    assert asked == ["costs"]  # the most overdue first; it fails without disturbing anything
+    await _later(hass, now + timedelta(seconds=2 * REFRESH_TICK + 120))
+    assert asked[:2] == ["costs", "db_health"] and asked.count("costs") == 1
+
+
+async def test_first_cleanup_puts_the_rest_off_together_and_hides_nothing_else(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """Stage 5 puts only the quiet findings off, each with a date; it needs the cleanup to have begun."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {**f, "classification": "x", "rule_id": "entity.stale", "object_type": "entity"}
+        for f in (
+            {
+                "key": "k_loud",
+                "object_id": "sensor.d",
+                "topic": "down",
+                "impact": "high",
+                "urgency": "now",
+            },
+            {
+                "key": "k_quiet",
+                "object_id": "sensor.e",
+                "topic": "down",
+                "impact": "low",
+                "urgency": "whenever",
+            },
+        )
+    ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    assert (await call({"type": "ha_housekeeper/first_cleanup_later"}))["success"] is False
+    reply = await call({"type": "ha_housekeeper/first_cleanup_set", "action": "begin"})
+    assert reply["success"] and reply["result"]["stages"]["5"] == ["k_quiet"]
+    reply = await call({"type": "ha_housekeeper/first_cleanup_later", "days": 30})
+    assert reply["result"]["put_off"] == 1
+    entry = scanner.ignored.entry("k_quiet")
+    assert entry["kind"] == "snooze" and entry["until"] and scanner.ignored.entry("k_loud") is None
+    activity = (await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]}))["result"]
+    assert [(e["key"], e["action"], e["source"]) for e in activity["items"]] == [
+        ("k_quiet", "snooze", "cleanup")
+    ]
+    decided = await call(
+        {
+            "type": "ha_housekeeper/ignore",
+            "finding_key": "k_quiet",
+            "ignored": True,
+            "kind": "keep",
+            "reason": "so",
+            "days": 30,
+        }
+    )
+    kept = (await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]}))["result"][
+        "items"
+    ][0]
+    assert kept["action"] == "keep" and kept["undo"] and "previous" not in kept["undo"]
+    assert decided["result"]["undo"] == kept["id"]  # what the "undo" of the message sends
+    assert (await call({"type": "ha_housekeeper/activity_undo", "entry_id": kept["id"]}))["success"]
+    assert (
+        scanner.ignored.entry("k_quiet")["kind"] == "snooze"
+    )  # back to what it was, not just lifted
+    assert not (await call({"type": "ha_housekeeper/activity_undo", "entry_id": kept["id"]}))[
+        "success"
+    ]
+    reply = await call(
+        {
+            "type": "ha_housekeeper/often_skip",
+            "skip": True,
+            "keys": ["entity:light.x"],
+            "source": "cleanup",
+        }
+    )
+    assert "entity:light.x" in reply["result"]["skipped"]
+    assert "entity:light.x" in (await call({"type": "ha_housekeeper/often"}))["result"]["skipped"]
+    nothanks = (await call({"type": "ha_housekeeper/activity", "query": "light.x"}))["result"][
+        "items"
+    ]
+    assert [(e["action"], e["source"]) for e in nothanks] == [("nothanks", "cleanup")]
+
+
+async def test_an_undo_in_the_activity_leaves_a_later_decision_alone(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """Undoing the older of two decisions on one finding would wipe the newer one: it is refused."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": "k1",
+            "object_id": "sensor.d",
+            "topic": "down",
+            "impact": "low",
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+    ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    for kind in ("snooze", "keep"):
+        reply = await call(
+            {
+                "type": "ha_housekeeper/ignore",
+                "finding_key": "k1",
+                "ignored": True,
+                "kind": kind,
+                "reason": "r",
+                "days": 30,
+            }
+        )
+        assert reply["success"], reply
+    items = (await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]}))["result"][
+        "items"
+    ]
+    newer, older = items[0], items[1]
+    assert (newer["action"], older["action"]) == ("keep", "snooze")
+    reply = await call({"type": "ha_housekeeper/activity_undo", "entry_id": older["id"]})
+    assert reply["success"] is False and reply["error"]["code"] == "conflict_changed"
+    assert scanner.ignored.entry("k1")["kind"] == "keep"
+    assert (await call({"type": "ha_housekeeper/activity_undo", "entry_id": newer["id"]}))[
+        "success"
+    ]
+    assert (await call({"type": "ha_housekeeper/activity_undo", "entry_id": older["id"]}))[
+        "success"
+    ]
+    assert scanner.ignored.entry("k1") is None
+    undone = (await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]}))["result"][
+        "items"
+    ][0]
+    assert undone["action"] == "undo" and undone["by"], "an undo says who did it"
+
+
+async def test_putting_the_rest_off_is_one_line_in_the_activity_with_one_undo(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """A bulk action writes one entry for all its findings; its undo takes back what is still as it left it."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": f"k{number}",
+            "object_id": f"sensor.s{number}",
+            "topic": "down",
+            "impact": "low",
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+        for number in range(3)
+    ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    assert scanner.snooze_many(["k0", "k1", "k2"], 30, "later", None, "cleanup") == 3
+    page = (await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]}))["result"]
+    assert page["total"] == 1
+    entry = page["items"][0]
+    assert entry["count"] == 3 and entry["key"] is None and entry["undo"]["type"] == "ignore_many"
+    # k1 is decided again afterwards: its line is left alone, the other two go back.
+    await call(
+        {
+            "type": "ha_housekeeper/ignore",
+            "finding_key": "k1",
+            "ignored": True,
+            "kind": "keep",
+            "reason": "r",
+            "days": 30,
+        }
+    )
+    reply = await call({"type": "ha_housekeeper/activity_undo", "entry_id": entry["id"]})
+    assert reply["success"] and reply["result"] == {"undone": True, "restored": 2, "skipped": 1}
+    assert scanner.ignored.entry("k0") is None and scanner.ignored.entry("k2") is None
+    assert scanner.ignored.entry("k1")["kind"] == "keep"
+
+
+async def test_the_follow_ups_of_an_outage_are_decided_with_it(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    """Putting the rest off takes the follow-ups of an outage along, and a card gives them its answer."""
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": key,
+            "object_id": f"sensor.{key}",
+            "topic": "down",
+            "impact": "low",
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+        for key in ("cause", "f0", "f1")
+    ]
+    snapshot["causes"] = [
+        {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+    ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    await call({"type": "ha_housekeeper/first_cleanup_set", "action": "begin"})
+    reply = await call({"type": "ha_housekeeper/first_cleanup_later", "days": 30})
+    assert reply["result"]["put_off_keys"] == ["cause", "f0", "f1"]
+    for key in ("f0", "f1"):
+        scanner.ignored.set_ignored(key, False, datetime.now(UTC))
+    payload = {"type": "ha_housekeeper/first_cleanup_follow", "keys": ["f0", "f1", "gone"]}
+    assert (await call({**payload, "kind": "snooze"}))["success"] is False, "later needs days"
+    reply = await call({**payload, "kind": "keep", "reason": "so"})
+    assert reply["result"]["decided_keys"] == ["f0", "f1"]
+    assert (
+        scanner.ignored.entry("f1")["kind"] == "keep" and not scanner.ignored.entry("f1")["until"]
+    )
+    reply = await call({"type": "ha_housekeeper/first_cleanup_set", "action": "released"})
+    assert reply["result"]["state"]["released_seen"] is True
+
+    # Anywhere else in the panel: the decision on the outage goes along, and ends with it.
+    for key in ("cause", "f0", "f1"):
+        scanner.ignored.set_ignored(key, False, datetime.now(UTC))
+    scanner.snapshot["causes"] = [
+        {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+    ]
+    decide = {"type": "ha_housekeeper/ignore", "finding_key": "cause", "ignored": True}
+    reply = await call({**decide, "kind": "snooze", "days": 30})
+    assert reply["result"]["followers"] == ["f0", "f1"]
+    assert scanner.ignored.entry("f0")["along"] == "cause"
+    reply = await call({**decide, "ignored": False})
+    assert reply["result"]["followers"] == ["f0", "f1"] and scanner.ignored.entry("f1") is None
+    scanner.snapshot["causes"] = [
+        {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+    ]
+    reply = await call({**decide, "kind": "ignore"})
+    assert "followers" not in reply["result"] and scanner.ignored.entry("f0") is None, (
+        "a false alarm is about the one finding"
+    )
+
+
+async def test_follow_ups_stay_with_their_outage_through_edits_undo_and_a_worse_state(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": key,
+            "object_id": f"sensor.{key}",
+            "topic": "down",
+            "impact": "high",
+            "impact_facts": [{"fact": "critical"}] if key == "f1" else [],
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+        for key in ("cause", "f0", "f1")
+    ]
+
+    def outage() -> None:
+        scanner.snapshot["causes"] = [
+            {"finding_key": "cause", "total_followers": 2, "follower_keys": ["f0", "f1"]}
+        ]
+
+    async def call(payload):
+        await client.send_json_auto_id(payload)
+        return await client.receive_json()
+
+    decide = {"type": "ha_housekeeper/ignore", "finding_key": "cause", "ignored": True}
+    outage()
+    await call({**decide, "kind": "keep", "reason": "so"})
+    assert not scanner.ignored.entry("f0")["until"] and scanner.ignored.entry("f1")["until"], (
+        "a critical one keeps its review date"
+    )
+    await call({**decide, "kind": "snooze", "days": 30})
+    await call({**decide, "finding_key": "f0", "kind": "snooze", "days": 10})
+    assert scanner.ignored.entry("f0")["along"] == "cause"
+
+    before = scanner.ignored.entry("f1")
+    outage()
+    await call({**decide, "kind": "snooze", "days": 90})
+    page = await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]})
+    entry = next(e for e in page["result"]["items"] if e["key"] == "cause" and e["undo"])
+    await call({"type": "ha_housekeeper/activity_undo", "entry_id": entry["id"]})
+    assert scanner.ignored.entry("f1") == before
+
+    # Worse than when it was put off, and one follow-up is not there at the moment.
+    findings = [
+        {**f, "ignored": True, "ignored_by": "user", "ignore_info": {"kind": "snooze"}}
+        for f in scanner.snapshot["findings"]
+        if f["key"] != "f0"
+    ]
+    scanner.ignored._items["cause"]["impact_at"] = "low"
+    scanner.ignored._items["cause"]["followers_at"] = 2
+    scanner._review_decisions([], [], findings, [])
+    assert scanner.ignored.is_due("cause") and scanner.ignored.is_due("f0")
+
+
+async def test_a_decision_that_needs_a_time_is_refused_without_one_for_the_panel_and_the_service(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": "k1",
+            "object_id": "lock.door",
+            "topic": "down",
+            "impact": "high",
+            "impact_facts": [{"fact": "critical", "why": "kind"}],
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+    ]
+    assert scanner.decision_problem("k1", "snooze", False) == "days_required"
+    assert scanner.decision_problem("k1", "keep", False) == "days_required_critical"
+    assert scanner.decision_problem("k1", "keep", True) is None
+    assert scanner.decision_problem("k1", "ignore", False) is None
+    await client.send_json_auto_id(
+        {
+            "type": "ha_housekeeper/ignore",
+            "finding_key": "k1",
+            "ignored": True,
+            "kind": "keep",
+            "reason": "r",
+        }
+    )
+    reply = await client.receive_json()
+    assert reply["success"] is False and reply["error"]["code"] == "days_required_critical"
+
+
+async def test_the_reads_of_the_cleanup_and_the_activity_carry_the_version_of_the_contract(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    from custom_components.ha_housekeeper.ws_common import API_SCHEMA
+
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    await scanner.async_scan()
+    for command in ("cleanup_round", "first_cleanup", "activity", "often"):
+        await client.send_json_auto_id({"type": f"ha_housekeeper/{command}"})
+        reply = await client.receive_json()
+        assert reply["success"], (command, reply)
+        assert reply["result"]["schema"] == API_SCHEMA, command
+
+
+async def test_a_decision_that_is_away_right_now_still_needs_a_time_when_its_object_is_critical(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    snapshot["findings"] = [
+        {
+            "key": "k1",
+            "object_id": "lock.door",
+            "topic": "down",
+            "impact": "high",
+            "impact_facts": [{"fact": "critical", "why": "kind"}],
+            "classification": "x",
+            "rule_id": "entity.stale",
+            "object_type": "entity",
+        }
+    ]
+    assert scanner.set_finding_ignored("k1", True, kind="keep", reason="r", days=30)
+    assert scanner.ignored.entry("k1")["critical"] is True
+    snapshot["findings"] = []  # the lock works again: the decision rests
+    assert scanner.decision_problem("k1", "keep", False) == "days_required_critical"
+    assert scanner.decision_problem("k1", "keep", True) is None
+    assert scanner.decision_problem("other", "keep", False) is None
+
+
+async def test_unloading_writes_what_the_stores_still_hold_back(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    """A reload must not start from the older file: the delayed saves are written on unload."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    store = loaded_scanner(hass).goals._store
+    store.async_delay_save(lambda: {"items": [{"id": "held-back"}]}, 300)
+    assert hass_storage.get(store.key, {}).get("data") != {"items": [{"id": "held-back"}]}
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    assert hass_storage[store.key]["data"] == {"items": [{"id": "held-back"}]}
+
+
+async def test_callers_that_wait_for_the_first_snapshot_share_one_scan(hass: HomeAssistant) -> None:
+    """Many commands ask at once when the panel opens during the start: one scan, not one each."""
+    import asyncio
+
+    scanner = InventoryScanner(hass)
+    scans = []
+
+    async def scan(record: bool = True) -> dict:
+        scans.append(1)
+        await asyncio.sleep(0.01)
+        scanner._snapshot = {"objects": [], "findings": []}
+        return scanner._snapshot
+
+    scanner.async_scan = scan  # type: ignore[method-assign]
+    results = await asyncio.gather(*(scanner.async_get_snapshot() for _ in range(5)))
+    assert len(scans) == 1
+    assert all(result is results[0] for result in results)
+
+
+async def test_a_scan_that_is_cut_off_does_not_stay_running(hass: HomeAssistant) -> None:
+    """A command that times out cancels its scan: the status must not keep saying "scanning"."""
+    import asyncio
+
+    scanner = InventoryScanner(hass)
+
+    async def never(preliminary: bool = False) -> dict:
+        await asyncio.sleep(3600)
+        return {}
+
+    scanner._async_build_snapshot = never  # type: ignore[method-assign]
+    task = hass.async_create_task(scanner.async_scan())
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert scanner.status["running"] is True
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert scanner.status["running"] is False and scanner.status["phase"] == "failed"
+
+
+async def test_a_decision_made_while_a_scan_builds_is_applied_to_the_new_snapshot(
+    hass: HomeAssistant,
+) -> None:
+    from unittest.mock import patch
+
+    scanner = InventoryScanner(hass)
+    build = scanner._async_build_snapshot
+
+    async def deciding(preliminary: bool = False) -> dict:
+        scanner._marks_generation += 1  # someone hides a finding while the snapshot is built
+        return await build(preliminary)
+
+    with (
+        patch.object(scanner, "_async_build_snapshot", deciding),
+        patch.object(scanner, "_refresh_marks") as refresh,
+    ):
+        await scanner.async_scan()
+    assert refresh.called
+    with patch.object(scanner, "_refresh_marks") as again:
+        await scanner.async_scan()  # nothing decided meanwhile: nothing to apply again
+    assert not again.called
+
+
+async def test_the_sensors_of_one_signal_share_one_calculation(hass: HomeAssistant) -> None:
+    """Fourteen sensors read the same numbers: a note or decision is worked out once, not fourteen times."""
+    from unittest.mock import patch
+
+    from custom_components.ha_housekeeper import sensor as sensor_module
+
+    scanner = InventoryScanner(hass)
+    await scanner.async_scan()
+    calls = []
+    real = sensor_module.compute_values
+
+    def counting(snapshot):
+        calls.append(1)
+        return real(snapshot)
+
+    with patch.object(sensor_module, "compute_values", counting):
+        for _ in range(14):
+            values = sensor_module._shared(
+                scanner,
+                "values",
+                sensor_module._snapshot_key(scanner),
+                lambda: sensor_module.compute_values(scanner.snapshot),
+            )
+        assert len(calls) == 1 and values is not None
+        scanner.announce_changes()  # a decision was made: the next read works it out again
+        sensor_module._shared(
+            scanner,
+            "values",
+            sensor_module._snapshot_key(scanner),
+            lambda: sensor_module.compute_values(scanner.snapshot),
+        )
+        assert len(calls) == 2
+
+
+async def test_a_forecast_that_could_not_be_read_is_not_kept_for_a_day(hass: HomeAssistant) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    scanner = InventoryScanner(hass)
+    snapshot = await scanner.async_scan()
+    with patch(
+        "custom_components.ha_housekeeper.inventory.battery_forecast",
+        AsyncMock(return_value={"available": False}),
+    ):
+        await scanner.async_refresh_battery_forecast(snapshot)
+    assert scanner.battery_forecast is None and scanner.battery_forecast_at is None
+    with patch(
+        "custom_components.ha_housekeeper.inventory.battery_forecast",
+        AsyncMock(return_value={"available": True, "busy": False, "rows": []}),
+    ):
+        await scanner.async_refresh_battery_forecast(snapshot)
+    assert scanner.battery_forecast is not None and scanner.battery_forecast_at is not None
+    # What the panel read is dated as it was read, not as it arrived.
+    read = (datetime.now(UTC) - timedelta(hours=20)).isoformat()
+    scanner.adopt_battery_forecast(
+        {"available": True, "busy": False, "rows": [], "computed_at": read}
+    )
+    assert scanner.battery_forecast_at == datetime.fromisoformat(read)
+    scanner.adopt_battery_forecast({"available": False})
+    assert scanner.battery_forecast_at == datetime.fromisoformat(read), (
+        "one not read changes nothing"
+    )

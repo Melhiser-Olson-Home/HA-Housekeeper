@@ -7,7 +7,13 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.ha_housekeeper.battery_care import BatteryError, BatteryStore, noted_types
+from custom_components.ha_housekeeper import battery_voltage
+from custom_components.ha_housekeeper.battery_care import (
+    BatteryError,
+    BatteryStore,
+    merged_types,
+    noted_types,
+)
 from custom_components.ha_housekeeper.battery_trend import DAY, build, detect_replacement
 from custom_components.ha_housekeeper.criteria import CriteriaStore
 
@@ -36,6 +42,42 @@ async def test_types_and_settled_replacements_are_checked_and_kept(hass: HomeAss
     assert store.open_replacements([{"entity_id": "sensor.a", "day": "2026-10-09"}])
     with pytest.raises(BatteryError):
         store.handle("sensor.a", "2026-10-11", date(2026, 10, 10))
+
+
+async def test_own_types_are_remembered_renamed_and_kept_while_used(hass: HomeAssistant) -> None:
+    store = BatteryStore(hass)
+    store.set_type("sensor.a", "LR44")
+    store.set_type("sensor.b", "cr2032")
+    assert store.custom_types == ["LR44"]
+    store.edit_custom("add", "AAAA")
+    store.edit_custom("rename", "LR44", "LR 44")
+    assert store.types["sensor.a"] == "LR 44" and store.custom_types == ["AAAA", "LR 44"]
+    store.edit_custom("delete", "AAAA")
+    for action, name, new in (
+        ("delete", "LR 44", ""),
+        ("delete", "CR2032", ""),
+        ("rename", "LR 44", "9 v"),
+    ):
+        with pytest.raises(BatteryError):
+            store.edit_custom(action, name, new)
+
+
+async def test_the_class_of_a_battery_in_volts_you_chose_replaces_the_guess(
+    hass: HomeAssistant,
+) -> None:
+    store = BatteryStore(hass)
+    store.set_volt_class("sensor.volt", "lithium")
+    assert store.volt_classes == {"sensor.volt": "lithium"}
+    for entity_id, key in (("volt", "lithium"), ("sensor.volt", "nope")):
+        with pytest.raises(BatteryError):
+            store.set_volt_class(entity_id, key)
+    series = {"sensor.volt": _series(*[3.2 - 0.01 * i for i in range(40)])}
+    guess = battery_voltage.build(series, {}, {}, None, 20.0)["rows"][0]
+    chosen = battery_voltage.build(series, {}, {}, None, 20.0, {"sensor.volt": "cell15"})["rows"][0]
+    assert (guess["type"], guess["limit"], "manual" in guess) == ("coin3", 2.5, False)
+    assert (chosen["type"], chosen["limit"], chosen["manual"]) == ("cell15", 1.1, True)
+    store.set_volt_class("sensor.volt", "")
+    assert store.volt_classes == {}
 
 
 def test_a_recent_rise_is_a_replacement_and_an_old_one_or_a_small_one_is_not() -> None:
@@ -93,6 +135,7 @@ def test_battery_kinds_are_proposed_from_the_device_and_left_out_of_the_counts()
         entity("sensor.mower_battery", "d4", "battery"),
         entity("lawn_mower.mower", "d4", None),
         entity("sensor.kept_battery", "d2", "battery"),
+        entity("number.charge_target", "d3", "battery"),
     ]
     apply_battery_kinds(objects, {"sensor.kept_battery": "keep"})
     by_id = {o["object_id"]: o for o in objects}
@@ -104,6 +147,7 @@ def test_battery_kinds_are_proposed_from_the_device_and_left_out_of_the_counts()
         "signals": ["energy_storage", "power"],
     }
     assert by_id["sensor.car_battery"]["battery_suggest"]["kind"] == "other"
+    assert "battery_suggest" not in by_id["number.charge_target"]  # a setting, not a battery
     assert by_id["sensor.mower_battery"]["battery_suggest"] == {
         "kind": "device",
         "signals": ["lawn_mower"],
@@ -163,6 +207,12 @@ def test_noted_types_come_from_the_battery_notes_sensor_of_the_device() -> None:
     ]
     found = noted_types(objects, ["sensor.a_battery", "sensor.b_battery"])
     assert found == {"sensor.a_battery": "2× AAA"}
+    # Setting a type of your own must not drop the noted ones (the panel takes this reply as is).
+    own = {"sensor.b_battery": "CR2032"}
+    assert merged_types(objects, ["sensor.a_battery", "sensor.b_battery"], own) == {
+        "sensor.a_battery": "2× AAA",
+        "sensor.b_battery": "CR2032",
+    }
 
 
 def test_battery_notes_entities_never_count_as_a_battery() -> None:
@@ -196,3 +246,46 @@ def test_a_named_coin_cell_gets_percent_from_its_curve_and_a_limit_at_the_percen
     series = {"sensor.a": [(t, 3.0 - 0.01 * i) for i, t in enumerate(days)]}
     row = bv.build(series, {"sensor.a": "A"}, {"sensor.a": 1.0}, {"sensor.a": "CR2450"})["rows"][0]
     assert row["cell"] == "CR2450" and row["limit"] == 2.75 and row["percent"] == 52
+
+
+def test_a_volt_sensor_whose_kind_was_taken_back_loses_it() -> None:
+    from custom_components.ha_housekeeper.battery_kind import apply_battery_kinds
+
+    sensor = {
+        "object_type": "entity",
+        "object_id": "sensor.cell_voltage",
+        "device_class": "voltage",
+        "battery_kind": "other",
+    }
+    apply_battery_kinds([sensor], {"sensor.cell_voltage": "other"})
+    assert sensor.get("battery_kind") == "other"
+    apply_battery_kinds([sensor], {})  # the choice was taken back
+    assert "battery_kind" not in sensor
+
+
+def test_the_reply_of_a_type_change_keeps_the_noted_types() -> None:
+    from types import SimpleNamespace
+
+    from custom_components.ha_housekeeper.ws_care import _battery_types_reply
+
+    objects = [
+        {
+            "object_type": "entity",
+            "object_id": "sensor.a",
+            "device_id": "d1",
+            "device_class": "battery",
+        },
+        {
+            "object_type": "entity",
+            "object_id": "sensor.a_t",
+            "device_id": "d1",
+            "platform": "battery_notes",
+            "unique_id": "a_battery_type",
+            "state": "9 V",
+        },
+    ]
+    scanner = SimpleNamespace(
+        snapshot={"objects": objects},
+        batteries=SimpleNamespace(types={}, custom_types=["LR44"]),
+    )
+    assert _battery_types_reply(scanner) == {"types": {"sensor.a": "9 V"}, "custom_types": ["LR44"]}  # type: ignore[arg-type]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import datetime, timedelta
 from typing import Any
@@ -17,25 +18,57 @@ def finding_key(finding: dict[str, Any]) -> str:
     return f"{finding['rule_id']}|{finding['object_id']}|{finding.get('affected_object') or ''}"
 
 
+def counted_findings(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
+    """The findings a count per kind takes, for the sensors and the goals alike: not hidden, not
+    waiting for an outage to pass, and no scene an automation creates while it runs."""
+    return [
+        f
+        for f in snapshot["findings"]
+        if not (f.get("ignored") or f.get("watching") or f.get("runtime_created"))
+    ]
+
+
 def mark_duplicates(entities: list[dict[str, Any]]) -> None:
     """Set ``duplicate_of`` on entities that look like leftovers of an active twin.
 
     Re-adding a device often creates ``sensor.x_2`` while the old ``sensor.x`` stays.
     Only an entity that is not working, from the same integration as a working
     entity with the unsuffixed name, is marked; two active entities are never.
+    The other way round (``sensor.x`` left over, ``sensor.x_2`` working) needs exactly one
+    working twin on the same device or with the same original name, since a name like ``pm2_5``
+    also ends in a number and a Hue room ``light.x_2`` is no copy of the lamp ``light.x``.
     """
     by_id = {item["object_id"]: item for item in entities}
+    suffixed: dict[str, list[dict[str, Any]]] = {}
+    for item in entities:
+        domain, _, name = item["object_id"].partition(".")
+        if item["status"] == "active" and (match := SUFFIXED_NAME.match(name)):
+            suffixed.setdefault(f"{domain}.{match['base']}", []).append(item)
     for item in entities:
         item["duplicate_of"] = None
         if item["status"] not in LEFTOVER_STATUSES:
             continue
         domain, _, name = item["object_id"].partition(".")
         match = SUFFIXED_NAME.match(name)
-        if not match:
-            continue
-        twin = by_id.get(f"{domain}.{match['base']}")
+        twin = by_id.get(f"{domain}.{match['base']}") if match else None
         if twin and twin["status"] == "active" and twin["platform"] == item["platform"]:
             item["duplicate_of"] = twin["object_id"]
+            continue
+        newer = [
+            other
+            for other in suffixed.get(item["object_id"], [])
+            if other["platform"] == item["platform"] and _same_thing(other, item)
+        ]
+        if len(newer) == 1:
+            item["duplicate_of"] = newer[0]["object_id"]
+
+
+def _same_thing(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether two entities name the same thing: one device, or one original name that is set."""
+    if one.get("device_id") and one.get("device_id") == other.get("device_id"):
+        return True
+    name = one.get("original_name")
+    return bool(name) and name == other.get("original_name")
 
 
 def duplicate_findings(entities: list[dict[str, Any]], keep: Any) -> list[dict[str, Any]]:
@@ -134,6 +167,21 @@ def orphan_statistics(
     return orphans[:MAX_ORPHANED_STATISTICS]
 
 
+# A battery that reports a word instead of a percent: only "low" warns, the others are fine.
+BATTERY_WORDS_LOW = frozenset({"low", "critical", "empty"})
+BATTERY_WORDS_OK = frozenset({"medium", "middle", "mid", "high", "full", "normal", "ok", "good"})
+
+
+def battery_word(item: dict[str, Any]) -> str | None:
+    """``"low"`` or ``"ok"`` for a battery sensor that reports a word, else None."""
+    if item.get("device_class") != "battery" or item["object_id"].partition(".")[0] != "sensor":
+        return None
+    state = str(item.get("state") or "").strip().lower()
+    if state in BATTERY_WORDS_LOW:
+        return "low"
+    return "ok" if state in BATTERY_WORDS_OK else None
+
+
 def battery_level(item: dict[str, Any]) -> tuple[float | None, bool]:
     """Return (percent, is_low_flag) for a working battery entity, else (None, False).
 
@@ -147,11 +195,14 @@ def battery_level(item: dict[str, Any]) -> tuple[float | None, bool]:
         return None, item.get("state") == "on"
     if domain == "sensor":
         if item.get("unit") not in (None, "", "%"):
-            return None, False
+            # A sensor in volts or the like has no percent, but a word that says "low" is still a flag.
+            return None, battery_word(item) == "low"
         try:
-            return float(item["state"]), False
+            level = float(item["state"])
         except (TypeError, ValueError):
-            return None, False
+            return None, battery_word(item) == "low"
+        # "nan" and "inf" are floats too, but no level: the card rounds it and would fail on it.
+        return (level, False) if math.isfinite(level) else (None, False)
     return None, False
 
 

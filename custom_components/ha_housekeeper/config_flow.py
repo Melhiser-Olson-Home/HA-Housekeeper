@@ -8,30 +8,56 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .const import (
+    CONF_COMES_GOES,
     CONF_HISTORY_DAYS,
     CONF_LOW_BATTERY_PERCENT,
-    CONF_MIN_UNAVAILABLE_DAYS,
+    CONF_MQTT_SILENT_DAYS,
     CONF_NODERED_PASSWORD,
     CONF_NODERED_TOKEN,
     CONF_NODERED_URL,
     CONF_NODERED_USERNAME,
+    CONF_ORPHAN_STAT_DAYS,
+    CONF_OUTAGE_HIGH_HOURS,
+    CONF_OUTAGE_INFO_MINUTES,
+    CONF_OUTAGE_LOW_HOURS,
+    CONF_OUTAGE_MEDIUM_HOURS,
+    CONF_OUTAGE_SCANS,
+    CONF_REFRESH_VIEWS,
     CONF_SCAN_INTERVAL_HOURS,
+    CONF_SHOW_IN_SIDEBAR,
     CONF_STALE_HOURS,
     CONF_UNUSED_AUTOMATION_DAYS,
+    CONF_WATCH_HOURS,
+    DEFAULT_COMES_GOES,
     DEFAULT_HISTORY_DAYS,
     DEFAULT_LOW_BATTERY_PERCENT,
-    DEFAULT_MIN_UNAVAILABLE_DAYS,
+    DEFAULT_MQTT_SILENT_DAYS,
+    DEFAULT_ORPHAN_STAT_DAYS,
+    DEFAULT_OUTAGE_SCANS,
+    DEFAULT_REFRESH_VIEWS,
     DEFAULT_SCAN_INTERVAL_HOURS,
+    DEFAULT_SHOW_IN_SIDEBAR,
     DEFAULT_STALE_HOURS,
     DEFAULT_UNUSED_AUTOMATION_DAYS,
+    DEFAULT_WATCH_HOURS,
     DOMAIN,
     NAME,
     OPTION_LIMITS,
+    OUTAGE_SCAN_MODES,
 )
 from .nodered import NodeRedError, async_fetch_flows
+from .outage_levels import thresholds_from_options, thresholds_rise
+from .runtime import loaded_scanner
 from .writelock import write_holder
 
 # Example addresses for the setup help; translations may not contain URLs themselves.
@@ -56,13 +82,17 @@ class HAHousekeeperOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Edit thresholds."""
         # Saving reloads the entry, which must not happen while a plan or purge writes.
-        scanner = self.hass.data.get(DOMAIN, {}).get("scanner")
+        scanner = loaded_scanner(self.hass)
         if write_holder(self.hass) or (scanner is not None and scanner.cleanup.running):
             return self.async_abort(reason="busy")
         errors: dict[str, str] = {}
         if user_input is not None:
-            user_input = {**user_input, **user_input.pop(NODERED_SECTION, {})}
-            if url := user_input.get(CONF_NODERED_URL):
+            # Taken out of the section first: a nested copy would keep the secrets a second time.
+            connection = user_input.get(NODERED_SECTION, {})
+            user_input = {k: v for k, v in user_input.items() if k != NODERED_SECTION} | connection
+            if not thresholds_rise(thresholds_from_options(user_input)):
+                errors["base"] = "thresholds_order"
+            elif url := user_input.get(CONF_NODERED_URL):
                 try:  # a wrong address would otherwise only show up as a quiet scan status
                     await async_fetch_flows(
                         self.hass,
@@ -75,7 +105,12 @@ class HAHousekeeperOptionsFlow(OptionsFlow):
                     errors["base"] = f"nodered_{err}"
             if not errors:
                 return self.async_create_entry(data=user_input)
-        options = {**self.config_entry.options, **(user_input or {})}
+        options = {
+            **self.config_entry.options,
+            **thresholds_from_options(self.config_entry.options),
+        }
+        if user_input is not None:
+            options = {**options, **user_input}
 
         def field(key: str, default: int) -> tuple[Any, Any]:
             minimum, maximum = OPTION_LIMITS[key]
@@ -87,12 +122,52 @@ class HAHousekeeperOptionsFlow(OptionsFlow):
         schema = vol.Schema(
             dict(
                 [
-                    field(CONF_MIN_UNAVAILABLE_DAYS, DEFAULT_MIN_UNAVAILABLE_DAYS),
+                    (
+                        vol.Required(
+                            CONF_SHOW_IN_SIDEBAR,
+                            default=options.get(CONF_SHOW_IN_SIDEBAR, DEFAULT_SHOW_IN_SIDEBAR),
+                        ),
+                        bool,
+                    ),
+                    field(CONF_OUTAGE_INFO_MINUTES, options[CONF_OUTAGE_INFO_MINUTES]),
+                    field(CONF_OUTAGE_LOW_HOURS, options[CONF_OUTAGE_LOW_HOURS]),
+                    field(CONF_OUTAGE_MEDIUM_HOURS, options[CONF_OUTAGE_MEDIUM_HOURS]),
+                    field(CONF_OUTAGE_HIGH_HOURS, options[CONF_OUTAGE_HIGH_HOURS]),
                     field(CONF_UNUSED_AUTOMATION_DAYS, DEFAULT_UNUSED_AUTOMATION_DAYS),
                     field(CONF_SCAN_INTERVAL_HOURS, DEFAULT_SCAN_INTERVAL_HOURS),
+                    (
+                        vol.Required(
+                            CONF_OUTAGE_SCANS,
+                            default=options.get(CONF_OUTAGE_SCANS, DEFAULT_OUTAGE_SCANS),
+                        ),
+                        SelectSelector(
+                            SelectSelectorConfig(
+                                options=list(OUTAGE_SCAN_MODES),
+                                mode=SelectSelectorMode.DROPDOWN,
+                                translation_key=CONF_OUTAGE_SCANS,
+                            )
+                        ),
+                    ),
                     field(CONF_LOW_BATTERY_PERCENT, DEFAULT_LOW_BATTERY_PERCENT),
                     field(CONF_STALE_HOURS, DEFAULT_STALE_HOURS),
+                    field(CONF_MQTT_SILENT_DAYS, DEFAULT_MQTT_SILENT_DAYS),
                     field(CONF_HISTORY_DAYS, DEFAULT_HISTORY_DAYS),
+                    field(CONF_ORPHAN_STAT_DAYS, DEFAULT_ORPHAN_STAT_DAYS),
+                    field(CONF_WATCH_HOURS, DEFAULT_WATCH_HOURS),
+                    (
+                        vol.Required(
+                            CONF_COMES_GOES,
+                            default=options.get(CONF_COMES_GOES, DEFAULT_COMES_GOES),
+                        ),
+                        bool,
+                    ),
+                    (
+                        vol.Required(
+                            CONF_REFRESH_VIEWS,
+                            default=options.get(CONF_REFRESH_VIEWS, DEFAULT_REFRESH_VIEWS),
+                        ),
+                        bool,
+                    ),
                     (
                         vol.Optional(NODERED_SECTION),
                         section(
